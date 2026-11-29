@@ -55,7 +55,7 @@ this task>
 
 ## Stop and report back if (always)
 
-- <signs specific to this task that the plan is wrong>
+- <observations, particular to this task, that would show the plan is off>
 - A step cannot be done as written: a file, symbol or API is not what this
   brief says.
 - Verification fails and the cause is not an obvious slip in your own edit.

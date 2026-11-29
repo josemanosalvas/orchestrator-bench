@@ -4,8 +4,8 @@ A [Pi](https://pi.dev) (`@earendil-works/pi-coding-agent`) extension that runs a
 loop in one conversation:
 
 - a **planner** (your strongest model) reads, investigates and decides, read-only;
-- an **executor** (a cheaper, faster model) carries out the plan and hands back when the plan
-  stops fitting reality.
+- an **executor** (a cheaper, faster model) does the work and returns control to the planner
+  as soon as the plan stops fitting reality.
 
 Both models share the same thread, so the executor sees everything the planner saw, and the
 planner sees everything the executor did. The extension switches the model, thinking level,
@@ -28,31 +28,31 @@ Pinned and tested against Pi **1.7.0** (Node **>= 22.19**).
 
 ## How it behaves
 
-Every **user message** starts a planning turn on the planner model, whatever happened before.
-While planning:
+Each **user message** goes to the planner model for a planning turn, at any point in the
+conversation. While planning:
 
 - `write` and `edit` are removed (plus any tools listed in `planDisabledTools`); every other
   tool stays, including MCP and other extensions' tools.
 - `bash` stays, behind a guard (see `bashGuard`) that allows read-only commands and the
   project's configured observe commands (tests, builds, queries).
-- The planner either answers directly (a question, a review: no hand-off), or calls
+- The planner either answers directly (for a question or a review, with no hand-off), or calls
   `exit_plan_mode(plan)`.
 
-`exit_plan_mode` is the hand-off. Once the planner's run has settled, the extension switches to
+Calling `exit_plan_mode` hands off. Once the planner's run has settled, the extension switches to
 the executor model and thinking level, restores the writing tools, adds `request_plan_review`,
 and starts the executor's run with a hidden `[plan handoff]` message holding the plan.
 
 The executor hands back with `request_plan_review(report)` when the plan does not fit (a
 "Re-plan if:" sign, a missing file or symbol, an unexplained verification failure, an
-undecided choice, an unplanned hard-to-undo action). That starts a **review turn** on the
-planner, whose input is a hidden message beginning `[plan review]` with the report. The
+undecided choice, an unplanned hard-to-undo action). That starts a **review turn**: the
+planner receives the report in a hidden message that begins with `[plan review]`. The
 planner reviews and either hands off again, closes out, or asks the user.
 
 Two more things start a review turn:
 
 - **User input during execution.** A message typed (or sent over RPC) while the executor is
   working is held back. Tool calls already running finish; calls that had not started are
-  blocked; the run stops; the planner gets a `[plan review]` message carrying the user's text
+  blocked; the run stops; the planner gets a `[plan review]` message with the user's text
   (and images) and a note that work may be partial.
 - **Scheduled review** (off by default). After `reviewEveryToolCalls` executor tool calls,
   the executor is steered to finish its current step and hand back with a progress report.

@@ -18,24 +18,24 @@ yourself, do it.
 
 ## Every turn
 
-Each user message starts a planning turn, whatever came before. A child's
-completion starts a review turn (below).
+A user message, at any point, means plan. A child's completion means review
+(see Review turn).
 
-Plan read-only: read, search, and run commands that only observe (builds,
-tests, queries, `git diff`). Every change goes through the executor. Nothing
+Planning leaves the workspace untouched: reading, searching, `git diff`, test
+runs, builds and queries are fine; every change is the executor's. Nothing
 enforces this; you keep it.
 
 - Nothing to do (question, review, explanation): answer directly. No brief,
   no child.
 - Anything that acts, however small: hand it off. That includes outside
   effects such as posting, sending or pushing.
-- The user asked to see or approve the plan first: present it and stop. Their
-  go-ahead is a settled follow-up.
+- The user wants to review the plan before anything happens: show it and end
+  the turn. Their approval then counts as a settled follow-up.
 
 ## Planning depth
 
-- **Settled**: the conversation already fixed the steps (apply the proposed
-  change, rerun a command, send the drafted text, fix a typo). Hand off at once
+- **Settled**: the conversation already fixed the steps ("go with option B",
+  "run the tests again", "post the reply you wrote"). Hand off straight away
   with a short brief. Investigate nothing; the executor finds mechanics such
   as call sites.
 - Open decisions: investigate only what those decisions need, then write the
@@ -55,7 +55,9 @@ enforces this; you keep it.
 
    No block, or no line for your provider: take the next tier down from your
    own model on your provider, with that model's default options, and tell the
-   user which model you picked. A named model missing from the catalog: tell
+   user which model you picked. If your model is already the cheapest your
+   provider offers, use it as the executor too and tell the user so. A named
+   model missing from the catalog: tell
    the user and ask; do not substitute.
 2. Record the base: `git rev-parse HEAD` and `git status --porcelain`.
 3. Write the brief from [brief-template.md](brief-template.md). The child sees
