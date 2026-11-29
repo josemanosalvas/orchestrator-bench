@@ -1,5 +1,5 @@
 // Collect usage and events for a T3 thread and its descendants.
-import { internalsFor } from './internals.mjs';
+import { internalsFor, pathOptsFor } from './internals.mjs';
 import { normaliseNative } from './index.mjs';
 import { openState, threadTree } from './t3-state.mjs';
 import { availability } from './schema.mjs';
@@ -13,12 +13,11 @@ export function collectThread({ threadId, roots, rootPhase = 'solo', childPhase 
   const db = openState(roots.t3State);
   try {
     const tree = threadTree(db, threadId, depth);
-    const runDir = manifest?.runDir ?? null;
-    const internals = internalsFor(manifest);
+    const { runDir, internals, launchers } = pathOptsFor(manifest);
     const nodes = [];
     const visit = (node, level, index) => {
       const phase = level === 0 ? rootPhase : childPhase;
-      const sessions = node.sessions.map((s) => ({ ...s, ...normaliseNative({ provider: s.provider, nativeId: s.nativeId, roots, phase, runDir, internals }) }));
+      const sessions = node.sessions.map((s) => ({ ...s, ...normaliseNative({ provider: s.provider, nativeId: s.nativeId, roots, phase, runDir, internals, launchers }) }));
       nodes.push({ level, index, threadId: node.threadId, provider: node.info?.provider ?? node.link?.provider ?? null, status: node.link?.status ?? null, command: node.link?.command ?? null, modelFromT3: node.modelFromT3 ?? node.info?.model ?? null, sessions });
       node.children.forEach((c, i) => visit(c, level + 1, i + 1));
     };

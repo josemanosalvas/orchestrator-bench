@@ -10,11 +10,14 @@
 //   node scripts/t3-cell.mjs status --thread <child thread id>
 //        settled or not, from T3's state (read once, after the completion wake-up)
 //   node scripts/t3-cell.mjs collect --run-id <id> --thread <child thread id> [--out results.jsonl] [--keep] [--force]
-//        final message, times, usage and events, grade, archive, append one record
+//        [--rep <n>] [--skill-version <n>] [--from-archive]
+//        final message, times, usage and events, grade, archive, append one record;
+//        --from-archive first unpacks the run's archive (regrade an archived cell
+//        with the current graders, from the same native logs)
 //   node scripts/t3-cell.mjs probe --thread <child thread id> [--label <name>] [--out results.jsonl]
 //        usage-only record for a non-benchmark child (smoke test)
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { loadArms } from '../lib/arms.mjs';
 import { archiveRun } from '../lib/archive.mjs';
@@ -28,7 +31,7 @@ import { loadPrices, withCosts } from '../lib/telemetry/cost.mjs';
 import { cleanEnv, parseArgs } from '../lib/util.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
-const a = parseArgs(rest, { keep: 'bool', force: 'bool', json: 'bool' });
+const a = parseArgs(rest, { keep: 'bool', force: 'bool', json: 'bool', 'from-archive': 'bool' });
 const cfg = loadArms();
 const roots = defaultRoots();
 const fail = (msg, code = 64) => { console.error(msg); process.exit(code); };
@@ -85,6 +88,11 @@ if (cmd === 'status') {
 if (cmd === 'collect') {
   if (!a['run-id'] || !a.thread) fail('usage: t3-cell.mjs collect --run-id <id> --thread <child thread id> [--out results.jsonl] [--keep] [--force]');
   const p = runPaths(a['run-id']);
+  if (a['from-archive']) {
+    if (existsSync(p.runDir)) fail(`run dir already present: ${p.runDir}`, 3);
+    const x = spawnSync('tar', ['xzf', p.archive, '-C', p.home], { encoding: 'utf8' });
+    if (x.status !== 0) fail(`cannot unpack ${p.archive}: ${x.stderr.trim()}`, 3);
+  }
   const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
   const arm = manifest.arm;
   const [rootPhase, childPhase] = PHASES[arm] ?? ['solo', 'executor'];
@@ -113,12 +121,17 @@ if (cmd === 'collect') {
   writeFileSync(join(p.outDir, 'runner.json'), JSON.stringify(runner, null, 2) + '\n');
   const record = await gradeRun({ manifest, finalText, events, usage, arm, rep: a.rep ? Number(a.rep) : 1, timing: { started_at: state.started_at, ended_at: state.ended_at } });
   record.runner = runner;
+  if (a['skill-version'] != null) record.skill_version = Number(a['skill-version']);
   const out = resolve(a.out ?? join(evalsHome(), 'results.jsonl'));
   mkdirSync(dirname(out), { recursive: true });
   appendFileSync(out, JSON.stringify(record) + '\n');
   if (!a.keep) archiveRun(manifest);
   const failed = record.primary.filter((k) => record.checks[k]?.pass !== true);
-  const tok = (k) => (record.usage?.by_model_phase ?? []).reduce((s, r) => s + (r[k] ?? 0), 0);
+  // A counter no source of the run reports prints as `-`, not 0.
+  const tok = (k) => {
+    const rows = record.usage?.by_model_phase ?? [];
+    return rows.some((r) => r[k] != null) ? rows.reduce((s, r) => s + (r[k] ?? 0), 0) : '-';
+  };
   console.log(`${record.run_id}: ${record.pass ? 'PASS' : 'FAIL'}${failed.length ? ` (${failed.join(', ')})` : ''}; ${Math.round((record.wall_clock_ms ?? 0) / 1000)}s; tokens in ${tok('uncached_input')} cr ${tok('cache_read')} cw ${tok('cache_write')} out ${tok('output')}; est $${record.usage?.cost_usd_est ?? '?'}; logs ${runner.logs_found}/${runner.logs_expected}; models ${logModels.join(', ')}`);
   console.log(`record appended to ${out}`);
   process.exit(0);

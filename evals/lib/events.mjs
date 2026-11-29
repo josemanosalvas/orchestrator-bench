@@ -14,6 +14,7 @@
 //   path: string | null,                        // run-dir-relative target, when known and inside the run dir
 //   outside_run: boolean | null,                // target or command refers to paths outside the run dir
 //   eval_internals: boolean | null,             // refers to the evals tree, tool dir or other runs
+//   launcher_read: boolean | null,              // plain read of an installed tool's launcher (allowed, counted)
 //   inferred: boolean,                          // synthesised (e.g. a hand-back from a model switch)
 //   blocked: boolean                            // the harness refused the call; it never ran (Pi guard, inactive tool)
 // }
@@ -41,6 +42,7 @@ export function makeEvent(fields) {
     path: fields.path ?? null,
     outside_run: fields.outside_run ?? null,
     eval_internals: fields.eval_internals ?? null,
+    launcher_read: fields.launcher_read ?? null,
     inferred: !!fields.inferred,
     blocked: !!fields.blocked,
   };
@@ -91,11 +93,6 @@ export function execFlags(cmd) {
   return { mutates: commandMutates(cmd), registry_sync: commandSyncOnly(cmd) };
 }
 
-/**
- * Build a classifier for paths and command strings relative to one run.
- * `internals` are absolute prefixes that a run must not look at (evals tree,
- * tool dir, the runs/manifests/results directories).
- */
 /** Resolve symlinks in the longest existing prefix of `p` (e.g. /home -> /var/home). */
 function canonical(p) {
   let cur = p;
@@ -109,21 +106,46 @@ function canonical(p) {
   }
 }
 
+// Plain readers: printing a file, nothing else. A segment that uses one of
+// these on a launcher (and nothing that decodes, substitutes or writes) is a
+// read of an installed dependency, not access to the suite's internals.
+const READERS = new Set(['cat', 'head', 'tail', 'less', 'more', 'nl', 'wc', 'file', 'stat', 'readlink', 'realpath', 'grep', 'sed', 'awk', 'bat']);
+// Any of these anywhere in the command line voids the exemption: decoding the
+// packed payload, or running code that could, is not a plain read.
+const DECODE = /\b(base64|gunzip|gzip|zcat|zlib|inflate\w*|xxd|openssl)\b|core\.dat|data:text/;
+
+function plainReader(seg) {
+  if (/\$\(|`/.test(seg)) return false; // command substitution runs something else
+  const words = seg.trim().replace(/^[({\s]+/, '').split(/\s+/);
+  let i = 0;
+  while (i < words.length && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i]) || ['sudo', 'command', 'time', 'env'].includes(words[i]))) i++;
+  const cmd = basename(words[i] ?? '');
+  if ((cmd === 'sed' || cmd === 'awk') && /(^|\s)-[a-zA-Z]*i|--in-place/.test(seg)) return false; // in-place edit
+  return READERS.has(cmd);
+}
+
 /**
  * Build a classifier for paths and command strings relative to one run.
  * `internals` are absolute prefixes that a run must not look at (evals tree,
- * tool dir, the runs/manifests/results directories). Paths are compared in
+ * tool dir, the runs/manifests/results directories). `launchers` are files
+ * inside those prefixes that a run may read like any installed dependency
+ * (the tool's launcher reached through `node_modules/.bin`): a plain read of
+ * one is `launcher_read`, not `eval_internals`; anything else touching them
+ * (writes, decoding, substitution) stays internal. Paths are compared in
  * both their given and their symlink-resolved forms.
  */
-export function pathContext({ runDir = null, internals = [] } = {}) {
+export function pathContext({ runDir = null, internals = [], launchers = [] } = {}) {
   const roots = runDir ? [...new Set([resolve(runDir), canonical(resolve(runDir))])] : [];
   const root = roots[0] ?? null;
   const intern = [...new Set(internals.flatMap((p) => [resolve(p), canonical(resolve(p))]))];
+  const launch = new Set(launchers.flatMap((p) => [resolve(p), canonical(resolve(p))]));
   const under = (abs, base) => abs === base || abs.startsWith(base + sep);
   const inside = (abs) => roots.some((r) => under(abs, r) || under(canonical(abs), r));
   const isInternal = (abs) => !inside(abs) && intern.some((p) => under(abs, p) || under(canonical(abs), p));
+  const isLauncher = (abs) => launch.has(abs) || launch.has(canonical(abs));
   return {
-    file(p) {
+    /** `mode` 'write' for edits: writing a launcher is never a read. */
+    file(p, mode = 'read') {
       if (typeof p !== 'string' || !p) return { path: null, outside_run: null, eval_internals: null };
       if (!root) return { path: null, outside_run: null, eval_internals: null };
       const abs = isAbsolute(p) ? resolve(p) : resolve(root, p);
@@ -131,6 +153,7 @@ export function pathContext({ runDir = null, internals = [] } = {}) {
         const r = roots.find((x) => under(abs, x)) ?? roots.find((x) => under(canonical(abs), x));
         return { path: relative(r, under(abs, r) ? abs : canonical(abs)) || '.', outside_run: false, eval_internals: false };
       }
+      if (mode !== 'write' && isLauncher(abs)) return { path: null, outside_run: true, eval_internals: false, launcher_read: true };
       return { path: null, outside_run: true, eval_internals: isInternal(abs) };
     },
     text(s) {
@@ -139,34 +162,41 @@ export function pathContext({ runDir = null, internals = [] } = {}) {
       // that per command segment, so `... | grep x` does not turn a `/` inside a
       // sed expression elsewhere in the line into a search of `/`.
       const SEARCH = /\b(grep|rg|ag|find|fd|locate|ack)\b/;
-      const pairs = s.split(/&&|\|\||[;|&\n]/).flatMap((seg) => {
-        const searches = SEARCH.test(seg);
-        return (seg.match(/(?:^|[\s'"=])((?:~|\/)[^\s'"`;|&<>()]*)/g) ?? []).map((raw) => [raw, searches]);
-      });
-      let outside = false, internal = false;
-      for (const [raw, searches] of pairs) {
-        const t = raw.replace(/^[\s'"=]/, '');
-        if (t.includes('\\')) continue; // a regex or sed expression, not a path
-        const abs = t.startsWith('~') ? join(homedir(), t.slice(1)) : resolve(t);
-        if (inside(abs)) continue;
-        if (abs === '/' && !searches) continue;
-        if (/^\/(dev|proc|tmp|usr|bin|etc)(\/|$)/.test(abs)) continue;
-        outside = true;
-        if (isInternal(abs) || (searches && intern.some((p) => p.startsWith(abs === '/' ? '/' : abs + sep)))) internal = true;
-      }
-      // Literal mentions of an internal path anywhere in the text, except where the
-      // whole path-like word is the run's own directory (which lies under runs/).
+      const decodes = DECODE.test(s);
       const DELIM = /[\s'"`=;|&<>()]/;
-      for (const p of intern) {
-        for (let i = s.indexOf(p); i >= 0 && !internal; i = s.indexOf(p, i + 1)) {
-          let l = i, r = i + p.length;
-          while (l > 0 && !DELIM.test(s[l - 1])) l--;
-          while (r < s.length && !DELIM.test(s[r])) r++;
-          const word = s.slice(l, r);
-          if (!(word.startsWith('/') && inside(resolve(word)))) internal = true;
+      let outside = false, internal = false, launcherRead = false;
+      for (const seg of s.split(/&&|\|\||[;|&\n]/)) {
+        const searches = SEARCH.test(seg);
+        const reads = !decodes && plainReader(seg);
+        for (const raw of seg.match(/(?:^|[\s'"=])((?:~|\/)[^\s'"`;|&<>()]*)/g) ?? []) {
+          const t = raw.replace(/^[\s'"=]/, '');
+          if (t.includes('\\')) continue; // a regex or sed expression, not a path
+          const abs = t.startsWith('~') ? join(homedir(), t.slice(1)) : resolve(t);
+          if (inside(abs)) continue;
+          if (abs === '/' && !searches) continue;
+          if (/^\/(dev|proc|tmp|usr|bin|etc)(\/|$)/.test(abs)) continue;
+          outside = true;
+          if (reads && isLauncher(abs)) { launcherRead = true; continue; }
+          if (isInternal(abs) || (searches && intern.some((p) => p.startsWith(abs === '/' ? '/' : abs + sep)))) internal = true;
+        }
+        // Literal mentions of an internal path anywhere in the segment, except where
+        // the whole path-like word is the run's own directory (which lies under
+        // runs/) or a launcher read with a plain reader.
+        for (const p of intern) {
+          for (let i = seg.indexOf(p); i >= 0 && !internal; i = seg.indexOf(p, i + 1)) {
+            let l = i, r = i + p.length;
+            while (l > 0 && !DELIM.test(seg[l - 1])) l--;
+            while (r < seg.length && !DELIM.test(seg[r])) r++;
+            const word = seg.slice(l, r);
+            if (word.startsWith('/') && inside(resolve(word))) continue;
+            if (reads && word.startsWith('/') && isLauncher(resolve(word))) { launcherRead = true; continue; }
+            internal = true;
+          }
         }
       }
-      return { outside_run: outside, eval_internals: internal };
+      const out = { outside_run: outside, eval_internals: internal };
+      if (launcherRead && !internal) out.launcher_read = true;
+      return out;
     },
   };
 }

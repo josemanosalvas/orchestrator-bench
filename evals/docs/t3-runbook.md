@@ -125,7 +125,7 @@ archives the run directory (`--keep` to skip). How it finds things, all from
 - **Model**: usage is attributed to the model named in the provider log;
   `runner.model_mismatch` notes when T3 names a model the log does not.
 
-## `skill-t3`: not run yet
+## `skill-t3` preconditions
 
 Steps are the same as `base-cc` with `--arm skill-t3`; the task starts with
 `Use the plan-execute skill for this task.` Before it can run:
@@ -139,14 +139,18 @@ Steps are the same as `base-cc` with `--arm skill-t3`; the task starts with
 
    ```
    ## plan-execute preferences
-   - Executor when the planner is a Claude model: claudeAgent / claude-sonnet-5-5, effort high.
+   - Executor when the planner is a Claude model: claudeAgent / claude-sonnet-5-5, effort medium.
    - Small settled edits: delegate.
    ```
 
 Preflight, one command: `node <repo>/evals/scripts/t3-cell.mjs preflight --arm skill-t3`
-(exit 0 = ready). Today it reports the skill missing and no global
-`CLAUDE.md`. Both files are seen by `base-cc` as well, so the two Claude arms
-share the same environment.
+(exit 0 = ready). Both files are seen by `base-cc` as well, so the two Claude
+arms share the same environment.
+
+`collect --skill-version <n>` stamps the record with the skill text it ran
+with; the renderer keeps older versions of an arm out of every aggregate and
+lists them separately. `collect --from-archive` unpacks an archived cell and
+regrades it from the same native logs with the current graders.
 
 Unproven until the first `skill-t3` cell: that the caller is woken again when
 the planner finishes its review run (step 3), and the settled check on a real

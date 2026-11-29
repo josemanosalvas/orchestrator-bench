@@ -18,7 +18,7 @@ import { archiveRun } from '../lib/archive.mjs';
 import { gradeRun } from '../lib/grade.mjs';
 import { EVALS_ROOT, evalsHome, runPaths } from '../lib/paths.mjs';
 import { authReady, piArgs, piEnv, prepareAgentDir, runPiRpc } from '../lib/pi-runner.mjs';
-import { internalsFor } from '../lib/telemetry/internals.mjs';
+import { pathOptsFor } from '../lib/telemetry/internals.mjs';
 import { normalisePi, normalisePiSession, piPromptFingerprint } from '../lib/telemetry/pi.mjs';
 import { cleanEnv, parseArgs } from '../lib/util.mjs';
 
@@ -85,7 +85,7 @@ const sessionFile = run.session_file && existsSync(run.session_file) ? run.sessi
 const sessionText = sessionFile ? readFileSync(sessionFile, 'utf8') : null;
 const telemetryText = existsSync(files.telemetry) ? readFileSync(files.telemetry, 'utf8') : '';
 const usage = normalisePi(telemetryText, { sessionText });
-const events = sessionText ? normalisePiSession(sessionText, { runDir: manifest.runDir, internals: internalsFor(manifest) }).events : null;
+const events = sessionText ? normalisePiSession(sessionText, pathOptsFor(manifest)).events : null;
 const dump = (rows) => rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : '');
 writeFileSync(files.usage, dump(usage.usage));
 if (events) writeFileSync(files.events, dump(events));
@@ -113,7 +113,11 @@ appendFileSync(out, JSON.stringify(record) + '\n');
 if (!a.keep) archiveRun(manifest);
 
 const failed = record.primary.filter((k) => record.checks[k]?.pass !== true);
-const tok = (k) => (record.usage?.by_model_phase ?? []).reduce((s, r) => s + (r[k] ?? 0), 0);
+// A counter no source of the run reports prints as `-`, not 0.
+const tok = (k) => {
+  const rows = record.usage?.by_model_phase ?? [];
+  return rows.some((r) => r[k] != null) ? rows.reduce((s, r) => s + (r[k] ?? 0), 0) : '-';
+};
 log(`${record.run_id}: ${record.pass ? 'PASS' : 'FAIL'}${failed.length ? ` (${failed.join(', ')})` : ''}; exit ${run.exit}; ${Math.round((record.wall_clock_ms ?? 0) / 1000)}s; tokens in ${tok('uncached_input')} cr ${tok('cache_read')} cw ${tok('cache_write')} out ${tok('output')}; est $${record.usage?.cost_usd_est ?? '?'}`);
 log(`record appended to ${out}`);
 process.exit(run.exit === 'done' ? 0 : 2);

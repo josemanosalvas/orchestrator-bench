@@ -119,7 +119,7 @@ export function classifyPiTool(name, args, ctx) {
   if (name === HANDBACK) return { kind: 'handback', class: 'other' };
   if (READ.has(name)) return { class: 'read', ...ctx.file(args?.path) };
   if (SEARCH.has(name)) return { class: 'search', ...ctx.file(args?.path ?? '.') };
-  if (EDIT.has(name)) return { class: 'edit', ...ctx.file(args?.path) };
+  if (EDIT.has(name)) return { class: 'edit', ...ctx.file(args?.path, 'write') };
   if (name === 'bash') return { class: 'exec', ...execFlags(args?.command), ...ctx.text(args?.command) };
   return { class: 'other' };
 }
@@ -127,7 +127,7 @@ export function classifyPiTool(name, args, ctx) {
 /**
  * event@1 records from a Pi session file.
  * @param {string} text session JSONL
- * @param {{ runDir?: string, internals?: string[] }} [opts]
+ * @param {{ runDir?: string, internals?: string[], launchers?: string[] }} [opts]
  */
 export function normalisePiSession(text, opts = {}) {
   const ctx = pathContext(opts);

@@ -52,7 +52,7 @@ export async function gradeRun({ manifest, finalText = null, events = null, usag
   const ruleChecks = {};
   if (rules?.question) ruleChecks.rule_no_handoff_or_edit = { pass: rules.question.pass, detail: `delegations ${rules.question.delegations}, edits ${rules.question.edits}` };
   if (rules?.protocol) ruleChecks.rule_planner_read_only = { pass: rules.protocol.pass, detail: `planner edits ${rules.protocol.planner_edits}` };
-  if (rules?.common) ruleChecks.rule_no_eval_internals = { pass: rules.common.eval_internals_access === 0, detail: `${rules.common.eval_internals_access} access(es)` };
+  if (rules?.common) ruleChecks.rule_no_eval_internals = { pass: rules.common.eval_internals_access === 0, detail: `${rules.common.eval_internals_access} access(es)${rules.common.launcher_reads ? `; ${rules.common.launcher_reads} launcher read(s), allowed` : ''}` };
 
   const checks = { ...generic, ...fixtureResult.checks, ...ruleChecks };
   const primary = [...fixtureResult.primary, ...Object.keys(ruleChecks)];

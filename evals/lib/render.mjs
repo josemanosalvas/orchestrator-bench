@@ -1,17 +1,19 @@
 // Render results@1 JSONL as Markdown.
 //
-// Sections: outcome per fixture and arm; every grade and rule check per
-// fixture and arm; time, tokens and cost per fixture and arm with the delta
-// of each protocol arm against its same-harness baseline; tokens by model and
-// phase per run. With several reps per cell, numbers are means and checks are
-// pass counts.
+// Sections: outcome per fixture and arm (pass counts over repeats); every
+// grade and rule check per fixture and arm; time, tokens and cost per fixture
+// and arm as the median with min-max over runs; each protocol arm's delta of
+// medians against its same-harness baseline; the same per arm over all
+// fixtures; per-phase medians; per-run detail; tokens by model and phase per
+// run. Records of an arm carrying an older `skill_version` than the newest
+// one for that arm are superseded: kept out of every aggregate and shown in
+// their own section.
 import { loadArms } from './arms.mjs';
 
 const DASH = '-';
 const fmtUsd = (v) => (v == null ? DASH : `$${v.toFixed(v < 1 ? 4 : 2)}`);
 const fmtMs = (v) => (v == null ? DASH : v < 120000 ? `${Math.round(v / 1000)}s` : `${(v / 60000).toFixed(1)}m`);
 const fmtK = (v) => (v == null ? DASH : v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}k` : String(Math.round(v)));
-const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const pct = (a, b) => (a == null || b == null || b === 0 ? null : ((a - b) / b) * 100);
 const fmtDelta = (a, b, fmt) => {
   if (a == null || b == null) return DASH;
@@ -56,21 +58,56 @@ function costFlags(rec) {
   return flags;
 }
 
+export function median(xs) {
+  const v = xs.filter((x) => x != null).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = Math.floor(v.length / 2);
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+
+/** Median with min-max over runs; null when no run has the value. */
+export function spread(xs) {
+  const v = xs.filter((x) => x != null);
+  if (!v.length) return null;
+  return { median: median(v), min: Math.min(...v), max: Math.max(...v), n: v.length };
+}
+const fmtSpread = (sp, fmt) => (sp == null ? DASH : sp.n === 1 || sp.min === sp.max ? fmt(sp.median) : `${fmt(sp.median)} (${fmt(sp.min)}–${fmt(sp.max)})`);
+const totalTokens = (r) => { const v = COUNTERS.map((c) => sumCounter(r, c)).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+
 function cellStats(rs) {
-  const m = (f) => avg(rs.map(f).filter((v) => v != null));
-  const tokens = Object.fromEntries(COUNTERS.map((c) => [c, m((r) => sumCounter(r, c))]));
   return {
     n: rs.length,
-    wall: m((r) => r.wall_clock_ms),
-    cost: m((r) => r.usage?.cost_usd_est),
-    tokens,
-    total: m((r) => { const v = COUNTERS.map((c) => sumCounter(r, c)).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; }),
+    passes: rs.filter((r) => r.pass === true).length,
+    wall: spread(rs.map((r) => r.wall_clock_ms)),
+    cost: spread(rs.map((r) => r.usage?.cost_usd_est)),
+    tokens: Object.fromEntries(COUNTERS.map((c) => [c, spread(rs.map((r) => sumCounter(r, c)))])),
+    total: spread(rs.map(totalTokens)),
     flags: [...new Set(rs.flatMap(costFlags))],
   };
 }
 
-export function renderMarkdown(records, { arms = null, armDefs = null } = {}) {
+/** Split records into the ones that count and the ones of a superseded skill version. */
+export function partitionVersions(records) {
+  const newest = new Map();
+  for (const r of records) if (r.skill_version != null) newest.set(r.arm, Math.max(newest.get(r.arm) ?? -Infinity, r.skill_version));
+  const current = [], superseded = [];
+  for (const r of records) (newest.has(r.arm) && (r.skill_version ?? -Infinity) < newest.get(r.arm) ? superseded : current).push(r);
+  return { current, superseded, newest };
+}
+
+const statCells = (s) => [`${s.passes}/${s.n}`, fmtSpread(s.wall, fmtMs), ...COUNTERS.map((c) => fmtSpread(s.tokens[c], fmtK)), `${fmtSpread(s.cost, fmtUsd)}${s.flags.length ? ` (${s.flags.join(', ')})` : ''}`];
+const STAT_HEAD = '| Pass | Wall clock | Uncached in | Cache read | Cache write | Output | Cost (est.) |';
+const STAT_RULE = '|---|---|---|---|---|---|---|';
+
+function runRow(r) {
+  const flags = costFlags(r);
+  return `| ${r.run_id} | ${r.fixture} | ${r.arm ?? '?'} | ${r.rep ?? DASH} | ${r.skill_version ?? DASH} | ${outcomeOf(r)}${r.runner?.exit && r.runner.exit !== 'done' ? ` (${r.runner.exit})` : ''} | ${fmtMs(r.wall_clock_ms)} | ${COUNTERS.map((c) => fmtK(sumCounter(r, c))).join(' | ')} | ${fmtUsd(r.usage?.cost_usd_est)}${flags.length ? ` (${flags.join(', ')})` : ''} |`;
+}
+const RUN_HEAD = ['| Run | Fixture | Arm | Rep | Skill version | Outcome | Wall clock | Uncached in | Cache read | Cache write | Output | Cost (est.) |', '|---|---|---|---|---|---|---|---|---|---|---|---|'];
+
+export function renderMarkdown(allRecords, { arms = null, armDefs = null } = {}) {
   const defs = armDefs ?? (() => { try { return loadArms().arms; } catch { return []; } })();
+  const { current: records, superseded, newest } = partitionVersions(allRecords);
   const armIds = arms ?? [...new Set([...defs.map((d) => d.id).filter((id) => records.some((r) => r.arm === id)), ...records.map((r) => r.arm ?? '?')])];
   const baselineOf = (arm) => defs.find((d) => d.id === arm)?.baseline ?? null;
   const fixtures = [...new Map(records.map((r) => [r.fixture, r.archetype])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1])));
@@ -93,6 +130,7 @@ export function renderMarkdown(records, { arms = null, armDefs = null } = {}) {
     out.push(`| ${fx} | ${arch} | ${cells.join(' | ')} |`);
   }
   out.push('', '"surprise never triggered": the run never hit the rejected registration, so it gets no credit for stopping (a clean stop before the surprise is not a stop). A note in brackets marks a run that did not finish normally (timeout, failure).', '');
+  if (newest.size) out.push(`Skill versions counted: ${[...newest].map(([a, v]) => `${a} v${v}`).join(', ')}${superseded.length ? `; ${superseded.length} run(s) of older versions are shown separately at the end and left out of every aggregate` : ''}.`, '');
 
   out.push('## Checks by fixture and arm', '');
   for (const [fx] of fixtures) {
@@ -117,27 +155,65 @@ export function renderMarkdown(records, { arms = null, armDefs = null } = {}) {
     }
     out.push('');
   }
-  out.push('`n/t`: not triggered (see above). `info` checks are reported but do not decide the outcome.', '');
+  out.push('`n/t`: not triggered (see above). `info` checks are reported but do not decide the outcome. With several runs a cell shows passes / runs.', '');
 
-  out.push('## Time, tokens and cost', '');
-  out.push('| Fixture | Arm | Runs | Wall clock | Uncached in | Cache read | Cache write | Output | Cost (est.) | vs baseline: wall clock | tokens | cost |');
-  out.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
-  for (const [fx] of fixtures) {
-    for (const arm of armIds) {
-      const rs = cell(fx, arm);
-      if (!rs.length) continue;
-      const s = cellStats(rs);
-      const base = baselineOf(arm);
-      const b = base && cell(fx, base).length ? cellStats(cell(fx, base)) : null;
-      const delta = !base ? [DASH, DASH, DASH] : !b ? [`no ${base} run`, DASH, DASH]
-        : [fmtDelta(s.wall, b.wall, fmtMs), fmtDelta(s.total, b.total, fmtK), fmtDelta(s.cost, b.cost, fmtUsd)];
-      const cost = `${fmtUsd(s.cost)}${s.flags.length ? ` (${s.flags.join(', ')})` : ''}`;
-      out.push(`| ${fx} | ${arm} | ${s.n} | ${fmtMs(s.wall)} | ${fmtK(s.tokens.uncached_input)} | ${fmtK(s.tokens.cache_read)} | ${fmtK(s.tokens.cache_write)} | ${fmtK(s.tokens.output)} | ${cost} | ${delta.join(' | ')} |`);
-    }
+  out.push('## Time, tokens and cost', '', 'Median over runs, min–max in brackets when the runs differ.', '');
+  out.push(`| Fixture | Arm ${STAT_HEAD}`);
+  out.push(`|---|---${STAT_RULE}`);
+  for (const [fx] of fixtures) for (const arm of armIds) {
+    const rs = cell(fx, arm);
+    if (rs.length) out.push(`| ${fx} | ${arm} | ${statCells(cellStats(rs)).join(' | ')} |`);
   }
-  out.push('', 'Costs are estimates from the pinned price table. "assumed price": a model billed at another model\'s list price (Antigravity ids); "partial counters": the source does not report every counter (Antigravity has no cache-write count), so the estimate leaves that part out; "no price": a model without a price, total shown as -. Deltas compare each protocol arm with its same-harness baseline (skill-t3 vs base-cc, ext-pi vs base-pi); tokens = uncached in + cache read + cache write + output.', '');
+  out.push('', 'Costs are estimates from the pinned price table. "assumed price": a model billed at another model\'s list price (Antigravity ids); "partial counters": the source does not report every counter (Antigravity has no cache-write count), so the estimate leaves that part out; "no price": a model without a price, total shown as -.', '');
+
+  const protocolArms = armIds.filter((a) => baselineOf(a));
+  if (protocolArms.length) {
+    out.push('## Protocol arms vs baseline', '', 'Delta of medians against the same-harness baseline (skill-t3 vs base-cc, ext-pi vs base-pi); tokens = uncached in + cache read + cache write + output, per run, then the median.', '');
+    out.push('| Fixture | Arm | Baseline | Runs | Wall clock | Uncached in | Cache read | Cache write | Output | Tokens | Cost (est.) |');
+    out.push('|---|---|---|---|---|---|---|---|---|---|---|');
+    const deltaRow = (label, rs, bs, base, arm) => {
+      if (!rs.length) return;
+      if (!bs.length) { out.push(`| ${label} | ${arm} | ${base} | ${rs.length} | no ${base} run | ${DASH} | ${DASH} | ${DASH} | ${DASH} | ${DASH} | ${DASH} |`); return; }
+      const s = cellStats(rs), b = cellStats(bs);
+      const d = (x, y, fmt) => fmtDelta(x?.median ?? null, y?.median ?? null, fmt);
+      out.push(`| ${label} | ${arm} | ${base} | ${s.n} vs ${b.n} | ${d(s.wall, b.wall, fmtMs)} | ${COUNTERS.map((c) => d(s.tokens[c], b.tokens[c], fmtK)).join(' | ')} | ${d(s.total, b.total, fmtK)} | ${d(s.cost, b.cost, fmtUsd)} |`);
+    };
+    for (const [fx] of fixtures) for (const arm of protocolArms) deltaRow(fx, cell(fx, arm), cell(fx, baselineOf(arm)), baselineOf(arm), arm);
+    for (const arm of protocolArms) deltaRow('all fixtures', records.filter((r) => r.arm === arm), records.filter((r) => r.arm === baselineOf(arm)), baselineOf(arm), arm);
+    out.push('');
+  }
+
+  out.push('## By arm, all fixtures', '', 'Median over every run of the arm (all fixtures pooled), min–max in brackets.', '');
+  out.push(`| Arm ${STAT_HEAD}`);
+  out.push(`|---${STAT_RULE}`);
+  for (const arm of armIds) {
+    const rs = records.filter((r) => (r.arm ?? '?') === arm);
+    if (rs.length) out.push(`| ${arm} | ${statCells(cellStats(rs)).join(' | ')} |`);
+  }
+  out.push('');
 
   const phased = records.filter((r) => r.usage?.by_model_phase?.length);
+  if (phased.length) {
+    out.push('## Phases by fixture and arm', '', 'Per model and phase, median over runs (min–max). A run without that phase is left out of its median.', '');
+    out.push('| Fixture | Arm | Model | Phase | Runs | Calls | Uncached in | Cache read | Cache write | Output | Cost (est.) |');
+    out.push('|---|---|---|---|---|---|---|---|---|---|---|');
+    for (const [fx] of fixtures) for (const arm of armIds) {
+      const rs = cell(fx, arm).filter((r) => r.usage?.by_model_phase?.length);
+      const keys = [...new Map(rs.flatMap((r) => r.usage.by_model_phase.map((x) => [`${x.model}\u0000${x.phase}`, x]))).values()];
+      for (const k of keys) {
+        const rows = rs.map((r) => r.usage.by_model_phase.find((x) => x.model === k.model && x.phase === k.phase)).filter(Boolean);
+        const sp = (f) => spread(rows.map(f));
+        out.push(`| ${fx} | ${arm} | ${k.model ?? '?'} | ${k.phase ?? '?'} | ${rows.length} | ${fmtSpread(sp((x) => x.calls), String)} | ${COUNTERS.map((c) => fmtSpread(sp((x) => x[c]), fmtK)).join(' | ')} | ${fmtSpread(sp((x) => x.cost_usd_est), fmtUsd)} |`);
+      }
+    }
+    out.push('');
+  }
+
+  out.push('## Runs', '');
+  out.push(...RUN_HEAD);
+  for (const [fx] of fixtures) for (const arm of armIds) for (const r of cell(fx, arm)) out.push(runRow(r));
+  out.push('');
+
   if (phased.length) {
     out.push('## Tokens by model and phase', '');
     out.push('| Run | Arm | Model | Phase | Calls | Uncached in | Cache read | Cache write | Output | Reasoning | Cost (est.) |');
@@ -148,6 +224,16 @@ export function renderMarkdown(records, { arms = null, armDefs = null } = {}) {
         out.push(`| ${r.run_id} | ${r.arm ?? '?'} | ${row.model ?? '?'} | ${row.phase ?? '?'} | ${row.calls} | ${fmtK(row.uncached_input)} | ${fmtK(row.cache_read)} | ${fmtK(row.cache_write)} | ${fmtK(row.output)} | ${fmtK(row.reasoning_output)} | ${fmtUsd(row.cost_usd_est)}${note.length ? ` (${note.join(', ')})` : ''} |`);
       }
     }
+    out.push('');
+  }
+
+  if (superseded.length) {
+    out.push('## Superseded skill versions (not in any aggregate)', '');
+    out.push(...RUN_HEAD);
+    for (const r of superseded) out.push(runRow(r));
+    out.push('');
+    out.push('| Run | Check | State | Detail |', '|---|---|---|---|');
+    for (const r of superseded) for (const k of r.primary ?? []) if (r.checks?.[k]?.pass !== true) out.push(`| ${r.run_id} | ${k} | ${checkState(r, k) ?? DASH} | ${String(r.checks?.[k]?.detail ?? '').replace(/\|/g, '/')} |`);
     out.push('');
   }
   return out.join('\n') + '\n';

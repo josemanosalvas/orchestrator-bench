@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { normaliseAntigravity, normaliseClaudeCode, normaliseCodex, normalisePi } from '../lib/telemetry/index.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
-import { internalsFor } from '../lib/telemetry/internals.mjs';
+import { pathOptsFor } from '../lib/telemetry/internals.mjs';
 import { normalisePiSession } from '../lib/telemetry/pi.mjs';
 import { runPaths } from '../lib/paths.mjs';
 import { parseArgs } from '../lib/util.mjs';
@@ -19,7 +19,7 @@ import { parseArgs } from '../lib/util.mjs';
 const a = parseArgs(process.argv.slice(2), { file: 'list' });
 const manifest = a['run-id'] ? JSON.parse(readFileSync(runPaths(a['run-id']).manifest, 'utf8')) : null;
 // node:sqlite is only loaded for the T3 join (it prints an experimental warning).
-const opts = { phase: a.phase ?? 'solo', runDir: manifest?.runDir ?? null, internals: internalsFor(manifest) };
+const opts = { phase: a.phase ?? 'solo', ...pathOptsFor(manifest) };
 let usage = [], events = [];
 
 if (a['t3-thread']) {

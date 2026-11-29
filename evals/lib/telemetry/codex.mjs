@@ -44,7 +44,7 @@ function classifyCommandItem(item, ctx) {
 
 /**
  * @param {string} text JSONL content of one rollout file
- * @param {{ phase?: string, runDir?: string, internals?: string[] }} [opts]
+ * @param {{ phase?: string, runDir?: string, internals?: string[], launchers?: string[] }} [opts]
  */
 export function normaliseCodex(text, opts = {}) {
   const ctx = pathContext(opts);
@@ -89,7 +89,7 @@ export function normaliseCodex(text, opts = {}) {
         events.push(makeEvent({ ts, source: 'codex', provider, model, phase, kind: 'tool_call', tool: 'command', ...classifyCommandItem(it, ctx) }));
       } else if (/^(FileChange|PatchApply)/.test(it.type)) {
         const file = it.changes?.[0]?.path ?? it.path ?? null;
-        events.push(makeEvent({ ts, source: 'codex', provider, model, phase, kind: 'tool_call', tool: it.type, class: 'edit', ...ctx.file(file) }));
+        events.push(makeEvent({ ts, source: 'codex', provider, model, phase, kind: 'tool_call', tool: it.type, class: 'edit', ...ctx.file(file, 'write') }));
       } else if (it.type === 'AgentMessage') {
         lastFinal = { ts: p.completed_at_ms ? new Date(p.completed_at_ms).toISOString() : r.timestamp, model };
       }

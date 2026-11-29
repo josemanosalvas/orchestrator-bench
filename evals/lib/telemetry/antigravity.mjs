@@ -30,7 +30,7 @@ export function classifyTool(name, rawArgs, ctx) {
   if (name === 'request_plan_review') return { kind: 'handback', class: 'other' };
   if (READ.has(name)) return { class: 'read', ...ctx.file(args?.Path ?? args?.path) };
   if (SEARCH.has(name)) return { class: 'search', ...ctx.file(args?.Path ?? args?.SearchPath ?? args?.path) };
-  if (EDIT.has(name)) return { class: 'edit', ...ctx.file(args?.Path ?? args?.TargetFile ?? args?.path) };
+  if (EDIT.has(name)) return { class: 'edit', ...ctx.file(args?.Path ?? args?.TargetFile ?? args?.path, 'write') };
   if (name === 'run_command') return { class: 'exec', ...execFlags(args?.CommandLine), ...ctx.text(args?.CommandLine) };
   if (name === 'search_web' || name === 'read_url_content') return { class: 'web' };
   return { class: 'other' };
@@ -45,7 +45,7 @@ export function defaultPhaseOf(model) {
 
 /**
  * @param {string} text JSONL content of one transcript.jsonl
- * @param {{ conversationId?: string, phaseOf?: (model: string) => string|null, runDir?: string, internals?: string[] }} [opts]
+ * @param {{ conversationId?: string, phaseOf?: (model: string) => string|null, runDir?: string, internals?: string[], launchers?: string[] }} [opts]
  */
 export function normaliseAntigravity(text, opts = {}) {
   const ctx = pathContext(opts);

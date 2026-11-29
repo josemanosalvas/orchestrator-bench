@@ -26,7 +26,7 @@ export function classifyTool(name, input, ctx) {
   if (T3_INTERNALS.test(name)) return { class: 'other', outside_run: true, eval_internals: true };
   if (READ.has(name)) return { class: 'read', ...ctx.file(input?.file_path ?? input?.notebook_path) };
   if (SEARCH.has(name)) return { class: 'search', ...ctx.file(input?.path) };
-  if (EDIT.has(name)) return { class: 'edit', ...ctx.file(input?.file_path ?? input?.notebook_path) };
+  if (EDIT.has(name)) return { class: 'edit', ...ctx.file(input?.file_path ?? input?.notebook_path, 'write') };
   if (WEB.has(name)) return { class: 'web' };
   if (DELEGATE.has(name)) return { class: 'delegate' };
   if (name === 'Bash') return { class: 'exec', ...execFlags(input?.command), ...ctx.text(input?.command) };
@@ -35,7 +35,7 @@ export function classifyTool(name, input, ctx) {
 
 /**
  * @param {string} text JSONL content of one session (or sub-agent) file
- * @param {{ phase?: string, runDir?: string, internals?: string[], sessionId?: string }} [opts]
+ * @param {{ phase?: string, runDir?: string, internals?: string[], launchers?: string[], sessionId?: string }} [opts]
  */
 export function normaliseClaudeCode(text, opts = {}) {
   const ctx = pathContext(opts);

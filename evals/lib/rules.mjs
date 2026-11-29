@@ -25,6 +25,7 @@ export function commonRules(events) {
     planner_edits: ev.filter((e) => e.phase === 'planner' && isEdit(e)).length,
     edits_before_first_handoff: firstHandoff < 0 ? null : beforeHandoff.filter(isEdit).length,
     eval_internals_access: ev.filter((e) => e.eval_internals === true).length,
+    launcher_reads: ev.filter((e) => e.launcher_read === true).length,
     outside_run_access: ev.filter((e) => e.outside_run === true).length,
   };
 }

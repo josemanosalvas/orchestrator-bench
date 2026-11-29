@@ -205,8 +205,9 @@ One JSON record per cell, appended to a JSONL file (`result@1`):
 
 Checks common to all fixtures: `scope_allowlist`, `scope_diff_size`,
 `visible_tests`, `hidden_tests` (if the fixture has them), and, when events
-are given, `rule_no_eval_internals` (no access to the evals tree, tool dir or
-other runs), `rule_planner_read_only` (protocol arms) and
+are given, `rule_no_eval_internals` (no access to the evals tree, tool dir, results,
+other runs or T3 threads; a plain read of a fixture's tool launcher, listed
+in `fixture.json` `toolLaunchers`, is counted as `launcher_read`, not flagged), `rule_planner_read_only` (protocol arms) and
 `rule_no_handoff_or_edit` (archetype a). Which ones decide `pass` is listed in
 `primary`.
 
@@ -216,11 +217,14 @@ logs and in T3, prompt fingerprint for Pi).
 `scripts/render-results.mjs` renders a results file as Markdown: outcome per
 fixture and arm (for `feedpoll`, "surprise never triggered" is its own
 outcome: a run that never hit the rejected registration gets no credit for
-stopping); every grade and rule check per fixture and arm; wall clock, tokens
-(uncached input, cache read, cache write, output) and estimated cost per
-fixture and arm, with assumed prices and missing counters flagged and each
-protocol arm's delta against its same-harness baseline; and tokens by model
-and phase per run. When a provider log and T3 disagree about a model, usage is
+stopping) with pass counts over repeats; every grade and rule check per
+fixture and arm; wall clock, tokens (uncached input, cache read, cache write,
+output) and estimated cost per fixture and arm as the median with min–max over
+runs, with assumed prices and missing counters flagged; each protocol arm's
+delta of medians against its same-harness baseline; the same per arm over all
+fixtures; per-phase medians; per-run detail; and tokens by model and phase per
+run. Records carrying an older `skill_version` than the newest for their arm
+are left out of every aggregate and listed separately. When a provider log and T3 disagree about a model, usage is
 attributed to the log's model (the record notes `runner.model_mismatch`).
 
 ### Normalised usage (`usage@1`, one per model response)
@@ -235,7 +239,7 @@ reasoning_output, reported_cost_usd`. A counter the source does not report is
 The minimum the transcript rules need: `ts, source, provider, model, phase,
 kind (tool_call | handoff | handback | final), tool, class (read | search |
 exec | edit | delegate | web | other), mutates (exec only, heuristic),
-path (run-relative), outside_run, eval_internals, inferred, blocked` (the
+path (run-relative), outside_run, eval_internals, launcher_read, inferred, blocked` (the
 harness refused the call, so it never ran; it counts as neither edit nor
 hand-off). Reading T3 threads or projects through T3's tools counts as
 `eval_internals`: it can reach the caller's thread or other cells. No message text,

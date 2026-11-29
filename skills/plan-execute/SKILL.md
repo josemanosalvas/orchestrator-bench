@@ -22,8 +22,9 @@ A user message, at any point, means plan. A child's completion means review
 (see Review turn).
 
 Planning leaves the workspace untouched: reading, searching, `git diff`, test
-runs, builds and queries are fine; every change is the executor's. Nothing
-enforces this; you keep it.
+runs, builds and queries are fine; every change is the executor's. Compare
+against the base with `git show <base>:<path>` or `git diff <base>`, never
+`git stash` or a checkout. Nothing enforces this; you keep it.
 
 - Nothing to do (question, review, explanation): answer directly. No brief,
   no child.
