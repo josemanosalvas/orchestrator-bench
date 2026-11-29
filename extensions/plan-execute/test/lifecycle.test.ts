@@ -74,11 +74,11 @@ describe("plan → execute", () => {
 		assert.equal(types[types.length - 1], "workflow_done");
 		const msgs = tel.filter((r) => r.type === "assistant_message");
 		assert.deepEqual(
-			msgs.map((r) => [r.phase, r.model]),
+			msgs.map((r) => [r.phase, r.model, r.thinking, r.enabled]),
 			[
-				["plan", PLANNER.model],
-				["execute", EXECUTOR.model],
-				["execute", EXECUTOR.model],
+				["plan", PLANNER.model, "high", true],
+				["execute", EXECUTOR.model, "low", true],
+				["execute", EXECUTOR.model, "low", true],
 			],
 		);
 		const transition = tel.find((r) => r.type === "transition");
@@ -419,6 +419,27 @@ describe("resume and fork", () => {
 		const tools = t.runtime.session.getActiveToolNames();
 		assert.ok(tools.includes("exit_plan_mode") && !tools.includes("write"), `plan tools after fork: ${tools}`);
 		assert.equal(t.runtime.session.model?.id, PLANNER.model, "model reconciled with the restored plan phase");
+	});
+});
+
+describe("tree navigation", () => {
+	it("rebuilds state from the branch on session_tree", async () => {
+		const t = await harness();
+		t.script([
+			() => reply(toolCall("exit_plan_mode", { plan: "Write t.txt.\n\nRe-plan if: never." })),
+			() => reply("Done."),
+		]);
+		await t.promptUntilDone("Write t");
+		let tools = t.runtime.session.getActiveToolNames();
+		assert.ok(tools.includes("request_plan_review"), `execute tools before navigating: ${tools}`);
+		const planner = t.runtime.session.sessionManager
+			.getBranch()
+			.find((e) => e.type === "message" && (e as { message: { role: string } }).message.role === "assistant");
+		assert.ok(planner);
+		const result = await t.runtime.session.navigateTree(planner.id, { summarize: false });
+		assert.equal(result.cancelled, false);
+		tools = t.runtime.session.getActiveToolNames();
+		assert.ok(tools.includes("exit_plan_mode") && !tools.includes("request_plan_review"), `plan tools after navigating: ${tools}`);
 	});
 });
 

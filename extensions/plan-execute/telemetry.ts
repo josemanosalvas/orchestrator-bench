@@ -19,6 +19,8 @@ export interface UsageRecord {
 export type TelemetryRecord =
 	| {
 			type: "assistant_message";
+			/** Whether the loop was on; with it off, `phase` is just the idle default. */
+			enabled: boolean;
 			phase: "plan" | "execute";
 			planKind?: "user" | "review";
 			transitionId: number;
@@ -52,7 +54,13 @@ export type TelemetryRecord =
 			changed?: boolean;
 	  }
 	| { type: "bash_blocked"; phase: "plan"; command: string }
-	| { type: "workflow_done"; reason: "completed" | "aborted" | "switch_failed"; phase: "plan" | "execute"; transitionId: number };
+	| {
+			type: "workflow_done";
+			enabled: boolean;
+			reason: "completed" | "aborted" | "switch_failed";
+			phase: "plan" | "execute";
+			transitionId: number;
+	  };
 
 export type TelemetryWrite = TelemetryRecord & { ts: number; sessionId: string };
 

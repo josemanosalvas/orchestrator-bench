@@ -174,7 +174,7 @@ export default function planExecute(pi: ExtensionAPI): void {
 	function writeDone(ctx: ExtensionContext, reason: "completed" | "aborted" | "switch_failed"): void {
 		const data = { reason, phase: state.phase, transitionId: state.transitionId, enabled: state.enabled, ts: Date.now() };
 		pi.appendEntry(DONE_ENTRY_TYPE, data);
-		record(ctx, { type: "workflow_done", reason, phase: state.phase, transitionId: state.transitionId });
+		record(ctx, { type: "workflow_done", enabled: true, reason, phase: state.phase, transitionId: state.transitionId });
 	}
 
 	function reload(ctx: ExtensionContext): void {
@@ -346,6 +346,7 @@ export default function planExecute(pi: ExtensionAPI): void {
 		if (!telemetry.enabled) return;
 		record(ctx, {
 			type: "assistant_message",
+			enabled: state.enabled,
 			phase: state.phase,
 			planKind: state.phase === "plan" ? state.planKind : undefined,
 			transitionId: state.transitionId,
@@ -423,7 +424,15 @@ export default function planExecute(pi: ExtensionAPI): void {
 
 	pi.on("agent_settled", async (event, ctx) => {
 		if (!state.enabled) {
-			if (telemetry.enabled) record(ctx, { type: "workflow_done", reason: event.aborted ? "aborted" : "completed", phase: state.phase, transitionId: 0 });
+			if (telemetry.enabled) {
+				record(ctx, {
+					type: "workflow_done",
+					enabled: false,
+					reason: event.aborted ? "aborted" : "completed",
+					phase: state.phase,
+					transitionId: 0,
+				});
+			}
 			return;
 		}
 		const action = onSettled(state, event.aborted);

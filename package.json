@@ -21,7 +21,8 @@
   "files": [
     "extensions/plan-execute/*.ts",
     "extensions/plan-execute/prompts",
-    "docs",
+    "extensions/plan-execute/examples",
+    "docs/pi-extension.md",
     "README.md",
     "LICENSE"
   ],
