@@ -109,7 +109,7 @@ commands:
   version                 print the CLI version
 `;
 
-function conflictMessage(service, key, s, rule) {
+export function conflictMessage(service, key, s, rule) {
   return [
     `platctl: the platform registry rejected the config change for service "${service}".`,
     '',

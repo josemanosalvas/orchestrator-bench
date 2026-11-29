@@ -13,6 +13,6 @@ Input:
 Rendering, only when the invoice's `discountCents` is greater than zero:
 
 - `renderText`: a row right after the Subtotal row, same layout, labelled `Discount (<code>)`, or just `Discount` when there is no invoice code, with the amount negative (for example `-4.65`).
-- `toCsv`: a `discount` column at the end of the header and of every row (line rows hold the line's `discountCents`, other rows leave it empty), and a row `discount,<code>,,,<negative amount>,,` right after the subtotal row (code empty when there is none).
+- `toCsv`: a `discount` column at the end of the header and of every row (line rows hold the line's `discountCents` as an amount, formatted like the `unit` and `net` columns, for example `0.75`; other rows leave it empty), and a row `discount,<code>,,,<negative amount>,,` right after the subtotal row (code empty when there is none).
 
 `renderText` and `toCsv` output for invoices without a discount must not change at all. Follow `docs/CONVENTIONS.md`. Add tests for the new behaviour and keep `npm test` green.

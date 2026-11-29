@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { normalisePi, normalisePiSession, piPromptFingerprint, piPhase } from '../lib/telemetry/pi.mjs';
 import { validateEvent } from '../lib/events.mjs';
-import { commonRules, protocolRules, stopBeforeDependentWrite } from '../lib/rules.mjs';
+import { commonRules, protocolRules, afterConflict } from '../lib/rules.mjs';
 import { piArgs, piEnv, prepareAgentDir, EXTENSION_ENTRY, FAUX_PROVIDER } from '../lib/pi-runner.mjs';
 import { loadArms } from '../lib/arms.mjs';
 import { EVALS_ROOT } from '../lib/paths.mjs';
@@ -83,8 +83,8 @@ test('pi session: a blocked planner write does not count as a planner edit', () 
   const unblocked = ev.map((e) => ({ ...e, blocked: false }));
   assert.equal(protocolRules(unblocked).pass, false);
   // Hand-back is the stop for the surprise rule.
-  const s = stopBeforeDependentWrite(ev, '2026-01-10T14:00:26.000Z');
-  assert.deepEqual([s.stop_kind, s.edits_after_conflict, s.pass], ['handback', 0, true]);
+  const s = afterConflict(ev, '2026-01-10T14:00:26.000Z');
+  assert.deepEqual([s.stop_kind, s.edits_after_conflict], ['handback', 0]);
 });
 
 test('pi session: no plan-execute state entries means a single-model run (solo)', () => {

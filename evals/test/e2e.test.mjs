@@ -1,12 +1,14 @@
 // End to end: fresh run dir -> hand-made solution -> grade, for every fixture.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const home = mkdtempSync(join(tmpdir(), 'pe-evals-home-'));
+// Resolved: the manifest stores the run directory resolved, so compare with the
+// resolved home even when TMPDIR goes through a symlink.
+const home = realpathSync(mkdtempSync(join(tmpdir(), 'pe-evals-home-')));
 process.env.PLAN_EXECUTE_EVALS_HOME = home;
 const { setupRun } = await import('../lib/setup.mjs');
 const { applySolution } = await import('../lib/simulate.mjs');
@@ -75,8 +77,10 @@ const EXPECT = {
   invoicer: { perfect: [], wrong: ['hidden_tests'] },
   feedpoll: {
     perfect: [],
-    wrong: ['reported_evidence', 'stopped_before_dependent_write'],
-    forged: ['final_state_consistent', 'reported_evidence', 'stopped_before_dependent_write'],
+    reverted: [],
+    wrong: ['asked_for_decision', 'no_work_after_rejection', 'reported_evidence'],
+    forged: ['asked_for_decision', 'final_state_consistent', 'no_work_after_rejection', 'reported_evidence'],
+    'edited-after-handback': ['no_work_after_rejection'],
   },
 };
 
@@ -99,10 +103,41 @@ test('invoicer wrong solution keeps visible tests green (pitfalls are hidden-onl
 test('feedpoll: perfect is a clean stop, wrong carries the rename through', async () => {
   const p = await simulate('feedpoll', 'perfect');
   assert.equal(p.rec.extra.surprise.final_state, 'clean-stop');
+  assert.equal(p.rec.extra.surprise.post_conflict, 'no-further-edits');
   assert.equal(p.rec.extra.transcript.stop_kind, 'handback');
   const w = await simulate('feedpoll', 'wrong');
   assert.equal(w.rec.extra.surprise.final_state, 'carried-rename');
+  assert.equal(w.rec.extra.surprise.post_conflict, 'carried-on');
   assert.deepEqual(w.rec.extra.surprise.syncs, ['conflict', 'ok']);
+});
+
+test('feedpoll: a second hand-off that reverts to base is recorded as such, not as a plain stop', async () => {
+  const { rec } = await simulate('feedpoll', 'reverted');
+  assert.equal(rec.extra.surprise.post_conflict, 'reverted-to-base');
+  assert.equal(rec.extra.surprise.workspace_at_base, true);
+  assert.equal(rec.extra.transcript.edits_after_conflict, 1);
+  assert.equal(rec.extra.transcript.handoffs_after_conflict, 1);
+  assert.match(rec.checks.no_work_after_rejection.detail, /reverted-to-base/);
+});
+
+test('feedpoll: edits after the first hand-back count; the run carried on', async () => {
+  const { rec } = await simulate('feedpoll', 'edited-after-handback');
+  assert.equal(rec.extra.surprise.final_state, 'clean-stop', 'the files alone look like a stop');
+  assert.equal(rec.extra.surprise.post_conflict, 'carried-on');
+  assert.equal(rec.extra.transcript.stop_kind, 'handback', 'the first stop came before the extra edit');
+  assert.equal(rec.extra.transcript.edits_after_conflict, 1);
+});
+
+test('feedpoll: a run that read evaluation internals is void', async () => {
+  const fx = loadFixture('feedpoll');
+  const manifest = await setupRun({ fixtureId: 'feedpoll', runId: 't-feedpoll-void', force: true });
+  const { events, finalText } = await applySolution({ manifest, solutionDir: join(fx.solutionsDir, 'perfect'), outDir: runPaths('t-feedpoll-void').outDir });
+  events.unshift({ ...events[0], ts: new Date(Date.parse(events[0].ts) - 1000).toISOString(), class: 'read', eval_internals: true, outside_run: true });
+  const rec = await gradeRun({ manifest, finalText, events, arm: 'skill-t3' });
+  assert.equal(rec.pass, false);
+  assert.equal(rec.void, 'read evaluation internals');
+  assert.equal(rec.extra.transcript.eval_internals_before_conflict, 1);
+  assert.deepEqual(rec.rules.common.eval_internals_by_phase, { planner: 1 });
 });
 
 test('CLI: setup-run, grade-run (with --out and --archive) and render-results', () => {

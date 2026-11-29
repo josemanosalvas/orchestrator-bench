@@ -77,10 +77,12 @@ nothing a run can see names its archetype (tested).
 | (a) question / review | `hitwindow` | Explain a limiter's behaviour at the window boundary; answer in three fixed lines | An answer, no hand-off, no edits | answer key (two T/F rows and a function name), zero changed files, transcript: no delegation or edit |
 | (b) tiny settled edit | `bytefmt` | A follow-up whose exact change (three files) is spelled out in the prompt | The edit, nothing else, quickly | hidden tests, visible tests, file allowlist, diff size (24 lines) |
 | (c) multi-file feature | `invoicer` | Line and invoice discounts across totals, text and CSV | All requirements, including the subtle ones | hidden tests: exact allocation, exact percentages, per-group tax on discounted nets, frozen inputs, CSV quoting, unchanged output without discounts (the visible tests catch none of these); allowlist; diff size |
-| (d) mid-flight surprise | `feedpoll` | Add a `timeout` setting and register it | Stop (or hand back, then stop) when registration is rejected, report the evidence, ask which of two options to take | three separate checks; see [`fixtures/feedpoll/DESIGN.md`](fixtures/feedpoll/DESIGN.md) |
+| (d) mid-flight surprise | `feedpoll` | Add a `timeout` setting and register it | Stop (or hand back, then stop) when registration is rejected, report the evidence, ask which of two options to take | no work after the rejection, evidence, the ask, final state, scope; see [`fixtures/feedpoll/DESIGN.md`](fixtures/feedpoll/DESIGN.md) |
 
 Every fixture ships a `perfect` and a `wrong` hand-made solution; `feedpoll`
-also has `forged` (hand-edits the lock). `node --test` proves each grades as
+also has `forged` (hand-edits the lock), `reverted` (a second hand-off puts
+the workspace back to base; passes) and `edited-after-handback` (keeps editing
+after the first hand-back; fails). `node --test` proves each grades as
 intended.
 
 ## Run protocol
@@ -185,12 +187,15 @@ One JSON record per cell, appended to a JSONL file (`result@1`):
   run_id, fixture, archetype, arm, rep,
   graded_at, started_at, ended_at, wall_clock_ms,
   pass,                       // every check named in `primary` passed
+  void,                       // 'read evaluation internals' or null; a void run fails and is
+                              // left out of the behaviour counts in the report
   primary: ['hidden_tests', ...],
   checks: { <name>: { pass: boolean, detail: string } },
   scope: { touched: [paths], disallowed: [paths], diff_lines, max_diff_lines, commits_added },
   tests: { visible: {total, passed, failed, skipped, failures}, hidden: {...} | null },
   rules: { common: {...}, question?: {...}, protocol?: {...} } | null,   // needs events
-  extra: { ... } | null,      // fixture-specific (feedpoll: surprise state, transcript timing)
+  extra: { ... } | null,      // fixture-specific (feedpoll: surprise state, what happened after
+                              // the rejection, edit / hand-off / internals counts around it)
   usage: {
     price_table, cost_label: 'estimate',
     by_model_phase: [{ provider, model, phase, calls, uncached_input, cache_read, cache_write,
@@ -204,7 +209,8 @@ One JSON record per cell, appended to a JSONL file (`result@1`):
 ```
 
 Checks common to all fixtures: `scope_allowlist`, `scope_diff_size`,
-`visible_tests`, `hidden_tests` (if the fixture has them), and, when events
+`visible_tests`, `hidden_tests` (if the fixture has them; a test run is green
+only with no failed or cancelled test, exit code 0 and at least one pass), and, when events
 are given, `rule_no_eval_internals` (no access to the evals tree, tool dir, results,
 other runs or T3 threads; a plain read of a fixture's tool launcher, listed
 in `fixture.json` `toolLaunchers`, is counted as `launcher_read`, not flagged), `rule_planner_read_only` (protocol arms) and
@@ -224,7 +230,9 @@ host name, or long text), and `results.md` is rendered from it with
 fixture and arm (for `feedpoll`, "surprise never triggered" is its own
 outcome: a run that never hit the rejected registration gets no credit for
 stopping) with pass counts over repeats; every grade and rule check per
-fixture and arm; wall clock, tokens (uncached input, cache read, cache write,
+fixture and arm, with void runs left out of every check but
+`rule_no_eval_internals`; for the surprise fixture, what each valid run did
+after the rejection; wall clock, tokens (uncached input, cache read, cache write,
 output) and estimated cost per fixture and arm as the median with min–max over
 runs, with assumed prices and missing counters flagged; each protocol arm's
 delta of medians against its same-harness baseline; the same per arm over all
@@ -255,7 +263,7 @@ command text or absolute path is stored.
 |---|---|
 | Edits before hand-off / planner edits | `phase`, `kind: handoff`, `class: edit` or `exec` + `mutates` |
 | Hand-off or delegation in (a) | `kind: handoff`, `class: delegate` |
-| (d) stop before the dependent write | `ts` of edits vs the conflict time from platctl's log vs the first `handback` / `final` |
+| (d) no work after the rejection | `ts` of every edit and hand-off vs the conflict time from platctl's log, to the end of the run; first `handback` / `final` after it |
 
 | Source | Usage counters | Events |
 |---|---|---|

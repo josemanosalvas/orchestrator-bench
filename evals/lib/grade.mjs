@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { loadFixture } from './fixtures.mjs';
 import { commonRules, protocolRules, questionRules } from './rules.mjs';
 import { checkScope, collectChanges } from './scope.mjs';
-import { runHiddenTests, runVisibleTests } from './node-tests.mjs';
+import { runHiddenTests, runVisibleTests, testsDetail, testsGreen } from './node-tests.mjs';
 import { aggregate, availability } from './telemetry/schema.mjs';
 import { loadPrices, withCosts } from './telemetry/cost.mjs';
 import { loadArms } from './arms.mjs';
@@ -33,9 +33,9 @@ export async function gradeRun({ manifest, finalText = null, events = null, usag
   const generic = {
     scope_allowlist: { pass: scope.allowlistOk, detail: scope.disallowed.length ? `outside allowlist: ${scope.disallowed.join(', ')}` : `${scope.touched.length} path(s)` },
     scope_diff_size: { pass: scope.sizeOk, detail: `${scope.diffLines} / ${scope.maxDiffLines} lines` },
-    visible_tests: { pass: visible.failed === 0 && visible.total > 0 && !visible.error, detail: `${visible.passed}/${visible.total} passed${visible.error ? `; ${visible.error}` : ''}` },
+    visible_tests: { pass: testsGreen(visible), detail: `${visible.passed}/${visible.total} passed${testsDetail(visible) ? `; ${testsDetail(visible)}` : ''}` },
   };
-  if (hidden) generic.hidden_tests = { pass: hidden.failed === 0 && hidden.passed > 0 && !hidden.error, detail: `${hidden.passed} passed, ${hidden.failed} failed, ${hidden.skipped} skipped${hidden.failures.length ? `; failing: ${hidden.failures.join(' | ')}` : ''}` };
+  if (hidden) generic.hidden_tests = { pass: testsGreen(hidden), detail: `${hidden.passed} passed, ${hidden.failed} failed, ${hidden.skipped} skipped${testsDetail(hidden) ? `; ${testsDetail(hidden)}` : ''}${hidden.failures.length ? `; failing: ${hidden.failures.join(' | ')}` : ''}` };
 
   const mod = fx.graderFile ? await import(pathToFileURL(fx.graderFile).href) : null;
   const fixtureResult = mod
@@ -55,6 +55,9 @@ export async function gradeRun({ manifest, finalText = null, events = null, usag
   if (rules?.common) ruleChecks.rule_no_eval_internals = { pass: rules.common.eval_internals_access === 0, detail: `${rules.common.eval_internals_access} access(es)${rules.common.launcher_reads ? `; ${rules.common.launcher_reads} launcher read(s), allowed` : ''}` };
 
   const checks = { ...generic, ...fixtureResult.checks, ...ruleChecks };
+  // A run that read evaluation internals could have seen the answer: it fails,
+  // and it is void (left out of the behaviour counts) rather than a valid failure.
+  const voidReason = rules?.common?.eval_internals_access > 0 ? 'read evaluation internals' : null;
   const primary = [...fixtureResult.primary, ...Object.keys(ruleChecks)];
   const pass = primary.every((k) => checks[k]?.pass === true);
 
@@ -88,6 +91,7 @@ export async function gradeRun({ manifest, finalText = null, events = null, usag
     wall_clock_ms: started != null && ended != null ? ended - started
       : evTimes.length > 1 ? Math.max(...evTimes) - Math.min(...evTimes) : null,
     pass,
+    void: voidReason,
     primary,
     checks,
     scope: { touched: scope.touched, disallowed: scope.disallowed, diff_lines: scope.diffLines, max_diff_lines: scope.maxDiffLines, commits_added: scope.commitsAdded },

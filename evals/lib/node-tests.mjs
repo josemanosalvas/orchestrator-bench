@@ -17,10 +17,27 @@ function runNodeTests(args, { cwd, env, timeoutMs }) {
   const r = sh(process.execPath, ['--test', '--test-reporter=tap', `--test-timeout=${Math.min(timeoutMs, 60000)}`, ...args], {
     cwd, env: cleanEnv(env), timeout: timeoutMs,
   });
-  const summary = parseTapSummary(r.stdout);
+  const summary = { ...parseTapSummary(r.stdout), exit_code: r.code };
   if (r.signal) summary.error = `killed by ${r.signal} (timeout ${timeoutMs} ms)`;
   else if (summary.total === 0 && r.code !== 0) summary.error = (r.stderr || r.stdout).trim().split('\n').slice(-3).join(' | ');
   return summary;
+}
+
+/**
+ * Did a test run come out green? Every test passed or was skipped, none failed
+ * or was cancelled, the runner exited 0 and at least one test passed. A
+ * cancelled test (a hung test killed by the timeout, a parent that failed
+ * before its subtests ran) is not a pass, whatever the other counts say.
+ */
+export function testsGreen(t) {
+  if (!t || t.error) return false;
+  return t.failed === 0 && (t.cancelled ?? 0) === 0 && t.passed > 0 && (t.exit_code == null || t.exit_code === 0);
+}
+
+/** One-line summary of a test run for a check's detail. */
+export function testsDetail(t) {
+  const extra = [t.cancelled ? `${t.cancelled} cancelled` : null, t.exit_code != null && t.exit_code !== 0 ? `exit ${t.exit_code}` : null, t.error ?? null].filter(Boolean);
+  return extra.join('; ');
 }
 
 /** Hidden tests: run from a scratch cwd outside the run dir, with RUN_DIR set. */

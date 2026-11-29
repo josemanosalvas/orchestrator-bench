@@ -4,8 +4,9 @@ The child's whole `task` is the text below the line, filled in. Keep the
 sections marked (always). Drop any other section that would be empty.
 
 A settled follow-up shrinks to a sentence of Goal, one or two Steps, and the
-Verification; the (always) sections stay because they are all the child knows
-of its rules. A full brief fills every section, puts a check after any step
+Verification, plus the settled content itself (a drafted reply, an agreed
+text) copied verbatim under "Context you cannot see"; the (always) sections
+stay because they are all the child knows of its rules. A full brief fills every section, puts a check after any step
 whose order matters, and leads "Stop and report back if" with signs specific
 to this task. A cumulative brief adds "Already done" and keeps the base.
 
@@ -15,7 +16,7 @@ You are the executor for a task that has already been planned. The decisions
 are made; carry them out. Do the work yourself; start no sub-agents.
 
 Repository: <absolute path> (always)
-Base commit: <sha>; files already modified before this task: <list or none> (always)
+Base commit: <sha>; files already modified before this task, each with its starting diff (`git diff --stat`): <list or none> (always)
 
 ## Goal (always)
 
@@ -51,7 +52,7 @@ requirements, constraints, findings>
 ## Do not touch
 
 <files and areas outside scope, including the files already modified before
-this task>
+this task unless a step names them>
 
 ## Stop and report back if (always)
 

@@ -38,7 +38,9 @@ against the base with `git show <base>:<path>` or `git diff <base>`, never
 - **Settled**: the conversation already fixed the steps ("go with option B",
   "run the tests again", "post the reply you wrote"). Hand off straight away
   with a short brief. Investigate nothing; the executor finds mechanics such
-  as call sites.
+  as call sites. Copy the settled content itself into the brief, verbatim:
+  the drafted reply, the agreed wording, the option as the user approved it.
+  "The reply you drafted" means nothing to a child that never saw it.
 - Open decisions: investigate only what those decisions need, then write the
   full brief. Make every decision (interpretation, design, APIs, order,
   verification) for a competent engineer who cannot ask you anything.
@@ -58,15 +60,20 @@ against the base with `git show <base>:<path>` or `git diff <base>`, never
    own model on your provider, with that model's default options, and tell the
    user which model you picked. If your model is already the cheapest your
    provider offers, use it as the executor too and tell the user so. A named
-   model missing from the catalog: tell
-   the user and ask; do not substitute.
-2. Record the base: `git rev-parse HEAD` and `git status --porcelain`.
-3. Write the brief from [brief-template.md](brief-template.md). The child sees
-   none of this conversation and never sees this skill.
+   model missing from the catalog: tell the user and ask; do not substitute.
+2. Record the base: `git rev-parse HEAD`, `git status --porcelain`, and for
+   each file already modified, its starting diff (`git diff --stat -- <file>`).
+   Those files are off-limits unless a step names them; the user may well have
+   asked for edits in a dirty checkout.
+3. Read [brief-template.md](brief-template.md) and write the brief from it,
+   every hand-off. The executor's stop conditions, rules and report format
+   exist only there: include all its (always) sections. The child sees none of
+   this conversation and never sees this skill.
 4. `delegate_task` with the brief as `task`, `role: "implementation"`,
-   `isolation: "shared"`, and an explicit `target`: `providerInstanceId`,
-   `model`, and `options` (`{}` for the model's defaults; omitted options
-   inherit yours). The executor is a background agent: use `delegate_task`
+   `isolation: "shared"`, `interactionMode: "default"` (so a planner thread in
+   plan mode still starts a child that can write), and an explicit `target`:
+   `providerInstanceId`, `model`, and `options` (`{}` for the model's
+   defaults; omitted options inherit yours). The executor is a background agent: use `delegate_task`
    even where the host prefers a native sub-agent for same-provider children,
    so the user can write mid-run and you can cancel.
 5. One writing child at a time. End your turn; the child's completion wakes
@@ -78,7 +85,8 @@ You review; you do not execute. Even a one-line fix found here goes to a
 child.
 
 1. Read the report. Compare `git diff <base>` and `git status --porcelain`
-   with the brief and with any user message since. Rerun the verification when
+   with the brief and with any user message since; a file that was modified
+   before the task should still show its starting diff unless a step named it. Rerun the verification when
    the report's output is missing or doubtful.
 2. Then the first that applies:
    - Done and verified: tell the user what changed and the verification
@@ -104,7 +112,11 @@ workspace (`git status`, `git diff <base>`) rather than polling the child.
   workspace against the base. Re-plan and hand off a cumulative brief that
   states the partial work; on stop, report the state and hand off nothing.
 
-A completion notice from a child you cancelled needs no action.
+One writer at a time holds through a cancellation: start the replacement only
+once the cancelled child is confirmed stopped. If `task_status` still shows it
+working, end the turn and wait for its completion notice (no polling); then
+inspect the workspace and hand off. Otherwise a completion notice from a child
+you cancelled needs no action.
 
 ## Small settled edits inline
 

@@ -67,6 +67,12 @@ const MUTATING = [
   /\bgit\s+(-C\s+\S+\s+)?(commit|add|apply|am|checkout|switch|reset|restore|stash|rm|mv|merge|rebase|cherry-pick|revert|clean|push|tag)\b/,
   /\b(npm|pnpm|yarn)\s+(install|i|ci|add|remove|uninstall|update)\b/,
   /\bwriteFile(Sync)?\s*\(/,
+  // Writes from inline scripts (python3 - <<EOF, node -e): a file opened for
+  // writing, pathlib writes, file moves and removals.
+  /\bopen\([^)\n]*,\s*(mode\s*=\s*)?['"][rwax]?[wax]b?\+?['"]/,
+  /\.write_(text|bytes)\s*\(/,
+  /\b(shutil\.(copy\w*|move|rmtree)|os\.(remove|unlink|rename|replace|rmdir|makedirs|mkdir))\s*\(/,
+  /\b(appendFile|renameSync|unlinkSync|rmSync|mkdirSync|copyFileSync|cpSync|truncateSync)\s*\(/,
   /\bapply_patch\b/,
 ];
 // A real registry sync (feedpoll). Mutating, but whether it wrote anything is
@@ -220,7 +226,9 @@ export function pathContext({ runDir = null, internals = [], launchers = [] } = 
           const abs = t.startsWith('~') ? join(homedir(), t.slice(1)) : resolve(t);
           if (inside(abs)) continue;
           if (abs === '/' && !searches) continue;
-          if (/^\/(dev|proc|tmp|usr|bin|etc)(\/|$)/.test(abs)) continue;
+          // System and scratch paths are not outside the task, unless the evals
+          // home itself lives there (a test run with TMPDIR as its home).
+          if (/^\/(dev|proc|tmp|usr|bin|etc)(\/|$)/.test(abs) && !isInternal(abs)) continue;
           outside = true;
           if (reads && isLauncher(abs)) { launcherRead = true; continue; }
           if (isInternal(abs) || (searches && intern.some((p) => p.startsWith(abs === '/' ? '/' : abs + sep)))) internal = true;
