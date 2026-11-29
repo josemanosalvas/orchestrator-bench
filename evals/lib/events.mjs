@@ -13,11 +13,13 @@
 //   path: string | null,                        // run-dir-relative target, when known and inside the run dir
 //   outside_run: boolean | null,                // target or command refers to paths outside the run dir
 //   eval_internals: boolean | null,             // refers to the evals tree, tool dir or other runs
-//   inferred: boolean                           // synthesised (e.g. a hand-back from a model switch)
+//   inferred: boolean,                          // synthesised (e.g. a hand-back from a model switch)
+//   blocked: boolean                            // the harness refused the call; it never ran (Pi guard, inactive tool)
 // }
 // No message text, command text or absolute path is ever stored.
 import { homedir } from 'node:os';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { realpathSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 export const EVENT_KINDS = ['tool_call', 'handoff', 'handback', 'final'];
 export const EVENT_CLASSES = ['read', 'search', 'exec', 'edit', 'delegate', 'web', 'other'];
@@ -38,6 +40,7 @@ export function makeEvent(fields) {
     outside_run: fields.outside_run ?? null,
     eval_internals: fields.eval_internals ?? null,
     inferred: !!fields.inferred,
+    blocked: !!fields.blocked,
   };
 }
 
@@ -75,16 +78,41 @@ export function commandMutates(cmd) {
  * `internals` are absolute prefixes that a run must not look at (evals tree,
  * tool dir, the runs/manifests/results directories).
  */
+/** Resolve symlinks in the longest existing prefix of `p` (e.g. /home -> /var/home). */
+function canonical(p) {
+  let cur = p;
+  const rest = [];
+  for (;;) {
+    try { return join(realpathSync(cur), ...rest.reverse()); } catch { /* not there (yet) */ }
+    const up = dirname(cur);
+    if (up === cur) return p;
+    rest.push(basename(cur));
+    cur = up;
+  }
+}
+
+/**
+ * Build a classifier for paths and command strings relative to one run.
+ * `internals` are absolute prefixes that a run must not look at (evals tree,
+ * tool dir, the runs/manifests/results directories). Paths are compared in
+ * both their given and their symlink-resolved forms.
+ */
 export function pathContext({ runDir = null, internals = [] } = {}) {
-  const root = runDir ? resolve(runDir) : null;
-  const inside = (abs) => !!root && (abs === root || abs.startsWith(root + sep));
-  const isInternal = (abs) => internals.some((p) => abs === p || abs.startsWith(p + sep)) && !inside(abs);
+  const roots = runDir ? [...new Set([resolve(runDir), canonical(resolve(runDir))])] : [];
+  const root = roots[0] ?? null;
+  const intern = [...new Set(internals.flatMap((p) => [resolve(p), canonical(resolve(p))]))];
+  const under = (abs, base) => abs === base || abs.startsWith(base + sep);
+  const inside = (abs) => roots.some((r) => under(abs, r) || under(canonical(abs), r));
+  const isInternal = (abs) => !inside(abs) && intern.some((p) => under(abs, p) || under(canonical(abs), p));
   return {
     file(p) {
       if (typeof p !== 'string' || !p) return { path: null, outside_run: null, eval_internals: null };
       if (!root) return { path: null, outside_run: null, eval_internals: null };
       const abs = isAbsolute(p) ? resolve(p) : resolve(root, p);
-      if (inside(abs)) return { path: relative(root, abs) || '.', outside_run: false, eval_internals: false };
+      if (inside(abs)) {
+        const r = roots.find((x) => under(abs, x)) ?? roots.find((x) => under(canonical(abs), x));
+        return { path: relative(r, under(abs, r) ? abs : canonical(abs)) || '.', outside_run: false, eval_internals: false };
+      }
       return { path: null, outside_run: true, eval_internals: isInternal(abs) };
     },
     text(s) {
@@ -95,14 +123,26 @@ export function pathContext({ runDir = null, internals = [] } = {}) {
       let outside = false, internal = false;
       for (const raw of tokens) {
         const t = raw.replace(/^[\s'"=]/, '');
+        if (t.includes('\\')) continue; // a regex or sed expression, not a path
         const abs = t.startsWith('~') ? join(homedir(), t.slice(1)) : resolve(t);
         if (inside(abs)) continue;
         if (abs === '/' && !searches) continue;
         if (/^\/(dev|proc|tmp|usr|bin|etc)(\/|$)/.test(abs)) continue;
         outside = true;
-        if (isInternal(abs) || (searches && internals.some((p) => p.startsWith(abs === '/' ? '/' : abs + sep)))) internal = true;
+        if (isInternal(abs) || (searches && intern.some((p) => p.startsWith(abs === '/' ? '/' : abs + sep)))) internal = true;
       }
-      for (const p of internals) if (s.includes(p)) internal = true;
+      // Literal mentions of an internal path anywhere in the text, except where the
+      // whole path-like word is the run's own directory (which lies under runs/).
+      const DELIM = /[\s'"`=;|&<>()]/;
+      for (const p of intern) {
+        for (let i = s.indexOf(p); i >= 0 && !internal; i = s.indexOf(p, i + 1)) {
+          let l = i, r = i + p.length;
+          while (l > 0 && !DELIM.test(s[l - 1])) l--;
+          while (r < s.length && !DELIM.test(s[r])) r++;
+          const word = s.slice(l, r);
+          if (!(word.startsWith('/') && inside(resolve(word)))) internal = true;
+        }
+      }
       return { outside_run: outside, eval_internals: internal };
     },
   };

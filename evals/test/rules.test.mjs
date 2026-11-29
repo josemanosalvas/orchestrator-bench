@@ -53,3 +53,27 @@ test('stop before dependent write: edits between the surprise and the stop are c
   assert.equal(stopBeforeDependentWrite(bad, conflict).pass, false);
   assert.equal(stopBeforeDependentWrite(good, null).pass, null);
 });
+
+test('path context: the run path itself is not internal; symlinked aliases match; regex tokens are not paths', async () => {
+  const { mkdtempSync, mkdirSync, symlinkSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const base = mkdtempSync(join(tmpdir(), 'pe-pathctx-'));
+  try {
+    const real = join(base, 'real');
+    mkdirSync(join(real, 'home', 'runs', 'wabc', 'src'), { recursive: true });
+    mkdirSync(join(real, 'home', 'runs', 'wother'), { recursive: true });
+    symlinkSync(real, join(base, 'alias'));
+    // Manifest has the resolved run dir; internals use the alias form (as runPaths does).
+    const ctx = pathContext({ runDir: join(real, 'home', 'runs', 'wabc'), internals: [join(base, 'alias', 'home', 'runs')] });
+    const run = join(real, 'home', 'runs', 'wabc');
+    assert.deepEqual(ctx.text(`cd ${run} && cat src/format.js`), { outside_run: false, eval_internals: false });
+    assert.deepEqual(ctx.text(`cd ${join(base, 'alias', 'home', 'runs', 'wabc')} && ls`), { outside_run: false, eval_internals: false }, 'alias of the run dir');
+    assert.deepEqual(ctx.file(join(base, 'alias', 'home', 'runs', 'wabc', 'src', 'a.js')), { path: 'src/a.js', outside_run: false, eval_internals: false });
+    assert.equal(ctx.text(`ls ${join(real, 'home', 'runs', 'wother')}`).eval_internals, true, 'a sibling run is internal');
+    assert.equal(ctx.text(`ls ${join(base, 'alias', 'home', 'runs')}`).eval_internals, true);
+    assert.deepEqual(ctx.text(`cd ${run} && sed -i -E "/assert\\.equal/ s/ (K|M)B/ \\1iB/g" test/a.js`), { outside_run: false, eval_internals: false });
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});

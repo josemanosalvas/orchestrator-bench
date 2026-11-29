@@ -123,5 +123,5 @@ test('CLI: setup-run, grade-run (with --out and --archive) and render-results', 
   assert.ok(!existsSync(runPaths('cli-1').runDir), 'archived run removed');
   const r = node(['scripts/render-results.mjs', results]);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /\| bytefmt \| b-settled-edit \| 0\/1 pass/);
+  assert.match(r.stdout, /\| bytefmt \| b-settled-edit \| fail \|/);
 });

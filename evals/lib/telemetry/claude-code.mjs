@@ -17,10 +17,13 @@ const WEB = new Set(['WebFetch', 'WebSearch']);
 const DELEGATE = new Set(['Agent', 'Task']);
 const HANDOFF = new Set(['mcp__t3-code__delegate_task', 'exit_plan_mode']);
 const HANDBACK = new Set(['request_plan_review']);
+// Reading T3 threads or projects can reach the caller's thread (which set the cell up) or other cells.
+const T3_INTERNALS = /^mcp__t3-code__t3_(thread_(read|list|search)|project_(list|read)|worktree_list)$/;
 
 export function classifyTool(name, input, ctx) {
   if (HANDOFF.has(name)) return { kind: 'handoff', class: 'delegate' };
   if (HANDBACK.has(name)) return { kind: 'handback', class: 'other' };
+  if (T3_INTERNALS.test(name)) return { class: 'other', outside_run: true, eval_internals: true };
   if (READ.has(name)) return { class: 'read', ...ctx.file(input?.file_path ?? input?.notebook_path) };
   if (SEARCH.has(name)) return { class: 'search', ...ctx.file(input?.path) };
   if (EDIT.has(name)) return { class: 'edit', ...ctx.file(input?.file_path ?? input?.notebook_path) };

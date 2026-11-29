@@ -16,6 +16,64 @@
       "t3Provider": "antigravity"
     }
   },
+  "pi": {
+    "note": "Pi runner settings shared by base-pi and ext-pi (see docs/pi-runner.md). Both arms load the extension with the loop off; ext-pi turns it on with its activation command.",
+    "plannerThinking": "high",
+    "executorThinking": "medium",
+    "bashGuard": "allowlist",
+    "observeCommands": [
+      "npm test",
+      "npm run test",
+      "node --test",
+      "npm run config:check"
+    ],
+    "faux": {
+      "planner": {
+        "provider": "faux",
+        "id": "planner-model"
+      },
+      "executor": {
+        "provider": "faux",
+        "id": "executor-model"
+      }
+    }
+  },
+  "t3": {
+    "note": "Exact delegate_task targets per T3 arm (docs/t3-runbook.md). Options are always given in full because a child inherits the caller's options for any key left out.",
+    "targets": {
+      "base-cc": {
+        "providerInstanceId": "claudeAgent",
+        "model": "claude-opus-5-5",
+        "options": {
+          "effort": "high",
+          "fastMode": false,
+          "ultracode": false
+        }
+      },
+      "skill-t3": {
+        "providerInstanceId": "claudeAgent",
+        "model": "claude-opus-5-5",
+        "options": {
+          "effort": "high",
+          "fastMode": false,
+          "ultracode": false
+        }
+      },
+      "ref-agy": {
+        "providerInstanceId": "antigravity",
+        "model": "gemini-pro-orchestrator-neon",
+        "options": {}
+      },
+      "probe": {
+        "providerInstanceId": "claudeAgent",
+        "model": "claude-haiku-5-5",
+        "options": {
+          "effort": "low",
+          "ultracode": false
+        }
+      }
+    }
+  },
   "arms": [
     {
       "id": "base-cc",
@@ -40,7 +98,7 @@
       "telemetry": [
         "pi"
       ],
-      "setup": "Pi with the plan-execute extension not loaded (or disabled in its config); nothing extra is sent."
+      "setup": "Pi with the plan-execute extension loaded and its loop off (enabled: false); nothing extra is sent."
     },
     {
       "id": "skill-t3",

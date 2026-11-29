@@ -11,7 +11,7 @@ export const CONFIG_DIR = join(EVALS_ROOT, 'config');
 const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 
 export function evalsHome(env = process.env) {
-  const home = resolve(env.PLAN_EXECUTE_EVALS_HOME || join(homedir(), '.cache', 'plan-execute-evals'));
+  const home = resolve(env.PLAN_EXECUTE_EVALS_HOME || join(homedir(), '.cache', 'workspaces'));
   // The repository (one level above evals/) must never contain run state.
   const repo = resolve(EVALS_ROOT, '..');
   if (home === repo || home.startsWith(repo + sep)) {

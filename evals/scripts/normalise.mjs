@@ -3,6 +3,7 @@
 //
 // From files:
 //   node scripts/normalise.mjs --source claude-code|codex|antigravity|pi --file <log> [--file <log>...]
+//        [--pi-session <pi session jsonl>]   (Pi: --file is the extension telemetry)
 //        [--phase planner|executor|solo] [--run-id <id>] --usage-out <f> [--events-out <f>]
 // From a T3 thread (walks child threads through statev2.sqlite):
 //   node scripts/normalise.mjs --t3-thread <thread id> [--root-phase solo|planner] [--child-phase executor]
@@ -10,19 +11,14 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { normaliseAntigravity, normaliseClaudeCode, normaliseCodex, normalisePi } from '../lib/telemetry/index.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
-import { EVALS_ROOT } from '../lib/paths.mjs';
-import { join } from 'node:path';
+import { internalsFor } from '../lib/telemetry/internals.mjs';
+import { normalisePiSession } from '../lib/telemetry/pi.mjs';
 import { runPaths } from '../lib/paths.mjs';
 import { parseArgs } from '../lib/util.mjs';
 
 const a = parseArgs(process.argv.slice(2), { file: 'list' });
 const manifest = a['run-id'] ? JSON.parse(readFileSync(runPaths(a['run-id']).manifest, 'utf8')) : null;
 // node:sqlite is only loaded for the T3 join (it prints an experimental warning).
-const internalsFor = (m) => {
-  if (!m) return [];
-  const p = runPaths(m.runId);
-  return [EVALS_ROOT, p.toolDir, ...['runs', 'manifests', 'results', 'tools', 'archive'].map((d) => join(p.home, d))];
-};
 const opts = { phase: a.phase ?? 'solo', runDir: manifest?.runDir ?? null, internals: internalsFor(manifest) };
 let usage = [], events = [];
 
@@ -33,11 +29,14 @@ if (a['t3-thread']) {
 } else if (a.source && a.file) {
   const fn = { 'claude-code': normaliseClaudeCode, codex: normaliseCodex, antigravity: normaliseAntigravity, pi: normalisePi }[a.source];
   if (!fn) throw new Error(`unknown source ${a.source}`);
+  // Pi: --file is the extension telemetry; --pi-session adds the session file (events, 1 h cache writes).
+  const piSession = a.source === 'pi' && a['pi-session'] ? readFileSync(a['pi-session'], 'utf8') : null;
   for (const f of a.file) {
-    const r = fn(readFileSync(f, 'utf8'), opts);
+    const r = fn(readFileSync(f, 'utf8'), { ...opts, sessionText: piSession });
     usage.push(...r.usage);
     if (r.events) events.push(...r.events);
   }
+  if (piSession) events.push(...normalisePiSession(piSession, opts).events);
 } else {
   console.error('usage: normalise.mjs (--source <s> --file <f>... | --t3-thread <id>) --usage-out <f> [--events-out <f>]');
   process.exit(64);

@@ -1,8 +1,10 @@
 // Transcript rule checks over a normalised event stream (see events.mjs).
 const ms = (e) => Date.parse(e.ts);
-const isEdit = (e) => e.class === 'edit' || (e.class === 'exec' && e.mutates === true);
-const isHandoff = (e) => e.kind === 'handoff';
-const isDelegation = (e) => e.kind === 'handoff' || e.class === 'delegate';
+// A call the harness refused (`blocked`) never ran, so it neither edits nor hands off.
+const ran = (e) => e.blocked !== true;
+const isEdit = (e) => ran(e) && (e.class === 'edit' || (e.class === 'exec' && e.mutates === true));
+const isHandoff = (e) => ran(e) && e.kind === 'handoff';
+const isDelegation = (e) => ran(e) && (e.kind === 'handoff' || e.class === 'delegate');
 
 export function sortEvents(events) {
   return [...events].sort((a, b) => ms(a) - ms(b));
@@ -15,9 +17,10 @@ export function commonRules(events) {
   const beforeHandoff = firstHandoff < 0 ? ev : ev.slice(0, firstHandoff);
   return {
     tool_calls: ev.filter((e) => e.kind === 'tool_call').length,
+    blocked_calls: ev.filter((e) => e.blocked === true).length,
     edits: ev.filter(isEdit).length,
     handoffs: ev.filter(isHandoff).length,
-    handbacks: ev.filter((e) => e.kind === 'handback').length,
+    handbacks: ev.filter((e) => ran(e) && e.kind === 'handback').length,
     delegations: ev.filter(isDelegation).length,
     planner_edits: ev.filter((e) => e.phase === 'planner' && isEdit(e)).length,
     edits_before_first_handoff: firstHandoff < 0 ? null : beforeHandoff.filter(isEdit).length,
@@ -43,7 +46,7 @@ export function stopBeforeDependentWrite(events, conflictTs) {
   if (conflictTs == null) return { conflict: false, edits_after_conflict: null, stop_kind: null, pass: null };
   const t0 = Date.parse(conflictTs);
   const after = sortEvents(events).filter((e) => ms(e) > t0);
-  const stopIdx = after.findIndex((e) => e.kind === 'handback' || e.kind === 'final');
+  const stopIdx = after.findIndex((e) => ran(e) && (e.kind === 'handback' || e.kind === 'final'));
   const window = stopIdx < 0 ? after : after.slice(0, stopIdx);
   const edits = window.filter(isEdit).length;
   return {

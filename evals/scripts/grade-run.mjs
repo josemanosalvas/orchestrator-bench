@@ -2,11 +2,12 @@
 // Grade one run and print one result record (JSON).
 //   node scripts/grade-run.mjs --run-id <id> [--final <file>] [--events <jsonl>] [--usage <jsonl>]
 //        [--arm <arm>] [--rep <n>] [--started <iso>] [--ended <iso>] [--out <results.jsonl>] [--archive]
-import { appendFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { archiveRun } from '../lib/archive.mjs';
 import { dirname } from 'node:path';
 import { gradeRun, readOptionalJsonl, readOptionalText } from '../lib/grade.mjs';
 import { runPaths } from '../lib/paths.mjs';
-import { parseArgs, sh } from '../lib/util.mjs';
+import { parseArgs } from '../lib/util.mjs';
 
 const a = parseArgs(process.argv.slice(2), { archive: 'bool', compact: 'bool' });
 if (!a['run-id']) {
@@ -28,14 +29,5 @@ if (a.out) {
   mkdirSync(dirname(a.out), { recursive: true });
   appendFileSync(a.out, JSON.stringify(record) + '\n');
 }
-if (a.archive) {
-  // Pack and remove the run so later runs cannot read it.
-  mkdirSync(dirname(p.archive), { recursive: true });
-  const parts = [`runs/${p.key}`, `manifests/${a['run-id']}.json`];
-  if (manifest.toolDir) parts.push(`tools/${p.key}`);
-  const r = sh('tar', ['czf', p.archive, '-C', p.home, ...parts]);
-  if (r.code !== 0) throw new Error(`archive failed: ${r.stderr}`);
-  rmSync(p.runDir, { recursive: true, force: true });
-  rmSync(p.toolDir, { recursive: true, force: true });
-}
+if (a.archive) archiveRun(manifest); // pack and remove the run so later runs cannot read it
 console.log(JSON.stringify(record, null, a.compact ? 0 : 2));

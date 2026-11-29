@@ -1,15 +1,10 @@
 // Collect usage and events for a T3 thread and its descendants.
-import { join } from 'node:path';
-import { EVALS_ROOT, runPaths } from '../paths.mjs';
+import { internalsFor } from './internals.mjs';
 import { normaliseNative } from './index.mjs';
 import { openState, threadTree } from './t3-state.mjs';
 import { availability } from './schema.mjs';
 
-export function internalsFor(manifest) {
-  if (!manifest) return [];
-  const p = runPaths(manifest.runId);
-  return [EVALS_ROOT, p.toolDir, join(p.home, 'runs'), join(p.home, 'manifests'), join(p.home, 'results'), join(p.home, 'tools'), join(p.home, 'archive')];
-}
+export { internalsFor };
 
 /**
  * @param {{ threadId: string, roots: object, rootPhase?: string, childPhase?: string, manifest?: object, depth?: number }} o

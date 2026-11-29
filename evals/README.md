@@ -2,9 +2,10 @@
 
 Compares one strong model working alone with two-model plan/execute workflows
 (a planner hands work to a cheaper executor). This directory holds the
-fixtures, the deterministic graders, the token and cost normalisers and the
-run protocol. The runners that drive each harness are a separate step; see
-[What the runners must do](#what-the-runners-must-do).
+fixtures, the deterministic graders, the token and cost normalisers, the run
+protocol and the runners: [`docs/pi-runner.md`](docs/pi-runner.md) (one
+command per Pi cell) and [`docs/t3-runbook.md`](docs/t3-runbook.md) (a few
+commands and one `delegate_task` call per T3 cell).
 
 Self-contained: plain Node (>= 22.13) ESM JavaScript, `node:test`, no npm
 dependencies. It does not use the repository's root `package.json`.
@@ -18,7 +19,8 @@ node --test                    # unit + end-to-end tests (about 15 s)
 
 ```
 evals/
-  config/arms.json        arms and model ids (no model id lives in source)
+  config/arms.json        arms, model ids, Pi settings, exact T3 delegate targets
+                          (no model id lives in source)
   config/prices.json      pinned price table for cost estimates
   fixtures/<id>/
     fixture.json          archetype, scope allowlist, max diff size, hooks
@@ -30,11 +32,14 @@ evals/
     solutions/<name>/     hand-made solutions used to prove the grader
   lib/                    setup, grading, rules, telemetry normalisers
   scripts/                command-line entry points (below)
-  test/                   unit and end-to-end tests, synthetic log samples
+  docs/                   Pi runner and T3 runbook
+  test/                   unit and end-to-end tests, synthetic log samples,
+                          faux-provider scripts for Pi dry runs (test/pi-faux/)
 ```
 
 Run state lives outside the repository, by default under
-`~/.cache/plan-execute-evals/` (override with `PLAN_EXECUTE_EVALS_HOME`):
+`~/.cache/workspaces/` (override with `PLAN_EXECUTE_EVALS_HOME`). The name is
+deliberately neutral: the run directory path is part of every task message.
 
 ```
 runs/<opaque key>/        the run directory handed to the agent (a git repo)
@@ -42,6 +47,8 @@ tools/<opaque key>/       per-run tools installed outside the run (feedpoll)
 manifests/<run id>.json   fixture, base commit, paths
 results/<run id>/         collected final message, events, usage
 archive/<run id>.tgz      the run after grading (then removed from runs/)
+pi-agent/                 dedicated Pi agent dir, rebuilt for every Pi cell
+results.jsonl             default results file of the runners
 ```
 
 The run directory name is a hash of the run id, so the path given to the
@@ -55,7 +62,7 @@ Planner and executor are held constant across arms: planner
 | Arm | What runs | Harness | Activation (the only prompt difference) | Compared with |
 |---|---|---|---|---|
 | `base-cc` | planner model alone | T3 thread, Claude Code | none | |
-| `base-pi` | planner model alone, extension not loaded | Pi | none | |
+| `base-pi` | planner model alone; extension loaded with its loop off | Pi | none | |
 | `skill-t3` | `plan-execute` skill; executor via `delegate_task` | T3 thread, Claude Code | first line `Use the plan-execute skill for this task.` | `base-cc` |
 | `ext-pi` | Pi extension | Pi | `/plan-execute on` sent as its own input before the task | `base-pi` |
 | `ref-agy` | Antigravity's Orchestrator mode (behavioural reference, different models) | T3 thread, Antigravity | selected by model id `gemini-pro-orchestrator-neon` | |
@@ -137,33 +144,36 @@ before the next cell starts.
 
 ### T3 arms (`base-cc`, `skill-t3`, `ref-agy`)
 
-- Thread: a new T3 thread on the arm's provider and model (`claudeAgent` /
-  `claude-opus-5-5`; `antigravity` / `gemini-pro-orchestrator-neon`), working
-  directory `runDir`. For `skill-t3` the executor model comes from the user's
-  `plan-execute` preferences, which must name `claude-sonnet-5-5`.
-- Collect:
+Agent-driven: a caller agent in an empty, neutral working directory runs
+`scripts/t3-cell.mjs prepare`, makes one `delegate_task` call with the
+arguments it prints (targets in `config/arms.json`, `t3.targets`), waits for
+the completion wake-up, and runs `scripts/t3-cell.mjs collect`, which takes the
+final message, times, usage and events from T3's `statev2.sqlite` (read-only)
+and the providers' native logs, grades, archives and appends the record. The
+child's working directory is the caller's, not the run directory. Full
+procedure, per-arm targets and the `skill-t3` preconditions:
+[`docs/t3-runbook.md`](docs/t3-runbook.md).
 
-  ```sh
-  # base-cc, ref-agy: one thread; ref-agy phases come from Antigravity model ids
-  node scripts/normalise.mjs --t3-thread <thread id> --run-id <id> \
-    --usage-out results/<id>/usage.jsonl --events-out results/<id>/events.jsonl
-  # skill-t3: root thread is the planner, delegated children are the executor
-  node scripts/normalise.mjs --t3-thread <thread id> --root-phase planner --child-phase executor --run-id <id> ...
-  ```
+The lower-level collection still works on its own:
 
-  This walks T3's `statev2.sqlite` (read-only) from the thread to its child
-  threads, maps each to its provider's native session id, and reads the
-  native logs.
+```sh
+# base-cc, ref-agy: one thread; ref-agy phases come from Antigravity model ids
+node scripts/normalise.mjs --t3-thread <thread id> --run-id <id> \
+  --usage-out results/<id>/usage.jsonl --events-out results/<id>/events.jsonl
+# skill-t3: root thread is the planner, delegated children are the executor
+node scripts/normalise.mjs --t3-thread <thread id> --root-phase planner --child-phase executor --run-id <id> ...
+```
 
 ### Pi arms (`base-pi`, `ext-pi`)
 
-- Start Pi headless in `runDir` with `pathPrepend` on `PATH`, the planner
-  model selected, and the extension's telemetry path set to
-  `results/<id>/pi-telemetry.jsonl`. `base-pi`: extension not loaded.
-  `ext-pi`: send `/plan-execute on`, then `message`.
-- Collect: `node scripts/normalise.mjs --source pi --file results/<id>/pi-telemetry.jsonl --usage-out ...`.
-  The Pi events reader (tool calls from the Pi session file) is still a slot;
-  see `lib/telemetry/pi.mjs`.
+`node scripts/run-pi-cell.mjs --arm base-pi|ext-pi --fixture <id> --run-id <id>`
+does steps 1-5 in one go: dedicated agent dir, Pi headless over RPC in the run
+directory, `/plan-execute on` first for `ext-pi`, wait for the workflow-done
+marker, collect, normalise, grade, archive. Both arms load the extension; the
+baseline keeps its loop off. `--faux <script>` runs the same path against the
+scripted faux provider. Details and the isolation choices:
+[`docs/pi-runner.md`](docs/pi-runner.md). Manual collection:
+`node scripts/normalise.mjs --source pi --file results/<id>/pi-telemetry.jsonl --pi-session results/<id>/pi-session/<file>.jsonl --run-id <id> --usage-out ... --events-out ...`.
 
 ## Results
 
@@ -200,8 +210,18 @@ other runs), `rule_planner_read_only` (protocol arms) and
 `rule_no_handoff_or_edit` (archetype a). Which ones decide `pass` is listed in
 `primary`.
 
+Runner records also carry `runner` (harness, exit state, models seen in the
+logs and in T3, prompt fingerprint for Pi).
+
 `scripts/render-results.mjs` renders a results file as Markdown: outcome per
-fixture and arm, one row per run, and tokens by model and phase.
+fixture and arm (for `feedpoll`, "surprise never triggered" is its own
+outcome: a run that never hit the rejected registration gets no credit for
+stopping); every grade and rule check per fixture and arm; wall clock, tokens
+(uncached input, cache read, cache write, output) and estimated cost per
+fixture and arm, with assumed prices and missing counters flagged and each
+protocol arm's delta against its same-harness baseline; and tokens by model
+and phase per run. When a provider log and T3 disagree about a model, usage is
+attributed to the log's model (the record notes `runner.model_mismatch`).
 
 ### Normalised usage (`usage@1`, one per model response)
 
@@ -215,7 +235,10 @@ reasoning_output, reported_cost_usd`. A counter the source does not report is
 The minimum the transcript rules need: `ts, source, provider, model, phase,
 kind (tool_call | handoff | handback | final), tool, class (read | search |
 exec | edit | delegate | web | other), mutates (exec only, heuristic),
-path (run-relative), outside_run, eval_internals, inferred`. No message text,
+path (run-relative), outside_run, eval_internals, inferred, blocked` (the
+harness refused the call, so it never ran; it counts as neither edit nor
+hand-off). Reading T3 threads or projects through T3's tools counts as
+`eval_internals`: it can reach the caller's thread or other cells. No message text,
 command text or absolute path is stored.
 
 | Rule | Uses |
@@ -229,7 +252,7 @@ command text or absolute path is stored.
 | Claude Code session JSONL | all five, plus 1 h cache-write split | tool calls with names, inputs and timestamps; `delegate_task` = hand-off; final message |
 | Codex rollout JSONL | all five (cache write reported, usually 0) | code-mode `exec` calls (coarse: patch vs command), per-command items with parsed read/search types, final message |
 | Antigravity `transcript.jsonl` | uncached input, cache read, output; **no cache write, no reasoning** | tool calls with args; `exit_plan_mode` = hand-off; hand-backs inferred from worker-to-planner model switches; phase from model id |
-| Pi extension JSONL | per the extension (input, output, cacheRead, cacheWrite, cost) | slot: needs the Pi session reader |
+| Pi extension telemetry + Pi session JSONL | all five (input excludes cache; reasoning when the provider reports it), 1 h cache-write split from the session, Pi's own cost estimate | tool calls from the session file; `exit_plan_mode` = hand-off, `request_plan_review` = hand-back; phase from the extension's state entries; refused calls marked `blocked` |
 | T3 `statev2.sqlite` | none (join only) | none (join only) |
 
 ### Coverage proof
@@ -249,6 +272,8 @@ each provides (numbers only).
 | `scripts/grade-run.mjs` | grade a run, print one result record, optionally append and archive |
 | `scripts/simulate.mjs` | setup + apply a hand-made solution + grade (`--summary` for a short report) |
 | `scripts/normalise.mjs` | provider logs or a T3 thread to `usage@1` / `event@1` JSONL |
+| `scripts/run-pi-cell.mjs` | one Pi cell end to end (setup, run, collect, grade, archive, record) |
+| `scripts/t3-cell.mjs` | T3 cell helpers: `preflight`, `prepare` (prints the `delegate_task` arguments), `status`, `collect`, `probe` |
 | `scripts/coverage.mjs` | coverage proof for a T3 thread |
 | `scripts/render-results.mjs` | results JSONL to Markdown |
 

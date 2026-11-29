@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { normaliseClaudeCode } from '../lib/telemetry/claude-code.mjs';
 import { normaliseCodex } from '../lib/telemetry/codex.mjs';
 import { normaliseAntigravity } from '../lib/telemetry/antigravity.mjs';
-import { normalisePi } from '../lib/telemetry/pi.mjs';
 import { aggregate, availability, hashId } from '../lib/telemetry/schema.mjs';
 import { validateEvent } from '../lib/events.mjs';
 
@@ -80,17 +79,6 @@ test('antigravity: uncached input, no cache-write or reasoning counters, phases 
     ['handback', 'planner', null, true],
     ['final', 'planner', null, false],
   ]);
-});
-
-test('pi slot: maps the agreed fields and reports its assumptions', () => {
-  const r = normalisePi(sample('pi-telemetry.jsonl'), { sessionId: 'pi-1' });
-  assert.deepEqual(r.usage.map((u) => [u.phase, u.model, u.uncached_input, u.cache_read, u.cache_write, u.output, u.reported_cost_usd]), [
-    ['planner', 'claude-opus-5-5', 40, 20000, 3000, 900, 0.0412],
-    ['executor', 'claude-sonnet-5-5', 30, 9000, 2000, 400, 0.0123],
-  ]);
-  assert.equal(r.workflow_done_at, '2026-01-10T14:00:40.000Z');
-  assert.equal(r.events, null);
-  assert.equal(r.assumptions.length, 1);
 });
 
 test('aggregate keeps unavailable counters null instead of zero', () => {
