@@ -1,0 +1,80 @@
+// Claude Code session log: ~/.claude/projects/<slug>/<session>.jsonl, plus
+// <session>/subagents/agent-*.jsonl for native sub-agents.
+//
+// - One API response is written as several `assistant` records (one per content
+//   block) that repeat the same `message.id` and usage: dedupe by message.id.
+// - usage.input_tokens excludes cache reads and cache writes.
+// - output_tokens includes thinking; output_tokens_details.thinking_tokens is the
+//   reasoning subset when present.
+import { makeEvent, commandMutates, pathContext } from '../events.mjs';
+import { hashId, makeUsage } from './schema.mjs';
+import { parseJsonl } from '../util.mjs';
+
+const READ = new Set(['Read', 'NotebookRead']);
+const SEARCH = new Set(['Grep', 'Glob', 'LS', 'ToolSearch']);
+const EDIT = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
+const WEB = new Set(['WebFetch', 'WebSearch']);
+const DELEGATE = new Set(['Agent', 'Task']);
+const HANDOFF = new Set(['mcp__t3-code__delegate_task', 'exit_plan_mode']);
+const HANDBACK = new Set(['request_plan_review']);
+
+export function classifyTool(name, input, ctx) {
+  if (HANDOFF.has(name)) return { kind: 'handoff', class: 'delegate' };
+  if (HANDBACK.has(name)) return { kind: 'handback', class: 'other' };
+  if (READ.has(name)) return { class: 'read', ...ctx.file(input?.file_path ?? input?.notebook_path) };
+  if (SEARCH.has(name)) return { class: 'search', ...ctx.file(input?.path) };
+  if (EDIT.has(name)) return { class: 'edit', ...ctx.file(input?.file_path ?? input?.notebook_path) };
+  if (WEB.has(name)) return { class: 'web' };
+  if (DELEGATE.has(name)) return { class: 'delegate' };
+  if (name === 'Bash') return { class: 'exec', mutates: commandMutates(input?.command), ...ctx.text(input?.command) };
+  return { class: 'other' };
+}
+
+/**
+ * @param {string} text JSONL content of one session (or sub-agent) file
+ * @param {{ phase?: string, runDir?: string, internals?: string[], sessionId?: string }} [opts]
+ */
+export function normaliseClaudeCode(text, opts = {}) {
+  const ctx = pathContext(opts);
+  const records = parseJsonl(text);
+  const byId = new Map();
+  const events = [];
+  let sessionId = opts.sessionId ?? null;
+  let lastText = null;
+
+  for (const r of records) {
+    sessionId ??= r.sessionId ?? null;
+    if (r.type !== 'assistant' || !r.message) continue;
+    const m = r.message;
+    if (m.model === '<synthetic>') continue;
+    const id = m.id ?? r.uuid;
+    if (!byId.has(id)) byId.set(id, { ts: r.timestamp, model: m.model, usage: m.usage, sidechain: !!r.isSidechain });
+    else if (m.usage) byId.get(id).usage = m.usage; // keep the latest copy of the usage block
+
+    const blocks = Array.isArray(m.content) ? m.content : [];
+    for (const b of blocks) {
+      if (b.type === 'tool_use') {
+        events.push(makeEvent({ ts: r.timestamp, source: 'claude-code', provider: 'anthropic', model: m.model, phase: opts.phase ?? 'solo', kind: 'tool_call', tool: b.name, ...classifyTool(b.name, b.input, ctx) }));
+      } else if (b.type === 'text' && b.text?.trim()) {
+        lastText = { ts: r.timestamp, model: m.model };
+      }
+    }
+    if (blocks.some((b) => b.type === 'tool_use')) lastText = null;
+  }
+  if (lastText) events.push(makeEvent({ ...lastText, source: 'claude-code', provider: 'anthropic', phase: opts.phase ?? 'solo', kind: 'final' }));
+
+  const session = hashId(sessionId);
+  const usage = [...byId.values()].filter((v) => v.usage).map((v) => {
+    const u = v.usage;
+    return makeUsage({
+      source: 'claude-code', session, ts: v.ts, provider: 'anthropic', model: v.model, phase: opts.phase ?? 'solo',
+      uncached_input: u.input_tokens,
+      cache_read: u.cache_read_input_tokens ?? null,
+      cache_write: u.cache_creation_input_tokens ?? null,
+      cache_write_1h: u.cache_creation?.ephemeral_1h_input_tokens ?? null,
+      output: u.output_tokens,
+      reasoning_output: u.output_tokens_details?.thinking_tokens ?? null,
+    });
+  });
+  return { source: 'claude-code', session, usage, events };
+}

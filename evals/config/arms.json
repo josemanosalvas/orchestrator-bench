@@ -1,0 +1,92 @@
+{
+  "models": {
+    "planner": {
+      "provider": "anthropic",
+      "id": "claude-opus-5-5",
+      "t3Provider": "claudeAgent"
+    },
+    "executor": {
+      "provider": "anthropic",
+      "id": "claude-sonnet-5-5",
+      "t3Provider": "claudeAgent"
+    },
+    "reference": {
+      "provider": "antigravity",
+      "id": "gemini-pro-orchestrator-neon",
+      "t3Provider": "antigravity"
+    }
+  },
+  "arms": [
+    {
+      "id": "base-cc",
+      "harness": "t3",
+      "protocol": false,
+      "baseline": null,
+      "planner": "$planner",
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "claude-code"
+      ]
+    },
+    {
+      "id": "base-pi",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": "$planner",
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "Pi with the plan-execute extension not loaded (or disabled in its config); nothing extra is sent."
+    },
+    {
+      "id": "skill-t3",
+      "harness": "t3",
+      "protocol": true,
+      "baseline": "base-cc",
+      "planner": "$planner",
+      "executor": "$executor",
+      "activation": {
+        "type": "prompt-line",
+        "text": "Use the plan-execute skill for this task."
+      },
+      "telemetry": [
+        "claude-code"
+      ]
+    },
+    {
+      "id": "ext-pi",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": "base-pi",
+      "planner": "$planner",
+      "executor": "$executor",
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ]
+    },
+    {
+      "id": "ref-agy",
+      "harness": "t3",
+      "protocol": true,
+      "baseline": null,
+      "planner": "$reference",
+      "executor": null,
+      "activation": {
+        "type": "model",
+        "note": "Antigravity's Orchestrator mode is selected by the model id; its worker model is chosen by Antigravity"
+      },
+      "telemetry": [
+        "antigravity"
+      ]
+    }
+  ]
+}

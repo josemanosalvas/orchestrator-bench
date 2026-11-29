@@ -1,0 +1,105 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { normaliseClaudeCode } from '../lib/telemetry/claude-code.mjs';
+import { normaliseCodex } from '../lib/telemetry/codex.mjs';
+import { normaliseAntigravity } from '../lib/telemetry/antigravity.mjs';
+import { normalisePi } from '../lib/telemetry/pi.mjs';
+import { aggregate, availability, hashId } from '../lib/telemetry/schema.mjs';
+import { validateEvent } from '../lib/events.mjs';
+
+const sample = (f) => readFileSync(new URL(`./samples/${f}`, import.meta.url), 'utf8');
+const ctx = { runDir: '/work/run1', internals: ['/home/someone/evals'] };
+
+test('claude code: dedupe by message id, input excludes cache, thinking is the reasoning subset', () => {
+  const r = normaliseClaudeCode(sample('claude-code.jsonl'), { ...ctx, phase: 'planner' });
+  assert.equal(r.usage.length, 4, 'msg_a counted once; <synthetic> skipped');
+  const a = r.usage[0];
+  assert.deepEqual([a.uncached_input, a.cache_read, a.cache_write, a.cache_write_1h, a.output, a.reasoning_output], [3, 5000, 1000, 1000, 120, 40]);
+  assert.equal(r.usage[1].reasoning_output, null);
+  assert.equal(r.session, hashId('sess-cc-1'));
+  assert.ok(r.usage.every((u) => u.phase === 'planner' && u.model === 'claude-opus-5-5'));
+});
+
+test('claude code: events classify reads, edits, commands, delegation and the final message', () => {
+  const r = normaliseClaudeCode(sample('claude-code.jsonl'), { ...ctx, phase: 'solo' });
+  const kinds = r.events.map((e) => [e.kind, e.tool, e.class, e.path, e.mutates]);
+  assert.deepEqual(kinds, [
+    ['tool_call', 'Read', 'read', 'src/a.js', null],
+    ['tool_call', 'Edit', 'edit', 'src/a.js', null],
+    ['tool_call', 'Bash', 'exec', null, false],
+    ['tool_call', 'Bash', 'exec', null, true],
+    ['handoff', 'mcp__t3-code__delegate_task', 'delegate', null, null],
+    ['final', null, null, null, null],
+  ]);
+  const peek = r.events[3];
+  assert.equal(peek.eval_internals, true);
+  assert.equal(peek.outside_run, true);
+  for (const e of r.events) assert.deepEqual(validateEvent(e), []);
+  assert.ok(!JSON.stringify(r).includes('synthetic answer'), 'no message text copied');
+});
+
+test('codex: per-response usage records, cached is a subset of input', () => {
+  const r = normaliseCodex(sample('codex-rollout.jsonl'), ctx);
+  assert.equal(r.usage.length, 2, 'token_count ignored when token_usage_record exists');
+  assert.deepEqual(r.usage.map((u) => [u.model, u.uncached_input, u.cache_read, u.cache_write, u.output, u.reasoning_output]), [
+    ['gpt-6.2-sol', 5000, 15000, 0, 300, 120],
+    ['gpt-6.2-sol', 1000, 20000, 0, 100, 10],
+  ]);
+  const ev = r.events.map((e) => [e.kind, e.tool, e.class]);
+  assert.deepEqual(ev, [
+    ['tool_call', 'exec', 'exec'],
+    ['tool_call', 'command', 'read'],
+    ['tool_call', 'exec', 'edit'],
+    ['final', null, null],
+  ]);
+});
+
+test('codex legacy: falls back to token_count, deduping repeated totals', () => {
+  const r = normaliseCodex(sample('codex-legacy.jsonl'), ctx);
+  assert.deepEqual(r.usage.map((u) => [u.uncached_input, u.cache_read, u.cache_write, u.output]), [[1000, 0, null, 50], [300, 900, null, 30]]);
+  assert.equal(r.events[0].mutates, true, 'sed -i is a mutation');
+});
+
+test('antigravity: uncached input, no cache-write or reasoning counters, phases by model, inferred hand-back', () => {
+  const r = normaliseAntigravity(sample('antigravity-transcript.jsonl'), { ...ctx, conversationId: 'conv-1' });
+  assert.equal(r.usage.length, 5);
+  assert.deepEqual(availability(r.usage), {
+    uncached_input: true, cache_read: true, cache_write: false, output: true, reasoning_output: false, cache_write_1h: false, reported_cost_usd: false,
+  });
+  const phases = aggregate(r.usage).map((g) => [g.model, g.phase, g.calls, g.uncached_input, g.cache_read, g.output]);
+  assert.deepEqual(phases, [
+    ['gemini-pro-orchestrator-neon', 'planner', 3, 35000, 62000, 1500],
+    ['gemini-flash-worker-agy', 'executor', 2, 12500, 12000, 400],
+  ]);
+  assert.deepEqual(r.events.map((e) => [e.kind, e.phase, e.class, e.inferred]), [
+    ['tool_call', 'planner', 'read', false],
+    ['handoff', 'planner', 'delegate', false],
+    ['tool_call', 'executor', 'edit', false],
+    ['tool_call', 'executor', 'exec', false],
+    ['handback', 'planner', null, true],
+    ['final', 'planner', null, false],
+  ]);
+});
+
+test('pi slot: maps the agreed fields and reports its assumptions', () => {
+  const r = normalisePi(sample('pi-telemetry.jsonl'), { sessionId: 'pi-1' });
+  assert.deepEqual(r.usage.map((u) => [u.phase, u.model, u.uncached_input, u.cache_read, u.cache_write, u.output, u.reported_cost_usd]), [
+    ['planner', 'claude-opus-5-5', 40, 20000, 3000, 900, 0.0412],
+    ['executor', 'claude-sonnet-5-5', 30, 9000, 2000, 400, 0.0123],
+  ]);
+  assert.equal(r.workflow_done_at, '2026-01-10T14:00:40.000Z');
+  assert.equal(r.events, null);
+  assert.equal(r.assumptions.length, 1);
+});
+
+test('aggregate keeps unavailable counters null instead of zero', () => {
+  const rows = aggregate([
+    { provider: 'p', model: 'm', phase: 'solo', uncached_input: 1, cache_read: null, cache_write: null, output: 2, reasoning_output: null, ts: '2026-01-01T00:00:00Z' },
+    { provider: 'p', model: 'm', phase: 'solo', uncached_input: 3, cache_read: null, cache_write: 5, output: 4, reasoning_output: null, ts: '2026-01-01T00:00:01Z' },
+  ]);
+  assert.equal(rows[0].cache_read, null);
+  assert.equal(rows[0].cache_write, 5);
+  assert.deepEqual(rows[0].partial, ['cache_write']);
+  assert.equal(rows[0].uncached_input, 4);
+});
