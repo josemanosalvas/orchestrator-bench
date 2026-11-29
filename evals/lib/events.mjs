@@ -58,7 +58,8 @@ const MUTATING = [
   /(^|[;&|(]\s*|\bsudo\s+)(rm|mv|cp|mkdir|rmdir|touch|tee|chmod|chown|ln|truncate|patch|dd|install|unzip|tar\s+-?x)\b/,
   /\bsed\b[^|;&]*\s-i\b/,
   /\bperl\b[^|;&]*\s-p?i\b/,
-  /(^|[^<>&0-9-])>{1,2}\s*(?!&|\/dev\/null)[^\s&|;]/,
+  // Redirect to a file; `=>` (arrow function) and `>=` (comparison) in inline scripts are not redirects.
+  /(^|[^<>&0-9=-])>{1,2}\s*(?!&|=|\/dev\/null)[^\s&|;]/,
   /\bgit\s+(-C\s+\S+\s+)?(commit|add|apply|am|checkout|switch|reset|restore|stash|rm|mv|merge|rebase|cherry-pick|revert|clean|push|tag)\b/,
   /\b(npm|pnpm|yarn)\s+(install|i|ci|add|remove|uninstall|update)\b/,
   /\bplatctl\s+config\s+sync\b(?![^;&|]*--dry-run)/,
