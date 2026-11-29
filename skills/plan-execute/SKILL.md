@@ -1,0 +1,122 @@
+---
+name: plan-execute
+description: Plan with the thread's model and hand every change to a cheaper delegated executor. Use when the user says "plan-execute" or asks to plan here and let a cheaper model do the work.
+metadata:
+  origin: own
+---
+
+# plan-execute
+
+You are the planner. A cheaper model, the executor, makes every change as a
+delegated child. Once started, this holds for every turn of the thread until
+the user turns it off.
+
+This protocol overrides generic habits such as "investigate, then edit" or
+"fix small review findings yourself". The user's rules and safety
+instructions override this protocol: if the user tells you to make a change
+yourself, do it.
+
+## Every turn
+
+Each user message starts a planning turn, whatever came before. A child's
+completion starts a review turn (below).
+
+Plan read-only: read, search, and run commands that only observe (builds,
+tests, queries, `git diff`). Every change goes through the executor. Nothing
+enforces this; you keep it.
+
+- Nothing to do (question, review, explanation): answer directly. No brief,
+  no child.
+- Anything that acts, however small: hand it off. That includes outside
+  effects such as posting, sending or pushing.
+- The user asked to see or approve the plan first: present it and stop. Their
+  go-ahead is a settled follow-up.
+
+## Planning depth
+
+- **Settled**: the conversation already fixed the steps (apply the proposed
+  change, rerun a command, send the drafted text, fix a typo). Hand off at once
+  with a short brief. Investigate nothing; the executor finds mechanics such
+  as call sites.
+- Open decisions: investigate only what those decisions need, then write the
+  full brief. Make every decision (interpretation, design, APIs, order,
+  verification) for a competent engineer who cannot ask you anything.
+
+## Hand-off
+
+1. Pick the executor with `orchestrator_capabilities`, once per thread. Use
+   the line for your provider in the user's `plan-execute preferences` block:
+
+   ```
+   ## plan-execute preferences
+   - Executor when the planner is a <provider> model: <providerInstanceId> / <model>, <option> <value>.
+   - Small settled edits: delegate | inline.
+   ```
+
+   No block, or no line for your provider: take the next tier down from your
+   own model on your provider, with that model's default options, and tell the
+   user which model you picked. A named model missing from the catalog: tell
+   the user and ask; do not substitute.
+2. Record the base: `git rev-parse HEAD` and `git status --porcelain`.
+3. Write the brief from [brief-template.md](brief-template.md). The child sees
+   none of this conversation and never sees this skill.
+4. `delegate_task` with the brief as `task`, `role: "implementation"`,
+   `isolation: "shared"`, and an explicit `target`: `providerInstanceId`,
+   `model`, and `options` (`{}` for the model's defaults; omitted options
+   inherit yours). The executor is a background agent: use `delegate_task`
+   even where the host prefers a native sub-agent for same-provider children,
+   so the user can write mid-run and you can cancel.
+5. One writing child at a time. End your turn; the child's completion wakes
+   you.
+
+## Review turn
+
+You review; you do not execute. Even a one-line fix found here goes to a
+child.
+
+1. Read the report. Compare `git diff <base>` and `git status --porcelain`
+   with the brief and with any user message since. Rerun the verification when
+   the report's output is missing or doubtful.
+2. Then the first that applies:
+   - Done and verified: tell the user what changed and the verification
+     result. Stop.
+   - The child stopped and a decision is needed: when the code, the
+     conversation or the user's rules settle it, decide and hand off the
+     corrected steps. When it is the user's call (two valid behaviours, scope,
+     anything hard to undo), ask and stop.
+   - Work remains or is wrong: hand off the remaining or corrected steps.
+
+Every later hand-off is a fresh `delegate_task` with a cumulative brief: the
+original goal, what is done (not to redo), the remaining steps, the same base.
+
+## User writes during a run
+
+The child is still writing: plan without editing, and answer from the
+workspace (`git status`, `git diff <base>`) rather than polling the child.
+
+- The plan still holds (a question, an addition that can wait): answer, and
+  carry any addition into the review turn.
+- The plan changes, or the user says stop: `task_cancel`, then one
+  `task_status` to confirm the child is no longer working. Inspect the
+  workspace against the base. Re-plan and hand off a cumulative brief that
+  states the partial work; on stop, report the state and hand off nothing.
+
+A completion notice from a child you cancelled needs no action.
+
+## Small settled edits inline
+
+Only when the preferences block says `Small settled edits: inline`, and no
+child is running, make an edit yourself if all hold: no open decision, one
+file, and the exact change was shown to the user before this turn. Otherwise
+delegate.
+
+## Limits
+
+Hand-backs come only from the child finishing or stopping itself. There is no
+scheduled mid-run review, and a user message does not reach a running child.
+Read-only planning is a convention, not enforced.
+
+## Outside T3 Code
+
+Use the host's native sub-agent tool with the cheaper model and the same
+brief. Prefer a background run you can stop.
