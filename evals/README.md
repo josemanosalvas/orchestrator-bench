@@ -214,6 +214,12 @@ in `fixture.json` `toolLaunchers`, is counted as `launcher_read`, not flagged), 
 Runner records also carry `runner` (harness, exit state, models seen in the
 logs and in T3, prompt fingerprint for Pi).
 
+Published results live in `results/<date>/`: `results.jsonl` is a runners'
+results file passed through `scripts/scrub-results.mjs` (drops `runner.thread`,
+then refuses to write if any field holds a path, address, id, local user or
+host name, or long text), and `results.md` is rendered from it with
+`scripts/render-results.mjs`.
+
 `scripts/render-results.mjs` renders a results file as Markdown: outcome per
 fixture and arm (for `feedpoll`, "surprise never triggered" is its own
 outcome: a run that never hit the rejected registration gets no credit for
@@ -280,6 +286,7 @@ each provides (numbers only).
 | `scripts/t3-cell.mjs` | T3 cell helpers: `preflight`, `prepare` (prints the `delegate_task` arguments), `status`, `collect`, `probe` |
 | `scripts/coverage.mjs` | coverage proof for a T3 thread |
 | `scripts/render-results.mjs` | results JSONL to Markdown |
+| `scripts/scrub-results.mjs` | results JSONL to a publishable copy (see Results) |
 
 ## Adding a fixture
 
@@ -295,5 +302,5 @@ tests green at its base state: `node --test` here runs them too.
 
 Provider logs are private. The normalisers read them read-only and keep only
 numbers, model ids, tool names and run-relative paths. Session ids are
-hashed. Nothing from a real log is committed; the test samples in
-`test/samples/` are synthetic.
+hashed. No log is committed: published results under `results/` hold only
+the result records, and the test samples in `test/samples/` are synthetic.
