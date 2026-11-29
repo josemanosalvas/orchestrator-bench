@@ -152,14 +152,18 @@ with; the renderer keeps older versions of an arm out of every aggregate and
 lists them separately. `collect --from-archive` unpacks an archived cell and
 regrades it from the same native logs with the current graders.
 
-Unproven until the first `skill-t3` cell: that the caller is woken again when
-the planner finishes its review run (step 3), and the settled check on a real
-planner/executor tree.
+Observed over 16 `skill-t3` cells: every cell that handed off had one child
+and three runs (planner, executor, planner review). The caller was woken once,
+after the review run, never at the hand-off; `task_status` then read
+`result_available` with no pending children, and `collect` found the tree
+settled. A `delegate_task` that T3 refuses (an option the executor model does
+not offer) starts no child and is counted as a blocked call, not a hand-off.
 
 ## Smoke runs (real models, one at a time)
 
-Records in `$PLAN_EXECUTE_EVALS_HOME/results-smoke.jsonl` (probe record schema
-`plan-execute-evals/probe@1`, written by `t3-cell.mjs probe --thread <id>`).
+Probe records (schema `plan-execute-evals/probe@1`, written by `t3-cell.mjs
+probe --thread <id>`). The results file has since been removed; the numbers
+below are kept for reference.
 
 | Run | Target | Result | Wall clock | Uncached in | Cache read | Cache write | Output | Cost (est.) |
 |---|---|---|---|---|---|---|---|---|
