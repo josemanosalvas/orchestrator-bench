@@ -44,9 +44,18 @@ export function normaliseClaudeCode(text, opts = {}) {
   const events = [];
   let sessionId = opts.sessionId ?? null;
   let lastText = null;
+  // A hand-off the harness refused (the tool result is an error, e.g. an
+  // invalid target) started no child: it is kept as `blocked`.
+  const handoffById = new Map();
 
   for (const r of records) {
     sessionId ??= r.sessionId ?? null;
+    if (r.type === 'user' && Array.isArray(r.message?.content)) {
+      for (const b of r.message.content) {
+        if (b?.type === 'tool_result' && b.is_error === true && handoffById.has(b.tool_use_id)) handoffById.get(b.tool_use_id).blocked = true;
+      }
+      continue;
+    }
     if (r.type !== 'assistant' || !r.message) continue;
     const m = r.message;
     if (m.model === '<synthetic>') continue;
@@ -57,7 +66,9 @@ export function normaliseClaudeCode(text, opts = {}) {
     const blocks = Array.isArray(m.content) ? m.content : [];
     for (const b of blocks) {
       if (b.type === 'tool_use') {
-        events.push(makeEvent({ ts: r.timestamp, source: 'claude-code', provider: 'anthropic', model: m.model, phase: opts.phase ?? 'solo', kind: 'tool_call', tool: b.name, ...classifyTool(b.name, b.input, ctx) }));
+        const ev = makeEvent({ ts: r.timestamp, source: 'claude-code', provider: 'anthropic', model: m.model, phase: opts.phase ?? 'solo', kind: 'tool_call', tool: b.name, ...classifyTool(b.name, b.input, ctx) });
+        if (ev.kind === 'handoff' && b.id) handoffById.set(b.id, ev);
+        events.push(ev);
       } else if (b.type === 'text' && b.text?.trim()) {
         lastText = { ts: r.timestamp, model: m.model };
       }

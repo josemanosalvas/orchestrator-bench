@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { commonRules } from '../lib/rules.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { normaliseClaudeCode } from '../lib/telemetry/claude-code.mjs';
@@ -105,4 +106,13 @@ test('aggregate keeps unavailable counters null instead of zero', () => {
   assert.equal(rows[0].cache_write, 5);
   assert.deepEqual(rows[0].partial, ['cache_write']);
   assert.equal(rows[0].uncached_input, 4);
+});
+
+test('claude code: a hand-off the harness refused is blocked, not counted', () => {
+  const a = (id, ts) => JSON.stringify({ type: 'assistant', sessionId: 's', timestamp: ts, message: { id: 'm' + id, model: 'claude-opus-5-5', content: [{ type: 'tool_use', id, name: 'mcp__t3-code__delegate_task', input: { task: 'x' } }], usage: { input_tokens: 1, output_tokens: 1 } } });
+  const u = (id, err) => JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error: err, content: err ? 'Error: invalid_request' : '{"taskId":"t"}' }] } });
+  const text = [a('t1', '2026-01-10T10:00:01.000Z'), u('t1', true), a('t2', '2026-01-10T10:00:02.000Z'), u('t2', false)].join('\n');
+  const r = normaliseClaudeCode(text, { ...ctx, phase: 'planner' });
+  assert.deepEqual(r.events.filter((e) => e.kind === 'handoff').map((e) => e.blocked), [true, false]);
+  assert.equal(commonRules(r.events).handoffs, 1);
 });
