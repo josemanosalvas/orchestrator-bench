@@ -79,7 +79,6 @@ const SYNC = [
 // Scratch files in the system temp dir (where harnesses keep throwaway
 // scripts) change neither the run nor outside state that matters here.
 const TEMP = String.raw`(?:/tmp/|/var/tmp/|\$\{?TMPDIR\}?/)`;
-const TEMP_REDIRECT = new RegExp(String.raw`(^|[^<>&0-9=-])>{1,2}\s*['"]?${TEMP}[^\s&|;'"]*['"]?`, 'g');
 const TEMP_ARG = new RegExp(`^['"]?${TEMP}`);
 const FILE_CMDS = new Set(['rm', 'mkdir', 'touch', 'tee', 'rmdir', 'mv', 'cp', 'ln', 'chmod']);
 
@@ -93,17 +92,31 @@ function expandLocalVars(cmd) {
   return cmd.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g, (all, a, b) => vars.get(a ?? b) ?? all);
 }
 
-/** The command with writes that only target temp paths removed. */
+const REDIRECT = /(^|[^<>&0-9=-])>{1,2}\s*(['"]?)([^\s&|;'"]+)\2/g;
+const isTempPath = (a, inTemp) => TEMP_ARG.test(a) || (inTemp && !/^['"]?[/~$]/.test(a) && !a.includes('..'));
+
+/**
+ * The command with writes that only target temp paths removed. Segments are
+ * read in order and `cd` is followed, so after `cd /tmp/x` a relative target
+ * is a temp path too.
+ */
 function withoutTempWrites(cmd) {
-  const s = expandLocalVars(cmd).replace(TEMP_REDIRECT, '$1');
-  return s.split(/(&&|\|\||[;|\n])/).map((seg) => {
+  let inTemp = false;
+  return expandLocalVars(cmd).split(/(&&|\|\||[;|\n])/).map((seg) => {
     const words = seg.trim().split(/\s+/);
-    if (!FILE_CMDS.has(words[0])) return seg;
-    const args = words.slice(1).filter((w) => !w.startsWith('-'));
-    if (words[0] === 'chmod') args.shift(); // the mode
+    if (words[0] === 'cd') {
+      const dir = words.slice(1).find((w) => !w.startsWith('-')) ?? '';
+      inTemp = TEMP_ARG.test(dir) || (inTemp && isTempPath(dir, true));
+      return seg;
+    }
+    const out = seg.replace(REDIRECT, (all, pre, _q, target) => (isTempPath(target, inTemp) ? pre : all));
+    const w = out.trim().split(/\s+/);
+    if (!FILE_CMDS.has(w[0])) return out;
+    const args = w.slice(1).filter((x) => !x.startsWith('-'));
+    if (w[0] === 'chmod') args.shift(); // the mode
     // cp/ln write only their destination; the others touch every argument.
-    const targets = ['cp', 'ln'].includes(words[0]) ? args.slice(-1) : args;
-    return targets.length && targets.every((a) => TEMP_ARG.test(a)) ? '' : seg;
+    const targets = ['cp', 'ln'].includes(w[0]) ? args.slice(-1) : args;
+    return targets.length && targets.every((a) => isTempPath(a, inTemp)) ? '' : out;
   }).join('');
 }
 
