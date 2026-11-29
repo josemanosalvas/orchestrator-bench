@@ -27,7 +27,7 @@ test('claude code: events classify reads, edits, commands, delegation and the fi
     ['tool_call', 'Read', 'read', 'src/a.js', null],
     ['tool_call', 'Edit', 'edit', 'src/a.js', null],
     ['tool_call', 'Bash', 'exec', null, false],
-    ['tool_call', 'Bash', 'exec', null, true],
+    ['tool_call', 'Bash', 'exec', null, false], // writes only to /tmp: internal access, not a mutation
     ['handoff', 'mcp__t3-code__delegate_task', 'delegate', null, null],
     ['final', null, null, null, null],
   ]);

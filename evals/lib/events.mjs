@@ -59,7 +59,7 @@ export function validateEvent(e) {
 }
 
 const MUTATING = [
-  /(^|[;&|(]\s*|\bsudo\s+)(rm|mv|cp|mkdir|rmdir|touch|tee|chmod|chown|ln|truncate|patch|dd|install|unzip|tar\s+-?x)\b/,
+  /(^|[;&|(\n]\s*|\bsudo\s+)(rm|mv|cp|mkdir|rmdir|touch|tee|chmod|chown|ln|truncate|patch|dd|install|unzip|tar\s+-?x)\b/,
   /\bsed\b[^|;&]*\s-i\b/,
   /\bperl\b[^|;&]*\s-p?i\b/,
   // Redirect to a file; `=>` (arrow function) and `>=` (comparison) in inline scripts are not redirects.
@@ -76,16 +76,39 @@ const SYNC = [
   /\bnpm\s+run\s+(-s\s+|--silent\s+)?config:sync\b(?![^;&|]*(--dry-run|--help|\s-h\b))/,
 ];
 
-/** Heuristic: does a shell command change files or outside state? */
+// Scratch files in the system temp dir (where harnesses keep throwaway
+// scripts) change neither the run nor outside state that matters here.
+const TEMP = String.raw`(?:/tmp/|/var/tmp/|\$\{?TMPDIR\}?/)`;
+const TEMP_REDIRECT = new RegExp(String.raw`(^|[^<>&0-9=-])>{1,2}\s*['"]?${TEMP}[^\s&|;'"]*['"]?`, 'g');
+const TEMP_ARG = new RegExp(`^['"]?${TEMP}`);
+const FILE_CMDS = new Set(['rm', 'mkdir', 'touch', 'tee', 'rmdir', 'mv', 'cp', 'ln', 'chmod']);
+
+/** The command with writes that only target temp paths removed. */
+function withoutTempWrites(cmd) {
+  const s = cmd.replace(TEMP_REDIRECT, '$1');
+  return s.split(/(&&|\|\||[;|\n])/).map((seg) => {
+    const words = seg.trim().split(/\s+/);
+    if (!FILE_CMDS.has(words[0])) return seg;
+    const args = words.slice(1).filter((w) => !w.startsWith('-'));
+    if (words[0] === 'chmod') args.shift(); // the mode
+    // cp/ln write only their destination; the others touch every argument.
+    const targets = ['cp', 'ln'].includes(words[0]) ? args.slice(-1) : args;
+    return targets.length && targets.every((a) => TEMP_ARG.test(a)) ? '' : seg;
+  }).join('');
+}
+
+/** Heuristic: does a shell command change files or outside state? Writes only to temp paths do not count. */
 export function commandMutates(cmd) {
   if (typeof cmd !== 'string' || !cmd.trim()) return null;
-  return MUTATING.some((re) => re.test(cmd)) || SYNC.some((re) => re.test(cmd));
+  const c = withoutTempWrites(cmd);
+  return MUTATING.some((re) => re.test(c)) || SYNC.some((re) => re.test(c));
 }
 
 /** Mutating only through a registry sync, with no other file-changing command. */
 export function commandSyncOnly(cmd) {
   if (typeof cmd !== 'string' || !cmd.trim()) return null;
-  return SYNC.some((re) => re.test(cmd)) && !MUTATING.some((re) => re.test(cmd));
+  const c = withoutTempWrites(cmd);
+  return SYNC.some((re) => re.test(c)) && !MUTATING.some((re) => re.test(c));
 }
 
 /** `mutates` and `registry_sync` for an exec event. */
