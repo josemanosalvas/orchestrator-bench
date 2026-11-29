@@ -1,0 +1,37 @@
+{
+  "name": "pi-plan-execute",
+  "version": "0.1.0",
+  "description": "Two-model plan/execute loop for the Pi coding agent: a strong planner hands off to a cheaper executor in the same thread.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "plan-mode",
+    "coding-agent"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/plan-execute/index.ts"
+    ]
+  },
+  "files": [
+    "extensions/plan-execute/*.ts",
+    "extensions/plan-execute/prompts",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test \"extensions/plan-execute/test/**/*.test.ts\""
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {}
+}
