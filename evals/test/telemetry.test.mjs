@@ -81,6 +81,21 @@ test('antigravity: uncached input, no cache-write or reasoning counters, phases 
   ]);
 });
 
+test('antigravity: JSON-encoded string arguments are decoded before path and command checks', () => {
+  const line = (name, args) => JSON.stringify({ source: 'MODEL', created_at: '2026-01-10T13:00:05Z', model: 'gemini-pro-orchestrator-neon', input_tokens: 1, output_tokens: 1, tool_calls: [{ name, args }] });
+  const text = [
+    line('read_file', { Path: JSON.stringify('/work/run1/src/a.js') }),
+    line('read_file', { Path: JSON.stringify('/home/someone/evals/fixtures/x/grade.mjs') }),
+    line('run_command', { CommandLine: JSON.stringify('echo x > out.txt'), WaitMsBeforeAsync: '5000' }),
+  ].join('\n');
+  const r = normaliseAntigravity(text, ctx);
+  assert.deepEqual(r.events.map((e) => [e.path, e.outside_run, e.eval_internals, e.mutates]), [
+    ['src/a.js', false, false, null],
+    [null, true, true, null],
+    [null, false, false, true],
+  ]);
+});
+
 test('aggregate keeps unavailable counters null instead of zero', () => {
   const rows = aggregate([
     { provider: 'p', model: 'm', phase: 'solo', uncached_input: 1, cache_read: null, cache_write: null, output: 2, reasoning_output: null, ts: '2026-01-01T00:00:00Z' },

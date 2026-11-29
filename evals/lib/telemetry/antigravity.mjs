@@ -17,7 +17,15 @@ const READ = new Set(['read_file', 'view_file', 'list_dir', 'view_file_outline']
 const SEARCH = new Set(['grep_search', 'find_by_name', 'codebase_search']);
 const EDIT = new Set(['edit_file', 'write_file', 'write_to_file', 'replace_file_content', 'multi_replace_file_content', 'create_file', 'delete_file']);
 
-export function classifyTool(name, args, ctx) {
+// Real transcripts store each argument as a JSON-encoded string literal
+// (`"\"/abs/path\""`); decode those so paths and commands are seen as given.
+function decodeArg(v) {
+  if (typeof v !== 'string' || v.length < 2 || v[0] !== '"' || v.at(-1) !== '"') return v;
+  try { const d = JSON.parse(v); return typeof d === 'string' ? d : v; } catch { return v; }
+}
+
+export function classifyTool(name, rawArgs, ctx) {
+  const args = rawArgs && typeof rawArgs === 'object' ? Object.fromEntries(Object.entries(rawArgs).map(([k, v]) => [k, decodeArg(v)])) : rawArgs;
   if (name === 'exit_plan_mode' || /delegate_task$/.test(name)) return { kind: 'handoff', class: 'delegate' };
   if (name === 'request_plan_review') return { kind: 'handback', class: 'other' };
   if (READ.has(name)) return { class: 'read', ...ctx.file(args?.Path ?? args?.path) };
