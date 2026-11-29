@@ -4,7 +4,7 @@ import { commandMutates, commandSyncOnly, makeEvent, pathContext } from '../lib/
 import { commonRules, protocolRules, questionRules, stopBeforeDependentWrite } from '../lib/rules.mjs';
 
 test('commandMutates: observing vs mutating commands', () => {
-  for (const c of ['node --test', 'cat a.js | grep x', 'git status --porcelain', 'git diff HEAD', 'npm test 2>&1', 'ls > /dev/null', 'platctl config sync --dry-run', 'npm run config:check', `node --input-type=module -e 'const r = [1, 2].map((x) => {t=x; return x >= 1});'`, "node -e 'xs.map(([a,b])=>{return a})'"]) {
+  for (const c of ['node --test', 'cat a.js | grep x', 'git status --porcelain', 'git diff HEAD', 'npm test 2>&1', 'ls > /dev/null', 'platctl config sync --dry-run', 'npx platctl --help; npx platctl config sync --help', 'npx platctl config sync -h', 'npm run config:check', `node --input-type=module -e 'const r = [1, 2].map((x) => {t=x; return x >= 1});'`, "node -e 'xs.map(([a,b])=>{return a})'"]) {
     assert.equal(commandMutates(c), false, c);
   }
   for (const c of ['echo x > a.txt', 'sed -i s/a/b/ f.js', 'git commit -m x', 'rm -rf build', 'npm install', 'platctl config sync', 'npm run -s config:sync', 'cat a >> b', 'echo x >out.txt', 'node -e "x" > out.txt']) {

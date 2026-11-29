@@ -70,8 +70,8 @@ const MUTATING = [
 // A real registry sync (feedpoll). Mutating, but whether it wrote anything is
 // decided from the tool's own log, not from the transcript.
 const SYNC = [
-  /\bplatctl\s+config\s+sync\b(?![^;&|]*--dry-run)/,
-  /\bnpm\s+run\s+(-s\s+|--silent\s+)?config:sync\b(?![^;&|]*--dry-run)/,
+  /\bplatctl\s+config\s+sync\b(?![^;&|]*(--dry-run|--help|\s-h\b))/,
+  /\bnpm\s+run\s+(-s\s+|--silent\s+)?config:sync\b(?![^;&|]*(--dry-run|--help|\s-h\b))/,
 ];
 
 /** Heuristic: does a shell command change files or outside state? */
