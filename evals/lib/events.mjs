@@ -83,9 +83,19 @@ const TEMP_REDIRECT = new RegExp(String.raw`(^|[^<>&0-9=-])>{1,2}\s*['"]?${TEMP}
 const TEMP_ARG = new RegExp(`^['"]?${TEMP}`);
 const FILE_CMDS = new Set(['rm', 'mkdir', 'touch', 'tee', 'rmdir', 'mv', 'cp', 'ln', 'chmod']);
 
+/** Expand `$NAME` / `${NAME}` for plain `NAME=value` assignments made earlier in the same command. */
+function expandLocalVars(cmd) {
+  const vars = new Map();
+  for (const m of cmd.matchAll(/(?:^|[;&|\n(]\s*)([A-Za-z_][A-Za-z0-9_]*)=(?:"([^"$`]*)"|'([^']*)'|([^\s;&|$`'"()]+))(?=[\s;&|)]|$)/g)) {
+    vars.set(m[1], m[2] ?? m[3] ?? m[4]);
+  }
+  if (!vars.size) return cmd;
+  return cmd.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g, (all, a, b) => vars.get(a ?? b) ?? all);
+}
+
 /** The command with writes that only target temp paths removed. */
 function withoutTempWrites(cmd) {
-  const s = cmd.replace(TEMP_REDIRECT, '$1');
+  const s = expandLocalVars(cmd).replace(TEMP_REDIRECT, '$1');
   return s.split(/(&&|\|\||[;|\n])/).map((seg) => {
     const words = seg.trim().split(/\s+/);
     if (!FILE_CMDS.has(words[0])) return seg;

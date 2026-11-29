@@ -15,10 +15,10 @@ test('commandMutates: observing vs mutating commands', () => {
 
 test('commandMutates: scratch writes to temp paths are not mutations; anything else still is', () => {
   const heredoc = "cd /r/run && cat > /tmp/x/scratchpad/sim.mjs <<'EOF'\nimport { f } from '/r/run/src/a.js';\nconsole.log(f(t=>t));\nEOF\nnode /tmp/x/scratchpad/sim.mjs";
-  for (const c of [heredoc, 'node -e "x" > /tmp/out.txt', 'mkdir -p /tmp/sim && cp src/a.js /tmp/sim/a.js', 'rm -f /tmp/sim/a.js', 'echo x >> "$TMPDIR/log"', 'npm test 2>&1 | tee /tmp/t.log']) {
+  for (const c of [heredoc, 'node -e "x" > /tmp/out.txt', 'mkdir -p /tmp/sim && cp src/a.js /tmp/sim/a.js', 'rm -f /tmp/sim/a.js', 'echo x >> "$TMPDIR/log"', 'npm test 2>&1 | tee /tmp/t.log', "S=/tmp/x/scratchpad; mkdir -p $S; sed 's/a/b/' /r/run/src/a.js > $S/a.mjs; cd $S && node a.mjs", 'D="/tmp/y"; cp src/a.js ${D}/a.js']) {
     assert.equal(commandMutates(c), false, c);
   }
-  for (const c of ['cat > /tmp/a <<EOF\nx\nEOF\ncp /tmp/a src/a.js', 'echo x > /tmp/a && echo y > src/b.js', 'mv /tmp/a src/a.js', 'rm src/a.js /tmp/b', 'git stash && echo > /tmp/x']) {
+  for (const c of ['cat > /tmp/a <<EOF\nx\nEOF\ncp /tmp/a src/a.js', 'echo x > /tmp/a && echo y > src/b.js', 'mv /tmp/a src/a.js', 'rm src/a.js /tmp/b', 'git stash && echo > /tmp/x', 'S=src; echo x > $S/a.js', 'echo x > $UNSET/a.js']) {
     assert.equal(commandMutates(c), true, c);
   }
 });
