@@ -156,6 +156,13 @@ describe("settle", () => {
 		assert.deepEqual(onSettled(on(), true), { kind: "done", reason: "aborted" });
 		assert.deepEqual(onSettled(initialState(false), false), { kind: "idle" });
 	});
+	it("a user abort cancels a pending hand-off; our own interrupt abort dispatches", () => {
+		const accepted = acceptPlan(on(), "p");
+		assert.ok(accepted.ok);
+		assert.deepEqual(onSettled(accepted.state, true), { kind: "done", reason: "aborted" });
+		const interrupted = onUserInputWhileStreaming(executing(), "change", []).state;
+		assert.equal(onSettled(interrupted, true).kind, "dispatch");
+	});
 	it("beginTransition records the id; dropPending clears", () => {
 		const accepted = acceptPlan(on(), "p");
 		assert.ok(accepted.ok && accepted.state.pending);

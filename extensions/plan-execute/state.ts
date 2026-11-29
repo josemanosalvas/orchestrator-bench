@@ -247,10 +247,16 @@ export type SettleAction =
 	| { kind: "done"; reason: "completed" | "aborted" }
 	| { kind: "idle" };
 
-/** Decide what happens when a run has settled. The pending transition is not cleared here. */
+/**
+ * Decide what happens when a run has settled. The pending transition is not cleared here.
+ *
+ * An aborted run dispatches only when the abort was ours (user input during execution, which
+ * sets `interruptRequested`). Any other abort (Esc, a host's stop button) means the user wants
+ * to stop, so a hand-off accepted earlier in that run is dropped.
+ */
 export function onSettled(state: State, aborted: boolean): SettleAction {
 	if (!state.enabled) return { kind: "idle" };
-	if (state.pending) return { kind: "dispatch", transition: state.pending };
+	if (state.pending && (!aborted || state.interruptRequested)) return { kind: "dispatch", transition: state.pending };
 	return { kind: "done", reason: aborted ? "aborted" : "completed" };
 }
 

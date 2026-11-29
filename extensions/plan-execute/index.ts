@@ -429,6 +429,10 @@ export default function planExecute(pi: ExtensionAPI): void {
 		const action = onSettled(state, event.aborted);
 		if (action.kind === "idle") return;
 		if (action.kind === "done") {
+			if (state.pending) {
+				state = dropPending(state);
+				notify(ctx, "stopped; the pending hand-off was cancelled.", "warning");
+			}
 			if (state.phase === "plan") await recordPlanEnd(ctx);
 			writeDone(ctx, action.reason);
 			updateStatus(ctx);

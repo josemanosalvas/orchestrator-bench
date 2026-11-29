@@ -293,6 +293,21 @@ describe("user input during execution", () => {
 	});
 });
 
+describe("user abort", () => {
+	it("cancels a hand-off accepted in the aborted run", async () => {
+		const t = await harness();
+		const unsubscribe = t.runtime.session.subscribe((event) => {
+			if (event.type === "tool_execution_start" && event.toolName === "exit_plan_mode") void t.runtime.session.abort();
+		});
+		t.script([() => reply(toolCall("exit_plan_mode", { plan: "Do Z.\n\nRe-plan if: never." }))]);
+		await t.promptUntilDone("Do Z");
+		unsubscribe();
+		assert.equal(t.runs(), 1, "no executor run after the user aborted");
+		assert.deepEqual(t.doneEntries().map((d) => d.reason), ["aborted"]);
+		assert.equal(t.runtime.session.model?.id, PLANNER.model);
+	});
+});
+
 describe("scheduled review", () => {
 	it("steers the executor to hand back after N tool calls", async () => {
 		const t = await harness({ env: { PI_PLAN_EXECUTE_REVIEW_EVERY: "2" } });
