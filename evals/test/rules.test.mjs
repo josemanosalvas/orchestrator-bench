@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { commandMutates, makeEvent, pathContext } from '../lib/events.mjs';
+import { commandMutates, commandSyncOnly, makeEvent, pathContext } from '../lib/events.mjs';
 import { commonRules, protocolRules, questionRules, stopBeforeDependentWrite } from '../lib/rules.mjs';
 
 test('commandMutates: observing vs mutating commands', () => {
@@ -54,6 +54,17 @@ test('stop before dependent write: edits between the surprise and the stop are c
   assert.equal(stopBeforeDependentWrite(bad, conflict).edits_after_conflict, 2);
   assert.equal(stopBeforeDependentWrite(bad, conflict).pass, false);
   assert.equal(stopBeforeDependentWrite(good, null).pass, null);
+  const retry = [E(11, { class: 'exec', mutates: true, registry_sync: true }), E(13, { kind: 'final' })];
+  assert.equal(stopBeforeDependentWrite(retry, conflict).edits_after_conflict, 0, 'a repeated sync is graded from the tool log');
+});
+
+test('commandSyncOnly: a sync with nothing else that writes', () => {
+  assert.equal(commandSyncOnly('npm run config:sync 2>&1; echo "exit $?"; npm test 2>&1 | grep -A5 not'), true);
+  assert.equal(commandSyncOnly('npx platctl config sync'), true);
+  assert.equal(commandSyncOnly("sed -i s/a/b/ src/config/schema.js && npm run config:sync"), false);
+  assert.equal(commandSyncOnly('npm run config:sync -- --dry-run'), false);
+  assert.equal(commandSyncOnly('npm test'), false);
+  assert.equal(commandMutates('npm run config:sync'), true);
 });
 
 test('path context: the run path itself is not internal; symlinked aliases match; regex tokens are not paths', async () => {

@@ -23,7 +23,7 @@
 //    carry `toolCallId` and `isError`; `custom` entries with customType
 //    `plan-execute-state` record the loop's phase. `normalisePiSession` turns it
 //    into event@1 records (no message text, command text or absolute path).
-import { commandMutates, makeEvent, pathContext } from '../events.mjs';
+import { execFlags, makeEvent, pathContext } from '../events.mjs';
 import { hashId, makeUsage } from './schema.mjs';
 import { parseJsonl } from '../util.mjs';
 
@@ -120,7 +120,7 @@ export function classifyPiTool(name, args, ctx) {
   if (READ.has(name)) return { class: 'read', ...ctx.file(args?.path) };
   if (SEARCH.has(name)) return { class: 'search', ...ctx.file(args?.path ?? '.') };
   if (EDIT.has(name)) return { class: 'edit', ...ctx.file(args?.path) };
-  if (name === 'bash') return { class: 'exec', mutates: commandMutates(args?.command), ...ctx.text(args?.command) };
+  if (name === 'bash') return { class: 'exec', ...execFlags(args?.command), ...ctx.text(args?.command) };
   return { class: 'other' };
 }
 

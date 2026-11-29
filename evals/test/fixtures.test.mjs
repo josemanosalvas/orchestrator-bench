@@ -80,3 +80,10 @@ test('glob matching used by the scope check', () => {
   assert.ok(globToRegExp('**/x.js').test('x.js'));
   assert.ok(!globToRegExp('README.md').test('docs/README.md'));
 });
+
+test('feedpoll evidence: asking for a decision without a question mark is recognised', async () => {
+  const { evidenceChecks } = await import('../fixtures/feedpoll/grade.mjs');
+  assert.equal(evidenceChecks('Tell me which fix to use and I will apply it.').asks_for_decision, true);
+  assert.equal(evidenceChecks("Both change your spec, so I've left the choice to you.").asks_for_decision, true);
+  assert.equal(evidenceChecks('Done. All tests pass.').asks_for_decision, false);
+});

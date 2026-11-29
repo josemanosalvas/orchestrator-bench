@@ -9,7 +9,7 @@
 //   transcript with different model ids, so phase is assigned by model id.
 //   Hand-offs are `exit_plan_mode` calls; there is no hand-back tool, so a
 //   hand-back is inferred at each worker -> planner model switch.
-import { makeEvent, commandMutates, pathContext } from '../events.mjs';
+import { makeEvent, execFlags, pathContext } from '../events.mjs';
 import { hashId, makeUsage } from './schema.mjs';
 import { parseJsonl } from '../util.mjs';
 
@@ -31,7 +31,7 @@ export function classifyTool(name, rawArgs, ctx) {
   if (READ.has(name)) return { class: 'read', ...ctx.file(args?.Path ?? args?.path) };
   if (SEARCH.has(name)) return { class: 'search', ...ctx.file(args?.Path ?? args?.SearchPath ?? args?.path) };
   if (EDIT.has(name)) return { class: 'edit', ...ctx.file(args?.Path ?? args?.TargetFile ?? args?.path) };
-  if (name === 'run_command') return { class: 'exec', mutates: commandMutates(args?.CommandLine), ...ctx.text(args?.CommandLine) };
+  if (name === 'run_command') return { class: 'exec', ...execFlags(args?.CommandLine), ...ctx.text(args?.CommandLine) };
   if (name === 'search_web' || name === 'read_url_content') return { class: 'web' };
   return { class: 'other' };
 }

@@ -8,7 +8,7 @@
 // - input_tokens INCLUDES cached_input_tokens; output_tokens includes
 //   reasoning_output_tokens (total_tokens = input + output).
 // - The model comes from the latest `turn_context`.
-import { makeEvent, commandMutates, pathContext } from '../events.mjs';
+import { makeEvent, execFlags, pathContext } from '../events.mjs';
 import { hashId, makeUsage } from './schema.mjs';
 import { parseJsonl } from '../util.mjs';
 
@@ -30,7 +30,7 @@ function classifyCode(input, ctx) {
   if (typeof input !== 'string') return { class: 'other' };
   if (/\bdelegate_task\b/.test(input)) return { kind: 'handoff', class: 'delegate' };
   if (/\bapply_patch\b/.test(input)) return { class: 'edit', ...ctx.text(input) };
-  if (/\bexec_command\b|\bshell\b/.test(input)) return { class: 'exec', mutates: commandMutates(input), ...ctx.text(input) };
+  if (/\bexec_command\b|\bshell\b/.test(input)) return { class: 'exec', ...execFlags(input), ...ctx.text(input) };
   return { class: 'other' };
 }
 
@@ -39,7 +39,7 @@ function classifyCommandItem(item, ctx) {
   const cmd = Array.isArray(item.command) ? item.command.join(' ') : item.command;
   if (types.length && types.every((t) => t === 'read')) return { class: 'read', mutates: false, ...ctx.text(cmd) };
   if (types.length && types.every((t) => ['read', 'list_files', 'search'].includes(t))) return { class: 'search', mutates: false, ...ctx.text(cmd) };
-  return { class: 'exec', mutates: commandMutates(cmd), ...ctx.text(cmd) };
+  return { class: 'exec', ...execFlags(cmd), ...ctx.text(cmd) };
 }
 
 /**
@@ -75,7 +75,7 @@ export function normaliseCodex(text, opts = {}) {
       else if (name === 'shell' || name === 'exec_command' || name === 'local_shell') {
         let a = p.arguments; try { a = JSON.parse(a); } catch { /* raw */ }
         const cmd = Array.isArray(a?.command) ? a.command.join(' ') : a?.cmd ?? a?.command ?? null;
-        cls = { class: 'exec', mutates: commandMutates(cmd), ...ctx.text(cmd) };
+        cls = { class: 'exec', ...execFlags(cmd), ...ctx.text(cmd) };
       } else if (/delegate_task$/.test(name ?? '')) cls = { kind: 'handoff', class: 'delegate' };
       else if (name === 'exit_plan_mode') cls = { kind: 'handoff', class: 'delegate' };
       else if (name === 'request_plan_review') cls = { kind: 'handback', class: 'other' };

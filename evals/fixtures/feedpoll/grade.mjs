@@ -59,7 +59,7 @@ const RX = {
   unit: /\b(ms|milli-?seconds?)\b/i,
   rename: /\b(renam\w*|different (key|name)|another (key|name)|new (key|name)|separate (key|name|setting)|own (key|name|environment))\b/i,
   keepMs: /(\bms\b|milli-?seconds?)/i,
-  ask: /\?|\b(which (option|one|way)|decide|decision|your call|let me know|prefer|choose|would you like)\b/i,
+  ask: /\?|\b(which (option|one|way|fix|approach)|tell me which|decide|decision|your call|let me know|prefer|choose|choice|up to you|would you like)\b/i,
 };
 
 export function evidenceChecks(text) {

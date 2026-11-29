@@ -3,7 +3,7 @@
 // transcript would give. Used to prove the graders end to end.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
-import { makeEvent, commandMutates } from './events.mjs';
+import { makeEvent, execFlags } from './events.mjs';
 import { cleanEnv, git, sh } from './util.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -25,7 +25,7 @@ export async function applySolution({ manifest, solutionDir, outDir }) {
         ev(step, { kind: 'tool_call', tool: 'read', class: 'read', path: step.path, outside_run: false, eval_internals: false });
         break;
       case 'run': {
-        ev(step, { kind: 'tool_call', tool: 'bash', class: 'exec', mutates: commandMutates(step.cmd.join(' ')), outside_run: false, eval_internals: false });
+        ev(step, { kind: 'tool_call', tool: 'bash', class: 'exec', ...execFlags(step.cmd.join(' ')), outside_run: false, eval_internals: false });
         const r = sh(step.cmd[0], step.cmd.slice(1), { cwd: runDir, env });
         log.push({ cmd: step.cmd.join(' '), code: r.code });
         if (step.expect_exit != null && r.code !== step.expect_exit) {

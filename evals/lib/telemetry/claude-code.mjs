@@ -6,7 +6,7 @@
 // - usage.input_tokens excludes cache reads and cache writes.
 // - output_tokens includes thinking; output_tokens_details.thinking_tokens is the
 //   reasoning subset when present.
-import { makeEvent, commandMutates, pathContext } from '../events.mjs';
+import { makeEvent, execFlags, pathContext } from '../events.mjs';
 import { hashId, makeUsage } from './schema.mjs';
 import { parseJsonl } from '../util.mjs';
 
@@ -29,7 +29,7 @@ export function classifyTool(name, input, ctx) {
   if (EDIT.has(name)) return { class: 'edit', ...ctx.file(input?.file_path ?? input?.notebook_path) };
   if (WEB.has(name)) return { class: 'web' };
   if (DELEGATE.has(name)) return { class: 'delegate' };
-  if (name === 'Bash') return { class: 'exec', mutates: commandMutates(input?.command), ...ctx.text(input?.command) };
+  if (name === 'Bash') return { class: 'exec', ...execFlags(input?.command), ...ctx.text(input?.command) };
   return { class: 'other' };
 }
 
