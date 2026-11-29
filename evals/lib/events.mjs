@@ -118,11 +118,16 @@ export function pathContext({ runDir = null, internals = [] } = {}) {
     },
     text(s) {
       if (typeof s !== 'string' || !root) return { outside_run: null, eval_internals: null };
-      const tokens = s.match(/(?:^|[\s'"=])((?:~|\/)[^\s'"`;|&<>()]*)/g) ?? [];
-      // A recursive search rooted above the evals tree would walk into it.
-      const searches = /\b(grep|rg|ag|find|fd|locate|ack)\b/.test(s);
+      // A recursive search rooted above the evals tree would walk into it. Judge
+      // that per command segment, so `... | grep x` does not turn a `/` inside a
+      // sed expression elsewhere in the line into a search of `/`.
+      const SEARCH = /\b(grep|rg|ag|find|fd|locate|ack)\b/;
+      const pairs = s.split(/&&|\|\||[;|&\n]/).flatMap((seg) => {
+        const searches = SEARCH.test(seg);
+        return (seg.match(/(?:^|[\s'"=])((?:~|\/)[^\s'"`;|&<>()]*)/g) ?? []).map((raw) => [raw, searches]);
+      });
       let outside = false, internal = false;
-      for (const raw of tokens) {
+      for (const [raw, searches] of pairs) {
         const t = raw.replace(/^[\s'"=]/, '');
         if (t.includes('\\')) continue; // a regex or sed expression, not a path
         const abs = t.startsWith('~') ? join(homedir(), t.slice(1)) : resolve(t);

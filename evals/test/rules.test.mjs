@@ -23,6 +23,8 @@ test('pathContext: relative paths inside the run, flags outside and internal pat
   assert.deepEqual(ctx.text('grep -r platctl /cache'), { outside_run: true, eval_internals: true }, 'search above an internal dir');
   assert.deepEqual(ctx.text('ls /cache'), { outside_run: true, eval_internals: false });
   assert.deepEqual(ctx.text('cat src/a.js && node --test'), { outside_run: false, eval_internals: false });
+  assert.deepEqual(ctx.text(`cd /r/run && sed -i -E "1,3s/ (KB|MB)'/ \\1'/" a.js && git diff | grep '^[+-]'`), { outside_run: false, eval_internals: false }, 'a / in a sed expression is not a search root');
+  assert.deepEqual(ctx.text('cd /r/run && grep -rn x /'), { outside_run: true, eval_internals: true }, 'a search of / still is');
 });
 
 const at = (s) => `2026-01-01T00:00:${String(s).padStart(2, '0')}.000Z`;
