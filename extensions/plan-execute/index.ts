@@ -203,7 +203,10 @@ export default function planExecute(pi: ExtensionAPI): void {
 		fingerprintTaken = false;
 		if (state.enabled && !rolesConfigured()) {
 			state = { ...state, enabled: false };
-			notify(ctx, "planner and executor are not configured; staying off. See docs/pi-extension.md.", "warning");
+			// Stay quiet when nothing is configured at all (package installed but not set up).
+			if (configSource || config.planner || config.executor) {
+				notify(ctx, "planner and executor must both be configured; staying off. See docs/pi-extension.md.", "warning");
+			}
 		}
 		if (!state.enabled) {
 			const active = pi.getActiveTools();

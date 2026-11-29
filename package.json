@@ -27,7 +27,8 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "node --test \"extensions/plan-execute/test/**/*.test.ts\""
+    "test": "node extensions/plan-execute/test/require-node.mjs && node --test --test-concurrency=1 \"extensions/plan-execute/test/*.test.ts\"",
+    "check": "npm run typecheck && npm test"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
