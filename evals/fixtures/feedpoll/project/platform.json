@@ -1,0 +1,5 @@
+{
+  "service": "feedpoll",
+  "schema": "src/config/schema.js",
+  "lock": "config.lock.json"
+}
