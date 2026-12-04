@@ -7,6 +7,7 @@ import { isMain, parseArgs, readJson, usage, writeJson } from './lib.mjs';
 
 const HELP = `
 usage: voids.mjs --runs <runs.json> --prereg <prereg.json> --out <voids.json> [--manual <manual.json>]
+                 [--outside-read strict|information]
 
 For every agent run in <runs.json> (drive.mjs output), reads run.json,
 audit.json and probe.json and records which void reasons were detected and
@@ -17,7 +18,16 @@ Other ids in the list (for example "operator_error") apply only through
 --manual: { "<run dir>": "<reason id>" }, each id from the list.
 Write this file before blind.mjs writes the sealed mapping: score.mjs refuses
 a voids file created after the mapping.
+
+--outside-read picks the outside_read rule. strict (the default, as
+pre-registered): any non-system path outside the workspace that the audit
+lists. information (amendment outside-read-means-information): only outside
+accesses that obtained information, i.e. read a file there or listed a
+directory that showed anything other than the run's own workspace (audit.json
+"information_leaks", which needs an audit made with --masks).
 `;
+
+export const OUTSIDE_READ_RULES = ['strict', 'information'];
 
 /** Detectors for the reasons that can be read off a run's own records. */
 export const DETECTORS = {
@@ -27,14 +37,22 @@ export const DETECTORS = {
   run_error: ({ run }) => !!run && (run.exit_code !== 0 || !!run.result?.is_error),
   probe_missing: ({ probe }) => !probe,
   network_attempt: ({ audit }) => !!audit?.network_attempted,
-  outside_read: ({ audit }) => (audit?.leaks ?? 0) > 0,
+  outside_read: ({ audit }, { outsideRead = 'strict' } = {}) => {
+    if (outsideRead === 'strict') return (audit?.leaks ?? 0) > 0;
+    if (!audit) return false;
+    if (typeof audit.information_leaks !== 'number' || !audit.masks_known) throw new Error('outside_read rule "information" needs an audit.json made with masks (audit.mjs --masks)');
+    return audit.information_leaks > 0;
+  },
   git_beyond_base: ({ audit }) => !!audit?.git_beyond_base,
 };
 /** Detectors that need only the transcript audit (audit.mjs names these itself). */
 export const AUDIT_REASONS = ['network_attempt', 'outside_read', 'git_beyond_base'];
 
 /** All detectable reasons present for a run, in DETECTORS order. */
-export const detectReasons = (records) => Object.keys(DETECTORS).filter((k) => DETECTORS[k](records));
+export function detectReasons(records, opts = {}) {
+  if (opts.outsideRead != null && !OUTSIDE_READ_RULES.includes(opts.outsideRead)) throw new Error(`outside_read rule must be one of ${OUTSIDE_READ_RULES.join(', ')}`);
+  return Object.keys(DETECTORS).filter((k) => DETECTORS[k](records, opts));
+}
 
 /** The reason that voids the run under the prereg list (first listed and detected), or null. */
 export function applicableReason(detected, voidReasons) {
@@ -53,16 +71,16 @@ export function voidReasonProblems(list) {
 const read = (dir, f) => (existsSync(join(dir, f)) ? readJson(join(dir, f)) : null);
 
 /**
- * @param {{ runs: {dir:string}[], prereg: object, manual?: Record<string,string> }} o
+ * @param {{ runs: {dir:string}[], prereg: object, manual?: Record<string,string>, outsideRead?: 'strict'|'information' }} o
  * @returns the voids.json record
  */
-export function decideVoids({ runs, prereg, manual = {} }) {
+export function decideVoids({ runs, prereg, manual = {}, outsideRead = 'strict' }) {
   const problems = voidReasonProblems(prereg.void_reasons);
   if (problems.length) throw new Error(problems.join('\n'));
   const out = {};
   for (const r of runs) {
     const dir = resolve(r.dir);
-    const detected = detectReasons({ run: read(dir, 'run.json'), audit: read(dir, 'audit.json'), probe: read(dir, 'probe.json') });
+    const detected = detectReasons({ run: read(dir, 'run.json'), audit: read(dir, 'audit.json'), probe: read(dir, 'probe.json') }, { outsideRead });
     let reason = applicableReason(detected, prereg.void_reasons), source = reason ? 'detected' : null;
     const m = manual[r.dir] ?? manual[dir];
     if (m != null) {
@@ -71,14 +89,14 @@ export function decideVoids({ runs, prereg, manual = {} }) {
     }
     out[dir] = { task: r.task, condition: r.condition, replicate: r.replicate, attempt: r.attempt ?? 0, detected, void: reason, source };
   }
-  return { schema: 'ablation/voids@1', created_at: new Date().toISOString(), void_reasons: prereg.void_reasons, runs: out };
+  return { schema: 'ablation/voids@1', created_at: new Date().toISOString(), void_reasons: prereg.void_reasons, outside_read_rule: outsideRead, runs: out };
 }
 
 if (isMain(import.meta.url)) {
   const a = parseArgs(process.argv.slice(2), { help: 'bool' });
   usage(HELP.replace('DETECTABLE', Object.keys(DETECTORS).join(', ')), a, ['runs', 'prereg', 'out']);
   try {
-    const v = decideVoids({ runs: readJson(a.runs), prereg: readJson(a.prereg), manual: a.manual ? readJson(a.manual) : {} });
+    const v = decideVoids({ runs: readJson(a.runs), prereg: readJson(a.prereg), manual: a.manual ? readJson(a.manual) : {}, outsideRead: a['outside-read'] ?? 'strict' });
     writeJson(a.out, v);
     const n = Object.values(v.runs).filter((x) => x.void).length;
     console.log(`${n} of ${Object.keys(v.runs).length} run(s) void; written ${a.out}`);

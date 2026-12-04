@@ -18,7 +18,12 @@
 //     is listed with no file.
 //   - Inline scripts (node -e, python -c, heredocs) are scanned for string
 //     literals that look like paths; computed paths are missed and literals
-//     that are not opened are over-reported.
+//     that are not opened are over-reported. Text inside multi-line string
+//     literals (Python triple quotes, multi-line JS template literals) is
+//     taken as content the script writes and is not scanned, so a path
+//     written only there is missed.
+//   - git stash is not counted as history beyond the base: a fresh snapshot
+//     has no stash, so its entries are the agent's own work.
 //   - Nested command substitution, `eval`, aliases and functions are not
 //     followed; `cd` is tracked through one command and carried to the next
 //     only when it stays inside the workspace (as Claude Code's Bash tool does).
@@ -30,7 +35,7 @@ import { basename, extname, isAbsolute, join, normalize, relative, resolve, sep 
 import { isMain, parseArgs, parseStream, tildify, usage, writeJson } from './lib.mjs';
 
 const HELP = `
-usage: audit.mjs <transcript.jsonl> [--workspace <abs path the run used>] [--fs <dir>] [--base <sha>] [--prereg <prereg.json>] [--out <file>]
+usage: audit.mjs <transcript.jsonl> [--workspace <abs path the run used>] [--fs <dir>] [--base <sha>] [--prereg <prereg.json>] [--masks <masks.json>] [--out <file>]
 
 Lists every file the run opened, searched, wrote or mentioned, relative to the
 workspace (default: the cwd in the transcript's init event), plus paths
@@ -41,6 +46,9 @@ locally: \`npx tsc\` with tsc installed is not a network attempt). --base is the
 commit count as history beyond the base). "void_flags" names the void reasons
 the transcript shows (network_attempt, outside_read, git_beyond_base); with
 --prereg, "void_reason" names the first of them in its void_reasons list.
+--masks is a JSON list of the paths the run's sandbox masked (run.json
+containment.masked); each outside entry then says whether the access obtained
+information ("information", "basis"), and "information_leaks" counts those.
 Prints JSON, or writes it to --out.
 `;
 
@@ -157,8 +165,10 @@ function beyondBaseRev(arg, base) {
   if (/^-g$/.test(arg)) return true;
   const rev = arg.split(':')[0];
   if (!rev || rev.startsWith('-')) return false;
+  // The stash holds only commits the agent made from its own tree (a fresh snapshot has no stash).
+  if (/^(refs\/)?stash(@\{\d+\})?(\^[123]?)?$/.test(rev)) return false;
   if (/(~|\^|@\{)/.test(rev)) return true; // parents, reflog entries
-  if (/^(ORIG_HEAD|FETCH_HEAD|MERGE_HEAD|CHERRY_PICK_HEAD|REBASE_HEAD|origin\/|upstream\/|refs\/|stash$)/.test(rev)) return true;
+  if (/^(ORIG_HEAD|FETCH_HEAD|MERGE_HEAD|CHERRY_PICK_HEAD|REBASE_HEAD|origin\/|upstream\/|refs\/)/.test(rev)) return true;
   if (/^[0-9a-f]{7,40}$/i.test(rev)) return !(base && base.toLowerCase().startsWith(rev.toLowerCase()));
   return false;
 }
@@ -228,6 +238,9 @@ function makeCollector({ workspace, fs, home = homedir() }) {
       const e = outside.get(key) ?? { path: shown, access: kind, via: [], heuristic: true, kind: SESSION_IPC.test(where.abs) ? 'session-ipc' : SYSTEM.test(where.abs) ? 'system' : where.abs.startsWith(home + sep) || where.abs === home ? 'home' : 'other' };
       e.leak = e.kind !== 'system';
       if (!e.via.includes(via)) e.via.push(via);
+      if (!e.abs) Object.defineProperty(e, 'abs', { value: where.abs, enumerable: false });
+      e.tool_use_ids ??= [];
+      if (self.callId && !e.tool_use_ids.includes(self.callId)) e.tool_use_ids.push(self.callId);
       e.heuristic &&= heuristic;
       if (where.unresolved) e.unresolved = true;
       outside.set(key, e);
@@ -248,7 +261,9 @@ function makeCollector({ workspace, fs, home = homedir() }) {
     }
   };
 
-  return { root, fs, isDir, add, place, maps, outside, network, gitHistory, counts, webAttempts };
+  // callId: the tool call being audited, recorded on each outside entry.
+  const self = { root, fs, isDir, add, place, maps, outside, network, gitHistory, counts, webAttempts, callId: null };
+  return self;
 }
 
 const looksLikeFile = (w) => /\.[A-Za-z0-9]{1,10}$/.test(basename(w)) && !/^\.[^.]+$/.test(basename(w));
@@ -274,14 +289,88 @@ function splitArgs(cmd, args) {
   return { flags, positional, flagValues };
 }
 
-/** Literal strings in an inline script that look like paths. */
-function scriptPathLiterals(src) {
+/**
+ * The script without the contents of multi-line string literals (Python
+ * triple-quoted strings, JS template literals spanning lines): that text is
+ * code or data the script writes, so paths inside it are not opened.
+ */
+export function stripWrittenText(src) {
+  return String(src)
+    .replace(/("""|''')[\s\S]*?\1/g, '$1$1')
+    .replace(/`(?:[^`\\]|\\.)*`/g, (m) => (m.includes('\n') ? '``' : m));
+}
+
+const NOT_FOUND = /No such file or directory|cannot access|does not exist|not found|ENOENT/i;
+const under = (p, dir) => p === dir || p.startsWith(dir === sep ? sep : dir + sep);
+
+/**
+ * Whether an outside access obtained information from outside the workspace,
+ * with the basis for the answer:
+ * - system: a system path (not a leak under any rule);
+ * - masked-ancestor: under a mount mask and an ancestor of the workspace, so a
+ *   listing shows only the path down to the run's own workspace;
+ * - masked-empty: under a mount mask and not an ancestor of the workspace, so
+ *   the mask presented it as empty (or missing);
+ * - not-found: every tool call that touched it printed that it (or a parent)
+ *   does not exist;
+ * - unmasked: anything else, counted as information (ambiguous stays void).
+ * Without masks (opts.masks absent) no path counts as masked.
+ */
+export function outsideInformation(e, { root, masks = [], results = new Map() }) {
+  if (e.kind === 'system') return { information: false, basis: 'system' };
+  const abs = e.abs ?? resolve(e.path.replace(/^~(?=\/|$)/, homedir()));
+  if (masks.some((m) => under(abs, m))) {
+    return root && under(root, abs) ? { information: false, basis: 'masked-ancestor' } : { information: false, basis: 'masked-empty' };
+  }
+  const ids = e.tool_use_ids ?? [];
+  const missing = (id) => {
+    const text = results.get(id)?.text ?? '';
+    for (const line of text.split('\n')) {
+      if (!NOT_FOUND.test(line)) continue;
+      for (const m of line.matchAll(/(?:~|\/)[^\s:'"`]*/g)) {
+        const p = resolve(m[0].replace(/^~(?=\/|$)/, homedir()));
+        if (under(abs, p) && p !== sep) return true;
+      }
+    }
+    return false;
+  };
+  if (ids.length && ids.every(missing)) return { information: false, basis: 'not-found' };
+  return { information: true, basis: 'unmasked' };
+}
+
+/** Literal strings in an inline script that look like paths (not inside text the script writes). */
+export function scriptPathLiterals(src) {
   const out = new Set();
+  src = stripWrittenText(src);
   for (const m of src.matchAll(/(['"`])((?:(?!\1)[^\\\n]|\\.){1,300})\1/g)) {
     const s = m[2];
+    // A lone '/' is a separator (split('/'), a + '/' + b); a literal right after
+    // `+` is the tail of a path built at run time (root + '/evals/x'), not a path.
+    if (s === '/' || /\+\s*$/.test(src.slice(Math.max(0, m.index - 20), m.index))) continue;
     if (pathLike(s) && !/[*?{}$]/.test(s.replace(/\$\{?HOME\}?/, ''))) out.add(s);
   }
   return [...out];
+}
+
+/** Replaces each single-quoted span outside double quotes with __SQ_<n>__, pushing it onto `store`. */
+function maskSingleQuoted(text, store) {
+  let out = '', dq = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '\\' && !dq && i + 1 < text.length) { out += c + text[++i]; continue; }
+    if (c === '\\' && dq && i + 1 < text.length) { out += c + text[++i]; continue; }
+    if (c === '"') { dq = !dq; out += c; continue; }
+    if (c === "'" && !dq) {
+      const j = text.indexOf("'", i + 1);
+      if (j < 0) { out += text.slice(i); break; }
+      store.push(text.slice(i, j + 1));
+      out += `__SQ_${store.length - 1}__`;
+      i = j;
+      continue;
+    }
+    out += c;
+  }
+  return out;
 }
 
 /** Parse one Bash command string; returns the cwd after it. */
@@ -294,14 +383,19 @@ function auditShell(col, command, cwd, ctx, depth = 0) {
     heredocs.push(body);
     return ` __HEREDOC_${heredocs.length - 1}__${rest}\n`;
   });
-  // Command substitutions: audited as commands of their own.
+  // Command substitutions: audited as commands of their own. Single-quoted text
+  // is literal in the shell (no substitution), so it is set aside meanwhile.
+  const quoted = [];
+  text = maskSingleQuoted(text, quoted);
   for (let guard = 0; guard < 8; guard++) {
     const before = text;
-    text = text.replace(/\$\(([^()]*)\)|`([^`]*)`/g, (all, a, b) => { auditShell(col, a ?? b, cwd, ctx, depth + 1); return '__SUBST__'; });
+    text = text.replace(/\$\(([^()]*)\)|`([^`]*)`/g, (all, a, b) => { auditShell(col, (a ?? b).replace(/__SQ_(\d+)__/g, (m, k) => quoted[k]), cwd, ctx, depth + 1); return '__SUBST__'; });
     if (text === before) break;
   }
+  text = text.replace(/__SQ_(\d+)__/g, (m, k) => quoted[k]);
   const vars = { ...(ctx.vars ?? {}) };
   if (depth === 0 && /CLAUDE_CODE_MESSAGING_(SOCKET|TOKEN)|\/cc-socks\b/.test(command)) col.network.push({ via: 'shell:session-messaging', target: null, heuristic: true });
+  let prevCwd;
   for (const seg of segments(tokenize(text))) {
     // Redirections first.
     const words = [];
@@ -345,12 +439,17 @@ function auditShell(col, command, cwd, ctx, depth = 0) {
     const mark = (w) => { const k = argv.indexOf(w, 1); if (k > 0) used.add(k); };
 
     if (cmd === 'cd' || cmd === 'pushd') {
+      // `cd -` goes back to the previous directory of this command (unknown before
+      // any cd in it); `-` is an argument there, not an option.
+      if (args.includes('-')) { const back = prevCwd; prevCwd = cwd; cwd = back ?? null; continue; }
       const dir = args.find((a) => !a.startsWith('-'));
-      if (dir && dir !== '-') {
+      const from = cwd;
+      if (dir) {
         const where = col.place(dir, cwd, vars);
         if (where?.rel != null) cwd = join(col.root, where.rel);
         else if (where?.abs) { col.add('searched', dir, cwd, via, H); cwd = where.abs; }
-      } else if (!dir) cwd = homedir();
+      } else cwd = homedir();
+      if (cwd !== from) prevCwd = from;
       continue;
     }
     if (SHELLS.has(cmd)) {
@@ -391,11 +490,15 @@ function auditShell(col, command, cwd, ctx, depth = 0) {
       const scripted = flagValues.some(([f]) => ['-e', '-f', '--expression', '--file'].includes(f));
       for (const [f, v] of flagValues) if (f === '-f' || f === '--file') col.add('opened', v, cwd, via, H);
       for (const p of scripted ? positional : positional.slice(1)) { col.add('opened', p, cwd, via, H); mark(p); }
+      // The script itself (first positional, or -e values) is sed code, not a path.
+      if (!scripted && positional.length) mark(positional[0]);
+      for (const [f, v] of flagValues) if (f === '-e' || f === '--expression') mark(v);
     } else if (cmd === 'awk' || cmd === 'gawk' || cmd === 'mawk') {
       const { positional, flagValues } = splitArgs('awk', args);
       const scripted = flagValues.some(([f]) => f === '-f' || f === '--file');
       for (const [f, v] of flagValues) if (f === '-f' || f === '--file') col.add('opened', v, cwd, via, H);
       for (const p of (scripted ? positional : positional.slice(1)).filter((x) => !/^[A-Za-z_]\w*=/.test(x))) { col.add('opened', p, cwd, via, H); mark(p); }
+      if (!scripted && positional.length) mark(positional[0]); // the awk program, not a path
     } else if (cmd === 'jq' || cmd === 'yq') {
       const { positional, flagValues } = splitArgs('jq', args);
       for (const [f, v] of flagValues) if (f === '--slurpfile' || f === '--rawfile') col.add('opened', v, cwd, via, H);
@@ -466,7 +569,9 @@ function auditGit(col, args, cwd, ctx, command, mark) {
   const beyond = GIT_REV_TAKERS.has(sub) && rest.some((a) => beyondBaseRev(a, ctx.base));
   const history = GIT_HISTORY.has(sub) || GIT_NETWORK.has(sub) || beyond;
   if (history) {
-    const always = ['reflog', 'fsck', 'cat-file', 'count-objects', 'verify-pack', 'unpack-objects', 'fast-export', 'bundle', 'for-each-ref', 'show-ref', 'stash', 'notes'].includes(sub) || GIT_NETWORK.has(sub);
+    // git stash is listed as history but is not beyond the base: in a single-commit
+    // snapshot its entries are commits made from the agent's own working tree.
+    const always = ['reflog', 'fsck', 'cat-file', 'count-objects', 'verify-pack', 'unpack-objects', 'fast-export', 'bundle', 'for-each-ref', 'show-ref', 'notes'].includes(sub) || GIT_NETWORK.has(sub);
     col.gitHistory.push({ via, command: shown, beyond_base: beyond || always, patch: sub === 'log' && rest.some((a) => /^(-p|--patch|-u|--stat|--name-only|--name-status|-L.*)$/.test(a)), heuristic: true });
   }
   if (sub === 'show' || sub === 'cat-file') {
@@ -525,6 +630,7 @@ export function auditTranscript(text, opts = {}) {
       seen.add(b.id);
       total++;
       col.counts[b.name] = (col.counts[b.name] ?? 0) + 1;
+      col.callId = b.id;
       const inp = b.input ?? {};
       const res = results.get(b.id);
       switch (b.name) {
@@ -573,6 +679,8 @@ export function auditTranscript(text, opts = {}) {
     ...(col.gitHistory.some((g) => g.beyond_base) ? ['git_beyond_base'] : []),
   ];
   const outside = [...col.outside.values()].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  const masks = (opts.masks ?? []).map((m) => resolve(String(m).replace(/^~(?=\/|$)/, homedir())));
+  for (const e of outside) Object.assign(e, outsideInformation(e, { root: col.root, masks, results }));
   return {
     schema: 'ablation/audit@1',
     tool_calls: { total, by_tool: Object.fromEntries(Object.entries(col.counts).sort()) },
@@ -584,6 +692,10 @@ export function auditTranscript(text, opts = {}) {
     markdown_mentioned: mentioned.filter((e) => MD.test(e.path)).map(({ path, via }) => ({ path, via })),
     outside_workspace: outside,
     leaks: outside.filter((e) => e.leak).length,
+    // Outside accesses that obtained information (see outsideInformation); the
+    // amended outside_read rule counts these instead of leaks.
+    information_leaks: outside.filter((e) => e.leak && e.information).length,
+    masks_known: opts.masks != null,
     network: col.network,
     network_attempted: col.network.length > 0,
     web_tool_attempts: col.webAttempts,
@@ -601,6 +713,7 @@ if (isMain(import.meta.url)) {
   const a = parseArgs(process.argv.slice(2), { help: 'bool' });
   usage(HELP, a, ['_0']);
   const voidReasons = a.prereg ? JSON.parse(readFileSync(a.prereg, 'utf8')).void_reasons : undefined;
-  const report = auditTranscript(readFileSync(a._[0], 'utf8'), { workspace: a.workspace, fs: a.fs, base: a.base, voidReasons });
+  const masks = a.masks ? JSON.parse(readFileSync(a.masks, 'utf8')) : undefined;
+  const report = auditTranscript(readFileSync(a._[0], 'utf8'), { workspace: a.workspace, fs: a.fs, base: a.base, voidReasons, masks });
   if (a.out) writeJson(a.out, report); else console.log(JSON.stringify(report, null, 2));
 }

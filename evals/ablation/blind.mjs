@@ -7,7 +7,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { isMain, parseArgs, parseStream, readJson, under, usage, writeJson } from './lib.mjs';
 
 const HELP = `
-usage: blind.mjs --runs <runs.json> --judge <dir> --sealed <file> [--scan <file>]
+usage: blind.mjs --runs <runs.json> --judge <dir> --sealed <file> [--scan <file>] [--prereg <prereg.json>]
 
 <runs.json> is an array of agent runs and controls:
   { "dir": <run output dir>, "task": <id>, "condition": <label>, "replicate": <n> }
@@ -33,6 +33,12 @@ copied); every file section of the patch that touches a markdown file (.md,
 file names in check output. The run directory keeps the full patch. The
 id-to-label mapping, with the number of markdown files each entry's patch
 edited, goes to <sealed> (mode 0600), which must be outside <judge>.
+
+With --prereg, the names of its markdown_under_test files (full paths and
+base names, matched without regard to case) are replaced by the placeholder
+"<markdown file>" wherever they appear in a judged patch or check output,
+for every entry alike; the sealed mapping counts the replacements per entry
+(doc_name_mentions_redacted: { patch, checks }).
 
 Before anything is written in place, every file of the bundle is scanned for
 the strings in --scan (one per line, or a JSON array; matched without regard
@@ -64,6 +70,25 @@ export function scrubPatch(patch, opts = {}) {
   let s = lines.join('\n');
   for (const r of (opts.roots ?? []).filter(Boolean).sort((a, b) => b.length - a.length)) s = s.split(r).join('<workspace>');
   return s.split(homedir()).join('<home>');
+}
+
+export const DOC_PLACEHOLDER = '<markdown file>';
+
+/** Full paths and base names of the given files, longest first, without duplicates (ignoring case). */
+export function docNames(paths) {
+  const seen = new Map();
+  for (const p of paths ?? []) for (const n of [String(p), basename(String(p))]) if (n && !seen.has(n.toLowerCase())) seen.set(n.toLowerCase(), n);
+  return [...seen.values()].sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
+}
+
+/** Text with every name (from docNames) replaced by DOC_PLACEHOLDER, ignoring case; returns { text, count }. */
+export function redactDocNames(text, names) {
+  let s = String(text), count = 0;
+  for (const n of names) {
+    const re = new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    s = s.replace(re, () => { count++; return DOC_PLACEHOLDER; });
+  }
+  return { text: s, count };
 }
 
 const MD_NAME = /[^\s'"`()<>\[\]{}:,;=]*\.(?:md|mdx|markdown)\b/gi;
@@ -125,8 +150,13 @@ export function summarizeTestOutput(text) {
  * (pass or fail, test counts, failing test names). Hidden probes are left out
  * entirely so the judge's score does not count them a second time.
  */
-export function judgeChecks(p, opts) {
-  const clean = (x) => scrubMarkdownNames(scrubText(x, opts));
+export function judgeChecks(p, opts = {}) {
+  const names = opts.docNames ?? [];
+  const clean = (x) => {
+    const r = redactDocNames(scrubText(x, opts), names);
+    if (opts.counter) opts.counter.count += r.count;
+    return scrubMarkdownNames(r.text);
+  };
   return {
     existing_checks: (p.checks ?? []).map((c) => {
       const s = summarizeTestOutput(c.output_tail);
@@ -180,9 +210,11 @@ export function readScanList(file) {
 }
 
 /**
- * @param {{ runs: object[], judge: string, sealed: string, scan?: string[] }} o  runs: agent runs and controls (see HELP)
+ * @param {{ runs: object[], judge: string, sealed: string, scan?: string[], markdownUnderTest?: string[] }} o
+ *   runs: agent runs and controls (see HELP); markdownUnderTest: names redacted from the judge's view
  */
-export function blind({ runs, judge, sealed, scan = [] }) {
+export function blind({ runs, judge, sealed, scan = [], markdownUnderTest = [] }) {
+  const names = docNames(markdownUnderTest);
   judge = resolve(judge);
   sealed = resolve(sealed);
   if (under(sealed, judge)) throw new Error('the sealed mapping must be outside the judge directory');
@@ -217,13 +249,15 @@ export function blind({ runs, judge, sealed, scan = [] }) {
       mkdirSync(out);
       const stripped = stripMarkdownSections(readFileSync(files.patch, 'utf8'));
       writeFileSync(join(out, 'prompt.md'), readFileSync(files.prompt, 'utf8'));
-      writeFileSync(join(out, 'change.patch'), scrubPatch(stripped.patch, opts));
+      const judgedPatch = redactDocNames(scrubPatch(stripped.patch, opts), names);
+      writeFileSync(join(out, 'change.patch'), judgedPatch.text);
       const probeResult = readJson(files.probe);
-      writeJson(join(out, 'checks.json'), judgeChecks(probeResult, opts));
+      const counter = { count: 0 };
+      writeJson(join(out, 'checks.json'), judgeChecks(probeResult, { ...opts, docNames: names, counter }));
       for (const h of probeResult.hidden_tests ?? []) {
         for (const f of [h.file, h.dest]) if (f) needles.push({ text: basename(f), label: `hidden test file name ${basename(f)}`, caseSensitive: true });
       }
-      const common = { task: run.task, markdown_files_edited: stripped.markdown_files.length, markdown_mentions_in_judged_patch: (stripped.patch.match(MD_NAME) ?? []).length };
+      const common = { task: run.task, markdown_files_edited: stripped.markdown_files.length, markdown_mentions_in_judged_patch: (stripped.patch.match(MD_NAME) ?? []).length, doc_name_mentions_redacted: { patch: judgedPatch.count, checks: counter.count } };
       mapping[id] = isControl
         ? { kind: 'control', control: run.control, ...common, patch: files.patch, probe: files.probe }
         : { kind: 'run', condition: run.condition, replicate: run.replicate, attempt: run.attempt ?? 0, ...common, dir };
@@ -261,7 +295,8 @@ if (isMain(import.meta.url)) {
   const a = parseArgs(process.argv.slice(2), { help: 'bool' });
   usage(HELP, a, ['runs', 'judge', 'sealed']);
   try {
-    const r = blind({ runs: readJson(a.runs), judge: a.judge, sealed: a.sealed, scan: readScanList(a.scan) });
+    const markdownUnderTest = a.prereg ? readJson(a.prereg).markdown_under_test ?? [] : [];
+    const r = blind({ runs: readJson(a.runs), judge: a.judge, sealed: a.sealed, scan: readScanList(a.scan), markdownUnderTest });
     console.log(JSON.stringify({ runs: r.ids.length, judge: r.judge, sealed: r.sealed }));
   } catch (e) {
     console.error(`blind: ${e.message}`);

@@ -25,5 +25,15 @@
       "what": "In the judge's view of a patch, the names of the markdown files under test (full paths and base names) are replaced by a neutral placeholder wherever they appear in code, in every entry alike. The count of such mentions per run is kept on the sealed side.",
       "why": "One run's own test code uses a doc's file name as an example argument; the name could hint at the condition."
     }
+  ],
+  "corrections": [
+    {
+      "about": "mask-default-data-dir",
+      "text": "The directory ~/.cache/workspaces did not hold archives of earlier benchmark runs. It did not exist when the experiment started; one run created it by running the simulator, which writes there by default, and two later runs listed that output. Those two runs saw state left by another run of this experiment and stay void."
+    },
+    {
+      "about": "outside-read-means-information",
+      "text": "Applied from what each command printed: 5 of the 11 runs obtained nothing and are valid; 6 stay void (4 listed real entries under ~/.cache or elsewhere on the host, 2 listed the other run's output). One replicate has no valid run and no replacement left, so one task and condition has two valid replicates."
+    }
   ]
 }

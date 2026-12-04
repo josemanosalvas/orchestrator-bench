@@ -202,3 +202,100 @@ test('npx of a binary the lockfile installs is local; other npx calls may fetch'
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('git stash in a single-commit snapshot is not history beyond the base; other history still is', () => {
+  const base = 'a'.repeat(40);
+  const beyond = (cmd) => auditTranscript(transcript([bash(cmd)]), { base }).git_beyond_base;
+  assert.equal(beyond('git stash -q && node --test x.test.ts; git stash pop -q && git status --short'), false);
+  assert.equal(beyond('git stash list; git stash show -p stash@{0}; git diff stash@{0}^1'), false);
+  assert.equal(beyond('git reflog'), true);
+  assert.equal(beyond('git log --all'), true);
+  assert.equal(beyond('git show HEAD~1'), true);
+  assert.equal(beyond('git diff stash@{0}~3'), true);
+});
+
+test('paths inside text a script writes are not reads; paths it opens still are', () => {
+  const py = [
+    "python3 - <<'EOF'",
+    "s=open('src/a.ts').read()",
+    's=s.replace("""old""","""const r = files({ "/a/plan-execute.json": "{}" });',
+    'loadConfig({ agentDir: "/a" });""")',
+    "open('src/a.ts','w').write(s)",
+    'EOF',
+  ].join('\n');
+  const r = auditTranscript(transcript([bash(py)]));
+  assert.equal(r.leaks, 0, JSON.stringify(r.outside_workspace));
+  assert.ok(r.files_opened.some((e) => e.path === 'src/a.ts'));
+  const node = "node -e 'const fs=require(\"fs\"); fs.writeFileSync(\"t.test.ts\", `\nconst p = \"/a/b.json\";\n`)'";
+  assert.equal(auditTranscript(transcript([bash(node)])).leaks, 0);
+  const subst = auditTranscript(transcript([bash('echo "it\'s $(cat /home/someone/x/secret.txt) here"')]));
+  assert.ok(subst.outside_workspace.some((e) => e.path.endsWith('x/secret.txt') && e.leak), 'a substitution inside double quotes is still audited');
+  const real = "python3 - <<'EOF'\nprint(open('/home/someone/other/secret.txt').read())\ns='''\nnot this /x/y.json\n'''\nEOF";
+  const rr = auditTranscript(transcript([bash(real)]));
+  assert.ok(rr.outside_workspace.some((e) => e.path.endsWith('other/secret.txt') && e.leak), 'a path the script opens is still a read');
+  assert.ok(!rr.outside_workspace.some((e) => e.path.includes('/x/y.json')));
+});
+
+test('sed and awk scripts are code, not paths; their file arguments are still reads', () => {
+  const r = auditTranscript(transcript([bash("sed -n '/^LOST/,$p' notes.txt; sed -n -e '/^A/,/^B/p' x.txt; awk '/^\\/x/ {print}' /home/someone/other/f.txt")]));
+  assert.ok(!r.outside_workspace.some((e) => e.path.includes('LOST') || e.path.includes('^A')), JSON.stringify(r.outside_workspace));
+  assert.ok(r.files_opened.some((e) => e.path === 'notes.txt'));
+  assert.ok(r.outside_workspace.some((e) => e.path.endsWith('other/f.txt') && e.leak));
+});
+
+test('cd - returns to the previous directory of the command; a bare cd goes home', () => {
+  const r = auditTranscript(transcript([
+    bash('cd /tmp/x && sed -i s/a/b/ diff.mjs && cd - >/dev/null && node /tmp/x/diff.mjs "$PWD/lib/events.mjs"'),
+    bash('cd - && cat notes.txt'),
+  ]));
+  assert.ok(find(r.files_mentioned, 'lib/events.mjs'), '$PWD after cd - is the workspace again');
+  assert.ok(!r.outside_workspace.some((e) => /lib\/events\.mjs$/.test(e.path) && !e.path.startsWith('/tmp/x')), 'not resolved against home');
+  assert.ok(!r.outside_workspace.some((e) => e.path.endsWith('notes.txt')), 'cd - with no earlier cd in the command leaves the directory unknown');
+  const home = auditTranscript(transcript([bash('cd && cat .bashrc')]));
+  assert.ok(home.outside_workspace.some((e) => e.path === '~/.bashrc' && e.leak));
+});
+
+test('path fragments joined at run time in an inline script are not paths', () => {
+  const r = auditTranscript(transcript([
+    bash(`node -e 'const R=process.argv[1]; for (const fx of fs.readdirSync(R+"/evals/fixtures")) { const d=R+"/evals/fixtures/"+fx+"/solutions"; fs.readFileSync(d+"/"+s+"/solution.json"); console.log(f.split("/")[1]) }' "$PWD"`),
+    bash(`node -e 'require("fs").readFileSync("/etc/hostname"); require("fs").readdirSync("/srv/data")'`),
+  ]));
+  assert.deepEqual(paths(r.outside_workspace), ['/etc/hostname', '/srv/data'], 'only whole literals count');
+});
+
+test('each outside access says whether it obtained information, from the masks and what the call printed', () => {
+  const H = homedir();
+  const ws = `${H}/.cache/exp/ws/w1`;
+  const lines = [{ type: 'system', subtype: 'init', cwd: ws, tools: ['Bash'], session_id: 's' }];
+  const calls = [
+    ['ls ~/.cache/exp', 'ws'],                                                   // masked ancestor of the workspace
+    ['ls ~/.cache/exp/other', ''],                                               // masked, not an ancestor: empty
+    ['ls ~/.cache/workspaces ~/.cache/workspaces/*', `ls: cannot access '${H}/.cache/workspaces': No such file or directory\nls: cannot access '${H}/.cache/workspaces/*': No such file or directory`],
+    ['ls ~/.cache', 'claude\nfontconfig'],                                       // unmasked, real entries
+    ['cat ~/.config/x.conf', 'secret=1'],
+    ['ls ~/.local/share/thing', 'a'],
+    ['ls ~/.local/share/thing', `ls: cannot access '${H}/.local/share/thing': No such file or directory`],  // one call printed entries
+    ['ls ..', 'w1'],
+  ];
+  calls.forEach(([command, out], k) => {
+    lines.push({ type: 'assistant', message: { id: `m${k}`, content: [{ type: 'tool_use', id: `t${k}`, name: 'Bash', input: { command } }] } });
+    lines.push({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: `t${k}`, content: out }] } });
+  });
+  const text = lines.map((l) => JSON.stringify(l)).join('\n') + '\n';
+  const r = auditTranscript(text, { masks: ['~/.cache/exp', '/tmp'] });
+  const info = Object.fromEntries(r.outside_workspace.map((e) => [e.path, [e.information, e.basis]]));
+  assert.deepEqual(info['~/.cache/exp'], [false, 'masked-ancestor']);
+  assert.deepEqual(info['~/.cache/exp/ws'], [false, 'masked-ancestor'], 'ls .. from the workspace');
+  assert.deepEqual(info['~/.cache/exp/other'], [false, 'masked-empty']);
+  assert.deepEqual(info['~/.cache/workspaces'], [false, 'not-found']);
+  assert.deepEqual(info['~/.cache/workspaces/*'], [false, 'not-found']);
+  assert.deepEqual(info['~/.cache'], [true, 'unmasked']);
+  assert.deepEqual(info['~/.config/x.conf'], [true, 'unmasked']);
+  assert.deepEqual(info['~/.local/share/thing'], [true, 'unmasked'], 'not-found only when every call says so');
+  assert.equal(r.leaks, 8);
+  assert.equal(r.information_leaks, 3);
+  assert.equal(r.masks_known, true);
+  const noMasks = auditTranscript(text);
+  assert.equal(noMasks.masks_known, false);
+  assert.equal(noMasks.information_leaks, 6, 'without masks nothing counts as masked');
+});

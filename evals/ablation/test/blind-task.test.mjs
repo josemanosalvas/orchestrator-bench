@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { blind, judgeChecks, scrubPatch, scrubText, stripMarkdownSections, summarizeTestOutput } from '../blind.mjs';
 import { DEFAULT_CHECKS, loadTask, validateTask } from '../task.mjs';
 import { absentMarkdownTargets, probe } from '../probe.mjs';
@@ -134,6 +134,32 @@ test('blind fails, and keeps nothing, when a scan string survives in a patch', (
     assert.equal(existsSync(join(root, 'sealed.json')), false);
     assert.deepEqual(readdirSync(root).sort(), ['runs']);
     assert.throws(() => blind({ runs, judge: join(root, 'judge'), sealed: join(root, 'judge', 'sealed.json') }), /outside the judge/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('blind replaces the names of the markdown files under test in patches and checks, for every entry, and counts them sealed', () => {
+  const root = mkdtempSync(join(tmpdir(), 'blind-'));
+  try {
+    const mut = ['docs/guide.md', 'evals/results/NOTES.md'];
+    const runs = [
+      { dir: fakeRun(root, 'a', { patch: "+const cases = ['touch NOTES.md', 'cat docs/guide.md', 'cat Guide.md'];\n+// other.md stays\n" }), task: 't', condition: 'x', replicate: 1 },
+      { dir: fakeRun(root, 'b'), task: 't', condition: 'y', replicate: 1 },
+    ];
+    const probe = JSON.parse(readFileSync(join(runs[1].dir, 'probe.json'), 'utf8'));
+    probe.checks[0].output_tail += '✖ keeps evals/results/NOTES.md unchanged (1ms)\n';
+    writeFileSync(join(runs[1].dir, 'probe.json'), JSON.stringify(probe));
+    assert.throws(() => blind({ runs, judge: join(root, 'judge0'), sealed: join(root, 'sealed0.json'), scan: ['NOTES.md', 'guide.md'] }), /blinding scan failed/, 'without the list the names survive');
+    const r = blind({ runs, judge: join(root, 'judge'), sealed: join(root, 'sealed.json'), scan: ['NOTES.md', 'guide.md', 'docs/guide.md'], markdownUnderTest: mut });
+    const sealed = JSON.parse(readFileSync(join(root, 'sealed.json'), 'utf8')).runs;
+    const byDir = Object.fromEntries(r.ids.map((id) => [basename(sealed[id].dir), id]));
+    const patchA = readFileSync(join(root, 'judge', byDir.a, 'change.patch'), 'utf8');
+    assert.match(patchA, /\['touch <markdown file>', 'cat <markdown file>', 'cat <markdown file>'\]/);
+    assert.match(patchA, /other\.md stays/, 'other markdown names are left alone');
+    assert.deepEqual(sealed[byDir.a].doc_name_mentions_redacted, { patch: 3, checks: 0 });
+    assert.deepEqual(sealed[byDir.b].doc_name_mentions_redacted, { patch: 0, checks: 1 });
+    assert.match(readFileSync(join(root, 'judge', byDir.b, 'checks.json'), 'utf8'), /keeps <markdown file> unchanged/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

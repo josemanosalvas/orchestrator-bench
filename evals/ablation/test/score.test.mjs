@@ -1,6 +1,9 @@
 // Scoring arithmetic, the pre-registered per-task decision rule, valid replicates, voids and controls, on made-up numbers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { checkVoidsBeforeSealed, comparePair, decide, docsInSync, judgeEntry, runScore, scoreRuns, scorecardMarkdown, validateJudgeSheet, validatePrereg } from '../score.mjs';
 import { JUDGE_ITEMS, judgeTemplate } from '../blind.mjs';
 import { applicableReason, decideVoids, detectReasons } from '../voids.mjs';
@@ -137,6 +140,30 @@ test('voids are detected from run records and the first listed reason applies', 
   assert.equal(applicableReason(det, ['network_attempt', 'timed_out']), 'network_attempt');
   assert.equal(applicableReason(['git_beyond_base'], PREREG.void_reasons), null, 'unlisted reasons void nothing');
   assert.throws(() => decideVoids({ runs: [], prereg: { void_reasons: [] } }), /non-empty/);
+});
+
+test('outside_read: strict counts every listed outside access, information only those that obtained information', () => {
+  const audit = { network_attempted: false, git_beyond_base: false, leaks: 2, information_leaks: 0, masks_known: true };
+  assert.deepEqual(detectReasons({ run: okRun, audit, probe: {} }), ['outside_read'], 'strict is the default');
+  assert.deepEqual(detectReasons({ run: okRun, audit, probe: {} }, { outsideRead: 'strict' }), ['outside_read']);
+  assert.deepEqual(detectReasons({ run: okRun, audit, probe: {} }, { outsideRead: 'information' }), []);
+  assert.deepEqual(detectReasons({ run: okRun, audit: { ...audit, information_leaks: 1 }, probe: {} }, { outsideRead: 'information' }), ['outside_read']);
+  assert.throws(() => detectReasons({ run: okRun, audit: { ...audit, masks_known: false }, probe: {} }, { outsideRead: 'information' }), /needs an audit\.json made with masks/);
+  assert.throws(() => detectReasons({ run: okRun, audit: { leaks: 1 }, probe: {} }, { outsideRead: 'information' }), /masks/);
+  assert.throws(() => detectReasons({ run: okRun, audit, probe: {} }, { outsideRead: 'loose' }), /must be one of/);
+  const dir = mkdtempSync(join(tmpdir(), 'voids-'));
+  try {
+    writeFileSync(join(dir, 'run.json'), JSON.stringify(okRun));
+    writeFileSync(join(dir, 'audit.json'), JSON.stringify(audit));
+    writeFileSync(join(dir, 'probe.json'), '{}');
+    const runs = [{ dir, task: 't', condition: 'A', replicate: 1 }];
+    const strict = decideVoids({ runs, prereg: PREREG });
+    const amended = decideVoids({ runs, prereg: PREREG, outsideRead: 'information' });
+    assert.equal(strict.outside_read_rule, 'strict');
+    assert.equal(strict.runs[dir].void, 'outside_read');
+    assert.equal(amended.outside_read_rule, 'information');
+    assert.equal(amended.runs[dir].void, null);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('the voids file must predate the sealed mapping', () => {

@@ -34,6 +34,9 @@ plan.json:
   out           optional: output root
   keep_workspaces  optional: keep each live workspace after its run (default false;
                 the run dir always keeps a copy without node_modules)
+  outside_read  optional: the outside_read rule used to queue replacements and
+                write voids.json, "strict" (default) or "information"
+                (voids.mjs --outside-read)
 
 Paths in the plan (prereg, tasks, repo, out) may start with "~/" and are
 otherwise relative to the directory holding plan.json, so a committed plan
@@ -155,12 +158,12 @@ export async function drive(plan, { dryRun = false, log = (s) => console.error(s
       if (!plan.keep_workspaces) rmSync(ws, { recursive: true, force: true });
     }
     if (!existsSync(join(out, 'audit.json'))) {
-      writeJson(join(out, 'audit.json'), auditTranscript(readFileSync(join(out, 'transcript.jsonl'), 'utf8'), { fs: join(out, 'workspace'), base: run.base_commit, voidReasons: prereg.void_reasons }));
+      writeJson(join(out, 'audit.json'), auditTranscript(readFileSync(join(out, 'transcript.jsonl'), 'utf8'), { fs: join(out, 'workspace'), base: run.base_commit, voidReasons: prereg.void_reasons, masks: run.containment?.masked }));
     }
     if (!existsSync(join(out, 'probe.json'))) writeJson(join(out, 'probe.json'), await probe({ source: join(out, 'workspace'), taskDir: task.dir, markdownUnderTest: prereg.markdown_under_test }));
     status[c.id] = ['done', 'failed', 'isolation-failed'][exitStatus(run) === 0 ? 0 : exitStatus(run) === 3 ? 2 : 1];
     const records = { run, audit: readJson(join(out, 'audit.json')), probe: readJson(join(out, 'probe.json')) };
-    const reason = applicableReason(detectReasons(records), prereg.void_reasons);
+    const reason = applicableReason(detectReasons(records, { outsideRead: plan.outside_read ?? 'strict' }), prereg.void_reasons);
     if (reason) {
       status[c.id] += ` (void: ${reason})`;
       const nextAttempt = c.attempt + 1;
@@ -189,7 +192,7 @@ export async function drive(plan, { dryRun = false, log = (s) => console.error(s
   await Promise.all(Array.from({ length: Math.max(1, plan.concurrency ?? 1) }, worker));
   const runs = order.filter((c) => existsSync(join(root, 'runs', c.id, 'probe.json'))).map((c) => ({ dir: join(root, 'runs', c.id), task: c.task, condition: c.condition, replicate: c.replicate, attempt: c.attempt }));
   writeJson(join(root, 'runs.json'), runs);
-  writeJson(join(root, 'voids.json'), decideVoids({ runs, prereg }));
+  writeJson(join(root, 'voids.json'), decideVoids({ runs, prereg, outsideRead: plan.outside_read ?? 'strict' }));
   return { root, order, runs, errors, status };
 }
 
