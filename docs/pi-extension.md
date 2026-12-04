@@ -684,5 +684,5 @@ Where Pi differs from what one might expect:
 - An abort the user makes after the extension has already stopped the run itself (the moment
   between a tool batch finishing and the run settling, after typing mid-execution) cannot be
   told apart from the extension's own; the review turn still starts.
-- Nothing has been run against real provider models yet; prompt quality and the
+- Real-model runs so far are few (published under `evals/results/`); prompt quality and the
   planner's/executor's adherence to the protocol are what the evaluation suite measures.

@@ -1,0 +1,44 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 22.19.0 is engines.node in package.json (the floor Pi 1.7.0 needs); 24 is current.
+        node: ["22.19.0", "24"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install (pinned Pi SDK and CLI, TypeScript)
+        run: npm ci
+
+      # Type check and every extension test, including the lifecycle tests on the real Pi
+      # runtime and the CLI tests on the pinned pi binary from node_modules, with a scripted
+      # provider: no network or credentials needed.
+      - name: Extension type check and tests
+        run: npm run check
+
+      # Put the pinned pi on PATH so the evals' end-to-end Pi tests (scripted provider) run
+      # instead of skipping. Real-model cells and T3 cells are not run here.
+      - name: Put the pinned pi on PATH
+        run: echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Evals tests
+        working-directory: evals
+        run: |
+          pi --version
+          node --test

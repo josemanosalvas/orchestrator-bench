@@ -98,7 +98,7 @@ judged a genuine ask.
 
 ## Run protocol
 
-N = 1 pilot over all 20 cells (4 fixtures x 5 arms). Arms are interleaved:
+N = 3 runs per cell over all 20 cells (4 fixtures x 5 arms). Arms are interleaved:
 for fixture *i*, run the arms in the order of `config/arms.json` rotated by
 *i*. One cell at a time; a cell's run directory is archived and removed
 before the next cell starts.

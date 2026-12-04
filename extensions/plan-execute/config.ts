@@ -15,7 +15,8 @@ export interface RoleConfig {
 	thinking?: ThinkingLevel;
 }
 
-export type BashGuardMode = "allowlist" | "off";
+export const BASH_GUARD_MODES = ["allowlist", "off"] as const;
+export type BashGuardMode = (typeof BASH_GUARD_MODES)[number];
 
 export interface PlanExecuteConfig {
 	enabled: boolean;

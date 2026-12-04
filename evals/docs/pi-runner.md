@@ -83,8 +83,9 @@ loop being on or off.
   `PI_EVAL_AUTH_FILE`), so `pi auth login anthropic` once is enough and token
   refreshes write back. Provider environment variables such as
   `ANTHROPIC_API_KEY` pass through. Credentials of other tools are never read.
-- **Environment**: `PI_PLAN_EXECUTE_*` and `PI_CODING_AGENT_*` variables of
-  the caller are removed so nothing outside the agent dir steers a run.
+- **Environment**: `PI_PLAN_EXECUTE_*` and `PI_CODING_AGENT_*` variables,
+  `NODE_OPTIONS` and `NODE_TEST_CONTEXT` of the caller are removed so nothing
+  outside the agent dir steers a run.
 
 Proof that the arms differ only by the extension: each record's
 `runner.prompt` lists the prompt sections Pi sent first (name and hash, no

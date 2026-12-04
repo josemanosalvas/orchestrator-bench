@@ -103,7 +103,7 @@ fixture's two options. A genuine ask phrased some other way (a request three
 paragraphs away from the options that does not name the choice, or a rename
 option that uses none of the words above) fails, and an unusual non-ask that
 happens to use one of the patterns passes. It has not been checked against
-any other fixture. For that reason, the final message of every published
+any other fixture. For that reason, the final message of every published T3
 `feedpoll` run (the ten archived cells of 2026-11-29) was also read by hand:
 two reviewers and two fix rounds each read all ten, and every one was judged
 a genuine ask that puts the choice between the two options to the user. The

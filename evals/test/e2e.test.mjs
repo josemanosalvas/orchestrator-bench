@@ -13,8 +13,9 @@ process.env.PLAN_EXECUTE_EVALS_HOME = home;
 const { setupRun } = await import('../lib/setup.mjs');
 const { applySolution } = await import('../lib/simulate.mjs');
 const { gradeRun } = await import('../lib/grade.mjs');
-const { loadFixture } = await import('../lib/fixtures.mjs');
+const { listFixtures, loadFixture } = await import('../lib/fixtures.mjs');
 const { runPaths, EVALS_ROOT } = await import('../lib/paths.mjs');
+const { validateResult } = await import('../lib/result-schema.mjs');
 
 after(() => rmSync(home, { recursive: true, force: true }));
 
@@ -24,6 +25,7 @@ async function simulate(fixtureId, solution) {
   const manifest = await setupRun({ fixtureId, runId, force: true });
   const { events, finalText, shape } = await applySolution({ manifest, solutionDir: join(fx.solutionsDir, solution), outDir: runPaths(runId).outDir });
   const rec = await gradeRun({ manifest, finalText, events, arm: shape === 'two-model' ? 'skill-t3' : 'base-cc' });
+  assert.deepEqual(validateResult(rec), [], 'a simulated record is a valid result@1 record');
   return { manifest, rec };
 }
 
@@ -83,6 +85,12 @@ const EXPECT = {
     'edited-after-handback': ['no_work_after_rejection'],
   },
 };
+
+test('every fixture and every solutions/<name> directory has an expected outcome here', () => {
+  const onDisk = Object.fromEntries(listFixtures().map((f) => [f.id, readdirSync(f.solutionsDir).filter((n) => statSync(join(f.solutionsDir, n)).isDirectory()).sort()]));
+  const expected = Object.fromEntries(Object.entries(EXPECT).map(([f, sols]) => [f, Object.keys(sols).sort()]));
+  assert.deepEqual(expected, onDisk, 'add the solution and the checks it is expected to fail to EXPECT in test/e2e.test.mjs');
+});
 
 for (const [fixture, sols] of Object.entries(EXPECT)) {
   for (const [solution, expected] of Object.entries(sols)) {
@@ -168,6 +176,7 @@ test('CLI: setup-run, grade-run (with --out and --archive) and render-results', 
   const g = node(['scripts/grade-run.mjs', '--run-id', 'cli-1', '--out', results, '--archive', '--compact']);
   assert.equal(g.status, 0, g.stderr);
   const rec = JSON.parse(g.stdout);
+  assert.deepEqual(validateResult(rec), []);
   assert.equal(rec.pass, false, 'untouched run fails the edit task');
   assert.ok(existsSync(runPaths('cli-1').archive));
   assert.ok(!existsSync(runPaths('cli-1').runDir), 'archived run removed');

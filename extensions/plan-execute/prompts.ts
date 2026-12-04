@@ -66,9 +66,14 @@ export function rolePrompts(settings: RolePromptSettings): { planner: RolePrompt
 	};
 }
 
+/** First line of the hidden messages that start an executor run, a review turn, and a scheduled-review steer. */
+export const HANDOFF_HEADER = "[plan handoff]";
+export const REVIEW_HEADER = "[plan review]";
+export const CHECKPOINT_HEADER = "[checkpoint]";
+
 export function handoffMessage(plan: string): string {
 	return [
-		"[plan handoff]",
+		HANDOFF_HEADER,
 		"The planner accepted this plan and handed control to you, the executor. Carry it out as described in your instructions.",
 		"",
 		"<plan>",
@@ -86,7 +91,7 @@ export interface ReviewMessageInput {
 }
 
 export function reviewMessage(input: ReviewMessageInput): string {
-	const lines = ["[plan review]"];
+	const lines = [REVIEW_HEADER];
 	if (input.cancelledHandoff) {
 		lines.push(
 			"The user wrote after you handed off the plan but before the executor started, so the hand-off was cancelled and nothing from the plan has been carried out. Respond to the user's message; hand off again only if the plan still holds.",
@@ -112,5 +117,4 @@ export function reviewMessage(input: ReviewMessageInput): string {
 	return lines.join("\n");
 }
 
-export const CHECKPOINT_TEXT =
-	"[checkpoint] Scheduled review: finish the step you are on, then call request_plan_review with a progress report (done, observed, left, decision needed). Do not start a new step first.";
+export const CHECKPOINT_TEXT = `${CHECKPOINT_HEADER} Scheduled review: finish the step you are on, then call request_plan_review with a progress report (done, observed, left, decision needed). Do not start a new step first.`;

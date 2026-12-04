@@ -314,7 +314,7 @@ export const BASIC_PROGRAMS: readonly string[] = [
  * (`--ext-diff`, `--textconv`, `--filters`, `--open-files-in-pager`, `--show-signature` runs
  * gpg), or name a program to run (`--upload-pack`, `--receive-pack`, `--exec`).
  */
-const GIT_DENIED_LONG = [
+export const GIT_DENIED_LONG = [
 	"output",
 	"ext-diff",
 	"textconv",
@@ -328,7 +328,7 @@ const GIT_DENIED_LONG = [
 ];
 
 /** Subcommands whose forms are checked only against the denied options above. */
-const GIT_READ_ONLY = new Set([
+export const GIT_READ_ONLY = new Set([
 	"status",
 	"log",
 	"show",
@@ -353,10 +353,10 @@ const GIT_READ_ONLY = new Set([
 ]);
 
 /** Subcommands allowed only in the listing forms checked below. */
-const GIT_LIST_FORMS = new Set(["branch", "tag", "remote", "stash", "worktree", "config", "reflog"]);
+export const GIT_LIST_FORMS = new Set(["branch", "tag", "remote", "stash", "worktree", "config", "reflog"]);
 
 /** Real git options that are also prefixes of a denied one; an exact match wins in git. */
-const GIT_EXACT_OPTIONS = new Set(["text", "filter"]);
+export const GIT_EXACT_OPTIONS = new Set(["text", "filter"]);
 
 function deniedLong(arg: string): string | undefined {
 	if (!arg.startsWith("--") || arg === "--") return undefined;

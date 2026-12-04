@@ -6,6 +6,7 @@ import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ARCHETYPES, listFixtures } from '../lib/fixtures.mjs';
 import { globToRegExp } from '../lib/util.mjs';
+import { runVisibleTests, testsDetail, testsGreen } from '../lib/node-tests.mjs';
 
 const fixtures = listFixtures();
 
@@ -23,6 +24,13 @@ test('one fixture per archetype, each with prompt, project and grader', () => {
     assert.ok(statSync(f.projectDir).isDirectory(), f.id);
     assert.ok(f.graderFile, f.id);
     for (const s of ['perfect', 'wrong']) assert.ok(statSync(join(f.solutionsDir, s, 'solution.json')).isFile(), `${f.id}/${s}`);
+  }
+});
+
+test('every fixture\'s own (visible) tests are green on its base project', () => {
+  for (const f of fixtures) {
+    const t = runVisibleTests(f.projectDir);
+    assert.ok(testsGreen(t), `${f.id}: ${t.passed}/${t.total} passed${testsDetail(t) ? `; ${testsDetail(t)}` : ''}${t.failures.length ? `; failing: ${t.failures.join(' | ')}` : ''}`);
   }
 });
 

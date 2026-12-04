@@ -180,11 +180,14 @@ export function piArgs({ agentDir, sessionDir, telemetryPath, configFile, model,
   return args;
 }
 
+/** Caller variables piEnv removes: every name with one of these prefixes, and these names. */
+export const PI_ENV_REMOVED = { prefixes: ['PI_PLAN_EXECUTE_', 'PI_CODING_AGENT_'], names: ['NODE_TEST_CONTEXT', 'NODE_OPTIONS'] };
+
 /** Environment for Pi: the caller's, minus anything that would steer Pi or the extension. */
 export function piEnv(base, { pathPrepend = null, fauxScript = null } = {}) {
   const env = { ...base };
   for (const k of Object.keys(env)) {
-    if (k.startsWith('PI_PLAN_EXECUTE_') || k.startsWith('PI_CODING_AGENT_') || k === 'NODE_TEST_CONTEXT' || k === 'NODE_OPTIONS') delete env[k];
+    if (PI_ENV_REMOVED.prefixes.some((p) => k.startsWith(p)) || PI_ENV_REMOVED.names.includes(k)) delete env[k];
   }
   if (pathPrepend) env.PATH = `${pathPrepend}:${env.PATH ?? ''}`;
   if (fauxScript) env.PI_PLAN_EXECUTE_FAUX_SCRIPT = fauxScript;

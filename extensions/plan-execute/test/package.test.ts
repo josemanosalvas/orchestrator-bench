@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -15,5 +15,43 @@ describe("third-party notices", () => {
 		assert.match(guard.slice(0, 1200), /THIRD_PARTY_NOTICES\.md/);
 		const pkg = JSON.parse(readFileSync(repo("package.json"), "utf8")) as { files: string[] };
 		assert.ok(pkg.files.includes("THIRD_PARTY_NOTICES.md"), JSON.stringify(pkg.files));
+	});
+});
+
+describe("package manifest", () => {
+	const pkg = JSON.parse(readFileSync(repo("package.json"), "utf8")) as { files: string[]; pi: { extensions: string[] } };
+
+	it("every `files` entry exists (a Markdown doc may be absent: npm pack skips it)", (t) => {
+		const absentDocs: string[] = [];
+		for (const entry of pkg.files) {
+			if (entry.includes("*")) {
+				const dir = entry.slice(0, entry.lastIndexOf("/"));
+				const pattern = new RegExp(`^${entry.slice(dir.length + 1).replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*")}$`);
+				assert.ok(existsSync(repo(dir)) && readdirSync(repo(dir)).some((f) => pattern.test(f)), `${entry} matches nothing`);
+			} else if (!existsSync(repo(entry))) {
+				if (entry.endsWith(".md")) absentDocs.push(entry);
+				else assert.fail(`${entry} is in package.json files but does not exist`);
+			}
+		}
+		if (absentDocs.length > 0) t.diagnostic(`absent docs (allowed): ${absentDocs.join(", ")}`);
+	});
+
+	it("the test script's Node check uses the minimum in engines.node", () => {
+		const engines = (JSON.parse(readFileSync(repo("package.json"), "utf8")) as { engines: { node: string } }).engines.node;
+		const [, major, minor] = engines.match(/^>=(\d+)\.(\d+)\.\d+$/) ?? [];
+		assert.ok(major && minor, engines);
+		const check = readFileSync(repo("extensions/plan-execute/test/require-node.mjs"), "utf8");
+		assert.match(check, new RegExp(`major < ${major} \\|\\| \\(major === ${major} && minor < ${minor}\\)`), `engines ${engines}`);
+	});
+
+	it("every pi.extensions entry exists and is shipped", () => {
+		for (const entry of pkg.pi.extensions) {
+			assert.ok(existsSync(repo(entry)), entry);
+			const path = entry.replace(/^\.\//, "");
+			assert.ok(
+				pkg.files.some((f) => f === path || (f.includes("*") && path.startsWith(f.slice(0, f.indexOf("*"))) && !path.slice(f.indexOf("*")).includes("/"))),
+				`${entry} is not covered by files`,
+			);
+		}
 	});
 });

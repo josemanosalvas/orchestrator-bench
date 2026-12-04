@@ -1,7 +1,22 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { BASH_GUARD_PLACEHOLDER, builtinPlannerPrompt, rolePrompts } from "../prompts.ts";
+import { fileURLToPath } from "node:url";
+import { ALWAYS_PLAN_DISABLED, BASH_GUARD_MODES, loadConfig, PLAN_SEARCH_TOOLS } from "../config.ts";
+import { BASIC_PROGRAMS, checkPlanCommand } from "../guard.ts";
+import {
+	BASH_GUARD_PLACEHOLDER,
+	builtinPlannerPrompt,
+	CHECKPOINT_HEADER,
+	CHECKPOINT_TEXT,
+	HANDOFF_HEADER,
+	handoffMessage,
+	REVIEW_HEADER,
+	reviewMessage,
+	rolePrompts,
+} from "../prompts.ts";
+import { PLAN_TOOL, REVIEW_TOOL } from "../state.ts";
 
 const ALLOWLIST = /Your `bash` is narrowed to read-only git/;
 const OFF = /Your `bash` runs whatever you give it; nothing checks the command\./;
@@ -46,5 +61,77 @@ describe("role prompts", () => {
 		const p = rolePrompts({ bashGuard: "off", overrides: { planner: { text } } });
 		assert.deepEqual(p.planner, { text, custom: true, hash: createHash("sha256").update(text).digest("hex") });
 		assert.equal(p.executor.custom, false);
+	});
+});
+
+const promptDir = (path = "") => fileURLToPath(new URL(`../prompts/${path}`, import.meta.url));
+const promptFile = (name: string) => readFileSync(promptDir(name), "utf8");
+const spans = (text: string) => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1] as string);
+const PROMPT_FILES = ["planner.md", "executor.md", ...BASH_GUARD_MODES.map((mode) => `bash-guard/${mode}.md`)];
+
+describe("prompt files and the code agree on names", () => {
+	it("every bash-guard mode has a non-empty prompts/bash-guard/<mode>.md, and there is no other", () => {
+		const files = readdirSync(promptDir("bash-guard")).sort();
+		assert.deepEqual(files, BASH_GUARD_MODES.map((mode) => `${mode}.md`).sort());
+		for (const mode of BASH_GUARD_MODES) assert.ok(promptFile(`bash-guard/${mode}.md`).trim(), mode);
+	});
+
+	it("every bash-guard mode is accepted from the config file and from the environment", () => {
+		for (const mode of BASH_GUARD_MODES) {
+			const file = loadConfig({ agentDir: "/a", env: {}, readFile: (p) => (p === "/a/plan-execute.json" ? JSON.stringify({ bashGuard: mode }) : undefined) });
+			assert.deepEqual([file.config.bashGuard, file.errors], [mode, []], `file: ${mode}`);
+			const env = loadConfig({ agentDir: "/a", env: { PI_PLAN_EXECUTE_BASH_GUARD: mode }, readFile: () => undefined });
+			assert.deepEqual([env.config.bashGuard, env.errors], [mode, []], `env: ${mode}`);
+		}
+	});
+
+	it("message headers: each message starts with its header line, and the prompts name only those headers", () => {
+		assert.equal(handoffMessage("p").split("\n")[0], HANDOFF_HEADER);
+		for (const trigger of ["executor", "scheduled", "user"] as const) {
+			assert.equal(reviewMessage({ trigger, userText: [], userImages: [] }).split("\n")[0], REVIEW_HEADER, trigger);
+		}
+		assert.ok(CHECKPOINT_TEXT.startsWith(`${CHECKPOINT_HEADER} `));
+		assert.ok(promptFile("planner.md").includes(`\`${REVIEW_HEADER}\``), "planner.md names the review header");
+		assert.ok(promptFile("executor.md").includes(`\`${HANDOFF_HEADER}\``), "executor.md names the hand-off header");
+		assert.ok(promptFile("executor.md").includes(`\`${CHECKPOINT_HEADER}\``), "executor.md names the checkpoint header");
+		for (const name of PROMPT_FILES) {
+			for (const header of spans(promptFile(name)).filter((s) => /^\[[a-z][a-z ]*\]$/.test(s))) {
+				assert.ok([HANDOFF_HEADER, REVIEW_HEADER, CHECKPOINT_HEADER].includes(header), `${name}: ${header}`);
+			}
+		}
+	});
+
+	it("tool names: the prompts name the hand-off tools and the plan-phase tools the code uses, and no other tool_name", () => {
+		const planner = spans(promptFile("planner.md"));
+		const executor = spans(promptFile("executor.md"));
+		for (const tool of [PLAN_TOOL, ...ALWAYS_PLAN_DISABLED, ...PLAN_SEARCH_TOOLS]) assert.ok(planner.includes(tool), `planner.md names ${tool}`);
+		for (const tool of [PLAN_TOOL, REVIEW_TOOL]) assert.ok(executor.includes(tool), `executor.md names ${tool}`);
+		assert.ok(CHECKPOINT_TEXT.includes(REVIEW_TOOL), "the checkpoint steer names the review tool");
+		for (const name of PROMPT_FILES) {
+			for (const tool of spans(promptFile(name)).filter((s) => /^[a-z]+(_[a-z]+)+$/.test(s))) {
+				assert.ok([PLAN_TOOL, REVIEW_TOOL].includes(tool), `${name}: \`${tool}\` is not a tool this extension registers`);
+			}
+		}
+	});
+
+	it("git commands the prompts suggest are accepted by the allowlist guard", () => {
+		for (const name of PROMPT_FILES) {
+			for (const command of spans(promptFile(name)).filter((s) => s.startsWith("git "))) {
+				assert.equal(checkPlanCommand(command, { mode: "allowlist", observe: [] }).allowed, true, `${name}: ${command}`);
+			}
+		}
+	});
+
+	it("the refusal message names only basic programs the guard allows, and git grep / git ls-files", () => {
+		const verdict = checkPlanCommand("date", { mode: "allowlist", observe: [] });
+		assert.equal(verdict.allowed, false);
+		const reason = verdict.allowed ? "" : verdict.reason;
+		const listed = reason.match(/a few basic programs \(([^)]*)\)/)?.[1] ?? "";
+		const programs = listed.split(/,\s*/).filter((p) => p && p !== "…");
+		assert.ok(programs.length > 0, reason);
+		for (const program of programs) assert.ok(BASIC_PROGRAMS.includes(program), `${program} is named in the refusal but not allowed`);
+		for (const command of reason.match(/git [a-z-]+/g) ?? []) {
+			assert.equal(checkPlanCommand(command, { mode: "allowlist", observe: [] }).allowed, true, command);
+		}
 	});
 });
