@@ -18,6 +18,8 @@ node swebench/sbp.mjs run-pi --arm ext-pi --task <id> --run-id <id>
 
 T3 arms follow [the T3 runbook](../docs/t3-runbook.md), with `sbp.mjs prepare` and `sbp.mjs collect-t3` in place of `t3-cell.mjs prepare` and `collect`. Run `sbp.mjs install-sbx` once first: a T3 child gets T3's `PATH`, not the run's.
 
+Arms are those of `config/arms.json` plus the planner/executor pairs in `arms.json` here. Costs use `prices.json` here, request by request, so long-input prices apply; `sbp.mjs reprice` recomputes them from each run's saved usage.
+
 Records go to `sbp-results.jsonl` in the evals home; each run's `model.patch` and verifier logs stay in its results directory.
 
 ## Differences from the benchmark's locked protocol

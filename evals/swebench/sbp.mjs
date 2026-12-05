@@ -7,6 +7,7 @@
 //        the grader's own check: the reference patch resolves, an empty patch does not
 //   node swebench/sbp.mjs run-pi --arm <pi arm> --task <id> --run-id <id>
 //        [--rep <n>] [--faux <script.json>] [--timeout <sec>] [--out <file>] [--keep] [--force]
+//   Arms: config/arms.json plus swebench/arms.json (another file with --arms-file).
 //   node swebench/sbp.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--force]
 //        workspace, container and sbx; prints the exact delegate_task arguments
 //   node swebench/sbp.mjs collect-t3 --run-id <id> --thread <child thread id> [--rep <n>] [--out <file>] [--keep] [--force]
@@ -14,15 +15,20 @@
 //        put sbx in ~/.local/bin, where T3's children find it (Pi runs get it on their own PATH)
 //   node swebench/sbp.mjs regrade --run-id <id>
 //        replay the saved patch again (prints the grade; appends nothing)
+//   node swebench/sbp.mjs reprice [--out <file>]
+//        recompute every record's cost from its saved usage.jsonl with swebench/prices.json,
+//        and fill missing per-test counts from its saved verifier logs
+//        (not while a run is appending to the same file)
 //
 // The SWE-bench Pro checkout is $PLAN_EXECUTE_SBP_ROOT (default ~/.cache/sbp/SWE-bench_Pro-os).
 // Records go to <evals home>/sbp-results.jsonl unless --out names another file.
 // Exit codes: 0 graded, 2 graded but the run did not finish cleanly (or a gate failed),
 // 3 not runnable, 64 usage.
-import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { delimiter, dirname, join, resolve } from 'node:path';
-import { composeMessage, loadArms } from '../lib/arms.mjs';
+import { ARMS_FILE_ENV, composeMessage, loadArms } from '../lib/arms.mjs';
 import { evalsHome, runPaths } from '../lib/paths.mjs';
 import { NotRunnable, piPromptTexts, preparePiAgent, requireSearchTools, runPiSession } from '../lib/pi-cell.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
@@ -30,8 +36,9 @@ import { delegateArgs } from '../lib/t3-cell.mjs';
 import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
 import { parseArgs } from '../lib/util.mjs';
-import { buildRecord } from './record.mjs';
-import { replayPatch } from './replay.mjs';
+import { buildRecord, usageSummary } from './record.mjs';
+import { replayPatch, testSummary } from './replay.mjs';
+import { runVersions } from './versions.mjs';
 import { loadSet, loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
 import { SBX_SCRIPT, collectPatch, setupTask, teardownTask } from './workspace.mjs';
 
@@ -44,6 +51,9 @@ const outFile = () => resolve(a.out ?? join(home, 'sbp-results.jsonl'));
 
 /** Observe commands the Pi planner may run while planning: the task's tests, through sbx. */
 const PLAN_OBSERVE = ['sbx go test', 'sbx go vet', 'sbx go build', 'sbx python -m pytest', 'sbx pytest', 'sbx npx mocha', 'sbx npm test', 'sbx npx jest', 'sbx git status', 'sbx git diff'];
+
+/** The public arms plus the cross-family pairs of swebench/arms.json (or the file --arms-file / $PLAN_EXECUTE_EVALS_ARMS_FILE names). */
+const arms = () => loadArms(undefined, { armsFile: a['arms-file'] ? resolve(a['arms-file']) : process.env[ARMS_FILE_ENV] || join(dirname(fileURLToPath(import.meta.url)), 'arms.json') });
 
 /**
  * PATH T3 gives the agents it starts: that of the first process of a T3 agent
@@ -112,7 +122,7 @@ if (cmd === 'gate') {
 
 if (cmd === 'run-pi') {
   if (!a.arm || !a.task || !a['run-id']) fail('usage: sbp.mjs run-pi --arm <pi arm> --task <id> --run-id <id> [--faux script.json] [--timeout sec] [--keep] [--force]');
-  const cfg = loadArms();
+  const cfg = arms();
   const arm = cfg.arms.find((x) => x.id === a.arm);
   if (!arm || arm.harness !== 'pi') fail(`not a Pi arm: ${a.arm}`);
   const task = loadTask(a.task);
@@ -136,13 +146,13 @@ if (cmd === 'run-pi') {
     faux, pi, timeoutSec: Number(a.timeout ?? task.agentTimeoutSec), promptTexts, log,
   });
   const variant = piVariant({ arm, settings: agent.extension, telemetryText: s.telemetryText, envVersion: faux ? null : (cfg.pi?.env_version ?? null) });
-  grade({ manifest, task, armDef: arm, timing: { started_at: s.run.started_at, ended_at: s.run.ended_at }, events: s.events, usage: s.usage, finalText: s.finalText, runner: s.runner, extra: { variant } });
+  grade({ manifest, task, armDef: arm, timing: { started_at: s.run.started_at, ended_at: s.run.ended_at }, events: s.events, usage: s.usage, finalText: s.finalText, runner: s.runner, extra: { variant, versions: runVersions({ harness: 'pi', pi }) } });
   process.exit(s.run.exit === 'done' ? 0 : 2);
 }
 
 if (cmd === 'prepare') {
   if (!a.arm || !a.task || !a['run-id']) fail('usage: sbp.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--force]');
-  const cfg = loadArms();
+  const cfg = arms();
   const arm = cfg.arms.find((x) => x.id === a.arm);
   if (!arm || arm.harness !== 't3') fail(`not a T3 arm: ${a.arm}`);
   // A T3 child gets T3's own PATH, not the run's: sbx must be installed where T3 finds it.
@@ -164,7 +174,7 @@ if (cmd === 'collect-t3') {
   const p = runPaths(a['run-id']);
   if (!existsSync(p.manifest)) fail(`no manifest for ${a['run-id']}`, 3);
   const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
-  const cfg = loadArms();
+  const cfg = arms();
   const armDef = cfg.arms.find((x) => x.id === manifest.arm) ?? null;
   const task = loadTask(manifest.task);
   let c;
@@ -172,7 +182,7 @@ if (cmd === 'collect-t3') {
     if (e instanceof NotSettled) fail(e.message, 2);
     throw e;
   }
-  grade({ manifest, task, armDef, timing: { started_at: c.state.started_at, ended_at: c.state.ended_at }, events: c.events, usage: c.usage, finalText: c.finalText, runner: c.runner });
+  grade({ manifest, task, armDef, timing: { started_at: c.state.started_at, ended_at: c.state.ended_at }, events: c.events, usage: c.usage, finalText: c.finalText, runner: c.runner, extra: { versions: runVersions({ harness: 't3', provider: cfg.t3?.targets?.[manifest.arm]?.providerInstanceId }) } });
   process.exit(0);
 }
 
@@ -187,6 +197,26 @@ if (cmd === 'install-sbx') {
   process.exit(0);
 }
 
+if (cmd === 'reprice') {
+  const out = outFile();
+  const lines = readFileSync(out, 'utf8').split('\n').filter(Boolean);
+  const kept = lines.map((line) => {
+    const r = JSON.parse(line);
+    const dir = runPaths(r.run_id).outDir;
+    if (r.replay && r.replay.tests == null) r.replay.tests = testSummary(join(dir, 'verifier'));
+    const file = join(dir, 'usage.jsonl');
+    if (!existsSync(file)) { log(`${r.run_id}: no usage.jsonl; cost unchanged`); return JSON.stringify(r); }
+    const usage = readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    const before = r.usage?.cost_usd_est ?? null;
+    r.usage = usageSummary(usage);
+    log(`${r.run_id}: $${before} -> $${r.usage.cost_usd_est} (${r.usage.price_table})`);
+    return JSON.stringify(r);
+  });
+  writeFileSync(`${out}.tmp`, kept.join('\n') + '\n');
+  renameSync(`${out}.tmp`, out);
+  process.exit(0);
+}
+
 if (cmd === 'regrade') {
   if (!a['run-id']) fail('usage: sbp.mjs regrade --run-id <id>');
   const p = runPaths(a['run-id']);
@@ -197,4 +227,4 @@ if (cmd === 'regrade') {
   process.exit(0);
 }
 
-fail('usage: sbp.mjs gate|run-pi|prepare|collect-t3|regrade ... (see the header of this file)');
+fail('usage: sbp.mjs gate|run-pi|prepare|collect-t3|install-sbx|regrade|reprice ... (see the header of this file)');

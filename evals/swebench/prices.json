@@ -1,0 +1,33 @@
+{
+  "version": "sbp-2026-12-05",
+  "label": "Estimate only. USD per million tokens.",
+  "source": "Anthropic models: Anthropic's list prices. Other models: the price list bundled with Pi 1.7.0. A tier's prices replace the base prices for a request whose input (uncached, cache read and cache write) exceeds input_tokens_above. Pinned for SWE-bench Pro records; config/prices.json stays as published.",
+  "models": {
+    "claude-fable-5-2": { "input": 8.0, "output": 40.0, "cache_read": 0.2, "cache_write_5m": 10.0, "cache_write_1h": 16.0 },
+    "claude-opus-5-5": { "input": 4.0, "output": 20.0, "cache_read": 0.2, "cache_write_5m": 5.0, "cache_write_1h": 8.0 },
+    "claude-sonnet-5-5": { "input": 2.0, "output": 10.0, "cache_read": 0.1, "cache_write_5m": 2.5, "cache_write_1h": 4.0 },
+    "claude-haiku-5-5": { "input": 0.1, "output": 0.5, "cache_read": 0.01, "cache_write_5m": 0.125, "cache_write_1h": 0.2,
+      "tiers": [{ "input_tokens_above": 100000, "input": 0.5, "output": 2.5, "cache_read": 0.05, "cache_write_5m": 0.625, "cache_write_1h": 1.0 }] },
+    "gpt-6.2-astra": { "input": 8.0, "output": 40.0, "cache_read": 0.4, "cache_write_5m": 10.0,
+      "tiers": [{ "input_tokens_above": 272000, "input": 16.0, "output": 60.0, "cache_read": 0.8, "cache_write_5m": 20.0 }] },
+    "gpt-6-astra": { "input": 10.0, "output": 50.0, "cache_read": 1.0, "cache_write_5m": 12.5,
+      "tiers": [{ "input_tokens_above": 272000, "input": 20.0, "output": 75.0, "cache_read": 2.0, "cache_write_5m": 25.0 }] },
+    "gpt-6.2-sol": { "input": 2.0, "output": 10.0, "cache_read": 0.1, "cache_write_5m": 2.5,
+      "tiers": [{ "input_tokens_above": 272000, "input": 4.0, "output": 15.0, "cache_read": 0.2, "cache_write_5m": 5.0 }] },
+    "gpt-6.1-terra": { "input": 1.0, "output": 5.0, "cache_read": 0.05, "cache_write_5m": 1.25,
+      "tiers": [{ "input_tokens_above": 272000, "input": 2.0, "output": 7.5, "cache_read": 0.1, "cache_write_5m": 2.5 }] },
+    "gpt-5.6-terra": { "input": 2.0, "output": 12.0, "cache_read": 0.2, "cache_write_5m": 2.5,
+      "tiers": [{ "input_tokens_above": 272000, "input": 4.0, "output": 18.0, "cache_read": 0.4, "cache_write_5m": 5.0 }] },
+    "gpt-6-luna": { "input": 0.1, "output": 0.5, "cache_read": 0.01, "cache_write_5m": 0.125,
+      "tiers": [{ "input_tokens_above": 272000, "input": 0.2, "output": 0.75, "cache_read": 0.02, "cache_write_5m": 0.25 }] },
+    "gpt-5.6-luna": { "input": 0.2, "output": 1.2, "cache_read": 0.02, "cache_write_5m": 0.25,
+      "tiers": [{ "input_tokens_above": 272000, "input": 0.4, "output": 1.8, "cache_read": 0.04, "cache_write_5m": 0.5 }] },
+    "gemini-4-neon": { "input": 3.0, "output": 15.0, "cache_read": 0.15 },
+    "gemini-flash-latest": { "input": 1.5, "output": 9.0, "cache_read": 0.15 }
+  },
+  "aliases": {
+    "gemini-4-neon-high": { "to": "gemini-4-neon", "assumed": true, "why": "Antigravity model id; assumed billed as the base model." },
+    "gemini-pro-orchestrator-neon": { "to": "gemini-4-neon", "assumed": true, "why": "Antigravity Orchestrator-mode planner id; no public price of its own." },
+    "gemini-flash-worker-agy": { "to": "gemini-flash-latest", "assumed": true, "why": "Antigravity worker id; no public price of its own. Pi's list gives gemini-flash-latest 1.5/9.0; config/prices.json (2026-11-29) gave 0.75/3.75." }
+  }
+}

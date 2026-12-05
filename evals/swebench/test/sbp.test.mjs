@@ -6,9 +6,12 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { piModels } from '../../lib/pi-runner.mjs';
 import { launchersFor } from '../../lib/telemetry/internals.mjs';
-import { buildRecord, webCalls } from '../record.mjs';
+import { aggregateWithCosts, estimateCost } from '../../lib/telemetry/cost.mjs';
+import { SBP_PRICES, buildRecord, webCalls } from '../record.mjs';
 import { SANDBOX_NOTE, loadSet, parseTaskToml, taskPrompt } from '../tasks.mjs';
 import { SBX_CONFIG, SBX_SCRIPT, collectPatch } from '../workspace.mjs';
+import { testSummary } from '../replay.mjs';
+import { repoVersion } from '../versions.mjs';
 
 const git = (cwd, ...args) => {
   const r = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@localhost', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@localhost' } });
@@ -133,4 +136,52 @@ test('buildRecord: a run that read the benchmark files is void and never resolve
   assert.equal(peeked.resolved, false);
   assert.equal(peeked.void, 'read evaluation internals');
   assert.equal(webCalls(null), 0);
+});
+
+test('prices: a tier applies to a request whose input passes its threshold, not to the sum of requests', () => {
+  const table = { models: { small: { input: 1, output: 10, cache_read: 0.1, tiers: [{ input_tokens_above: 100, input: 5, output: 50, cache_read: 0.5 }] } } };
+  const req = (uncached, read, output) => ({ provider: 'p', model: 'small', phase: 'executor', ts: '2026-01-01T00:00:00Z', uncached_input: uncached, cache_read: read, cache_write: 0, output });
+  // 60 input tokens each: base price, although the two requests together pass 100.
+  assert.equal(estimateCost(req(60, 0, 0), table).usd, 0.00006);
+  assert.equal(aggregateWithCosts([req(60, 0, 0), req(60, 0, 0)], table)[0].cost_usd_est, 0.00012);
+  // 40 uncached + 80 cache read = 120 > 100: every rate of the request is the tier's.
+  assert.equal(estimateCost(req(40, 80, 10), table).usd, (40 * 5 + 80 * 0.5 + 10 * 50) / 1e6);
+  assert.equal(aggregateWithCosts([req(1, 0, 0)], { models: {} })[0].cost_usd_est, null);
+});
+
+test('testSummary: counts the verifier output.json statuses; null without one', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    assert.equal(testSummary(root), null);
+    mkdirSync(join(root, 'verifier'));
+    writeFileSync(join(root, 'verifier', 'output.json'), JSON.stringify({ tests: [
+      { name: 'a', status: 'PASSED' }, { name: 'b', status: 'PASSED' }, { name: 'c', status: 'FAILED' }, { name: 'd', status: 'SKIPPED' }, { name: 'e', status: 'ERROR' },
+    ] }));
+    assert.deepEqual(testSummary(root), { total: 5, passed: 2, failed: 1, skipped: 1, error: 1 });
+    writeFileSync(join(root, 'verifier', 'output.json'), 'not json');
+    assert.equal(testSummary(root), null);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('repoVersion: a commit and a dirty flag for the benchmark code', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    git(root, 'init', '-q', '-b', 'main');
+    mkdirSync(join(root, 'evals'));
+    writeFileSync(join(root, 'evals', 'a.mjs'), '1\n');
+    git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'base');
+    const v = repoVersion(root);
+    assert.match(v.commit, /^[0-9a-f]{40}$/);
+    assert.equal(v.dirty, false);
+    writeFileSync(join(root, 'notes.txt'), 'outside the benchmark code\n');
+    assert.equal(repoVersion(root).dirty, false);
+    writeFileSync(join(root, 'evals', 'a.mjs'), '2\n');
+    assert.equal(repoVersion(root).dirty, true);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('SWE-bench price table: every model a pilot arm names has a price', () => {
+  const prices = JSON.parse(readFileSync(SBP_PRICES, 'utf8'));
+  const arms = JSON.parse(readFileSync(new URL('../arms.json', import.meta.url), 'utf8')).arms;
+  for (const a of arms) for (const m of [a.planner, a.executor]) assert.ok(prices.models[m.id], `${a.id}: no price for ${m.id}`);
 });

@@ -19,11 +19,25 @@ const APPLY = [
 ].join('\n');
 
 /**
+ * Per-test counts from the verifier's output.json
+ * ({"tests": [{"name", "status": "PASSED|FAILED|SKIPPED|ERROR"}]}); null when absent or unreadable.
+ */
+export function testSummary(logsDir) {
+  const file = join(logsDir, 'verifier', 'output.json');
+  if (!existsSync(file)) return null;
+  let tests;
+  try { tests = JSON.parse(readFileSync(file, 'utf8')).tests; } catch { return null; }
+  if (!Array.isArray(tests)) return null;
+  const count = (s) => tests.filter((t) => String(t?.status).toUpperCase() === s).length;
+  return { total: tests.length, passed: count('PASSED'), failed: count('FAILED'), skipped: count('SKIPPED'), error: count('ERROR') };
+}
+
+/**
  * @param {object} p
  * @param {object} p.task      from loadTask
  * @param {string} p.patch     the model patch ('' grades the unchanged repository)
  * @param {string} p.outDir    where model.patch and the verifier's logs are kept
- * @returns {{ resolved: boolean, reward: number|null, apply: string|null, verifier_exit: number|null, duration_ms: number, timed_out: boolean }}
+ * @returns {{ resolved: boolean, reward: number|null, apply: string|null, verifier_exit: number|null, duration_ms: number, timed_out: boolean, tests: object|null }}
  */
 export function replayPatch({ task, patch, outDir, name = null }) {
   const replay = join(outDir, 'replay');
@@ -56,5 +70,6 @@ export function replayPatch({ task, patch, outDir, name = null }) {
     verifier_exit: r.code,
     duration_ms: Date.now() - started,
     timed_out: timedOut,
+    tests: testSummary(logs),
   };
 }

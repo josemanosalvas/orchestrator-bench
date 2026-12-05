@@ -2,10 +2,14 @@
 // patch's size, the transcript rules shared with the fixture benchmark, and
 // usage. No message text, command text or absolute path.
 import { commonRules, protocolRules } from '../lib/rules.mjs';
-import { aggregate, availability } from '../lib/telemetry/schema.mjs';
-import { loadPrices, withCosts } from '../lib/telemetry/cost.mjs';
+import { fileURLToPath } from 'node:url';
+import { availability } from '../lib/telemetry/schema.mjs';
+import { aggregateWithCosts, loadPrices } from '../lib/telemetry/cost.mjs';
 
 export const SBP_RESULT_SCHEMA = 'plan-execute-evals/sbp-result@1';
+
+/** The SWE-bench price table: every model of the providers in use, with long-input tiers, priced per request. */
+export const SBP_PRICES = fileURLToPath(new URL('./prices.json', import.meta.url));
 
 /** Calls of a web tool: the benchmark's protocol keeps the agent offline, which a host harness cannot enforce. */
 export function webCalls(events) {
@@ -14,8 +18,8 @@ export function webCalls(events) {
 
 export function usageSummary(usage) {
   if (!usage) return null;
-  const prices = loadPrices();
-  const rows = withCosts(aggregate(usage), prices);
+  const prices = loadPrices(SBP_PRICES);
+  const rows = aggregateWithCosts(usage, prices);
   const costs = rows.map((r) => r.cost_usd_est);
   return {
     price_table: prices.version,
@@ -51,7 +55,7 @@ export function buildRecord({ manifest, task, sbpCommit, armDef, rep = 1, timing
     // Resolved counts only for a run that did not read the benchmark's own files.
     resolved: replay.resolved && !voidReason,
     void: voidReason,
-    replay: { reward: replay.reward, apply: replay.apply, verifier_exit: replay.verifier_exit, duration_ms: replay.duration_ms, timed_out: replay.timed_out },
+    replay: { reward: replay.reward, apply: replay.apply, verifier_exit: replay.verifier_exit, duration_ms: replay.duration_ms, timed_out: replay.timed_out, tests: replay.tests ?? null },
     patch: { files: patchStats.files.length, added: patchStats.added, removed: patchStats.removed, bytes: patchStats.bytes, sha256: patchStats.sha256, commits_added: patchStats.commits_added },
     base_dirty: manifest.baseDirty ?? null,
     rules,
