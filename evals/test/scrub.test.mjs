@@ -46,7 +46,7 @@ test('flags absolute paths, e-mail addresses, UUIDs, local names and long string
     [{ note: 'mail a.b@example.org' }, 'e-mail address'],
     [{ note: '123e4567-e89b-12d3-a456-426614174000' }, 'UUID'],
     [{ note: 'ran on SomeHost' }, 'local user or host name'],
-    [{ 'someuser-key': 1 }, 'local user or host name'],
+    [{ 'someuser/run': 1 }, 'local user or host name'],
     [{ note: 'x'.repeat(201) }, 'string longer than 200 characters'],
   ];
   for (const [extra, why] of cases) {
@@ -58,6 +58,18 @@ test('flags absolute paths, e-mail addresses, UUIDs, local names and long string
 test('run-relative paths, ISO times and ratios are not flagged', () => {
   const r = rec({ detail: '18 / 24 lines', ts: '2026-11-29T17:14:57.355Z', touched: ['test/config.test.js'] });
   assert.deepEqual(findLeaks(r, { names: [] }), []);
+});
+
+test('a local name counts as a whole token only: on a machine whose user is runner, pi-runner.md and the runner block pass', () => {
+  const names = ['runner', 'fv-az12-345'];
+  const clean = rec({ touched: ['evals/docs/pi-runner.md', 'test_runner.js', 'runners.md'], ids: { 'bytefmt-base-cc-r1.runner': 1 } });
+  assert.deepEqual(findLeaks(clean, { names }), []);
+  for (const note of ['/home/runner/x', '/Users/Runner/x', 'C:\\Users\\runner\\x', 'runner@somehost', 'ran on runner.', 'fv-az12-345.local']) {
+    const leaks = findLeaks(rec({ note }), { names });
+    assert.ok(leaks.some((l) => l.why === 'local user or host name'), note);
+  }
+  assert.ok(findLeaks(rec({ 'by runner': 1 }), { names }).some((l) => l.why === 'local user or host name'), 'a key with the name in it');
+  assert.ok(findLeaks(rec({ note: 'runner' }), { names }).some((l) => l.why === 'local user or host name'), 'a value that is the name alone');
 });
 
 test('names shorter than four characters are ignored', () => {

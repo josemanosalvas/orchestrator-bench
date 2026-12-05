@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { hostname, userInfo } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { parseArgs, parseJsonl } from '../lib/util.mjs';
+import { hasNameToken, parseArgs, parseJsonl } from '../lib/util.mjs';
 
 /** Fields removed from every record, as key paths. */
 export const DROP = [['runner', 'thread']];
@@ -42,23 +42,24 @@ export function scrubRecord(record, drop = DROP) {
 
 /**
  * Every key or string value that looks identifying, as { at, why }.
- * `names` are the local user and host names; they match case-insensitively.
+ * `names` are the local user and host names; each counts only as a whole token
+ * (hasNameToken), and a key that is the name alone is a field name (every
+ * record has a `runner` block).
  */
 export function findLeaks(record, { names = [] } = {}) {
   const words = names.filter((n) => n && n.length >= 4).map((n) => n.toLowerCase());
   const leaks = [];
-  const check = (s, at) => {
+  const check = (s, at, isKey = false) => {
     if (s.length > MAX_STRING) leaks.push({ at, why: `string longer than ${MAX_STRING} characters` });
     for (const [why, re] of PATTERNS) if (re.test(s)) leaks.push({ at, why });
-    const lower = s.toLowerCase();
-    for (const w of words) if (lower.includes(w)) leaks.push({ at, why: 'local user or host name' });
+    for (const w of words) if (hasNameToken(s, w) && !(isKey && s.toLowerCase() === w)) leaks.push({ at, why: 'local user or host name' });
   };
   const walk = (v, at) => {
     if (typeof v === 'string') check(v, at);
     else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
     else if (v && typeof v === 'object') {
       for (const [k, x] of Object.entries(v)) {
-        check(k, `${at}.${k} (key)`);
+        check(k, `${at}.${k} (key)`, true);
         walk(x, `${at}.${k}`);
       }
     }

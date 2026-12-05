@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, s
 import { homedir, userInfo } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { isMain, parseArgs, parseStream, readJson, under, usage, writeJson } from './lib.mjs';
+import { hasNameToken } from '../lib/util.mjs';
 
 const HELP = `
 usage: blind.mjs --runs <runs.json> --judge <dir> --sealed <file> [--scan <file>] [--prereg <prereg.json>]
@@ -175,7 +176,10 @@ export function judgeTemplate(ids) {
   };
 }
 
-/** Every occurrence of a needle in the files under dir, as { file, needle }. */
+/**
+ * Every occurrence of a needle in the files under dir, as { file, needle }.
+ * A needle with `token` matches only as a whole token (hasNameToken).
+ */
 export function scanDir(dir, needles) {
   const hits = [];
   const list = needles.filter((n) => n && n.text && n.text.length >= 2);
@@ -187,7 +191,7 @@ export function scanDir(dir, needles) {
       const lower = raw.toLowerCase();
       for (const n of [...list, ...list.map((x) => ({ ...x, inName: true }))]) {
         const hay = n.inName ? relative(dir, p) : raw;
-        const found = n.caseSensitive ? hay.includes(n.text) : (n.inName ? hay.toLowerCase() : lower).includes(n.text.toLowerCase());
+        const found = n.token ? hasNameToken(hay, n.text) : n.caseSensitive ? hay.includes(n.text) : (n.inName ? hay.toLowerCase() : lower).includes(n.text.toLowerCase());
         if (found) hits.push({ file: relative(dir, p), needle: n.label ?? n.text, where: n.inName ? 'file name' : 'content' });
       }
     }
@@ -274,7 +278,7 @@ export function blind({ runs, judge, sealed, scan = [], markdownUnderTest = [] }
     writeJson(join(tmp, 'scores-template.json'), judgeTemplate([...ids]));
     needles.push({ text: homedir(), label: 'the home directory', caseSensitive: true });
     const user = userInfo().username;
-    if (user && user.length >= 4) needles.push({ text: user, label: 'the local user name' });
+    if (user && user.length >= 4) needles.push({ text: user, label: 'the local user name', token: true });
     const hits = scanDir(tmp, needles);
     if (hits.length || structural.length) {
       const err = new Error(`blinding scan failed:\n  ${[...hits.map((h) => `${h.file} (${h.where}): ${h.needle}`), ...structural].join('\n  ')}`);

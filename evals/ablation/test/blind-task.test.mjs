@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { blind, judgeChecks, scrubPatch, scrubText, stripMarkdownSections, summarizeTestOutput } from '../blind.mjs';
+import { blind, judgeChecks, scanDir, scrubPatch, scrubText, stripMarkdownSections, summarizeTestOutput } from '../blind.mjs';
 import { DEFAULT_CHECKS, loadTask, validateTask } from '../task.mjs';
 import { absentMarkdownTargets, probe } from '../probe.mjs';
 import { probeProblems } from '../validate-task.mjs';
@@ -259,6 +259,20 @@ test('loadTask checks the files and fills in the default checks', () => {
     mkdirSync(join(dir, 'hidden'));
     writeFileSync(join(dir, 'hidden', 'a.test.mjs'), 'x');
     assert.deepEqual(loadTask(dir).checks, DEFAULT_CHECKS);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('scanDir: a token needle (the local user name) matches only as a whole token, in content and file names', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'scan-'));
+  try {
+    writeFileSync(join(dir, 'clean.patch'), '+see evals/docs/pi-runner.md and test_runner.js\n');
+    writeFileSync(join(dir, 'pi-runner.json'), '{}');
+    writeFileSync(join(dir, 'path.txt'), 'cwd /home/runner/x\n');
+    writeFileSync(join(dir, 'addr.txt'), 'ssh runner@somehost\n');
+    const hits = scanDir(dir, [{ text: 'runner', label: 'the local user name', token: true }]);
+    assert.deepEqual(hits.map((h) => `${h.file} ${h.where}`).sort(), ['addr.txt content', 'path.txt content']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

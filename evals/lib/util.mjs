@@ -17,6 +17,17 @@ export function cleanEnv(extra = {}) {
   return env;
 }
 
+/**
+ * Whether a local user or host name stands in `text` as a whole token, ignoring
+ * case. Letters, digits, `_`, `-` and `.` join a token, so the name inside a longer
+ * word, file name or dotted field (`pi-runner.md`, `r1.runner`) does not count;
+ * `/home/<name>/`, `<name>@host`, `ran on <name>.` and `<name>.local` do.
+ */
+export function hasNameToken(text, name) {
+  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\w.-])${esc}(?![\\w-]|\\.(?!(?:local|lan|home|internal|localdomain)(?![\\w-]))[\\w-])`, 'i').test(text);
+}
+
 export function sh(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
   if (r.error) throw r.error;
