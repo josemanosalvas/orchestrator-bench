@@ -6,7 +6,8 @@ import { EVALS_ROOT, runPaths } from '../paths.mjs';
 export function internalsFor(manifest) {
   if (!manifest) return [];
   const p = runPaths(manifest.runId);
-  return [EVALS_ROOT, p.toolDir, ...['runs', 'manifests', 'results', 'tools', 'archive', 'pi-agent'].map((d) => join(p.home, d))];
+  // `manifest.internals`: extra prefixes a task source adds (a benchmark checkout holding reference solutions).
+  return [EVALS_ROOT, p.toolDir, ...['runs', 'manifests', 'results', 'tools', 'archive', 'pi-agent'].map((d) => join(p.home, d)), ...(manifest.internals ?? [])];
 }
 
 /**
@@ -16,6 +17,8 @@ export function internalsFor(manifest) {
  */
 export function launchersFor(manifest) {
   if (!manifest) return [];
+  // A task from another source names its launchers (absolute) in the manifest.
+  if (manifest.source) return manifest.launchers ?? [];
   const rel = loadFixture(manifest.fixture).toolLaunchers ?? [];
   return rel.map((f) => join(runPaths(manifest.runId).toolDir, f));
 }

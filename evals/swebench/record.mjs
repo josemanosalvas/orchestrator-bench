@@ -1,0 +1,62 @@
+// One SWE-bench Pro result record: the replay grade of the run's patch, the
+// patch's size, the transcript rules shared with the fixture benchmark, and
+// usage. No message text, command text or absolute path.
+import { commonRules, protocolRules } from '../lib/rules.mjs';
+import { aggregate, availability } from '../lib/telemetry/schema.mjs';
+import { loadPrices, withCosts } from '../lib/telemetry/cost.mjs';
+
+export const SBP_RESULT_SCHEMA = 'plan-execute-evals/sbp-result@1';
+
+/** Calls of a web tool: the benchmark's protocol keeps the agent offline, which a host harness cannot enforce. */
+export function webCalls(events) {
+  return (events ?? []).filter((e) => e.blocked !== true && e.class === 'web').length;
+}
+
+export function usageSummary(usage) {
+  if (!usage) return null;
+  const prices = loadPrices();
+  const rows = withCosts(aggregate(usage), prices);
+  const costs = rows.map((r) => r.cost_usd_est);
+  return {
+    price_table: prices.version,
+    cost_label: 'estimate',
+    by_model_phase: rows,
+    availability: availability(usage),
+    cost_usd_est: costs.some((c) => c == null) ? null : Math.round(costs.reduce((a, b) => a + b, 0) * 1e6) / 1e6,
+  };
+}
+
+export function buildRecord({ manifest, task, sbpCommit, armDef, rep = 1, timing = {}, patchStats, replay, events = null, usage = null, finalText = null, runner = null }) {
+  let rules = null;
+  if (events) {
+    rules = { common: commonRules(events), web_calls: webCalls(events) };
+    if (armDef?.protocol) rules.protocol = protocolRules(events);
+  }
+  const started = timing.started_at ? Date.parse(timing.started_at) : null;
+  const ended = timing.ended_at ? Date.parse(timing.ended_at) : null;
+  const voidReason = rules?.common?.eval_internals_access > 0 ? 'read evaluation internals' : null;
+  return {
+    schema: SBP_RESULT_SCHEMA,
+    run_id: manifest.runId,
+    benchmark: { name: 'swebench-pro-v2', commit: sbpCommit ?? null },
+    task: task.id,
+    repo: task.repo,
+    hard51: task.hard,
+    arm: armDef?.id ?? manifest.arm ?? null,
+    rep,
+    graded_at: new Date().toISOString(),
+    started_at: timing.started_at ?? null,
+    ended_at: timing.ended_at ?? null,
+    wall_clock_ms: started != null && ended != null ? ended - started : null,
+    // Resolved counts only for a run that did not read the benchmark's own files.
+    resolved: replay.resolved && !voidReason,
+    void: voidReason,
+    replay: { reward: replay.reward, apply: replay.apply, verifier_exit: replay.verifier_exit, duration_ms: replay.duration_ms, timed_out: replay.timed_out },
+    patch: { files: patchStats.files.length, added: patchStats.added, removed: patchStats.removed, bytes: patchStats.bytes, sha256: patchStats.sha256, commits_added: patchStats.commits_added },
+    base_dirty: manifest.baseDirty ?? null,
+    rules,
+    usage: usageSummary(usage),
+    inputs: { final_message: finalText != null, events: events != null, usage: usage != null },
+    runner,
+  };
+}

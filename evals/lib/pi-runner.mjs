@@ -16,14 +16,18 @@ export function defaultPiAuthFile(env = process.env) {
   return env.PI_EVAL_AUTH_FILE || join(homedir(), '.pi', 'agent', 'auth.json');
 }
 
-/** Planner/executor ids and thinking levels for the Pi arms. */
-export function piModels(cfg, { faux = false } = {}) {
+/**
+ * Planner/executor ids and thinking levels for a Pi arm: the arm's own `planner`,
+ * `executor`, `plannerThinking` and `executorThinking` when it sets them, else the
+ * shared `models` and `pi` settings.
+ */
+export function piModels(cfg, { faux = false, arm = null } = {}) {
   const pi = cfg.pi ?? {};
-  const planner = faux ? pi.faux.planner : cfg.models.planner;
-  const executor = faux ? pi.faux.executor : cfg.models.executor;
+  const planner = faux ? pi.faux.planner : arm?.planner ?? cfg.models.planner;
+  const executor = faux ? pi.faux.executor : arm?.executor ?? cfg.models.executor;
   return {
-    planner: { provider: planner.provider, model: planner.id, thinking: pi.plannerThinking ?? 'high' },
-    executor: { provider: executor.provider, model: executor.id, thinking: pi.executorThinking ?? 'medium' },
+    planner: { provider: planner.provider, model: planner.id, thinking: arm?.plannerThinking ?? pi.plannerThinking ?? 'high' },
+    executor: { provider: executor.provider, model: executor.id, thinking: arm?.executorThinking ?? pi.executorThinking ?? 'medium' },
   };
 }
 
@@ -135,18 +139,18 @@ export function searchToolsOnPath(pathValue = process.env.PATH ?? '') {
  * (with the arm's extension settings, if any) and, for real providers, a link to
  * Pi's own credential store.
  */
-export function prepareAgentDir({ dir, cfg, faux = false, authFile = defaultPiAuthFile(), arm = null }) {
+export function prepareAgentDir({ dir, cfg, faux = false, authFile = defaultPiAuthFile(), arm = null, observeCommands = [] }) {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'settings.json'), JSON.stringify({ packages: [] }, null, 2) + '\n');
-  const m = piModels(cfg, { faux });
+  const m = piModels(cfg, { faux, arm });
   const extension = armExtensionSettings(cfg, arm);
   const pe = {
     enabled: false,
     planner: m.planner,
     executor: m.executor,
     bashGuard: extension.bashGuard,
-    observeCommands: cfg.pi?.observeCommands ?? [],
+    observeCommands: [...(cfg.pi?.observeCommands ?? []), ...observeCommands],
     reviewEveryToolCalls: 0,
     ...(extension.plannerPromptPath ? { plannerPromptPath: extension.plannerPromptPath } : {}),
     ...(extension.executorPromptPath ? { executorPromptPath: extension.executorPromptPath } : {}),

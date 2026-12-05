@@ -23,7 +23,8 @@ import { loadArms } from '../lib/arms.mjs';
 import { archiveRun } from '../lib/archive.mjs';
 import { gradeRun } from '../lib/grade.mjs';
 import { EVALS_ROOT, evalsHome, runPaths } from '../lib/paths.mjs';
-import { cellState, checkCallerCwd, delegateArgs, lastAssistantText, skillPreflight, withState } from '../lib/t3-cell.mjs';
+import { cellState, checkCallerCwd, delegateArgs, skillPreflight, withState } from '../lib/t3-cell.mjs';
+import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
 import { collectThread } from '../lib/telemetry/collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
 import { aggregate, availability, hashId } from '../lib/telemetry/schema.mjs';
@@ -36,7 +37,6 @@ const cfg = loadArms();
 const roots = defaultRoots();
 const fail = (msg, code = 64) => { console.error(msg); process.exit(code); };
 const dump = (rows) => rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : '');
-const PHASES = { 'base-cc': ['solo', 'executor'], 'skill-t3': ['planner', 'executor'], 'ref-agy': ['solo', 'executor'] };
 
 function usageSummary(usage) {
   const prices = loadPrices();
@@ -95,30 +95,13 @@ if (cmd === 'collect') {
   }
   const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
   const arm = manifest.arm;
-  const [rootPhase, childPhase] = PHASES[arm] ?? ['solo', 'executor'];
-  const { state, finalText } = withState(roots.t3State, (db) => ({ state: cellState(db, a.thread), finalText: lastAssistantText(db, a.thread) }));
-  if (!state.settled && !a.force) fail(`not settled: ${state.problems.join('; ')} (wait for the completion wake-up, or --force)`, 2);
-  const { nodes, usage, events } = collectThread({ threadId: a.thread, roots, rootPhase, childPhase, manifest });
-  mkdirSync(p.outDir, { recursive: true });
-  writeFileSync(join(p.outDir, 'final.md'), finalText ?? '');
-  writeFileSync(join(p.outDir, 'usage.jsonl'), dump(usage));
-  writeFileSync(join(p.outDir, 'events.jsonl'), dump([...events].sort((x, y) => Date.parse(x.ts) - Date.parse(y.ts))));
-  const logModels = [...new Set(usage.map((u) => u.model))];
-  const t3Models = [...new Set(nodes.map((n) => n.modelFromT3).filter(Boolean))];
-  const runner = {
-    harness: 't3',
-    thread: hashId(a.thread),
-    exit: state.settled ? 'done' : 'forced',
-    problems: state.problems,
-    threads: state.threads, runs: state.runs, children: state.children,
-    logs_found: nodes.reduce((s, n) => s + n.sessions.filter((x) => x.found).length, 0),
-    logs_expected: nodes.reduce((s, n) => s + n.sessions.length, 0),
-    models_in_log: logModels,
-    models_in_t3: t3Models,
-    // Decision: when the provider log and T3 disagree, usage is attributed to the log's model.
-    model_mismatch: t3Models.some((m) => !logModels.includes(m)),
-  };
-  writeFileSync(join(p.outDir, 'runner.json'), JSON.stringify(runner, null, 2) + '\n');
+  let collected;
+  try { collected = collectT3Cell({ threadId: a.thread, roots, manifest, outDir: p.outDir, force: a.force }); } catch (e) {
+    if (e instanceof NotSettled) fail(e.message, 2);
+    throw e;
+  }
+  const { state, finalText, usage, events, runner } = collected;
+  const logModels = runner.models_in_log;
   const record = await gradeRun({ manifest, finalText, events, usage, arm, rep: a.rep ? Number(a.rep) : 1, timing: { started_at: state.started_at, ended_at: state.ended_at } });
   record.runner = runner;
   if (a['skill-version'] != null) record.skill_version = Number(a['skill-version']);

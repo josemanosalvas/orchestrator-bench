@@ -1,0 +1,11 @@
+{
+  "name": "pilot-1",
+  "purpose": "Prove the pipeline end to end (set up, run each harness, collect the patch, replay-grade it), not to compare arms.",
+  "source": { "benchmark": "SWE-bench Pro V2", "repository": "https://github.com/scaleapi/SWE-bench_Pro-os", "commit": "66f92766bba642462d4bbe5479e83f91f9211862" },
+  "draw": "One task from each of navidrome (Go), ansible (Python) and NodeBB (JavaScript): the id with the smallest sha256 of 'sbp-pilot-1:<id>'.",
+  "tasks": [
+    "instance_navidrome__navidrome-5001518260732e36d9a42fb8d4c054b28afab310",
+    "instance_ansible__ansible-5f4e332e3762999d94af27746db29ff1729252c1-v0f01c69f1e2528b935359cfe578530722bca2c59",
+    "instance_NodeBB__NodeBB-97c8569a798075c50e93e585ac741ab55cb7c28b-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e"
+  ]
+}

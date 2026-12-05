@@ -1,0 +1,200 @@
+#!/usr/bin/env node
+// SWE-bench Pro V2 cells with the benchmark's harnesses: the agent works on the
+// host (Pi directly, T3 arms through a caller agent, as in docs/t3-runbook.md),
+// and the patch is graded by replaying it on a fresh task image.
+//
+//   node swebench/sbp.mjs gate (--set <name> | --task <id> ...)
+//        the grader's own check: the reference patch resolves, an empty patch does not
+//   node swebench/sbp.mjs run-pi --arm <pi arm> --task <id> --run-id <id>
+//        [--rep <n>] [--faux <script.json>] [--timeout <sec>] [--out <file>] [--keep] [--force]
+//   node swebench/sbp.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--force]
+//        workspace, container and sbx; prints the exact delegate_task arguments
+//   node swebench/sbp.mjs collect-t3 --run-id <id> --thread <child thread id> [--rep <n>] [--out <file>] [--keep] [--force]
+//   node swebench/sbp.mjs install-sbx [--force]
+//        put sbx in ~/.local/bin, where T3's children find it (Pi runs get it on their own PATH)
+//   node swebench/sbp.mjs regrade --run-id <id>
+//        replay the saved patch again (prints the grade; appends nothing)
+//
+// The SWE-bench Pro checkout is $PLAN_EXECUTE_SBP_ROOT (default ~/.cache/sbp/SWE-bench_Pro-os).
+// Records go to <evals home>/sbp-results.jsonl unless --out names another file.
+// Exit codes: 0 graded, 2 graded but the run did not finish cleanly (or a gate failed),
+// 3 not runnable, 64 usage.
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { delimiter, dirname, join, resolve } from 'node:path';
+import { composeMessage, loadArms } from '../lib/arms.mjs';
+import { evalsHome, runPaths } from '../lib/paths.mjs';
+import { NotRunnable, piPromptTexts, preparePiAgent, requireSearchTools, runPiSession } from '../lib/pi-cell.mjs';
+import { piVariant } from '../lib/pi-runner.mjs';
+import { delegateArgs } from '../lib/t3-cell.mjs';
+import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
+import { defaultRoots } from '../lib/telemetry/locate.mjs';
+import { parseArgs } from '../lib/util.mjs';
+import { buildRecord } from './record.mjs';
+import { replayPatch } from './replay.mjs';
+import { loadSet, loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
+import { SBX_SCRIPT, collectPatch, setupTask, teardownTask } from './workspace.mjs';
+
+const [cmd, ...rest] = process.argv.slice(2);
+const a = parseArgs(rest, { keep: 'bool', force: 'bool' });
+const fail = (msg, code = 64) => { console.error(msg); process.exit(code); };
+const log = (s) => process.stderr.write(`${s}\n`);
+const home = evalsHome();
+const outFile = () => resolve(a.out ?? join(home, 'sbp-results.jsonl'));
+
+/** Observe commands the Pi planner may run while planning: the task's tests, through sbx. */
+const PLAN_OBSERVE = ['sbx go test', 'sbx go vet', 'sbx go build', 'sbx python -m pytest', 'sbx pytest', 'sbx npx mocha', 'sbx npm test', 'sbx npx jest', 'sbx git status', 'sbx git diff'];
+
+/**
+ * PATH T3 gives the agents it starts: that of the first process of a T3 agent
+ * scope (its descendants may have changed theirs), or this process's PATH when
+ * none is found. The T3 server's own PATH is not it.
+ */
+function t3Path() {
+  const scope = (pid) => {
+    try { return readFileSync(`/proc/${pid}/cgroup`, 'utf8').match(/\/app-t3code-agents[^\n]*\.scope$/m)?.[0] ?? null; } catch { return null; }
+  };
+  const ppid = (pid) => {
+    try { return readFileSync(`/proc/${pid}/stat`, 'utf8').replace(/^.*\) /s, '').split(' ')[1]; } catch { return null; }
+  };
+  for (const pid of readdirSync('/proc').filter((d) => /^\d+$/.test(d))) {
+    const s = scope(pid);
+    if (!s || scope(ppid(pid)) === s) continue;
+    try {
+      const line = readFileSync(`/proc/${pid}/environ`, 'utf8').split('\0').find((l) => l.startsWith('PATH='));
+      if (line) return line.slice(5);
+    } catch { /* gone or not ours */ }
+  }
+  return process.env.PATH ?? '';
+}
+
+/** The first `sbx` on a PATH value must be this version of the script. */
+function sbxOnPath(pathValue) {
+  for (const d of pathValue.split(delimiter).filter(Boolean)) {
+    const f = join(d, 'sbx');
+    if (!existsSync(f)) continue;
+    return readFileSync(f, 'utf8') === SBX_SCRIPT ? { ok: true } : { ok: false, problem: `${f} is another version` };
+  }
+  return { ok: false, problem: 'not on the PATH T3 children get' };
+}
+
+function grade({ manifest, task, armDef, timing, events, usage, finalText, runner, extra = {} }) {
+  const p = runPaths(manifest.runId);
+  const { patch, stats } = collectPatch(manifest);
+  writeFileSync(join(p.outDir, 'model.patch'), patch);
+  log(`${manifest.runId}: patch ${stats.files.length} file(s), +${stats.added} -${stats.removed}; replaying`);
+  const replay = replayPatch({ task, patch, outDir: p.outDir, name: `pe-grade-${p.key}` });
+  const record = { ...buildRecord({ manifest, task, sbpCommit: sbpCommit(), armDef, rep: a.rep ? Number(a.rep) : 1, timing, patchStats: stats, replay, events, usage, finalText, runner }), ...extra };
+  const out = outFile();
+  mkdirSync(dirname(out), { recursive: true });
+  appendFileSync(out, JSON.stringify(record) + '\n');
+  teardownTask({ manifest, keepRunDir: a.keep });
+  log(`${record.run_id}: ${record.resolved ? 'RESOLVED' : 'NOT RESOLVED'}${record.void ? ` (void: ${record.void})` : ''}; apply ${replay.apply}; ${Math.round((record.wall_clock_ms ?? 0) / 1000)}s; est $${record.usage?.cost_usd_est ?? '?'}`);
+  log(`record appended to ${out}`);
+  return record;
+}
+
+if (cmd === 'gate') {
+  const ids = a.set ? loadSet(a.set).tasks : [a.task].flat().filter(Boolean);
+  if (!ids.length) fail('usage: sbp.mjs gate (--set <name> | --task <id>)');
+  let ok = true;
+  for (const id of ids) {
+    const task = loadTask(id);
+    const dir = join(home, 'sbp-gate', id);
+    const gold = replayPatch({ task, patch: readFileSync(task.goldPatchFile, 'utf8'), outDir: join(dir, 'gold') });
+    const empty = replayPatch({ task, patch: '', outDir: join(dir, 'empty') });
+    const pass = gold.resolved && !empty.resolved;
+    ok &&= pass;
+    console.log(`${pass ? 'ok  ' : 'FAIL'} ${id}: reference ${gold.resolved ? 'resolves' : `does NOT resolve (reward ${gold.reward}, apply ${gold.apply})`} in ${Math.round(gold.duration_ms / 1000)}s; empty patch ${empty.resolved ? 'RESOLVES' : 'does not'} (${Math.round(empty.duration_ms / 1000)}s)`);
+  }
+  process.exit(ok ? 0 : 2);
+}
+
+if (cmd === 'run-pi') {
+  if (!a.arm || !a.task || !a['run-id']) fail('usage: sbp.mjs run-pi --arm <pi arm> --task <id> --run-id <id> [--faux script.json] [--timeout sec] [--keep] [--force]');
+  const cfg = loadArms();
+  const arm = cfg.arms.find((x) => x.id === a.arm);
+  if (!arm || arm.harness !== 'pi') fail(`not a Pi arm: ${a.arm}`);
+  const task = loadTask(a.task);
+  const faux = a.faux ? resolve(a.faux) : null;
+  const pi = a.pi ?? 'pi';
+  let promptTexts, agent;
+  try {
+    promptTexts = piPromptTexts(cfg, arm);
+    if (!faux) requireSearchTools();
+    agent = preparePiAgent({ home, cfg, arm, faux: !!faux, pi, observeCommands: PLAN_OBSERVE });
+  } catch (e) {
+    if (e instanceof NotRunnable) fail(e.message, 3);
+    throw e;
+  }
+  log(`${a['run-id']}: setting up ${task.id}`);
+  const manifest = setupTask({ task, runId: a['run-id'], arm: arm.id, force: a.force });
+  const message = composeMessage({ arm, prompt: taskPrompt(task.instruction), runDir: manifest.runDir });
+  log(`${a['run-id']}: ${arm.id} on ${task.id}${faux ? ' (faux provider)' : ''}`);
+  const s = await runPiSession({
+    cfg, arm, agent, manifest, message, pathPrepend: manifest.pathPrepend, outDir: runPaths(a['run-id']).outDir,
+    faux, pi, timeoutSec: Number(a.timeout ?? task.agentTimeoutSec), promptTexts, log,
+  });
+  const variant = piVariant({ arm, settings: agent.extension, telemetryText: s.telemetryText, envVersion: faux ? null : (cfg.pi?.env_version ?? null) });
+  grade({ manifest, task, armDef: arm, timing: { started_at: s.run.started_at, ended_at: s.run.ended_at }, events: s.events, usage: s.usage, finalText: s.finalText, runner: s.runner, extra: { variant } });
+  process.exit(s.run.exit === 'done' ? 0 : 2);
+}
+
+if (cmd === 'prepare') {
+  if (!a.arm || !a.task || !a['run-id']) fail('usage: sbp.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--force]');
+  const cfg = loadArms();
+  const arm = cfg.arms.find((x) => x.id === a.arm);
+  if (!arm || arm.harness !== 't3') fail(`not a T3 arm: ${a.arm}`);
+  // A T3 child gets T3's own PATH, not the run's: sbx must be installed where T3 finds it.
+  const sbx = sbxOnPath(t3Path());
+  if (!sbx.ok) fail(`sbx: ${sbx.problem} (run: node swebench/sbp.mjs install-sbx)`, 3);
+  const task = loadTask(a.task);
+  const manifest = setupTask({ task, runId: a['run-id'], arm: arm.id, force: a.force });
+  const message = composeMessage({ arm, prompt: taskPrompt(task.instruction), runDir: manifest.runDir });
+  const p = runPaths(a['run-id']);
+  const delegate = delegateArgs({ arm, cfg, message, title: p.key });
+  mkdirSync(p.outDir, { recursive: true });
+  writeFileSync(join(p.outDir, 't3-delegate.json'), JSON.stringify(delegate, null, 2) + '\n');
+  console.log(JSON.stringify({ runId: a['run-id'], arm: arm.id, delegate }, null, 2));
+  process.exit(0);
+}
+
+if (cmd === 'collect-t3') {
+  if (!a['run-id'] || !a.thread) fail('usage: sbp.mjs collect-t3 --run-id <id> --thread <child thread id> [--rep n] [--keep] [--force]');
+  const p = runPaths(a['run-id']);
+  if (!existsSync(p.manifest)) fail(`no manifest for ${a['run-id']}`, 3);
+  const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
+  const cfg = loadArms();
+  const armDef = cfg.arms.find((x) => x.id === manifest.arm) ?? null;
+  const task = loadTask(manifest.task);
+  let c;
+  try { c = collectT3Cell({ threadId: a.thread, roots: defaultRoots(), manifest, outDir: p.outDir, force: a.force }); } catch (e) {
+    if (e instanceof NotSettled) fail(e.message, 2);
+    throw e;
+  }
+  grade({ manifest, task, armDef, timing: { started_at: c.state.started_at, ended_at: c.state.ended_at }, events: c.events, usage: c.usage, finalText: c.finalText, runner: c.runner });
+  process.exit(0);
+}
+
+if (cmd === 'install-sbx') {
+  const dir = join(homedir(), '.local', 'bin');
+  const file = join(dir, 'sbx');
+  if (existsSync(file) && readFileSync(file, 'utf8') !== SBX_SCRIPT && !a.force) fail(`${file} exists with other content (--force to replace)`, 3);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(file, SBX_SCRIPT);
+  chmodSync(file, 0o755);
+  console.log(`installed ${file}`);
+  process.exit(0);
+}
+
+if (cmd === 'regrade') {
+  if (!a['run-id']) fail('usage: sbp.mjs regrade --run-id <id>');
+  const p = runPaths(a['run-id']);
+  const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
+  const task = loadTask(manifest.task);
+  const r = replayPatch({ task, patch: readFileSync(join(p.outDir, 'model.patch'), 'utf8'), outDir: join(p.outDir, 'regrade') });
+  console.log(JSON.stringify(r, null, 2));
+  process.exit(0);
+}
+
+fail('usage: sbp.mjs gate|run-pi|prepare|collect-t3|regrade ... (see the header of this file)');

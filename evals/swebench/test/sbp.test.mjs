@@ -1,0 +1,136 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { piModels } from '../../lib/pi-runner.mjs';
+import { launchersFor } from '../../lib/telemetry/internals.mjs';
+import { buildRecord, webCalls } from '../record.mjs';
+import { SANDBOX_NOTE, loadSet, parseTaskToml, taskPrompt } from '../tasks.mjs';
+import { SBX_CONFIG, SBX_SCRIPT, collectPatch } from '../workspace.mjs';
+
+const git = (cwd, ...args) => {
+  const r = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@localhost', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@localhost' } });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout.trim();
+};
+const writeTree = (dir, index) => {
+  const env = { ...process.env, GIT_INDEX_FILE: index };
+  spawnSync('git', ['add', '-A'], { cwd: dir, env });
+  return spawnSync('git', ['write-tree'], { cwd: dir, env, encoding: 'utf8' }).stdout.trim();
+};
+
+test('taskPrompt: swaps the container location for the project directory and adds the sbx note', () => {
+  const text = 'A code repository is available in the `/app` directory. Your task is to fix it.\n\n<pr_description>\nx\n</pr_description>\n';
+  const out = taskPrompt(text);
+  assert.ok(out.startsWith('A code repository is available in the project directory. Your task is to fix it.'));
+  assert.ok(!out.includes('/app'));
+  assert.ok(out.trimEnd().endsWith(SANDBOX_NOTE));
+  assert.ok(taskPrompt(text.replace('/app', '/testbed')).startsWith('A code repository is available in the project directory.'));
+});
+
+test('taskPrompt: refuses a text without the location sentence, or with two', () => {
+  assert.throws(() => taskPrompt('Fix the bug.'), /found 0/);
+  const s = 'A code repository is available in the `/app` directory.';
+  assert.throws(() => taskPrompt(`${s}\n${s}`), /found 2/);
+});
+
+test('parseTaskToml: reads sectioned values as strings and numbers', () => {
+  const t = parseTaskToml('[agent]\ntimeout_sec = 3000.0\n\n[environment]\ndocker_image = "ghcr.io/x/y:tag"\ncpus = 1\nmemory_mb = 4096\n');
+  assert.equal(t['environment.docker_image'], 'ghcr.io/x/y:tag');
+  assert.equal(t['environment.cpus'], 1);
+  assert.equal(t['agent.timeout_sec'], 3000);
+});
+
+test('pilot set: three task ids', () => {
+  const set = loadSet('pilot-1');
+  assert.equal(set.tasks.length, 3);
+  for (const id of set.tasks) assert.match(id, /^instance_/);
+});
+
+test('collectPatch: counts edits, new files and commits against the base tree, ignored files excluded', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    const run = join(root, 'run'), tools = join(root, 'tools');
+    mkdirSync(run); mkdirSync(tools);
+    git(run, 'init', '-q', '-b', 'main');
+    writeFileSync(join(run, 'a.txt'), 'one\n');
+    writeFileSync(join(run, '.gitignore'), 'build/\n');
+    git(run, 'add', '-A'); git(run, 'commit', '-q', '-m', 'base');
+    // Untracked at base (an image's leftover file): part of the base tree, so not in the patch.
+    writeFileSync(join(run, 'leftover.txt'), 'x\n');
+    const baseTree = writeTree(run, join(tools, 'base.index'));
+    const baseCommit = git(run, 'rev-parse', 'HEAD');
+    writeFileSync(join(run, 'a.txt'), 'two\n');
+    git(run, 'commit', '-q', '-am', 'agent commit');
+    writeFileSync(join(run, 'new.txt'), 'new\n');
+    mkdirSync(join(run, 'build')); writeFileSync(join(run, 'build', 'out.bin'), 'ignored');
+    const { patch, stats } = collectPatch({ runDir: run, toolDir: tools, baseTree, baseCommit });
+    assert.deepEqual(stats.files.sort(), ['a.txt', 'new.txt']);
+    assert.equal(stats.added, 2);
+    assert.equal(stats.removed, 1);
+    assert.equal(stats.commits_added, 1);
+    assert.match(patch, /^diff --git a\/a.txt b\/a.txt/m);
+    assert.ok(!patch.includes('leftover.txt') && !patch.includes('out.bin'));
+    // The real index and HEAD are untouched.
+    assert.equal(git(run, 'status', '--porcelain', '--', 'new.txt'), '?? new.txt');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('sbx: finds the project from a subdirectory and runs the command line there in its container', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    const run = join(root, 'run'), bin = join(root, 'bin'), log = join(root, 'docker.log');
+    mkdirSync(join(run, '.git'), { recursive: true }); mkdirSync(join(run, 'pkg', 'sub'), { recursive: true }); mkdirSync(bin);
+    writeFileSync(join(run, SBX_CONFIG), 'pe-sbx-test\n/app\n');
+    // A fake docker: reports the container as running and logs every call.
+    writeFileSync(join(bin, 'docker'), `#!/usr/bin/env bash\nprintf '%s\\n' "$*" >> '${log}'\n[ "$1" = inspect ] && echo true\nexit 0\n`);
+    writeFileSync(join(bin, 'sbx'), SBX_SCRIPT);
+    chmodSync(join(bin, 'docker'), 0o755); chmodSync(join(bin, 'sbx'), 0o755);
+    const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+    const one = spawnSync('sbx', ['go test ./... && echo done'], { cwd: join(run, 'pkg', 'sub'), env, encoding: 'utf8' });
+    assert.equal(one.status, 0, one.stderr);
+    const many = spawnSync('sbx', ['go', 'test', '-run', 'Test A'], { cwd: run, env, encoding: 'utf8' });
+    assert.equal(many.status, 0, many.stderr);
+    const calls = readFileSync(log, 'utf8').trim().split('\n').filter((l) => l.startsWith('exec'));
+    assert.match(calls[0], /^exec -i -w \/app\/pkg\/sub pe-sbx-test \/bin\/bash -c .* sbx go test \.\/\.\.\. && echo done \/app \d+:\d+$/);
+    assert.match(calls[1], /^exec -i -w \/app pe-sbx-test .* sbx go test -run Test\\ A {2}\/app/);
+    const outside = spawnSync('sbx', ['ls'], { cwd: root, env, encoding: 'utf8' });
+    assert.equal(outside.status, 125);
+    assert.match(outside.stderr, /inside the project directory/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('piModels: an arm may name its own planner, executor and thinking levels', () => {
+  const cfg = { models: { planner: { provider: 'anthropic', id: 'p' }, executor: { provider: 'anthropic', id: 'e' } }, pi: { plannerThinking: 'high', executorThinking: 'medium', faux: { planner: { provider: 'faux', id: 'fp' }, executor: { provider: 'faux', id: 'fe' } } } };
+  assert.deepEqual(piModels(cfg, {}), { planner: { provider: 'anthropic', model: 'p', thinking: 'high' }, executor: { provider: 'anthropic', model: 'e', thinking: 'medium' } });
+  const arm = { planner: { provider: 'google', id: 'neon' }, executor: { provider: 'openai-codex', id: 'sol' }, executorThinking: 'low' };
+  assert.deepEqual(piModels(cfg, { arm }), { planner: { provider: 'google', model: 'neon', thinking: 'high' }, executor: { provider: 'openai-codex', model: 'sol', thinking: 'low' } });
+  assert.equal(piModels(cfg, { arm: { planner: cfg.models.planner, executor: null } }).executor.model, 'e');
+  assert.equal(piModels(cfg, { faux: true, arm }).planner.model, 'fp');
+});
+
+test('launchersFor: a task from another source names its launchers in the manifest', () => {
+  assert.deepEqual(launchersFor({ source: 'swebench-pro', fixture: 'instance_x', launchers: ['/t/bin/sbx'] }), ['/t/bin/sbx']);
+});
+
+test('buildRecord: a run that read the benchmark files is void and never resolved', () => {
+  const base = {
+    manifest: { runId: 'r1', arm: 'ext-pi', baseDirty: false },
+    task: { id: 'instance_a__b-1', repo: 'a', hard: false },
+    armDef: { id: 'ext-pi', protocol: true },
+    patchStats: { files: ['x'], added: 1, removed: 0, bytes: 10, sha256: 'h', commits_added: 0 },
+    replay: { resolved: true, reward: 1, apply: '0', verifier_exit: 0, duration_ms: 5, timed_out: false },
+  };
+  const ev = (f) => ({ schema: 'event@1', ts: '2026-01-01T00:00:00Z', kind: 'tool_call', class: 'read', phase: 'planner', ...f });
+  const clean = buildRecord({ ...base, events: [ev({}), ev({ class: 'web' })] });
+  assert.equal(clean.resolved, true);
+  assert.equal(clean.void, null);
+  assert.equal(clean.rules.web_calls, 1);
+  assert.equal(clean.rules.protocol.pass, true);
+  const peeked = buildRecord({ ...base, events: [ev({ eval_internals: true })] });
+  assert.equal(peeked.resolved, false);
+  assert.equal(peeked.void, 'read evaluation internals');
+  assert.equal(webCalls(null), 0);
+});
