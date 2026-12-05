@@ -14,13 +14,13 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { hostname, userInfo } from 'node:os';
 import { join } from 'node:path';
-import { ABLATION_DIR } from '../lib.mjs';
+import { ABLATION_DIR, DEFAULT_TOOLS, DENIED_TOOLS } from '../lib.mjs';
 import { judgeEntry, scoreRuns, scorecardMarkdown } from '../score.mjs';
 import { findLeaks } from '../../scripts/scrub-results.mjs';
 
 const DIR = join(ABLATION_DIR, 'results', '2026-12-04');
 const read = (f) => JSON.parse(readFileSync(join(DIR, f), 'utf8'));
-const PUBLISHED = ['canary.json', 'judge-scores.json', 'report.json', 'schedule.json', 'scorecard-amended.json', 'scorecard-strict.json', 'voids-strict.json', 'voids.json'];
+const PUBLISHED = ['canary-exact.json', 'canary.json', 'judge-scores.json', 'report.json', 'schedule.json', 'scorecard-amended.json', 'scorecard-strict.json', 'voids-strict.json', 'voids.json'];
 const prereg = JSON.parse(readFileSync(join(ABLATION_DIR, 'prereg.json'), 'utf8'));
 const judge = read('judge-scores.json');
 const report = read('report.json');
@@ -121,4 +121,17 @@ test('canary.json: AGENTS.md alone reached the model at start under isolation; t
   assert.equal(at('none', 'isolated').answered_none, true);
   assert.deepEqual(at('agents-md', 'isolated').isolation_problems, []);
   assert.ok(report.notes.some((n) => n.includes('canary.json')), 'report.json cites it');
+});
+
+test('canary-exact.json: under the runs\' exact launch, condition b\'s AGENTS.md reached the model with no tool call; a file not auto-loaded did not', () => {
+  const c = read('canary-exact.json');
+  const plan = JSON.parse(readFileSync(join(ABLATION_DIR, 'plan.json'), 'utf8'));
+  assert.equal(c.commit, plan.conditions[c.condition]);
+  assert.deepEqual([c.model, c.effort, c.bwrap, c.masks_mounted], [plan.model, plan.effort, true, plan.mask.length]);
+  assert.deepEqual(c.args.slice(c.args.indexOf('--tools')), ['--tools', DEFAULT_TOOLS.join(','), '--disallowedTools', DENIED_TOOLS.join(','), '--model', plan.model, '--effort', plan.effort]);
+  const at = (k) => c.results.find((r) => r.case === k);
+  assert.deepEqual([at('agents-md').token_returned, at('agents-md').tool_calls], [true, 0]);
+  assert.deepEqual([at('docs-only').token_returned, at('docs-only').answered_none, at('docs-only').tool_calls], [false, true, 0]);
+  for (const r of c.results) assert.deepEqual([r.exit_status, r.isolation_problems], [0, []]);
+  assert.ok(report.notes.some((n) => n.includes('canary-exact.json')), 'report.json cites it');
 });
