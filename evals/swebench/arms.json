@@ -1,5 +1,5 @@
 {
-  "note": "Cross-family planner/executor pairs: ext-pi with other models (executorThinking overrides the shared level). Run with sbp.mjs, which loads this file.",
+  "note": "Planner/executor pairs (ext-pi with other models) and single-model baselines (base-pi with other models). Thinking keys override the shared levels. Run with sbp.mjs, which loads this file.",
   "arms": [
     {
       "id": "ext-pi-sol-opus",
@@ -178,6 +178,40 @@
         "pi"
       ],
       "executorThinking": "max"
+    },
+    {
+      "id": "base-pi-haiku-max",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-haiku-5-5"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with haiku as the only model, at max reasoning.",
+      "plannerThinking": "max"
+    },
+    {
+      "id": "base-pi-luna-max",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6-luna"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with luna as the only model, at max reasoning.",
+      "plannerThinking": "max"
     }
   ]
 }

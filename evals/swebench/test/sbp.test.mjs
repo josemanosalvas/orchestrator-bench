@@ -183,5 +183,5 @@ test('repoVersion: a commit and a dirty flag for the benchmark code', () => {
 test('SWE-bench price table: every model a pilot arm names has a price', () => {
   const prices = JSON.parse(readFileSync(SBP_PRICES, 'utf8'));
   const arms = JSON.parse(readFileSync(new URL('../arms.json', import.meta.url), 'utf8')).arms;
-  for (const a of arms) for (const m of [a.planner, a.executor]) assert.ok(prices.models[m.id], `${a.id}: no price for ${m.id}`);
+  for (const a of arms) for (const m of [a.planner, a.executor].filter(Boolean)) assert.ok(prices.models[m.id], `${a.id}: no price for ${m.id}`);
 });
