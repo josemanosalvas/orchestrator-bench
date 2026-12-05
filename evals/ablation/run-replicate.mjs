@@ -51,10 +51,14 @@ Writes to <out> (which must not exist or be empty):
 Exit status: 0 run finished, 2 the run failed or timed out, 3 isolation check failed.
 `;
 
-/** The masks mounted at launch (those that exist) and the containment record run.json keeps. */
-export function containment(mask = []) {
+/**
+ * The masks mounted at launch (those that exist, checked once), the bwrap
+ * arguments and the containment record run.json keeps, both built from that one list.
+ */
+export function containment(mask = [], { keep = [], cwd } = {}) {
+  if (!mask.length) return { mounted: [], bwrap: null, record: null };
   const mounted = mountedMasks(mask);
-  return { mounted, record: mask.length ? { tool: 'bwrap', masked: mounted.map(tildify) } : null };
+  return { mounted, bwrap: bwrapArgs({ mask: mounted, keep, cwd }), record: { tool: 'bwrap', masked: mounted.map(tildify) } };
 }
 
 export async function runReplicate({ workspace, prompt, model, effort, out, tools = DEFAULT_TOOLS, timeoutMin = 60, maxBudgetUsd = null, claude = 'claude', mask = [] }) {
@@ -80,8 +84,8 @@ export async function runReplicate({ workspace, prompt, model, effort, out, tool
   const started = Date.now();
   let timedOut = false, isolationAbort = null, initSeen = false;
   // Read containment: with masks, claude runs inside a bwrap mount namespace (see bwrapArgs).
-  const contained = containment(mask);
-  const [cmd, argv] = mask.length ? ['bwrap', [...bwrapArgs({ mask: contained.mounted, keep: [workspace], cwd: workspace }), '--', claude, ...args]] : [claude, args];
+  const contained = containment(mask, { keep: [workspace], cwd: workspace });
+  const [cmd, argv] = contained.bwrap ? ['bwrap', [...contained.bwrap, '--', claude, ...args]] : [claude, args];
   const child = spawn(cmd, argv, { cwd: workspace, env: isolatedEnv(), stdio: ['pipe', 'pipe', fdErr] });
   child.stdin.end(promptText);
   let buf = '';

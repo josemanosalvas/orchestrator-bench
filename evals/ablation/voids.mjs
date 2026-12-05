@@ -6,12 +6,13 @@ import { join, resolve } from 'node:path';
 import { isMain, parseArgs, readJson, usage, writeJson } from './lib.mjs';
 
 const HELP = `
-usage: voids.mjs --runs <runs.json> --prereg <prereg.json> --out <voids.json> [--manual <manual.json>]
+usage: voids.mjs --attempts <attempts.json> --prereg <prereg.json> --out <voids.json> [--manual <manual.json>]
                  [--outside-read strict|information]
 
-For every agent run in <runs.json> (drive.mjs output), reads run.json,
-audit.json and probe.json and records which void reasons were detected and
-which one applies. Only reasons listed in prereg.json "void_reasons" can void
+For every agent run in <attempts.json> (drive.mjs output: every attempt that
+ran, including those without a probe result, which runs.json leaves out),
+reads run.json, audit.json and probe.json and records which void reasons were
+detected and which one applies. Only reasons listed in prereg.json "void_reasons" can void
 a run; the first listed reason that was detected applies. Detectable reasons:
   DETECTABLE
 Other ids in the list (for example "operator_error") apply only through
@@ -94,9 +95,9 @@ export function decideVoids({ runs, prereg, manual = {}, outsideRead = 'strict' 
 
 if (isMain(import.meta.url)) {
   const a = parseArgs(process.argv.slice(2), { help: 'bool' });
-  usage(HELP.replace('DETECTABLE', Object.keys(DETECTORS).join(', ')), a, ['runs', 'prereg', 'out']);
+  usage(HELP.replace('DETECTABLE', Object.keys(DETECTORS).join(', ')), a, ['attempts', 'prereg', 'out']);
   try {
-    const v = decideVoids({ runs: readJson(a.runs), prereg: readJson(a.prereg), manual: a.manual ? readJson(a.manual) : {}, outsideRead: a['outside-read'] ?? 'strict' });
+    const v = decideVoids({ runs: readJson(a.attempts), prereg: readJson(a.prereg), manual: a.manual ? readJson(a.manual) : {}, outsideRead: a['outside-read'] ?? 'strict' });
     writeJson(a.out, v);
     const n = Object.values(v.runs).filter((x) => x.void).length;
     console.log(`${n} of ${Object.keys(v.runs).length} run(s) void; written ${a.out}`);

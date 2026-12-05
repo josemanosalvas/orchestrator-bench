@@ -76,8 +76,12 @@ test('versions: a prompt_version raised past the last measured one needs no reco
 });
 
 test('versions: an edited prompt or skill without a raised version fails and says to bump it; re-pinning a run version is refused', () => {
-  // Synthetic files and pins, so this holds whatever the real files say.
-  const records = publishedRecords();
+  // Synthetic files, pins and records, so this holds whatever the real files and published records say.
+  const records = [
+    { run_id: 'ext-v1', arm: 'ext-pi', variant: { prompt_version: 1, reported: true, bash_guard: 'allowlist', planner_prompt: { sha256: '7'.repeat(64) }, executor_prompt: { sha256: '7'.repeat(64) } } },
+    { run_id: 'ext-v2', arm: 'ext-pi', variant: { prompt_version: 2, reported: true, bash_guard: 'allowlist', planner_prompt: { sha256: '8'.repeat(64) }, executor_prompt: { sha256: '8'.repeat(64) } } },
+    { run_id: 'skill-v1', arm: 'skill-t3', skill_version: 1 },
+  ];
   const prompts = { 'planner.md': 'a'.repeat(64), 'executor.md': 'b'.repeat(64) };
   const builtin = { planner: { allowlist: 'c'.repeat(64) }, executor: 'd'.repeat(64) };
   const skill = { 'SKILL.md': 'e'.repeat(64), 'brief-template.md': 'f'.repeat(64) };

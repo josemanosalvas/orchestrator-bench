@@ -210,11 +210,13 @@ export const mountedMasks = (mask = []) => mask.map(expandHome).filter((m) => ex
  * empty tmpfs, and `keep` (the workspace) is bound back on top. The default
  * Claude config directory and the system are left as they are. Masks are
  * taken from the caller (an option or prereg.json), never from this file.
+ * Every mask is mounted as given: filter with mountedMasks once and record
+ * that same list (run-replicate.mjs containment).
  */
 export function bwrapArgs({ mask = [], keep = [], cwd }) {
   const args = ['--dev-bind', '/', '/', '--die-with-parent'];
   const userDir = resolve(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'));
-  for (const m of mountedMasks(mask)) {
+  for (const m of mask.map(expandHome)) {
     if (under(userDir, m)) throw new Error(`mask ${m} would hide the Claude config directory`);
     args.push('--tmpfs', m);
   }

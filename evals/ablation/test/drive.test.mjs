@@ -2,6 +2,7 @@
 // around a run (runs already recorded on disk, so no agent is started).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -73,8 +74,42 @@ test('a probe that throws voids the attempt as probe_missing: kept in the void l
     assert.deepEqual(Object.values(read('voids.json').runs).map((v) => [v.attempt, v.void]), [[0, 'probe_missing'], [1, 'probe_missing'], [2, 'probe_missing']]);
     assert.deepEqual(read('runs.json'), [], 'no probe result, nothing for the judge');
     assert.equal(read(`runs/${ids[0]}/probe-error.json`).error, 'probe broke');
-    // A second explicit batch into the same output would overwrite the first batch's records.
-    await assert.rejects(drive(p, { log: () => {} }), /already holds schedule\.json, runs\.json, voids\.json from an earlier batch/);
+    // The same batch resumes: nothing is run again, and the records stay the same.
+    const again = await drive(p, { log: () => {}, probe: async () => { throw new Error('probe broke'); } });
+    assert.deepEqual(again.errors, []);
+    assert.deepEqual(again.order.map((c) => c.id), ids);
+    assert.deepEqual(Object.values(read('voids.json').runs).map((v) => v.attempt), [0, 1, 2]);
+    // Another batch (a different cell list) into the same output would overwrite this one's records.
+    await assert.rejects(drive({ ...p, cells: [{ task: 'ext-max-handoffs', condition: 'c', replicate: 2 }] }, { log: () => {} }), /holds the schedule of another batch/);
+    rmSync(join(out, 'schedule.json'));
+    await assert.rejects(drive(p, { log: () => {} }), /already holds runs\.json, attempts\.json, voids\.json with no schedule\.json/);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('a failed probe and its replacement: voids.mjs over attempts.json gives the two-attempt ledger under either outside_read rule', async () => {
+  const out = mkdtempSync(join(tmpdir(), 'drive-'));
+  try {
+    const p = { name: 'x', seed: 7, model: 'm', effort: 'low', conditions: { c: 'c0' }, tasks: { 'ext-max-handoffs': join(ABLATION_DIR, 'tasks', 'ext-max-handoffs') }, prereg: join(ABLATION_DIR, 'prereg.json'), out, cells: [{ task: 'ext-max-handoffs', condition: 'c', replicate: 1 }] };
+    const ids = [0, 1].map((attempt) => cellId(p, { task: 'ext-max-handoffs', condition: 'c', replicate: 1, attempt }));
+    for (const id of ids) {
+      const dir = join(out, 'runs', id);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'run.json'), JSON.stringify({ isolation_ok: true, exit_code: 0, timed_out: false, wall_ms: 1000, result: { is_error: false, total_cost_usd: 0 }, containment: null }));
+      writeFileSync(join(dir, 'audit.json'), JSON.stringify({ leaks: 0, information_leaks: 0, masks_known: true, network_attempted: false, git_beyond_base: false }));
+    }
+    const r = await drive(p, { log: () => {}, probe: async ({ source }) => { if (source.includes(ids[0])) throw new Error('probe broke'); return { points: 1 }; } });
+    assert.deepEqual(r.errors, []);
+    const read = (f) => JSON.parse(readFileSync(join(out, f), 'utf8'));
+    assert.deepEqual(read('runs.json').map((x) => x.dir), [join(out, 'runs', ids[1])], 'the judge gets only the attempt with a probe result');
+    assert.deepEqual(read('attempts.json').map((x) => [x.dir, x.attempt]), ids.map((id, i) => [join(out, 'runs', id), i]));
+    for (const rule of ['strict', 'information']) {
+      const file = join(out, `voids-${rule}.json`);
+      const cli = spawnSync(process.execPath, [join(ABLATION_DIR, 'voids.mjs'), '--attempts', join(out, 'attempts.json'), '--prereg', join(ABLATION_DIR, 'prereg.json'), '--out', file, '--outside-read', rule], { encoding: 'utf8' });
+      assert.equal(cli.status, 0, cli.stderr);
+      assert.deepEqual(Object.values(read(`voids-${rule}.json`).runs).map((v) => [v.attempt, v.void]), [[0, 'probe_missing'], [1, null]], rule);
+    }
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

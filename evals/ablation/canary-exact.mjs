@@ -3,16 +3,18 @@
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { ABLATION_DIR, REPO_ROOT, cacheRoot, git, isMain, parseArgs, parseStream, readJson, usage, writeJson } from './lib.mjs';
+import { REPO_ROOT, cacheRoot, git, isMain, parseArgs, parseStream, readJson, usage, writeJson } from './lib.mjs';
 import { exitStatus, runReplicate } from './run-replicate.mjs';
 import { SNAPSHOT_IDENTITY, snapshot } from './snapshot.mjs';
 
 const HELP = `
-usage: canary-exact.mjs [--plan <plan.json>] [--condition <key>] [--cases agents-md,docs-only] [--out <dir>]
+usage: canary-exact.mjs --plan <plan.json> [--condition <key>] [--cases agents-md,docs-only] [--out <dir>]
 
-Snapshots the plan's condition (default b) as drive.mjs does, plants a random
-token in it, and starts run-replicate.mjs with the plan's model, effort, tools
-and masks (nothing else added), asking for the token without using any tool:
+Starts paid model runs, so --plan is required (the experiment's own is
+evals/ablation/plan.json). Snapshots the plan's condition (default b) as
+drive.mjs does, plants a random token in it, and starts run-replicate.mjs with
+the plan's model, effort, tools and masks (nothing else added), asking for the
+token without using any tool:
   agents-md   the token appended to AGENTS.md (auto-loaded at start)
   docs-only   the token in docs/canary-token.md only (not auto-loaded: the answer must be NONE)
 Writes each run under <out> (default <cache>/canary-exact/<time>) and a summary
@@ -68,10 +70,17 @@ export async function runCanaryExact({ plan, condition = 'b', cases = Object.key
 
 if (isMain(import.meta.url)) {
   const a = parseArgs(process.argv.slice(2), { help: 'bool' });
-  usage(HELP, a);
-  const plan = readJson(resolve(a.plan ?? join(ABLATION_DIR, 'plan.json')));
+  usage(HELP, a, ['plan']);
+  const plan = readJson(resolve(a.plan));
+  const condition = a.condition ?? 'b';
+  const cases = (a.cases ?? Object.keys(CASES).join(',')).split(',');
+  const bad = [...(plan.conditions?.[condition] ? [] : [`condition ${condition} is not in the plan`]), ...cases.filter((c) => !CASES[c]).map((c) => `unknown case ${c}`)];
+  if (bad.length) {
+    console.error(`${HELP.trim()}\n\n${bad.join('\n')}`);
+    process.exit(64);
+  }
   const out = resolve(a.out ?? join(cacheRoot(), 'canary-exact', new Date().toISOString().replace(/[:.]/g, '-')));
-  const results = await runCanaryExact({ plan, condition: a.condition ?? 'b', cases: (a.cases ?? Object.keys(CASES).join(',')).split(','), out });
-  writeJson(join(out, 'canary-exact.json'), { condition: a.condition ?? 'b', commit: plan.conditions[a.condition ?? 'b'], prompt: PROMPT, results });
+  const results = await runCanaryExact({ plan, condition, cases, out });
+  writeJson(join(out, 'canary-exact.json'), { condition, commit: plan.conditions[condition], prompt: PROMPT, results });
   for (const r of results) console.log(`${r.case.padEnd(10)} token_returned=${r.token_returned} none=${r.answered_none} tool_calls=${r.tool_calls} exit=${r.exit_status} cost=${r.cost_usd}${r.isolation_problems.length ? ' ISOLATION: ' + r.isolation_problems.join('; ') : ''}`);
 }

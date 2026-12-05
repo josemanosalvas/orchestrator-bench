@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ancestorInstructionFiles, bwrapArgs, DEFAULT_TOOLS, isolatedArgs, isolatedEnv, isolationProblems } from '../lib.mjs';
+import { ancestorInstructionFiles, bwrapArgs, DEFAULT_TOOLS, isolatedArgs, isolatedEnv, isolationProblems, tildify } from '../lib.mjs';
 import { containment } from '../run-replicate.mjs';
 
 test('the child environment is an allowlist: no parent session variables', () => {
@@ -40,13 +40,17 @@ test('only masks that exist at launch are mounted, and only those are recorded a
   try {
     const present = join(root, 'present'), absent = join(root, 'absent');
     mkdirSync(present);
-    const c = containment([present, absent]);
+    const tmpfs = (args) => args.flatMap((a, i) => (a === '--tmpfs' ? [args[i + 1]] : []));
+    const c = containment([present, absent], { keep: [], cwd: root });
     assert.deepEqual(c.mounted, [present]);
-    assert.deepEqual(c.record, { tool: 'bwrap', masked: [present] });
-    const args = bwrapArgs({ mask: c.mounted, keep: [], cwd: root });
-    assert.deepEqual(args.flatMap((a, i) => (a === '--tmpfs' ? [args[i + 1]] : [])), [present]);
+    assert.deepEqual(c.record, { tool: 'bwrap', masked: [tildify(present)] });
+    assert.deepEqual(tmpfs(c.bwrap), [present], 'the mount arguments come from the recorded list');
+    // No second existence check: a mask removed after the check is still mounted as recorded.
+    rmSync(present, { recursive: true });
+    assert.deepEqual(tmpfs(bwrapArgs({ mask: c.mounted, keep: [], cwd: root })), [present]);
     assert.deepEqual(containment([absent]).record, { tool: 'bwrap', masked: [] }, 'nothing mounted, nothing recorded');
-    assert.equal(containment([]).record, null);
+    assert.deepEqual(tmpfs(containment([absent]).bwrap), []);
+    assert.deepEqual(containment([]), { mounted: [], bwrap: null, record: null });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
