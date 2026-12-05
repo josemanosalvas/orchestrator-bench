@@ -10,8 +10,8 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, wr
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { describe, it } from "node:test";
-import { DEFAULT_OBSERVE_COMMANDS } from "../config.ts";
-import { checkPlanCommand } from "../guard.ts";
+import { BASH_GUARD_MODES, DEFAULT_OBSERVE_COMMANDS } from "../config.ts";
+import { BASIC_PROGRAMS, checkPlanCommand, GIT_DENIED_LONG, GIT_EXACT_OPTIONS, GIT_LIST_FORMS, GIT_READ_ONLY, OBSERVE_FLAGS } from "../guard.ts";
 
 const OPTIONS = { mode: "allowlist" as const, observe: [...DEFAULT_OBSERVE_COMMANDS, "make check"] };
 
@@ -664,5 +664,29 @@ describe("plan bash guard: allowed commands change nothing", () => {
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}
+	});
+});
+
+describe("exported guard tables", () => {
+	it("are read-only: typed so (the compiler rejects a write) and frozen where that is cheap", () => {
+		const tables = { BASIC_PROGRAMS, GIT_DENIED_LONG, BASH_GUARD_MODES, OBSERVE_FLAGS };
+		for (const [name, table] of Object.entries(tables)) assert.ok(Object.isFrozen(table), `${name} is not frozen`);
+		for (const [flag, programs] of Object.entries(OBSERVE_FLAGS)) assert.ok(programs === "any" || Object.isFrozen(programs), `OBSERVE_FLAGS["${flag}"] is not frozen`);
+		const writes = [
+			// @ts-expect-error a readonly array has no push
+			() => BASIC_PROGRAMS.push("rm"),
+			// @ts-expect-error a readonly array has no push
+			() => GIT_DENIED_LONG.push("x"),
+			// @ts-expect-error a ReadonlySet has no add
+			() => GIT_READ_ONLY.add("push"),
+			// @ts-expect-error a ReadonlySet has no add
+			() => GIT_LIST_FORMS.add("push"),
+			// @ts-expect-error a ReadonlySet has no delete
+			() => GIT_EXACT_OPTIONS.delete("text"),
+			// @ts-expect-error a Readonly record has no writable keys
+			() => (OBSERVE_FLAGS["--fix"] = "any"),
+		];
+		for (const write of writes.slice(0, 2)) assert.throws(write, TypeError);
+		assert.equal(writes.length, 6);
 	});
 });

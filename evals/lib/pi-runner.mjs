@@ -1,6 +1,5 @@
 // Pi runner pieces: the isolated agent dir, the command line, and one RPC
 // session that sends the cell's input and waits for the workflow-done marker.
-// See docs/pi-runner.md for why each flag is there.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { accessSync, constants as fsConstants, existsSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -180,8 +179,12 @@ export function piArgs({ agentDir, sessionDir, telemetryPath, configFile, model,
   return args;
 }
 
-/** Caller variables piEnv removes: every name with one of these prefixes, and these names. */
-export const PI_ENV_REMOVED = { prefixes: ['PI_PLAN_EXECUTE_', 'PI_CODING_AGENT_'], names: ['NODE_TEST_CONTEXT', 'NODE_OPTIONS'] };
+/**
+ * Caller variables piEnv removes: every name with one of these prefixes, and these names.
+ * Frozen, lists included.
+ * @type {Readonly<{ prefixes: readonly string[], names: readonly string[] }>}
+ */
+export const PI_ENV_REMOVED = Object.freeze({ prefixes: Object.freeze(['PI_PLAN_EXECUTE_', 'PI_CODING_AGENT_']), names: Object.freeze(['NODE_TEST_CONTEXT', 'NODE_OPTIONS']) });
 
 /** Environment for Pi: the caller's, minus anything that would steer Pi or the extension. */
 export function piEnv(base, { pathPrepend = null, fauxScript = null } = {}) {

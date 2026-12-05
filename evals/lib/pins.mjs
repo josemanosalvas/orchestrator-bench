@@ -1,8 +1,7 @@
 // Content pins for what the published results measured.
 //
 // Stimuli: every file under fixtures/ (project, prompt, hidden tests, grader,
-// setup hook, tool, solutions, fixture.json) except the fixtures' design notes,
-// hashed into results/2026-11-29/stimuli.sha256 (`sha256sum -c` format).
+// setup hook, tool, solutions, fixture.json), hashed into results/2026-11-29/stimuli.sha256 (`sha256sum -c` format).
 // Versions: the Pi extension's prompt files are pinned next to the ext-pi
 // arm's `prompt_version`, the skill's files next to the skill-t3 arm's
 // `skill_version`, both in config/arms.json.
@@ -19,9 +18,6 @@ export const PROMPTS_DIR = join(REPO_ROOT, 'extensions', 'plan-execute', 'prompt
 export const SKILL_DIR = join(REPO_ROOT, 'skills', 'plan-execute');
 export const SKILL_FILES = ['SKILL.md', 'brief-template.md'];
 
-/** Fixture files that are notes about a fixture, not part of what a run sees or is graded by. */
-const NOT_STIMULI = new Set(['DESIGN.md']);
-
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const posix = (p) => p.split(sep).join('/');
 
@@ -32,12 +28,7 @@ function walk(dir) {
 /** { 'fixtures/<id>/<path>': sha256 } for every stimulus file on disk. */
 export function stimulusHashes(fixturesDir = FIXTURES_DIR) {
   const out = {};
-  for (const file of walk(fixturesDir).sort()) {
-    const rel = posix(relative(fixturesDir, file));
-    const [, ...rest] = rel.split('/');
-    if (rest.length === 1 && NOT_STIMULI.has(rest[0])) continue;
-    out[`fixtures/${rel}`] = sha256File(file);
-  }
+  for (const file of walk(fixturesDir).sort()) out[`fixtures/${posix(relative(fixturesDir, file))}`] = sha256File(file);
   return out;
 }
 
@@ -96,7 +87,7 @@ export function builtinPromptHashes(dir = PROMPTS_DIR) {
 export function publishedRecords(resultsDir = join(EVALS_ROOT, 'results')) {
   return readdirSync(resultsDir, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(resultsDir, d.name, 'results.jsonl')))
-    .flatMap((d) => readJsonl(join(resultsDir, d.name, 'results.jsonl')));
+    .flatMap((d) => readJsonl(join(resultsDir, d.name, 'results.jsonl'), { strict: true }));
 }
 
 /** The raw arms file (not loadArms: no model resolution, so it can be written back unchanged). */

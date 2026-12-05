@@ -11,7 +11,7 @@ if (!a._[0]) {
   console.error('usage: render-results.mjs <results.jsonl> [--arms a,b] [--note text] [--out file]');
   process.exit(64);
 }
-const records = readJsonl(a._[0]).filter((r) => r.schema === 'plan-execute-evals/result@1');
+const records = readJsonl(a._[0], { strict: true }).filter((r) => r.schema === 'plan-execute-evals/result@1');
 const md = renderMarkdown(records, { arms: a.arms ? a.arms.split(',') : null, note: a.note ?? null });
 if (a.out) writeFileSync(a.out, md);
 else process.stdout.write(md);

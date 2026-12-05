@@ -7,7 +7,7 @@
 //        [--rep <n>] [--pi <cmd>] [--faux <script.json>] [--keep] [--force]
 //
 // --arms-file (or $PLAN_EXECUTE_EVALS_ARMS_FILE) adds the arms of an external
-// file to the public config/arms.json (docs/pi-runner.md, "Variant arms").
+// file to the public config/arms.json (format: loadArms in lib/arms.mjs).
 // --faux runs against the scripted faux provider (no network, no credentials)
 // instead of the models in config/arms.json; everything else is identical.
 // Exit codes: 0 graded (pass or fail), 2 the run did not finish cleanly but was

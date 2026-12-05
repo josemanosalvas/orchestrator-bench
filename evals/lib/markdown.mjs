@@ -1,12 +1,39 @@
 // Reading the repository's Markdown for the doc checks (test/docs.test.mjs,
-// test/readme-results.test.mjs, test/links.test.mjs). A doc may be silent but
-// not wrong: every helper returns null or [] for a missing file or section, and
-// the checks skip what is not there.
+// test/readme-results.test.mjs, test/links.test.mjs). The readers return null
+// or [] for a missing file, section or table; the checks use the require*
+// helpers, which throw naming what was expected, so that a deleted doc or a
+// reworded heading or table header fails instead of being skipped.
 import { existsSync, readFileSync } from 'node:fs';
+import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const REPO = fileURLToPath(new URL('../../', import.meta.url));
+const shown = (file) => relative(REPO, file) || file;
 
 /** The file's text, or null when it does not exist. */
 export function readDoc(file) {
   return existsSync(file) ? readFileSync(file, 'utf8') : null;
+}
+
+/** The file's text; throws when the file does not exist. */
+export function requireDoc(file) {
+  const md = readDoc(file);
+  if (md == null) throw new Error(`${shown(file)} does not exist; the doc checks read it`);
+  return md;
+}
+
+/** The section under heading `title`; throws naming the heading and the file when it is not there. */
+export function requireSection(md, title, file) {
+  const s = section(md, title);
+  if (s == null) throw new Error(`${file}: no heading "${title}" (a doc check reads that section; restore the heading or change the check)`);
+  return s;
+}
+
+/** The table with exactly these header cells; throws naming the header and the file when it is not there. */
+export function requireTable(md, header, file) {
+  const t = findTable(md, header);
+  if (!t) throw new Error(`${file}: no table with header | ${header.join(' | ')} | (a doc check reads it; restore the header or change the check)`);
+  return t;
 }
 
 /** The text with fenced code blocks blanked out (line count kept), so headings and links inside them are ignored. */

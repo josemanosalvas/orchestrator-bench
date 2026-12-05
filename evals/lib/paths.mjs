@@ -10,8 +10,18 @@ export const CONFIG_DIR = join(EVALS_ROOT, 'config');
 
 const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 
+/** Where run state lives unless PLAN_EXECUTE_EVALS_HOME names another directory. */
+export const DEFAULT_EVALS_HOME = join(homedir(), '.cache', 'workspaces');
+
 export function evalsHome(env = process.env) {
-  const home = resolve(env.PLAN_EXECUTE_EVALS_HOME || join(homedir(), '.cache', 'workspaces'));
+  // Under the test runner the default is refused: it holds real run data, and a
+  // test must use a temporary directory. node --test sets NODE_TEST_CONTEXT in
+  // every test process and in the scripts a test spawns with its environment;
+  // cleanEnv (lib/util.mjs) replaces it with PLAN_EXECUTE_EVALS_UNDER_TEST.
+  if (!env.PLAN_EXECUTE_EVALS_HOME && (env.NODE_TEST_CONTEXT || env.PLAN_EXECUTE_EVALS_UNDER_TEST)) {
+    throw new Error(`PLAN_EXECUTE_EVALS_HOME is not set under the test runner; a test must point it at a temporary directory, never the default ${DEFAULT_EVALS_HOME}`);
+  }
+  const home = resolve(env.PLAN_EXECUTE_EVALS_HOME || DEFAULT_EVALS_HOME);
   // The repository (one level above evals/) must never contain run state.
   const repo = resolve(EVALS_ROOT, '..');
   if (home === repo || home.startsWith(repo + sep)) {

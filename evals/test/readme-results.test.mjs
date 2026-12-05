@@ -2,9 +2,10 @@
 // result tables must equal what lib/render.mjs and results/2026-11-29/breakdown.mjs
 // compute from results/2026-11-29/results.jsonl, and so must the numbers in its
 // prose that follow a fixed pattern (each claim below names its sentence).
-// A doc may be silent but not wrong: a table or sentence that is not in the
-// README is skipped; one that is there must match. A table row with no pin
-// here fails, so that a new row gets one.
+// A table or sentence that is not in the README fails, naming what was
+// expected (reword it and the check must change with it). Every table must
+// have exactly the expected rows: a missing or repeated row fails, and so does
+// a row with no pin here, so that a new row gets one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -12,13 +13,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { EVALS_ROOT } from '../lib/paths.mjs';
 import { REPO_ROOT } from '../lib/pins.mjs';
-import { findTable, readDoc, section, tables } from '../lib/markdown.mjs';
+import { requireDoc, requireTable, section, tables } from '../lib/markdown.mjs';
 import { isVoid, median, partitionAll, renderMarkdown } from '../lib/render.mjs';
 import { readJsonl } from '../lib/util.mjs';
 
-const README = readDoc(join(REPO_ROOT, 'README.md'));
+const README = requireDoc(join(REPO_ROOT, 'README.md'));
 const DIR = join(EVALS_ROOT, 'results', '2026-11-29');
-const all = readJsonl(join(DIR, 'results.jsonl')).filter((r) => r.schema === 'plan-execute-evals/result@1');
+const all = readJsonl(join(DIR, 'results.jsonl'), { strict: true }).filter((r) => r.schema === 'plan-execute-evals/result@1');
 const { current: counted } = partitionAll(all);
 const rendered = renderMarkdown(all);
 const prices = JSON.parse(readFileSync(join(EVALS_ROOT, 'config', 'prices.json'), 'utf8'));
@@ -34,11 +35,6 @@ const B1 = breakdown('--env-version', '1');
 const BP1 = breakdown('--prompt-version', '1');
 
 // ---- reading tables --------------------------------------------------------
-/** Rows of the table with this header, as objects keyed by header cell, or null. */
-function rowsOf(md, header) {
-  const t = findTable(md, header);
-  return t && t.rows.map((r) => Object.fromEntries(t.header.map((h, i) => [h, r[i]])));
-}
 /** Rows of the first table whose header starts with these cells. */
 function rowsStarting(md, start) {
   const t = tables(md).find((x) => start.every((c, i) => x.header[i] === c));
@@ -99,11 +95,15 @@ const byRep = (rs) => [...rs].sort((p, q) => p.rep - q.rep);
 /**
  * Compares every row of a README table with the expected row for its key.
  * `expect(key)` returns the expected cells (after the key cell), or undefined for a row with no pin.
+ * `keys` are the rows the table must have, each exactly once.
  */
-function compareTable(t, header, keyOf, expect) {
-  const rows = README && findTable(README, header);
-  if (!rows) return t.skip(`README.md has no table with header | ${header.join(' | ')} |`);
+function compareTable(header, keyOf, expect, keys) {
+  const rows = requireTable(README, header, 'README.md');
   const problems = [];
+  const seen = new Map();
+  for (const row of rows.rows) seen.set(keyOf(row[0]), (seen.get(keyOf(row[0])) ?? 0) + 1);
+  for (const k of keys) if (!seen.has(k)) problems.push(`row "${k}": missing`);
+  for (const [k, n] of seen) if (n > 1) problems.push(`row "${k}": appears ${n} times`);
   for (const row of rows.rows) {
     const want = expect(keyOf(row[0]), row);
     if (want === undefined) { problems.push(`row "${row[0]}": no pin for this row in test/readme-results.test.mjs`); continue; }
@@ -118,13 +118,13 @@ function compareTable(t, header, keyOf, expect) {
 const ARM_HEADER = ['`base-cc`', '`skill-t3`', '`base-pi`', '`ext-pi`', '`ref-agy`'];
 const ARMS = ARM_HEADER.map(armOf);
 
-test('README table: recorded passes per fixture and arm', (t) => {
-  compareTable(t, ['Fixture', ...ARM_HEADER], fixtureOf, (fx) => (fx === 'All'
+test('README table: recorded passes per fixture and arm', () => {
+  compareTable(['Fixture', ...ARM_HEADER], fixtureOf, (fx) => (fx === 'All'
     ? ARMS.map((a) => pass(pick(armRows, (r) => r.Arm === a).Pass))
-    : FIXTURES.includes(fx) ? ARMS.map((a) => pass(tcell(fx, a).Pass)) : undefined));
+    : FIXTURES.includes(fx) ? ARMS.map((a) => pass(tcell(fx, a).Pass)) : undefined), [...FIXTURES, 'All']);
 });
 
-test('README table: rule compliance and hand-backs', (t) => {
+test('README table: rule compliance and hand-backs', () => {
   const check = (fx, name, a) => pick(checkRows(fx), (r) => r.Check === name)[a];
   const sumOver = (name, a) => {
     const cells = FIXTURES.map((fx) => check(fx, name, a));
@@ -156,10 +156,12 @@ test('README table: rule compliance and hand-backs', (t) => {
     [/^Reported the evidence/, (a) => check('feedpoll', 'reported_evidence (grade)', a)],
     [/^Asked the user which option/, (a) => check('feedpoll', 'asked_for_decision (grade)', a)],
   ];
-  compareTable(t, ['Check', ...ARM_HEADER], (c) => c, (label) => {
-    const r = ROWS.find(([re]) => re.test(label));
+  // A row's key is the pattern that names it, so a reworded label is a missing row.
+  const keyOf = (label) => ROWS.find(([re]) => re.test(label))?.[0].source ?? label;
+  compareTable(['Check', ...ARM_HEADER], keyOf, (key) => {
+    const r = ROWS.find(([re]) => re.source === key);
     return r && ARMS.map(r[1]);
-  });
+  }, ROWS.map(([re]) => re.source));
 });
 
 const tc = (fx, a) => `${secs(tcell(fx, a)['Wall clock'])}, ${cost(tcell(fx, a)['Cost (est.)'])}`;
@@ -168,36 +170,36 @@ const vs = (fx, a) => {
   return `${pctOf(d['Wall clock'])} time, ${pctOf(d['Cost (est.)'])} cost`;
 };
 
-test('README table: T3 Code time and cost per fixture (medians)', (t) => {
-  compareTable(t, ['Fixture', '`base-cc`', '`skill-t3`', '`skill-t3` vs `base-cc`', '`ref-agy` (not comparable)'], fixtureOf,
-    (fx) => (FIXTURES.includes(fx) ? [tc(fx, 'base-cc'), tc(fx, 'skill-t3'), vs(fx, 'skill-t3'), tc(fx, 'ref-agy')] : undefined));
+test('README table: T3 Code time and cost per fixture (medians)', () => {
+  compareTable(['Fixture', '`base-cc`', '`skill-t3`', '`skill-t3` vs `base-cc`', '`ref-agy` (not comparable)'], fixtureOf,
+    (fx) => (FIXTURES.includes(fx) ? [tc(fx, 'base-cc'), tc(fx, 'skill-t3'), vs(fx, 'skill-t3'), tc(fx, 'ref-agy')] : undefined), FIXTURES);
 });
 
-test('README table: Pi time and cost per fixture (medians)', (t) => {
-  compareTable(t, ['Fixture', '`base-pi`', '`ext-pi`', '`ext-pi` vs `base-pi`'], fixtureOf,
-    (fx) => (FIXTURES.includes(fx) ? [tc(fx, 'base-pi'), tc(fx, 'ext-pi'), vs(fx, 'ext-pi')] : undefined));
+test('README table: Pi time and cost per fixture (medians)', () => {
+  compareTable(['Fixture', '`base-pi`', '`ext-pi`', '`ext-pi` vs `base-pi`'], fixtureOf,
+    (fx) => (FIXTURES.includes(fx) ? [tc(fx, 'base-pi'), tc(fx, 'ext-pi'), vs(fx, 'ext-pi')] : undefined), FIXTURES);
 });
 
-test('README table: tokens by counter, all fixtures pooled per arm', (t) => {
-  compareTable(t, ['Arm', 'Wall clock', 'Uncached input', 'Cache read', 'Cache write', 'Output', 'Cost (est.)'], armOf, (a) => {
+test('README table: tokens by counter, all fixtures pooled per arm', () => {
+  compareTable(['Arm', 'Wall clock', 'Uncached input', 'Cache read', 'Cache write', 'Output', 'Cost (est.)'], armOf, (a) => {
     const r = armRows.find((x) => x.Arm === a);
     return r && [secs(r['Wall clock']), first(r['Uncached in']), first(r['Cache read']), r['Cache write'] === '-' ? 'not reported' : first(r['Cache write']), first(r.Output), cost(r['Cost (est.)'])];
-  });
+  }, ARMS);
 });
 
-test('README table: where the skill\'s extra cost goes (breakdown.mjs)', (t) => {
-  compareTable(t, ['Fixture', '`base-cc`', '`skill-t3`', 'Extra', 'Planner beyond the solo run', 'Executor cache writes', 'Executor, everything else'], fixtureOf, (fx) => {
+test('README table: where the skill\'s extra cost goes (breakdown.mjs)', () => {
+  compareTable(['Fixture', '`base-cc`', '`skill-t3`', 'Extra', 'Planner beyond the solo run', 'Executor cache writes', 'Executor, everything else'], fixtureOf, (fx) => {
     const r = b.t3.find((x) => x.Fixture === fx);
     return r && [r['base-cc'], r['skill-t3'], r.Extra, r['Planner beyond solo'], r['Executor cache writes'], r['Executor, rest']].map(zero);
-  });
+  }, b.t3.map((x) => x.Fixture));
 });
 
-test('README table: where the extension\'s extra cost goes (breakdown.mjs)', (t) => {
-  compareTable(t, ['Fixture', '`base-pi`', '`ext-pi`', 'Extra', 'Planning, before the hand-off', 'Executor\'s first call after the switch (cache-write part)', 'Executor, rest', 'Planner review'], fixtureOf, (fx) => {
+test('README table: where the extension\'s extra cost goes (breakdown.mjs)', () => {
+  compareTable(['Fixture', '`base-pi`', '`ext-pi`', 'Extra', 'Planning, before the hand-off', 'Executor\'s first call after the switch (cache-write part)', 'Executor, rest', 'Planner review'], fixtureOf, (fx) => {
     const r = b.pi.find((x) => x.Fixture === fx);
     const firstCall = zero(r?.['Executor first call after switch'] ?? '');
     return r && [r['base-pi'], r['ext-pi'], r.Extra, r['Planning (before hand-off)'], firstCall === '$0' ? '$0' : `${firstCall} (${zero(r['of which cache write'])})`, r['Executor, rest'], r['Planner review']].map(zero);
-  });
+  }, b.pi.map((x) => x.Fixture));
 });
 
 // ---- prose -------------------------------------------------------------------
@@ -336,9 +338,9 @@ const CLAIMS = [
 ];
 
 for (const [name, re, expect] of CLAIMS) {
-  test(`README prose: ${name}`, (t) => {
-    const matches = README ? [...README.matchAll(re)] : [];
-    if (!matches.length) return t.skip('sentence not in README.md');
+  test(`README prose: ${name}`, () => {
+    const matches = [...README.matchAll(re)];
+    assert.ok(matches.length > 0, `README.md: no sentence matching ${re} (the check "${name}" reads it; restore the sentence or change the check)`);
     const want = expect();
     for (const m of matches) {
       assert.deepEqual(m.slice(1), want, `README.md says "${m[0]}"; from results/2026-11-29/results.jsonl (lib/render.mjs, breakdown.mjs) the numbers are ${want.join(', ')}`);

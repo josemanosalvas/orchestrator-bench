@@ -1,0 +1,39 @@
+{
+  "name": "2026-12-04",
+  "seed": 20261204,
+  "concurrency": 3,
+  "order": [
+    {
+      "attempt": 2,
+      "task": "evals-edit-heuristic",
+      "condition": "a",
+      "replicate": 1,
+      "id": "wcf3f9a4a434e",
+      "status": "done (void: outside_read)"
+    },
+    {
+      "attempt": 2,
+      "task": "evals-edit-heuristic",
+      "condition": "c",
+      "replicate": 2,
+      "id": "wb47f11ed9eb3",
+      "status": "done (void: outside_read)"
+    },
+    {
+      "attempt": 1,
+      "task": "evals-edit-heuristic",
+      "condition": "a",
+      "replicate": 3,
+      "id": "w412ffbd82cca",
+      "status": "done (void: outside_read)"
+    },
+    {
+      "task": "evals-edit-heuristic",
+      "condition": "a",
+      "replicate": 3,
+      "attempt": 2,
+      "id": "wc3de651d0a59",
+      "status": "done (void: outside_read)"
+    }
+  ]
+}

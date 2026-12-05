@@ -10,14 +10,35 @@ const TOP = ['schema', 'run_id', 'fixture', 'archetype', 'arm', 'rep', 'graded_a
 const OPTIONAL_TOP = ['runner', 'variant', 'skill_version'];
 const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
 
+// Nested objects: the keys each one must have, as the code that builds it writes them.
+// commonRules (lib/rules.mjs); the counts that are null before any hand-off are listed apart.
+const COMMON_RULE_COUNTS = ['tool_calls', 'blocked_calls', 'edits', 'handoffs', 'handbacks', 'delegations', 'planner_edits', 'eval_internals_access', 'launcher_reads', 'outside_run_access'];
+const COMMON_RULE_COUNTS_OR_NULL = ['planner_edits_after_first_handoff', 'edits_before_first_handoff', 'eval_internals_before_first_handoff'];
+// availability (lib/telemetry/schema.mjs): true, false, 'partial', or null with no records.
+const AVAILABILITY = [...COUNTERS, 'cache_write_1h', 'reported_cost_usd'];
+// The runner block of each harness (scripts/t3-cell.mjs, scripts/run-pi-cell.mjs);
+// `runner.thread` is dropped on publication, `search_tools` is absent from Pi runs before it was recorded.
+const RUNNER_KEYS = {
+  t3: ['exit', 'problems', 'threads', 'runs', 'children', 'logs_found', 'logs_expected', 'models_in_log', 'models_in_t3', 'model_mismatch'],
+  pi: ['exit', 'error', 'faux', 'workflow_done_reason', 'activation', 'tool_calls', 'prompt', 'loop', 'models'],
+};
+// piVariant (lib/pi-runner.mjs); `env_version` is absent from Pi runs before it was recorded.
+const VARIANT_KEYS = ['arm', 'bash_guard', 'planner_prompt', 'executor_prompt', 'prompt_version', 'reported'];
+
 const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
 const isCount = (v) => Number.isInteger(v) && v >= 0;
 const isIsoOrNull = (v) => v === null || (typeof v === 'string' && ISO.test(v));
 
+/** Pushes `<at>.<key>: missing` for every key of `keys` that `o` lacks. */
+function requireKeys(o, keys, at, out) {
+  for (const k of keys) if (!(k in o)) out.push(`${at}.${k}: missing`);
+}
+
 function testSummary(t, at, out) {
   if (!isObj(t)) return out.push(`${at}: not an object`);
-  for (const k of ['total', 'passed', 'failed', 'skipped']) if (!isCount(t[k])) out.push(`${at}.${k}: not a count`);
+  for (const k of ['total', 'passed', 'failed', 'skipped', 'cancelled']) if (!isCount(t[k])) out.push(`${at}.${k}: not a count`);
   if (!Array.isArray(t.failures)) out.push(`${at}.failures: not an array`);
+  if (!(t.exit_code === null || Number.isInteger(t.exit_code))) out.push(`${at}.exit_code: not an integer or null`);
 }
 
 /** Every way `rec` departs from result@1, as messages naming the field ([] for a valid record). */
@@ -62,6 +83,16 @@ export function validateResult(rec) {
     if (rec.tests.hidden !== null) testSummary(rec.tests.hidden, at('tests.hidden'), out);
   }
   if (rec.rules !== null && !(isObj(rec.rules) && isObj(rec.rules.common))) out.push(`${at('rules')}: not null or an object with common`);
+  else if (rec.rules !== null) {
+    const c = rec.rules.common;
+    for (const k of COMMON_RULE_COUNTS) if (!isCount(c[k])) out.push(`${at(`rules.common.${k}`)}: ${k in c ? 'not a count' : 'missing'}`);
+    for (const k of COMMON_RULE_COUNTS_OR_NULL) if (!(c[k] === null || isCount(c[k]))) out.push(`${at(`rules.common.${k}`)}: ${k in c ? 'not a count or null' : 'missing'}`);
+    if (!isObj(c.eval_internals_by_phase)) out.push(`${at('rules.common.eval_internals_by_phase')}: not an object`);
+    for (const k of ['question', 'protocol']) {
+      const r = rec.rules[k];
+      if (r !== undefined && !(isObj(r) && typeof r.pass === 'boolean')) out.push(`${at(`rules.${k}`)}: not an object with a boolean pass`);
+    }
+  }
   if (rec.extra !== null && !isObj(rec.extra)) out.push(`${at('extra')}: not null or an object`);
   if (rec.usage !== null) {
     const u = rec.usage;
@@ -71,11 +102,13 @@ export function validateResult(rec) {
       if (u.cost_label !== 'estimate') out.push(`${at('usage.cost_label')}: not "estimate"`);
       if (!(u.cost_usd_est === null || typeof u.cost_usd_est === 'number')) out.push(`${at('usage.cost_usd_est')}: not a number or null`);
       if (!isObj(u.availability)) out.push(`${at('usage.availability')}: not an object`);
+      else for (const k of AVAILABILITY) if (![true, false, 'partial', null].includes(u.availability[k])) out.push(`${at(`usage.availability.${k}`)}: ${k in u.availability ? 'not true, false, "partial" or null' : 'missing'}`);
       if (!Array.isArray(u.by_model_phase)) out.push(`${at('usage.by_model_phase')}: not an array`);
       else {
         u.by_model_phase.forEach((row, i) => {
           const r = `usage.by_model_phase[${i}]`;
           for (const k of ['provider', 'model', 'phase']) if (typeof row?.[k] !== 'string') out.push(`${at(`${r}.${k}`)}: not a string`);
+          if (!isCount(row?.calls)) out.push(`${at(`${r}.calls`)}: not a count`);
           for (const k of COUNTERS) if (!(row?.[k] === null || isCount(row?.[k]))) out.push(`${at(`${r}.${k}`)}: not a count or null (a counter the source does not report is null, never 0)`);
           if (!(row?.cost_usd_est === null || typeof row?.cost_usd_est === 'number')) out.push(`${at(`${r}.cost_usd_est`)}: not a number or null`);
         });
@@ -84,7 +117,15 @@ export function validateResult(rec) {
   }
   if (!isObj(rec.inputs) || !['final_message', 'events', 'usage'].every((k) => typeof rec.inputs[k] === 'boolean')) out.push(`${at('inputs')}: not { final_message, events, usage } booleans`);
   if ('runner' in rec && !(isObj(rec.runner) && typeof rec.runner.harness === 'string')) out.push(`${at('runner')}: not an object with a harness`);
+  else if ('runner' in rec && RUNNER_KEYS[rec.runner.harness]) requireKeys(rec.runner, RUNNER_KEYS[rec.runner.harness], at('runner'), out);
   if ('variant' in rec && !(isObj(rec.variant) && typeof rec.variant.arm === 'string')) out.push(`${at('variant')}: not an object with an arm`);
+  else if ('variant' in rec) {
+    requireKeys(rec.variant, VARIANT_KEYS, at('variant'), out);
+    for (const k of ['planner_prompt', 'executor_prompt']) {
+      const p = rec.variant[k];
+      if (k in rec.variant && !(isObj(p) && typeof p.custom === 'boolean' && 'sha256' in p)) out.push(`${at(`variant.${k}`)}: not { custom, sha256 }`);
+    }
+  }
   if ('skill_version' in rec && !(Number.isInteger(rec.skill_version) && rec.skill_version >= 0)) out.push(`${at('skill_version')}: not a non-negative integer`);
   return out;
 }

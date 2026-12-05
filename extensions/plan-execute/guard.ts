@@ -283,7 +283,7 @@ function harmlessRedirect(r: { op: string; target?: string }): boolean {
  * and OLDPWD, and would make observe commands run another directory's project code; use
  * `git -C <dir>`).
  */
-export const BASIC_PROGRAMS: readonly string[] = [
+export const BASIC_PROGRAMS: readonly string[] = Object.freeze([
 	"pwd",
 	"ls",
 	"cat",
@@ -302,7 +302,7 @@ export const BASIC_PROGRAMS: readonly string[] = [
 	"echo",
 	"true",
 	"false",
-];
+]);
 
 // ---------------------------------------------------------------------------
 // git
@@ -314,7 +314,7 @@ export const BASIC_PROGRAMS: readonly string[] = [
  * (`--ext-diff`, `--textconv`, `--filters`, `--open-files-in-pager`, `--show-signature` runs
  * gpg), or name a program to run (`--upload-pack`, `--receive-pack`, `--exec`).
  */
-export const GIT_DENIED_LONG = [
+export const GIT_DENIED_LONG: readonly string[] = Object.freeze([
 	"output",
 	"ext-diff",
 	"textconv",
@@ -325,10 +325,10 @@ export const GIT_DENIED_LONG = [
 	"receive-pack",
 	"exec",
 	"edit",
-];
+]);
 
 /** Subcommands whose forms are checked only against the denied options above. */
-export const GIT_READ_ONLY = new Set([
+export const GIT_READ_ONLY: ReadonlySet<string> = new Set([
 	"status",
 	"log",
 	"show",
@@ -353,10 +353,10 @@ export const GIT_READ_ONLY = new Set([
 ]);
 
 /** Subcommands allowed only in the listing forms checked below. */
-export const GIT_LIST_FORMS = new Set(["branch", "tag", "remote", "stash", "worktree", "config", "reflog"]);
+export const GIT_LIST_FORMS: ReadonlySet<string> = new Set(["branch", "tag", "remote", "stash", "worktree", "config", "reflog"]);
 
 /** Real git options that are also prefixes of a denied one; an exact match wins in git. */
-export const GIT_EXACT_OPTIONS = new Set(["text", "filter"]);
+export const GIT_EXACT_OPTIONS: ReadonlySet<string> = new Set(["text", "filter"]);
 
 function deniedLong(arg: string): string | undefined {
 	if (!arg.startsWith("--") || arg === "--") return undefined;
@@ -601,6 +601,12 @@ function checkConfig(args: string[]): string | undefined {
 /** A leading `NAME=value` (or `NAME+=value`) assignment word. */
 const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*\+?=/;
 
+/** The flag table frozen, its program lists included (exported constants are read-only at run time too). */
+function frozenFlags(table: Record<string, readonly string[] | "any">): Readonly<Record<string, readonly string[] | "any">> {
+	for (const programs of Object.values(table)) if (programs !== "any") Object.freeze(programs);
+	return Object.freeze(table);
+}
+
 /**
  * Flags allowed after an observe command, in any position (also after `--`), and the programs
  * each one is allowed for. The program is the first word of the configured entry (`pytest` for
@@ -621,7 +627,7 @@ as its program, not a guess at the package it runs, so it gets only `--`. A flag
  * rewrite sources (`--fix`, `--add-noqa`), delete (`--basetemp`) or run programs (`-exec`,
  * `--import`, `--config`), and the same spelling means different things in different tools.
  */
-export const OBSERVE_FLAGS: Readonly<Record<string, readonly string[] | "any">> = {
+export const OBSERVE_FLAGS: Readonly<Record<string, readonly string[] | "any">> = frozenFlags({
 	"--": "any",
 	"-v": ["node", "pytest", "go", "cargo", "ruff", "mypy"],
 	"-vv": ["pytest", "cargo"],
@@ -633,7 +639,7 @@ export const OBSERVE_FLAGS: Readonly<Record<string, readonly string[] | "any">> 
 	"--grep": ["mocha"],
 	"--test-name-pattern": ["node"],
 	"--testNamePattern": ["jest", "vitest"],
-};
+});
 const OBSERVE_VALUED = ["-run", "--grep", "--test-name-pattern", "--testNamePattern"];
 
 function flagAllowed(flag: string, program: string): boolean {

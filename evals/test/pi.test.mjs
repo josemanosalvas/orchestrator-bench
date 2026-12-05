@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { normalisePi, normalisePiSession, piLoopSummary, piPromptFingerprint, piPhase } from '../lib/telemetry/pi.mjs';
 import { validateEvent } from '../lib/events.mjs';
 import { commonRules, protocolRules, afterConflict } from '../lib/rules.mjs';
-import { piArgs, piEnv, piVariant, prepareAgentDir, redactPiSession, searchToolsOnPath, sha256, EXTENSION_ENTRY, FAUX_PROVIDER } from '../lib/pi-runner.mjs';
+import { piArgs, piEnv, piVariant, prepareAgentDir, redactPiSession, searchToolsOnPath, sha256, EXTENSION_ENTRY, FAUX_PROVIDER, PI_ENV_REMOVED } from '../lib/pi-runner.mjs';
 import { ARMS_FILE_ENV, loadArms } from '../lib/arms.mjs';
 import { hashId } from '../lib/telemetry/schema.mjs';
 import { EVALS_ROOT } from '../lib/paths.mjs';
@@ -147,6 +147,8 @@ test('pi runner: both arms get the same isolation flags; faux adds only the prov
   assert.deepEqual(faux.filter((x) => !real.includes(x)), [FAUX_PROVIDER]);
   const env = piEnv({ PATH: '/bin', PI_PLAN_EXECUTE_ENABLED: '1', PI_CODING_AGENT_DIR: '/x', HOME: '/h' }, { pathPrepend: '/tool' });
   assert.deepEqual(env, { PATH: '/tool:/bin', HOME: '/h' });
+  assert.deepEqual(piEnv({ NODE_OPTIONS: '--x', NODE_TEST_CONTEXT: 'child', PI_CODING_AGENT_X: '1', KEEP: '1' }), { KEEP: '1' });
+  assert.ok(Object.isFrozen(PI_ENV_REMOVED) && Object.isFrozen(PI_ENV_REMOVED.prefixes) && Object.isFrozen(PI_ENV_REMOVED.names), 'PI_ENV_REMOVED is read-only');
 });
 
 test('pi runner: agent dir holds only settings, the extension config (loop off) and a credential link', () => {

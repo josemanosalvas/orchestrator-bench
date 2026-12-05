@@ -69,7 +69,7 @@ export function findLeaks(record, { names = [] } = {}) {
 
 /** Scrubs and checks a JSONL text. Returns { text, leaks }; text is null when leaks were found. */
 export function scrubJsonl(input, opts = {}) {
-  const records = parseJsonl(input).map((r) => scrubRecord(r, opts.drop));
+  const records = parseJsonl(input, { strict: true }).map((r) => scrubRecord(r, opts.drop));
   const leaks = records.flatMap((r) => findLeaks(r, opts));
   return { text: leaks.length ? null : records.map((r) => JSON.stringify(r)).join('\n') + '\n', leaks, count: records.length };
 }

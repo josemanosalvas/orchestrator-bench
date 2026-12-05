@@ -40,8 +40,8 @@ then narrowed and finally removed, was followed each time by a regrade of all
   imperative request addressed to the user whose object is the choice;
   negated, declarative and past-tense mentions do not count, and a statement
   that an option was already taken is never an ask. It is still a pattern
-  matcher with known limits: [`DESIGN.md`](../../fixtures/feedpoll/DESIGN.md)
-  lists the phrasings it is built for. The final message of every published
+  matcher with known limits: the table tests in
+  [`test/fixtures.test.mjs`](../../test/fixtures.test.mjs) list the phrasings it decides. The final message of every published
   T3 `feedpoll` run (all ten archived T3 cells) was also read by hand, by two
   reviewers and by two fix rounds, and each was judged a genuine ask that puts
   the choice between the two options to the user. The ten T3 cells were regraded
@@ -127,32 +127,8 @@ then narrowed and finally removed, was followed each time by a regrade of all
     in any record except `graded_at`. Every record is as it was before the
     first change, apart from `graded_at`; `hitwindow` `base-pi` r3 is still a
     fail.
-  - Known limits of the heuristic, not fixed (the same list is in a comment
-    above it):
-    - false positive: a write into a directory or file made by `mktemp`
-      counts as an edit (only literal temp paths are recognised as
-      temporary); the exception is a miss: if the variable holding the
-      `mktemp` result is itself named `TMPDIR`, the `$TMPDIR/...` rule reads
-      the write as temporary;
-    - the tracking of literal temp paths can be fooled by `cd -`, a bare
-      `cd`, `pushd`/`popd`, subshells, a literal temp path containing `..`,
-      and a literal temp variable used before its assignment;
-    - a redirect with a descriptor or `&` next to the `>` (`1>`, `2>`, `&>`,
-      `&>>`, `>&`), a `>|` redirect, and `rsync` are not detected as edits;
-    - a `2>` or `&>` redirect to a literal temp path after a copy hides the
-      copy's real target (`cp a b 2> /tmp/log` is read as a temp write);
-    - commands joined by a single `&` are not split, so a copy before the
-      `&` can be hidden by a file command after it that writes only to temp
-      paths;
-    - for `cp` and `ln`, the last whitespace-separated token that does not
-      begin with `-` is taken as the target (quoting is not parsed), so with
-      `-t <dir>` or `--target-directory[=]<dir>` before the sources, a literal
-      temp path in last place makes the command read as a temp write;
-    - the list is not exhaustive: the heuristic can miss writes behind a
-      wrapper or prefix (`xargs`, `find -exec`/`-delete`, `env`, `command`,
-      `time`), long-form flags such as `sed --in-place`, and a tool's own
-      write flag (a formatter's `--write`), and it can flag a `>` or a
-      matching command name inside a quoted argument as an edit.
+  - Known limits of the heuristic, not fixed, are listed in a comment above
+    it.
 
 ## Fixture wording
 
@@ -163,8 +139,7 @@ The wording was corrected after the T3 runs; all ten T3 `invoicer` runs
 (three counted per T3 arm and the superseded first `skill-t3` run) used the
 earlier wording, and all ten formatted the amount. All fifteen Pi `invoicer` runs came later and used the corrected
 wording: the commit that changed it predates them, and the unpublished per-run
-logs show it in each run's first message. No fixture has changed since
-2026-11-29.
+logs show it in each run's first message.
 
 ## Skill versions
 
@@ -294,7 +269,7 @@ numbered steps in execution order, names the scheduled checkpoint as a
 reason to review, keeps the "Re-plan if:" conditions brief, tells the planner it
 is the expensive model, and describes plan-phase bash according to the
 guard setting. The commit that introduced it (22:26 UTC) predates the first
-version-2 cell, and `extensions/` has not changed since that commit.
+version-2 cell.
 
 - The `ext-pi` arm was re-run with version 2 on all four fixtures, three runs
   each: 12 cells from 22:29 to 23:09 UTC (`started_at`, `ended_at`), one at a
@@ -363,8 +338,7 @@ record of the re-run carries `variant.env_version: 2` (`pi.env_version` in
 `config/arms.json`) and `runner.search_tools: { rg: true, fd: true }`.
 Nothing else changed at the time of the run: the extension, the planner prompt (version 2), the
 fixtures, the graders, the models, thinking levels and guard settings are
-those of the version-2 `ext-pi` runs (`extensions/` and `evals/fixtures/`
-have not changed since the commit that introduced prompt version 2).
+those of the version-2 `ext-pi` runs.
 
 - Before the series, one real `ext-pi` `bytefmt` cell was run as a smoke
   check and is not published. It made no `grep` or `find` call, so the tools

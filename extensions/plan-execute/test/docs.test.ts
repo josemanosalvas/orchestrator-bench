@@ -1,13 +1,14 @@
 /**
- * The reference content of docs/pi-extension.md and README.md, pinned to the code. A doc may be
- * silent but not wrong: a missing file, section or table skips its test; one that is present
- * must be complete and correct.
+ * The reference content of docs/pi-extension.md and README.md, pinned to the code. Both docs must
+ * exist, and every section, table or passage a check reads must be found: a missing or reworded
+ * one fails, naming what was expected, instead of skipping. What is there must be complete and
+ * correct.
  */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, it, type TestContext } from "node:test";
+import { describe, it } from "node:test";
 import {
 	BASH_GUARD_MODES,
 	CONFIG_FILE_NAME,
@@ -23,13 +24,13 @@ import { BASIC_PROGRAMS, checkPlanCommand, GIT_DENIED_LONG, GIT_EXACT_OPTIONS, G
 import planExecute from "../index.ts";
 import { CHECKPOINT_HEADER, HANDOFF_HEADER, REVIEW_HEADER } from "../prompts.ts";
 import type { PromptUse, TelemetryRecord, UsageRecord } from "../telemetry.ts";
-import { between, codeSpans, fencedBlocks, readRepoFile, repo, section, tableWithHeader } from "./markdown.ts";
+import { between, codeSpans, fencedBlocks, repo, requireRepoFile, section, tableWithHeader } from "./markdown.ts";
 
 const DOC_PATH = "docs/pi-extension.md";
 const README_PATH = "README.md";
-const DOC = readRepoFile(DOC_PATH);
-const README = readRepoFile(README_PATH);
-const DOCS: [string, string | undefined][] = [
+const DOC = requireRepoFile(DOC_PATH);
+const README = requireRepoFile(README_PATH);
+const DOCS: [string, string][] = [
 	[DOC_PATH, DOC],
 	[README_PATH, README],
 ];
@@ -95,10 +96,24 @@ const NESTED_FIELDS = new Set([
 	...Object.keys({ custom: true, hash: true } satisfies Record<keyof PromptUse, true>),
 ]);
 
-/** Skip the test (visibly) when the doc part it checks is absent. */
-function present<T>(t: TestContext, value: T | undefined, what: string): value is T {
-	if (value === undefined) t.skip(`${what} is absent; nothing to check`);
-	return value !== undefined;
+/** Fails, naming the doc part a check reads, when it is absent (a reworded heading, table header or passage). */
+function found<T>(value: T | undefined, what: string): asserts value is T {
+	if (value === undefined) assert.fail(`${what} not found: a doc check reads it; restore it or change the check`);
+}
+
+/**
+ * Whole-document scans that must find something in each doc (what each doc has today). A scan not
+ * listed for a doc still checks whatever it finds there, and passes when it finds nothing.
+ */
+const EXPECTED_IN: Record<string, readonly string[]> = {
+	[DOC_PATH]: ["JSON examples", "config file name", "tool call examples", "/plan-execute mentions", "message headers", "constants named in source files", "test file names"],
+	[README_PATH]: ["JSON examples", "config file name", "/plan-execute mentions"],
+};
+
+/** The items a whole-document scan found; fails when there are none and the doc is expected to have some. */
+function scanned<T>(path: string, items: T[], what: string): T[] {
+	if (items.length === 0 && EXPECTED_IN[path]?.includes(what)) assert.fail(`${path}: no ${what} found: a doc check reads them; restore them or change the check`);
+	return items;
 }
 
 const sorted = (xs: Iterable<string>) => [...xs].sort();
@@ -112,8 +127,14 @@ function withoutParens(text: string): string {
 	}
 	return out;
 }
-const configSection = () => section(DOC, "Configure");
-const guardSection = () => section(DOC, "The plan-phase bash guard");
+/** The section under `heading` in a doc; fails naming the heading when it is absent. */
+function docSection(text: string, heading: string, path = DOC_PATH): string {
+	const body = section(text, heading);
+	found(body, `${path} section "${heading}"`);
+	return body;
+}
+const configSection = () => docSection(DOC, "Configure");
+const guardSection = () => docSection(DOC, "The plan-phase bash guard");
 /** A readFile for loadConfig: the given files, and any prompt file (`.md`) reads as "x". */
 const quietRead = (files: Record<string, string>) => (path: string) => files[path] ?? (path.endsWith(".md") ? "x" : undefined);
 
@@ -145,9 +166,9 @@ function registrations() {
 }
 
 describe("docs: configuration reference", () => {
-	it("the key table lists every config key once, with the default defaultConfig() has", (t) => {
+	it("the key table lists every config key once, with the default defaultConfig() has", () => {
 		const table = tableWithHeader(configSection(), "Key", "Default");
-		if (!present(t, table, `${DOC_PATH} "Configure" key table`)) return;
+		found(table, `${DOC_PATH} "Configure" key table`);
 		const defaults = defaultConfig() as unknown as Record<string, unknown>;
 		const listed: string[] = [];
 		for (const [keys = "", def = ""] of table.rows) {
@@ -173,25 +194,25 @@ describe("docs: configuration reference", () => {
 		assert.deepEqual(sorted(listed), sorted(CONFIG_KEYS), "keys in the table vs PlanExecuteConfig");
 	});
 
-	it("the thinking levels listed for planner/executor are THINKING_LEVELS, in order", (t) => {
+	it("the thinking levels listed for planner/executor are THINKING_LEVELS, in order", () => {
 		const table = tableWithHeader(configSection(), "Key", "Default");
 		const row = table?.rows.find((r) => codeSpans(r[0] ?? "").includes("planner"));
 		const levels = row && between(row.join(" "), "`thinking`", /\.(\s|$)/);
-		if (!present(t, levels, `${DOC_PATH} planner row's thinking levels`)) return;
+		found(levels, `${DOC_PATH} planner row's thinking levels`);
 		assert.deepEqual(codeSpans(levels), [...THINKING_LEVELS]);
 	});
 
-	it("the bashGuard row explains every mode in BASH_GUARD_MODES and no other", (t) => {
+	it("the bashGuard row explains every mode in BASH_GUARD_MODES and no other", () => {
 		const table = tableWithHeader(configSection(), "Key", "Default");
 		const row = table?.rows.find((r) => firstSpan(r[0]) === "bashGuard");
-		if (!present(t, row, `${DOC_PATH} bashGuard row`)) return;
+		found(row, `${DOC_PATH} bashGuard row`);
 		const explained = [...(row[2] ?? "").matchAll(/`([^`]+)`:/g)].map((m) => m[1] as string);
 		assert.deepEqual(sorted(explained), sorted(BASH_GUARD_MODES));
 	});
 
-	it("the default observeCommands sentence expands to DEFAULT_OBSERVE_COMMANDS", (t) => {
+	it("the default observeCommands sentence expands to DEFAULT_OBSERVE_COMMANDS", () => {
 		const sentence = between(configSection(), "The default `observeCommands` are", /\(the full list|\n\n/);
-		if (!present(t, sentence, `${DOC_PATH} default observeCommands sentence`)) return;
+		found(sentence, `${DOC_PATH} default observeCommands sentence`);
 		const expanded = codeSpans(sentence).flatMap((span) => {
 			const words = span.split(" ");
 			const last = words.pop() as string;
@@ -200,9 +221,9 @@ describe("docs: configuration reference", () => {
 		assert.deepEqual(sorted(expanded), sorted(DEFAULT_OBSERVE_COMMANDS));
 	});
 
-	it("each environment variable row names the config key that variable really sets", (t) => {
+	it("each environment variable row names the config key that variable really sets", () => {
 		const table = tableWithHeader(configSection(), "Environment variable", "Overrides");
-		if (!present(t, table, `${DOC_PATH} environment variable table`)) return;
+		found(table, `${DOC_PATH} environment variable table`);
 		assert.deepEqual(sorted(table.rows.map((r) => firstSpan(r[0]) ?? "")), sorted(Object.values(ENV)), "variables in the table vs ENV");
 		for (const [name = "", overrides = ""] of table.rows) {
 			const variable = firstSpan(name) as string;
@@ -223,9 +244,9 @@ describe("docs: configuration reference", () => {
 		}
 	});
 
-	it("each CLI flag row names a flag in FLAGS and the config key it really sets", (t) => {
+	it("each CLI flag row names a flag in FLAGS and the config key it really sets", () => {
 		const table = tableWithHeader(configSection(), "Flag", "Overrides");
-		if (!present(t, table, `${DOC_PATH} CLI flag table`)) return;
+		found(table, `${DOC_PATH} CLI flag table`);
 		const documented = new Map(table.rows.map(([flag = "", overrides = ""]) => [(firstSpan(flag) ?? "").split(" ")[0] as string, overrides]));
 		assert.deepEqual(sorted(documented.keys()), sorted(Object.values(FLAGS).map((f) => `--${f}`)), "flags in the table vs FLAGS");
 		for (const [option, flag] of Object.entries(FLAGS)) {
@@ -236,9 +257,9 @@ describe("docs: configuration reference", () => {
 	});
 
 	for (const [path, text] of DOCS) {
-		it(`${path}: every JSON config example uses real keys and loads without errors`, (t) => {
+		it(`${path}: every JSON config example uses real keys and loads without errors`, () => {
 			const blocks = fencedBlocks(text, "json");
-			if (!present(t, blocks.length ? blocks : undefined, `${path} JSON examples`)) return;
+			if (!scanned(path, blocks, "JSON examples").length) return;
 			for (const block of blocks) {
 				const parsed = JSON.parse(block) as Record<string, unknown>;
 				for (const key of Object.keys(parsed)) assert.ok((CONFIG_KEYS as string[]).includes(key), `${path}: unknown config key ${key}`);
@@ -247,19 +268,19 @@ describe("docs: configuration reference", () => {
 			}
 		});
 
-		it(`${path}: the config file it names is <agent dir>/${CONFIG_FILE_NAME}`, (t) => {
-			const where = path === DOC_PATH ? configSection() : section(text, "Pi extension");
-			const named = codeSpans(where ?? "").filter((s) => /agent(-dir>)?\/[\w.-]+\.json$/.test(s));
-			if (!present(t, named.length ? named : undefined, `${path} config file name`)) return;
+		it(`${path}: the config file it names is <agent dir>/${CONFIG_FILE_NAME}`, () => {
+			const where = path === DOC_PATH ? configSection() : docSection(text, "Pi extension", path);
+			const named = codeSpans(where).filter((s) => /agent(-dir>)?\/[\w.-]+\.json$/.test(s));
+			if (!scanned(path, named, "config file name").length) return;
 			for (const span of named) assert.equal(span.split("/").pop(), CONFIG_FILE_NAME, span);
 		});
 	}
 });
 
 describe("docs: telemetry reference", () => {
-	it("the record table lists every TelemetryRecord type, and only real fields", (t) => {
-		const table = tableWithHeader(section(DOC, "Telemetry and the workflow-done marker"), "`type`");
-		if (!present(t, table, `${DOC_PATH} telemetry table`)) return;
+	it("the record table lists every TelemetryRecord type, and only real fields", () => {
+		const table = tableWithHeader(docSection(DOC, "Telemetry and the workflow-done marker"), "`type`");
+		found(table, `${DOC_PATH} telemetry table`);
 		assert.deepEqual(sorted(table.rows.map((r) => firstSpan(r[0]) ?? "")), sorted(Object.keys(TELEMETRY_FIELDS)), "record types");
 		for (const row of table.rows) {
 			const type = firstSpan(row[0]) as RecordType;
@@ -273,58 +294,59 @@ describe("docs: telemetry reference", () => {
 });
 
 describe("docs: bash guard reference", () => {
-	it("the basic programs list is BASIC_PROGRAMS, and the ones left out on purpose are not in it", (t) => {
+	it("the basic programs list is BASIC_PROGRAMS, and the ones left out on purpose are not in it", () => {
 		const bullet = between(guardSection(), "**Basic programs**", "\n- **");
 		const list = between(bullet, ":", /`\.\s/);
-		if (!present(t, list, `${DOC_PATH} basic programs list`)) return;
+		found(list, `${DOC_PATH} basic programs list`);
 		assert.deepEqual(sorted(codeSpans(`${list}\``)), sorted(BASIC_PROGRAMS));
-		const leftOut = codeSpans(between(bullet, "Left out on purpose:", /\.\s*$/) ?? "").filter((s) => /^[a-z[]+$/.test(s));
+		const leftOutText = between(bullet, "Left out on purpose:", /\.\s*$/);
+		found(leftOutText, `${DOC_PATH} basic programs "Left out on purpose:" list`);
+		const leftOut = codeSpans(leftOutText).filter((s) => /^[a-z[]+$/.test(s));
 		for (const program of leftOut) assert.ok(!BASIC_PROGRAMS.includes(program), `${program} is documented as left out`);
 	});
 
-	it("the harmless one-liners it says are refused are refused", (t) => {
+	it("the harmless one-liners it says are refused are refused", () => {
 		const examples = between(guardSection(), "**some harmless shell one-liners are refused**", ")");
-		if (!present(t, examples, `${DOC_PATH} refused one-liners`)) return;
+		found(examples, `${DOC_PATH} refused one-liners`);
 		for (const command of codeSpans(examples)) {
 			const verdict = checkPlanCommand(command, { mode: "allowlist", observe: DEFAULT_OBSERVE_COMMANDS });
 			assert.equal(verdict.allowed, false, command);
 		}
 	});
 
-	it("the git lists are GIT_READ_ONLY, GIT_LIST_FORMS, GIT_DENIED_LONG and GIT_EXACT_OPTIONS", (t) => {
+	it("the git lists are GIT_READ_ONLY, GIT_LIST_FORMS, GIT_DENIED_LONG and GIT_EXACT_OPTIONS", () => {
 		const git = between(guardSection(), "- **git**", "\n- **");
-		if (!present(t, git, `${DOC_PATH} git rules`)) return;
-		const readOnly = between(git, "with any options except the denied ones below:", ";\n");
-		if (readOnly !== undefined) assert.deepEqual(sorted(codeSpans(readOnly)), sorted(GIT_READ_ONLY), "read-only subcommands");
-		const listing = between(git, "in listing forms only:", "\n  - ");
-		if (listing !== undefined) {
-			const subs = new Set(codeSpans(listing).filter((s) => !s.startsWith("-") && !s.startsWith("git ")).map((s) => s.split(" ")[0] as string));
-			assert.deepEqual(sorted(subs), sorted(GIT_LIST_FORMS), "listing-form subcommands");
-		}
-		const denied = between(git, "denied in every subcommand:", "and every prefix of them");
-		if (denied !== undefined) {
-			assert.deepEqual(sorted(codeSpans(withoutParens(denied)).map((s) => s.replace(/^--/, ""))), sorted(GIT_DENIED_LONG), "denied long options");
-		}
-		const exact = between(git, "except the real options", /\.\s/);
-		if (exact !== undefined) assert.deepEqual(sorted(codeSpans(exact).map((s) => s.replace(/^--/, ""))), sorted(GIT_EXACT_OPTIONS), "exact options");
-		const refused = between(git, "not allowed at all, among others:", /\.\s*(\n|$)/);
-		for (const sub of codeSpans(withoutParens(refused ?? ""))) {
+		found(git, `${DOC_PATH} git rules`);
+		/** The passage of the git rules between `start` and `end`; fails naming it when absent. */
+		const part = (start: string, end: string | RegExp, what: string, alt?: string | undefined) => {
+			const text = between(git, start, end) ?? alt;
+			found(text, `${DOC_PATH} git rules, ${what}`);
+			return text;
+		};
+		assert.deepEqual(sorted(codeSpans(part("with any options except the denied ones below:", ";\n", "read-only subcommands"))), sorted(GIT_READ_ONLY), "read-only subcommands");
+		const listing = part("in listing forms only:", "\n  - ", "listing-form subcommands");
+		const subs = new Set(codeSpans(listing).filter((s) => !s.startsWith("-") && !s.startsWith("git ")).map((s) => s.split(" ")[0] as string));
+		assert.deepEqual(sorted(subs), sorted(GIT_LIST_FORMS), "listing-form subcommands");
+		const denied = part("denied in every subcommand:", "and every prefix of them", "denied long options");
+		assert.deepEqual(sorted(codeSpans(withoutParens(denied)).map((s) => s.replace(/^--/, ""))), sorted(GIT_DENIED_LONG), "denied long options");
+		const exact = part("except the real options", /\.\s/, "exact options");
+		assert.deepEqual(sorted(codeSpans(exact).map((s) => s.replace(/^--/, ""))), sorted(GIT_EXACT_OPTIONS), "exact options");
+		for (const sub of codeSpans(withoutParens(part("not allowed at all, among others:", /\.\s*(\n|$)/, "subcommands not allowed")))) {
 			assert.equal(checkPlanCommand(`git ${sub}`, { mode: "allowlist", observe: [] }).allowed, false, `git ${sub}`);
 		}
-		const globals = between(git, "any of the global options", "in any order");
-		for (const option of codeSpans(globals ?? "")) {
+		for (const option of codeSpans(part("any of the global options", "in any order", "allowed global options"))) {
 			const command = `git ${option.replace("<dir>", ".")} status`;
 			assert.equal(checkPlanCommand(command, { mode: "allowlist", observe: [] }).allowed, true, command);
 		}
-		const otherGlobals = between(git, "Any\n  other global option (", ")") ?? between(git, "other global option (", ")");
-		for (const option of codeSpans(otherGlobals ?? "").filter((s) => s.startsWith("-"))) {
+		const otherGlobals = part("Any\n  other global option (", ")", "other global options", between(git, "other global option (", ")"));
+		for (const option of codeSpans(otherGlobals).filter((s) => s.startsWith("-"))) {
 			assert.equal(checkPlanCommand(`git ${option} status`, { mode: "allowlist", observe: [] }).allowed, false, `git ${option}`);
 		}
 	});
 
-	it("the observe flag table is OBSERVE_FLAGS", (t) => {
-		const table = tableWithHeader(section(DOC, "Observe commands"), "Flag", "Programs");
-		if (!present(t, table, `${DOC_PATH} observe flag table`)) return;
+	it("the observe flag table is OBSERVE_FLAGS", () => {
+		const table = tableWithHeader(docSection(DOC, "Observe commands"), "Flag", "Programs");
+		found(table, `${DOC_PATH} observe flag table`);
 		const documented = new Map<string, Set<string> | "any">();
 		for (const [flagCell = "", programs = ""] of table.rows) {
 			for (const flag of codeSpans(flagCell)) {
@@ -352,9 +374,9 @@ describe("docs: names shared with the code", () => {
 	const registered = registrations();
 
 	for (const [path, text] of DOCS) {
-		it(`${path}: hand-off tool calls are written with their real parameter names`, (t) => {
-			const calls = codeSpans(text ?? "").filter((s) => /^\w+\(\w+\)$/.test(s));
-			if (!present(t, calls.length ? calls : undefined, `${path} tool call examples`)) return;
+		it(`${path}: hand-off tool calls are written with their real parameter names`, () => {
+			const calls = codeSpans(text).filter((s) => /^\w+\(\w+\)$/.test(s));
+			if (!scanned(path, calls, "tool call examples").length) return;
 			for (const call of calls) {
 				const [, name, param] = call.match(/^(\w+)\((\w+)\)$/) as string[];
 				const tool = registered.tools.find((x) => x.name === name);
@@ -363,9 +385,9 @@ describe("docs: names shared with the code", () => {
 			}
 		});
 
-		it(`${path}: /plan-execute is written with its real subcommands`, (t) => {
-			const uses = codeSpans(text ?? "").filter((s) => s.startsWith("/plan-execute"));
-			if (!present(t, uses.length ? uses : undefined, `${path} /plan-execute mentions`)) return;
+		it(`${path}: /plan-execute is written with its real subcommands`, () => {
+			const uses = codeSpans(text).filter((s) => s.startsWith("/plan-execute"));
+			if (!scanned(path, uses, "/plan-execute mentions").length) return;
 			const [command] = registered.commands;
 			assert.equal(command?.name, "plan-execute");
 			for (const use of uses) {
@@ -374,14 +396,13 @@ describe("docs: names shared with the code", () => {
 			}
 		});
 
-		it(`${path}: bracketed message headers are the ones the code sends`, (t) => {
-			const headers = codeSpans(text ?? "").filter((s) => /^\[[a-z][a-z ]*\]$/.test(s));
-			if (!present(t, headers.length ? headers : undefined, `${path} message headers`)) return;
+		it(`${path}: bracketed message headers are the ones the code sends`, () => {
+			const headers = codeSpans(text).filter((s) => /^\[[a-z][a-z ]*\]$/.test(s));
+			if (!scanned(path, headers, "message headers").length) return;
 			for (const header of headers) assert.ok([HANDOFF_HEADER, REVIEW_HEADER, CHECKPOINT_HEADER].includes(header), header);
 		});
 
-		it(`${path}: Pi and Node versions match package.json`, (t) => {
-			if (!present(t, text, path)) return;
+		it(`${path}: Pi and Node versions match package.json`, () => {
 			const pkg = JSON.parse(readFileSync(repo("package.json"), "utf8"));
 			const evalsPkg = existsSync(repo("evals/package.json")) ? JSON.parse(readFileSync(repo("evals/package.json"), "utf8")) : undefined;
 			const pi = pkg.devDependencies["@earendil-works/pi-coding-agent"] as string;
@@ -391,8 +412,7 @@ describe("docs: names shared with the code", () => {
 			for (const m of text.matchAll(/\bNode\W{0,6}(\d+\.\d+)/g)) assert.ok(nodes.has(m[1]), `${path}: "${m[0]}" (engines: ${[...nodes].join(", ")})`);
 		});
 
-		it(`${path}: relative links to source files resolve`, (t) => {
-			if (!present(t, text, path)) return;
+		it(`${path}: relative links to source files resolve`, () => {
 			const base = path.includes("/") ? path.slice(0, path.lastIndexOf("/") + 1) : "";
 			for (const m of text.matchAll(/\]\(([^)#\s]+)(#[^)]*)?\)/g)) {
 				const target = m[1] as string;
@@ -401,9 +421,9 @@ describe("docs: names shared with the code", () => {
 			}
 		});
 
-		it(`${path}: a constant named "in [file]" is exported by that file`, async (t) => {
-			const named = [...(text ?? "").matchAll(/`([A-Za-z_]\w*)` in \[`([\w-]+\.ts)`\]\(([^)]+)\)/g)];
-			if (!present(t, named.length ? named : undefined, `${path} constants named in source files`)) return;
+		it(`${path}: a constant named "in [file]" is exported by that file`, async () => {
+			const named = [...text.matchAll(/`([A-Za-z_]\w*)` in \[`([\w-]+\.ts)`\]\(([^)]+)\)/g)];
+			if (!scanned(path, named, "constants named in source files").length) return;
 			for (const [, name, , link] of named) {
 				const base = path.includes("/") ? path.slice(0, path.lastIndexOf("/") + 1) : "";
 				const module = (await import(join(repo(base), link as string))) as Record<string, unknown>;
@@ -412,9 +432,9 @@ describe("docs: names shared with the code", () => {
 		});
 	}
 
-	it(`${DOC_PATH}: test files it names exist`, (t) => {
-		const named = codeSpans(DOC ?? "").filter((s) => /^test\/[\w/.-]+\.ts$/.test(s));
-		if (!present(t, named.length ? named : undefined, `${DOC_PATH} test file names`)) return;
+	it(`${DOC_PATH}: test files it names exist`, () => {
+		const named = codeSpans(DOC).filter((s) => /^test\/[\w/.-]+\.ts$/.test(s));
+		if (!scanned(DOC_PATH, named, "test file names").length) return;
 		for (const file of named) assert.ok(existsSync(repo(`extensions/plan-execute/${file}`)), file);
 	});
 });

@@ -21,19 +21,14 @@ describe("third-party notices", () => {
 describe("package manifest", () => {
 	const pkg = JSON.parse(readFileSync(repo("package.json"), "utf8")) as { files: string[]; pi: { extensions: string[] } };
 
-	it("every `files` entry exists (a Markdown doc may be absent: npm pack skips it)", (t) => {
-		const absentDocs: string[] = [];
+	it("every `files` entry exists", () => {
 		for (const entry of pkg.files) {
 			if (entry.includes("*")) {
 				const dir = entry.slice(0, entry.lastIndexOf("/"));
 				const pattern = new RegExp(`^${entry.slice(dir.length + 1).replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*")}$`);
 				assert.ok(existsSync(repo(dir)) && readdirSync(repo(dir)).some((f) => pattern.test(f)), `${entry} matches nothing`);
-			} else if (!existsSync(repo(entry))) {
-				if (entry.endsWith(".md")) absentDocs.push(entry);
-				else assert.fail(`${entry} is in package.json files but does not exist`);
-			}
+			} else assert.ok(existsSync(repo(entry)), `${entry} is in package.json files but does not exist`);
 		}
-		if (absentDocs.length > 0) t.diagnostic(`absent docs (allowed): ${absentDocs.join(", ")}`);
 	});
 
 	it("the test script's Node check uses the minimum in engines.node", () => {

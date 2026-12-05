@@ -4,7 +4,7 @@
 //   node scripts/pin-stimuli.mjs --update    rewrite results/2026-11-29/stimuli.sha256 from the fixtures on disk
 //
 // Every file under fixtures/ counts (project, prompt, hidden tests, grader, setup hook,
-// tool, solutions, fixture.json) except a fixture's DESIGN.md. Changing any of them
+// tool, solutions, fixture.json). Changing any of them
 // invalidates the published results; --update is for a deliberate change only, with
 // the results to be re-run. The manifest also works with `sha256sum -c` from evals/.
 import { writeFileSync } from 'node:fs';

@@ -1,9 +1,17 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-/** process.env without variables that leak a parent test runner into child processes. */
+/** Set in place of NODE_TEST_CONTEXT, so that lib/paths.mjs still knows a child runs under the test runner. */
+export const UNDER_TEST_ENV = 'PLAN_EXECUTE_EVALS_UNDER_TEST';
+
+/**
+ * process.env without variables that leak a parent test runner into child
+ * processes. Under the test runner the child gets UNDER_TEST_ENV instead, so the
+ * data-directory guard in lib/paths.mjs follows it.
+ */
 export function cleanEnv(extra = {}) {
   const env = { ...process.env, ...extra };
+  if (env.NODE_TEST_CONTEXT) env[UNDER_TEST_ENV] = '1';
   delete env.NODE_TEST_CONTEXT;
   delete env.NODE_OPTIONS;
   return env;
@@ -42,17 +50,30 @@ export function matchesAny(path, globs) {
   return globs.some((g) => globToRegExp(g).test(path));
 }
 
-export function readJsonl(file) {
-  return parseJsonl(readFileSync(file, 'utf8'));
+/** `strict`: throw on a line that is not JSON (records); otherwise skip it (provider logs being written). */
+export function readJsonl(file, { strict = false } = {}) {
+  try {
+    return parseJsonl(readFileSync(file, 'utf8'), { strict });
+  } catch (e) {
+    if (strict && e instanceof SyntaxError) throw new SyntaxError(`${file}: ${e.message}`);
+    throw e;
+  }
 }
 
-export function parseJsonl(text) {
+/**
+ * The JSON values of the non-blank lines. By default a line that does not parse
+ * is skipped (a torn or partial line of a log still being written); with
+ * `strict` it throws a SyntaxError naming the line number.
+ */
+export function parseJsonl(text, { strict = false } = {}) {
   const out = [];
-  for (const line of text.split('\n')) {
+  text.split('\n').forEach((line, i) => {
     const t = line.trim();
-    if (!t) continue;
-    try { out.push(JSON.parse(t)); } catch { /* skip torn or partial lines */ }
-  }
+    if (!t) return;
+    try { out.push(JSON.parse(t)); } catch (e) {
+      if (strict) throw new SyntaxError(`line ${i + 1} is not JSON (${e.message})`);
+    }
+  });
   return out;
 }
 

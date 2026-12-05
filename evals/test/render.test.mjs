@@ -95,7 +95,7 @@ test('published report: renders from its records; env-2 Pi runs count, all 36 en
   const { readFileSync } = await import('node:fs');
   const { readJsonl } = await import('../lib/util.mjs');
   const dir = new URL('../results/2026-11-29/', import.meta.url);
-  const recs = readJsonl(new URL('results.jsonl', dir).pathname).filter((r) => r.schema === 'plan-execute-evals/result@1');
+  const recs = readJsonl(new URL('results.jsonl', dir).pathname, { strict: true }).filter((r) => r.schema === 'plan-execute-evals/result@1');
   const md = renderMarkdown(recs, { note: PUBLISHED_NOTE });
   assert.equal(md, readFileSync(new URL('results.md', dir), 'utf8'));
   const { current, groups } = partitionAll(recs);

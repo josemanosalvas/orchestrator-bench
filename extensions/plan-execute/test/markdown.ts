@@ -1,6 +1,6 @@
 /**
- * Small Markdown readers for the doc tests. A doc may be silent but not wrong: every reader
- * returns undefined when the file, section, table or paragraph is absent, and the tests skip.
+ * Small Markdown readers for the doc tests. Every reader returns undefined when the section,
+ * table or paragraph is absent; the tests turn that into a failure naming what they expected.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -10,6 +10,13 @@ export const repo = (path: string) => fileURLToPath(new URL(`../../../${path}`, 
 export function readRepoFile(path: string): string | undefined {
 	const file = repo(path);
 	return existsSync(file) ? readFileSync(file, "utf8") : undefined;
+}
+
+/** The text of a repository file; throws naming it when it does not exist. */
+export function requireRepoFile(path: string): string {
+	const text = readRepoFile(path);
+	if (text === undefined) throw new Error(`${path} does not exist; the doc checks read it`);
+	return text;
 }
 
 /** Lines of `text` with fenced code blocks blanked, so `#` lines in code are not headings. */
