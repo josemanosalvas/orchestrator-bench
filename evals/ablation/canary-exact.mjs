@@ -74,7 +74,7 @@ if (isMain(import.meta.url)) {
   const plan = readJson(resolve(a.plan));
   const condition = a.condition ?? 'b';
   const cases = (a.cases ?? Object.keys(CASES).join(',')).split(',');
-  const bad = [...(plan.conditions?.[condition] ? [] : [`condition ${condition} is not in the plan`]), ...cases.filter((c) => !CASES[c]).map((c) => `unknown case ${c}`)];
+  const bad = [...(plan.conditions && Object.hasOwn(plan.conditions, condition) && plan.conditions[condition] ? [] : [`condition ${condition} is not in the plan`]), ...cases.filter((c) => !Object.hasOwn(CASES, c)).map((c) => `unknown case ${c}`)];
   if (bad.length) {
     console.error(`${HELP.trim()}\n\n${bad.join('\n')}`);
     process.exit(64);

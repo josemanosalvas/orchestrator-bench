@@ -29,10 +29,10 @@ plan.json:
                 and every task x condition x 1..replicates_required is run.
                 A cell with "attempt": k >= 1 is an explicit replacement for a
                 voided run (k <= max_replacements_per_cell). A plan with "cells"
-                is refused when <out> holds another batch: a schedule.json naming
-                a cell this batch does not hold, or runs.json, attempts.json or
-                voids.json without a schedule.json. Give each batch its own
-                "out"; the same batch resumes.
+                is refused when <out> holds another batch: a schedule.json whose
+                initial cells are not exactly this batch's (or that records none),
+                or runs.json, attempts.json or voids.json without a schedule.json.
+                Give each batch its own "out"; the same batch resumes.
   mask          optional: directories hidden from the agent (run-replicate.mjs --mask;
                 "~/" is expanded at run time)
   out           optional: output root
@@ -58,7 +58,9 @@ probe_missing (replaced like any other void).
 When a run is void under the prereg's detectable reasons (voids.mjs), a
 replacement attempt for the same cell is inserted at a seeded random position
 among the cells not yet started, up to max_replacements_per_cell.
-Writes <out>/schedule.json (order and status), <out>/runs.json (the input
+A resume (a schedule.json with the same name, seed and initial cells) keeps
+the saved order, replacements queued or run included.
+Writes <out>/schedule.json (initial cells, order and status), <out>/runs.json (the input
 blind.mjs takes; every attempt with a probe result, voided ones included),
 <out>/attempts.json (every attempt that ran, with or without a probe result:
 the input voids.mjs takes) and <out>/voids.json (voids.mjs over attempts.json;
@@ -139,25 +141,31 @@ export async function drive(plan, { dryRun = false, log = (s) => console.error(s
     const q = prereg ? validatePrereg(prereg) : ['plan needs "prereg"'];
     if (q.length) throw new Error(`prereg is not valid:\n  ${q.join('\n  ')}`);
   }
-  const order = schedule(cells, plan.seed).map((c) => ({ ...c, id: cellId(plan, c) }));
+  let order = schedule(cells, plan.seed).map((c) => ({ ...c, id: cellId(plan, c) }));
+  const initial = order.map((c) => c.id);
   const rand = prng(`${plan.seed}:replacements`);
   const root = resolve(plan.out ?? join(cacheRoot(), 'experiments', plan.name));
   if (dryRun) return { root, order };
+  // The same batch (name, seed and initial cells) resumes from its saved order, so the replacements it queued or ran stay.
+  const prior = existsSync(join(root, 'schedule.json')) ? readJson(join(root, 'schedule.json')) : null;
+  const priorInitial = Array.isArray(prior?.initial) ? new Set(prior.initial) : null;
+  const same = priorInitial && prior.name === plan.name && String(prior.seed) === String(plan.seed) && priorInitial.size === initial.length && initial.every((id) => priorInitial.has(id));
   if (Array.isArray(plan.cells)) {
-    // The same batch resumes (its cells and the replacements it can queue); another batch's records would be overwritten.
-    const ids = new Set(order.flatMap((c) => Array.from({ length: Math.max(0, prereg.max_replacements_per_cell - c.attempt) + 1 }, (_, k) => cellId(plan, { ...c, attempt: c.attempt + k }))));
-    if (existsSync(join(root, 'schedule.json'))) {
-      const other = readJson(join(root, 'schedule.json')).order.filter((c) => !ids.has(c.id)).map((c) => c.id);
-      if (other.length) throw new Error(`${tildify(root)} holds the schedule of another batch (cells ${other.join(', ')} are not in this one), which this "cells" batch would overwrite; give it its own "out"`);
-    } else {
-      const earlier = ['runs.json', 'attempts.json', 'voids.json'].filter((f) => existsSync(join(root, f)));
-      if (earlier.length) throw new Error(`${tildify(root)} already holds ${earlier.join(', ')} with no schedule.json, from an earlier batch, which this "cells" batch would overwrite; give it its own "out"`);
-    }
+    // Another batch's records would be overwritten.
+    if (prior && !priorInitial) throw new Error(`${tildify(root)} holds a schedule.json that records no initial cells, so it cannot be checked as this batch's; this "cells" batch would overwrite it; give it its own "out"`);
+    if (prior && !same) throw new Error(`${tildify(root)} holds the schedule of another batch (its name, seed or initial cells differ from this one's), which this "cells" batch would overwrite; give it its own "out"`);
+    const earlier = ['runs.json', 'attempts.json', 'voids.json'].filter((f) => existsSync(join(root, f)));
+    if (!prior && earlier.length) throw new Error(`${tildify(root)} already holds ${earlier.join(', ')} with no schedule.json, from an earlier batch, which this "cells" batch would overwrite; give it its own "out"`);
+  }
+  if (same) {
+    order = prior.order.map(({ status: _, ...c }) => c);
+    const wrong = order.filter((c) => c.id !== cellId(plan, c)).map((c) => c.id);
+    if (wrong.length) throw new Error(`${tildify(root)}/schedule.json lists cells whose ids do not match their labels: ${wrong.join(', ')}`);
   }
   const repo = resolve(plan.repo ?? REPO_ROOT);
   const tasks = Object.fromEntries(Object.entries(plan.tasks).map(([k, d]) => [k, loadTask(resolve(d))]));
   const status = Object.fromEntries(order.map((c) => [c.id, 'pending']));
-  const save = () => writeJson(join(root, 'schedule.json'), { name: plan.name, seed: plan.seed, concurrency: plan.concurrency ?? 1, order: order.map((c) => ({ ...c, status: status[c.id] })) });
+  const save = () => writeJson(join(root, 'schedule.json'), { name: plan.name, seed: plan.seed, concurrency: plan.concurrency ?? 1, initial, order: order.map((c) => ({ ...c, status: status[c.id] })) });
   save();
 
   const one = async (c) => {
