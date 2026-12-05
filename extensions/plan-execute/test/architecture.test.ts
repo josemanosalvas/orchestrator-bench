@@ -6,9 +6,27 @@ import { fileURLToPath } from "node:url";
 const here = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const SOURCES = readdirSync(here("")).filter((f) => f.endsWith(".ts"));
 const source = (file: string) => readFileSync(here(file), "utf8");
-const imports = (file: string) => [...source(file).matchAll(/^\s*import\s[^;]*?from\s+"([^"]+)"/gms)].map((m) => m[1] as string);
+/** Module specifiers of static imports/exports (side-effect ones too) and literal dynamic imports. */
+const specifiers = (src: string) =>
+	[
+		...src.matchAll(/^\s*(?:import|export)\s+(?:[^'"`;]*?\s+from\s+)?['"]([^'"]+)['"]/gm),
+		...src.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g),
+	].map((m) => m[1] as string);
+const imports = (file: string) => specifiers(source(file));
 
 describe("architecture", () => {
+	it("reads every import form: either quote, multi-line, side-effect, re-export, dynamic", () => {
+		const src = [
+			'import a from "./a.ts";',
+			"import { b,\n\tc } from './b.ts';",
+			"import 'node:fs';",
+			'export { d } from "typebox";',
+			"const e = await import('@earendil-works/x');",
+			'export const f = "not-a-module";',
+		].join("\n");
+		assert.deepEqual(specifiers(src).sort(), ["./a.ts", "./b.ts", "@earendil-works/x", "node:fs", "typebox"]);
+	});
+
 	it("found the extension's modules", () => {
 		assert.ok(SOURCES.includes("index.ts") && SOURCES.includes("state.ts"), SOURCES.join(", "));
 	});

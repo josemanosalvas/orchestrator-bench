@@ -105,7 +105,7 @@ test('valid replicates: lowest valid attempt counts; too few valid runs makes th
   assert.deepEqual(card.voided.map((v) => [v.id, v.void]), [['t1-A-3-0', 'timed_out']]);
   assert.equal(card.runs.find((r) => r.id === 't1-A-3-1').counted, true);
   assert.equal(card.runs.find((r) => r.id === 't1-A-3-2').counted, false, 'a later valid attempt is not counted');
-  assert.deepEqual(card.controls.map((c) => [c.control, c.judge, c.total]), [['flawed', 1, 1], ['reference', 4, 10]]);
+  assert.deepEqual(card.controls.map((c) => [c.control, c.probe_points, c.judge, c.total]), [['flawed', 0, 1, 1], ['reference', 6, 4, 10]]);
   const md = scorecardMarkdown(card);
   assert.match(md, /\*\*Survivor: A\*\*/);
   assert.match(md, /\| B vs C \| t1 \| 3 \| helped \| yes \|/);
@@ -121,6 +121,26 @@ test('valid replicates: lowest valid attempt counts; too few valid runs makes th
   assert.equal(ab.per_task[0].verdict, 'undefined');
   assert.match(ab.per_task[0].note, /A has 2 of 3 valid replicates/);
   assert.equal(c2.decision.survivor, 'B');
+});
+
+test('a valid attempt in the voids file that was not judged still counts toward its replicate', () => {
+  const runs = [run('j1', 't', 'C', 1, probe(1, 1))];
+  const voids = voidsFor(runs);
+  voids.runs['runs/u2'] = { task: 't', condition: 'C', replicate: 2, attempt: 1, void: null };
+  voids.runs['runs/u2-later'] = { task: 't', condition: 'C', replicate: 2, attempt: 2, void: null };
+  voids.runs['runs/v2'] = { task: 't', condition: 'C', replicate: 2, attempt: 0, void: 'outside_read' };
+  const card = scoreRuns({ runs, judgeScores: sheet({ j1: 4 }), prereg: PREREG, voids });
+  assert.deepEqual(card.unjudged, [{ run: 'u2', task: 't', condition: 'C', replicate: 2, attempt: 1 }], 'only the lowest valid attempt, named by its run id');
+  assert.deepEqual([card.valid.C.t.have, card.M.C.t], [2, null], 'counted toward valid replicates; the cell stays short of 3');
+  assert.match(scorecardMarkdown(card), /\| t \| C \| 2 \(attempt 2\) \| u2 \|/);
+  // With a judged third replicate the unjudged run would enter M, so scoring refuses.
+  const j3 = run('j3', 't', 'C', 3, probe(1, 1));
+  assert.throws(() => scoreRuns({ runs: [...runs, j3], judgeScores: sheet({ j1: 4, j3: 4 }), prereg: PREREG, voids: { ...voids, runs: { ...voids.runs, j3: { void: null } } } }), /u2: counted for C on t but has no judge score/);
+  // A judged run at a lower attempt is counted instead, and nothing is unjudged.
+  const j2 = run('j2', 't', 'C', 2, probe(1, 1));
+  const c3 = scoreRuns({ runs: [...runs, j2, j3], judgeScores: sheet({ j1: 4, j2: 4, j3: 4 }), prereg: PREREG, voids: { ...voids, runs: { ...voids.runs, j2: { void: null }, j3: { void: null } } } });
+  assert.equal(c3.unjudged, undefined);
+  assert.equal(c3.M.C.t, 10);
 });
 
 test('void reasons are a closed list; judge voids too; missing judge score is an error', () => {

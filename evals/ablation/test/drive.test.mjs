@@ -1,8 +1,12 @@
-// Driver scheduling: seeded, deterministic, a permutation, opaque cell ids. Nothing is run.
+// Driver scheduling: seeded, deterministic, a permutation, opaque cell ids; what the driver records
+// around a run (runs already recorded on disk, so no agent is started).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { homedir } from 'node:os';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { cellId, drive, expandCells, resolvePlanPaths, schedule } from '../drive.mjs';
+import { ABLATION_DIR } from '../lib.mjs';
 
 const plan = { name: 'x', seed: 7, model: 'm', effort: 'low', conditions: { A: 'a', B: 'b', C: 'c' }, tasks: { t1: '/nowhere/t1', t2: '/nowhere/t2' }, replicates: 3, out: '/nowhere/out' };
 
@@ -48,4 +52,30 @@ test('plan paths resolve against the plan directory, and ~/ against the home dir
   assert.equal(p.out, `${homedir()}/.cache/o`);
   assert.deepEqual(p.mask, ['~/Developer'], 'masks are expanded at run time by run-replicate');
   assert.equal(resolvePlanPaths({ ...plan, prereg: { inline: true } }, '/r').prereg.inline, true);
+});
+
+test('a probe that throws voids the attempt as probe_missing: kept in the void ledger, replaced, left out of the judge input', async () => {
+  const out = mkdtempSync(join(tmpdir(), 'drive-'));
+  try {
+    const p = { name: 'x', seed: 7, model: 'm', effort: 'low', conditions: { c: 'c0' }, tasks: { 'ext-max-handoffs': join(ABLATION_DIR, 'tasks', 'ext-max-handoffs') }, prereg: join(ABLATION_DIR, 'prereg.json'), out, cells: [{ task: 'ext-max-handoffs', condition: 'c', replicate: 1 }] };
+    const ids = [0, 1, 2].map((attempt) => cellId(p, { task: 'ext-max-handoffs', condition: 'c', replicate: 1, attempt }));
+    for (const id of ids) {
+      const dir = join(out, 'runs', id);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'run.json'), JSON.stringify({ isolation_ok: true, exit_code: 0, timed_out: false, wall_ms: 1000, result: { is_error: false, total_cost_usd: 0 }, containment: null }));
+      writeFileSync(join(dir, 'audit.json'), JSON.stringify({ leaks: 0, network_attempted: false, git_beyond_base: false }));
+    }
+    const r = await drive(p, { log: () => {}, probe: async () => { throw new Error('probe broke'); } });
+    assert.deepEqual(r.errors, []);
+    assert.deepEqual(r.order.map((c) => c.id), ids, 'both replacements were queued');
+    assert.deepEqual(ids.map((id) => r.status[id]), Array(3).fill('done (void: probe_missing)'));
+    const read = (f) => JSON.parse(readFileSync(join(out, f), 'utf8'));
+    assert.deepEqual(Object.values(read('voids.json').runs).map((v) => [v.attempt, v.void]), [[0, 'probe_missing'], [1, 'probe_missing'], [2, 'probe_missing']]);
+    assert.deepEqual(read('runs.json'), [], 'no probe result, nothing for the judge');
+    assert.equal(read(`runs/${ids[0]}/probe-error.json`).error, 'probe broke');
+    // A second explicit batch into the same output would overwrite the first batch's records.
+    await assert.rejects(drive(p, { log: () => {} }), /already holds schedule\.json, runs\.json, voids\.json from an earlier batch/);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
 });

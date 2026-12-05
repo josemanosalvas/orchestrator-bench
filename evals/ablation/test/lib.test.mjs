@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ancestorInstructionFiles, DEFAULT_TOOLS, isolatedArgs, isolatedEnv, isolationProblems } from '../lib.mjs';
+import { ancestorInstructionFiles, bwrapArgs, DEFAULT_TOOLS, isolatedArgs, isolatedEnv, isolationProblems } from '../lib.mjs';
+import { containment } from '../run-replicate.mjs';
 
 test('the child environment is an allowlist: no parent session variables', () => {
   const env = isolatedEnv({ PATH: '/bin', HOME: '/h', CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'x', CLAUDE_CODE_MESSAGING_TOKEN: 't', ANTHROPIC_API_KEY: 'k', NODE_OPTIONS: '--x' });
@@ -32,6 +33,23 @@ test('the init check accepts a clean run and names every leak', () => {
   assert.ok(p.some((x) => x.includes('SendMessage')));
   assert.ok(p.some((x) => x.includes('engineering@synced')));
   assert.deepEqual(isolationProblems(null), ['no init event in the transcript']);
+});
+
+test('only masks that exist at launch are mounted, and only those are recorded as masked', () => {
+  const root = mkdtempSync(join(tmpdir(), 'mask-'));
+  try {
+    const present = join(root, 'present'), absent = join(root, 'absent');
+    mkdirSync(present);
+    const c = containment([present, absent]);
+    assert.deepEqual(c.mounted, [present]);
+    assert.deepEqual(c.record, { tool: 'bwrap', masked: [present] });
+    const args = bwrapArgs({ mask: c.mounted, keep: [], cwd: root });
+    assert.deepEqual(args.flatMap((a, i) => (a === '--tmpfs' ? [args[i + 1]] : [])), [present]);
+    assert.deepEqual(containment([absent]).record, { tool: 'bwrap', masked: [] }, 'nothing mounted, nothing recorded');
+    assert.equal(containment([]).record, null);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('instruction files above the workspace are found; an empty user config dir is allowed', () => {

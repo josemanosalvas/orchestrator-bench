@@ -28,7 +28,9 @@ plan.json:
   cells         [{ "task", "condition", "replicate", "attempt"? }], or omit it
                 and every task x condition x 1..replicates_required is run.
                 A cell with "attempt": k >= 1 is an explicit replacement for a
-                voided run (k <= max_replacements_per_cell)
+                voided run (k <= max_replacements_per_cell). A plan with "cells"
+                is refused when <out> already holds schedule.json, runs.json or
+                voids.json (an earlier batch): give the batch its own "out".
   mask          optional: directories hidden from the agent (run-replicate.mjs --mask;
                 "~/" is expanded at run time)
   out           optional: output root
@@ -48,13 +50,16 @@ cell: snapshot the condition's commit into <out>/ws/<opaque id> (the path the
 agent sees says nothing about task, condition or replicate), run
 run-replicate.mjs into <out>/runs/<opaque id>, then audit and probe it there
 (audit.json, probe.json, cell.json with the labels). A cell whose run.json
-exists is not run again; missing audit or probe results are filled in.
+exists is not run again; missing audit or probe results are filled in. When
+the probe fails, its error goes to probe-error.json and the run is void as
+probe_missing (replaced like any other void).
 When a run is void under the prereg's detectable reasons (voids.mjs), a
 replacement attempt for the same cell is inserted at a seeded random position
 among the cells not yet started, up to max_replacements_per_cell.
 Writes <out>/schedule.json (order and status), <out>/runs.json (the input
-blind.mjs takes; every attempt, voided ones included) and <out>/voids.json
-(voids.mjs; written now, before any sealed mapping exists). --dry-run prints
+blind.mjs takes; every attempt with a probe result, voided ones included) and
+<out>/voids.json (voids.mjs, over every attempt that ran; written now, before
+any sealed mapping exists). --dry-run prints
 the order and runs nothing.
 `;
 
@@ -123,7 +128,7 @@ function checkPlan(plan, cells, prereg) {
  * @param {object} plan
  * @param {{ dryRun?: boolean, log?: (s: string) => void }} [o]
  */
-export async function drive(plan, { dryRun = false, log = (s) => console.error(s) } = {}) {
+export async function drive(plan, { dryRun = false, log = (s) => console.error(s), probe: probeRun = probe } = {}) {
   const prereg = plan.prereg ? (typeof plan.prereg === 'string' ? readJson(resolve(plan.prereg)) : plan.prereg) : null;
   const cells = expandCells(plan, prereg);
   checkPlan(plan, cells, prereg);
@@ -135,6 +140,10 @@ export async function drive(plan, { dryRun = false, log = (s) => console.error(s
   const rand = prng(`${plan.seed}:replacements`);
   const root = resolve(plan.out ?? join(cacheRoot(), 'experiments', plan.name));
   if (dryRun) return { root, order };
+  if (Array.isArray(plan.cells)) {
+    const earlier = ['schedule.json', 'runs.json', 'voids.json'].filter((f) => existsSync(join(root, f)));
+    if (earlier.length) throw new Error(`${tildify(root)} already holds ${earlier.join(', ')} from an earlier batch, which this "cells" batch would overwrite; give it its own "out"`);
+  }
   const repo = resolve(plan.repo ?? REPO_ROOT);
   const tasks = Object.fromEntries(Object.entries(plan.tasks).map(([k, d]) => [k, loadTask(resolve(d))]));
   const status = Object.fromEntries(order.map((c) => [c.id, 'pending']));
@@ -160,9 +169,17 @@ export async function drive(plan, { dryRun = false, log = (s) => console.error(s
     if (!existsSync(join(out, 'audit.json'))) {
       writeJson(join(out, 'audit.json'), auditTranscript(readFileSync(join(out, 'transcript.jsonl'), 'utf8'), { fs: join(out, 'workspace'), base: run.base_commit, voidReasons: prereg.void_reasons, masks: run.containment?.masked }));
     }
-    if (!existsSync(join(out, 'probe.json'))) writeJson(join(out, 'probe.json'), await probe({ source: join(out, 'workspace'), taskDir: task.dir, markdownUnderTest: prereg.markdown_under_test }));
+    if (!existsSync(join(out, 'probe.json'))) {
+      try {
+        writeJson(join(out, 'probe.json'), await probeRun({ source: join(out, 'workspace'), taskDir: task.dir, markdownUnderTest: prereg.markdown_under_test }));
+        rmSync(join(out, 'probe-error.json'), { force: true });
+      } catch (e) {
+        writeJson(join(out, 'probe-error.json'), { error: tildify(e.message) });
+        log(`probe failed for ${c.id}: ${tildify(e.message)}`);
+      }
+    }
     status[c.id] = ['done', 'failed', 'isolation-failed'][exitStatus(run) === 0 ? 0 : exitStatus(run) === 3 ? 2 : 1];
-    const records = { run, audit: readJson(join(out, 'audit.json')), probe: readJson(join(out, 'probe.json')) };
+    const records = { run, audit: readJson(join(out, 'audit.json')), probe: existsSync(join(out, 'probe.json')) ? readJson(join(out, 'probe.json')) : null };
     const reason = applicableReason(detectReasons(records, { outsideRead: plan.outside_read ?? 'strict' }), prereg.void_reasons);
     if (reason) {
       status[c.id] += ` (void: ${reason})`;
@@ -190,9 +207,10 @@ export async function drive(plan, { dryRun = false, log = (s) => console.error(s
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, plan.concurrency ?? 1) }, worker));
-  const runs = order.filter((c) => existsSync(join(root, 'runs', c.id, 'probe.json'))).map((c) => ({ dir: join(root, 'runs', c.id), task: c.task, condition: c.condition, replicate: c.replicate, attempt: c.attempt }));
+  const attempts = order.filter((c) => existsSync(join(root, 'runs', c.id, 'run.json'))).map((c) => ({ dir: join(root, 'runs', c.id), task: c.task, condition: c.condition, replicate: c.replicate, attempt: c.attempt }));
+  const runs = attempts.filter((r) => existsSync(join(r.dir, 'probe.json')));
   writeJson(join(root, 'runs.json'), runs);
-  writeJson(join(root, 'voids.json'), decideVoids({ runs, prereg, outsideRead: plan.outside_read ?? 'strict' }));
+  writeJson(join(root, 'voids.json'), decideVoids({ runs: attempts, prereg, outsideRead: plan.outside_read ?? 'strict' }));
   return { root, order, runs, errors, status };
 }
 

@@ -34,16 +34,45 @@ test('versions: the prompt and skill files match the hashes pinned next to promp
   assert.deepEqual(problems, [], problems.join('\n'));
 });
 
-test('versions: the counted ext-pi records ran the prompt text pinned at their prompt_version', () => {
-  const cfg = readArmsFile();
+/**
+ * The published ext-pi records at the pinned prompt_version against the current prompt text.
+ * A pin newer than every measured version (a bump before new runs) has no records yet.
+ */
+function extPiRecordCheck({ cfg = readArmsFile(), records = publishedRecords(), builtin = builtinPromptHashes() } = {}) {
   const v = cfg.arms.find((a) => a.id === 'ext-pi').prompt_version;
-  const b = builtinPromptHashes();
-  const runs = publishedRecords().filter((r) => r.arm === 'ext-pi' && r.variant?.prompt_version === v);
-  assert.ok(runs.length > 0, `published ext-pi runs at prompt_version ${v}`);
+  const ext = records.filter((r) => r.arm === 'ext-pi');
+  const latest = Math.max(0, ...ext.map((r) => r.variant?.prompt_version ?? 1));
+  const runs = ext.filter((r) => r.variant?.prompt_version === v);
+  const problems = [];
+  if (!runs.length && !(v > latest)) problems.push(`no published ext-pi runs at prompt_version ${v}, and it is not newer than the last measured version ${latest}`);
   for (const r of runs) {
-    assert.equal(r.variant.planner_prompt.sha256, b.planner[r.variant.bash_guard], r.run_id);
-    assert.equal(r.variant.executor_prompt.sha256, b.executor, r.run_id);
+    if (r.variant.planner_prompt.sha256 !== builtin.planner[r.variant.bash_guard]) problems.push(`${r.run_id}: planner prompt`);
+    if (r.variant.executor_prompt.sha256 !== builtin.executor) problems.push(`${r.run_id}: executor prompt`);
   }
+  return { checked: runs.length, problems };
+}
+
+test('versions: the ext-pi records at the pinned prompt_version ran the current prompt text', () => {
+  const { problems } = extPiRecordCheck();
+  assert.deepEqual(problems, [], problems.join('\n'));
+});
+
+test('versions: a prompt_version raised past the last measured one needs no records yet; records that exist are still checked', () => {
+  const cfg = structuredClone(readArmsFile());
+  const ext = cfg.arms.find((a) => a.id === 'ext-pi');
+  const records = publishedRecords();
+  const latest = Math.max(...records.filter((r) => r.arm === 'ext-pi').map((r) => r.variant?.prompt_version ?? 1));
+  const builtin = { planner: { allowlist: 'a'.repeat(64), off: 'b'.repeat(64) }, executor: 'c'.repeat(64) };
+  ext.prompt_version = latest + 1;
+  assert.deepEqual(extPiRecordCheck({ cfg, records, builtin }), { checked: 0, problems: [] }, 'bumped, edited text, no runs yet');
+  const current = structuredClone(records.find((r) => r.arm === 'ext-pi' && r.variant?.prompt_version === latest));
+  current.variant.prompt_version = latest + 1;
+  current.variant.planner_prompt.sha256 = '0'.repeat(64);
+  const r = extPiRecordCheck({ cfg, records: [...records, current], builtin });
+  assert.equal(r.checked, 1);
+  assert.match(r.problems.join('\n'), new RegExp(`${current.run_id}: planner prompt`));
+  ext.prompt_version = latest;
+  assert.ok(extPiRecordCheck({ cfg, records, builtin }).problems.length > 0, 'at the measured version the records are checked against the text');
 });
 
 test('versions: an edited prompt or skill without a raised version fails and says to bump it; re-pinning a run version is refused', () => {
@@ -82,7 +111,7 @@ test('versions: an edited prompt or skill without a raised version fails and say
 });
 
 test('pin scripts: --check passes on the committed pins; no mode is a usage error', () => {
-  for (const s of ['pin-stimuli.mjs', 'pin-versions.mjs']) {
+  for (const s of ['pin-commands.mjs', 'pin-stimuli.mjs', 'pin-versions.mjs']) {
     const ok = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', s), '--check'], { encoding: 'utf8' });
     assert.equal(ok.status, 0, `${s}: ${ok.stderr}`);
     const usage = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', s)], { encoding: 'utf8' });

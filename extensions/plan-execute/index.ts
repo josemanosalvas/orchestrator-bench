@@ -2,7 +2,7 @@
  * plan-execute: a planner model and an executor model take turns in one Pi conversation.
  *
  * This file is the thin adapter between Pi's extension API and the pure state machine in
- * state.ts. See docs/pi-extension.md for behaviour, configuration and the Pi primitives used.
+ * state.ts. See docs/pi-extension.md for behaviour and configuration.
  */
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";

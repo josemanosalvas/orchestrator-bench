@@ -201,6 +201,9 @@ export function isolatedArgs({ model, effort, tools = DEFAULT_TOOLS, permissionM
 /** Expands a leading `~/` (and `$HOME/`) to the home directory at run time. */
 export const expandHome = (p) => resolve(String(p).replace(/^(~|\$HOME|\$\{HOME\})(?=\/|$)/, homedir()));
 
+/** The masks that exist now: bwrap can only mount a tmpfs over an existing directory, so the others are skipped. */
+export const mountedMasks = (mask = []) => mask.map(expandHome).filter((m) => existsSync(m));
+
 /**
  * bwrap arguments that start a command in a mount namespace where the whole
  * filesystem is as it is, except each directory in `mask` is replaced by an
@@ -211,8 +214,7 @@ export const expandHome = (p) => resolve(String(p).replace(/^(~|\$HOME|\$\{HOME\
 export function bwrapArgs({ mask = [], keep = [], cwd }) {
   const args = ['--dev-bind', '/', '/', '--die-with-parent'];
   const userDir = resolve(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'));
-  for (const m of mask.map(expandHome)) {
-    if (!existsSync(m)) continue;
+  for (const m of mountedMasks(mask)) {
     if (under(userDir, m)) throw new Error(`mask ${m} would hide the Claude config directory`);
     args.push('--tmpfs', m);
   }

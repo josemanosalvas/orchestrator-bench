@@ -8,7 +8,7 @@
 //    found, it prints where and exits 1 without writing.
 //
 // Result records already hold only numbers, model ids, check results and
-// run-relative paths (see README, "Results"). The one identifying field is
+// run-relative paths. The one identifying field is
 // `runner.thread`: a sha256 prefix of the T3 thread id, which lets anyone
 // holding a thread id confirm that it ran a given cell. Nothing in the report
 // uses it.

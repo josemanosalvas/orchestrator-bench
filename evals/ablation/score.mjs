@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Score runs and apply the pre-registered per-task decision rule. Every constant comes from prereg.json.
 import { existsSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { JUDGE_ITEMS, summarizeTestOutput } from './blind.mjs';
 import { voidReasonProblems } from './voids.mjs';
 import { isMain, parseArgs, readJson, usage, writeJson } from './lib.mjs';
@@ -48,7 +48,11 @@ when delta <= -(threshold - epsilon), and otherwise shows "no difference at
 this threshold". L's extra text is kept only if it helped on at least one task
 and hurt on none. M(X, t) exists only when each replicate 1..replicates_required
 of X on t has a valid run (the lowest valid attempt counts); otherwise the task
-is "undefined" for every pair involving X, and L is not kept. Start from the
+is "undefined" for every pair involving X, and L is not kept. A valid attempt
+in the voids file (one with task, condition, replicate and attempt) that is not
+among the scored runs still counts toward its replicate: the card lists it under
+"unjudged", and scoring fails if a cell it is counted in would otherwise have
+an M. Start from the
 first condition; test each next one against the survivor. The scorecard also
 prints every larger-against-smaller pair, marking those the decision used.
 `;
@@ -195,11 +199,13 @@ export function scoreRuns({ runs, controls = [], judgeScores, prereg, voids }) {
   if (!voids?.runs) throw new Error('a voids file (voids.mjs) is required');
   const order = prereg.conditions_by_size;
   const R = prereg.replicates_required;
-  const rows = [], voided = [];
+  const rows = [], voided = [], seen = new Set();
   for (const r of runs) {
     if (!order.includes(r.condition)) throw new Error(`run ${r.id}: condition ${r.condition} is not in conditions_by_size`);
-    const vEntry = voids.runs[resolve(r.dir ?? r.id)] ?? voids.runs[r.dir ?? r.id];
+    const key = [resolve(r.dir ?? r.id), r.dir ?? r.id].find((k) => voids.runs[k]);
+    const vEntry = voids.runs[key];
     if (!vEntry) throw new Error(`run ${r.id}: not in the voids file`);
+    seen.add(key);
     const j = judgeEntry(judgeScores, r.id);
     const reason = vEntry.void ?? j.void ?? null;
     if (reason && !prereg.void_reasons.includes(reason)) throw new Error(`run ${r.id}: void reason ${JSON.stringify(reason)} is not in prereg void_reasons`);
@@ -219,25 +225,31 @@ export function scoreRuns({ runs, controls = [], judgeScores, prereg, voids }) {
   }
   const controlRows = controls.map((c) => {
     const j = judgeEntry(judgeScores, c.id);
-    const row = { id: c.id, task: c.task, control: c.control, hidden_passed: c.probe?.hidden_passed ?? null, hidden_total: c.probe?.hidden_total ?? null, checks_passed: c.probe?.checks_passed ?? null, checks_total: c.probe?.checks_total ?? null };
+    const row = { id: c.id, task: c.task, control: c.control, hidden_passed: c.probe?.hidden_passed ?? null, hidden_total: c.probe?.hidden_total ?? null, probe_points: c.probe?.hidden_total > 0 ? prereg.probe_points * c.probe.hidden_passed / c.probe.hidden_total : null, checks_passed: c.probe?.checks_passed ?? null, checks_total: c.probe?.checks_total ?? null };
     if (j.void) return { ...row, void: j.void, judge: null, total: null };
     if (j.missing || j.invalid) return { ...row, judge: null, total: null, note: j.missing ? 'no judge score' : j.invalid };
     checkJudge(j.score, prereg);
     return { ...row, judge: j.score, judge_items: j.items, total: c.probe?.hidden_total > 0 ? runScore(c.probe, j.score, prereg).total : null };
   });
   const tasks = prereg.tasks ?? [...new Set(runs.map((r) => r.task))].sort();
+  // Valid attempts in the voids file that were not scored (never sent to the judge).
+  const unscored = Object.entries(voids.runs)
+    .filter(([k, v]) => !seen.has(k) && !v.void && v.task != null && v.condition != null && Number.isInteger(v.replicate) && Number.isInteger(v.attempt))
+    .map(([k, v]) => ({ run: basename(k), task: v.task, condition: v.condition, replicate: v.replicate, attempt: v.attempt }));
   // The counted run for each replicate 1..R is its lowest valid attempt.
-  const M = {}, valid = {};
+  const M = {}, valid = {}, unjudged = [];
   for (const row of rows) row.counted = false;
   for (const c of order) {
     M[c] = {}; valid[c] = {};
     for (const t of tasks) {
-      const counted = [];
+      const counted = [], missing = [];
       for (let rep = 1; rep <= R; rep++) {
-        const pick = rows.filter((x) => x.condition === c && x.task === t && x.replicate === rep).sort((a, b) => a.attempt - b.attempt)[0];
-        if (pick) { pick.counted = true; counted.push(pick.total); }
+        const pick = [...rows, ...unscored].filter((x) => x.condition === c && x.task === t && x.replicate === rep).sort((a, b) => a.attempt - b.attempt)[0];
+        if (!pick) continue;
+        if (pick.run) { unjudged.push(pick); missing.push(pick.run); counted.push(null); } else { pick.counted = true; counted.push(pick.total); }
       }
       valid[c][t] = { have: counted.length, required: R };
+      if (counted.length === R && missing.length) throw new Error(`${missing.join(', ')}: counted for ${c} on ${t} but has no judge score`);
       M[c][t] = counted.length === R ? AGG[prereg.replicate_aggregate](counted) : null;
     }
   }
@@ -250,7 +262,8 @@ export function scoreRuns({ runs, controls = [], judgeScores, prereg, voids }) {
   rows.sort(byCell);
   voided.sort(byCell);
   controlRows.sort((a, b) => cmp(a.task, b.task) || cmp(a.control, b.control));
-  return { schema: 'ablation/scorecard@3', prereg, tasks, runs: rows, voided, controls: controlRows, valid, M, pairs, decision };
+  unjudged.sort(byCell);
+  return { schema: 'ablation/scorecard@3', prereg, tasks, runs: rows, voided, ...(unjudged.length ? { unjudged } : {}), controls: controlRows, valid, M, pairs, decision };
 }
 
 const fmt = (x, d = 2) => (x == null ? '—' : typeof x === 'number' ? (Number.isInteger(x) ? String(x) : x.toFixed(d)) : String(x));
@@ -271,6 +284,10 @@ export function scorecardMarkdown(card) {
   else {
     L.push('| task | condition | replicate | reason | source |', '|---|---|---|---|---|');
     for (const v of card.voided) L.push(`| ${v.task} | ${v.condition} | ${cellName(v)} | ${v.void} | ${v.void_source} |`);
+  }
+  if (card.unjudged?.length) {
+    L.push('', '## Valid runs not judged (counted toward valid replicates; their cell has no M)', '', '| task | condition | replicate | run |', '|---|---|---|---|');
+    for (const u of card.unjudged) L.push(`| ${u.task} | ${u.condition} | ${cellName(u)} | ${u.run} |`);
   }
   L.push('', '## Controls (not counted in any condition)', '');
   if (!card.controls.length) L.push('None.');

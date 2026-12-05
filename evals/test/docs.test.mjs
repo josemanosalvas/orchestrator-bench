@@ -19,9 +19,9 @@ const evalsPkg = JSON.parse(readFileSync(join(EVALS_ROOT, 'package.json'), 'utf8
 const minNode = (pkg) => /(\d+\.\d+)(?:\.0)?$/.exec(pkg.engines.node.replace(/^>=\s*/, ''))[1];
 
 /** Docs that are kept and read by people or agents; each must exist. */
-const KEPT_DOCS = ['README.md', 'docs/pi-extension.md', 'AGENTS.md', 'evals/docs/t3-runbook.md'];
+const KEPT_DOCS = ['README.md', 'docs/pi-extension.md', 'AGENTS.md', 'evals/docs/t3-runbook.md', 'evals/results/2026-11-29/NOTES.md'];
 
-test('kept docs: README.md, docs/pi-extension.md, AGENTS.md and evals/docs/t3-runbook.md exist', () => {
+test('kept docs: README.md, docs/pi-extension.md, AGENTS.md, evals/docs/t3-runbook.md and evals/results/2026-11-29/NOTES.md exist', () => {
   const missing = KEPT_DOCS.filter((p) => !existsSync(join(REPO_ROOT, p)));
   assert.deepEqual(missing, [], `missing doc(s): ${missing.join(', ')}`);
 });

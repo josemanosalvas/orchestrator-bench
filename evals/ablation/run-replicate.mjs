@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
-  DEFAULT_TOOLS, DENIED_TOOLS, bwrapArgs, expandHome, tildify, assertNoAncestorInstructions, assertOutsideGit, baseCommit, copyTree, git, initSummary,
+  DEFAULT_TOOLS, DENIED_TOOLS, bwrapArgs, mountedMasks, tildify, assertNoAncestorInstructions, assertOutsideGit, baseCommit, copyTree, git, initSummary,
   isMain, isolatedArgs, isolatedEnv, isolationProblems, parseArgs, parseStream, usage, workspacePatch, writeJson,
 } from './lib.mjs';
 
@@ -35,8 +35,10 @@ runs under bwrap with each masked directory replaced by an empty tmpfs and the
 workspace bound back on top; the system and the Claude config directory are
 untouched. Mask the directories that hold other copies of the repository and
 other runs (for example the cache root, which hides other workspaces and this
-run's own output directory). Without --mask, no namespace is used. The audit
-remains the backstop either way.
+run's own output directory). A masked directory that does not exist at launch
+cannot be mounted over and is left out of run.json's containment.masked, so the
+audit never treats it as masked. Without --mask, no namespace is used. The
+audit remains the backstop either way.
 
 Writes to <out> (which must not exist or be empty):
   transcript.jsonl   the full stream-json output
@@ -48,6 +50,12 @@ Writes to <out> (which must not exist or be empty):
   run.json           exit status, wall time, usage, cost, turns, init summary, isolation check
 Exit status: 0 run finished, 2 the run failed or timed out, 3 isolation check failed.
 `;
+
+/** The masks mounted at launch (those that exist) and the containment record run.json keeps. */
+export function containment(mask = []) {
+  const mounted = mountedMasks(mask);
+  return { mounted, record: mask.length ? { tool: 'bwrap', masked: mounted.map(tildify) } : null };
+}
 
 export async function runReplicate({ workspace, prompt, model, effort, out, tools = DEFAULT_TOOLS, timeoutMin = 60, maxBudgetUsd = null, claude = 'claude', mask = [] }) {
   workspace = resolve(workspace);
@@ -72,7 +80,8 @@ export async function runReplicate({ workspace, prompt, model, effort, out, tool
   const started = Date.now();
   let timedOut = false, isolationAbort = null, initSeen = false;
   // Read containment: with masks, claude runs inside a bwrap mount namespace (see bwrapArgs).
-  const [cmd, argv] = mask.length ? ['bwrap', [...bwrapArgs({ mask, keep: [workspace], cwd: workspace }), '--', claude, ...args]] : [claude, args];
+  const contained = containment(mask);
+  const [cmd, argv] = mask.length ? ['bwrap', [...bwrapArgs({ mask: contained.mounted, keep: [workspace], cwd: workspace }), '--', claude, ...args]] : [claude, args];
   const child = spawn(cmd, argv, { cwd: workspace, env: isolatedEnv(), stdio: ['pipe', 'pipe', fdErr] });
   child.stdin.end(promptText);
   let buf = '';
@@ -103,7 +112,7 @@ export async function runReplicate({ workspace, prompt, model, effort, out, tool
   const record = {
     schema: 'ablation/run@1',
     model, effort, tools: toolList,
-    containment: mask.length ? { tool: 'bwrap', masked: mask.map((m) => tildify(expandHome(m))) } : null, timeout_min: timeoutMin, max_budget_usd: maxBudgetUsd,
+    containment: contained.record, timeout_min: timeoutMin, max_budget_usd: maxBudgetUsd,
     args: args.filter((x) => x !== '{"mcpServers":{}}'),
     base_commit: base,
     started_at: new Date(started).toISOString(),

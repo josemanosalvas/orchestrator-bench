@@ -2,8 +2,8 @@
 // directory exists and, for a link into a Markdown file, the anchor is one of
 // its headings. A Markdown file that is absent has no links to check; a link
 // to a file that is absent fails. Not checked as sources (links into them
-// are): fixtures, which are stimuli; evals/ablation/, a harness under
-// construction; and the rendered reports results/<date>/results.md, which are
+// are): fixtures, which are stimuli; evals/ablation/, experiment records
+// kept as they ran; and the rendered reports results/<date>/results.md, which are
 // published data, pinned byte for byte by test/render.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
