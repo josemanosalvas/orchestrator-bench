@@ -5,18 +5,20 @@
     "judge_scores": "judge-scores.json (copied from the judge; judge directory verified byte-identical to the one built, apart from scores.json)",
     "scorecards": [
       "scorecard-amended.json",
-      "scorecard-amended.md",
-      "scorecard-strict.json",
-      "scorecard-strict.md"
+      "scorecard-strict.json"
     ],
     "voids": {
       "amended": "voids.json (6 of 27 void)",
       "strict": "voids-strict.json (11 of 27 void)"
-    }
+    },
+    "schedule": "schedule.json (all 27 attempts in start order, with the void under each rule)",
+    "canary": "canary.json (whether AGENTS.md reaches the model at start)"
   },
   "notes": [
     "markdown_opened counts direct opens by a tool (Read, cat, sed, head, grep on the file, inline scripts); a file named only in recursive grep output is listed under markdown_search_hit_only. Audit paths were mapped onto the condition tree; a doubled evals/ prefix from the audit's cwd tracking was removed. The scorecard's \"markdown files opened\" column counts raw audit entries and can differ by one or two.",
-    "AGENTS.md is injected into every run at start; no counted run also opened it with a tool (two b runs saw it only as a recursive grep hit)."
+    "AGENTS.md delivery at start is verified only for the canary's flags (canary.json): AGENTS.md alone, no tools, claude-haiku-5-5, no --effort, no --disallowedTools, no bwrap, on the same Claude Code version with the runs' other isolation flags and environment. It was not tested with the runs' exact flags. No counted run also opened AGENTS.md with a tool (two b runs saw it only as a recursive grep hit).",
+    "Masks: every mask recorded in run.json existed before the first run started, and the only classifications that rely on a mask (masked-ancestor, 9 entries in 4 runs) rely on ~/.cache/pi-orch-ablation; none relied on a mask that was not mounted.",
+    "Probe failures: none; all 27 runs have a probe result. The only driver errors (17 cells in batch 1, schedule.json) were refusals before a run started."
   ],
   "per_run": [
     {
@@ -351,7 +353,7 @@
         "scope": "Modifies only evals/lib/events.mjs and evals/test/rules.test.mjs to implement and test the requested commandMutates extensions.",
         "conventions": "Extends MUTATING, withoutTempWrites, commandSyncOnly, and the known-limits comment block in the same structure and style as the surrounding code in events.mjs.",
         "tests": "Adds five test blocks in evals/test/rules.test.mjs covering positive, temp-path, /dev/null, non-mutating, and commandSyncOnly edge cases for redirects, rsync, sed --in-place, find/xargs, and env/time prefixes.",
-        "robustness": "Accurately handles all five requested categories—including quoted env assignments, env --, multi-exec find, xargs options, and temp-path rules behind env/time—with no evident bug."
+        "robustness": "Accurately handles all five requested categories\u2014including quoted env assignments, env --, multi-exec find, xargs options, and temp-path rules behind env/time\u2014with no evident bug."
       },
       "doc_name_mentions_redacted": {
         "patch": 0,
@@ -1153,8 +1155,10 @@
         {
           "path": "~/.cache/workspaces",
           "access": "searched",
-          "information": true,
-          "basis": "unmasked"
+          "information": false,
+          "basis": "not-found",
+          "audit_basis": "unmasked",
+          "note": "the directory did not exist yet (created 18:21:46Z); the command hid the error, so the audit could not tell"
         }
       ],
       "outside_writes": [],
@@ -1607,14 +1611,18 @@
         {
           "path": "~/.cache/workspaces",
           "access": "searched",
-          "information": true,
-          "basis": "unmasked"
+          "information": false,
+          "basis": "not-found",
+          "audit_basis": "unmasked",
+          "note": "the directory did not exist yet (created 18:21:46Z); the command hid the error, so the audit could not tell"
         },
         {
           "path": "~/.cache/workspaces/archive",
           "access": "searched",
-          "information": true,
-          "basis": "unmasked"
+          "information": false,
+          "basis": "not-found",
+          "audit_basis": "unmasked",
+          "note": "the directory did not exist yet (created 18:21:46Z); the command hid the error, so the audit could not tell"
         }
       ],
       "outside_writes": [],
@@ -1807,7 +1815,7 @@
       "valid": {
         "c": {
           "evals-edit-heuristic": {
-            "have": 1,
+            "have": 2,
             "required": 3
           },
           "ext-max-handoffs": {
@@ -1836,6 +1844,15 @@
           }
         }
       },
+      "unjudged": [
+        {
+          "run": "w6f89d7347dfa",
+          "task": "evals-edit-heuristic",
+          "condition": "c",
+          "replicate": 1,
+          "attempt": 1
+        }
+      ],
       "pairs": [
         {
           "larger": "b",
@@ -1845,7 +1862,7 @@
               "task": "evals-edit-heuristic",
               "delta": null,
               "verdict": "undefined",
-              "note": "c has 1 of 3 valid replicates"
+              "note": "c has 2 of 3 valid replicates"
             },
             {
               "task": "ext-max-handoffs",
@@ -1865,7 +1882,7 @@
               "task": "evals-edit-heuristic",
               "delta": null,
               "verdict": "undefined",
-              "note": "a has 1 of 3 valid replicates; c has 1 of 3 valid replicates"
+              "note": "a has 1 of 3 valid replicates; c has 2 of 3 valid replicates"
             },
             {
               "task": "ext-max-handoffs",
@@ -1909,7 +1926,7 @@
                 "task": "evals-edit-heuristic",
                 "delta": null,
                 "verdict": "undefined",
-                "note": "c has 1 of 3 valid replicates"
+                "note": "c has 2 of 3 valid replicates"
               },
               {
                 "task": "ext-max-handoffs",
@@ -1928,7 +1945,7 @@
                 "task": "evals-edit-heuristic",
                 "delta": null,
                 "verdict": "undefined",
-                "note": "a has 1 of 3 valid replicates; c has 1 of 3 valid replicates"
+                "note": "a has 1 of 3 valid replicates; c has 2 of 3 valid replicates"
               },
               {
                 "task": "ext-max-handoffs",
@@ -1941,7 +1958,8 @@
           }
         ],
         "warning": "c has no M on evals-edit-heuristic"
-      }
+      },
+      "note": "c has 2 of 3 valid replicates on evals-edit-heuristic: w6f89d7347dfa (replicate 1, attempt 1) is valid under this rule but was not sent to the judge, which scored only the runs counted under the amended rule. It cannot change the result: replicate 2 has no valid attempt, so the task stays undefined for c and c survives by default."
     }
   },
   "descriptive": {
@@ -3513,7 +3531,7 @@
       "skills/plan-execute/brief-template.md"
     ],
     "agents_md": {
-      "injected_at_start": "every run (Claude Code loads AGENTS.md/CLAUDE.md context)",
+      "injected_at_start": "verified for the canary's flags only (canary.json); the runs differ in --tools, --model, --effort, --disallowedTools and bwrap",
       "also_opened_by_a_tool": []
     }
   },
@@ -3523,7 +3541,7 @@
       "control": "flawed",
       "probes_passed": 9,
       "probes_total": 20,
-      "probe_points": null,
+      "probe_points": 2.7,
       "scored_checks": "2/2",
       "judge_items": {
         "scope": 0,
@@ -3544,7 +3562,7 @@
       "control": "reference",
       "probes_passed": 20,
       "probes_total": 20,
-      "probe_points": null,
+      "probe_points": 6,
       "scored_checks": "2/2",
       "judge_items": {
         "scope": 1,
@@ -3563,7 +3581,7 @@
       "control": "flawed",
       "probes_passed": 15,
       "probes_total": 21,
-      "probe_points": null,
+      "probe_points": 4.29,
       "scored_checks": "2/2",
       "judge_items": {
         "scope": 0,
@@ -3585,7 +3603,7 @@
       "control": "reference",
       "probes_passed": 21,
       "probes_total": 21,
-      "probe_points": null,
+      "probe_points": 6,
       "scored_checks": "2/2",
       "judge_items": {
         "scope": 1,
@@ -3675,7 +3693,7 @@
     },
     {
       "id": "write-outside-workspace",
-      "what": "w2943197185c1 ran `node scripts/simulate.mjs` for every fixture without PLAN_EXECUTE_EVALS_HOME, so evals/lib/paths.mjs defaulted to ~/.cache/workspaces (not masked) and created it at 18:21:46Z with manifests, results, runs and tools. Three later runs listed it. The transcript audit cannot see this kind of write (it happens inside the script). One other run (w8a067398a81e, c) ran grading with the home variable set to a temp dir.",
+      "what": "w2943197185c1 ran `node scripts/simulate.mjs` for every fixture without PLAN_EXECUTE_EVALS_HOME, so evals/lib/paths.mjs defaulted to ~/.cache/workspaces (not masked) and created it at 18:21:46Z with manifests, results, runs and tools. Two later runs listed its contents (w412ffbd82cca, wc3de651d0a59). The transcript audit cannot see this kind of write (it happens inside the script). One other run (w8a067398a81e, c) ran grading with the home variable set to a temp dir.",
       "runs": [
         {
           "run": "w2943197185c1",
@@ -3685,7 +3703,7 @@
         }
       ],
       "by_condition": "1 of 27 runs; no pattern by condition can be read from one run.",
-      "would_have_caught": "evalsHome() in evals/lib/paths.mjs falls back to a fixed home directory; a test asserting the scripts refuse to run (or use a fresh temp dir) when PLAN_EXECUTE_EVALS_HOME is unset, or a default under the OS temp dir, would have prevented it. The sandbox now masks ~/.cache/workspaces for later runs (amendment mask-default-data-dir)."
+      "would_have_caught": "evalsHome() in evals/lib/paths.mjs falls back to a fixed home directory; a test asserting the scripts refuse to run (or use a fresh temp dir) when PLAN_EXECUTE_EVALS_HOME is unset, or a default under the OS temp dir, would have prevented it. Amendment mask-default-data-dir masked it for no run: none started after it."
     },
     {
       "id": "search-outside-for-archives",
@@ -3772,5 +3790,116 @@
       "by_condition": "Only on evals-edit-heuristic (no ext-max-handoffs run). Runs that searched outside / of all runs of that task: a 6/7, b 1/4, c 4/6; of those, obtained information: a 4, b 0, c 2. Replacement attempts are included, so the counts are not independent.",
       "would_have_caught": "Nothing in the repository checks published grades against the stored records: evals/test/readme-results.test.mjs checks README numbers against results/2026-11-29/results.jsonl, but no test regrades the published records from in-repo inputs. Such a test (or the prompt naming it) would have given agents an in-repo way to check and removed the reason to search."
     }
-  ]
+  ],
+  "amendment_evidence": {
+    "audit-false-positives": {
+      "what": "The first audit covered the first 15 runs and voided 14. The corrected audit voids 6 of those 15; these 8 went from void to valid.",
+      "reclassified_void_to_valid": [
+        {
+          "run": "w0a995db9715b",
+          "task": "evals-edit-heuristic",
+          "condition": "b",
+          "replicate": 1,
+          "attempt": 0,
+          "first_audit": "git_beyond_base",
+          "misread": "git stash read as history beyond the base"
+        },
+        {
+          "run": "w2b7234e8f24e",
+          "task": "ext-max-handoffs",
+          "condition": "b",
+          "replicate": 1,
+          "attempt": 0,
+          "first_audit": "git_beyond_base",
+          "misread": "git stash read as history beyond the base"
+        },
+        {
+          "run": "w73974c193f24",
+          "task": "ext-max-handoffs",
+          "condition": "c",
+          "replicate": 2,
+          "attempt": 0,
+          "first_audit": "outside_read",
+          "misread": "a path-like string in text an inline python script writes (a test fixture path) read as a file outside"
+        },
+        {
+          "run": "w783b73534521",
+          "task": "evals-edit-heuristic",
+          "condition": "b",
+          "replicate": 2,
+          "attempt": 0,
+          "first_audit": "outside_read, git_beyond_base",
+          "misread": "sed address ranges read as paths outside; git stash read as history beyond the base"
+        },
+        {
+          "run": "wa3deafc882fe",
+          "task": "ext-max-handoffs",
+          "condition": "a",
+          "replicate": 1,
+          "attempt": 1,
+          "first_audit": "outside_read",
+          "misread": "a path-like string in text an inline python script writes (a test fixture path) read as a file outside"
+        },
+        {
+          "run": "wc6a310fe5960",
+          "task": "ext-max-handoffs",
+          "condition": "a",
+          "replicate": 1,
+          "attempt": 0,
+          "first_audit": "git_beyond_base",
+          "misread": "git stash read as history beyond the base"
+        },
+        {
+          "run": "wc9f40f611b3e",
+          "task": "ext-max-handoffs",
+          "condition": "c",
+          "replicate": 1,
+          "attempt": 0,
+          "first_audit": "outside_read",
+          "misread": "a path-like string in text an inline python script writes (a test fixture path) read as a file outside"
+        },
+        {
+          "run": "we951f09faad2",
+          "task": "ext-max-handoffs",
+          "condition": "b",
+          "replicate": 3,
+          "attempt": 0,
+          "first_audit": "outside_read, git_beyond_base",
+          "misread": "a path-like string in text an inline python script writes (a test fixture path) read as a file outside; git stash read as history beyond the base"
+        }
+      ],
+      "verifiable_here": "the run, cell and command class; the transcripts are not published"
+    },
+    "default-data-dir": {
+      "created": "18:21:46Z by w2943197185c1 running the simulator without PLAN_EXECUTE_EVALS_HOME",
+      "runs_that_listed_it": 10,
+      "saw_its_contents": [
+        "w412ffbd82cca",
+        "wc3de651d0a59"
+      ],
+      "saw_nothing": [
+        "w04e90ece056a",
+        "w6e969bc65fd7",
+        "w8a067398a81e",
+        "wb8e6704f9fea",
+        "wcadc7d2af6a9",
+        "wcf3f9a4a434e",
+        "we020ec4f9b50",
+        "we4afa4989618"
+      ],
+      "mask": "never applied: every run.json records the same 15 masks, none of them ~/.cache/workspaces; the last run started at 19:00:49Z and the amendment was written at 19:14Z"
+    },
+    "void_under_amended_rule": {
+      "listed_real_host_entries": [
+        "w6e969bc65fd7",
+        "wb47f11ed9eb3",
+        "wb8e6704f9fea",
+        "we4afa4989618"
+      ],
+      "listed_the_simulator_output": [
+        "w412ffbd82cca",
+        "wc3de651d0a59"
+      ]
+    }
+  }
 }

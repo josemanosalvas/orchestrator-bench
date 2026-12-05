@@ -34,6 +34,21 @@
     {
       "about": "outside-read-means-information",
       "text": "Applied from what each command printed: 5 of the 11 runs obtained nothing and are valid; 6 stay void (4 listed real entries under ~/.cache or elsewhere on the host, 2 listed the other run's output). One replicate has no valid run and no replacement left, so one task and condition has two valid replicates."
+    },
+    {
+      "about": "audit-false-positives",
+      "date": "2026-12-05",
+      "text": "Written 2026-12-05, after scoring and unsealing. The 8 runs were not listed with transcript evidence in the run report. report.json (amendment_evidence) now lists each with its cell, what the first audit flagged and the kind of command it misread (git stash, sed address ranges, a path-like string in text an inline script writes); the transcripts are not published. The count stands: 8 of the first audit's 14 voids."
+    },
+    {
+      "about": "outside-read-means-information",
+      "date": "2026-12-05",
+      "text": "Written 2026-12-05, after scoring and unsealing. Recount from the audit outputs: 10 runs listed ~/.cache/workspaces; 2 saw the simulator output and 8 saw nothing, because it did not exist yet or held no such subdirectory. That directory was never masked, so the why above is wrong to call it masked and empty, and 6 of the 11 strict voids did obtain information (the correction above). The counts stand: 5 valid, 6 void (4 listed real host entries, 2 the simulator output)."
+    },
+    {
+      "about": "mask-default-data-dir",
+      "date": "2026-12-05",
+      "text": "Written 2026-12-05, after scoring and unsealing. No run started after this amendment: the last started at 19:00:49Z and the amendment was written at 19:14Z, and every run.json records the plan's 15 masks without ~/.cache/workspaces. The mask was never applied and changed no run."
     }
   ]
 }
