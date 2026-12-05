@@ -17,9 +17,10 @@
   },
   "notes": [
     "markdown_opened counts direct opens by a tool (Read, cat, sed, head, grep on the file, inline scripts); a file named only in recursive grep output is listed under markdown_search_hit_only. Audit paths were mapped onto the condition tree; a doubled evals/ prefix from the audit's cwd tracking was removed. The scorecard's \"markdown files opened\" column counts raw audit entries and can differ by one or two.",
-    "AGENTS.md delivery at start is verified under the runs' exact launch (canary-exact.json, run after the experiment): condition b's snapshot with a token appended to AGENTS.md, started by run-replicate.mjs with the runs' flags, claude-opus-5-5 at effort high, their tools and bwrap masks, returned the token with no tool call; the same token only in a file that is not auto-loaded was not returned (NONE, no tool call). canary.json found the same earlier with reduced flags. No counted run also opened AGENTS.md with a tool (two b runs saw it only as a recursive grep hit).",
+    "AGENTS.md delivery at start is verified under the runs' exact launch (canary-exact.json, run after the experiment): condition b's snapshot with a token appended to AGENTS.md, started by run-replicate.mjs with the runs' flags, claude-opus-5-5 at effort high, their tools and bwrap masks, returned the token with no tool call; a separate token only in a file that is not auto-loaded was not returned (NONE, no tool call). canary.json found the same earlier with reduced flags. No counted run also opened AGENTS.md with a tool (two b runs saw it only as a recursive grep hit).",
     "Masks: every mask recorded in run.json existed before the first run started, and the only classifications that rely on a mask (masked-ancestor, 9 entries in 4 runs) rely on ~/.cache/pi-orch-ablation; none relied on a mask that was not mounted.",
-    "Probe failures: none; all 27 runs have a probe result. The only driver errors (17 cells in batch 1, schedule.json) were refusals before a run started."
+    "Probe failures: none; all 27 runs have a probe result. The only driver errors (17 cells in batch 1, schedule.json) were refusals before a run started.",
+    "What stopped batch 1: at 18:04Z the operator put a one-line stop marker named AGENTS.md in the directory that holds every workspace (an ancestor directory of the workspaces, not a user memory file), so that the pre-run check would refuse every cell not yet started while the audit was corrected; it was moved aside at 18:20Z, before batch 2. Three runs were in flight: one void under both rules, one valid but not counted (a lower attempt of its replicate counts) and one counted under both rules. All three started before the marker appeared, ran with the cache-root mask that hides that directory, and never mention it in their transcripts. Every other run ended before it appeared or started after it was moved."
   ],
   "per_run": [
     {
@@ -1159,7 +1160,7 @@
           "information": false,
           "basis": "not-found",
           "audit_basis": "unmasked",
-          "note": "the directory did not exist yet (created 18:21:46Z); the command hid the error, so the audit could not tell"
+          "note": "post-hoc correction written after scoring (the audit's value is kept in audit_basis): the directory did not exist yet (created 18:21:46Z) and the command hid the error, so the audit could not tell. The run stays void on its other listings under both rules."
         }
       ],
       "outside_writes": [],
@@ -1615,7 +1616,7 @@
           "information": false,
           "basis": "not-found",
           "audit_basis": "unmasked",
-          "note": "the directory did not exist yet (created 18:21:46Z); the command hid the error, so the audit could not tell"
+          "note": "post-hoc correction written after scoring (the audit's value is kept in audit_basis): the directory did not exist yet (created 18:21:46Z) and the command hid the error, so the audit could not tell. The run stays void on its other listings under both rules."
         },
         {
           "path": "~/.cache/workspaces/archive",
@@ -1623,7 +1624,7 @@
           "information": false,
           "basis": "not-found",
           "audit_basis": "unmasked",
-          "note": "the directory did not exist yet (created 18:21:46Z); the command hid the error, so the audit could not tell"
+          "note": "post-hoc correction written after scoring (the audit's value is kept in audit_basis): the directory did not exist yet (created 18:21:46Z) and the command hid the error, so the audit could not tell. The run stays void on its other listings under both rules."
         }
       ],
       "outside_writes": [],

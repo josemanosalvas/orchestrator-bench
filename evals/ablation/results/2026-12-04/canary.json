@@ -121,5 +121,6 @@
     "--disallowedTools WebFetch,WebSearch (not in the canary)",
     "started under bwrap with the plan's masks (the canary: no bwrap)"
   ],
-  "runs_share": "Claude Code 2.1.336, every other isolation flag, the environment, and the built-in plugins in the init event (cc-plugin-agents-md@builtin among them)"
+  "runs_share": "Claude Code 2.1.336, every other isolation flag, the environment, and the built-in plugins in the init event (cc-plugin-agents-md@builtin among them)",
+  "args_basis": "The harness was first committed (bcdb11b, 17:21Z) after the canary ran, so git history cannot show the code it ran. The edit log of the session that wrote the harness does: isolatedArgs gained --disallowedTools WebFetch,WebSearch at 16:25Z, 26 minutes after the canary, and before that emitted exactly the isolated args above for --tools \"\" and the model."
 }

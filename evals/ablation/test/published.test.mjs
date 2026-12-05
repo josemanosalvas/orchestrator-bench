@@ -4,7 +4,8 @@
 // prereg.json give the same totals, medians, comparisons and survivor, and its
 // counted and voided runs agree with the void file of the same rule (runs are
 // matched through report.json, which names each judge id's run), and it counts
-// exactly the lowest valid attempt of each replicate in that file, judged or not. The per-run
+// exactly the lowest valid attempt of each replicate in that file, judged or not, and
+// report.json's rule results are its own. The per-run
 // probe, run and audit files are not published, so the probe numbers are taken
 // from the scorecard rows as given. Render a scorecard with
 // scorecardMarkdown (score.mjs). schedule.json lists every attempt in both void
@@ -25,7 +26,7 @@ const prereg = JSON.parse(readFileSync(join(ABLATION_DIR, 'prereg.json'), 'utf8'
 const judge = read('judge-scores.json');
 const report = read('report.json');
 const runOf = new Map(report.per_run.map((r) => [r.judge_id, r.run]));
-const CARDS = [['scorecard-amended.json', 'voids.json'], ['scorecard-strict.json', 'voids-strict.json']];
+const CARDS = [['scorecard-amended.json', 'voids.json', 'amended'], ['scorecard-strict.json', 'voids-strict.json', 'strict']];
 
 test('published experiment records: exactly the machine-readable files, nothing identifying', () => {
   assert.deepEqual(readdirSync(DIR).sort(), PUBLISHED);
@@ -43,8 +44,8 @@ test('published experiment records: exactly the machine-readable files, nothing 
   }
 });
 
-for (const [cardFile, voidsFile] of CARDS) {
-  test(`${cardFile}: reproduces from its rows, the judge's sheet and prereg.json, and agrees with ${voidsFile}`, () => {
+for (const [cardFile, voidsFile, rule] of CARDS) {
+  test(`${cardFile}: reproduces from its rows, the judge's sheet and prereg.json, and agrees with ${voidsFile} and report.json rule.${rule}`, () => {
     const card = read(cardFile);
     assert.deepEqual(card.prereg, prereg, 'scored under the published prereg.json');
     const voidsFromCard = { runs: {} };
@@ -55,13 +56,17 @@ for (const [cardFile, voidsFile] of CARDS) {
     for (const row of card.runs) voidsFromCard.runs[row.id] = { void: null };
     for (const row of card.voided) voidsFromCard.runs[row.id] = { void: row.void, source: row.void_source };
     for (const u of card.unjudged ?? []) voidsFromCard.runs[u.run] = { task: u.task, condition: u.condition, replicate: u.replicate, attempt: u.attempt, void: null };
-    const again = scoreRuns({ runs: [...card.runs, ...card.voided].map(asRun), judgeScores: judge, prereg, voids: voidsFromCard });
+    const asControl = (c) => ({ id: c.id, task: c.task, control: c.control, probe: { hidden_passed: c.hidden_passed, hidden_total: c.hidden_total, checks_passed: c.checks_passed, checks_total: c.checks_total } });
+    const again = scoreRuns({ runs: [...card.runs, ...card.voided].map(asRun), controls: card.controls.map(asControl), judgeScores: judge, prereg, voids: voidsFromCard });
     const pick = (r) => ({ id: r.id, judge: r.judge, total: r.total, regression: r.regression, counted: r.counted });
     assert.deepEqual(again.runs.map(pick), card.runs.map(pick), 'per-run judge points, totals and counted runs');
     for (const r of card.runs) assert.deepEqual(r.judge_items, judgeEntry(judge, r.id).items, `${r.id}: judge items`);
     assert.deepEqual(again.voided.map((v) => [v.id, v.void]), card.voided.map((v) => [v.id, v.void]));
     assert.deepEqual(again.unjudged, card.unjudged, 'valid runs counted without a judge score');
     assert.deepEqual([again.M, again.valid, again.pairs, again.decision], [card.M, card.valid, card.pairs, card.decision], 'medians, valid replicates, comparisons and decision');
+    assert.deepEqual(again.controls, card.controls, 'control rows: probe points, judge points and totals');
+    const r = report.rule[rule];
+    assert.deepEqual([r.M, r.valid, r.pairs, r.decision, r.unjudged], [card.M, card.valid, card.pairs, card.decision, card.unjudged], `report.json rule.${rule} is this scorecard's result`);
     assert.equal(card.decision.survivor, 'c');
     const voids = read(voidsFile);
     for (const row of [...card.runs, ...card.voided, ...(card.unjudged ?? [])]) {
