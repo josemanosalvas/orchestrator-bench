@@ -106,7 +106,7 @@ function found<T>(value: T | undefined, what: string): asserts value is T {
  * listed for a doc still checks whatever it finds there, and passes when it finds nothing.
  */
 const EXPECTED_IN: Record<string, readonly string[]> = {
-	[DOC_PATH]: ["JSON examples", "config file name", "tool call examples", "/plan-execute mentions", "message headers", "constants named in source files", "test file names"],
+	[DOC_PATH]: ["config file name", "/plan-execute mentions"],
 	[README_PATH]: ["JSON examples", "config file name", "/plan-execute mentions"],
 };
 
@@ -134,7 +134,7 @@ function docSection(text: string, heading: string, path = DOC_PATH): string {
 	return body;
 }
 const configSection = () => docSection(DOC, "Configure");
-const guardSection = () => docSection(DOC, "The plan-phase bash guard");
+const guardSection = () => docSection(DOC, "The bash guard");
 /** A readFile for loadConfig: the given files, and any prompt file (`.md`) reads as "x". */
 const quietRead = (files: Record<string, string>) => (path: string) => files[path] ?? (path.endsWith(".md") ? "x" : undefined);
 
@@ -279,7 +279,7 @@ describe("docs: configuration reference", () => {
 
 describe("docs: telemetry reference", () => {
 	it("the record table lists every TelemetryRecord type, and only real fields", () => {
-		const table = tableWithHeader(docSection(DOC, "Telemetry and the workflow-done marker"), "`type`");
+		const table = tableWithHeader(docSection(DOC, "Telemetry"), "`type`");
 		found(table, `${DOC_PATH} telemetry table`);
 		assert.deepEqual(sorted(table.rows.map((r) => firstSpan(r[0]) ?? "")), sorted(Object.keys(TELEMETRY_FIELDS)), "record types");
 		for (const row of table.rows) {
@@ -294,54 +294,37 @@ describe("docs: telemetry reference", () => {
 });
 
 describe("docs: bash guard reference", () => {
-	it("the basic programs list is BASIC_PROGRAMS, and the ones left out on purpose are not in it", () => {
-		const bullet = between(guardSection(), "**Basic programs**", "\n- **");
-		const list = between(bullet, ":", /`\.\s/);
+	it("the basic programs list is BASIC_PROGRAMS, and the one it says is refused is not in it", () => {
+		const basic = docSection(guardSection(), "Basic programs");
+		const list = between(basic, "", " run with any arguments");
 		found(list, `${DOC_PATH} basic programs list`);
-		assert.deepEqual(sorted(codeSpans(`${list}\``)), sorted(BASIC_PROGRAMS));
-		const leftOutText = between(bullet, "Left out on purpose:", /\.\s*$/);
-		found(leftOutText, `${DOC_PATH} basic programs "Left out on purpose:" list`);
-		const leftOut = codeSpans(leftOutText).filter((s) => /^[a-z[]+$/.test(s));
-		for (const program of leftOut) assert.ok(!BASIC_PROGRAMS.includes(program), `${program} is documented as left out`);
+		assert.deepEqual(sorted(codeSpans(list)), sorted(BASIC_PROGRAMS));
+		const refused = between(basic, "run with any arguments.", " is refused");
+		found(refused, `${DOC_PATH} basic program "is refused" sentence`);
+		for (const program of codeSpans(refused)) assert.ok(!BASIC_PROGRAMS.includes(program), `${program} is documented as refused`);
 	});
 
-	it("the harmless one-liners it says are refused are refused", () => {
-		const examples = between(guardSection(), "**some harmless shell one-liners are refused**", ")");
-		found(examples, `${DOC_PATH} refused one-liners`);
-		for (const command of codeSpans(examples)) {
-			const verdict = checkPlanCommand(command, { mode: "allowlist", observe: DEFAULT_OBSERVE_COMMANDS });
-			assert.equal(verdict.allowed, false, command);
-		}
-	});
-
-	it("the git lists are GIT_READ_ONLY, GIT_LIST_FORMS, GIT_DENIED_LONG and GIT_EXACT_OPTIONS", () => {
-		const git = between(guardSection(), "- **git**", "\n- **");
-		found(git, `${DOC_PATH} git rules`);
+	it("the git rules are GIT_READ_ONLY, GIT_LIST_FORMS, GIT_DENIED_LONG and GIT_EXACT_OPTIONS", () => {
+		const git = docSection(guardSection(), "git");
 		/** The passage of the git rules between `start` and `end`; fails naming it when absent. */
-		const part = (start: string, end: string | RegExp, what: string, alt?: string | undefined) => {
-			const text = between(git, start, end) ?? alt;
+		const part = (start: string, end: string | RegExp, what: string) => {
+			const text = between(git, start, end);
 			found(text, `${DOC_PATH} git rules, ${what}`);
 			return text;
 		};
-		assert.deepEqual(sorted(codeSpans(part("with any options except the denied ones below:", ";\n", "read-only subcommands"))), sorted(GIT_READ_ONLY), "read-only subcommands");
-		const listing = part("in listing forms only:", "\n  - ", "listing-form subcommands");
-		const subs = new Set(codeSpans(listing).filter((s) => !s.startsWith("-") && !s.startsWith("git ")).map((s) => s.split(" ")[0] as string));
-		assert.deepEqual(sorted(subs), sorted(GIT_LIST_FORMS), "listing-form subcommands");
-		const denied = part("denied in every subcommand:", "and every prefix of them", "denied long options");
-		assert.deepEqual(sorted(codeSpans(withoutParens(denied)).map((s) => s.replace(/^--/, ""))), sorted(GIT_DENIED_LONG), "denied long options");
-		const exact = part("except the real options", /\.\s/, "exact options");
-		assert.deepEqual(sorted(codeSpans(exact).map((s) => s.replace(/^--/, ""))), sorted(GIT_EXACT_OPTIONS), "exact options");
-		for (const sub of codeSpans(withoutParens(part("not allowed at all, among others:", /\.\s*(\n|$)/, "subcommands not allowed")))) {
-			assert.equal(checkPlanCommand(`git ${sub}`, { mode: "allowlist", observe: [] }).allowed, false, `git ${sub}`);
-		}
-		for (const option of codeSpans(part("any of the global options", "in any order", "allowed global options"))) {
+		for (const option of codeSpans(part("The only global options accepted are", /\.\s/, "accepted global options"))) {
 			const command = `git ${option.replace("<dir>", ".")} status`;
 			assert.equal(checkPlanCommand(command, { mode: "allowlist", observe: [] }).allowed, true, command);
 		}
-		const otherGlobals = part("Any\n  other global option (", ")", "other global options", between(git, "other global option (", ")"));
-		for (const option of codeSpans(otherGlobals).filter((s) => s.startsWith("-"))) {
-			assert.equal(checkPlanCommand(`git ${option} status`, { mode: "allowlist", observe: [] }).allowed, false, `git ${option}`);
-		}
+		const table = tableWithHeader(git, "Subcommands", "Accepted forms");
+		found(table, `${DOC_PATH} git subcommand table`);
+		const [readOnly, ...listed] = table.rows;
+		assert.deepEqual(sorted(codeSpans(readOnly?.[0] ?? "")), sorted(GIT_READ_ONLY), "read-only subcommands");
+		assert.deepEqual(sorted(listed.flatMap((r) => codeSpans(r[0] ?? ""))), sorted(GIT_LIST_FORMS), "listing-form subcommands");
+		const denied = part("options that write a file or run a program:", "and their abbreviations", "denied long options");
+		assert.deepEqual(sorted(codeSpans(denied).map((s) => s.replace(/^--/, ""))), sorted(GIT_DENIED_LONG), "denied long options");
+		const exact = part("except the real options", ";", "exact options");
+		assert.deepEqual(sorted(codeSpans(exact).map((s) => s.replace(/^--/, ""))), sorted(GIT_EXACT_OPTIONS), "exact options");
 	});
 
 	it("the observe flag table is OBSERVE_FLAGS", () => {

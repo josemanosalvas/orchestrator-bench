@@ -30,10 +30,8 @@ test('versions: Pi and Node versions in the README match package.json', () => {
   const pi = rootPkg.devDependencies['@earendil-works/pi-coding-agent'];
   const checks = [
     [/\bPi (\d+\.\d+\.\d+)/g, [pi], 'package.json devDependencies'],
-    [/needs Node (\d+\.\d+) or later/g, [minNode(rootPkg)], 'package.json engines'],
-    [/Pi extension: Pi [\d.]+ \(`@earendil-works\/pi-coding-agent`\) and Node (\d+\.\d+) or later/g, [minNode(rootPkg)], 'package.json engines'],
-    [/plain Node \((\d+\.\d+) or later\)/g, [minNode(evalsPkg)], 'evals/package.json engines'],
-    [/Benchmark: Node (\d+\.\d+) or later/g, [minNode(evalsPkg)], 'evals/package.json engines'],
+    [/Needs Node (\d+\.\d+) or later/g, [minNode(rootPkg)], 'package.json engines'],
+    [/benchmark needs Node (\d+\.\d+) or later/g, [minNode(evalsPkg)], 'evals/package.json engines'],
   ];
   for (const [re, want, src] of checks) {
     const matches = [...README.matchAll(re)];
