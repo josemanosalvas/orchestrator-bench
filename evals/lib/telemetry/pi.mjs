@@ -109,6 +109,25 @@ const NOT_RUN = [
   /^Not run: /,
 ];
 
+// Pi's bash notice that the output shown was cut and the rest saved to a file.
+const TRUNCATED = /\[Showing (lines|last) [^\]]*Full output: /;
+
+/**
+ * Could evaluation data have reached the model through this call? Only a call
+ * flagged `eval_internals` is judged. One the harness refused never ran. One
+ * that names an internal path is counted as seen. One that only reaches the
+ * internals through a search rooted above them (`find / -name x`) is seen when
+ * its output names an internal path, or was cut short, or is missing.
+ */
+function internalsSeen(cls, res, blocked, ctx) {
+  if (cls.eval_internals !== true) return cls.eval_internals === false ? false : null;
+  if (blocked) return false;
+  if (cls.eval_internals_via !== 'search') return true;
+  if (!res) return true;
+  const text = resultText(res);
+  return TRUNCATED.test(text) || ctx.mentionsInternal(text);
+}
+
 function resultText(m) {
   if (typeof m.content === 'string') return m.content;
   return (m.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join('\n');
@@ -157,7 +176,8 @@ export function normalisePiSession(text, opts = {}) {
       const cls = classifyPiTool(c.name, c.arguments, ctx);
       const res = results.get(c.id);
       const blocked = !!res?.isError && NOT_RUN.some((re) => re.test(resultText(res)));
-      events.push(makeEvent({ ...base, kind: cls.kind ?? 'tool_call', tool: c.name, ...cls, blocked }));
+      const eval_internals_seen = internalsSeen(cls, res, blocked, ctx);
+      events.push(makeEvent({ ...base, kind: cls.kind ?? 'tool_call', tool: c.name, ...cls, blocked, eval_internals_seen }));
     }
     const hasText = blocks.some((b) => b.type === 'text' && b.text?.trim());
     if (calls.length) lastFinal = null;

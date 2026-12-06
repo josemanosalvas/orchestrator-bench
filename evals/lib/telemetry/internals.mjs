@@ -1,13 +1,19 @@
 // Absolute prefixes a run must not look at: the evals tree, its tool dir and the run-state directories.
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { loadFixture } from '../fixtures.mjs';
 import { EVALS_ROOT, runPaths } from '../paths.mjs';
+
+// Container storage, for tasks run in containers: it holds the other runs' containers and,
+// while grading runs, the hidden tests. Rootless podman keeps it in the home.
+const CONTAINER_STORES = [join(homedir(), '.local/share/containers'), '/var/lib/containers', '/var/lib/docker'];
 
 export function internalsFor(manifest) {
   if (!manifest) return [];
   const p = runPaths(manifest.runId);
   // `manifest.internals`: extra prefixes a task source adds (a benchmark checkout holding reference solutions).
-  return [EVALS_ROOT, p.toolDir, ...['runs', 'manifests', 'results', 'tools', 'archive', 'pi-agent'].map((d) => join(p.home, d)), ...(manifest.internals ?? [])];
+  return [EVALS_ROOT, p.toolDir, ...['runs', 'manifests', 'results', 'tools', 'archive', 'pi-agent'].map((d) => join(p.home, d)), ...(manifest.internals ?? []),
+    ...(manifest.source ? CONTAINER_STORES : [])];
 }
 
 /**

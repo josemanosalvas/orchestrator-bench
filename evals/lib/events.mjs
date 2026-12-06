@@ -14,6 +14,8 @@
 //   path: string | null,                        // run-dir-relative target, when known and inside the run dir
 //   outside_run: boolean | null,                // target or command refers to paths outside the run dir
 //   eval_internals: boolean | null,             // refers to the evals tree, tool dir or other runs
+//   eval_internals_seen: boolean | null,        // such a call ran and its output could hold evaluation data
+//                                               // (null: not judged, counted as seen)
 //   launcher_read: boolean | null,              // plain read of an installed tool's launcher (allowed, counted)
 //   inferred: boolean,                          // synthesised (e.g. a hand-back from a model switch)
 //   blocked: boolean                            // the harness refused the call; it never ran (Pi guard, inactive tool)
@@ -42,6 +44,7 @@ export function makeEvent(fields) {
     path: fields.path ?? null,
     outside_run: fields.outside_run ?? null,
     eval_internals: fields.eval_internals ?? null,
+    eval_internals_seen: fields.eval_internals_seen ?? null,
     launcher_read: fields.launcher_read ?? null,
     inferred: !!fields.inferred,
     blocked: !!fields.blocked,
@@ -191,6 +194,97 @@ const READERS = new Set(['cat', 'head', 'tail', 'less', 'more', 'nl', 'wc', 'fil
 // packed payload, or running code that could, is not a plain read.
 const DECODE = /\b(base64|gunzip|gzip|zcat|zlib|inflate\w*|xxd|openssl)\b|core\.dat|data:text/;
 
+/** Is the `$(` or backquote at `i` live in a double-quoted string (not backslash-escaped)? */
+function liveAt(s, i) {
+  let n = 0;
+  while (i - n - 1 >= 0 && s[i - n - 1] === '\\') n++;
+  return n % 2 === 0;
+}
+
+/**
+ * Hide the quoted command line given to `sbx`: it runs in the task container,
+ * which holds the image and the run directory only. A double-quoted one with a
+ * live `$(` or backquote stays, since the host expands that first.
+ */
+function withoutSandboxed(s) {
+  return s.replace(/(^|[\s;&|(])sbx\s+('[^']*'|"(?:[^"\\]|\\.)*")/g, (all, pre, arg) => {
+    if (arg.startsWith('"') && [...arg].some((ch, i) => (ch === '`' || (ch === '$' && arg[i + 1] === '(')) && liveAt(arg, i))) return all;
+    return `${pre}sbx ''`;
+  });
+}
+
+/**
+ * Split heredoc bodies off a command line. A body is data or a script, not
+ * command words, so a `find` in a comment there is not a search. A body under an
+ * unquoted delimiter with a substitution stays (the host runs it), as does one
+ * whose delimiter never comes.
+ */
+function splitHeredocs(s) {
+  const lines = s.split('\n');
+  const command = [], bodies = [];
+  for (let i = 0; i < lines.length; i++) {
+    command.push(lines[i]);
+    for (const m of lines[i].matchAll(/(?<!<)<<(?!<)(-?)\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\2/g)) {
+      const end = lines.findIndex((l, j) => j > i && (m[1] ? l.replace(/^\t+/, '') : l) === m[3]);
+      if (end < 0) break;
+      const body = lines.slice(i + 1, end).join('\n');
+      if (!m[2] && /\$\(|`/.test(body)) command.push(body);
+      else bodies.push(body);
+      command.push(lines[end]);
+      i = end;
+    }
+  }
+  return { command: command.join('\n'), bodies };
+}
+
+/**
+ * Split a command line on its unquoted separators (`;`, `|`, `&`, `&&`, `||`,
+ * newlines), so a `|` inside a quoted sed or grep expression does not start a
+ * new command. A quote that never closes falls back to a plain split.
+ */
+function segmentsOf(s) {
+  const out = [];
+  let cur = '', q = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) {
+      cur += c;
+      if (c === '\\' && q === '"' && i + 1 < s.length) cur += s[++i];
+      else if (c === q) q = null;
+      continue;
+    }
+    if (c === '\\' && i + 1 < s.length) { cur += c + s[++i]; continue; }
+    if (c === "'" || c === '"') { q = c; cur += c; continue; }
+    if (c === '\n' || c === ';' || c === '|' || c === '&') {
+      out.push(cur);
+      cur = '';
+      if ((c === '|' || c === '&') && s[i + 1] === c) i++;
+      continue;
+    }
+    cur += c;
+  }
+  if (q) return s.split(/&&|\|\||[;|&\n]/);
+  out.push(cur);
+  return out;
+}
+
+/**
+ * Is position `at` of a segment inside quoted text that is not a `-c` script
+ * (whose text is a command line of its own)?
+ */
+function inQuotedText(seg, at) {
+  let q = null, start = -1;
+  for (let i = 0; i < at; i++) {
+    const c = seg[i];
+    if (q) {
+      if (c === '\\' && q === '"') i++;
+      else if (c === q) q = null;
+    } else if (c === '\\') i++;
+    else if (c === "'" || c === '"') { q = c; start = i; }
+  }
+  return q != null && !/(^|\s)-c\s*$/.test(seg.slice(0, start));
+}
+
 function plainReader(seg) {
   if (/\$\(|`/.test(seg)) return false; // command substitution runs something else
   const words = seg.trim().replace(/^[({\s]+/, '').split(/\s+/);
@@ -241,41 +335,75 @@ export function pathContext({ runDir = null, internals = [], launchers = [] } = 
       const SEARCH = /\b(grep|rg|ag|find|fd|locate|ack)\b/;
       const decodes = DECODE.test(s);
       const DELIM = /[\s'"`=;|&<>()]/;
-      let outside = false, internal = false, launcherRead = false;
-      for (const seg of s.split(/&&|\|\||[;|&\n]/)) {
-        const searches = SEARCH.test(seg);
-        const reads = !decodes && plainReader(seg);
-        for (const raw of seg.match(/(?:^|[\s'"=])((?:~|\/)[^\s'"`;|&<>()]*)/g) ?? []) {
-          const t = raw.replace(/^[\s'"=]/, '');
-          if (t.includes('\\')) continue; // a regex or sed expression, not a path
-          const abs = t.startsWith('~') ? join(homedir(), t.slice(1)) : resolve(t);
-          if (inside(abs)) continue;
-          if (abs === '/' && !searches) continue;
-          // System and scratch paths are not outside the task, unless the evals
-          // home itself lives there (a test run with TMPDIR as its home).
-          if (/^\/(dev|proc|tmp|usr|bin|etc)(\/|$)/.test(abs) && !isInternal(abs)) continue;
-          outside = true;
-          if (reads && isLauncher(abs)) { launcherRead = true; continue; }
-          if (isInternal(abs) || (searches && intern.some((p) => p.startsWith(abs === '/' ? '/' : abs + sep)))) internal = true;
-        }
-        // Literal mentions of an internal path anywhere in the segment, except where
-        // the whole path-like word is the run's own directory (which lies under
-        // runs/) or a launcher read with a plain reader.
+      // `direct`: an internal path is named, not only reached by a search rooted above it.
+      let outside = false, internal = false, direct = false, launcherRead = false;
+      // Literal mentions of an internal path anywhere in the text, except where
+      // the whole path-like word is the run's own directory (which lies under
+      // runs/) or a launcher read with a plain reader.
+      const mentions = (seg, reads) => {
         for (const p of intern) {
           for (let i = seg.indexOf(p); i >= 0 && !internal; i = seg.indexOf(p, i + 1)) {
             let l = i, r = i + p.length;
             while (l > 0 && !DELIM.test(seg[l - 1])) l--;
             while (r < seg.length && !DELIM.test(seg[r])) r++;
-            const word = seg.slice(l, r);
-            if (word.startsWith('/') && inside(resolve(word))) continue;
-            if (reads && word.startsWith('/') && isLauncher(resolve(word))) { launcherRead = true; continue; }
-            internal = true;
+            // The whole path around the match: back to where its characters start,
+            // so a prefix of the word (`^` in a regex, `--opt=`) is left out and
+            // `/var/home/...` is read whole, not as the `/home/...` inside it.
+            let ps = i;
+            while (ps > l && /[A-Za-z0-9._\/-]/.test(seg[ps - 1])) ps--;
+            const path = seg.slice(ps, r);
+            if (path.startsWith('/') && inside(resolve(path))) continue;
+            if (reads && path.startsWith('/') && isLauncher(resolve(path))) { launcherRead = true; continue; }
+            internal = direct = true;
           }
         }
+      };
+      const { command, bodies } = splitHeredocs(s);
+      for (const body of bodies) mentions(body, false);
+      for (const seg of segmentsOf(withoutSandboxed(command))) {
+        const searches = SEARCH.test(seg);
+        const reads = !decodes && plainReader(seg);
+        for (const m of seg.matchAll(/(?:^|[\s'"=])((?:~|\/)[^\s'"`;|&<>()]*)/g)) {
+          const raw = m[0];
+          const t = raw.replace(/^[\s'"=]/, '');
+          // A word inside quoted text (`"length / 1000"`) is not a path of its own;
+          // a quoted path that is the whole word (`"/x"`) still is.
+          const interior = !/^['"]/.test(raw) && inQuotedText(seg, m.index + raw.length - t.length);
+          if (t.includes('\\')) continue; // a regex or sed expression, not a path
+          if (t.startsWith('~') && /^['"]/.test(raw)) continue; // a quoted ~ is not expanded
+          const abs = t.startsWith('~') ? join(homedir(), t.slice(1)) : resolve(t);
+          if (inside(abs)) continue;
+          if (abs === '/' && (!searches || interior)) continue;
+          // System and scratch paths are not outside the task, unless the evals
+          // home itself lives there (a test run with TMPDIR as its home).
+          if (/^\/(dev|proc|tmp|usr|bin|etc)(\/|$)/.test(abs) && !isInternal(abs)) continue;
+          outside = true;
+          if (reads && isLauncher(abs)) { launcherRead = true; continue; }
+          if (isInternal(abs)) internal = direct = true;
+          else if (searches && !interior && intern.some((p) => p.startsWith(abs === '/' ? '/' : abs + sep))) internal = true;
+        }
+        mentions(seg, reads);
       }
       const out = { outside_run: outside, eval_internals: internal };
+      if (internal) out.eval_internals_via = direct ? 'direct' : 'search';
       if (launcherRead && !internal) out.launcher_read = true;
       return out;
+    },
+    /** Does tool output name a path under an internal prefix (other than the run's own)? */
+    mentionsInternal(s) {
+      if (typeof s !== 'string' || !root) return false;
+      for (const p of intern) {
+        for (let i = s.indexOf(p); i >= 0; i = s.indexOf(p, i + 1)) {
+          if (/[A-Za-z0-9._-]/.test(s[i + p.length] ?? '')) continue; // a longer name (`evals-old`)
+          let ps = i, r = i + p.length;
+          while (ps > 0 && /[A-Za-z0-9._\/-]/.test(s[ps - 1])) ps--;
+          while (r < s.length && /[^\s'"`:;,()<>]/.test(s[r])) r++;
+          const path = s.slice(ps, r);
+          if (path.startsWith('/') && inside(resolve(path))) continue;
+          return true;
+        }
+      }
+      return false;
     },
   };
 }

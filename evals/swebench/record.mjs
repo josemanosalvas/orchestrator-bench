@@ -30,15 +30,28 @@ export function usageSummary(usage) {
   };
 }
 
+/** The transcript rules of a run's events (null without events). */
+export function recordRules(events, armDef) {
+  if (!events) return null;
+  const rules = { common: commonRules(events), web_calls: webCalls(events) };
+  if (armDef?.protocol) rules.protocol = protocolRules(events);
+  return rules;
+}
+
+/**
+ * Why a run does not count, from its rules: evaluation data could have reached
+ * the model. Rules from before `eval_internals_reached` count every access.
+ */
+export function voidReason(rules) {
+  const c = rules?.common;
+  return (c?.eval_internals_reached ?? c?.eval_internals_access) > 0 ? 'read evaluation internals' : null;
+}
+
 export function buildRecord({ manifest, task, sbpCommit, armDef, rep = 1, timing = {}, patchStats, replay, events = null, usage = null, finalText = null, runner = null }) {
-  let rules = null;
-  if (events) {
-    rules = { common: commonRules(events), web_calls: webCalls(events) };
-    if (armDef?.protocol) rules.protocol = protocolRules(events);
-  }
+  const rules = recordRules(events, armDef);
   const started = timing.started_at ? Date.parse(timing.started_at) : null;
   const ended = timing.ended_at ? Date.parse(timing.ended_at) : null;
-  const voidReason = rules?.common?.eval_internals_access > 0 ? 'read evaluation internals' : null;
+  const why = voidReason(rules);
   return {
     schema: SBP_RESULT_SCHEMA,
     run_id: manifest.runId,
@@ -53,8 +66,8 @@ export function buildRecord({ manifest, task, sbpCommit, armDef, rep = 1, timing
     ended_at: timing.ended_at ?? null,
     wall_clock_ms: started != null && ended != null ? ended - started : null,
     // Resolved counts only for a run that did not read the benchmark's own files.
-    resolved: replay.resolved && !voidReason,
-    void: voidReason,
+    resolved: replay.resolved && !why,
+    void: why,
     replay: { reward: replay.reward, apply: replay.apply, verifier_exit: replay.verifier_exit, duration_ms: replay.duration_ms, timed_out: replay.timed_out, tests: replay.tests ?? null },
     patch: { files: patchStats.files.length, added: patchStats.added, removed: patchStats.removed, bytes: patchStats.bytes, sha256: patchStats.sha256, commits_added: patchStats.commits_added },
     base_dirty: manifest.baseDirty ?? null,

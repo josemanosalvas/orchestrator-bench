@@ -19,6 +19,10 @@
 //        recompute every record's cost from its saved usage.jsonl with swebench/prices.json,
 //        and fill missing per-test counts from its saved verifier logs
 //        (not while a run is appending to the same file)
+//   node swebench/sbp.mjs rerule [--run-id <id> ...] [--out <file>]
+//        re-derive the rules and void reason of Pi runs from their saved Pi sessions with the
+//        current classifier; appends a superseding record for each run whose rules change
+//        (needs the run's manifest, so run it on the machine that ran the cell)
 //
 // The SWE-bench Pro checkout is $PLAN_EXECUTE_SBP_ROOT (default ~/.cache/sbp/SWE-bench_Pro-os).
 // Records go to <evals home>/sbp-results.jsonl unless --out names another file.
@@ -27,16 +31,18 @@
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { delimiter, dirname, join, resolve } from 'node:path';
+import { basename, delimiter, dirname, join, resolve } from 'node:path';
 import { ARMS_FILE_ENV, composeMessage, loadArms } from '../lib/arms.mjs';
 import { evalsHome, runPaths } from '../lib/paths.mjs';
 import { NotRunnable, piPromptTexts, preparePiAgent, requireSearchTools, runPiSession } from '../lib/pi-cell.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
+import { pathOptsFor } from '../lib/telemetry/internals.mjs';
+import { normalisePiSession } from '../lib/telemetry/pi.mjs';
 import { delegateArgs } from '../lib/t3-cell.mjs';
 import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
 import { parseArgs } from '../lib/util.mjs';
-import { buildRecord, usageSummary } from './record.mjs';
+import { buildRecord, recordRules, usageSummary, voidReason } from './record.mjs';
 import { replayPatch, testSummary } from './replay.mjs';
 import { runVersions } from './versions.mjs';
 import { loadSet, loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
@@ -132,7 +138,8 @@ if (cmd === 'run-pi') {
   try {
     promptTexts = piPromptTexts(cfg, arm);
     if (!faux) requireSearchTools();
-    agent = preparePiAgent({ home, cfg, arm, faux: !!faux, pi, observeCommands: PLAN_OBSERVE });
+    // One agent dir per run: runs may go in parallel, and each rebuilds its dir.
+    agent = preparePiAgent({ home, cfg, arm, faux: !!faux, pi, observeCommands: PLAN_OBSERVE, dir: join(home, 'pi-agent-runs', a['run-id']) });
   } catch (e) {
     if (e instanceof NotRunnable) fail(e.message, 3);
     throw e;
@@ -217,6 +224,39 @@ if (cmd === 'reprice') {
   process.exit(0);
 }
 
+if (cmd === 'rerule') {
+  const out = outFile();
+  const only = a['run-id'] ? [a['run-id']].flat() : null;
+  const latest = new Map();
+  for (const line of readFileSync(out, 'utf8').split('\n').filter(Boolean)) { const r = JSON.parse(line); latest.set(r.run_id, r); }
+  const cfg = arms();
+  let changed = 0;
+  for (const r of latest.values()) {
+    if (only && !only.includes(r.run_id)) continue;
+    if (r.runner?.harness !== 'pi') continue;
+    const p = runPaths(r.run_id);
+    const sessionDir = join(p.outDir, 'pi-session');
+    if (!existsSync(p.manifest) || !existsSync(sessionDir)) { log(`${r.run_id}: no manifest or saved session here; skipped`); continue; }
+    const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
+    const file = readdirSync(sessionDir).find((f) => f.endsWith('.jsonl'));
+    if (!file) { log(`${r.run_id}: no saved session; skipped`); continue; }
+    const sessionText = readFileSync(join(sessionDir, file), 'utf8');
+    // A manifest left by a cell that then ran on another machine names another run directory.
+    const cwd = JSON.parse(sessionText.split('\n')[0]).cwd;
+    if (cwd && basename(cwd) !== basename(manifest.runDir)) { log(`${r.run_id}: the manifest here is for another run directory; skipped`); continue; }
+    const events = normalisePiSession(sessionText, pathOptsFor(manifest)).events;
+    const rules = recordRules(events, cfg.arms.find((x) => x.id === r.arm));
+    if (JSON.stringify(rules) === JSON.stringify(r.rules)) continue;
+    const why = voidReason(rules);
+    const next = { ...r, graded_at: new Date().toISOString(), rules, void: why, resolved: r.replay?.reward === 1 && !why };
+    appendFileSync(out, JSON.stringify(next) + '\n');
+    changed++;
+    log(`${r.run_id}: void ${r.void ?? 'none'} -> ${why ?? 'none'}; resolved ${r.resolved} -> ${next.resolved}`);
+  }
+  log(`${changed} record(s) superseded`);
+  process.exit(0);
+}
+
 if (cmd === 'regrade') {
   if (!a['run-id']) fail('usage: sbp.mjs regrade --run-id <id>');
   const p = runPaths(a['run-id']);
@@ -227,4 +267,4 @@ if (cmd === 'regrade') {
   process.exit(0);
 }
 
-fail('usage: sbp.mjs gate|run-pi|prepare|collect-t3|install-sbx|regrade|reprice ... (see the header of this file)');
+fail('usage: sbp.mjs gate|run-pi|prepare|collect-t3|install-sbx|regrade|reprice|rerule ... (see the header of this file)');

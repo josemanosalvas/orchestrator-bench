@@ -12,7 +12,8 @@ export const ARM_EXTENSION_KEYS = ['bashGuard', 'plannerPromptPath', 'executorPr
  * The public arms (`config/arms.json`), plus the arms of an external file when one is named
  * (`armsFile`, default `$PLAN_EXECUTE_EVALS_ARMS_FILE`). The external file is
  * `{ "arms": [ ... ] }` with arms in the public format; their ids must be new, and relative
- * prompt paths in their `extension` block are relative to that file.
+ * prompt paths in their `extension` block are relative to that file. Its optional
+ * `t3.targets` gives the `delegate_task` targets of its own T3 arms.
  */
 export function loadArms(file = join(CONFIG_DIR, 'arms.json'), { armsFile = process.env[ARMS_FILE_ENV] || null } = {}) {
   const cfg = JSON.parse(readFileSync(file, 'utf8'));
@@ -33,11 +34,17 @@ export function loadArms(file = join(CONFIG_DIR, 'arms.json'), { armsFile = proc
     const path = resolve(armsFile);
     const ext = JSON.parse(readFileSync(path, 'utf8'));
     if (!ext || !Array.isArray(ext.arms)) throw new Error(`${path}: expected { "arms": [ ... ] }`);
-    const unknown = Object.keys(ext).filter((k) => k !== 'arms' && k !== 'note');
-    if (unknown.length) throw new Error(`${path}: unknown key(s) ${unknown.join(', ')} (only "arms" and "note")`);
+    const unknown = Object.keys(ext).filter((k) => !['arms', 'note', 't3'].includes(k));
+    if (unknown.length) throw new Error(`${path}: unknown key(s) ${unknown.join(', ')} (only "arms", "note" and "t3")`);
+    const own = new Set();
     for (const a of ext.arms) {
       if (cfg.arms.some((x) => x.id === a?.id)) throw new Error(`${path}: arm id ${JSON.stringify(a?.id)} is already defined`);
       cfg.arms.push(prepare(a, dirname(path), path));
+      own.add(a.id);
+    }
+    for (const [id, t] of Object.entries(ext.t3?.targets ?? {})) {
+      if (!own.has(id)) throw new Error(`${path}: t3 target ${JSON.stringify(id)} is not an arm of this file`);
+      cfg.t3 = { ...cfg.t3, targets: { ...cfg.t3?.targets, [id]: t } };
     }
     cfg.armsFile = path;
   }

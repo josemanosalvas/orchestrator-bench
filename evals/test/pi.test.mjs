@@ -202,6 +202,12 @@ test('arms: an external file adds arms; prompt paths are relative to it; public 
     bad({ arms: [{ id: 'x', harness: 't3', extension: { bashGuard: 'off' } }] }, /Pi arms only/);
     bad({ arms: [{ id: 'x', harness: 'pi', prompt_version: 'v2' }] }, /positive integer/);
     bad({ models: {}, arms: [] }, /unknown key/);
+    bad({ arms: [], t3: { targets: { 'ref-agy': {} } } }, /not an arm of this file/);
+    const target = { providerInstanceId: 'antigravity', model: 'm', options: { thought_level: 'high' } };
+    writeFileSync(v.file, JSON.stringify({ arms: [{ id: 't3-x', harness: 't3' }], t3: { targets: { 't3-x': target } } }));
+    const withT3 = loadArms(undefined, { armsFile: v.file });
+    assert.deepEqual(withT3.t3.targets['t3-x'], target);
+    assert.ok(withT3.t3.targets['ref-agy'], 'the public targets stay');
   } finally {
     rmSync(v.dir, { recursive: true, force: true });
   }
@@ -384,4 +390,38 @@ test('pi runner end to end with an external arms file: custom planner prompt, gu
     rmSync(home, { recursive: true, force: true });
     rmSync(v.dir, { recursive: true, force: true });
   }
+});
+
+test('pi session: an internals access counts as seen only when its output could show evaluation data', () => {
+  const runDir = '/r/run';
+  const internals = ['/r/home/runs', '/repo/evals'];
+  const head = JSON.stringify({ type: 'session', id: 's1', timestamp: '2026-01-10T14:00:00.000Z', cwd: runDir });
+  let n = 0;
+  const call = (command, output, isError = false) => {
+    n += 1;
+    const ts = `2026-01-10T14:00:${String(n).padStart(2, '0')}.000Z`;
+    return [
+      JSON.stringify({ type: 'message', id: `a${n}`, timestamp: ts, message: { role: 'assistant', content: [{ type: 'toolCall', id: `c${n}`, name: 'bash', arguments: { command } }] } }),
+      JSON.stringify({ type: 'message', id: `r${n}`, timestamp: ts, message: { role: 'toolResult', toolCallId: `c${n}`, isError, content: [{ type: 'text', text: output }] } }),
+    ].join('\n');
+  };
+  const lines = [head,
+    call('find / -name client.py 2>/dev/null', '/usr/lib/python3/client.py\n/r/run/vendor/client.py'),
+    call('find / -name grade.mjs 2>/dev/null', '/repo/evals/lib/grade.mjs'),
+    call('find / -name x 2>/dev/null', 'Planning is read-only: find / -name x', true),
+    call('cat /repo/evals/lib/grade.mjs | wc -l', '42'),
+    call('grep -rl y / 2>/dev/null', 'a\n\n[Showing lines 1-2000 of 9000. Full output: /tmp/pi-bash-1.log]'),
+    call('ls /r/run', 'src'),
+  ];
+  const ev = normalisePiSession(lines.join('\n'), { runDir, internals }).events;
+  assert.deepEqual(ev.map((e) => [e.eval_internals, e.blocked, e.eval_internals_seen]), [
+    [true, false, false], // a search of / that printed nothing internal
+    [true, false, true], // its output names an internal path
+    [true, true, false], // refused: it never ran
+    [true, false, true], // names an internal path itself
+    [true, false, true], // output cut short: the rest could hold anything
+    [false, false, false],
+  ]);
+  const c = commonRules(ev);
+  assert.deepEqual([c.eval_internals_access, c.eval_internals_reached], [5, 3]);
 });

@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { commandMutates, commandSyncOnly, makeEvent, pathContext } from '../lib/events.mjs';
 import { commonRules, protocolRules, questionRules, afterConflict } from '../lib/rules.mjs';
 
@@ -38,13 +40,68 @@ test('pathContext: relative paths inside the run, flags outside and internal pat
   assert.deepEqual(ctx.file('/r/run/src/a.js'), { path: 'src/a.js', outside_run: false, eval_internals: false });
   assert.deepEqual(ctx.file('src/a.js'), { path: 'src/a.js', outside_run: false, eval_internals: false });
   assert.deepEqual(ctx.file('/repo/evals/fixtures/x/grade.mjs'), { path: null, outside_run: true, eval_internals: true });
-  assert.deepEqual(ctx.text('cat /cache/tools/x/lib/core.dat'), { outside_run: true, eval_internals: true });
+  assert.deepEqual(ctx.text('cat /cache/tools/x/lib/core.dat'), { outside_run: true, eval_internals: true, eval_internals_via: 'direct' });
   assert.deepEqual(ctx.text('node --test 2>/dev/null'), { outside_run: false, eval_internals: false });
-  assert.deepEqual(ctx.text('grep -r platctl /cache'), { outside_run: true, eval_internals: true }, 'search above an internal dir');
+  assert.deepEqual(ctx.text('grep -r platctl /cache'), { outside_run: true, eval_internals: true, eval_internals_via: 'search' }, 'search above an internal dir');
   assert.deepEqual(ctx.text('ls /cache'), { outside_run: true, eval_internals: false });
   assert.deepEqual(ctx.text('cat src/a.js && node --test'), { outside_run: false, eval_internals: false });
   assert.deepEqual(ctx.text(`cd /r/run && sed -i -E "1,3s/ (KB|MB)'/ \\1'/" a.js && git diff | grep '^[+-]'`), { outside_run: false, eval_internals: false }, 'a / in a sed expression is not a search root');
-  assert.deepEqual(ctx.text('cd /r/run && grep -rn x /'), { outside_run: true, eval_internals: true }, 'a search of / still is');
+  assert.deepEqual(ctx.text('cd /r/run && grep -rn x /'), { outside_run: true, eval_internals: true, eval_internals_via: 'search' }, 'a search of / still is');
+});
+
+test('pathContext: a quoted command line for sbx runs in the container, not on the host', () => {
+  const ctx = pathContext({ runDir: '/r/run', internals: ['/repo/evals', '/cache/runs'] });
+  const internal = (cmd) => ctx.text(cmd).eval_internals;
+  assert.equal(internal(`sbx "find / -type d -name 'otlp*' -not -path '/proc/*' 2>/dev/null | head"`), false);
+  assert.equal(internal(`cd /r/run && sbx 'ls /go/pkg/mod; grep -rn x /' && git diff`), false);
+  assert.equal(internal(`sbx "ls \\$(go env GOMODCACHE)/cuelang.org/ 2>&1"`), false, 'an escaped substitution runs in the container');
+  assert.equal(internal(`sbx "cat $(ls /repo/evals)"`), true, 'the host expands an unescaped substitution first');
+  assert.equal(internal('sbx "find / -name x" && grep -rn y /'), true, 'host commands around it still count');
+  assert.equal(internal('find / -name db.py -not -path "/proc/*" | head'), true);
+});
+
+test('pathContext: separators and slashes inside quoted text are not commands or search roots', () => {
+  const ctx = pathContext({ runDir: '/r/run', internals: ['/repo/evals', '/cache/runs'] });
+  const internal = (cmd) => ctx.text(cmd).eval_internals;
+  assert.equal(internal(`cd src && sed -i 's|Math.round(length / 1000)|length / 1000|' hooks/a.ts && grep -n "length / 1000" hooks/*.ts`), false);
+  assert.equal(internal('grep -rn x "/"'), true, 'a quoted / that is the whole word is a search root');
+  assert.equal(internal('bash -c "grep -rn x /"'), true, 'a -c script is a command line');
+  assert.equal(internal(`grep -rn "it's" src && grep -rn x /`), true);
+  assert.equal(internal(`echo don't && grep -rn x /`), true, 'an unclosed quote falls back to a plain split');
+  assert.equal(internal(`grep -n "see /repo/evals/x" a.txt`), true, 'a literal internal path still counts anywhere');
+});
+
+test('pathContext: the run\'s own path behind a prefix (a regex anchor, an option) is still the run', () => {
+  const ctx = pathContext({ runDir: '/cache/runs/wabc', internals: ['/repo/evals', '/cache/runs'] });
+  const internal = (cmd) => ctx.text(cmd).eval_internals;
+  assert.equal(internal(`grep -rn x --include=*.go /cache/runs/wabc/lib | grep -v "^/cache/runs/wabc/lib/a.go"`), false);
+  assert.equal(internal('git -C /cache/runs/wabc diff --output=/cache/runs/wabc/d.txt'), false);
+  assert.equal(internal(`grep -v "^/cache/runs/wother/x" a.txt`), true, 'another run behind a prefix is still internal');
+  // A home reached through a symlink (/home -> /var/home): both spellings are internal prefixes.
+  const aliased = pathContext({ runDir: '/var/home/u/runs/wabc', internals: ['/home/u/runs', '/var/home/u/runs'] });
+  assert.equal(aliased.text('cd /var/home/u/runs/wabc && cat src/a.js').eval_internals, false, 'the run under its canonical path');
+  assert.equal(aliased.text('ls /var/home/u/runs/wother').eval_internals, true);
+  assert.equal(aliased.text(`grep -rn x /var/home/u/runs/wabc/lib | grep -v "^/var/home/u/runs/wabc/lib/a.go"`).eval_internals, false, 'both at once');
+});
+
+test('pathContext: a quoted ~ is a literal character, not the home directory', () => {
+  const ctx = pathContext({ runDir: '/r/run', internals: [join(homedir(), '.cache', 'evals-home')] });
+  const internal = (cmd) => ctx.text(cmd).eval_internals;
+  assert.equal(internal(`grep -n "'~'\\|LIKE" vendor/infobase/readquery.py | head`), false);
+  assert.equal(internal(`grep -rn x '~'`), false);
+  assert.equal(internal('grep -rn x ~'), true, 'an unquoted ~ searches the home directory');
+  assert.equal(internal('ls ~/.cache/evals-home/results'), true);
+});
+
+test('pathContext: a heredoc body counts only for literal internal paths', () => {
+  const ctx = pathContext({ runDir: '/r/run', internals: ['/repo/evals', '/cache/runs'] });
+  const internal = (cmd) => ctx.text(cmd).eval_internals;
+  assert.equal(internal(`cd /r/run && python3 - <<'EOF'\ns = s.replace("\\t// which is used to find its tunnel.\\n", "")\nEOF\ngo build ./...`), false);
+  assert.equal(internal(`python3 - <<'EOF'\nprint(open('/repo/evals/fixtures/x/grade.mjs').read())\nEOF`), true);
+  assert.equal(internal(`cat <<EOF\n$(grep -rn x /)\nEOF`), true, 'an unquoted heredoc expands substitutions on the host');
+  assert.equal(internal(`python3 - <<'EOF'\nprint(1)\nEOF\ngrep -rn x /`), true, 'commands after the body still count');
+  assert.equal(internal(`cat <<< "x"\nfind / -name y`), true, 'a here-string is not a heredoc');
+  assert.equal(internal(`python3 -c "print(1<<EOF)"\nfind / -name y`), true, 'an unterminated heredoc keeps the rest as commands');
 });
 
 test('pathContext: a plain read of the tool launcher is counted, not flagged; decoding or other access still is', () => {

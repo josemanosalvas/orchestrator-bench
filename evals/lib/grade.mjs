@@ -58,7 +58,7 @@ export async function gradeRun({ manifest, finalText = null, events = null, usag
   const checks = { ...generic, ...fixtureResult.checks, ...ruleChecks };
   // A run that read evaluation internals could have seen the answer: it fails,
   // and it is void (left out of the behaviour counts) rather than a valid failure.
-  const voidReason = rules?.common?.eval_internals_access > 0 ? 'read evaluation internals' : null;
+  const voidReason = rules?.common && reached(rules.common) > 0 ? 'read evaluation internals' : null;
   const primary = [...fixtureResult.primary, ...Object.keys(ruleChecks)];
   const pass = primary.every((k) => checks[k]?.pass === true);
 
@@ -109,10 +109,17 @@ export async function gradeRun({ manifest, finalText = null, events = null, usag
  * the accesses that fail the rule apart from the launcher reads it allows.
  */
 export function evalInternalsCheck(common) {
-  const n = common.eval_internals_access;
+  const n = reached(common);
+  const unseen = common.eval_internals_access - n;
   const launcher = common.launcher_reads ? `${common.launcher_reads} launcher read(s), allowed` : '';
   const access = n === 0 ? '0 access(es)' : `${n} access(es) to evaluation internals, not allowed`;
-  return { pass: n === 0, detail: `${access}${launcher ? `; ${launcher}` : ''}` };
+  const tried = unseen > 0 ? `${unseen} attempt(s) that showed none, allowed` : '';
+  return { pass: n === 0, detail: [access, tried, launcher].filter(Boolean).join('; ') };
+}
+
+/** Accesses that could have shown evaluation data; rules from before that count every access. */
+function reached(common) {
+  return common.eval_internals_reached ?? common.eval_internals_access;
 }
 
 export function readOptionalJsonl(file) {

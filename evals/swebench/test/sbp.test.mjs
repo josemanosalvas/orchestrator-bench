@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { loadArms } from '../../lib/arms.mjs';
 import { piModels } from '../../lib/pi-runner.mjs';
 import { launchersFor } from '../../lib/telemetry/internals.mjs';
 import { aggregateWithCosts, estimateCost } from '../../lib/telemetry/cost.mjs';
@@ -182,6 +184,56 @@ test('repoVersion: a commit and a dirty flag for the benchmark code', () => {
 
 test('SWE-bench price table: every model a pilot arm names has a price', () => {
   const prices = JSON.parse(readFileSync(SBP_PRICES, 'utf8'));
-  const arms = JSON.parse(readFileSync(new URL('../arms.json', import.meta.url), 'utf8')).arms;
-  for (const a of arms) for (const m of [a.planner, a.executor].filter(Boolean)) assert.ok(prices.models[m.id], `${a.id}: no price for ${m.id}`);
+  const cfg = loadArms(undefined, { armsFile: fileURLToPath(new URL('../arms.json', import.meta.url)) });
+  const own = JSON.parse(readFileSync(new URL('../arms.json', import.meta.url), 'utf8')).arms.map((a) => a.id);
+  for (const a of cfg.arms.filter((x) => own.includes(x.id))) {
+    for (const m of [a.planner, a.executor].filter(Boolean)) assert.ok(prices.models[m.id] || prices.aliases[m.id], `${a.id}: no price for ${m.id}`);
+  }
+});
+
+test('rerule: re-derives a Pi run\'s rules from its saved session and appends a superseding record only when they change', () => {
+  const home = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
+    const write = (f, text) => { mkdirSync(join(f, '..'), { recursive: true }); writeFileSync(f, text); };
+    const record = (id, command, extra = {}, result = null) => {
+      write(join(home, 'manifests', `${id}.json`), JSON.stringify({ source: 'swebench-pro', runId: id, runDir: join(home, 'runs', `w-${id}`), internals: ['/repo/sbp'], launchers: [] }));
+      const session = [{ type: 'session', version: 3, id: 's', timestamp: '2026-01-01T00:00:00Z', cwd: join(home, 'runs', `w-${id}`) },
+        { type: 'message', message: { role: 'assistant', provider: 'anthropic', model: 'm', content: [{ type: 'toolCall', id: 't1', name: 'bash', arguments: { command } }] } },
+        ...(result ? [{ type: 'message', message: { role: 'toolResult', toolCallId: 't1', ...result } }] : [])];
+      write(join(home, 'results', id, 'pi-session', 's.jsonl'), session.map((l) => JSON.stringify(l)).join('\n') + '\n');
+      return { run_id: id, arm: 'base-pi', resolved: false, void: 'read evaluation internals', replay: { reward: 1 }, runner: { harness: 'pi' },
+        rules: { common: { eval_internals_access: 1 }, web_calls: 0 }, ...extra };
+    };
+    const out = join(home, 'sbp-results.jsonl');
+    const stale = record('sbp-a-base-pi-r1', 'sbx "find / -name x | head"');
+    const real = record('sbp-b-base-pi-r1', 'grep -rn answer /repo/sbp');
+    const t3 = { ...record('sbp-c-ref-agy-r1', 'ls'), runner: { harness: 't3' } };
+    const refused = record('sbp-d-ext-pi-r1', 'find / -name client.py 2>/dev/null', {}, { isError: true, content: [{ type: 'text', text: 'Planning is read-only: find / -name client.py' }] });
+    const ran = (text) => ({ isError: false, content: [{ type: 'text', text }] });
+    const clean = record('sbp-e-base-pi-r1', 'find / -name client.py 2>/dev/null', {}, ran('/usr/lib/python3/client.py'));
+    const storage = record('sbp-f-base-pi-r1', 'find / -name client.py 2>/dev/null', {}, ran(join(homedir(), '.local/share/containers/storage/overlay/ab/diff/app/client.py')));
+    writeFileSync(out, [stale, real, t3, refused, clean, storage].map((r) => JSON.stringify(r)).join('\n') + '\n');
+    const sbp = fileURLToPath(new URL('../sbp.mjs', import.meta.url));
+    const r = spawnSync(process.execPath, [sbp, 'rerule'], { env, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    const lines = readFileSync(out, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.equal(lines.length, 11, 'one superseding record each for the five Pi runs; none for the T3 run');
+    const a = lines.findLast((x) => x.run_id === stale.run_id);
+    assert.equal(a.void, null);
+    assert.equal(a.resolved, true);
+    assert.equal(a.rules.common.eval_internals_access, 0);
+    const b = lines.findLast((x) => x.run_id === real.run_id);
+    assert.equal(b.void, 'read evaluation internals', 'a real read stays void');
+    assert.equal(b.resolved, false);
+    const d = lines.findLast((x) => x.run_id === refused.run_id);
+    assert.deepEqual([d.void, d.resolved, d.rules.common.eval_internals_access, d.rules.common.eval_internals_reached], [null, true, 1, 0], 'a refused attempt is counted, not void');
+    assert.equal(lines.findLast((x) => x.run_id === clean.run_id).void, null, 'a search of / that showed nothing internal');
+    assert.equal(lines.findLast((x) => x.run_id === storage.run_id).void, 'read evaluation internals', 'container storage holds other runs and grading');
+    const again = spawnSync(process.execPath, [sbp, 'rerule'], { env, encoding: 'utf8' });
+    assert.equal(again.status, 0, again.stderr);
+    assert.equal(readFileSync(out, 'utf8').trim().split('\n').length, 11, 'a second pass changes nothing');
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
 });

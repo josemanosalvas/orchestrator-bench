@@ -24,11 +24,12 @@ export function requireSearchTools() {
 }
 
 /**
- * Rebuild the shared agent dir for one cell and check credentials for every
- * provider the arm uses. Throws NotRunnable when one is not signed in.
+ * Rebuild the agent dir for one cell (shared unless `dir` names one of its own, which
+ * cells running at the same time need) and check credentials for every provider the
+ * arm uses. Throws NotRunnable when one is not signed in.
  */
-export function preparePiAgent({ home, cfg, arm, faux = false, pi = 'pi', observeCommands = [] }) {
-  const agent = prepareAgentDir({ dir: join(home, 'pi-agent'), cfg, faux, arm, observeCommands });
+export function preparePiAgent({ home, cfg, arm, faux = false, pi = 'pi', observeCommands = [], dir = join(home, 'pi-agent') }) {
+  const agent = prepareAgentDir({ dir, cfg, faux, arm, observeCommands });
   if (!faux) {
     const providers = [...new Set([agent.models.planner.provider, ...(arm.protocol ? [agent.models.executor.provider] : [])])];
     for (const provider of providers) {
