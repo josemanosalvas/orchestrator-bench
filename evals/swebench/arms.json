@@ -247,6 +247,257 @@
       "setup": "base-pi with sol as the only model, at the planner thinking level (high)."
     },
     {
+      "id": "ext-pi-opus-sonnet-max",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "prompt_sha256": {
+        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
+        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
+        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
+        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
+      },
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "executorThinking": "max"
+    },
+    {
+      "id": "ext-pi-opus-medium-sonnet-max",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "prompt_sha256": {
+        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
+        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
+        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
+        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
+      },
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "max"
+    },
+    {
+      "id": "base-pi-sonnet-max",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with sonnet as the only model, at max reasoning.",
+      "plannerThinking": "max"
+    },
+    {
+      "id": "base-pi-opus-medium",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with opus as the only model, at medium reasoning.",
+      "plannerThinking": "medium"
+    },
+    {
+      "id": "ext-pi-opus-sonnet-high",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "prompt_sha256": {
+        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
+        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
+        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
+        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
+      },
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "executorThinking": "high"
+    },
+    {
+      "id": "ext-pi-opus-medium-sonnet-high",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "prompt_sha256": {
+        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
+        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
+        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
+        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
+      },
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "high"
+    },
+    {
+      "id": "base-pi-sonnet-high",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with sonnet as the only model, at high reasoning.",
+      "plannerThinking": "high"
+    },
+    {
+      "id": "ext-pi-opus-sonnet-xhigh",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "prompt_sha256": {
+        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
+        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
+        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
+        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
+      },
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "executorThinking": "xhigh"
+    },
+    {
+      "id": "ext-pi-opus-medium-sonnet-xhigh",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "prompt_sha256": {
+        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
+        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
+        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
+        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
+      },
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "xhigh"
+    },
+    {
+      "id": "base-pi-sonnet-xhigh",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with sonnet as the only model, at xhigh reasoning.",
+      "plannerThinking": "xhigh"
+    },
+    {
       "id": "ref-agy-high",
       "harness": "t3",
       "protocol": true,
