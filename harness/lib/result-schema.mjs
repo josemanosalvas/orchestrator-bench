@@ -1,13 +1,13 @@
 // The shape of a result record (`plan-execute-evals/result@1`), as `gradeRun`
 // in lib/grade.mjs builds it and the runners extend it (`runner`, `variant`,
-// `skill_version`). Used by the tests on every published and simulated record.
+// `skill_version`, `versions`). Used by the tests on every published and simulated record.
 import { RESULT_SCHEMA } from './grade.mjs';
 import { ARCHETYPES } from './fixtures.mjs';
 import { COUNTERS } from './telemetry/schema.mjs';
 
 export const VOID_REASONS = ['read evaluation internals'];
 const TOP = ['schema', 'run_id', 'fixture', 'archetype', 'arm', 'rep', 'graded_at', 'started_at', 'ended_at', 'wall_clock_ms', 'pass', 'void', 'primary', 'checks', 'scope', 'tests', 'rules', 'extra', 'usage', 'inputs'];
-const OPTIONAL_TOP = ['runner', 'variant', 'skill_version'];
+const OPTIONAL_TOP = ['runner', 'variant', 'skill_version', 'versions'];
 const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
 
 // Nested objects: the keys each one must have, as the code that builds it writes them.
@@ -127,5 +127,7 @@ export function validateResult(rec) {
     }
   }
   if ('skill_version' in rec && !(Number.isInteger(rec.skill_version) && rec.skill_version >= 0)) out.push(`${at('skill_version')}: not a non-negative integer`);
+  // runVersions (swebench/versions.mjs); absent from records written before the harness left the extension's repository.
+  if ('versions' in rec && !(isObj(rec.versions) && 'harness' in rec.versions && 'extension' in rec.versions)) out.push(`${at('versions')}: not an object with harness and extension`);
   return out;
 }

@@ -3,6 +3,7 @@
 // fixture benchmark grades the workspace, SWE-bench Pro replays the patch.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ExtensionNotFound, extensionPaths } from './extension.mjs';
 import { armExtensionSettings, armPromptTexts, authReady, piArgs, piEnv, prepareAgentDir, redactPiSession, redactText, runPiRpc, searchToolsOnPath } from './pi-runner.mjs';
 import { pathOptsFor } from './telemetry/internals.mjs';
 import { estimateCost, loadPrices } from './telemetry/cost.mjs';
@@ -10,6 +11,14 @@ import { normalisePi, normalisePiSession, piLoopSummary, piPromptFingerprint } f
 import { cleanEnv } from './util.mjs';
 
 export class NotRunnable extends Error {}
+
+/** The extension checkout a Pi cell loads (lib/extension.mjs); throws NotRunnable when PI_ORCHESTRATOR_MODE_DIR does not name one. */
+export function requireExtension(env = process.env) {
+  try { return extensionPaths(env, { need: 'a Pi cell' }); } catch (e) {
+    if (e instanceof ExtensionNotFound) throw new NotRunnable(`${e.message}; not running`);
+    throw e;
+  }
+}
 
 /** The arm's custom prompt texts; throws NotRunnable when one cannot be read. */
 export function piPromptTexts(cfg, arm) {
@@ -26,9 +35,11 @@ export function requireSearchTools() {
 /**
  * Rebuild the agent dir for one cell (shared unless `dir` names one of its own, which
  * cells running at the same time need) and check credentials for every provider the
- * arm uses. Throws NotRunnable when one is not signed in.
+ * arm uses. Throws NotRunnable when one is not signed in, or when there is no
+ * extension checkout to load (PI_ORCHESTRATOR_MODE_DIR).
  */
 export function preparePiAgent({ home, cfg, arm, faux = false, pi = 'pi', observeCommands = [], dir = join(home, 'pi-agent') }) {
+  requireExtension();
   const agent = prepareAgentDir({ dir, cfg, faux, arm, observeCommands });
   if (!faux) {
     const providers = [...new Set([agent.models.planner.provider, ...(arm.protocol ? [agent.models.executor.provider] : [])])];

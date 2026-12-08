@@ -6,12 +6,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "openai-codex",
@@ -35,12 +29,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -64,12 +52,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -94,12 +76,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -124,12 +100,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "openai-codex",
@@ -154,12 +124,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "openai-codex",
@@ -251,12 +215,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -281,12 +239,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -346,12 +298,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -376,12 +322,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -424,12 +364,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -454,12 +388,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -502,12 +430,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -533,12 +455,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -564,12 +480,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -595,12 +505,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "openai-codex",
@@ -626,12 +530,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "openai-codex",
@@ -674,12 +572,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -705,12 +597,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -770,12 +656,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "prompt_sha256": {
-        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
-        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
-        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
-        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
-      },
       "baseline": null,
       "planner": {
         "provider": "anthropic",

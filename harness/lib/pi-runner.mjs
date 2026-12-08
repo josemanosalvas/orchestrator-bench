@@ -4,12 +4,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { accessSync, constants as fsConstants, existsSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { delimiter, isAbsolute, join, resolve } from 'node:path';
-import { EVALS_ROOT } from './paths.mjs';
-
-export const REPO_ROOT = resolve(EVALS_ROOT, '..');
-export const EXTENSION_ENTRY = join(REPO_ROOT, 'extensions', 'plan-execute', 'index.ts');
-export const FAUX_PROVIDER = join(REPO_ROOT, 'extensions', 'plan-execute', 'test', 'fixtures', 'faux-provider.ts');
+import { delimiter, isAbsolute, join } from 'node:path';
+import { extensionPaths } from './extension.mjs';
 
 /** Pi's own default credential store (never another tool's). */
 export function defaultPiAuthFile(env = process.env) {
@@ -166,20 +162,25 @@ export function prepareAgentDir({ dir, cfg, faux = false, authFile = defaultPiAu
   return { dir, configFile, models: m, auth, extension };
 }
 
-/** The `pi` command line for one cell (both arms get the same flags). */
-export function piArgs({ agentDir, sessionDir, telemetryPath, configFile, model, thinking, faux = false }) {
+/**
+ * The `pi` command line for one cell (both arms get the same flags). The
+ * extension and, for a faux run, its test provider come from the checkout
+ * PI_ORCHESTRATOR_MODE_DIR names (`extension`: lib/extension.mjs extensionPaths);
+ * without one this throws ExtensionNotFound.
+ */
+export function piArgs({ agentDir, sessionDir, telemetryPath, configFile, model, thinking, faux = false, extension = extensionPaths(process.env, { need: 'a Pi run' }) }) {
   const args = [
     '--mode', 'rpc',
     '--agent-dir', agentDir,
     '--session-dir', sessionDir,
-    '--no-extensions', '-e', EXTENSION_ENTRY,
+    '--no-extensions', '-e', extension.entry,
     '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files',
     '--no-mcp', '--no-approve', '--offline',
     '--model', `${model.provider}/${model.model}`, '--thinking', thinking,
     '--plan-execute-config', configFile,
     '--plan-execute-telemetry', telemetryPath,
   ];
-  if (faux) args.splice(args.indexOf('--no-skills'), 0, '-e', FAUX_PROVIDER);
+  if (faux) args.splice(args.indexOf('--no-skills'), 0, '-e', extension.fauxProvider);
   return args;
 }
 

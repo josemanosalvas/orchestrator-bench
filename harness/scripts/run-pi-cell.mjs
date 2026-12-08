@@ -21,6 +21,7 @@ import { gradeRun } from '../lib/grade.mjs';
 import { EVALS_ROOT, evalsHome, runPaths } from '../lib/paths.mjs';
 import { NotRunnable, piPromptTexts, preparePiAgent, requireSearchTools, runPiSession } from '../lib/pi-cell.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
+import { runVersions } from '../swebench/versions.mjs';
 import { cleanEnv, parseArgs } from '../lib/util.mjs';
 
 const a = parseArgs(process.argv.slice(2), { keep: 'bool', force: 'bool' });
@@ -75,6 +76,8 @@ const record = await gradeRun({
 record.runner = runner;
 // A faux run skips the rg/fd check, so it carries no environment label.
 record.variant = piVariant({ arm, settings: agent.extension, telemetryText, envVersion: faux ? null : (cfg.pi?.env_version ?? null) });
+// This repository's and the extension's commits and the extension's prompt hashes, as they are now.
+record.versions = runVersions({ harness: 'pi', pi });
 mkdirSync(dirname(out), { recursive: true });
 appendFileSync(out, JSON.stringify(record) + '\n');
 if (!a.keep) archiveRun(manifest);

@@ -30,6 +30,7 @@ import { defaultRoots } from '../lib/telemetry/locate.mjs';
 import { aggregate, availability, hashId } from '../lib/telemetry/schema.mjs';
 import { loadPrices, withCosts } from '../lib/telemetry/cost.mjs';
 import { cleanEnv, parseArgs } from '../lib/util.mjs';
+import { runVersions } from '../swebench/versions.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const a = parseArgs(rest, { keep: 'bool', force: 'bool', json: 'bool', 'from-archive': 'bool' });
@@ -105,6 +106,8 @@ if (cmd === 'collect') {
   const record = await gradeRun({ manifest, finalText, events, usage, arm, rep: a.rep ? Number(a.rep) : 1, timing: { started_at: state.started_at, ended_at: state.ended_at } });
   record.runner = runner;
   if (a['skill-version'] != null) record.skill_version = Number(a['skill-version']);
+  // The versions as they are now: a regrade from the archive ran on older ones, so it states none.
+  if (!a['from-archive']) record.versions = runVersions({ harness: 't3', provider: cfg.t3?.targets?.[arm]?.providerInstanceId });
   const out = resolve(a.out ?? join(evalsHome(), 'results.jsonl'));
   mkdirSync(dirname(out), { recursive: true });
   appendFileSync(out, JSON.stringify(record) + '\n');

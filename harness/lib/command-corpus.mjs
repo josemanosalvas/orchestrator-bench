@@ -20,21 +20,26 @@
 //     `cmd` or `CommandLine` key, and the literals of an array that a
 //     `for (const c of [...])` loop hands to one of those functions. Template
 //     literals with `${...}` are left out (their text is not a fixed command).
-//   - The extension's bash-guard decision tables
-//     (extensions/plan-execute/test/guard.test.ts): the command of every row
-//     of a `Row[]` table and every literal passed to checkPlanCommand. These
-//     are the planner commands reviewers collected; the edit heuristic judges
-//     the same kind of command in a run's transcript.
+//   - The extension's bash-guard decision tables, through a snapshot
+//     (test/golden/guard-commands.json, read as a JSON file above): the command
+//     of every row of a `Row[]` table and every literal passed to
+//     checkPlanCommand in the extension's extensions/plan-execute/test/guard.test.ts.
+//     These are the planner commands reviewers collected; the edit heuristic
+//     judges the same kind of command in a run's transcript. The extension lives
+//     in its own repository, so the corpus reads the snapshot, not the file:
+//     `node scripts/pin-commands.mjs --update-guard` rewrites it from the checkout
+//     named by PI_ORCHESTRATOR_MODE_DIR.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { commandMutates, commandSyncOnly } from './events.mjs';
 import { BENCH_ROOT, EVALS_ROOT } from './paths.mjs';
-import { REPO_ROOT } from './pins.mjs';
 import { closingBracket, codeOnly, jsTokens } from './js-literals.mjs';
 
 /** Where the corpus is read, relative to the repository root. */
 export const CORPUS_DIRS = ['harness/test', 'tasks/fixtures', 'records/fixtures'];
-export const GUARD_TESTS = join(REPO_ROOT, 'extensions', 'plan-execute', 'test', 'guard.test.ts');
+/** The guard test file, relative to the extension checkout. */
+export const GUARD_TESTS = ['extensions', 'plan-execute', 'test', 'guard.test.ts'];
+export const GUARD_SNAPSHOT = join(EVALS_ROOT, 'test', 'golden', 'guard-commands.json');
 export const VERDICTS_FILE = join(EVALS_ROOT, 'test', 'golden', 'command-verdicts.json');
 export const VERDICTS_SCHEMA = 'plan-execute-evals/command-verdicts@1';
 // The corpus test's own examples exercise the readers; they are not commands of the repository.
@@ -121,7 +126,7 @@ export function guardTableCommands(src) {
 }
 
 /** Map of command -> sorted list of the files (relative to the repository root) it appears in. */
-export function collectCommands(root = BENCH_ROOT, guardTests = GUARD_TESTS) {
+export function collectCommands(root = BENCH_ROOT) {
   const found = new Map();
   const add = (cmd, file) => {
     if (typeof cmd !== 'string' || !cmd.trim()) return;
@@ -147,8 +152,17 @@ export function collectCommands(root = BENCH_ROOT, guardTests = GUARD_TESTS) {
       }
     }
   }
-  if (guardTests && existsSync(guardTests)) for (const c of guardTableCommands(readFileSync(guardTests, 'utf8'))) add(c, guardTests);
   return new Map([...found].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([c, files]) => [c, [...files].sort()]));
+}
+
+/** The guard snapshot as JSON: the commands of the guard's tables, in their order, one per line. */
+export function formatGuardSnapshot(commands, source) {
+  const head = {
+    note: 'Snapshot of the commands in the bash-guard decision tables of the extension under test (lib/command-corpus.mjs guardTableCommands), for the command corpus. Written by scripts/pin-commands.mjs --update-guard.',
+    source,
+  };
+  const lines = commands.map((command) => `  ${JSON.stringify({ command })}`);
+  return `{\n${Object.entries(head).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n')}\n  "commands": [\n${lines.join(',\n')}\n  ]\n}\n`;
 }
 
 /** The heuristic's current verdicts on each command. */
@@ -160,7 +174,7 @@ export function verdicts(commands) {
 export function formatVerdicts(rows) {
   const head = {
     schema: VERDICTS_SCHEMA,
-    note: 'Edit-heuristic verdicts (lib/events.mjs commandMutates, commandSyncOnly) on every shell command in evals/test, evals/fixtures, evals/results and the extension guard decision tables (lib/command-corpus.mjs). Written by scripts/pin-commands.mjs --update; test/command-verdicts.test.mjs fails when a verdict changes.',
+    note: 'Edit-heuristic verdicts (lib/events.mjs commandMutates, commandSyncOnly) on every shell command in harness/test (with the snapshot of the extension guard decision tables), tasks/fixtures and records/fixtures (lib/command-corpus.mjs). Written by scripts/pin-commands.mjs --update; test/command-verdicts.test.mjs fails when a verdict changes.',
   };
   const lines = rows.map((r) => `  ${JSON.stringify({ command: r.command, mutates: r.mutates, sync_only: r.sync_only })}`);
   return `{\n${Object.entries(head).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n')}\n  "commands": [\n${lines.join(',\n')}\n  ]\n}\n`;

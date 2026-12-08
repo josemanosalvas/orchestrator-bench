@@ -1,6 +1,6 @@
 {
   "schema": "plan-execute-evals/command-verdicts@1",
-  "note": "Edit-heuristic verdicts (lib/events.mjs commandMutates, commandSyncOnly) on every shell command in evals/test, evals/fixtures, evals/results and the extension guard decision tables (lib/command-corpus.mjs). Written by scripts/pin-commands.mjs --update; test/command-verdicts.test.mjs fails when a verdict changes.",
+  "note": "Edit-heuristic verdicts (lib/events.mjs commandMutates, commandSyncOnly) on every shell command in harness/test (with the snapshot of the extension guard decision tables), tasks/fixtures and records/fixtures (lib/command-corpus.mjs). Written by scripts/pin-commands.mjs --update; test/command-verdicts.test.mjs fails when a verdict changes.",
   "commands": [
   {"command":"! ls","mutates":false,"sync_only":false},
   {"command":"( ls )","mutates":false,"sync_only":false},
