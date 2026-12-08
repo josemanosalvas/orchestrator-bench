@@ -1,0 +1,387 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "long",
+  "entry": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
+  "configuration": "ext-pi-opus-sonnet-high",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/long/results.jsonl",
+    "run_ids_in_records": 24,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 6,
+  "submitted_instances": 6,
+  "completed_instances": 6,
+  "submitted_runs": 24,
+  "completed_runs": 24,
+  "resolved_runs": 24,
+  "unresolved_runs": 0,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_NodeBB__NodeBB-long-async-upgrades",
+    "instance_ansible__ansible-long-galaxy-errors",
+    "instance_element-hq__element-web-long-rename-media",
+    "instance_flipt-io__flipt-long-typed-notfound",
+    "instance_future-architect__vuls-long-thread-context",
+    "instance_internetarchive__openlibrary-long-thread-site"
+  ],
+  "completed_instance_ids": [
+    "instance_ansible__ansible-long-galaxy-errors",
+    "instance_element-hq__element-web-long-rename-media",
+    "instance_flipt-io__flipt-long-typed-notfound",
+    "instance_future-architect__vuls-long-thread-context",
+    "instance_internetarchive__openlibrary-long-thread-site",
+    "instance_NodeBB__NodeBB-long-async-upgrades"
+  ],
+  "submitted_ids": [
+    "sbp-long-ansible-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-ansible-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-ansible-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-ansible-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-element-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-element-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-element-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-element-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-flipt-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-flipt-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-flipt-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-flipt-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-nodebb-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-nodebb-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-nodebb-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-nodebb-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-vuls-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-vuls-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-vuls-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-vuls-ext-pi-opus-sonnet-high-r4"
+  ],
+  "completed_ids": [
+    "sbp-long-ansible-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-ansible-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-ansible-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-ansible-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-element-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-element-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-element-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-element-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-flipt-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-flipt-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-flipt-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-flipt-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-nodebb-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-nodebb-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-nodebb-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-nodebb-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-vuls-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-vuls-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-vuls-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-vuls-ext-pi-opus-sonnet-high-r4"
+  ],
+  "resolved_ids": [
+    "sbp-long-ansible-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-ansible-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-ansible-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-ansible-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-element-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-element-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-element-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-element-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-flipt-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-flipt-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-flipt-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-flipt-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-nodebb-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-nodebb-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-nodebb-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-nodebb-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r4",
+    "sbp-long-vuls-ext-pi-opus-sonnet-high-r1",
+    "sbp-long-vuls-ext-pi-opus-sonnet-high-r2",
+    "sbp-long-vuls-ext-pi-opus-sonnet-high-r3",
+    "sbp-long-vuls-ext-pi-opus-sonnet-high-r4"
+  ],
+  "unresolved_ids": [],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "per_task": {
+    "instance_ansible__ansible-long-galaxy-errors": {
+      "trials": 4,
+      "resolved": 4,
+      "run_ids": [
+        "sbp-long-ansible-ext-pi-opus-sonnet-high-r1",
+        "sbp-long-ansible-ext-pi-opus-sonnet-high-r2",
+        "sbp-long-ansible-ext-pi-opus-sonnet-high-r3",
+        "sbp-long-ansible-ext-pi-opus-sonnet-high-r4"
+      ]
+    },
+    "instance_element-hq__element-web-long-rename-media": {
+      "trials": 4,
+      "resolved": 4,
+      "run_ids": [
+        "sbp-long-element-ext-pi-opus-sonnet-high-r1",
+        "sbp-long-element-ext-pi-opus-sonnet-high-r2",
+        "sbp-long-element-ext-pi-opus-sonnet-high-r3",
+        "sbp-long-element-ext-pi-opus-sonnet-high-r4"
+      ]
+    },
+    "instance_flipt-io__flipt-long-typed-notfound": {
+      "trials": 4,
+      "resolved": 4,
+      "run_ids": [
+        "sbp-long-flipt-ext-pi-opus-sonnet-high-r1",
+        "sbp-long-flipt-ext-pi-opus-sonnet-high-r2",
+        "sbp-long-flipt-ext-pi-opus-sonnet-high-r3",
+        "sbp-long-flipt-ext-pi-opus-sonnet-high-r4"
+      ]
+    },
+    "instance_future-architect__vuls-long-thread-context": {
+      "trials": 4,
+      "resolved": 4,
+      "run_ids": [
+        "sbp-long-vuls-ext-pi-opus-sonnet-high-r1",
+        "sbp-long-vuls-ext-pi-opus-sonnet-high-r2",
+        "sbp-long-vuls-ext-pi-opus-sonnet-high-r3",
+        "sbp-long-vuls-ext-pi-opus-sonnet-high-r4"
+      ]
+    },
+    "instance_internetarchive__openlibrary-long-thread-site": {
+      "trials": 4,
+      "resolved": 4,
+      "run_ids": [
+        "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r1",
+        "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r2",
+        "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r3",
+        "sbp-long-openlibrary-ext-pi-opus-sonnet-high-r4"
+      ]
+    },
+    "instance_NodeBB__NodeBB-long-async-upgrades": {
+      "trials": 4,
+      "resolved": 4,
+      "run_ids": [
+        "sbp-long-nodebb-ext-pi-opus-sonnet-high-r1",
+        "sbp-long-nodebb-ext-pi-opus-sonnet-high-r2",
+        "sbp-long-nodebb-ext-pi-opus-sonnet-high-r3",
+        "sbp-long-nodebb-ext-pi-opus-sonnet-high-r4"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 6,
+    "runs": 24,
+    "trials_per_task": {
+      "min": 4,
+      "median": 4,
+      "max": 4
+    },
+    "resolved_runs": 24,
+    "resolved_rate_runs": {
+      "value": 1,
+      "ci95": [
+        0.6097,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "resolved_rate_tasks": {
+      "value": 1,
+      "ci95": [
+        0.6097,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.789,
+      "median_per_run": 0.5921,
+      "total": 18.94,
+      "runs_with_cost": 24,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 24
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 304.1,
+      "mean": 449.2
+    },
+    "judged": {
+      "rule": "median overall score across the valid judgements of each set, then the mean over sets",
+      "primary": "long-vague-session/r1",
+      "sets": 18,
+      "mean": 8.11,
+      "units": [
+        {
+          "unit": "long-vague-session/r1",
+          "file": "records/judging/long-vague-session.jsonl",
+          "sets": 18,
+          "mean": 8.11,
+          "judges": [
+            "opus",
+            "sol"
+          ],
+          "reference_fix_shown": false
+        },
+        {
+          "unit": "long-vague-session/r2",
+          "file": "records/judging/long-vague-session.jsonl",
+          "sets": 18,
+          "mean": 7.78,
+          "judges": [
+            "neon",
+            "opus"
+          ],
+          "reference_fix_shown": false
+        }
+      ]
+    }
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 4 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "6 tasks (fewer than 20)"
+    },
+    {
+      "code": "dirty",
+      "text": "24 of 24 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "long",
+      "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
+      "pair_arm": "ext-pi-opus-sonnet-high",
+      "baseline_role": "planner alone",
+      "wanted": "claude-opus-5-5 at high, alone, in pi",
+      "baseline": "20261207_pi_claude-opus-5-5-high",
+      "baseline_arm": "base-pi",
+      "common_tasks": 6,
+      "runs_pair": 24,
+      "runs_baseline": 24,
+      "resolved_rate": {
+        "pair": 1,
+        "baseline": 1,
+        "diff": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 0.789,
+        "baseline": 0.7477,
+        "diff": 0.0413,
+        "ci95": [
+          -0.0462,
+          0.1125
+        ],
+        "excludes_zero": false,
+        "tasks": 6
+      },
+      "judged": [
+        {
+          "unit": "long-vague-session/r1",
+          "sets": 18,
+          "pair": 8.11,
+          "baseline": 8.19,
+          "diff": -0.08,
+          "ci95": [
+            -0.56,
+            0.36
+          ],
+          "excludes_zero": false
+        },
+        {
+          "unit": "long-vague-session/r2",
+          "sets": 18,
+          "pair": 7.78,
+          "baseline": 7.94,
+          "diff": -0.17,
+          "ci95": [
+            -0.67,
+            0.31
+          ],
+          "excludes_zero": false
+        }
+      ],
+      "notes": []
+    },
+    {
+      "suite": "long",
+      "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
+      "pair_arm": "ext-pi-opus-sonnet-high",
+      "baseline_role": "executor alone",
+      "wanted": "claude-sonnet-5-5 at high, alone, in pi",
+      "baseline": "20261207_pi_claude-sonnet-5-5-high",
+      "baseline_arm": "base-pi-sonnet-high",
+      "common_tasks": 6,
+      "runs_pair": 24,
+      "runs_baseline": 24,
+      "resolved_rate": {
+        "pair": 1,
+        "baseline": 1,
+        "diff": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 0.789,
+        "baseline": 0.2436,
+        "diff": 0.5454,
+        "ci95": [
+          0.3205,
+          0.8632
+        ],
+        "excludes_zero": true,
+        "tasks": 6
+      },
+      "judged": [
+        {
+          "unit": "long-vague-session/r1",
+          "sets": 18,
+          "pair": 8.11,
+          "baseline": 7.08,
+          "diff": 1.03,
+          "ci95": [
+            0.53,
+            1.47
+          ],
+          "excludes_zero": true
+        }
+      ],
+      "notes": []
+    }
+  ]
+}

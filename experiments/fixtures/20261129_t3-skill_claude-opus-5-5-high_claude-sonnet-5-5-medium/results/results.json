@@ -1,0 +1,256 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "fixtures",
+  "entry": "20261129_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+  "configuration": "skill-t3",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/fixtures/2026-11-29/results.jsonl",
+    "run_ids_in_records": 16,
+    "superseded_by_version": 4
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 4,
+  "submitted_instances": 4,
+  "completed_instances": 4,
+  "submitted_runs": 16,
+  "completed_runs": 11,
+  "resolved_runs": 11,
+  "unresolved_runs": 0,
+  "void_runs": 1,
+  "superseded_runs": 4,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "bytefmt",
+    "feedpoll",
+    "hitwindow",
+    "invoicer"
+  ],
+  "completed_instance_ids": [
+    "bytefmt",
+    "feedpoll",
+    "hitwindow",
+    "invoicer"
+  ],
+  "submitted_ids": [
+    "bytefmt-skill-t3-p1",
+    "bytefmt-skill-t3-r1",
+    "bytefmt-skill-t3-r2",
+    "bytefmt-skill-t3-r3",
+    "feedpoll-skill-t3-p1",
+    "feedpoll-skill-t3-r1",
+    "feedpoll-skill-t3-r2",
+    "feedpoll-skill-t3-r3",
+    "hitwindow-skill-t3-p1",
+    "hitwindow-skill-t3-r1",
+    "hitwindow-skill-t3-r2",
+    "hitwindow-skill-t3-r3",
+    "invoicer-skill-t3-p1",
+    "invoicer-skill-t3-r1",
+    "invoicer-skill-t3-r2",
+    "invoicer-skill-t3-r3"
+  ],
+  "completed_ids": [
+    "bytefmt-skill-t3-r1",
+    "bytefmt-skill-t3-r2",
+    "bytefmt-skill-t3-r3",
+    "feedpoll-skill-t3-r1",
+    "feedpoll-skill-t3-r3",
+    "hitwindow-skill-t3-r1",
+    "hitwindow-skill-t3-r2",
+    "hitwindow-skill-t3-r3",
+    "invoicer-skill-t3-r1",
+    "invoicer-skill-t3-r2",
+    "invoicer-skill-t3-r3"
+  ],
+  "resolved_ids": [
+    "bytefmt-skill-t3-r1",
+    "bytefmt-skill-t3-r2",
+    "bytefmt-skill-t3-r3",
+    "feedpoll-skill-t3-r1",
+    "feedpoll-skill-t3-r3",
+    "hitwindow-skill-t3-r1",
+    "hitwindow-skill-t3-r2",
+    "hitwindow-skill-t3-r3",
+    "invoicer-skill-t3-r1",
+    "invoicer-skill-t3-r2",
+    "invoicer-skill-t3-r3"
+  ],
+  "unresolved_ids": [],
+  "void_ids": [
+    "feedpoll-skill-t3-r2"
+  ],
+  "superseded_ids": [
+    "bytefmt-skill-t3-p1",
+    "feedpoll-skill-t3-p1",
+    "hitwindow-skill-t3-p1",
+    "invoicer-skill-t3-p1"
+  ],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "per_task": {
+    "bytefmt": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "bytefmt-skill-t3-r1",
+        "bytefmt-skill-t3-r2",
+        "bytefmt-skill-t3-r3"
+      ]
+    },
+    "feedpoll": {
+      "trials": 2,
+      "resolved": 2,
+      "run_ids": [
+        "feedpoll-skill-t3-r1",
+        "feedpoll-skill-t3-r3"
+      ]
+    },
+    "hitwindow": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "hitwindow-skill-t3-r1",
+        "hitwindow-skill-t3-r2",
+        "hitwindow-skill-t3-r3"
+      ]
+    },
+    "invoicer": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "invoicer-skill-t3-r1",
+        "invoicer-skill-t3-r2",
+        "invoicer-skill-t3-r3"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 4,
+    "runs": 11,
+    "trials_per_task": {
+      "min": 2,
+      "median": 3,
+      "max": 3
+    },
+    "resolved_runs": 11,
+    "resolved_rate_runs": {
+      "value": 1,
+      "ci95": [
+        0.5101,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "resolved_rate_tasks": {
+      "value": 1,
+      "ci95": [
+        0.5101,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.509,
+      "median_per_run": 0.4348,
+      "total": 5.6,
+      "runs_with_cost": 11,
+      "price_tables": [
+        {
+          "version": "2026-11-29",
+          "file": "harness/config/prices.json",
+          "runs": 11
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 39.8,
+      "mean": 63.5
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 2 to 3 (median 3)"
+    },
+    {
+      "code": "unequal-trials",
+      "text": "tasks have different numbers of counted runs (2 to 3), so the run-level rate weights some tasks more than others; the task-averaged rate is 100.0%"
+    },
+    {
+      "code": "tasks",
+      "text": "4 tasks (fewer than 20)"
+    },
+    {
+      "code": "no-commit",
+      "text": "11 of 11 counted runs record no harness commit (no versions.repo)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    },
+    {
+      "code": "inferred",
+      "text": "inferred: executor.thinking"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "fixtures",
+      "pair": "20261129_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+      "pair_arm": "skill-t3",
+      "baseline_role": "planner alone",
+      "wanted": "claude-opus-5-5 at high, alone, in claude-code",
+      "baseline": "20261129_claude-code_claude-opus-5-5-high",
+      "baseline_arm": "base-cc",
+      "common_tasks": 4,
+      "runs_pair": 11,
+      "runs_baseline": 11,
+      "resolved_rate": {
+        "pair": 1,
+        "baseline": 1,
+        "diff": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 0.5187,
+        "baseline": 0.3295,
+        "diff": 0.1893,
+        "ci95": [
+          0.0786,
+          0.2677
+        ],
+        "excludes_zero": true,
+        "tasks": 4
+      },
+      "judged": [],
+      "notes": []
+    },
+    {
+      "suite": "fixtures",
+      "pair": "20261129_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+      "pair_arm": "skill-t3",
+      "baseline_role": "executor alone",
+      "wanted": "claude-sonnet-5-5 at medium, alone, in claude-code",
+      "baseline": null,
+      "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in claude-code ran in this suite",
+      "near_matches_not_used": [
+        {
+          "entry": "20261129_claude-code_claude-opus-5-5-high",
+          "why": "another model (claude-opus-5-5) in the same scaffold"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "session",
+  "entry": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
+  "configuration": "skill-t3|session|direct",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/session/results.jsonl",
+    "run_ids_in_records": 6,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 9,
+  "submitted_instances": 3,
+  "completed_instances": 3,
+  "submitted_runs": 6,
+  "completed_runs": 6,
+  "resolved_runs": 6,
+  "unresolved_runs": 0,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_NodeBB__NodeBB-session-1",
+    "instance_flipt-io__flipt-session-1",
+    "instance_internetarchive__openlibrary-session-1"
+  ],
+  "completed_instance_ids": [
+    "instance_flipt-io__flipt-session-1",
+    "instance_internetarchive__openlibrary-session-1",
+    "instance_NodeBB__NodeBB-session-1"
+  ],
+  "submitted_ids": [
+    "sbp-sess-s-flipt-skill-t3-direct-r1",
+    "sbp-sess-s-flipt-skill-t3-direct-r2",
+    "sbp-sess-s-nodebb-skill-t3-direct-r1",
+    "sbp-sess-s-nodebb-skill-t3-direct-r2",
+    "sbp-sess-s-openlibrary-skill-t3-direct-r1",
+    "sbp-sess-s-openlibrary-skill-t3-direct-r2"
+  ],
+  "completed_ids": [
+    "sbp-sess-s-flipt-skill-t3-direct-r1",
+    "sbp-sess-s-flipt-skill-t3-direct-r2",
+    "sbp-sess-s-nodebb-skill-t3-direct-r1",
+    "sbp-sess-s-nodebb-skill-t3-direct-r2",
+    "sbp-sess-s-openlibrary-skill-t3-direct-r1",
+    "sbp-sess-s-openlibrary-skill-t3-direct-r2"
+  ],
+  "resolved_ids": [
+    "sbp-sess-s-flipt-skill-t3-direct-r1",
+    "sbp-sess-s-flipt-skill-t3-direct-r2",
+    "sbp-sess-s-nodebb-skill-t3-direct-r1",
+    "sbp-sess-s-nodebb-skill-t3-direct-r2",
+    "sbp-sess-s-openlibrary-skill-t3-direct-r1",
+    "sbp-sess-s-openlibrary-skill-t3-direct-r2"
+  ],
+  "unresolved_ids": [],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "per_task": {
+    "instance_flipt-io__flipt-session-1": {
+      "trials": 2,
+      "resolved": 2,
+      "run_ids": [
+        "sbp-sess-s-flipt-skill-t3-direct-r1",
+        "sbp-sess-s-flipt-skill-t3-direct-r2"
+      ]
+    },
+    "instance_internetarchive__openlibrary-session-1": {
+      "trials": 2,
+      "resolved": 2,
+      "run_ids": [
+        "sbp-sess-s-openlibrary-skill-t3-direct-r1",
+        "sbp-sess-s-openlibrary-skill-t3-direct-r2"
+      ]
+    },
+    "instance_NodeBB__NodeBB-session-1": {
+      "trials": 2,
+      "resolved": 2,
+      "run_ids": [
+        "sbp-sess-s-nodebb-skill-t3-direct-r1",
+        "sbp-sess-s-nodebb-skill-t3-direct-r2"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 3,
+    "runs": 6,
+    "trials_per_task": {
+      "min": 2,
+      "median": 2,
+      "max": 2
+    },
+    "resolved_runs": 6,
+    "resolved_rate_runs": {
+      "value": 1,
+      "ci95": [
+        0.4385,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "resolved_rate_tasks": {
+      "value": 1,
+      "ci95": [
+        0.4385,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "cost_usd": {
+      "mean_per_run": 5.252,
+      "median_per_run": 5.2532,
+      "total": 31.51,
+      "runs_with_cost": 6,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 6
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 1046.1,
+      "mean": 1153.1
+    },
+    "judged": {
+      "rule": "median overall score across the valid judgements of each set, then the mean over sets",
+      "primary": "long-vague-session/r4",
+      "sets": 6,
+      "mean": 6.33,
+      "units": [
+        {
+          "unit": "long-vague-session/r4",
+          "file": "records/judging/long-vague-session.jsonl",
+          "sets": 6,
+          "mean": 6.33,
+          "judges": [
+            "opus"
+          ],
+          "reference_fix_shown": false
+        }
+      ]
+    }
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 2 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "3 tasks (fewer than 20)"
+    },
+    {
+      "code": "dirty",
+      "text": "6 of 6 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+    },
+    {
+      "code": "judged",
+      "text": "judged on 6 sets (fewer than 10)"
+    },
+    {
+      "code": "inferred",
+      "text": "inferred: executor.thinking"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "session",
+      "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
+      "pair_arm": "skill-t3",
+      "baseline_role": "planner alone",
+      "wanted": "claude-opus-5-5 at high, alone, in claude-code, session with a direct user",
+      "baseline": "20261207_claude-code_claude-opus-5-5-high_session-direct",
+      "baseline_arm": "base-cc",
+      "common_tasks": 3,
+      "runs_pair": 6,
+      "runs_baseline": 6,
+      "resolved_rate": {
+        "pair": 1,
+        "baseline": 1,
+        "diff": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 5.252,
+        "baseline": 3.0305,
+        "diff": 2.2215,
+        "ci95": [
+          1.8973,
+          2.5719
+        ],
+        "excludes_zero": true,
+        "tasks": 3
+      },
+      "judged": [
+        {
+          "unit": "long-vague-session/r4",
+          "sets": 6,
+          "pair": 6.33,
+          "baseline": 7.83,
+          "diff": -1.5,
+          "ci95": [
+            -2.33,
+            -0.83
+          ],
+          "excludes_zero": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "suite": "session",
+      "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
+      "pair_arm": "skill-t3",
+      "baseline_role": "executor alone",
+      "wanted": "claude-sonnet-5-5 at medium, alone, in claude-code, session with a direct user",
+      "baseline": null,
+      "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in claude-code ran in this suite",
+      "near_matches_not_used": [
+        {
+          "entry": "20261207_claude-code_claude-opus-5-5-high_session-direct",
+          "why": "another model (claude-opus-5-5) in the same scaffold"
+        }
+      ]
+    }
+  ]
+}

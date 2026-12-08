@@ -1,0 +1,385 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench",
+  "entry": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
+  "configuration": "ext-pi-fable-medium-opus-high",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 17,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 44,
+  "submitted_instances": 17,
+  "completed_instances": 17,
+  "submitted_runs": 17,
+  "completed_runs": 17,
+  "resolved_runs": 4,
+  "unresolved_runs": 13,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_itsdnns__docsight-437",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_meltano__meltano-9929",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_youssofal__mtplx-21"
+  ],
+  "completed_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_itsdnns__docsight-437",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_meltano__meltano-9929",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_youssofal__mtplx-21"
+  ],
+  "submitted_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-datamodel-code-generator-3070-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-datamodel-code-generator-3071-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-docsight-437-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-fromager-1124-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-hermes-webui-2056-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-hermes-webui-330-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-huggingface_hub-4056-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-meltano-9929-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-mtplx-21-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-pdm-3759-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-pennylane-9298-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-pygraphistry-1277-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-pyinfra-1679-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-wtforms-892-ext-pi-fable-medium-opus-high-r1"
+  ],
+  "completed_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-datamodel-code-generator-3070-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-datamodel-code-generator-3071-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-docsight-437-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-fromager-1124-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-hermes-webui-2056-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-hermes-webui-330-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-huggingface_hub-4056-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-meltano-9929-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-mtplx-21-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-pdm-3759-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-pennylane-9298-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-pygraphistry-1277-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-pyinfra-1679-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-wtforms-892-ext-pi-fable-medium-opus-high-r1"
+  ],
+  "resolved_ids": [
+    "sbp-reb-fromager-1124-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-hermes-webui-330-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-mtplx-21-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-fable-medium-opus-high-r1"
+  ],
+  "unresolved_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-datamodel-code-generator-3070-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-datamodel-code-generator-3071-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-docsight-437-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-hermes-webui-2056-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-huggingface_hub-4056-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-meltano-9929-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-pdm-3759-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-pennylane-9298-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-pygraphistry-1277-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-pyinfra-1679-ext-pi-fable-medium-opus-high-r1",
+    "sbp-reb-wtforms-892-ext-pi-fable-medium-opus-high-r1"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "per_task": {
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-qwenpaw-3278-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_azure-samples__azure-search-openai-demo-3025": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-azure-search-openai-demo-3025-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-dbt-databricks-1428-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1277": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pygraphistry-1277-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_huggingface__huggingface_hub-4056": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-huggingface_hub-4056-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_itsdnns__docsight-437": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-docsight-437-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3070": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3070-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3071": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3071-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_meltano__meltano-9929": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-meltano-9929-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-2056": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-2056-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-330_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-hermes-webui-330-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_pallets-eco__wtforms-892_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-wtforms-892-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_pdm-project__pdm-3759": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pdm-3759-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_pennylaneai__pennylane-9298": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pennylane-9298-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_pyinfra-dev__pyinfra-1679_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pyinfra-1679-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1124": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-fromager-1124-ext-pi-fable-medium-opus-high-r1"
+      ]
+    },
+    "instance_youssofal__mtplx-21": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-mtplx-21-ext-pi-fable-medium-opus-high-r1"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 17,
+    "runs": 17,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 4,
+    "resolved_rate_runs": {
+      "value": 0.2353,
+      "ci95": [
+        0.0956,
+        0.4726
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.2353,
+      "ci95": [
+        0.0956,
+        0.4726
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.8566,
+      "median_per_run": 0.8103,
+      "total": 14.56,
+      "runs_with_cost": 17,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 17
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 151.8,
+      "mean": 274.8
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "17 tasks (fewer than 20)"
+    },
+    {
+      "code": "dirty",
+      "text": "17 of 17 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "swe-rebench",
+      "pair": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
+      "pair_arm": "ext-pi-fable-medium-opus-high",
+      "baseline_role": "planner alone",
+      "wanted": "claude-fable-5-2 at medium, alone, in pi",
+      "baseline": "20261207_pi_claude-fable-5-2-medium",
+      "baseline_arm": "base-pi-fable-medium",
+      "common_tasks": 17,
+      "runs_pair": 17,
+      "runs_baseline": 34,
+      "resolved_rate": {
+        "pair": 0.2353,
+        "baseline": 0.0882,
+        "diff": 0.1471,
+        "ci95": [
+          0.0294,
+          0.2941
+        ],
+        "excludes_zero": true
+      },
+      "cost_usd": {
+        "pair": 0.8566,
+        "baseline": 0.4879,
+        "diff": 0.3687,
+        "ci95": [
+          0.2847,
+          0.4553
+        ],
+        "excludes_zero": true,
+        "tasks": 17
+      },
+      "judged": [],
+      "notes": []
+    },
+    {
+      "suite": "swe-rebench",
+      "pair": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
+      "pair_arm": "ext-pi-fable-medium-opus-high",
+      "baseline_role": "executor alone",
+      "wanted": "claude-opus-5-5 at high, alone, in pi",
+      "baseline": "20261207_pi_claude-opus-5-5-high",
+      "baseline_arm": "base-pi",
+      "common_tasks": 17,
+      "runs_pair": 17,
+      "runs_baseline": 34,
+      "resolved_rate": {
+        "pair": 0.2353,
+        "baseline": 0.0294,
+        "diff": 0.2059,
+        "ci95": [
+          0,
+          0.4118
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 0.8566,
+        "baseline": 0.4521,
+        "diff": 0.4045,
+        "ci95": [
+          0.2971,
+          0.5465
+        ],
+        "excludes_zero": true,
+        "tasks": 17
+      },
+      "judged": [],
+      "notes": []
+    }
+  ]
+}

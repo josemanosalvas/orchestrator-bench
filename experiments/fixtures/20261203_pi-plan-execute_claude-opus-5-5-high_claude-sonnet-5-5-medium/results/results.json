@@ -1,0 +1,284 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "fixtures",
+  "entry": "20261203_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+  "configuration": "ext-pi",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/fixtures/2026-11-29/results.jsonl",
+    "run_ids_in_records": 36,
+    "superseded_by_version": 24
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 4,
+  "submitted_instances": 4,
+  "completed_instances": 4,
+  "submitted_runs": 36,
+  "completed_runs": 12,
+  "resolved_runs": 12,
+  "unresolved_runs": 0,
+  "void_runs": 0,
+  "superseded_runs": 24,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "bytefmt",
+    "feedpoll",
+    "hitwindow",
+    "invoicer"
+  ],
+  "completed_instance_ids": [
+    "bytefmt",
+    "feedpoll",
+    "hitwindow",
+    "invoicer"
+  ],
+  "submitted_ids": [
+    "bytefmt-ext-pi-e2-r1",
+    "bytefmt-ext-pi-e2-r2",
+    "bytefmt-ext-pi-e2-r3",
+    "bytefmt-ext-pi-r1",
+    "bytefmt-ext-pi-r2",
+    "bytefmt-ext-pi-r3",
+    "bytefmt-ext-pi-v2-r1",
+    "bytefmt-ext-pi-v2-r2",
+    "bytefmt-ext-pi-v2-r3",
+    "feedpoll-ext-pi-e2-r1",
+    "feedpoll-ext-pi-e2-r2",
+    "feedpoll-ext-pi-e2-r3",
+    "feedpoll-ext-pi-r1",
+    "feedpoll-ext-pi-r2",
+    "feedpoll-ext-pi-r3",
+    "feedpoll-ext-pi-v2-r1",
+    "feedpoll-ext-pi-v2-r2",
+    "feedpoll-ext-pi-v2-r3",
+    "hitwindow-ext-pi-e2-r1",
+    "hitwindow-ext-pi-e2-r2",
+    "hitwindow-ext-pi-e2-r3",
+    "hitwindow-ext-pi-r1",
+    "hitwindow-ext-pi-r2",
+    "hitwindow-ext-pi-r3",
+    "hitwindow-ext-pi-v2-r1",
+    "hitwindow-ext-pi-v2-r2",
+    "hitwindow-ext-pi-v2-r3",
+    "invoicer-ext-pi-e2-r1",
+    "invoicer-ext-pi-e2-r2",
+    "invoicer-ext-pi-e2-r3",
+    "invoicer-ext-pi-r1",
+    "invoicer-ext-pi-r2",
+    "invoicer-ext-pi-r3",
+    "invoicer-ext-pi-v2-r1",
+    "invoicer-ext-pi-v2-r2",
+    "invoicer-ext-pi-v2-r3"
+  ],
+  "completed_ids": [
+    "bytefmt-ext-pi-e2-r1",
+    "bytefmt-ext-pi-e2-r2",
+    "bytefmt-ext-pi-e2-r3",
+    "feedpoll-ext-pi-e2-r1",
+    "feedpoll-ext-pi-e2-r2",
+    "feedpoll-ext-pi-e2-r3",
+    "hitwindow-ext-pi-e2-r1",
+    "hitwindow-ext-pi-e2-r2",
+    "hitwindow-ext-pi-e2-r3",
+    "invoicer-ext-pi-e2-r1",
+    "invoicer-ext-pi-e2-r2",
+    "invoicer-ext-pi-e2-r3"
+  ],
+  "resolved_ids": [
+    "bytefmt-ext-pi-e2-r1",
+    "bytefmt-ext-pi-e2-r2",
+    "bytefmt-ext-pi-e2-r3",
+    "feedpoll-ext-pi-e2-r1",
+    "feedpoll-ext-pi-e2-r2",
+    "feedpoll-ext-pi-e2-r3",
+    "hitwindow-ext-pi-e2-r1",
+    "hitwindow-ext-pi-e2-r2",
+    "hitwindow-ext-pi-e2-r3",
+    "invoicer-ext-pi-e2-r1",
+    "invoicer-ext-pi-e2-r2",
+    "invoicer-ext-pi-e2-r3"
+  ],
+  "unresolved_ids": [],
+  "void_ids": [],
+  "superseded_ids": [
+    "bytefmt-ext-pi-r1",
+    "bytefmt-ext-pi-r2",
+    "bytefmt-ext-pi-r3",
+    "bytefmt-ext-pi-v2-r1",
+    "bytefmt-ext-pi-v2-r2",
+    "bytefmt-ext-pi-v2-r3",
+    "feedpoll-ext-pi-r1",
+    "feedpoll-ext-pi-r2",
+    "feedpoll-ext-pi-r3",
+    "feedpoll-ext-pi-v2-r1",
+    "feedpoll-ext-pi-v2-r2",
+    "feedpoll-ext-pi-v2-r3",
+    "hitwindow-ext-pi-r1",
+    "hitwindow-ext-pi-r2",
+    "hitwindow-ext-pi-r3",
+    "hitwindow-ext-pi-v2-r1",
+    "hitwindow-ext-pi-v2-r2",
+    "hitwindow-ext-pi-v2-r3",
+    "invoicer-ext-pi-r1",
+    "invoicer-ext-pi-r2",
+    "invoicer-ext-pi-r3",
+    "invoicer-ext-pi-v2-r1",
+    "invoicer-ext-pi-v2-r2",
+    "invoicer-ext-pi-v2-r3"
+  ],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "per_task": {
+    "bytefmt": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "bytefmt-ext-pi-e2-r1",
+        "bytefmt-ext-pi-e2-r2",
+        "bytefmt-ext-pi-e2-r3"
+      ]
+    },
+    "feedpoll": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "feedpoll-ext-pi-e2-r1",
+        "feedpoll-ext-pi-e2-r2",
+        "feedpoll-ext-pi-e2-r3"
+      ]
+    },
+    "hitwindow": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "hitwindow-ext-pi-e2-r1",
+        "hitwindow-ext-pi-e2-r2",
+        "hitwindow-ext-pi-e2-r3"
+      ]
+    },
+    "invoicer": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "invoicer-ext-pi-e2-r1",
+        "invoicer-ext-pi-e2-r2",
+        "invoicer-ext-pi-e2-r3"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 4,
+    "runs": 12,
+    "trials_per_task": {
+      "min": 3,
+      "median": 3,
+      "max": 3
+    },
+    "resolved_runs": 12,
+    "resolved_rate_runs": {
+      "value": 1,
+      "ci95": [
+        0.5101,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "resolved_rate_tasks": {
+      "value": 1,
+      "ci95": [
+        0.5101,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.1744,
+      "median_per_run": 0.1566,
+      "total": 2.09,
+      "runs_with_cost": 12,
+      "price_tables": [
+        {
+          "version": "2026-11-29",
+          "file": "harness/config/prices.json",
+          "runs": 12
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 41.2,
+      "mean": 50.7
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 3 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "4 tasks (fewer than 20)"
+    },
+    {
+      "code": "no-commit",
+      "text": "12 of 12 counted runs record no harness commit (no versions.repo)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "fixtures",
+      "pair": "20261203_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+      "pair_arm": "ext-pi",
+      "baseline_role": "planner alone",
+      "wanted": "claude-opus-5-5 at high, alone, in pi",
+      "baseline": "20261203_pi_claude-opus-5-5-high",
+      "baseline_arm": "base-pi",
+      "common_tasks": 4,
+      "runs_pair": 12,
+      "runs_baseline": 12,
+      "resolved_rate": {
+        "pair": 1,
+        "baseline": 0.9167,
+        "diff": 0.0833,
+        "ci95": [
+          0,
+          0.25
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 0.1744,
+        "baseline": 0.1406,
+        "diff": 0.0337,
+        "ci95": [
+          -0.0279,
+          0.1323
+        ],
+        "excludes_zero": false,
+        "tasks": 4
+      },
+      "judged": [],
+      "notes": []
+    },
+    {
+      "suite": "fixtures",
+      "pair": "20261203_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+      "pair_arm": "ext-pi",
+      "baseline_role": "executor alone",
+      "wanted": "claude-sonnet-5-5 at medium, alone, in pi",
+      "baseline": null,
+      "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in pi ran in this suite",
+      "near_matches_not_used": []
+    }
+  ]
+}

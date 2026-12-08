@@ -1,0 +1,255 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swebench-pro-hard51",
+  "entry": "20261207_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max",
+  "configuration": "ext-pi-sol-luna-max",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swebench-pro/results.jsonl",
+    "run_ids_in_records": 6,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 51,
+  "submitted_instances": 6,
+  "completed_instances": 6,
+  "submitted_runs": 6,
+  "completed_runs": 6,
+  "resolved_runs": 4,
+  "unresolved_runs": 2,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 1,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_NodeBB__NodeBB-8168c6c40707478f71b8af60300830fe554c778c-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86",
+    "instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8",
+    "instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59",
+    "instance_navidrome__navidrome-69e0a266f48bae24a11312e9efbe495a337e4c84",
+    "instance_navidrome__navidrome-874b17b8f614056df0ef021b5d4f977341084185"
+  ],
+  "completed_instance_ids": [
+    "instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86",
+    "instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8",
+    "instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59",
+    "instance_navidrome__navidrome-69e0a266f48bae24a11312e9efbe495a337e4c84",
+    "instance_navidrome__navidrome-874b17b8f614056df0ef021b5d4f977341084185",
+    "instance_NodeBB__NodeBB-8168c6c40707478f71b8af60300830fe554c778c-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e"
+  ],
+  "submitted_ids": [
+    "sbp-h51-ansible-b748edea-ext-pi-sol-luna-max-r1",
+    "sbp-h51-flipt-3d5a345f-ext-pi-sol-luna-max-r1",
+    "sbp-h51-navidrome-69e0a266-ext-pi-sol-luna-max-r1",
+    "sbp-h51-navidrome-874b17b8-ext-pi-sol-luna-max-r1",
+    "sbp-h51-nodebb-8168c6c4-ext-pi-sol-luna-max-r1",
+    "sbp-h51-openlibrary-0dc5b20f-ext-pi-sol-luna-max-r1"
+  ],
+  "completed_ids": [
+    "sbp-h51-ansible-b748edea-ext-pi-sol-luna-max-r1",
+    "sbp-h51-flipt-3d5a345f-ext-pi-sol-luna-max-r1",
+    "sbp-h51-navidrome-69e0a266-ext-pi-sol-luna-max-r1",
+    "sbp-h51-navidrome-874b17b8-ext-pi-sol-luna-max-r1",
+    "sbp-h51-nodebb-8168c6c4-ext-pi-sol-luna-max-r1",
+    "sbp-h51-openlibrary-0dc5b20f-ext-pi-sol-luna-max-r1"
+  ],
+  "resolved_ids": [
+    "sbp-h51-ansible-b748edea-ext-pi-sol-luna-max-r1",
+    "sbp-h51-flipt-3d5a345f-ext-pi-sol-luna-max-r1",
+    "sbp-h51-navidrome-874b17b8-ext-pi-sol-luna-max-r1",
+    "sbp-h51-nodebb-8168c6c4-ext-pi-sol-luna-max-r1"
+  ],
+  "unresolved_ids": [
+    "sbp-h51-navidrome-69e0a266-ext-pi-sol-luna-max-r1",
+    "sbp-h51-openlibrary-0dc5b20f-ext-pi-sol-luna-max-r1"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [
+    "sbp-h51-flipt-3d5a345f-ext-pi-sol-luna-max-r1"
+  ],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "per_task": {
+    "instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-ansible-b748edea-ext-pi-sol-luna-max-r1"
+      ]
+    },
+    "instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-flipt-3d5a345f-ext-pi-sol-luna-max-r1"
+      ]
+    },
+    "instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-h51-openlibrary-0dc5b20f-ext-pi-sol-luna-max-r1"
+      ]
+    },
+    "instance_navidrome__navidrome-69e0a266f48bae24a11312e9efbe495a337e4c84": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-h51-navidrome-69e0a266-ext-pi-sol-luna-max-r1"
+      ]
+    },
+    "instance_navidrome__navidrome-874b17b8f614056df0ef021b5d4f977341084185": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-navidrome-874b17b8-ext-pi-sol-luna-max-r1"
+      ]
+    },
+    "instance_NodeBB__NodeBB-8168c6c40707478f71b8af60300830fe554c778c-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-nodebb-8168c6c4-ext-pi-sol-luna-max-r1"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 6,
+    "runs": 6,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 4,
+    "resolved_rate_runs": {
+      "value": 0.6667,
+      "ci95": [
+        0.3,
+        0.9032
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.6667,
+      "ci95": [
+        0.3,
+        0.9032
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.3615,
+      "median_per_run": 0.3411,
+      "total": 2.17,
+      "runs_with_cost": 6,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 6
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 1144.1,
+      "mean": 1276.9
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "6 tasks (fewer than 20)"
+    },
+    {
+      "code": "dirty",
+      "text": "6 of 6 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "swebench-pro-hard51",
+      "pair": "20261207_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max",
+      "pair_arm": "ext-pi-sol-luna-max",
+      "baseline_role": "planner alone",
+      "wanted": "gpt-6.2-sol at high, alone, in pi",
+      "baseline": "20261207_pi_gpt-6.2-sol-high",
+      "baseline_arm": "base-pi-sol",
+      "common_tasks": 6,
+      "runs_pair": 6,
+      "runs_baseline": 6,
+      "resolved_rate": {
+        "pair": 0.6667,
+        "baseline": 0.6667,
+        "diff": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 0.3615,
+        "baseline": 0.3989,
+        "diff": -0.0374,
+        "ci95": [
+          -0.1507,
+          0.0612
+        ],
+        "excludes_zero": false,
+        "tasks": 6
+      },
+      "judged": [],
+      "notes": []
+    },
+    {
+      "suite": "swebench-pro-hard51",
+      "pair": "20261207_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max",
+      "pair_arm": "ext-pi-sol-luna-max",
+      "baseline_role": "executor alone",
+      "wanted": "gpt-6-luna at max, alone, in pi",
+      "baseline": "20261207_pi_gpt-6-luna-max",
+      "baseline_arm": "base-pi-luna-max",
+      "common_tasks": 6,
+      "runs_pair": 6,
+      "runs_baseline": 6,
+      "resolved_rate": {
+        "pair": 0.6667,
+        "baseline": 1,
+        "diff": -0.3333,
+        "ci95": [
+          -0.6667,
+          0
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 0.3615,
+        "baseline": 0.0425,
+        "diff": 0.319,
+        "ci95": [
+          0.2013,
+          0.4357
+        ],
+        "excludes_zero": true,
+        "tasks": 6
+      },
+      "judged": [],
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "fixtures",
+  "entry": "20261129_claude-code_claude-opus-5-5-high",
+  "configuration": "base-cc",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/fixtures/2026-11-29/results.jsonl",
+    "run_ids_in_records": 12,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 4,
+  "submitted_instances": 4,
+  "completed_instances": 4,
+  "submitted_runs": 12,
+  "completed_runs": 11,
+  "resolved_runs": 11,
+  "unresolved_runs": 0,
+  "void_runs": 1,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "bytefmt",
+    "feedpoll",
+    "hitwindow",
+    "invoicer"
+  ],
+  "completed_instance_ids": [
+    "bytefmt",
+    "feedpoll",
+    "hitwindow",
+    "invoicer"
+  ],
+  "submitted_ids": [
+    "bytefmt-base-cc-p1",
+    "bytefmt-base-cc-r2",
+    "bytefmt-base-cc-r3",
+    "feedpoll-base-cc-p1",
+    "feedpoll-base-cc-r2",
+    "feedpoll-base-cc-r3",
+    "hitwindow-base-cc-p1",
+    "hitwindow-base-cc-r2",
+    "hitwindow-base-cc-r3",
+    "invoicer-base-cc-p1",
+    "invoicer-base-cc-r2",
+    "invoicer-base-cc-r3"
+  ],
+  "completed_ids": [
+    "bytefmt-base-cc-p1",
+    "bytefmt-base-cc-r2",
+    "bytefmt-base-cc-r3",
+    "feedpoll-base-cc-p1",
+    "feedpoll-base-cc-r3",
+    "hitwindow-base-cc-p1",
+    "hitwindow-base-cc-r2",
+    "hitwindow-base-cc-r3",
+    "invoicer-base-cc-p1",
+    "invoicer-base-cc-r2",
+    "invoicer-base-cc-r3"
+  ],
+  "resolved_ids": [
+    "bytefmt-base-cc-p1",
+    "bytefmt-base-cc-r2",
+    "bytefmt-base-cc-r3",
+    "feedpoll-base-cc-p1",
+    "feedpoll-base-cc-r3",
+    "hitwindow-base-cc-p1",
+    "hitwindow-base-cc-r2",
+    "hitwindow-base-cc-r3",
+    "invoicer-base-cc-p1",
+    "invoicer-base-cc-r2",
+    "invoicer-base-cc-r3"
+  ],
+  "unresolved_ids": [],
+  "void_ids": [
+    "feedpoll-base-cc-r2"
+  ],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "per_task": {
+    "bytefmt": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "bytefmt-base-cc-p1",
+        "bytefmt-base-cc-r2",
+        "bytefmt-base-cc-r3"
+      ]
+    },
+    "feedpoll": {
+      "trials": 2,
+      "resolved": 2,
+      "run_ids": [
+        "feedpoll-base-cc-p1",
+        "feedpoll-base-cc-r3"
+      ]
+    },
+    "hitwindow": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "hitwindow-base-cc-p1",
+        "hitwindow-base-cc-r2",
+        "hitwindow-base-cc-r3"
+      ]
+    },
+    "invoicer": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "invoicer-base-cc-p1",
+        "invoicer-base-cc-r2",
+        "invoicer-base-cc-r3"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 4,
+    "runs": 11,
+    "trials_per_task": {
+      "min": 2,
+      "median": 3,
+      "max": 3
+    },
+    "resolved_runs": 11,
+    "resolved_rate_runs": {
+      "value": 1,
+      "ci95": [
+        0.5101,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "resolved_rate_tasks": {
+      "value": 1,
+      "ci95": [
+        0.5101,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.3264,
+      "median_per_run": 0.2313,
+      "total": 3.59,
+      "runs_with_cost": 11,
+      "price_tables": [
+        {
+          "version": "2026-11-29",
+          "file": "harness/config/prices.json",
+          "runs": 11
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 27.8,
+      "mean": 46.2
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 2 to 3 (median 3)"
+    },
+    {
+      "code": "unequal-trials",
+      "text": "tasks have different numbers of counted runs (2 to 3), so the run-level rate weights some tasks more than others; the task-averaged rate is 100.0%"
+    },
+    {
+      "code": "tasks",
+      "text": "4 tasks (fewer than 20)"
+    },
+    {
+      "code": "no-commit",
+      "text": "11 of 11 counted runs record no harness commit (no versions.repo)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    }
+  ]
+}

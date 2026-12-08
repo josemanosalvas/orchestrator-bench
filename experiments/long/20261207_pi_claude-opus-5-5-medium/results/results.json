@@ -1,0 +1,242 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "long",
+  "entry": "20261207_pi_claude-opus-5-5-medium",
+  "configuration": "base-pi-opus-medium",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/long/results.jsonl",
+    "run_ids_in_records": 18,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 6,
+  "submitted_instances": 6,
+  "completed_instances": 6,
+  "submitted_runs": 18,
+  "completed_runs": 18,
+  "resolved_runs": 18,
+  "unresolved_runs": 0,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_NodeBB__NodeBB-long-async-upgrades",
+    "instance_ansible__ansible-long-galaxy-errors",
+    "instance_element-hq__element-web-long-rename-media",
+    "instance_flipt-io__flipt-long-typed-notfound",
+    "instance_future-architect__vuls-long-thread-context",
+    "instance_internetarchive__openlibrary-long-thread-site"
+  ],
+  "completed_instance_ids": [
+    "instance_ansible__ansible-long-galaxy-errors",
+    "instance_element-hq__element-web-long-rename-media",
+    "instance_flipt-io__flipt-long-typed-notfound",
+    "instance_future-architect__vuls-long-thread-context",
+    "instance_internetarchive__openlibrary-long-thread-site",
+    "instance_NodeBB__NodeBB-long-async-upgrades"
+  ],
+  "submitted_ids": [
+    "sbp-long-ansible-base-pi-opus-medium-r1",
+    "sbp-long-ansible-base-pi-opus-medium-r2",
+    "sbp-long-ansible-base-pi-opus-medium-r3",
+    "sbp-long-element-base-pi-opus-medium-r1",
+    "sbp-long-element-base-pi-opus-medium-r2",
+    "sbp-long-element-base-pi-opus-medium-r3",
+    "sbp-long-flipt-base-pi-opus-medium-r1",
+    "sbp-long-flipt-base-pi-opus-medium-r2",
+    "sbp-long-flipt-base-pi-opus-medium-r3",
+    "sbp-long-nodebb-base-pi-opus-medium-r1",
+    "sbp-long-nodebb-base-pi-opus-medium-r2",
+    "sbp-long-nodebb-base-pi-opus-medium-r3",
+    "sbp-long-openlibrary-base-pi-opus-medium-r1",
+    "sbp-long-openlibrary-base-pi-opus-medium-r2",
+    "sbp-long-openlibrary-base-pi-opus-medium-r3",
+    "sbp-long-vuls-base-pi-opus-medium-r1",
+    "sbp-long-vuls-base-pi-opus-medium-r2",
+    "sbp-long-vuls-base-pi-opus-medium-r3"
+  ],
+  "completed_ids": [
+    "sbp-long-ansible-base-pi-opus-medium-r1",
+    "sbp-long-ansible-base-pi-opus-medium-r2",
+    "sbp-long-ansible-base-pi-opus-medium-r3",
+    "sbp-long-element-base-pi-opus-medium-r1",
+    "sbp-long-element-base-pi-opus-medium-r2",
+    "sbp-long-element-base-pi-opus-medium-r3",
+    "sbp-long-flipt-base-pi-opus-medium-r1",
+    "sbp-long-flipt-base-pi-opus-medium-r2",
+    "sbp-long-flipt-base-pi-opus-medium-r3",
+    "sbp-long-nodebb-base-pi-opus-medium-r1",
+    "sbp-long-nodebb-base-pi-opus-medium-r2",
+    "sbp-long-nodebb-base-pi-opus-medium-r3",
+    "sbp-long-openlibrary-base-pi-opus-medium-r1",
+    "sbp-long-openlibrary-base-pi-opus-medium-r2",
+    "sbp-long-openlibrary-base-pi-opus-medium-r3",
+    "sbp-long-vuls-base-pi-opus-medium-r1",
+    "sbp-long-vuls-base-pi-opus-medium-r2",
+    "sbp-long-vuls-base-pi-opus-medium-r3"
+  ],
+  "resolved_ids": [
+    "sbp-long-ansible-base-pi-opus-medium-r1",
+    "sbp-long-ansible-base-pi-opus-medium-r2",
+    "sbp-long-ansible-base-pi-opus-medium-r3",
+    "sbp-long-element-base-pi-opus-medium-r1",
+    "sbp-long-element-base-pi-opus-medium-r2",
+    "sbp-long-element-base-pi-opus-medium-r3",
+    "sbp-long-flipt-base-pi-opus-medium-r1",
+    "sbp-long-flipt-base-pi-opus-medium-r2",
+    "sbp-long-flipt-base-pi-opus-medium-r3",
+    "sbp-long-nodebb-base-pi-opus-medium-r1",
+    "sbp-long-nodebb-base-pi-opus-medium-r2",
+    "sbp-long-nodebb-base-pi-opus-medium-r3",
+    "sbp-long-openlibrary-base-pi-opus-medium-r1",
+    "sbp-long-openlibrary-base-pi-opus-medium-r2",
+    "sbp-long-openlibrary-base-pi-opus-medium-r3",
+    "sbp-long-vuls-base-pi-opus-medium-r1",
+    "sbp-long-vuls-base-pi-opus-medium-r2",
+    "sbp-long-vuls-base-pi-opus-medium-r3"
+  ],
+  "unresolved_ids": [],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "per_task": {
+    "instance_ansible__ansible-long-galaxy-errors": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-long-ansible-base-pi-opus-medium-r1",
+        "sbp-long-ansible-base-pi-opus-medium-r2",
+        "sbp-long-ansible-base-pi-opus-medium-r3"
+      ]
+    },
+    "instance_element-hq__element-web-long-rename-media": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-long-element-base-pi-opus-medium-r1",
+        "sbp-long-element-base-pi-opus-medium-r2",
+        "sbp-long-element-base-pi-opus-medium-r3"
+      ]
+    },
+    "instance_flipt-io__flipt-long-typed-notfound": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-long-flipt-base-pi-opus-medium-r1",
+        "sbp-long-flipt-base-pi-opus-medium-r2",
+        "sbp-long-flipt-base-pi-opus-medium-r3"
+      ]
+    },
+    "instance_future-architect__vuls-long-thread-context": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-long-vuls-base-pi-opus-medium-r1",
+        "sbp-long-vuls-base-pi-opus-medium-r2",
+        "sbp-long-vuls-base-pi-opus-medium-r3"
+      ]
+    },
+    "instance_internetarchive__openlibrary-long-thread-site": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-long-openlibrary-base-pi-opus-medium-r1",
+        "sbp-long-openlibrary-base-pi-opus-medium-r2",
+        "sbp-long-openlibrary-base-pi-opus-medium-r3"
+      ]
+    },
+    "instance_NodeBB__NodeBB-long-async-upgrades": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-long-nodebb-base-pi-opus-medium-r1",
+        "sbp-long-nodebb-base-pi-opus-medium-r2",
+        "sbp-long-nodebb-base-pi-opus-medium-r3"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 6,
+    "runs": 18,
+    "trials_per_task": {
+      "min": 3,
+      "median": 3,
+      "max": 3
+    },
+    "resolved_runs": 18,
+    "resolved_rate_runs": {
+      "value": 1,
+      "ci95": [
+        0.6097,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "resolved_rate_tasks": {
+      "value": 1,
+      "ci95": [
+        0.6097,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.5383,
+      "median_per_run": 0.3898,
+      "total": 9.69,
+      "runs_with_cost": 18,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 18
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 330.9,
+      "mean": 375.8
+    },
+    "judged": {
+      "rule": "median overall score across the valid judgements of each set, then the mean over sets",
+      "primary": "long-vague-session/r1",
+      "sets": 18,
+      "mean": 7.61,
+      "units": [
+        {
+          "unit": "long-vague-session/r1",
+          "file": "records/judging/long-vague-session.jsonl",
+          "sets": 18,
+          "mean": 7.61,
+          "judges": [
+            "opus",
+            "sol"
+          ],
+          "reference_fix_shown": false
+        }
+      ]
+    }
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 3 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "6 tasks (fewer than 20)"
+    },
+    {
+      "code": "dirty",
+      "text": "18 of 18 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+    }
+  ]
+}

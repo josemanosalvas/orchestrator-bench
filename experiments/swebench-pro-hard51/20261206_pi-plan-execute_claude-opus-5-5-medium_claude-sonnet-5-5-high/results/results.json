@@ -1,0 +1,400 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swebench-pro-hard51",
+  "entry": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-high",
+  "configuration": "ext-pi-opus-medium-sonnet-high",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swebench-pro/results.jsonl",
+    "run_ids_in_records": 15,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 51,
+  "submitted_instances": 15,
+  "completed_instances": 15,
+  "submitted_runs": 15,
+  "completed_runs": 15,
+  "resolved_runs": 15,
+  "unresolved_runs": 0,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_NodeBB__NodeBB-8168c6c40707478f71b8af60300830fe554c778c-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "instance_ansible__ansible-40ade1f84b8bb10a63576b0ac320c13f57c87d34-v6382ea168a93d80a64aab1fbd8c4f02dc5ada5bf",
+    "instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86",
+    "instance_element-hq__element-web-5dfde12c1c1c0b6e48f17e3405468593e39d9492-vnan",
+    "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+    "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3",
+    "instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8",
+    "instance_future-architect__vuls-5af1a227339e46c7abf3f2815e4c636a0c01098e",
+    "instance_gravitational__teleport-1316e6728a3ee2fc124e2ea0cc6a02044c87a144-v626ec2a48416b10a88641359a169d99e935ff037",
+    "instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59",
+    "instance_navidrome__navidrome-69e0a266f48bae24a11312e9efbe495a337e4c84",
+    "instance_navidrome__navidrome-874b17b8f614056df0ef021b5d4f977341084185",
+    "instance_protonmail__webclients-08bb09914d0d37b0cd6376d4cab5b77728a43e7b",
+    "instance_qutebrowser__qutebrowser-3e21c8214a998cb1058defd15aabb24617a76402-v5fc38aaf22415ab0b70567368332beee7955b367",
+    "instance_tutao__tutanota-f373ac3808deefce8183dad8d16729839cc330c1-v2939aa9f4356f0dc9f523ee5ce19d09e08ab979b"
+  ],
+  "completed_instance_ids": [
+    "instance_ansible__ansible-40ade1f84b8bb10a63576b0ac320c13f57c87d34-v6382ea168a93d80a64aab1fbd8c4f02dc5ada5bf",
+    "instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86",
+    "instance_element-hq__element-web-5dfde12c1c1c0b6e48f17e3405468593e39d9492-vnan",
+    "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+    "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3",
+    "instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8",
+    "instance_future-architect__vuls-5af1a227339e46c7abf3f2815e4c636a0c01098e",
+    "instance_gravitational__teleport-1316e6728a3ee2fc124e2ea0cc6a02044c87a144-v626ec2a48416b10a88641359a169d99e935ff037",
+    "instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59",
+    "instance_navidrome__navidrome-69e0a266f48bae24a11312e9efbe495a337e4c84",
+    "instance_navidrome__navidrome-874b17b8f614056df0ef021b5d4f977341084185",
+    "instance_NodeBB__NodeBB-8168c6c40707478f71b8af60300830fe554c778c-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "instance_protonmail__webclients-08bb09914d0d37b0cd6376d4cab5b77728a43e7b",
+    "instance_qutebrowser__qutebrowser-3e21c8214a998cb1058defd15aabb24617a76402-v5fc38aaf22415ab0b70567368332beee7955b367",
+    "instance_tutao__tutanota-f373ac3808deefce8183dad8d16729839cc330c1-v2939aa9f4356f0dc9f523ee5ce19d09e08ab979b"
+  ],
+  "submitted_ids": [
+    "sbp-h51-ansible-40ade1f8-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-ansible-b748edea-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-element-web-5dfde12c-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-element-web-66d0b318-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-flipt-2ca5dfb3-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-flipt-3d5a345f-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-navidrome-69e0a266-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-navidrome-874b17b8-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-nodebb-8168c6c4-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-openlibrary-0dc5b20f-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-qutebrowser-3e21c821-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-teleport-1316e672-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-tutanota-f373ac38-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-vuls-5af1a227-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-webclients-08bb0991-ext-pi-opus-medium-sonnet-high-r1"
+  ],
+  "completed_ids": [
+    "sbp-h51-ansible-40ade1f8-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-ansible-b748edea-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-element-web-5dfde12c-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-element-web-66d0b318-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-flipt-2ca5dfb3-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-flipt-3d5a345f-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-navidrome-69e0a266-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-navidrome-874b17b8-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-nodebb-8168c6c4-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-openlibrary-0dc5b20f-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-qutebrowser-3e21c821-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-teleport-1316e672-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-tutanota-f373ac38-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-vuls-5af1a227-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-webclients-08bb0991-ext-pi-opus-medium-sonnet-high-r1"
+  ],
+  "resolved_ids": [
+    "sbp-h51-ansible-40ade1f8-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-ansible-b748edea-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-element-web-5dfde12c-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-element-web-66d0b318-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-flipt-2ca5dfb3-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-flipt-3d5a345f-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-navidrome-69e0a266-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-navidrome-874b17b8-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-nodebb-8168c6c4-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-openlibrary-0dc5b20f-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-qutebrowser-3e21c821-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-teleport-1316e672-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-tutanota-f373ac38-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-vuls-5af1a227-ext-pi-opus-medium-sonnet-high-r1",
+    "sbp-h51-webclients-08bb0991-ext-pi-opus-medium-sonnet-high-r1"
+  ],
+  "unresolved_ids": [],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "per_task": {
+    "instance_ansible__ansible-40ade1f84b8bb10a63576b0ac320c13f57c87d34-v6382ea168a93d80a64aab1fbd8c4f02dc5ada5bf": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-ansible-40ade1f8-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-ansible-b748edea-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_element-hq__element-web-5dfde12c1c1c0b6e48f17e3405468593e39d9492-vnan": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-element-web-5dfde12c-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-element-web-66d0b318-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-flipt-2ca5dfb3-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-flipt-3d5a345f-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_future-architect__vuls-5af1a227339e46c7abf3f2815e4c636a0c01098e": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-vuls-5af1a227-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_gravitational__teleport-1316e6728a3ee2fc124e2ea0cc6a02044c87a144-v626ec2a48416b10a88641359a169d99e935ff037": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-teleport-1316e672-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-openlibrary-0dc5b20f-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_navidrome__navidrome-69e0a266f48bae24a11312e9efbe495a337e4c84": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-navidrome-69e0a266-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_navidrome__navidrome-874b17b8f614056df0ef021b5d4f977341084185": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-navidrome-874b17b8-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_NodeBB__NodeBB-8168c6c40707478f71b8af60300830fe554c778c-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-nodebb-8168c6c4-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_protonmail__webclients-08bb09914d0d37b0cd6376d4cab5b77728a43e7b": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-webclients-08bb0991-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_qutebrowser__qutebrowser-3e21c8214a998cb1058defd15aabb24617a76402-v5fc38aaf22415ab0b70567368332beee7955b367": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-qutebrowser-3e21c821-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    },
+    "instance_tutao__tutanota-f373ac3808deefce8183dad8d16729839cc330c1-v2939aa9f4356f0dc9f523ee5ce19d09e08ab979b": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-h51-tutanota-f373ac38-ext-pi-opus-medium-sonnet-high-r1"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 15,
+    "runs": 15,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 15,
+    "resolved_rate_runs": {
+      "value": 1,
+      "ci95": [
+        0.7961,
+        1
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 1,
+      "ci95": [
+        0.7961,
+        1
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.5632,
+      "median_per_run": 0.4408,
+      "total": 8.45,
+      "runs_with_cost": 15,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 15
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 259,
+      "mean": 435.1
+    },
+    "judged": {
+      "rule": "median overall score across the valid judgements of each set, then the mean over sets",
+      "primary": "swebench-pro-thinking-screen",
+      "sets": 15,
+      "mean": 5.73,
+      "units": [
+        {
+          "unit": "swebench-pro-thinking-screen",
+          "file": "records/judging/swebench-pro-thinking-screen.jsonl",
+          "sets": 15,
+          "mean": 5.73,
+          "judges": [
+            "neon",
+            "opus"
+          ],
+          "reference_fix_shown": false
+        }
+      ]
+    }
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "15 tasks (fewer than 20)"
+    },
+    {
+      "code": "dirty",
+      "text": "7 of 15 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "swebench-pro-hard51",
+      "pair": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-high",
+      "pair_arm": "ext-pi-opus-medium-sonnet-high",
+      "baseline_role": "planner alone",
+      "wanted": "claude-opus-5-5 at medium, alone, in pi",
+      "baseline": "20261206_pi_claude-opus-5-5-medium",
+      "baseline_arm": "base-pi-opus-medium",
+      "common_tasks": 15,
+      "runs_pair": 15,
+      "runs_baseline": 15,
+      "resolved_rate": {
+        "pair": 1,
+        "baseline": 0.9333,
+        "diff": 0.0667,
+        "ci95": [
+          0,
+          0.2
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 0.5632,
+        "baseline": 0.4694,
+        "diff": 0.0938,
+        "ci95": [
+          0.0208,
+          0.1717
+        ],
+        "excludes_zero": true,
+        "tasks": 15
+      },
+      "judged": [
+        {
+          "unit": "swebench-pro-thinking-screen",
+          "sets": 14,
+          "pair": 5.64,
+          "baseline": 6.32,
+          "diff": -0.68,
+          "ci95": [
+            -1.54,
+            0.07
+          ],
+          "excludes_zero": false
+        }
+      ],
+      "notes": []
+    },
+    {
+      "suite": "swebench-pro-hard51",
+      "pair": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-high",
+      "pair_arm": "ext-pi-opus-medium-sonnet-high",
+      "baseline_role": "executor alone",
+      "wanted": "claude-sonnet-5-5 at high, alone, in pi",
+      "baseline": "20261206_pi_claude-sonnet-5-5-high",
+      "baseline_arm": "base-pi-sonnet-high",
+      "common_tasks": 15,
+      "runs_pair": 15,
+      "runs_baseline": 15,
+      "resolved_rate": {
+        "pair": 1,
+        "baseline": 0.8667,
+        "diff": 0.1333,
+        "ci95": [
+          0,
+          0.3333
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 0.5632,
+        "baseline": 0.197,
+        "diff": 0.3662,
+        "ci95": [
+          0.2835,
+          0.4634
+        ],
+        "excludes_zero": true,
+        "tasks": 15
+      },
+      "judged": [
+        {
+          "unit": "swebench-pro-thinking-screen",
+          "sets": 13,
+          "pair": 5.65,
+          "baseline": 4.92,
+          "diff": 0.73,
+          "ci95": [
+            -0.35,
+            1.88
+          ],
+          "excludes_zero": false
+        }
+      ],
+      "notes": []
+    }
+  ]
+}

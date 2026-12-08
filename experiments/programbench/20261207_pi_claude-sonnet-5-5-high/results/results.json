@@ -1,0 +1,148 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "programbench",
+  "entry": "20261207_pi_claude-sonnet-5-5-high",
+  "configuration": "base-pi-sonnet-high",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/programbench/results.jsonl",
+    "run_ids_in_records": 3,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 3,
+  "submitted_instances": 3,
+  "completed_instances": 3,
+  "submitted_runs": 3,
+  "completed_runs": 3,
+  "resolved_runs": 0,
+  "unresolved_runs": 3,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "mibk__dupl.1bf052b",
+    "wfxr__code-minimap.0ddeea5",
+    "xorg62__tty-clock.f2f847c"
+  ],
+  "completed_instance_ids": [
+    "mibk__dupl.1bf052b",
+    "wfxr__code-minimap.0ddeea5",
+    "xorg62__tty-clock.f2f847c"
+  ],
+  "submitted_ids": [
+    "pb-dupl-base-pi-sonnet-high-r1",
+    "pb-minimap-base-pi-sonnet-high-r1",
+    "pb-ttyclock-base-pi-sonnet-high-r1"
+  ],
+  "completed_ids": [
+    "pb-dupl-base-pi-sonnet-high-r1",
+    "pb-minimap-base-pi-sonnet-high-r1",
+    "pb-ttyclock-base-pi-sonnet-high-r1"
+  ],
+  "resolved_ids": [],
+  "unresolved_ids": [
+    "pb-dupl-base-pi-sonnet-high-r1",
+    "pb-minimap-base-pi-sonnet-high-r1",
+    "pb-ttyclock-base-pi-sonnet-high-r1"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "per_task": {
+    "mibk__dupl.1bf052b": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "pb-dupl-base-pi-sonnet-high-r1"
+      ]
+    },
+    "wfxr__code-minimap.0ddeea5": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "pb-minimap-base-pi-sonnet-high-r1"
+      ]
+    },
+    "xorg62__tty-clock.f2f847c": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "pb-ttyclock-base-pi-sonnet-high-r1"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 3,
+    "runs": 3,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 0,
+    "resolved_rate_runs": {
+      "value": 0,
+      "ci95": [
+        0,
+        0.5615
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0,
+      "ci95": [
+        0,
+        0.5615
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 3.9061,
+      "median_per_run": 2.9315,
+      "total": 11.72,
+      "runs_with_cost": 3,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 3
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 2609.7,
+      "mean": 1979.4
+    },
+    "score": {
+      "mean": 0.9716,
+      "definition": "share of hidden tests passed, mean over counted runs"
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "3 tasks (fewer than 20)"
+    },
+    {
+      "code": "dirty",
+      "text": "3 of 3 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    }
+  ]
+}

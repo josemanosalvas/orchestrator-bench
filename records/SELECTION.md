@@ -1,6 +1,8 @@
 # Selection rule: which records the reports count
 
-This file describes the rule that turned the records in this directory into the numbers in `docs/reports/2026-12-07-larger-tasks/README.md`. It is documented here but not applied: every published file still contains all of its rows. The rule was reconstructed from the analysis scripts kept in the private archive. All 98 checked values reproduce with it.
+This file describes the rule that turned the records in this directory into the numbers in `docs/reports/2026-12-07-larger-tasks/README.md`. It is not applied to the files here: every published file still contains all of its rows. The rule was reconstructed from the analysis scripts kept in the private archive. All 98 checked values reproduce with it.
+
+The rule is implemented once, in [`analysis/lib/selection.mjs`](../analysis/lib/selection.mjs), and the leaderboard ([`docs/leaderboard.md`](../docs/leaderboard.md)) uses it. `analysis/test/selection.test.mjs` pins the report's headline counts to what that code derives from these records. The fixture study of 2026-11-29 keeps its own rule (superseded skill, environment and prompt versions left out; a run that read evaluation internals is void), which the same module applies to `fixtures/2026-11-29/`.
 
 Archive paths are written `raw/<A>/...`, where `<A>` stands for machine A (see README.md). `<W>` stands for the archived scratch directory of the T3 thread that wrote the report. Each cited file is also identified by the first 12 hex characters of its sha256.
 
@@ -13,7 +15,7 @@ Archive paths are written `raw/<A>/...`, where `<A>` stands for machine A (see R
    - ext-pi `navidrome-874b17b8` r2
 
    In programbench, the dupl Sonnet → Opus r1 run is void on its last row.
-3. **Failures count as valid, unresolved runs.** Timeouts (`runner.exit: "timeout"`: 6 in swebench-pro, 2 in swe-rebench) and empty patches (`replay.apply: "empty"`: 1 in swebench-pro, 1 in swe-rebench) are kept.
+3. **Failed runs are kept and graded like any other run.** Timeouts (`runner.exit: "timeout"`: 6 in swebench-pro, 2 in swe-rebench) and empty patches (`replay.apply: "empty"`: 1 in swebench-pro, 1 in swe-rebench) are counted. An empty patch never resolves. A timed-out run is graded on the patch it left: all 6 swebench-pro timeouts and 1 of the 2 swe-rebench timeouts resolved, and the report's counts include them (forcing them unresolved would give Opus alone 144 of 150 on HARD-51 and 26 of 44 on SWE-rebench).
 4. **Nothing else is filtered.** There is no filter on `base_dirty`, `versions.repo.commit`, `versions.repo.dirty`, the Pi version, or the number of repeats. HARD-51 has reps 1 to 3.
 
 ## Per table
@@ -50,7 +52,7 @@ cost = round_half_up(mean(per_rep), 2)
   - **Long, vague and session councils.** These average every judgement, and judge coverage was uneven: r1 had 28 of 36 judgements finished, r3 had 26 of 54, and r4 was Opus only (6 of 12).
 - **"Three judges"** holds only for HARD-51. SWE-rebench and the screen had two judges, and the noref repeat also had two.
 - **Thinking-level cost.** The Opus-high costs average three HARD-51 runs, while the judged patches are from rep 1 only.
-- **The six mix tasks.** Sonnet failed them 1, 2, 2, 2, 2 and 3 times out of 3, while at least six other tasks failed 3 out of 3. "Failed most" does not hold on the final records.
+- **The six mix tasks.** Sonnet failed them 1, 2, 2, 2, 2 and 3 times out of 3. Sonnet failed six HARD-51 tasks 3 times out of 3, and five of those six are not among the mix tasks. "Failed most" does not hold on the final records.
 - **The selector's 95% interval** reproduces as 14–38%, not 14–39%.
 - **Figures not traced to any rule:**
   - the 25-of-51 contamination count

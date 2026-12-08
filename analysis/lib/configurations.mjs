@@ -1,0 +1,148 @@
+// What a configuration is: scaffold, mode, planner model and thinking level,
+// executor model and thinking level. Derived from the arm definitions
+// (harness/config/arms.json plus the suite's own arms file, loaded the way
+// the suite's runner loaded them) and checked against what the records show.
+// A field that no definition gives is marked in `inferred` with its source.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { loadArms } from '../../harness/lib/arms.mjs';
+import { BENCH_ROOT, CONFIG_DIR } from '../../harness/lib/paths.mjs';
+
+const CONFIG_ARMS = 'harness/config/arms.json';
+
+export const SCAFFOLDS = {
+  pi: 'Pi, plan-execute extension loaded with its loop off',
+  'pi-plan-execute': 'Pi + plan-execute extension (loop on)',
+  'claude-code': 'Claude Code (through T3)',
+  't3-skill': 'Claude Code + plan-execute skill (through T3)',
+  antigravity: 'Antigravity (through T3)',
+};
+
+/** The single-model scaffold a pair's scaffold is compared with. */
+export const BASELINE_SCAFFOLD = { 'pi-plan-execute': 'pi', 't3-skill': 'claude-code', antigravity: 'antigravity' };
+
+/** The arm definitions a suite's runner loaded: Map id -> { def, file }, plus the shared settings. */
+export function loadDefinitions(suite) {
+  const armsFile = suite.armsFile ? join(BENCH_ROOT, suite.armsFile) : null;
+  const cfg = loadArms(join(CONFIG_DIR, 'arms.json'), { armsFile });
+  const own = new Set(JSON.parse(readFileSync(join(CONFIG_DIR, 'arms.json'), 'utf8')).arms.map((a) => a.id));
+  const defs = new Map(cfg.arms.map((a) => [a.id, { def: a, file: own.has(a.id) ? CONFIG_ARMS : suite.armsFile }]));
+  return { cfg, defs };
+}
+
+const uniq = (xs) => [...new Set(xs)].sort();
+const phaseRole = { plan: 'planner', review: 'planner', solo: 'planner', execute: 'executor' };
+
+/** What the counted records show: models and thinking levels per role. */
+function observe(rows) {
+  const thinking = { planner: [], executor: [] };
+  const models = { planner: [], executor: [], other: [] };
+  for (const r of rows) {
+    for (const s of r.runner?.loop?.segments ?? []) {
+      const role = phaseRole[s.kind];
+      if (role && s.thinking) thinking[role].push(s.thinking);
+    }
+    for (const m of r.usage?.by_model_phase ?? []) {
+      const role = m.phase === 'executor' ? 'executor' : m.phase === 'planner' || m.phase === 'solo' ? 'planner' : 'other';
+      models[role].push(m.model);
+    }
+  }
+  return {
+    planner_thinking: uniq(thinking.planner), executor_thinking: uniq(thinking.executor),
+    planner_models: uniq(models.planner), executor_models: uniq(models.executor), other_phase_models: uniq(models.other),
+  };
+}
+
+const t3Thinking = (target) => target?.options?.effort ?? target?.options?.thought_level ?? null;
+
+/**
+ * The configuration of one arm in one suite. `key` is the configuration key
+ * (analysis/lib/selection.mjs configKeyOf), `rows` its counted records.
+ */
+export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
+  const entry = defs.get(arm);
+  if (!entry) throw new Error(`arm ${arm} is defined in no arms file the suite loads`);
+  const { def, file } = entry;
+  const inferred = [];
+  const obs = observe(rows);
+  let scaffold; let planner; let executor = null;
+  if (def.harness === 'pi') {
+    scaffold = def.protocol ? 'pi-plan-execute' : 'pi';
+    planner = {
+      provider: def.planner.provider, model: def.planner.id,
+      thinking: def.plannerThinking ?? cfg.pi.plannerThinking ?? 'high',
+      thinking_source: def.plannerThinking ? `${file} (plannerThinking)` : `${CONFIG_ARMS} (pi.plannerThinking)`,
+    };
+    if (def.protocol && def.executor) {
+      executor = {
+        provider: def.executor.provider, model: def.executor.id,
+        thinking: def.executorThinking ?? cfg.pi.executorThinking ?? 'medium',
+        thinking_source: def.executorThinking ? `${file} (executorThinking)` : `${CONFIG_ARMS} (pi.executorThinking)`,
+      };
+    }
+  } else if (def.harness === 't3') {
+    const target = cfg.t3?.targets?.[arm];
+    const provider = target?.providerInstanceId;
+    scaffold = provider === 'antigravity' ? 'antigravity' : def.protocol ? 't3-skill' : 'claude-code';
+    const t = t3Thinking(target);
+    planner = {
+      provider: def.planner?.provider ?? null, model: target?.model ?? def.planner?.id,
+      thinking: t, thinking_source: t ? `t3 target of ${arm} (${target.options.effort ? 'effort' : 'thought_level'})` : `t3 target of ${arm} sets no level (provider default)`,
+    };
+    if (def.executor) {
+      executor = { provider: def.executor.provider, model: def.executor.id, thinking: null, thinking_source: null };
+      if (scaffold === 't3-skill') {
+        executor.thinking = 'medium';
+        executor.thinking_source = 'inferred: docs/reports/2026-11-29-fixture-study/README.md arm list (the skill delegates to claude-sonnet-5-5 at effort medium); no record or arms file states it';
+        inferred.push({ field: 'executor.thinking', source: executor.thinking_source });
+      }
+    } else if (obs.executor_models.length) {
+      // Antigravity's Orchestrator mode delegates to a worker model of its own; no arms file names it.
+      executor = {
+        provider: null, model: obs.executor_models.join(', '), thinking: null,
+        thinking_source: 'not recorded',
+      };
+      inferred.push({ field: 'executor', source: 'inferred from the records: usage rows of phase "executor" name this model; the arm definition has executor null' });
+      inferred.push({ field: 'mode', source: 'pair, because the records show an executor phase' });
+    }
+  } else throw new Error(`arm ${arm}: unknown harness ${def.harness}`);
+
+  const scout = def.scout ? { provider: def.scout.model.provider, model: def.scout.model.id, thinking: def.scout.thinking, timeout_sec: def.scout.timeoutSec } : null;
+  const bashGuard = def.harness === 'pi' ? (def.extension?.bashGuard ?? cfg.pi.bashGuard ?? null) : null;
+  const observedGuard = uniq(rows.map((r) => r.variant?.bash_guard).filter(Boolean));
+  const mismatches = [];
+  if (obs.planner_thinking.length && !(obs.planner_thinking.length === 1 && obs.planner_thinking[0] === planner.thinking)) mismatches.push(`planner thinking in the records: ${obs.planner_thinking.join(', ')}; definition: ${planner.thinking}`);
+  if (executor && obs.executor_thinking.length && !(obs.executor_thinking.length === 1 && obs.executor_thinking[0] === executor.thinking)) mismatches.push(`executor thinking in the records: ${obs.executor_thinking.join(', ')}; definition: ${executor.thinking}`);
+  const t3Mismatch = rows.filter((r) => r.runner?.model_mismatch === true).length;
+  if (t3Mismatch) mismatches.push(`${t3Mismatch} run(s) where the model in the provider's log differs from the one T3 was asked for (runner.model_mismatch): log ${obs.planner_models.join(', ')}`);
+
+  const mode = executor ? 'pair' : 'single';
+  return {
+    key, arm, defined_in: file,
+    scaffold, scaffold_display: SCAFFOLDS[scaffold], harness: def.harness, mode,
+    model: executor ? `${planner.model} + ${executor.model}` : planner.model,
+    planner, executor,
+    ...(scout ? { scout } : {}),
+    ...(session ? { session } : {}),
+    bash_guard: bashGuard, ...(observedGuard.length ? { bash_guard_observed: observedGuard } : {}),
+    prompt_version: def.prompt_version ?? null,
+    ...(def.skill_version != null ? { skill_version_defined: def.skill_version, skill_version_observed: uniq(rows.map((r) => r.skill_version).filter((v) => v != null)) } : {}),
+    setup: def.setup ?? null,
+    inferred,
+    observed: obs,
+    mismatches,
+  };
+}
+
+/** `claude-opus-5-5 high` style label of one role. */
+export const roleLabel = (r) => (r ? `${r.model}${r.thinking ? ` ${r.thinking}` : ''}` : null);
+
+/** A short, unique, filesystem-safe name of a configuration (without the date). */
+export function configurationSlug(c) {
+  const part = (r) => `${r.model.replace(/[^a-z0-9.]+/gi, '-')}${r.thinking ? `-${r.thinking}` : ''}`;
+  const bits = [c.scaffold, part(c.planner)];
+  if (c.executor) bits.push(part(c.executor));
+  if (c.scout) bits.push(`scout-${part(c.scout)}`);
+  if (c.session) bits.push(`${c.session.kind}-${c.session.user}`);
+  return bits.join('_').toLowerCase();
+}

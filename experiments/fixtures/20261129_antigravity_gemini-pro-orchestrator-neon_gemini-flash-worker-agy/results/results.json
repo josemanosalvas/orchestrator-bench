@@ -1,0 +1,218 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "fixtures",
+  "entry": "20261129_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+  "configuration": "ref-agy",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/fixtures/2026-11-29/results.jsonl",
+    "run_ids_in_records": 12,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 4,
+  "submitted_instances": 4,
+  "completed_instances": 4,
+  "submitted_runs": 12,
+  "completed_runs": 12,
+  "resolved_runs": 12,
+  "unresolved_runs": 0,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "bytefmt",
+    "feedpoll",
+    "hitwindow",
+    "invoicer"
+  ],
+  "completed_instance_ids": [
+    "bytefmt",
+    "feedpoll",
+    "hitwindow",
+    "invoicer"
+  ],
+  "submitted_ids": [
+    "bytefmt-ref-agy-p1",
+    "bytefmt-ref-agy-r2",
+    "bytefmt-ref-agy-r3",
+    "feedpoll-ref-agy-p1",
+    "feedpoll-ref-agy-r2",
+    "feedpoll-ref-agy-r3",
+    "hitwindow-ref-agy-p1",
+    "hitwindow-ref-agy-r2",
+    "hitwindow-ref-agy-r3",
+    "invoicer-ref-agy-p1",
+    "invoicer-ref-agy-r2",
+    "invoicer-ref-agy-r3"
+  ],
+  "completed_ids": [
+    "bytefmt-ref-agy-p1",
+    "bytefmt-ref-agy-r2",
+    "bytefmt-ref-agy-r3",
+    "feedpoll-ref-agy-p1",
+    "feedpoll-ref-agy-r2",
+    "feedpoll-ref-agy-r3",
+    "hitwindow-ref-agy-p1",
+    "hitwindow-ref-agy-r2",
+    "hitwindow-ref-agy-r3",
+    "invoicer-ref-agy-p1",
+    "invoicer-ref-agy-r2",
+    "invoicer-ref-agy-r3"
+  ],
+  "resolved_ids": [
+    "bytefmt-ref-agy-p1",
+    "bytefmt-ref-agy-r2",
+    "bytefmt-ref-agy-r3",
+    "feedpoll-ref-agy-p1",
+    "feedpoll-ref-agy-r2",
+    "feedpoll-ref-agy-r3",
+    "hitwindow-ref-agy-p1",
+    "hitwindow-ref-agy-r2",
+    "hitwindow-ref-agy-r3",
+    "invoicer-ref-agy-p1",
+    "invoicer-ref-agy-r2",
+    "invoicer-ref-agy-r3"
+  ],
+  "unresolved_ids": [],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "per_task": {
+    "bytefmt": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "bytefmt-ref-agy-p1",
+        "bytefmt-ref-agy-r2",
+        "bytefmt-ref-agy-r3"
+      ]
+    },
+    "feedpoll": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "feedpoll-ref-agy-p1",
+        "feedpoll-ref-agy-r2",
+        "feedpoll-ref-agy-r3"
+      ]
+    },
+    "hitwindow": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "hitwindow-ref-agy-p1",
+        "hitwindow-ref-agy-r2",
+        "hitwindow-ref-agy-r3"
+      ]
+    },
+    "invoicer": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "invoicer-ref-agy-p1",
+        "invoicer-ref-agy-r2",
+        "invoicer-ref-agy-r3"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 4,
+    "runs": 12,
+    "trials_per_task": {
+      "min": 3,
+      "median": 3,
+      "max": 3
+    },
+    "resolved_runs": 12,
+    "resolved_rate_runs": {
+      "value": 1,
+      "ci95": [
+        0.5101,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "resolved_rate_tasks": {
+      "value": 1,
+      "ci95": [
+        0.5101,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.4369,
+      "median_per_run": 0.342,
+      "total": 5.24,
+      "runs_with_cost": 12,
+      "price_tables": [
+        {
+          "version": "2026-11-29",
+          "file": "harness/config/prices.json",
+          "runs": 12
+        }
+      ],
+      "price_assumed_runs": 12
+    },
+    "wall_clock_s": {
+      "median": 147.3,
+      "mean": 184.6
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 3 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "4 tasks (fewer than 20)"
+    },
+    {
+      "code": "no-commit",
+      "text": "12 of 12 counted runs record no harness commit (no versions.repo)"
+    },
+    {
+      "code": "price",
+      "text": "price assumed for 12 of 12 runs (gemini-flash-worker-agy priced as gemini-flash-latest; gemini-pro-orchestrator-neon priced as gemini-4-neon); not counted in the cost: cache_write"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    },
+    {
+      "code": "inferred",
+      "text": "inferred: executor, mode"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "fixtures",
+      "pair": "20261129_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+      "pair_arm": "ref-agy",
+      "baseline_role": "planner alone",
+      "wanted": "gemini-pro-orchestrator-neon at an unrecorded level, alone, in antigravity",
+      "baseline": null,
+      "reason": "no proper baseline: the planner's thinking level is not set or not recorded, so no single-model configuration can be matched to it",
+      "near_matches_not_used": []
+    },
+    {
+      "suite": "fixtures",
+      "pair": "20261129_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+      "pair_arm": "ref-agy",
+      "baseline_role": "executor alone",
+      "wanted": "gemini-flash-worker-agy at an unrecorded level, alone, in antigravity",
+      "baseline": null,
+      "reason": "no proper baseline: the executor's thinking level is not set or not recorded, so no single-model configuration can be matched to it",
+      "near_matches_not_used": []
+    }
+  ]
+}

@@ -7,6 +7,8 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "test": "node --test \"harness/**/*.test.mjs\" \"studies/**/*.test.mjs\" \"analysis/**/*.test.mjs\" \"tasks/fixtures/*/project/test/*.test.js\""
+    "test": "node --test \"harness/**/*.test.mjs\" \"studies/**/*.test.mjs\" \"analysis/**/*.test.mjs\" \"tasks/fixtures/*/project/test/*.test.js\"",
+    "build:leaderboard": "node analysis/scripts/build-leaderboard.mjs --write",
+    "check:leaderboard": "node analysis/scripts/build-leaderboard.mjs --check"
   }
 }

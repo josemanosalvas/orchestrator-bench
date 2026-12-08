@@ -8,7 +8,7 @@ ORCHESTRATOR_BENCH_ARTIFACTS=<archive> node harness/scripts/publish-records.mjs 
 
 `--check` writes nothing and exits 1 if any file on disk differs from what the archive produces.
 
-Nothing is filtered out. Void runs, failed runs and superseded rows (earlier grades of the same run id) are all published, in the order they appear in the source file. Which rows the reports count is a separate step, described in [SELECTION.md](SELECTION.md).
+Nothing is filtered out. Void runs, failed runs and superseded rows (earlier grades of the same run id) are all published, in the order they appear in the source file. Which rows the reports count is a separate step, described in [SELECTION.md](SELECTION.md) and implemented in [`analysis/lib/selection.mjs`](../analysis/lib/selection.mjs).
 
 ## Suites
 
@@ -227,5 +227,6 @@ The judges' replies and one-sentence reasons are not published. Only their sha25
 
 ## Known issues
 
-- **h2h arms are defined only by inference.** Their definitions come from `variant`, not from an arms file.
+- **h2h arms are defined only by inference.** Their definitions come from `variant`, not from an arms file, so they have no entry in the leaderboard ([docs/leaderboard.md](../docs/leaderboard.md#not-in-the-leaderboard)).
+- **SWE-bench Pro pilot rows have no leaderboard entry.** The 69 rows (33 run ids) with `hard51: false` are the pilot-1 set (`tasks/sets/pilot-1.json`): 3 tasks, one run per arm, run to test the pipeline.
 - **Some dirty runs cannot be reproduced exactly.** Machine A's dirty runs have no preserved diff, and 15 swebench-pro rows have no `versions` at all.

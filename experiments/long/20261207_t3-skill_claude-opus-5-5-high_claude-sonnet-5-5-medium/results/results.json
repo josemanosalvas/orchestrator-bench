@@ -1,0 +1,311 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "long",
+  "entry": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+  "configuration": "skill-t3",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/long/results.jsonl",
+    "run_ids_in_records": 18,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 6,
+  "submitted_instances": 6,
+  "completed_instances": 6,
+  "submitted_runs": 18,
+  "completed_runs": 18,
+  "resolved_runs": 18,
+  "unresolved_runs": 0,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_NodeBB__NodeBB-long-async-upgrades",
+    "instance_ansible__ansible-long-galaxy-errors",
+    "instance_element-hq__element-web-long-rename-media",
+    "instance_flipt-io__flipt-long-typed-notfound",
+    "instance_future-architect__vuls-long-thread-context",
+    "instance_internetarchive__openlibrary-long-thread-site"
+  ],
+  "completed_instance_ids": [
+    "instance_ansible__ansible-long-galaxy-errors",
+    "instance_element-hq__element-web-long-rename-media",
+    "instance_flipt-io__flipt-long-typed-notfound",
+    "instance_future-architect__vuls-long-thread-context",
+    "instance_internetarchive__openlibrary-long-thread-site",
+    "instance_NodeBB__NodeBB-long-async-upgrades"
+  ],
+  "submitted_ids": [
+    "sbp-long-ansible-skill-t3-r1",
+    "sbp-long-ansible-skill-t3-r2",
+    "sbp-long-ansible-skill-t3-r3",
+    "sbp-long-element-skill-t3-r1",
+    "sbp-long-element-skill-t3-r2",
+    "sbp-long-element-skill-t3-r3",
+    "sbp-long-flipt-skill-t3-r1",
+    "sbp-long-flipt-skill-t3-r2",
+    "sbp-long-flipt-skill-t3-r3",
+    "sbp-long-nodebb-skill-t3-r1",
+    "sbp-long-nodebb-skill-t3-r2",
+    "sbp-long-nodebb-skill-t3-r3",
+    "sbp-long-openlibrary-skill-t3-r1",
+    "sbp-long-openlibrary-skill-t3-r2",
+    "sbp-long-openlibrary-skill-t3-r3",
+    "sbp-long-vuls-skill-t3-r1",
+    "sbp-long-vuls-skill-t3-r2",
+    "sbp-long-vuls-skill-t3-r3"
+  ],
+  "completed_ids": [
+    "sbp-long-ansible-skill-t3-r1",
+    "sbp-long-ansible-skill-t3-r2",
+    "sbp-long-ansible-skill-t3-r3",
+    "sbp-long-element-skill-t3-r1",
+    "sbp-long-element-skill-t3-r2",
+    "sbp-long-element-skill-t3-r3",
+    "sbp-long-flipt-skill-t3-r1",
+    "sbp-long-flipt-skill-t3-r2",
+    "sbp-long-flipt-skill-t3-r3",
+    "sbp-long-nodebb-skill-t3-r1",
+    "sbp-long-nodebb-skill-t3-r2",
+    "sbp-long-nodebb-skill-t3-r3",
+    "sbp-long-openlibrary-skill-t3-r1",
+    "sbp-long-openlibrary-skill-t3-r2",
+    "sbp-long-openlibrary-skill-t3-r3",
+    "sbp-long-vuls-skill-t3-r1",
+    "sbp-long-vuls-skill-t3-r2",
+    "sbp-long-vuls-skill-t3-r3"
+  ],
+  "resolved_ids": [
+    "sbp-long-ansible-skill-t3-r1",
+    "sbp-long-ansible-skill-t3-r2",
+    "sbp-long-ansible-skill-t3-r3",
+    "sbp-long-element-skill-t3-r1",
+    "sbp-long-element-skill-t3-r2",
+    "sbp-long-element-skill-t3-r3",
+    "sbp-long-flipt-skill-t3-r1",
+    "sbp-long-flipt-skill-t3-r2",
+    "sbp-long-flipt-skill-t3-r3",
+    "sbp-long-nodebb-skill-t3-r1",
+    "sbp-long-nodebb-skill-t3-r2",
+    "sbp-long-nodebb-skill-t3-r3",
+    "sbp-long-openlibrary-skill-t3-r1",
+    "sbp-long-openlibrary-skill-t3-r2",
+    "sbp-long-openlibrary-skill-t3-r3",
+    "sbp-long-vuls-skill-t3-r1",
+    "sbp-long-vuls-skill-t3-r2",
+    "sbp-long-vuls-skill-t3-r3"
+  ],
+  "unresolved_ids": [],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "per_task": {
+    "instance_ansible__ansible-long-galaxy-errors": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-long-ansible-skill-t3-r1",
+        "sbp-long-ansible-skill-t3-r2",
+        "sbp-long-ansible-skill-t3-r3"
+      ]
+    },
+    "instance_element-hq__element-web-long-rename-media": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-long-element-skill-t3-r1",
+        "sbp-long-element-skill-t3-r2",
+        "sbp-long-element-skill-t3-r3"
+      ]
+    },
+    "instance_flipt-io__flipt-long-typed-notfound": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-long-flipt-skill-t3-r1",
+        "sbp-long-flipt-skill-t3-r2",
+        "sbp-long-flipt-skill-t3-r3"
+      ]
+    },
+    "instance_future-architect__vuls-long-thread-context": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-long-vuls-skill-t3-r1",
+        "sbp-long-vuls-skill-t3-r2",
+        "sbp-long-vuls-skill-t3-r3"
+      ]
+    },
+    "instance_internetarchive__openlibrary-long-thread-site": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-long-openlibrary-skill-t3-r1",
+        "sbp-long-openlibrary-skill-t3-r2",
+        "sbp-long-openlibrary-skill-t3-r3"
+      ]
+    },
+    "instance_NodeBB__NodeBB-long-async-upgrades": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-long-nodebb-skill-t3-r1",
+        "sbp-long-nodebb-skill-t3-r2",
+        "sbp-long-nodebb-skill-t3-r3"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 6,
+    "runs": 18,
+    "trials_per_task": {
+      "min": 3,
+      "median": 3,
+      "max": 3
+    },
+    "resolved_runs": 18,
+    "resolved_rate_runs": {
+      "value": 1,
+      "ci95": [
+        0.6097,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "resolved_rate_tasks": {
+      "value": 1,
+      "ci95": [
+        0.6097,
+        1
+      ],
+      "method": "wilson-over-tasks"
+    },
+    "cost_usd": {
+      "mean_per_run": 1.3245,
+      "median_per_run": 1.3309,
+      "total": 23.84,
+      "runs_with_cost": 18,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 18
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 353.1,
+      "mean": 396.8
+    },
+    "judged": {
+      "rule": "median overall score across the valid judgements of each set, then the mean over sets",
+      "primary": "long-vague-session/r2",
+      "sets": 18,
+      "mean": 7.08,
+      "units": [
+        {
+          "unit": "long-vague-session/r2",
+          "file": "records/judging/long-vague-session.jsonl",
+          "sets": 18,
+          "mean": 7.08,
+          "judges": [
+            "neon",
+            "opus"
+          ],
+          "reference_fix_shown": false
+        }
+      ]
+    }
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 3 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "6 tasks (fewer than 20)"
+    },
+    {
+      "code": "dirty",
+      "text": "5 of 18 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+    },
+    {
+      "code": "inferred",
+      "text": "inferred: executor.thinking"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "long",
+      "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+      "pair_arm": "skill-t3",
+      "baseline_role": "planner alone",
+      "wanted": "claude-opus-5-5 at high, alone, in claude-code",
+      "baseline": "20261207_claude-code_claude-opus-5-5-high",
+      "baseline_arm": "base-cc",
+      "common_tasks": 6,
+      "runs_pair": 18,
+      "runs_baseline": 18,
+      "resolved_rate": {
+        "pair": 1,
+        "baseline": 1,
+        "diff": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 1.3245,
+        "baseline": 1.0911,
+        "diff": 0.2335,
+        "ci95": [
+          -0.0379,
+          0.4429
+        ],
+        "excludes_zero": false,
+        "tasks": 6
+      },
+      "judged": [
+        {
+          "unit": "long-vague-session/r2",
+          "sets": 18,
+          "pair": 7.08,
+          "baseline": 8.08,
+          "diff": -1,
+          "ci95": [
+            -1.53,
+            -0.47
+          ],
+          "excludes_zero": true
+        }
+      ],
+      "notes": []
+    },
+    {
+      "suite": "long",
+      "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+      "pair_arm": "skill-t3",
+      "baseline_role": "executor alone",
+      "wanted": "claude-sonnet-5-5 at medium, alone, in claude-code",
+      "baseline": null,
+      "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in claude-code ran in this suite",
+      "near_matches_not_used": [
+        {
+          "entry": "20261207_claude-code_claude-opus-5-5-high",
+          "why": "another model (claude-opus-5-5) in the same scaffold"
+        }
+      ]
+    }
+  ]
+}

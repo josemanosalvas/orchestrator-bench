@@ -1,0 +1,5064 @@
+{
+  "schema": "orchestrator-bench/leaderboard@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "definitions": "analysis/README.md#statistics",
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261208,
+    "level": 0.95
+  },
+  "thresholds": {
+    "min_trials_per_task": 5,
+    "small_task_count": 20,
+    "few_judged_sets": 10
+  },
+  "suites": [
+    {
+      "id": "swebench-pro-hard51",
+      "title": "SWE-bench Pro, HARD-51",
+      "records": "records/swebench-pro/results.jsonl",
+      "tasks_in_suite": 51,
+      "counted_runs": 652,
+      "void_runs": 4,
+      "superseded_runs": 0,
+      "earlier_rows": 817,
+      "entries": [
+        {
+          "rank": 1,
+          "entry": "20261206_antigravity_gemini-4-neon-high",
+          "path": "experiments/swebench-pro-hard51/20261206_antigravity_gemini-4-neon-high",
+          "arm": "ref-agy-neon",
+          "scaffold": "antigravity",
+          "mode": "single",
+          "planner": "gemini-4-neon high",
+          "executor": null,
+          "tasks": 6,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 6,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 2.9886,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": true,
+          "judged": null,
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "price",
+            "judged",
+            "mismatch"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "path": "experiments/swebench-pro-hard51/20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "arm": "ref-agy-high",
+          "scaffold": "antigravity",
+          "mode": "pair",
+          "planner": "gemini-pro-orchestrator-neon high",
+          "executor": "gemini-flash-worker-agy",
+          "tasks": 7,
+          "runs": 7,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 7,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6457,
+              1
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6457,
+              1
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 4.7164,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": true,
+          "judged": null,
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "price",
+            "judged",
+            "inferred"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261206_pi_claude-sonnet-5-5-xhigh",
+          "path": "experiments/swebench-pro-hard51/20261206_pi_claude-sonnet-5-5-xhigh",
+          "arm": "base-pi-sonnet-xhigh",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-sonnet-5-5 xhigh",
+          "executor": null,
+          "tasks": 5,
+          "runs": 5,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 5,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.5655,
+              1
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.5655,
+              1
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.6959,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
+          "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
+          "arm": "ext-pi-opus-sonnet-high",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "claude-sonnet-5-5 high",
+          "tasks": 15,
+          "runs": 15,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 15,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.7961,
+              1
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.7961,
+              1
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.8105,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 6.7,
+            "sets": 15,
+            "unit": "swebench-pro-thinking-screen"
+          },
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-max",
+          "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-max",
+          "arm": "ext-pi-opus-sonnet-max",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "claude-sonnet-5-5 max",
+          "tasks": 2,
+          "runs": 2,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 2,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.3424,
+              1
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.3424,
+              1
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 2.053,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-xhigh",
+          "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-xhigh",
+          "arm": "ext-pi-opus-sonnet-xhigh",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "claude-sonnet-5-5 xhigh",
+          "tasks": 5,
+          "runs": 5,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 5,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.5655,
+              1
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.5655,
+              1
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.8851,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-high",
+          "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-high",
+          "arm": "ext-pi-opus-medium-sonnet-high",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 medium",
+          "executor": "claude-sonnet-5-5 high",
+          "tasks": 15,
+          "runs": 15,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 15,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.7961,
+              1
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.7961,
+              1
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.5632,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 5.73,
+            "sets": 15,
+            "unit": "swebench-pro-thinking-screen"
+          },
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max",
+          "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max",
+          "arm": "ext-pi-opus-medium-sonnet-max",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 medium",
+          "executor": "claude-sonnet-5-5 max",
+          "tasks": 1,
+          "runs": 1,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 1,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.2065,
+              1
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.2065,
+              1
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.6365,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6-luna-max",
+          "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6-luna-max",
+          "arm": "ext-pi-opus-medium-luna-max",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 medium",
+          "executor": "gpt-6-luna max",
+          "tasks": 6,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 6,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.4321,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 10,
+          "entry": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "arm": "ext-pi",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "claude-sonnet-5-5 medium",
+          "tasks": 51,
+          "runs": 152,
+          "trials_per_task": {
+            "min": 2,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 150,
+          "resolved_rate_runs": {
+            "value": 0.9868,
+            "ci95": [
+              0.9671,
+              1
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.9869,
+            "ci95": [
+              0.9673,
+              1
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.703,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 6.93,
+            "sets": 44,
+            "unit": "swebench-pro-hard51"
+          },
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 11,
+          "entry": "20261206_pi_claude-opus-5-5-high",
+          "path": "experiments/swebench-pro-hard51/20261206_pi_claude-opus-5-5-high",
+          "arm": "base-pi",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-5 high",
+          "executor": null,
+          "tasks": 51,
+          "runs": 150,
+          "trials_per_task": {
+            "min": 1,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 145,
+          "resolved_rate_runs": {
+            "value": 0.9667,
+            "ci95": [
+              0.9276,
+              0.9934
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.9673,
+            "ci95": [
+              0.9281,
+              0.9935
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.6641,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.88,
+            "sets": 44,
+            "unit": "swebench-pro-hard51"
+          },
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 12,
+          "entry": "20261206_pi-plan-execute_claude-opus-5-5-high_gpt-6-luna-max",
+          "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_gpt-6-luna-max",
+          "arm": "ext-pi-opus-luna-max",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "gpt-6-luna max",
+          "tasks": 51,
+          "runs": 51,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 48,
+          "resolved_rate_runs": {
+            "value": 0.9412,
+            "ci95": [
+              0.8408,
+              0.9798
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.9412,
+            "ci95": [
+              0.8408,
+              0.9798
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.7337,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.49,
+            "sets": 35,
+            "unit": "swebench-pro-hard51"
+          },
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 13,
+          "entry": "20261206_pi_claude-opus-5-5-medium",
+          "path": "experiments/swebench-pro-hard51/20261206_pi_claude-opus-5-5-medium",
+          "arm": "base-pi-opus-medium",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-5 medium",
+          "executor": null,
+          "tasks": 15,
+          "runs": 15,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 14,
+          "resolved_rate_runs": {
+            "value": 0.9333,
+            "ci95": [
+              0.7018,
+              0.9881
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.9333,
+            "ci95": [
+              0.7018,
+              0.9881
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.4694,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 6.32,
+            "sets": 14,
+            "unit": "swebench-pro-thinking-screen"
+          },
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 14,
+          "entry": "20261206_pi_claude-sonnet-5-5-high",
+          "path": "experiments/swebench-pro-hard51/20261206_pi_claude-sonnet-5-5-high",
+          "arm": "base-pi-sonnet-high",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-sonnet-5-5 high",
+          "executor": null,
+          "tasks": 15,
+          "runs": 15,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 13,
+          "resolved_rate_runs": {
+            "value": 0.8667,
+            "ci95": [
+              0.6212,
+              0.9626
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.8667,
+            "ci95": [
+              0.6212,
+              0.9626
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.197,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 4.92,
+            "sets": 13,
+            "unit": "swebench-pro-thinking-screen"
+          },
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 15,
+          "entry": "20261207_pi_gpt-6-luna-max",
+          "path": "experiments/swebench-pro-hard51/20261207_pi_gpt-6-luna-max",
+          "arm": "base-pi-luna-max",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "gpt-6-luna max",
+          "executor": null,
+          "tasks": 7,
+          "runs": 7,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 6,
+          "resolved_rate_runs": {
+            "value": 0.8571,
+            "ci95": [
+              0.4869,
+              0.9743
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.8571,
+            "ci95": [
+              0.4869,
+              0.9743
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.0429,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 16,
+          "entry": "20261207_pi_gpt-6.1-terra-high",
+          "path": "experiments/swebench-pro-hard51/20261207_pi_gpt-6.1-terra-high",
+          "arm": "base-pi-terra",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "gpt-6.1-terra high",
+          "executor": null,
+          "tasks": 6,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 5,
+          "resolved_rate_runs": {
+            "value": 0.8333,
+            "ci95": [
+              0.4365,
+              0.9699
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.8333,
+            "ci95": [
+              0.4365,
+              0.9699
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.0539,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 16,
+          "entry": "20261207_pi-plan-execute_claude-sonnet-5-5-high_gpt-6-luna-max",
+          "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_claude-sonnet-5-5-high_gpt-6-luna-max",
+          "arm": "ext-pi-sonnet-luna-max",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-sonnet-5-5 high",
+          "executor": "gpt-6-luna max",
+          "tasks": 6,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 5,
+          "resolved_rate_runs": {
+            "value": 0.8333,
+            "ci95": [
+              0.4365,
+              0.9699
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.8333,
+            "ci95": [
+              0.4365,
+              0.9699
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.2324,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 16,
+          "entry": "20261207_pi-plan-execute_gpt-6.2-sol-high_claude-sonnet-5-5-high",
+          "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_gpt-6.2-sol-high_claude-sonnet-5-5-high",
+          "arm": "ext-pi-sol-sonnet-high",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "gpt-6.2-sol high",
+          "executor": "claude-sonnet-5-5 high",
+          "tasks": 6,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 5,
+          "resolved_rate_runs": {
+            "value": 0.8333,
+            "ci95": [
+              0.4365,
+              0.9699
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.8333,
+            "ci95": [
+              0.4365,
+              0.9699
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.621,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 19,
+          "entry": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-xhigh",
+          "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-xhigh",
+          "arm": "ext-pi-opus-medium-sonnet-xhigh",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 medium",
+          "executor": "claude-sonnet-5-5 xhigh",
+          "tasks": 5,
+          "runs": 5,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 4,
+          "resolved_rate_runs": {
+            "value": 0.8,
+            "ci95": [
+              0.3755,
+              0.9638
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.8,
+            "ci95": [
+              0.3755,
+              0.9638
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.6583,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 20,
+          "entry": "20261206_pi_claude-sonnet-5-5-medium",
+          "path": "experiments/swebench-pro-hard51/20261206_pi_claude-sonnet-5-5-medium",
+          "arm": "base-pi-sonnet",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-sonnet-5-5 medium",
+          "executor": null,
+          "tasks": 51,
+          "runs": 153,
+          "trials_per_task": {
+            "min": 3,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 113,
+          "resolved_rate_runs": {
+            "value": 0.7386,
+            "ci95": [
+              0.6405,
+              0.8301
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.7386,
+            "ci95": [
+              0.634,
+              0.8366
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.1055,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 4.47,
+            "sets": 44,
+            "unit": "swebench-pro-hard51"
+          },
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 21,
+          "entry": "20261207_pi_gpt-6.2-sol-high",
+          "path": "experiments/swebench-pro-hard51/20261207_pi_gpt-6.2-sol-high",
+          "arm": "base-pi-sol",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "gpt-6.2-sol high",
+          "executor": null,
+          "tasks": 6,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 4,
+          "resolved_rate_runs": {
+            "value": 0.6667,
+            "ci95": [
+              0.3,
+              0.9032
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.6667,
+            "ci95": [
+              0.3,
+              0.9032
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.3989,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 21,
+          "entry": "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6.1-terra-high",
+          "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6.1-terra-high",
+          "arm": "ext-pi-opus-medium-terra-high",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 medium",
+          "executor": "gpt-6.1-terra high",
+          "tasks": 6,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 4,
+          "resolved_rate_runs": {
+            "value": 0.6667,
+            "ci95": [
+              0.3,
+              0.9032
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.6667,
+            "ci95": [
+              0.3,
+              0.9032
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.6055,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 21,
+          "entry": "20261207_pi-plan-execute_gpt-6.1-terra-high_gpt-6-luna-max",
+          "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_gpt-6.1-terra-high_gpt-6-luna-max",
+          "arm": "ext-pi-terra-luna-max",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "gpt-6.1-terra high",
+          "executor": "gpt-6-luna max",
+          "tasks": 6,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 4,
+          "resolved_rate_runs": {
+            "value": 0.6667,
+            "ci95": [
+              0.3,
+              0.9032
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.6667,
+            "ci95": [
+              0.3,
+              0.9032
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.1087,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 21,
+          "entry": "20261207_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max",
+          "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max",
+          "arm": "ext-pi-sol-luna-max",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "gpt-6.2-sol high",
+          "executor": "gpt-6-luna max",
+          "tasks": 6,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 4,
+          "resolved_rate_runs": {
+            "value": 0.6667,
+            "ci95": [
+              0.3,
+              0.9032
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.6667,
+            "ci95": [
+              0.3,
+              0.9032
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.3615,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "pair_arm": "ref-agy-high",
+          "baseline_role": "planner alone",
+          "wanted": "gemini-pro-orchestrator-neon at high, alone, in antigravity",
+          "baseline": null,
+          "reason": "no proper baseline: no single-model configuration of gemini-pro-orchestrator-neon at high in antigravity ran in this suite",
+          "near_matches_not_used": [
+            {
+              "entry": "20261206_antigravity_gemini-4-neon-high",
+              "why": "another model (gemini-4-neon) in the same scaffold"
+            }
+          ]
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "pair_arm": "ref-agy-high",
+          "baseline_role": "executor alone",
+          "wanted": "gemini-flash-worker-agy at an unrecorded level, alone, in antigravity",
+          "baseline": null,
+          "reason": "no proper baseline: the executor's thinking level is not set or not recorded, so no single-model configuration can be matched to it",
+          "near_matches_not_used": [
+            {
+              "entry": "20261206_antigravity_gemini-4-neon-high",
+              "why": "another model (gemini-4-neon) in the same scaffold"
+            }
+          ]
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-opus-sonnet-high",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in pi",
+          "baseline": "20261206_pi_claude-opus-5-5-high",
+          "baseline_arm": "base-pi",
+          "common_tasks": 15,
+          "runs_pair": 15,
+          "runs_baseline": 45,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.8105,
+            "baseline": 0.7258,
+            "diff": 0.0847,
+            "ci95": [
+              -0.0076,
+              0.1993
+            ],
+            "excludes_zero": false,
+            "tasks": 15
+          },
+          "judged": [
+            {
+              "unit": "swebench-pro-thinking-screen",
+              "sets": 15,
+              "pair": 6.7,
+              "baseline": 8.13,
+              "diff": -1.43,
+              "ci95": [
+                -2.33,
+                -0.53
+              ],
+              "excludes_zero": true
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-opus-sonnet-high",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at high, alone, in pi",
+          "baseline": "20261206_pi_claude-sonnet-5-5-high",
+          "baseline_arm": "base-pi-sonnet-high",
+          "common_tasks": 15,
+          "runs_pair": 15,
+          "runs_baseline": 15,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 0.8667,
+            "diff": 0.1333,
+            "ci95": [
+              0,
+              0.3333
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.8105,
+            "baseline": 0.197,
+            "diff": 0.6135,
+            "ci95": [
+              0.4569,
+              0.789
+            ],
+            "excludes_zero": true,
+            "tasks": 15
+          },
+          "judged": [
+            {
+              "unit": "swebench-pro-thinking-screen",
+              "sets": 13,
+              "pair": 6.54,
+              "baseline": 4.92,
+              "diff": 1.62,
+              "ci95": [
+                0.58,
+                2.58
+              ],
+              "excludes_zero": true
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-max",
+          "pair_arm": "ext-pi-opus-sonnet-max",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in pi",
+          "baseline": "20261206_pi_claude-opus-5-5-high",
+          "baseline_arm": "base-pi",
+          "common_tasks": 2,
+          "runs_pair": 2,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 2.053,
+            "baseline": 1.0269,
+            "diff": 1.0261,
+            "ci95": [
+              0.4976,
+              1.5546
+            ],
+            "excludes_zero": true,
+            "tasks": 2
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-max",
+          "pair_arm": "ext-pi-opus-sonnet-max",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at max, alone, in pi",
+          "baseline": null,
+          "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at max in pi ran in this suite",
+          "near_matches_not_used": [
+            {
+              "entry": "20261206_pi_claude-sonnet-5-5-xhigh",
+              "why": "same model at xhigh, not max"
+            },
+            {
+              "entry": "20261206_pi_claude-sonnet-5-5-high",
+              "why": "same model at high, not max"
+            },
+            {
+              "entry": "20261206_pi_claude-sonnet-5-5-medium",
+              "why": "same model at medium, not max"
+            }
+          ]
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-xhigh",
+          "pair_arm": "ext-pi-opus-sonnet-xhigh",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in pi",
+          "baseline": "20261206_pi_claude-opus-5-5-high",
+          "baseline_arm": "base-pi",
+          "common_tasks": 5,
+          "runs_pair": 5,
+          "runs_baseline": 15,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.8851,
+            "baseline": 0.8061,
+            "diff": 0.0789,
+            "ci95": [
+              -0.022,
+              0.2127
+            ],
+            "excludes_zero": false,
+            "tasks": 5
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-xhigh",
+          "pair_arm": "ext-pi-opus-sonnet-xhigh",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at xhigh, alone, in pi",
+          "baseline": "20261206_pi_claude-sonnet-5-5-xhigh",
+          "baseline_arm": "base-pi-sonnet-xhigh",
+          "common_tasks": 5,
+          "runs_pair": 5,
+          "runs_baseline": 5,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.8851,
+            "baseline": 0.6959,
+            "diff": 0.1892,
+            "ci95": [
+              -0.0981,
+              0.4309
+            ],
+            "excludes_zero": false,
+            "tasks": 5
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-opus-medium-sonnet-high",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at medium, alone, in pi",
+          "baseline": "20261206_pi_claude-opus-5-5-medium",
+          "baseline_arm": "base-pi-opus-medium",
+          "common_tasks": 15,
+          "runs_pair": 15,
+          "runs_baseline": 15,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 0.9333,
+            "diff": 0.0667,
+            "ci95": [
+              0,
+              0.2
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.5632,
+            "baseline": 0.4694,
+            "diff": 0.0938,
+            "ci95": [
+              0.0208,
+              0.1717
+            ],
+            "excludes_zero": true,
+            "tasks": 15
+          },
+          "judged": [
+            {
+              "unit": "swebench-pro-thinking-screen",
+              "sets": 14,
+              "pair": 5.64,
+              "baseline": 6.32,
+              "diff": -0.68,
+              "ci95": [
+                -1.54,
+                0.07
+              ],
+              "excludes_zero": false
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-opus-medium-sonnet-high",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at high, alone, in pi",
+          "baseline": "20261206_pi_claude-sonnet-5-5-high",
+          "baseline_arm": "base-pi-sonnet-high",
+          "common_tasks": 15,
+          "runs_pair": 15,
+          "runs_baseline": 15,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 0.8667,
+            "diff": 0.1333,
+            "ci95": [
+              0,
+              0.3333
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.5632,
+            "baseline": 0.197,
+            "diff": 0.3662,
+            "ci95": [
+              0.2835,
+              0.4634
+            ],
+            "excludes_zero": true,
+            "tasks": 15
+          },
+          "judged": [
+            {
+              "unit": "swebench-pro-thinking-screen",
+              "sets": 13,
+              "pair": 5.65,
+              "baseline": 4.92,
+              "diff": 0.73,
+              "ci95": [
+                -0.35,
+                1.88
+              ],
+              "excludes_zero": false
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max",
+          "pair_arm": "ext-pi-opus-medium-sonnet-max",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at medium, alone, in pi",
+          "baseline": "20261206_pi_claude-opus-5-5-medium",
+          "baseline_arm": "base-pi-opus-medium",
+          "common_tasks": 1,
+          "runs_pair": 1,
+          "runs_baseline": 1,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": null,
+            "excludes_zero": null
+          },
+          "cost_usd": {
+            "pair": 0.6365,
+            "baseline": 0.2398,
+            "diff": 0.3967,
+            "ci95": null,
+            "excludes_zero": null,
+            "tasks": 1
+          },
+          "judged": [],
+          "notes": [
+            "fewer than two common tasks: no interval"
+          ]
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max",
+          "pair_arm": "ext-pi-opus-medium-sonnet-max",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at max, alone, in pi",
+          "baseline": null,
+          "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at max in pi ran in this suite",
+          "near_matches_not_used": [
+            {
+              "entry": "20261206_pi_claude-sonnet-5-5-xhigh",
+              "why": "same model at xhigh, not max"
+            },
+            {
+              "entry": "20261206_pi_claude-sonnet-5-5-high",
+              "why": "same model at high, not max"
+            },
+            {
+              "entry": "20261206_pi_claude-sonnet-5-5-medium",
+              "why": "same model at medium, not max"
+            }
+          ]
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6-luna-max",
+          "pair_arm": "ext-pi-opus-medium-luna-max",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at medium, alone, in pi",
+          "baseline": "20261206_pi_claude-opus-5-5-medium",
+          "baseline_arm": "base-pi-opus-medium",
+          "common_tasks": 6,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.4321,
+            "baseline": 0.3367,
+            "diff": 0.0955,
+            "ci95": [
+              -0.0464,
+              0.2561
+            ],
+            "excludes_zero": false,
+            "tasks": 6
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6-luna-max",
+          "pair_arm": "ext-pi-opus-medium-luna-max",
+          "baseline_role": "executor alone",
+          "wanted": "gpt-6-luna at max, alone, in pi",
+          "baseline": "20261207_pi_gpt-6-luna-max",
+          "baseline_arm": "base-pi-luna-max",
+          "common_tasks": 6,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.4321,
+            "baseline": 0.0425,
+            "diff": 0.3897,
+            "ci95": [
+              0.2641,
+              0.5131
+            ],
+            "excludes_zero": true,
+            "tasks": 6
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "pair_arm": "ext-pi",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in pi",
+          "baseline": "20261206_pi_claude-opus-5-5-high",
+          "baseline_arm": "base-pi",
+          "common_tasks": 51,
+          "runs_pair": 152,
+          "runs_baseline": 150,
+          "resolved_rate": {
+            "pair": 0.9869,
+            "baseline": 0.9673,
+            "diff": 0.0196,
+            "ci95": [
+              -0.0065,
+              0.0458
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.7023,
+            "baseline": 0.6621,
+            "diff": 0.0402,
+            "ci95": [
+              -0.004,
+              0.0804
+            ],
+            "excludes_zero": false,
+            "tasks": 51
+          },
+          "judged": [
+            {
+              "unit": "swebench-pro-hard51",
+              "sets": 44,
+              "pair": 6.93,
+              "baseline": 7.88,
+              "diff": -0.94,
+              "ci95": [
+                -1.42,
+                -0.47
+              ],
+              "excludes_zero": true
+            },
+            {
+              "unit": "swebench-pro-hard51-noref",
+              "sets": 44,
+              "pair": 6.61,
+              "baseline": 7.67,
+              "diff": -1.06,
+              "ci95": [
+                -1.39,
+                -0.73
+              ],
+              "excludes_zero": true
+            },
+            {
+              "unit": "swebench-pro-thinking-screen",
+              "sets": 15,
+              "pair": 6.7,
+              "baseline": 8.13,
+              "diff": -1.43,
+              "ci95": [
+                -2,
+                -0.87
+              ],
+              "excludes_zero": true
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "pair_arm": "ext-pi",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at medium, alone, in pi",
+          "baseline": "20261206_pi_claude-sonnet-5-5-medium",
+          "baseline_arm": "base-pi-sonnet",
+          "common_tasks": 51,
+          "runs_pair": 152,
+          "runs_baseline": 153,
+          "resolved_rate": {
+            "pair": 0.9869,
+            "baseline": 0.7386,
+            "diff": 0.2484,
+            "ci95": [
+              0.1634,
+              0.3399
+            ],
+            "excludes_zero": true
+          },
+          "cost_usd": {
+            "pair": 0.7023,
+            "baseline": 0.1055,
+            "diff": 0.5968,
+            "ci95": [
+              0.5119,
+              0.6847
+            ],
+            "excludes_zero": true,
+            "tasks": 51
+          },
+          "judged": [
+            {
+              "unit": "swebench-pro-hard51",
+              "sets": 44,
+              "pair": 6.93,
+              "baseline": 4.47,
+              "diff": 2.47,
+              "ci95": [
+                2.05,
+                2.85
+              ],
+              "excludes_zero": true
+            },
+            {
+              "unit": "swebench-pro-hard51-noref",
+              "sets": 44,
+              "pair": 6.61,
+              "baseline": 4.63,
+              "diff": 1.99,
+              "ci95": [
+                1.64,
+                2.32
+              ],
+              "excludes_zero": true
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_gpt-6-luna-max",
+          "pair_arm": "ext-pi-opus-luna-max",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in pi",
+          "baseline": "20261206_pi_claude-opus-5-5-high",
+          "baseline_arm": "base-pi",
+          "common_tasks": 51,
+          "runs_pair": 51,
+          "runs_baseline": 150,
+          "resolved_rate": {
+            "pair": 0.9412,
+            "baseline": 0.9673,
+            "diff": -0.0261,
+            "ci95": [
+              -0.0915,
+              0.0261
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.7337,
+            "baseline": 0.6621,
+            "diff": 0.0716,
+            "ci95": [
+              -0.0246,
+              0.1818
+            ],
+            "excludes_zero": false,
+            "tasks": 51
+          },
+          "judged": [
+            {
+              "unit": "swebench-pro-hard51",
+              "sets": 35,
+              "pair": 7.49,
+              "baseline": 7.91,
+              "diff": -0.43,
+              "ci95": [
+                -0.83,
+                -0.01
+              ],
+              "excludes_zero": true
+            },
+            {
+              "unit": "swebench-pro-hard51-noref",
+              "sets": 35,
+              "pair": 7.13,
+              "baseline": 7.69,
+              "diff": -0.56,
+              "ci95": [
+                -0.9,
+                -0.2
+              ],
+              "excludes_zero": true
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_gpt-6-luna-max",
+          "pair_arm": "ext-pi-opus-luna-max",
+          "baseline_role": "executor alone",
+          "wanted": "gpt-6-luna at max, alone, in pi",
+          "baseline": "20261207_pi_gpt-6-luna-max",
+          "baseline_arm": "base-pi-luna-max",
+          "common_tasks": 7,
+          "runs_pair": 7,
+          "runs_baseline": 7,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 0.8571,
+            "diff": 0.1429,
+            "ci95": [
+              0,
+              0.4286
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.6693,
+            "baseline": 0.0429,
+            "diff": 0.6264,
+            "ci95": [
+              0.4065,
+              0.8769
+            ],
+            "excludes_zero": true,
+            "tasks": 7
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261207_pi-plan-execute_claude-sonnet-5-5-high_gpt-6-luna-max",
+          "pair_arm": "ext-pi-sonnet-luna-max",
+          "baseline_role": "planner alone",
+          "wanted": "claude-sonnet-5-5 at high, alone, in pi",
+          "baseline": "20261206_pi_claude-sonnet-5-5-high",
+          "baseline_arm": "base-pi-sonnet-high",
+          "common_tasks": 6,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 0.8333,
+            "baseline": 0.6667,
+            "diff": 0.1667,
+            "ci95": [
+              0,
+              0.5
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.2324,
+            "baseline": 0.1304,
+            "diff": 0.1021,
+            "ci95": [
+              0.0596,
+              0.1481
+            ],
+            "excludes_zero": true,
+            "tasks": 6
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261207_pi-plan-execute_claude-sonnet-5-5-high_gpt-6-luna-max",
+          "pair_arm": "ext-pi-sonnet-luna-max",
+          "baseline_role": "executor alone",
+          "wanted": "gpt-6-luna at max, alone, in pi",
+          "baseline": "20261207_pi_gpt-6-luna-max",
+          "baseline_arm": "base-pi-luna-max",
+          "common_tasks": 6,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 0.8333,
+            "baseline": 1,
+            "diff": -0.1667,
+            "ci95": [
+              -0.5,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.2324,
+            "baseline": 0.0425,
+            "diff": 0.19,
+            "ci95": [
+              0.1167,
+              0.2877
+            ],
+            "excludes_zero": true,
+            "tasks": 6
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261207_pi-plan-execute_gpt-6.2-sol-high_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-sol-sonnet-high",
+          "baseline_role": "planner alone",
+          "wanted": "gpt-6.2-sol at high, alone, in pi",
+          "baseline": "20261207_pi_gpt-6.2-sol-high",
+          "baseline_arm": "base-pi-sol",
+          "common_tasks": 6,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 0.8333,
+            "baseline": 0.6667,
+            "diff": 0.1667,
+            "ci95": [
+              0,
+              0.5
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.621,
+            "baseline": 0.3989,
+            "diff": 0.2221,
+            "ci95": [
+              0.1017,
+              0.379
+            ],
+            "excludes_zero": true,
+            "tasks": 6
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261207_pi-plan-execute_gpt-6.2-sol-high_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-sol-sonnet-high",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at high, alone, in pi",
+          "baseline": "20261206_pi_claude-sonnet-5-5-high",
+          "baseline_arm": "base-pi-sonnet-high",
+          "common_tasks": 6,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 0.8333,
+            "baseline": 0.6667,
+            "diff": 0.1667,
+            "ci95": [
+              0,
+              0.5
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.621,
+            "baseline": 0.1304,
+            "diff": 0.4906,
+            "ci95": [
+              0.3297,
+              0.6915
+            ],
+            "excludes_zero": true,
+            "tasks": 6
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-xhigh",
+          "pair_arm": "ext-pi-opus-medium-sonnet-xhigh",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at medium, alone, in pi",
+          "baseline": "20261206_pi_claude-opus-5-5-medium",
+          "baseline_arm": "base-pi-opus-medium",
+          "common_tasks": 5,
+          "runs_pair": 5,
+          "runs_baseline": 5,
+          "resolved_rate": {
+            "pair": 0.8,
+            "baseline": 1,
+            "diff": -0.2,
+            "ci95": [
+              -0.6,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.6583,
+            "baseline": 0.4589,
+            "diff": 0.1994,
+            "ci95": [
+              0.0871,
+              0.3337
+            ],
+            "excludes_zero": true,
+            "tasks": 5
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-xhigh",
+          "pair_arm": "ext-pi-opus-medium-sonnet-xhigh",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at xhigh, alone, in pi",
+          "baseline": "20261206_pi_claude-sonnet-5-5-xhigh",
+          "baseline_arm": "base-pi-sonnet-xhigh",
+          "common_tasks": 5,
+          "runs_pair": 5,
+          "runs_baseline": 5,
+          "resolved_rate": {
+            "pair": 0.8,
+            "baseline": 1,
+            "diff": -0.2,
+            "ci95": [
+              -0.6,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.6583,
+            "baseline": 0.6959,
+            "diff": -0.0376,
+            "ci95": [
+              -0.3313,
+              0.1329
+            ],
+            "excludes_zero": false,
+            "tasks": 5
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6.1-terra-high",
+          "pair_arm": "ext-pi-opus-medium-terra-high",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at medium, alone, in pi",
+          "baseline": "20261206_pi_claude-opus-5-5-medium",
+          "baseline_arm": "base-pi-opus-medium",
+          "common_tasks": 6,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 0.6667,
+            "baseline": 1,
+            "diff": -0.3333,
+            "ci95": [
+              -0.6667,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.6055,
+            "baseline": 0.3367,
+            "diff": 0.2688,
+            "ci95": [
+              -0.0237,
+              0.6773
+            ],
+            "excludes_zero": false,
+            "tasks": 6
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6.1-terra-high",
+          "pair_arm": "ext-pi-opus-medium-terra-high",
+          "baseline_role": "executor alone",
+          "wanted": "gpt-6.1-terra at high, alone, in pi",
+          "baseline": "20261207_pi_gpt-6.1-terra-high",
+          "baseline_arm": "base-pi-terra",
+          "common_tasks": 6,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 0.6667,
+            "baseline": 0.8333,
+            "diff": -0.1667,
+            "ci95": [
+              -0.6667,
+              0.3333
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.6055,
+            "baseline": 0.0539,
+            "diff": 0.5516,
+            "ci95": [
+              0.25,
+              1.0268
+            ],
+            "excludes_zero": true,
+            "tasks": 6
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261207_pi-plan-execute_gpt-6.1-terra-high_gpt-6-luna-max",
+          "pair_arm": "ext-pi-terra-luna-max",
+          "baseline_role": "planner alone",
+          "wanted": "gpt-6.1-terra at high, alone, in pi",
+          "baseline": "20261207_pi_gpt-6.1-terra-high",
+          "baseline_arm": "base-pi-terra",
+          "common_tasks": 6,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 0.6667,
+            "baseline": 0.8333,
+            "diff": -0.1667,
+            "ci95": [
+              -0.5,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.1087,
+            "baseline": 0.0539,
+            "diff": 0.0548,
+            "ci95": [
+              0.0198,
+              0.094
+            ],
+            "excludes_zero": true,
+            "tasks": 6
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261207_pi-plan-execute_gpt-6.1-terra-high_gpt-6-luna-max",
+          "pair_arm": "ext-pi-terra-luna-max",
+          "baseline_role": "executor alone",
+          "wanted": "gpt-6-luna at max, alone, in pi",
+          "baseline": "20261207_pi_gpt-6-luna-max",
+          "baseline_arm": "base-pi-luna-max",
+          "common_tasks": 6,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 0.6667,
+            "baseline": 1,
+            "diff": -0.3333,
+            "ci95": [
+              -0.6667,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.1087,
+            "baseline": 0.0425,
+            "diff": 0.0663,
+            "ci95": [
+              0.0206,
+              0.1245
+            ],
+            "excludes_zero": true,
+            "tasks": 6
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261207_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max",
+          "pair_arm": "ext-pi-sol-luna-max",
+          "baseline_role": "planner alone",
+          "wanted": "gpt-6.2-sol at high, alone, in pi",
+          "baseline": "20261207_pi_gpt-6.2-sol-high",
+          "baseline_arm": "base-pi-sol",
+          "common_tasks": 6,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 0.6667,
+            "baseline": 0.6667,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.3615,
+            "baseline": 0.3989,
+            "diff": -0.0374,
+            "ci95": [
+              -0.1507,
+              0.0612
+            ],
+            "excludes_zero": false,
+            "tasks": 6
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swebench-pro-hard51",
+          "pair": "20261207_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max",
+          "pair_arm": "ext-pi-sol-luna-max",
+          "baseline_role": "executor alone",
+          "wanted": "gpt-6-luna at max, alone, in pi",
+          "baseline": "20261207_pi_gpt-6-luna-max",
+          "baseline_arm": "base-pi-luna-max",
+          "common_tasks": 6,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 0.6667,
+            "baseline": 1,
+            "diff": -0.3333,
+            "ci95": [
+              -0.6667,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.3615,
+            "baseline": 0.0425,
+            "diff": 0.319,
+            "ci95": [
+              0.2013,
+              0.4357
+            ],
+            "excludes_zero": true,
+            "tasks": 6
+          },
+          "judged": [],
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "swe-rebench",
+      "title": "SWE-rebench",
+      "records": "records/swe-rebench/results.jsonl",
+      "tasks_in_suite": 44,
+      "counted_runs": 297,
+      "void_runs": 0,
+      "superseded_runs": 0,
+      "earlier_rows": 0,
+      "entries": [
+        {
+          "rank": 1,
+          "entry": "20261207_pi_claude-opus-5-5-high",
+          "path": "experiments/swe-rebench/20261207_pi_claude-opus-5-5-high",
+          "arm": "base-pi",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-5 high",
+          "executor": null,
+          "tasks": 44,
+          "runs": 61,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 2
+          },
+          "resolved_runs": 28,
+          "resolved_rate_runs": {
+            "value": 0.459,
+            "ci95": [
+              0.3235,
+              0.6182
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.625,
+            "ci95": [
+              0.4773,
+              0.7614
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.504,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.89,
+            "sets": 18,
+            "unit": "swe-rebench"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 2,
+          "entry": "20261206_pi_claude-sonnet-5-5-medium",
+          "path": "experiments/swe-rebench/20261206_pi_claude-sonnet-5-5-medium",
+          "arm": "base-pi-sonnet",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-sonnet-5-5 medium",
+          "executor": null,
+          "tasks": 44,
+          "runs": 44,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 19,
+          "resolved_rate_runs": {
+            "value": 0.4318,
+            "ci95": [
+              0.2968,
+              0.5778
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.4318,
+            "ci95": [
+              0.2968,
+              0.5778
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.0581,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 4.58,
+            "sets": 18,
+            "unit": "swe-rebench"
+          },
+          "date": "2026-12-06",
+          "flags": [
+            "trials",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 3,
+          "entry": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "path": "experiments/swe-rebench/20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "arm": "ext-pi",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "claude-sonnet-5-5 medium",
+          "tasks": 44,
+          "runs": 61,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 2
+          },
+          "resolved_runs": 25,
+          "resolved_rate_runs": {
+            "value": 0.4098,
+            "ci95": [
+              0.2794,
+              0.5614
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.5455,
+            "ci95": [
+              0.3977,
+              0.6818
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.5918,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.67,
+            "sets": 18,
+            "unit": "swe-rebench"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 4,
+          "entry": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
+          "path": "experiments/swe-rebench/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
+          "arm": "ext-pi-fable-medium-opus-high",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-fable-5-2 medium",
+          "executor": "claude-opus-5-5 high",
+          "tasks": 17,
+          "runs": 17,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 4,
+          "resolved_rate_runs": {
+            "value": 0.2353,
+            "ci95": [
+              0.0956,
+              0.4726
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.2353,
+            "ci95": [
+              0.0956,
+              0.4726
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.8566,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 5,
+          "entry": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high",
+          "path": "experiments/swe-rebench/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high",
+          "arm": "ext-pi-fable-medium-sonnet-high",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-fable-5-2 medium",
+          "executor": "claude-sonnet-5-5 high",
+          "tasks": 17,
+          "runs": 34,
+          "trials_per_task": {
+            "min": 2,
+            "median": 2,
+            "max": 2
+          },
+          "resolved_runs": 7,
+          "resolved_rate_runs": {
+            "value": 0.2059,
+            "ci95": [
+              0.0588,
+              0.4118
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.2059,
+            "ci95": [
+              0.0294,
+              0.4118
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.6088,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 6,
+          "entry": "20261207_pi_claude-fable-5-2-high",
+          "path": "experiments/swe-rebench/20261207_pi_claude-fable-5-2-high",
+          "arm": "base-pi-fable",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-fable-5-2 high",
+          "executor": null,
+          "tasks": 16,
+          "runs": 16,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 3,
+          "resolved_rate_runs": {
+            "value": 0.1875,
+            "ci95": [
+              0.0659,
+              0.4301
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.1875,
+            "ci95": [
+              0.0659,
+              0.4301
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 1.6284,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 7,
+          "entry": "20261207_pi_claude-fable-5-2-low",
+          "path": "experiments/swe-rebench/20261207_pi_claude-fable-5-2-low",
+          "arm": "base-pi-fable-low",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-fable-5-2 low",
+          "executor": null,
+          "tasks": 17,
+          "runs": 17,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 3,
+          "resolved_rate_runs": {
+            "value": 0.1765,
+            "ci95": [
+              0.0619,
+              0.4103
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.1765,
+            "ci95": [
+              0.0619,
+              0.4103
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.3319,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 8,
+          "entry": "20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high",
+          "path": "experiments/swe-rebench/20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high",
+          "arm": "ext-pi-fable-sonnet-high",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-fable-5-2 high",
+          "executor": "claude-sonnet-5-5 high",
+          "tasks": 13,
+          "runs": 13,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 2,
+          "resolved_rate_runs": {
+            "value": 0.1538,
+            "ci95": [
+              0.0433,
+              0.4223
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.1538,
+            "ci95": [
+              0.0433,
+              0.4223
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 1.8105,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 9,
+          "entry": "20261207_pi_claude-fable-5-2-medium",
+          "path": "experiments/swe-rebench/20261207_pi_claude-fable-5-2-medium",
+          "arm": "base-pi-fable-medium",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-fable-5-2 medium",
+          "executor": null,
+          "tasks": 17,
+          "runs": 34,
+          "trials_per_task": {
+            "min": 2,
+            "median": 2,
+            "max": 2
+          },
+          "resolved_runs": 3,
+          "resolved_rate_runs": {
+            "value": 0.0882,
+            "ci95": [
+              0,
+              0.1765
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.0882,
+            "ci95": [
+              0,
+              0.1765
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.4879,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "suite": "swe-rebench",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "pair_arm": "ext-pi",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in pi",
+          "baseline": "20261207_pi_claude-opus-5-5-high",
+          "baseline_arm": "base-pi",
+          "common_tasks": 44,
+          "runs_pair": 61,
+          "runs_baseline": 61,
+          "resolved_rate": {
+            "pair": 0.5455,
+            "baseline": 0.625,
+            "diff": -0.0795,
+            "ci95": [
+              -0.1818,
+              0.0114
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.6005,
+            "baseline": 0.524,
+            "diff": 0.0765,
+            "ci95": [
+              -0.0017,
+              0.1429
+            ],
+            "excludes_zero": false,
+            "tasks": 44
+          },
+          "judged": [
+            {
+              "unit": "swe-rebench",
+              "sets": 18,
+              "pair": 7.67,
+              "baseline": 7.89,
+              "diff": -0.22,
+              "ci95": [
+                -0.89,
+                0.47
+              ],
+              "excludes_zero": false
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "swe-rebench",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "pair_arm": "ext-pi",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at medium, alone, in pi",
+          "baseline": "20261206_pi_claude-sonnet-5-5-medium",
+          "baseline_arm": "base-pi-sonnet",
+          "common_tasks": 44,
+          "runs_pair": 61,
+          "runs_baseline": 44,
+          "resolved_rate": {
+            "pair": 0.5455,
+            "baseline": 0.4318,
+            "diff": 0.1136,
+            "ci95": [
+              0.0114,
+              0.2273
+            ],
+            "excludes_zero": true
+          },
+          "cost_usd": {
+            "pair": 0.6005,
+            "baseline": 0.0581,
+            "diff": 0.5424,
+            "ci95": [
+              0.4411,
+              0.6578
+            ],
+            "excludes_zero": true,
+            "tasks": 44
+          },
+          "judged": [
+            {
+              "unit": "swe-rebench",
+              "sets": 18,
+              "pair": 7.67,
+              "baseline": 4.58,
+              "diff": 3.08,
+              "ci95": [
+                2.44,
+                3.67
+              ],
+              "excludes_zero": true
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "swe-rebench",
+          "pair": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
+          "pair_arm": "ext-pi-fable-medium-opus-high",
+          "baseline_role": "planner alone",
+          "wanted": "claude-fable-5-2 at medium, alone, in pi",
+          "baseline": "20261207_pi_claude-fable-5-2-medium",
+          "baseline_arm": "base-pi-fable-medium",
+          "common_tasks": 17,
+          "runs_pair": 17,
+          "runs_baseline": 34,
+          "resolved_rate": {
+            "pair": 0.2353,
+            "baseline": 0.0882,
+            "diff": 0.1471,
+            "ci95": [
+              0.0294,
+              0.2941
+            ],
+            "excludes_zero": true
+          },
+          "cost_usd": {
+            "pair": 0.8566,
+            "baseline": 0.4879,
+            "diff": 0.3687,
+            "ci95": [
+              0.2847,
+              0.4553
+            ],
+            "excludes_zero": true,
+            "tasks": 17
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swe-rebench",
+          "pair": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
+          "pair_arm": "ext-pi-fable-medium-opus-high",
+          "baseline_role": "executor alone",
+          "wanted": "claude-opus-5-5 at high, alone, in pi",
+          "baseline": "20261207_pi_claude-opus-5-5-high",
+          "baseline_arm": "base-pi",
+          "common_tasks": 17,
+          "runs_pair": 17,
+          "runs_baseline": 34,
+          "resolved_rate": {
+            "pair": 0.2353,
+            "baseline": 0.0294,
+            "diff": 0.2059,
+            "ci95": [
+              0,
+              0.4118
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.8566,
+            "baseline": 0.4521,
+            "diff": 0.4045,
+            "ci95": [
+              0.2971,
+              0.5465
+            ],
+            "excludes_zero": true,
+            "tasks": 17
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swe-rebench",
+          "pair": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-fable-medium-sonnet-high",
+          "baseline_role": "planner alone",
+          "wanted": "claude-fable-5-2 at medium, alone, in pi",
+          "baseline": "20261207_pi_claude-fable-5-2-medium",
+          "baseline_arm": "base-pi-fable-medium",
+          "common_tasks": 17,
+          "runs_pair": 34,
+          "runs_baseline": 34,
+          "resolved_rate": {
+            "pair": 0.2059,
+            "baseline": 0.0882,
+            "diff": 0.1176,
+            "ci95": [
+              0.0294,
+              0.2353
+            ],
+            "excludes_zero": true
+          },
+          "cost_usd": {
+            "pair": 0.6088,
+            "baseline": 0.4879,
+            "diff": 0.1209,
+            "ci95": [
+              -0.0094,
+              0.2253
+            ],
+            "excludes_zero": false,
+            "tasks": 17
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swe-rebench",
+          "pair": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-fable-medium-sonnet-high",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at high, alone, in pi",
+          "baseline": null,
+          "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at high in pi ran in this suite",
+          "near_matches_not_used": [
+            {
+              "entry": "20261206_pi_claude-sonnet-5-5-medium",
+              "why": "same model at medium, not high"
+            }
+          ]
+        },
+        {
+          "suite": "swe-rebench",
+          "pair": "20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-fable-sonnet-high",
+          "baseline_role": "planner alone",
+          "wanted": "claude-fable-5-2 at high, alone, in pi",
+          "baseline": "20261207_pi_claude-fable-5-2-high",
+          "baseline_arm": "base-pi-fable",
+          "common_tasks": 13,
+          "runs_pair": 13,
+          "runs_baseline": 13,
+          "resolved_rate": {
+            "pair": 0.1538,
+            "baseline": 0.0769,
+            "diff": 0.0769,
+            "ci95": [
+              0,
+              0.2308
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 1.8105,
+            "baseline": 1.3344,
+            "diff": 0.4762,
+            "ci95": [
+              0.2334,
+              0.7974
+            ],
+            "excludes_zero": true,
+            "tasks": 13
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swe-rebench",
+          "pair": "20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-fable-sonnet-high",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at high, alone, in pi",
+          "baseline": null,
+          "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at high in pi ran in this suite",
+          "near_matches_not_used": [
+            {
+              "entry": "20261206_pi_claude-sonnet-5-5-medium",
+              "why": "same model at medium, not high"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long",
+      "title": "Long tasks",
+      "records": "records/long/results.jsonl",
+      "tasks_in_suite": 6,
+      "counted_runs": 126,
+      "void_runs": 0,
+      "superseded_runs": 0,
+      "earlier_rows": 1,
+      "entries": [
+        {
+          "rank": 1,
+          "entry": "20261207_claude-code_claude-opus-5-5-high",
+          "path": "experiments/long/20261207_claude-code_claude-opus-5-5-high",
+          "arm": "base-cc",
+          "scaffold": "claude-code",
+          "mode": "single",
+          "planner": "claude-opus-5-5 high",
+          "executor": null,
+          "tasks": 6,
+          "runs": 18,
+          "trials_per_task": {
+            "min": 3,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 18,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 1.0911,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 8.08,
+            "sets": 18,
+            "unit": "long-vague-session/r2"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi_claude-opus-5-5-high",
+          "path": "experiments/long/20261207_pi_claude-opus-5-5-high",
+          "arm": "base-pi",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-5 high",
+          "executor": null,
+          "tasks": 6,
+          "runs": 24,
+          "trials_per_task": {
+            "min": 4,
+            "median": 4,
+            "max": 4
+          },
+          "resolved_runs": 24,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.7477,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 8.19,
+            "sets": 18,
+            "unit": "long-vague-session/r1"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi_claude-opus-5-5-medium",
+          "path": "experiments/long/20261207_pi_claude-opus-5-5-medium",
+          "arm": "base-pi-opus-medium",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-5 medium",
+          "executor": null,
+          "tasks": 6,
+          "runs": 18,
+          "trials_per_task": {
+            "min": 3,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 18,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.5383,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.61,
+            "sets": 18,
+            "unit": "long-vague-session/r1"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi_claude-sonnet-5-5-high",
+          "path": "experiments/long/20261207_pi_claude-sonnet-5-5-high",
+          "arm": "base-pi-sonnet-high",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-sonnet-5-5 high",
+          "executor": null,
+          "tasks": 6,
+          "runs": 24,
+          "trials_per_task": {
+            "min": 4,
+            "median": 4,
+            "max": 4
+          },
+          "resolved_runs": 24,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.2436,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.08,
+            "sets": 18,
+            "unit": "long-vague-session/r1"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
+          "path": "experiments/long/20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
+          "arm": "ext-pi-opus-sonnet-high",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "claude-sonnet-5-5 high",
+          "tasks": 6,
+          "runs": 24,
+          "trials_per_task": {
+            "min": 4,
+            "median": 4,
+            "max": 4
+          },
+          "resolved_runs": 24,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.789,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 8.11,
+            "sets": 18,
+            "unit": "long-vague-session/r1"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "path": "experiments/long/20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "arm": "skill-t3",
+          "scaffold": "t3-skill",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "claude-sonnet-5-5 medium",
+          "tasks": 6,
+          "runs": 18,
+          "trials_per_task": {
+            "min": 3,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 18,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 1.3245,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.08,
+            "sets": 18,
+            "unit": "long-vague-session/r2"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "inferred"
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "suite": "long",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-opus-sonnet-high",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in pi",
+          "baseline": "20261207_pi_claude-opus-5-5-high",
+          "baseline_arm": "base-pi",
+          "common_tasks": 6,
+          "runs_pair": 24,
+          "runs_baseline": 24,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.789,
+            "baseline": 0.7477,
+            "diff": 0.0413,
+            "ci95": [
+              -0.0462,
+              0.1125
+            ],
+            "excludes_zero": false,
+            "tasks": 6
+          },
+          "judged": [
+            {
+              "unit": "long-vague-session/r1",
+              "sets": 18,
+              "pair": 8.11,
+              "baseline": 8.19,
+              "diff": -0.08,
+              "ci95": [
+                -0.56,
+                0.36
+              ],
+              "excludes_zero": false
+            },
+            {
+              "unit": "long-vague-session/r2",
+              "sets": 18,
+              "pair": 7.78,
+              "baseline": 7.94,
+              "diff": -0.17,
+              "ci95": [
+                -0.67,
+                0.31
+              ],
+              "excludes_zero": false
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "long",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-opus-sonnet-high",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at high, alone, in pi",
+          "baseline": "20261207_pi_claude-sonnet-5-5-high",
+          "baseline_arm": "base-pi-sonnet-high",
+          "common_tasks": 6,
+          "runs_pair": 24,
+          "runs_baseline": 24,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.789,
+            "baseline": 0.2436,
+            "diff": 0.5454,
+            "ci95": [
+              0.3205,
+              0.8632
+            ],
+            "excludes_zero": true,
+            "tasks": 6
+          },
+          "judged": [
+            {
+              "unit": "long-vague-session/r1",
+              "sets": 18,
+              "pair": 8.11,
+              "baseline": 7.08,
+              "diff": 1.03,
+              "ci95": [
+                0.53,
+                1.47
+              ],
+              "excludes_zero": true
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "long",
+          "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "pair_arm": "skill-t3",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in claude-code",
+          "baseline": "20261207_claude-code_claude-opus-5-5-high",
+          "baseline_arm": "base-cc",
+          "common_tasks": 6,
+          "runs_pair": 18,
+          "runs_baseline": 18,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 1.3245,
+            "baseline": 1.0911,
+            "diff": 0.2335,
+            "ci95": [
+              -0.0379,
+              0.4429
+            ],
+            "excludes_zero": false,
+            "tasks": 6
+          },
+          "judged": [
+            {
+              "unit": "long-vague-session/r2",
+              "sets": 18,
+              "pair": 7.08,
+              "baseline": 8.08,
+              "diff": -1,
+              "ci95": [
+                -1.53,
+                -0.47
+              ],
+              "excludes_zero": true
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "long",
+          "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "pair_arm": "skill-t3",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at medium, alone, in claude-code",
+          "baseline": null,
+          "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in claude-code ran in this suite",
+          "near_matches_not_used": [
+            {
+              "entry": "20261207_claude-code_claude-opus-5-5-high",
+              "why": "another model (claude-opus-5-5) in the same scaffold"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "title": "Vague requests and sessions",
+      "records": "records/session/results.jsonl",
+      "tasks_in_suite": 9,
+      "counted_runs": 102,
+      "void_runs": 0,
+      "superseded_runs": 0,
+      "earlier_rows": 0,
+      "entries": [
+        {
+          "rank": 1,
+          "entry": "20261207_claude-code_claude-opus-5-5-high_session-direct",
+          "path": "experiments/session/20261207_claude-code_claude-opus-5-5-high_session-direct",
+          "arm": "base-cc",
+          "scaffold": "claude-code",
+          "mode": "single",
+          "planner": "claude-opus-5-5 high",
+          "executor": null,
+          "session": {
+            "kind": "session",
+            "user": "direct"
+          },
+          "tasks": 3,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 2,
+            "median": 2,
+            "max": 2
+          },
+          "resolved_runs": 6,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.4385,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.4385,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 3.0305,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.83,
+            "sets": 6,
+            "unit": "long-vague-session/r4"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi_claude-opus-5-5-high_session-direct",
+          "path": "experiments/session/20261207_pi_claude-opus-5-5-high_session-direct",
+          "arm": "base-pi",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-5 high",
+          "executor": null,
+          "session": {
+            "kind": "session",
+            "user": "direct"
+          },
+          "tasks": 3,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 2,
+            "median": 2,
+            "max": 2
+          },
+          "resolved_runs": 6,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.4385,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.4385,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 2.9061,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 8.67,
+            "sets": 6,
+            "unit": "long-vague-session/r4"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "judged"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi_claude-opus-5-5-high_vague-direct",
+          "path": "experiments/session/20261207_pi_claude-opus-5-5-high_vague-direct",
+          "arm": "base-pi",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-5 high",
+          "executor": null,
+          "session": {
+            "kind": "vague",
+            "user": "direct"
+          },
+          "tasks": 6,
+          "runs": 18,
+          "trials_per_task": {
+            "min": 3,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 18,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.5085,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.89,
+            "sets": 18,
+            "unit": "long-vague-session/r3"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi_claude-opus-5-5-high_vague-plan-first",
+          "path": "experiments/session/20261207_pi_claude-opus-5-5-high_vague-plan-first",
+          "arm": "base-pi",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-5 high",
+          "executor": null,
+          "session": {
+            "kind": "vague",
+            "user": "plan-first"
+          },
+          "tasks": 6,
+          "runs": 18,
+          "trials_per_task": {
+            "min": 3,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 18,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.4094,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.28,
+            "sets": 18,
+            "unit": "long-vague-session/r3"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi_claude-sonnet-5-5-high_session-direct",
+          "path": "experiments/session/20261207_pi_claude-sonnet-5-5-high_session-direct",
+          "arm": "base-pi-sonnet-high",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-sonnet-5-5 high",
+          "executor": null,
+          "session": {
+            "kind": "session",
+            "user": "direct"
+          },
+          "tasks": 3,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 2,
+            "median": 2,
+            "max": 2
+          },
+          "resolved_runs": 6,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.4385,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.4385,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.4933,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 5.5,
+            "sets": 6,
+            "unit": "long-vague-session/r4"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "judged"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi_claude-sonnet-5-5-high_vague-plan-first",
+          "path": "experiments/session/20261207_pi_claude-sonnet-5-5-high_vague-plan-first",
+          "arm": "base-pi-sonnet-high",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-sonnet-5-5 high",
+          "executor": null,
+          "session": {
+            "kind": "vague",
+            "user": "plan-first"
+          },
+          "tasks": 6,
+          "runs": 18,
+          "trials_per_task": {
+            "min": 3,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 18,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.133,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.03,
+            "sets": 18,
+            "unit": "long-vague-session/r3"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high_session-direct",
+          "path": "experiments/session/20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high_session-direct",
+          "arm": "ext-pi-opus-sonnet-high",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "claude-sonnet-5-5 high",
+          "session": {
+            "kind": "session",
+            "user": "direct"
+          },
+          "tasks": 3,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 2,
+            "median": 2,
+            "max": 2
+          },
+          "resolved_runs": 6,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.4385,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.4385,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 4.6236,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.33,
+            "sets": 6,
+            "unit": "long-vague-session/r4"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "judged"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high_vague-plan-first",
+          "path": "experiments/session/20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high_vague-plan-first",
+          "arm": "ext-pi-opus-sonnet-high",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "claude-sonnet-5-5 high",
+          "session": {
+            "kind": "vague",
+            "user": "plan-first"
+          },
+          "tasks": 6,
+          "runs": 18,
+          "trials_per_task": {
+            "min": 3,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 18,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.6097,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.551,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 7.64,
+            "sets": 18,
+            "unit": "long-vague-session/r3"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
+          "path": "experiments/session/20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
+          "arm": "skill-t3",
+          "scaffold": "t3-skill",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "claude-sonnet-5-5 medium",
+          "session": {
+            "kind": "session",
+            "user": "direct"
+          },
+          "tasks": 3,
+          "runs": 6,
+          "trials_per_task": {
+            "min": 2,
+            "median": 2,
+            "max": 2
+          },
+          "resolved_runs": 6,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.4385,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.4385,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 5.252,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": {
+            "mean": 6.33,
+            "sets": 6,
+            "unit": "long-vague-session/r4"
+          },
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged",
+            "inferred"
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "suite": "session",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high_session-direct",
+          "pair_arm": "ext-pi-opus-sonnet-high",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in pi, session with a direct user",
+          "baseline": "20261207_pi_claude-opus-5-5-high_session-direct",
+          "baseline_arm": "base-pi",
+          "common_tasks": 3,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 4.6236,
+            "baseline": 2.9061,
+            "diff": 1.7175,
+            "ci95": [
+              0.1668,
+              2.8392
+            ],
+            "excludes_zero": true,
+            "tasks": 3
+          },
+          "judged": [
+            {
+              "unit": "long-vague-session/r4",
+              "sets": 6,
+              "pair": 7.33,
+              "baseline": 8.67,
+              "diff": -1.33,
+              "ci95": [
+                -1.83,
+                -0.67
+              ],
+              "excludes_zero": true
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "session",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high_session-direct",
+          "pair_arm": "ext-pi-opus-sonnet-high",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at high, alone, in pi, session with a direct user",
+          "baseline": "20261207_pi_claude-sonnet-5-5-high_session-direct",
+          "baseline_arm": "base-pi-sonnet-high",
+          "common_tasks": 3,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 4.6236,
+            "baseline": 0.4933,
+            "diff": 4.1303,
+            "ci95": [
+              2.9258,
+              5.0357
+            ],
+            "excludes_zero": true,
+            "tasks": 3
+          },
+          "judged": [
+            {
+              "unit": "long-vague-session/r4",
+              "sets": 6,
+              "pair": 7.33,
+              "baseline": 5.5,
+              "diff": 1.83,
+              "ci95": [
+                0.83,
+                2.83
+              ],
+              "excludes_zero": true
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "session",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high_vague-plan-first",
+          "pair_arm": "ext-pi-opus-sonnet-high",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in pi, vague with a plan-first user",
+          "baseline": "20261207_pi_claude-opus-5-5-high_vague-plan-first",
+          "baseline_arm": "base-pi",
+          "common_tasks": 6,
+          "runs_pair": 18,
+          "runs_baseline": 18,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.551,
+            "baseline": 0.4094,
+            "diff": 0.1416,
+            "ci95": [
+              0.027,
+              0.2974
+            ],
+            "excludes_zero": true,
+            "tasks": 6
+          },
+          "judged": [
+            {
+              "unit": "long-vague-session/r3",
+              "sets": 18,
+              "pair": 7.64,
+              "baseline": 7.28,
+              "diff": 0.36,
+              "ci95": [
+                -0.61,
+                1.31
+              ],
+              "excludes_zero": false
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "session",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high_vague-plan-first",
+          "pair_arm": "ext-pi-opus-sonnet-high",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at high, alone, in pi, vague with a plan-first user",
+          "baseline": "20261207_pi_claude-sonnet-5-5-high_vague-plan-first",
+          "baseline_arm": "base-pi-sonnet-high",
+          "common_tasks": 6,
+          "runs_pair": 18,
+          "runs_baseline": 18,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.551,
+            "baseline": 0.133,
+            "diff": 0.418,
+            "ci95": [
+              0.2615,
+              0.6236
+            ],
+            "excludes_zero": true,
+            "tasks": 6
+          },
+          "judged": [
+            {
+              "unit": "long-vague-session/r3",
+              "sets": 18,
+              "pair": 7.64,
+              "baseline": 7.03,
+              "diff": 0.61,
+              "ci95": [
+                0.08,
+                1.14
+              ],
+              "excludes_zero": true
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "session",
+          "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
+          "pair_arm": "skill-t3",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in claude-code, session with a direct user",
+          "baseline": "20261207_claude-code_claude-opus-5-5-high_session-direct",
+          "baseline_arm": "base-cc",
+          "common_tasks": 3,
+          "runs_pair": 6,
+          "runs_baseline": 6,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 5.252,
+            "baseline": 3.0305,
+            "diff": 2.2215,
+            "ci95": [
+              1.8973,
+              2.5719
+            ],
+            "excludes_zero": true,
+            "tasks": 3
+          },
+          "judged": [
+            {
+              "unit": "long-vague-session/r4",
+              "sets": 6,
+              "pair": 6.33,
+              "baseline": 7.83,
+              "diff": -1.5,
+              "ci95": [
+                -2.33,
+                -0.83
+              ],
+              "excludes_zero": true
+            }
+          ],
+          "notes": []
+        },
+        {
+          "suite": "session",
+          "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
+          "pair_arm": "skill-t3",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at medium, alone, in claude-code, session with a direct user",
+          "baseline": null,
+          "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in claude-code ran in this suite",
+          "near_matches_not_used": [
+            {
+              "entry": "20261207_claude-code_claude-opus-5-5-high_session-direct",
+              "why": "another model (claude-opus-5-5) in the same scaffold"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programbench",
+      "title": "ProgramBench",
+      "records": "records/programbench/results.jsonl",
+      "tasks_in_suite": 3,
+      "counted_runs": 15,
+      "void_runs": 1,
+      "superseded_runs": 0,
+      "earlier_rows": 2,
+      "entries": [
+        {
+          "rank": 1,
+          "entry": "20261207_pi_claude-opus-5-5-xhigh",
+          "path": "experiments/programbench/20261207_pi_claude-opus-5-5-xhigh",
+          "arm": "base-pi-opus-xhigh",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-5 xhigh",
+          "executor": null,
+          "tasks": 3,
+          "runs": 4,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 2
+          },
+          "resolved_runs": 2,
+          "resolved_rate_runs": {
+            "value": 0.5,
+            "ci95": [
+              0,
+              1
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.6667,
+            "ci95": [
+              0,
+              1
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 9.448,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261207_pi_claude-opus-5-5-xhigh_scout-claude-haiku-5-5-max",
+          "path": "experiments/programbench/20261207_pi_claude-opus-5-5-xhigh_scout-claude-haiku-5-5-max",
+          "arm": "scout-pi-haiku-max-opus-xhigh",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-5 xhigh",
+          "executor": null,
+          "tasks": 2,
+          "runs": 2,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 1,
+          "resolved_rate_runs": {
+            "value": 0.5,
+            "ci95": [
+              0.0945,
+              0.9055
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.5,
+            "ci95": [
+              0.0945,
+              0.9055
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 8.3055,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 3,
+          "entry": "20261207_pi_claude-sonnet-5-5-high",
+          "path": "experiments/programbench/20261207_pi_claude-sonnet-5-5-high",
+          "arm": "base-pi-sonnet-high",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-sonnet-5-5 high",
+          "executor": null,
+          "tasks": 3,
+          "runs": 3,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 0,
+          "resolved_rate_runs": {
+            "value": 0,
+            "ci95": [
+              0,
+              0.5615
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0,
+            "ci95": [
+              0,
+              0.5615
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 3.9061,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 3,
+          "entry": "20261207_pi-plan-execute_claude-opus-5-5-xhigh_claude-sonnet-5-5-high",
+          "path": "experiments/programbench/20261207_pi-plan-execute_claude-opus-5-5-xhigh_claude-sonnet-5-5-high",
+          "arm": "ext-pi-opus-xhigh-sonnet-high",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 xhigh",
+          "executor": "claude-sonnet-5-5 high",
+          "tasks": 3,
+          "runs": 3,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 0,
+          "resolved_rate_runs": {
+            "value": 0,
+            "ci95": [
+              0,
+              0.5615
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0,
+            "ci95": [
+              0,
+              0.5615
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 3.801,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        },
+        {
+          "rank": 3,
+          "entry": "20261207_pi-plan-execute_claude-sonnet-5-5-high_claude-opus-5-5-xhigh",
+          "path": "experiments/programbench/20261207_pi-plan-execute_claude-sonnet-5-5-high_claude-opus-5-5-xhigh",
+          "arm": "ext-pi-sonnet-high-opus-xhigh",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-sonnet-5-5 high",
+          "executor": "claude-opus-5-5 xhigh",
+          "tasks": 3,
+          "runs": 3,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 0,
+          "resolved_rate_runs": {
+            "value": 0,
+            "ci95": [
+              0,
+              0.5615
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0,
+            "ci95": [
+              0,
+              0.5615
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 4.3194,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-07",
+          "flags": [
+            "trials",
+            "tasks",
+            "dirty",
+            "judged"
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "suite": "programbench",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-xhigh_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-opus-xhigh-sonnet-high",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at xhigh, alone, in pi",
+          "baseline": "20261207_pi_claude-opus-5-5-xhigh",
+          "baseline_arm": "base-pi-opus-xhigh",
+          "common_tasks": 3,
+          "runs_pair": 3,
+          "runs_baseline": 4,
+          "resolved_rate": {
+            "pair": 0,
+            "baseline": 0.6667,
+            "diff": -0.6667,
+            "ci95": [
+              -1,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 3.801,
+            "baseline": 7.8913,
+            "diff": -4.0903,
+            "ci95": [
+              -9.6281,
+              1.6535
+            ],
+            "excludes_zero": false,
+            "tasks": 3
+          },
+          "judged": [],
+          "notes": [
+            "bash guard: pair off, baseline allowlist"
+          ]
+        },
+        {
+          "suite": "programbench",
+          "pair": "20261207_pi-plan-execute_claude-opus-5-5-xhigh_claude-sonnet-5-5-high",
+          "pair_arm": "ext-pi-opus-xhigh-sonnet-high",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at high, alone, in pi",
+          "baseline": "20261207_pi_claude-sonnet-5-5-high",
+          "baseline_arm": "base-pi-sonnet-high",
+          "common_tasks": 3,
+          "runs_pair": 3,
+          "runs_baseline": 3,
+          "resolved_rate": {
+            "pair": 0,
+            "baseline": 0,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 3.801,
+            "baseline": 3.9061,
+            "diff": -0.1051,
+            "ci95": [
+              -3.4326,
+              1.8098
+            ],
+            "excludes_zero": false,
+            "tasks": 3
+          },
+          "judged": [],
+          "notes": [
+            "bash guard: pair off, baseline allowlist"
+          ]
+        },
+        {
+          "suite": "programbench",
+          "pair": "20261207_pi-plan-execute_claude-sonnet-5-5-high_claude-opus-5-5-xhigh",
+          "pair_arm": "ext-pi-sonnet-high-opus-xhigh",
+          "baseline_role": "planner alone",
+          "wanted": "claude-sonnet-5-5 at high, alone, in pi",
+          "baseline": "20261207_pi_claude-sonnet-5-5-high",
+          "baseline_arm": "base-pi-sonnet-high",
+          "common_tasks": 3,
+          "runs_pair": 3,
+          "runs_baseline": 3,
+          "resolved_rate": {
+            "pair": 0,
+            "baseline": 0,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 4.3194,
+            "baseline": 3.9061,
+            "diff": 0.4133,
+            "ci95": [
+              -0.2789,
+              1.5294
+            ],
+            "excludes_zero": false,
+            "tasks": 3
+          },
+          "judged": [],
+          "notes": [
+            "bash guard: pair off, baseline allowlist"
+          ]
+        },
+        {
+          "suite": "programbench",
+          "pair": "20261207_pi-plan-execute_claude-sonnet-5-5-high_claude-opus-5-5-xhigh",
+          "pair_arm": "ext-pi-sonnet-high-opus-xhigh",
+          "baseline_role": "executor alone",
+          "wanted": "claude-opus-5-5 at xhigh, alone, in pi",
+          "baseline": "20261207_pi_claude-opus-5-5-xhigh",
+          "baseline_arm": "base-pi-opus-xhigh",
+          "common_tasks": 3,
+          "runs_pair": 3,
+          "runs_baseline": 4,
+          "resolved_rate": {
+            "pair": 0,
+            "baseline": 0.6667,
+            "diff": -0.6667,
+            "ci95": [
+              -1,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 4.3194,
+            "baseline": 7.8913,
+            "diff": -3.5719,
+            "ci95": [
+              -6.2062,
+              0.0672
+            ],
+            "excludes_zero": false,
+            "tasks": 3
+          },
+          "judged": [],
+          "notes": [
+            "bash guard: pair off, baseline allowlist"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixtures",
+      "title": "Fixtures (2026-11-29)",
+      "records": "records/fixtures/2026-11-29/results.jsonl",
+      "tasks_in_suite": 4,
+      "counted_runs": 58,
+      "void_runs": 2,
+      "superseded_runs": 40,
+      "earlier_rows": 0,
+      "entries": [
+        {
+          "rank": 1,
+          "entry": "20261129_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+          "path": "experiments/fixtures/20261129_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+          "arm": "ref-agy",
+          "scaffold": "antigravity",
+          "mode": "pair",
+          "planner": "gemini-pro-orchestrator-neon",
+          "executor": "gemini-flash-worker-agy",
+          "tasks": 4,
+          "runs": 12,
+          "trials_per_task": {
+            "min": 3,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 12,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.5101,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.5101,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.4369,
+          "price_tables": [
+            "2026-11-29"
+          ],
+          "price_assumed": true,
+          "judged": null,
+          "date": "2026-11-29",
+          "flags": [
+            "trials",
+            "tasks",
+            "no-commit",
+            "price",
+            "judged",
+            "inferred"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261129_claude-code_claude-opus-5-5-high",
+          "path": "experiments/fixtures/20261129_claude-code_claude-opus-5-5-high",
+          "arm": "base-cc",
+          "scaffold": "claude-code",
+          "mode": "single",
+          "planner": "claude-opus-5-5 high",
+          "executor": null,
+          "tasks": 4,
+          "runs": 11,
+          "trials_per_task": {
+            "min": 2,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 11,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.5101,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.5101,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.3264,
+          "price_tables": [
+            "2026-11-29"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-11-29",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "tasks",
+            "no-commit",
+            "judged"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261129_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "path": "experiments/fixtures/20261129_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "arm": "skill-t3",
+          "scaffold": "t3-skill",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "claude-sonnet-5-5 medium",
+          "tasks": 4,
+          "runs": 11,
+          "trials_per_task": {
+            "min": 2,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 11,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.5101,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.5101,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.509,
+          "price_tables": [
+            "2026-11-29"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-11-29",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "tasks",
+            "no-commit",
+            "judged",
+            "inferred"
+          ]
+        },
+        {
+          "rank": 1,
+          "entry": "20261203_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "path": "experiments/fixtures/20261203_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "arm": "ext-pi",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-5 high",
+          "executor": "claude-sonnet-5-5 medium",
+          "tasks": 4,
+          "runs": 12,
+          "trials_per_task": {
+            "min": 3,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 12,
+          "resolved_rate_runs": {
+            "value": 1,
+            "ci95": [
+              0.5101,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "resolved_rate_tasks": {
+            "value": 1,
+            "ci95": [
+              0.5101,
+              1
+            ],
+            "method": "wilson-over-tasks"
+          },
+          "mean_cost_usd": 0.1744,
+          "price_tables": [
+            "2026-11-29"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-03",
+          "flags": [
+            "trials",
+            "tasks",
+            "no-commit",
+            "judged"
+          ]
+        },
+        {
+          "rank": 5,
+          "entry": "20261203_pi_claude-opus-5-5-high",
+          "path": "experiments/fixtures/20261203_pi_claude-opus-5-5-high",
+          "arm": "base-pi",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-5 high",
+          "executor": null,
+          "tasks": 4,
+          "runs": 12,
+          "trials_per_task": {
+            "min": 3,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 11,
+          "resolved_rate_runs": {
+            "value": 0.9167,
+            "ci95": [
+              0.75,
+              1
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.9167,
+            "ci95": [
+              0.75,
+              1
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.1406,
+          "price_tables": [
+            "2026-11-29"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-03",
+          "flags": [
+            "trials",
+            "tasks",
+            "no-commit",
+            "judged"
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "suite": "fixtures",
+          "pair": "20261129_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+          "pair_arm": "ref-agy",
+          "baseline_role": "planner alone",
+          "wanted": "gemini-pro-orchestrator-neon at an unrecorded level, alone, in antigravity",
+          "baseline": null,
+          "reason": "no proper baseline: the planner's thinking level is not set or not recorded, so no single-model configuration can be matched to it",
+          "near_matches_not_used": []
+        },
+        {
+          "suite": "fixtures",
+          "pair": "20261129_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+          "pair_arm": "ref-agy",
+          "baseline_role": "executor alone",
+          "wanted": "gemini-flash-worker-agy at an unrecorded level, alone, in antigravity",
+          "baseline": null,
+          "reason": "no proper baseline: the executor's thinking level is not set or not recorded, so no single-model configuration can be matched to it",
+          "near_matches_not_used": []
+        },
+        {
+          "suite": "fixtures",
+          "pair": "20261129_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "pair_arm": "skill-t3",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in claude-code",
+          "baseline": "20261129_claude-code_claude-opus-5-5-high",
+          "baseline_arm": "base-cc",
+          "common_tasks": 4,
+          "runs_pair": 11,
+          "runs_baseline": 11,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 1,
+            "diff": 0,
+            "ci95": [
+              0,
+              0
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.5187,
+            "baseline": 0.3295,
+            "diff": 0.1893,
+            "ci95": [
+              0.0786,
+              0.2677
+            ],
+            "excludes_zero": true,
+            "tasks": 4
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "fixtures",
+          "pair": "20261129_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "pair_arm": "skill-t3",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at medium, alone, in claude-code",
+          "baseline": null,
+          "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in claude-code ran in this suite",
+          "near_matches_not_used": [
+            {
+              "entry": "20261129_claude-code_claude-opus-5-5-high",
+              "why": "another model (claude-opus-5-5) in the same scaffold"
+            }
+          ]
+        },
+        {
+          "suite": "fixtures",
+          "pair": "20261203_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "pair_arm": "ext-pi",
+          "baseline_role": "planner alone",
+          "wanted": "claude-opus-5-5 at high, alone, in pi",
+          "baseline": "20261203_pi_claude-opus-5-5-high",
+          "baseline_arm": "base-pi",
+          "common_tasks": 4,
+          "runs_pair": 12,
+          "runs_baseline": 12,
+          "resolved_rate": {
+            "pair": 1,
+            "baseline": 0.9167,
+            "diff": 0.0833,
+            "ci95": [
+              0,
+              0.25
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.1744,
+            "baseline": 0.1406,
+            "diff": 0.0337,
+            "ci95": [
+              -0.0279,
+              0.1323
+            ],
+            "excludes_zero": false,
+            "tasks": 4
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "fixtures",
+          "pair": "20261203_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+          "pair_arm": "ext-pi",
+          "baseline_role": "executor alone",
+          "wanted": "claude-sonnet-5-5 at medium, alone, in pi",
+          "baseline": null,
+          "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in pi ran in this suite",
+          "near_matches_not_used": []
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "id": "swebench-pro-pilot",
+      "records": "records/swebench-pro/results.jsonl",
+      "rows": 69,
+      "run_ids": 33,
+      "tasks": 3,
+      "arms": [
+        "base-pi",
+        "base-pi-haiku-max",
+        "base-pi-luna-max",
+        "ext-pi",
+        "ext-pi-opus-haiku-max",
+        "ext-pi-opus-luna-max",
+        "ext-pi-opus-sol",
+        "ext-pi-sol-haiku-max",
+        "ext-pi-sol-luna-max",
+        "ext-pi-sol-opus",
+        "ref-agy"
+      ],
+      "reason": "The pilot-1 set (tasks/sets/pilot-1.json): 3 SWE-bench Pro tasks outside HARD-51, one run per arm, run to prove the pipeline end to end, not to compare arms (the set's stated purpose). Published in the records; not an entry."
+    },
+    {
+      "id": "fixtures-h2h",
+      "records": "records/fixtures/2026-11-29-h2h/results.jsonl",
+      "rows": 36,
+      "run_ids": 36,
+      "tasks": 4,
+      "arms": [
+        "h2h-ours-open",
+        "h2h-ref-guard",
+        "h2h-ref-open"
+      ],
+      "reason": "The h2h arms (h2h-ours-open, h2h-ref-guard, h2h-ref-open) are defined in no arms file; their meaning is inferred from each record's variant (records/README.md). Published in the records; not an entry."
+    }
+  ]
+}
