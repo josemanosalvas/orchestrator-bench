@@ -155,3 +155,31 @@ Three tasks, one run per cell: tests passed and cost. Opus at xhigh, Sonnet at h
 - Most cells have one run. On ProgramBench one cell's cost varied 3.6 times between two runs, so nothing below a factor of about two is shown there.
 - The planner was not made to review the executor's work; a pair with a required final review is untested.
 - The records behind these numbers are not published here.
+
+## Errata (2026-12-08)
+
+Appended on 2026-12-08. The text above is unchanged. Each item was checked against the published records in [`records/`](../../../records/README.md), with the selection rule of [`records/SELECTION.md`](../../../records/SELECTION.md) as implemented in [`analysis/lib/selection.mjs`](../../../analysis/lib/selection.mjs) (last row per run id, void runs dropped).
+
+### Confirmed wrong
+
+- **Who judged ("blind judges (Opus, and Sol or Antigravity's Neon)", Set-up).** The judge panels in `records/judging/` (valid judgements) are: HARD-51, Opus, Sol and Neon, 88 each (the HARD-51 section's "three judges" is right); SWE-rebench and the thinking screen, Opus and Neon; long tasks round r1, Opus on 18 sets and Sol on 10; round r2 (the T3 skill against Claude Code), Opus on 18 and Neon on 6; vague requests (r3), Opus on 18, Sol on 6 and Neon on 2; sessions (r4), Opus alone on 6. "Sol or Neon" is wrong for HARD-51 and the vague requests (both took part) and for the sessions (neither did).
+- **"On tasks that every compared arm resolved" (Set-up).** False for the thinking-level screen: its 15 sets include tasks that an arm did not resolve, so Opus medium alone was judged on 14 sets and Sonnet high alone on 13 (`records/judging/swebench-pro-thinking-screen.jsonl`). In the long, vague and session councils every run resolved, so the condition holds there, but each figure is a mean over all finished judgements, and the judges finished different numbers of sets (previous item), so an arm's score mixes sets seen by one judge and by two.
+- **Thinking-level costs.** The Opus-high rows average all three HARD-51 runs on the 15 tasks, while every other row and all the judged patches are run 1. On run 1 only: Opus high alone $0.73 (0.7316; unchanged), Opus high → Sonnet medium $0.80 (0.8019; the report's $0.79 is the mean of 44 valid runs over three repeats, 0.7864). Derived as the plain mean of `usage.cost_usd_est` over the counted `base-pi` and `ext-pi` runs on the 15 tasks of `base-pi-opus-medium`, with `rep == 1`.
+- **"Six of the 51 hard tasks on which Sonnet alone failed most" (Other model mixes).** On the final records Sonnet alone (`base-pi-sonnet`, three runs per task) failed the six mix tasks 1, 2, 2, 2, 2 and 3 times of 3. It failed six HARD-51 tasks in all three runs, and five of those six are not mix tasks. The six tasks are those of `raw/<A>/workspaces/sbp-queue/mix-tasks.tsv` (records/SELECTION.md); they are not the tasks Sonnet failed most.
+- **Selector saving interval (Choosing the model per task).** The 95% interval of the Opus selector's 25% saving reproduces as 14–38% (14.2% to 38.4%), not 14–39%. Derived by running `studies/model-selector-routing/analyze.py reb` on the published calls and printing the `saving` interval that `boot()` computes for "opus: own pick (mean of 3)".
+
+### Not traceable to the published records
+
+- **"On 25 of the 51 tasks a model wrote comment lines of the reference fix word for word"** and **"Two of 132 runs showed lines from memory".** The records hold patch sizes and sha256 only, no patch text and no per-run contamination field, so neither count can be derived from them.
+- **"The published Opus xhigh runs of these tasks pass every test at $3.50, $3.50 and $5.52" (ProgramBench).** These are figures of ProgramBench's own published baseline, not runs in `records/programbench/`.
+
+Three figures the earlier check could not trace do follow from the records with the rules below:
+
+- **$0.43 for Opus's plan (Choosing the model per task)** is the mean cost of the planner phase (usage rows with `phase: "planner"`) of Opus → Sonnet (`ext-pi`) on SWE-rebench, run 1: $0.4329, against $0.5372 for Opus alone on the same 44 tasks (the "$0.54"). That the selector's plan is this planning phase is an inference; `studies/model-selector-routing/selector.py` does not name the plan's source.
+- **"The planner took 82–91% of that pair's cost" (ProgramBench)** is the planner-phase share of Opus xhigh → Sonnet high per task: tty-clock 91.4%, code-minimap 85.1%, dupl 82.1%.
+- **"20 of 32 edits on dupl for Opus → Sonnet"** is `rules.common.planner_edits` 20 of `rules.common.edits` 32 in `pb-dupl-ext-pi-opus-xhigh-sonnet-high-r1`.
+
+### Checked and holding
+
+- **"Every run passed" (Long tasks, vague requests, sessions).** 126 of 126 counted long runs and 102 of 102 session runs resolved. `records/long/` has 127 rows: the extra one is the first grading of `sbp-long-vuls-skill-t3-r2`, whose grading container did not start (verifier exit 125). The run was graded again from its saved patch and passed; counting rows instead of run ids would give the T3 skill 18 of 19.
+- **HARD-51 and SWE-rebench resolved counts and costs.** They reproduce (`analysis/test/selection.test.mjs`). Timed-out runs are graded on the patch they left: all 6 HARD-51 timeouts and 1 of the 2 SWE-rebench timeouts resolved, and the counts include them.
