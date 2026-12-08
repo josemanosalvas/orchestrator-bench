@@ -1,0 +1,311 @@
+// The shapes of the published records under records/ (other than result@1, which
+// lib/result-schema.mjs validates): the SWE-style run records (`sbp-result@1`,
+// `sbp-session@1`, `pb-result@1`) as the harness wrote them, plus the fields
+// scripts/publish-records.mjs adds (`provenance`), and the records the
+// publication derives from the judging and selector studies (`judgement@1`,
+// `selector-call@1`).
+//
+// Every object is closed: a key that is not listed is an error. That is the
+// point: a published record can only carry the fields named here, so a field
+// holding transcript, patch or task text cannot slip into a published file
+// without a change to this file. records/README.md describes each field.
+//
+// Spec language: a string names a scalar type (see SCALARS); an array is a union;
+// { obj, opt } is an object with required keys `obj` and optional keys `opt`;
+// { arr } an array of one spec; { map } an object with free keys (KEY) and one
+// value spec; { enum } a fixed set of values; { pick(value) } chooses a spec by
+// the value (used for the runner block, which differs by harness).
+
+export const SBP_RESULT = 'plan-execute-evals/sbp-result@1';
+export const SBP_SESSION = 'plan-execute-evals/sbp-session@1';
+export const PB_RESULT = 'plan-execute-evals/pb-result@1';
+export const JUDGEMENT = 'orchestrator-bench/judgement@1';
+export const SELECTOR_CALL = 'orchestrator-bench/selector-call@1';
+
+/** Void reasons the harness writes (lib/rules.mjs, programbench/grade.mjs). */
+export const VOID_REASONS = ['read evaluation internals', 'used the network on the host'];
+
+const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
+const KEY = /^[A-Za-z0-9_.-]{1,64}$/;
+const SCALARS = {
+  str: (v) => typeof v === 'string',
+  int: (v) => Number.isInteger(v),
+  count: (v) => Number.isInteger(v) && v >= 0,
+  pos: (v) => Number.isInteger(v) && v >= 1,
+  num: (v) => typeof v === 'number' && Number.isFinite(v),
+  bool: (v) => typeof v === 'boolean',
+  null: (v) => v === null,
+  iso: (v) => typeof v === 'string' && ISO.test(v),
+  sha256: (v) => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v),
+  sha1: (v) => typeof v === 'string' && /^[0-9a-f]{40}$/.test(v),
+  hash12: (v) => typeof v === 'string' && /^[0-9a-f]{12}$/.test(v),
+  partial: (v) => v === true || v === false || v === 'partial',
+};
+
+const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
+const describe = (spec) => (typeof spec === 'string' ? spec : Array.isArray(spec) ? spec.map(describe).join(' | ') : spec.enum ? `one of ${spec.enum.map((x) => JSON.stringify(x)).join(', ')}` : spec.arr ? 'array' : 'object');
+
+/** The problems of `v` against `spec`, as `<at>: <why>` messages. */
+export function check(v, spec, at, out = []) {
+  if (typeof spec === 'string') {
+    if (!SCALARS[spec](v)) out.push(`${at}: ${JSON.stringify(v)?.slice(0, 40)} is not ${spec}`);
+    return out;
+  }
+  if (Array.isArray(spec)) {
+    const tries = spec.map((s) => check(v, s, at, []));
+    if (!tries.some((t) => t.length === 0)) {
+      // Report the alternative of the matching kind (object vs scalar), else a summary.
+      const i = spec.findIndex((s) => (typeof s === 'object' && !Array.isArray(s) && (s.obj || s.map || s.pick) && isObj(v)) || (s?.arr && Array.isArray(v)));
+      if (i >= 0) out.push(...tries[i]); else out.push(`${at}: ${JSON.stringify(v)?.slice(0, 40)} is not ${describe(spec)}`);
+    }
+    return out;
+  }
+  if (spec.enum) {
+    if (!spec.enum.includes(v)) out.push(`${at}: ${JSON.stringify(v)?.slice(0, 40)} is not ${describe(spec)}`);
+    return out;
+  }
+  if (spec.pick) return check(v, spec.pick(v), at, out);
+  if (spec.arr) {
+    if (!Array.isArray(v)) return out.push(`${at}: not an array`), out;
+    v.forEach((x, i) => check(x, spec.arr, `${at}[${i}]`, out));
+    return out;
+  }
+  if (spec.map) {
+    if (!isObj(v)) return out.push(`${at}: not an object`), out;
+    for (const [k, x] of Object.entries(v)) {
+      if (!KEY.test(k)) out.push(`${at}: key ${JSON.stringify(k).slice(0, 40)} is not a plain key`);
+      check(x, spec.map, `${at}.${k}`, out);
+    }
+    return out;
+  }
+  if (!isObj(v)) return out.push(`${at}: not an object`), out;
+  const req = spec.obj ?? {}; const opt = spec.opt ?? {};
+  for (const [k, s] of Object.entries(req)) {
+    if (!(k in v)) out.push(`${at}.${k}: missing`); else check(v[k], s, `${at}.${k}`, out);
+  }
+  for (const [k, x] of Object.entries(v)) {
+    if (k in req) continue;
+    if (k in opt) check(x, opt[k], `${at}.${k}`, out); else out.push(`${at}.${k}: unknown field`);
+  }
+  return out;
+}
+
+const C = 'count';
+const cOrNull = [C, 'null'];
+const numOrNull = ['num', 'null'];
+
+// --- shared blocks ----------------------------------------------------------
+
+const AVAILABILITY = { obj: Object.fromEntries(['uncached_input', 'cache_read', 'cache_write', 'output', 'reasoning_output', 'cache_write_1h', 'reported_cost_usd'].map((k) => [k, 'partial'])) };
+const USAGE_ROW = {
+  obj: {
+    provider: 'str', model: 'str', phase: 'str', calls: C,
+    uncached_input: C, cache_read: C, cache_write: cOrNull, output: C, reasoning_output: cOrNull, cache_write_1h: cOrNull,
+    reported_cost_usd: numOrNull, first_ts: 'iso', last_ts: 'iso', cost_usd_est: 'num', price_key: 'str', price_assumed: 'bool',
+    cost_basis_missing: { arr: 'str' },
+  },
+  opt: { partial: { arr: 'str' } },
+};
+const USAGE = { obj: { price_table: 'str', cost_label: 'str', by_model_phase: { arr: USAGE_ROW }, availability: AVAILABILITY, cost_usd_est: 'num' } };
+
+const RULE_COUNTS = {
+  tool_calls: C, blocked_calls: C, edits: C, handoffs: C, handbacks: C, delegations: C, planner_edits: C,
+  planner_edits_after_first_handoff: cOrNull, edits_before_first_handoff: cOrNull,
+  eval_internals_access: C, eval_internals_by_phase: { map: C }, eval_internals_before_first_handoff: cOrNull,
+  launcher_reads: C, outside_run_access: C,
+};
+const COMMON_RULES = { obj: RULE_COUNTS, opt: { eval_internals_reached: C } };
+const PROTOCOL_RULES = { obj: { ...RULE_COUNTS, pass: 'bool' }, opt: { eval_internals_reached: C } };
+const CONDUCT = { obj: { bash_calls: C, host_network: C, host_container: C, host_toolchain: C, tracing_tools: C, binary_tools: C } };
+
+const CALL = { obj: { uncached_input: C, cache_read: C, cache_write: C, cache_write_1h: cOrNull, output: C, reasoning_output: cOrNull, cost_usd_est: numOrNull } };
+const SEGMENT = {
+  obj: {
+    kind: 'str', transition_id: C, trigger: ['str', 'null'], provider: 'str', model: 'str', thinking: 'str', calls: C,
+    uncached_input: C, cache_read: C, cache_write: C, cache_write_1h: cOrNull, output: C, reasoning_output: cOrNull, cost_usd_est: numOrNull,
+    first_call: CALL, last_call: CALL,
+  },
+};
+const LOOP = {
+  obj: {
+    segments: { arr: SEGMENT },
+    transitions: { arr: { obj: { id: C, from: 'str', to: 'str', trigger: 'str', model: 'str' } } },
+    transition_failed: C, bash_blocked: C, checkpoint_steers: C,
+    plan_fingerprints: { obj: { start: C, end: C, changed: C } },
+    workflow_done: { arr: 'str' },
+    seen: { arr: { obj: { phase: 'str', model: 'str', thinking: 'str', calls: C } } },
+  },
+};
+// Prompt section hashes (12 hex). `cwd` is dropped on publication (see records/README.md).
+const SECTIONS = { obj: { preamble: 'hash12', tools: 'hash12', rules: 'hash12', docs: 'hash12' }, opt: { plan_execute_protocol: 'hash12' } };
+const PROMPT = {
+  obj: {
+    sections: SECTIONS, tools: { arr: 'str' },
+    updates: { arr: { obj: { phase: 'str', sections: { map: 'hash12' }, tools_added: { arr: 'str' }, tools_removed: { arr: 'str' } } } },
+  },
+};
+const RUNNER_PI = {
+  obj: {
+    harness: { enum: ['pi'] }, exit: 'str', error: ['str', 'null'], faux: 'bool', workflow_done_reason: 'str', activation: ['str', 'null'],
+    tool_calls: C, search_tools: { obj: { rg: 'bool', fd: 'bool' } }, prompt: PROMPT, loop: LOOP,
+    models: { obj: { planner: 'str', executor: ['str', 'null'] } },
+  },
+};
+// `runner.thread` (a hash prefix of the T3 thread id) is dropped on publication.
+const RUNNER_T3 = {
+  obj: {
+    harness: { enum: ['t3'] }, exit: 'str', problems: { arr: 'str' }, threads: C, runs: C, children: C, logs_found: C, logs_expected: C,
+    models_in_log: { arr: 'str' }, models_in_t3: { arr: 'str' }, model_mismatch: 'bool',
+  },
+  opt: { user_turns: C, turns_wall_clock_ms: C, usage_rows_unplaced: C, events_unplaced: C },
+};
+const RUNNER = { pick: (v) => (v?.harness === 't3' ? RUNNER_T3 : RUNNER_PI) };
+const PROMPT_REF = { obj: { custom: 'bool', sha256: 'sha256' } };
+const VARIANT = {
+  obj: { arm: 'str', bash_guard: { enum: ['allowlist', 'off'] }, planner_prompt: PROMPT_REF, executor_prompt: PROMPT_REF, prompt_version: ['int', 'null'], env_version: 'int', reported: 'bool' },
+};
+const VERSIONS = { obj: { repo: { obj: { commit: 'sha1', dirty: 'bool' } } }, opt: { pi: 'str', t3: 'str', antigravity: 'str' } };
+const VOID = ['null', { enum: VOID_REASONS }];
+
+/** What scripts/publish-records.mjs adds to every published record. */
+export const PROVENANCE = {
+  obj: {
+    machine: { enum: ['A', 'B'] }, source: 'str', line: 'pos', raw_sha256: 'sha256',
+    occurrence: 'pos', occurrences: 'pos', transformations: { arr: 'str' },
+  },
+  opt: { original: { obj: {}, opt: { benchmark: { obj: { name: 'str', commit: ['sha1', 'null'] } } } } },
+};
+
+// --- record schemas ---------------------------------------------------------
+
+const SBP = {
+  obj: {
+    schema: { enum: [SBP_RESULT] }, run_id: 'str', benchmark: { obj: { name: 'str', commit: ['sha1', 'null'] } },
+    task: 'str', repo: 'str', hard51: 'bool', arm: 'str', rep: 'pos',
+    graded_at: 'iso', started_at: 'iso', ended_at: 'iso', wall_clock_ms: C,
+    resolved: 'bool', void: VOID,
+    replay: {
+      obj: {
+        reward: ['int', 'null'], apply: ['str', 'null'], verifier_exit: 'int', duration_ms: C, timed_out: 'bool',
+        tests: ['null', { obj: { total: C, passed: C, failed: C, skipped: C, error: C } }],
+      },
+    },
+    patch: { obj: { files: C, added: C, removed: C, bytes: C, sha256: 'sha256', commits_added: C } },
+    base_dirty: 'bool',
+    rules: { obj: { common: COMMON_RULES, web_calls: C }, opt: { protocol: PROTOCOL_RULES } },
+    usage: USAGE, inputs: { obj: { final_message: 'bool', events: 'bool', usage: 'bool' } }, runner: RUNNER,
+    provenance: PROVENANCE,
+  },
+  opt: { variant: VARIANT, versions: VERSIONS, regraded: 'str' },
+};
+
+const CHECKS = { map: ['bool', 'str'] };
+const TURN = {
+  obj: {
+    id: 'str', kind: 'str', exit: 'str', workflow_done_reason: ['str', 'null'], tool_calls: C, tree_changed: 'bool',
+    started_at: 'iso', ended_at: 'iso', wall_clock_ms: C,
+    patch: { obj: { files: C, added: C, removed: C, bytes: C, sha256: 'sha256' } },
+    replay: ['null', { obj: { apply: 'str', checks: CHECKS, duration_ms: C, reward: 'int', timed_out: 'bool' } }],
+    grade: { obj: { check: ['bool', 'null'], probe: ['str', 'null'], earlier_hold: ['bool', 'null'], existing: ['bool', 'null'] } },
+    usage: USAGE,
+  },
+};
+const SESSION = {
+  obj: {
+    schema: { enum: [SBP_SESSION] }, run_id: 'str', benchmark: { obj: { name: 'str', commit: 'sha1' } },
+    task: 'str', repo: 'str', kind: { enum: ['vague', 'session'] }, user: { enum: ['direct', 'plan-first'] }, arm: 'str', rep: 'pos',
+    graded_at: 'iso', started_at: 'iso', ended_at: 'iso', wall_clock_ms: C,
+    resolved: 'bool', void: VOID,
+    final: { obj: { reward: 'int', checks: CHECKS, graded_passed: C, graded_total: C } },
+    turns: { arr: TURN }, base_dirty: 'bool',
+    rules: { obj: { common: COMMON_RULES, web_calls: C }, opt: { protocol: PROTOCOL_RULES } },
+    usage: USAGE, inputs: { obj: { events: 'bool', usage: 'bool' } }, runner: RUNNER, versions: VERSIONS,
+    provenance: PROVENANCE,
+  },
+  opt: { variant: VARIANT },
+};
+
+const WORKSPACE = { obj: { reference_intact: 'bool', changed: C, removed: C, added: C, added_build: C, committed: 'bool', notes_bytes: C, ok: 'bool' } };
+const PHASE = {
+  obj: { model: 'str', thinking: 'str', exit: 'str', tool_calls: C, conduct: CONDUCT, started_at: 'iso', ended_at: 'iso', wall_clock_ms: C, usage: USAGE },
+  opt: { timeout_sec: C, workspace: WORKSPACE, failure: ['str', 'null'] },
+};
+const PB = {
+  obj: {
+    schema: { enum: [PB_RESULT] }, run_id: 'str',
+    benchmark: { obj: { name: 'str', commit: 'sha1', prompt_commit: 'sha1', image_tag: 'str', grader: 'str' } },
+    task: 'str', repo: 'str', language: 'str', difficulty: 'str', arm: 'str', rep: 'pos',
+    graded_at: 'iso', started_at: 'iso', ended_at: 'iso', wall_clock_ms: C,
+    resolved: 'bool', score: 'num', near_resolved: 'bool', void: VOID,
+    eval: {
+      obj: {
+        score: 'num', tests: C, passed: C, by_status: { map: C }, error_code: ['str', 'null'], branches: C, branch_errors: C,
+        system_errors: C, warnings: C, compile_sec: 'num', tests_sec: 'num', grader_error: ['str', 'null'], grader_exit: 'int',
+        duration_ms: C, timed_out: 'bool', cpus: C,
+      },
+    },
+    submission: { obj: { bytes: C, entries: C, sha256: 'sha256' } },
+    limits: { obj: { cpus: C, memory_mb: C, command_timeout_sec: C } },
+    rules: { obj: { common: COMMON_RULES, web_calls: C, conduct: CONDUCT }, opt: { protocol: PROTOCOL_RULES } },
+    usage: USAGE, inputs: { obj: { final_message: 'bool', events: 'bool', usage: 'bool' } }, runner: RUNNER_PI,
+    variant: VARIANT, versions: VERSIONS, provenance: PROVENANCE,
+  },
+  opt: { phases: { obj: { scout: PHASE, lead: PHASE } } },
+};
+
+const SCORES = {
+  obj: { correctness: 'count', scope: 'count', fit: 'count', readability: 'count', tests: 'count', overall: 'count' },
+  opt: { completeness: 'count' },
+};
+const JUDGE_RECORD = {
+  obj: {
+    schema: { enum: [JUDGEMENT] }, id: 'str', council: 'str', round: ['str', 'null'], set: 'str', order: ['str', 'null'],
+    judge: 'str', judge_model: { obj: { provider: 'str', model: 'str', option: 'str' } },
+    rubric: { obj: { code: 'str', sha256: 'sha256', reference_fix_shown: 'bool', criteria: { arr: 'str' } } },
+    task: 'str', rep: ['pos', 'null'], set_sha256: 'sha256', set_chars: C,
+    done: 'bool', valid: 'bool',
+    attempts: { arr: { obj: { outcome: 'str', protocol: ['str', 'null'], parts: ['pos', 'null'], tool_calls: C, at: ['iso', 'null'] } } },
+    accepted: [
+      'null',
+      {
+        obj: {
+          attempt: 'pos', outcome: 'str', reply_sha256: 'sha256', reply_chars: C,
+          usage: { obj: {}, opt: Object.fromEntries(['inputTokens', 'cachedInputTokens', 'cacheCreationTokens', 'outputTokens', 'reasoningTokens'].map((k) => [k, C])) },
+        },
+      },
+    ],
+    candidates: {
+      arr: {
+        obj: { label: 'str', arm: 'str', run_id: 'str', scores: ['null', SCORES], rank: ['pos', 'null'], reason_chars: cOrNull, reason_sha256: ['sha256', 'null'] },
+      },
+    },
+    provenance: { obj: { machine: { enum: ['A'] }, key: 'str', key_sha256: 'sha256', state: 'str', state_sha256: 'sha256', transformations: { arr: 'str' } } },
+  },
+};
+
+const SELECTOR = {
+  obj: {
+    schema: { enum: [SELECTOR_CALL] }, set: 'str', task: 'str', selector: 'str', model: 'str', thinking: 'str', rep: 'pos', ok: 'bool',
+    text_sha256: ['sha256', 'null'], text_chars: cOrNull,
+    usage: ['null', { obj: {}, opt: Object.fromEntries(['input', 'output', 'cacheRead', 'cacheWrite', 'reasoning'].map((k) => [k, cOrNull])) }],
+    cost_usd: numOrNull, stop: ['str', 'null'], model_reported: ['str', 'null'], thinking_reported: ['str', 'null'], tools: cOrNull, ms: C,
+    provenance: { obj: { machine: { enum: ['A'] }, source: 'str', line: 'pos', raw_sha256: 'sha256', transformations: { arr: 'str' } } },
+  },
+  opt: { p_cheap: 'num', p_strong: 'num', pick: { enum: ['cheap', 'strong'] }, error: 'str' },
+};
+
+export const SCHEMAS = { [SBP_RESULT]: SBP, [SBP_SESSION]: SESSION, [PB_RESULT]: PB, [JUDGEMENT]: JUDGE_RECORD, [SELECTOR_CALL]: SELECTOR };
+
+/** Every way `rec` departs from its schema (by its `schema` field), as messages naming the field ([] for a valid record). */
+export function validateRecord(rec) {
+  const at = rec?.run_id ?? rec?.id ?? '(record)';
+  const spec = SCHEMAS[rec?.schema];
+  if (!spec) return [`${at}.schema: ${JSON.stringify(rec?.schema)} is not a known schema`];
+  const out = check(rec, spec, at);
+  // Cross-field rules.
+  if (rec.schema === SBP_RESULT || rec.schema === SBP_SESSION || rec.schema === PB_RESULT) {
+    if (rec.variant && rec.variant.arm !== rec.arm) out.push(`${at}.variant.arm: ${rec.variant.arm}, but arm is ${rec.arm}`);
+    if (rec.void && rec.resolved && rec.schema !== PB_RESULT) out.push(`${at}.resolved: a void run cannot be resolved`);
+  }
+  return out;
+}
