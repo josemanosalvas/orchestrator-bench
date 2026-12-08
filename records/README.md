@@ -69,7 +69,7 @@ One row per grading of one run: one agent session on one task, graded by replayi
 | Field | Meaning |
 |---|---|
 | `run_id` | `<suite>-<task short name>-<arm>-r<rep>`. Several rows can share it; see `provenance.occurrence`. |
-| `benchmark` | `{name, commit}`: the task source. For swebench-pro, `swebench-pro-v2` at the commit of the public SWE-bench Pro task checkout. For long, the runner wrote `swebench-pro-v2` with the long-tasks repository's commit (`f0284fb…`); that label was not changed (see [Known issues](#known-issues)). For swe-rebench, see `relabel-swe-rebench`. |
+| `benchmark` | `{name, commit}`: the task source. For swebench-pro, `swebench-pro-v2` at the commit of the public SWE-bench Pro task checkout. For long, `orchestrator-bench-long` with the long-tasks repository's commit (`f0284fb…`); the runner had written `swebench-pro-v2`, see `relabel-long`. For session, `sbp-sessions` as the runner wrote it, with the same commit. For swe-rebench, see `relabel-swe-rebench`. |
 | `task`, `repo` | The upstream instance id and its repository. These are public identifiers, not task text. |
 | `hard51` | Whether the task is one of the 51 in `tasks/sets/hard-51.json`. The publisher checks this flag against that file. |
 | `arm` | The configuration that ran. Every arm is defined in `harness/config/arms.json` or `harness/swebench/arms.json`. |
@@ -144,7 +144,7 @@ See `harness/lib/result-schema.mjs` and `docs/reports/2026-11-29-fixture-study/`
 | `raw_sha256` | The sha256 of the raw line's bytes, so a holder of the archive can match the published row to its original line. |
 | `occurrence`, `occurrences` | This row is the k-th of n rows with the same `run_id`, in file order. Later rows are regrades or reruns, and the last row is the one the reports use. |
 | `transformations` | The names of the transformations that changed this row. |
-| `original` | The original values of fields a transformation changed. Today this is only `original.benchmark` from `relabel-swe-rebench`. |
+| `original` | The original values of fields a transformation changed. Today this is only `original.benchmark`, from `relabel-swe-rebench` and `relabel-long`. |
 
 ## Transformations
 
@@ -155,6 +155,7 @@ Each manifest lists the transformations that ran and how many rows they changed.
 | `drop-runner-thread` | rows with `runner.harness: "t3"` | Deletes `runner.thread`, a 12-hex-character prefix of the sha256 of a T3 thread id. Anyone holding a thread id could use it to confirm which run it was, and nothing uses it. | 17 swebench-pro, 37 long, 12 session |
 | `drop-prompt-cwd-hash` | rows with `harness: "pi"` | Deletes `runner.prompt.sections.cwd`, and any `cwd` in `runner.prompt.updates[].sections`. This is a hash of the system-prompt section that states the absolute run directory under the home directory. The run directory is derived from the public run id, so the hash could be used to confirm a guessed user name. The other section hashes are kept. | 1525 swebench-pro, 297 swe-rebench, 90 long, 90 session, 18 programbench, 36 h2h |
 | `relabel-swe-rebench` | `reb-results.jsonl` rows with run id `sbp-reb-*` and benchmark `{name: "swebench-pro-v2", commit: null}` | Sets `benchmark.name` to `swe-rebench`. The runner had written the SWE-bench Pro label on these SWE-rebench tasks. `commit` stays `null` because the task source has no version. The original value is kept in `provenance.original.benchmark`. | 297 |
+| `relabel-long` | `long-results.jsonl` rows with run id `sbp-long-*` and `benchmark.name: "swebench-pro-v2"` | Sets `benchmark.name` to `orchestrator-bench-long`. These are this benchmark's own long tasks (`tasks/long/`), not SWE-bench Pro tasks. `commit` stays as written: the long-tasks repository's commit. The original value is kept in `provenance.original.benchmark`. Added in script version 1.1.0. | 127 |
 | `add-provenance` | every run record | Adds `provenance`. | all |
 | `judgement-scores-only` | council state → `judging/` | See [Judging](#judging). | 622 |
 | `hash-selector-text` | selector calls | Replaces the selector's free-text answer with `text_sha256` and `text_chars`. | 966 |
@@ -168,7 +169,7 @@ The raw records were already written without content. They contain no message te
 |---|---|---|
 | `runner.thread` | dropped | quasi-identifier (see above) |
 | `runner.prompt.sections.cwd`, `runner.prompt.updates[].sections.cwd` | dropped | quasi-identifier (see above) |
-| `benchmark.name` (swe-rebench rows) | relabelled; original in `provenance.original` | wrong label in the source |
+| `benchmark.name` (swe-rebench and long rows) | relabelled; original in `provenance.original` | wrong label in the source |
 | `provenance` | added | |
 | `patch`, `submission`, `turns[].patch` | kept: they hold only counts and sha256 | |
 | `variant.*_prompt` | kept: they hold only `custom` and sha256 | |
@@ -226,6 +227,5 @@ The judges' replies and one-sentence reasons are not published. Only their sha25
 
 ## Known issues
 
-- **long records keep the SWE-bench Pro label.** `long/` rows say `benchmark.name: "swebench-pro-v2"` but carry the long-tasks repository's commit. The relabelling decision covered only SWE-rebench, so these rows were left as written. Readers can tell them apart by the directory or the `sbp-long-` run id prefix.
 - **h2h arms are defined only by inference.** Their definitions come from `variant`, not from an arms file.
 - **Some dirty runs cannot be reproduced exactly.** Machine A's dirty runs have no preserved diff, and 15 swebench-pro rows have no `versions` at all.

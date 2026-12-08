@@ -35,10 +35,12 @@ function rawRecords() {
   const rerun = { ...structuredClone(pi), graded_at: '2026-12-31T00:00:00.000Z' };
   const reb = first('records/swe-rebench/results.jsonl');
   reb.benchmark = { name: 'swebench-pro-v2', commit: null };
+  const long = first('records/long/results.jsonl');
+  long.benchmark = { ...long.benchmark, name: 'swebench-pro-v2' };
   return {
     sbp: [t3, pi, rerun],
     reb: [reb],
-    long: [first('records/long/results.jsonl')],
+    long: [long],
     session: [first('records/session/results.jsonl')],
     pb: [first('records/programbench/results.jsonl')],
     h2h: [first('records/fixtures/2026-11-29-h2h/results.jsonl')],
@@ -124,6 +126,12 @@ test('every raw row is published in source order, with provenance and the named 
     assert.deepEqual(reb.benchmark, { name: 'swe-rebench', commit: null });
     assert.deepEqual(reb.provenance.original, { benchmark: { name: 'swebench-pro-v2', commit: null } });
     assert.ok(reb.provenance.transformations.includes('relabel-swe-rebench'));
+
+    const [long] = parse(files, 'records/long/results.jsonl');
+    assert.equal(long.benchmark.name, 'orchestrator-bench-long');
+    assert.equal(long.provenance.original.benchmark.name, 'swebench-pro-v2');
+    assert.equal(long.provenance.original.benchmark.commit, long.benchmark.commit, 'the commit is kept');
+    assert.ok(long.provenance.transformations.includes('relabel-long'));
 
     const [h2h] = parse(files, 'records/fixtures/2026-11-29-h2h/results.jsonl');
     assert.equal(h2h.provenance.machine, 'B');

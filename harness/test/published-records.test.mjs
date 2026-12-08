@@ -58,11 +58,15 @@ test('run-record suites: every source line once, in order, rows in equal rows ou
   }
 });
 
-test('SWE-bench Pro: hard51 agrees with tasks/sets/hard-51.json; SWE-rebench rows carry the corrected label and the original', () => {
+test('SWE-bench Pro: hard51 agrees with tasks/sets/hard-51.json; SWE-rebench and long rows carry the corrected label and the original', () => {
   const h51 = new Set(JSON.parse(readFileSync(join(BENCH_ROOT, 'tasks', 'sets', 'hard-51.json'), 'utf8')).tasks);
   const sbp = readJsonl(join(BENCH_ROOT, 'records/swebench-pro/results.jsonl'), { strict: true });
   assert.deepEqual(sbp.filter((r) => r.hard51 !== h51.has(r.task)).map((r) => r.run_id), []);
   const reb = readJsonl(join(BENCH_ROOT, 'records/swe-rebench/results.jsonl'), { strict: true });
   assert.ok(reb.every((r) => r.benchmark.name === 'swe-rebench' && r.provenance.original?.benchmark?.name === 'swebench-pro-v2'));
   assert.ok(sbp.every((r) => r.benchmark.name === 'swebench-pro-v2' && !r.provenance.original));
+  const long = readJsonl(join(BENCH_ROOT, 'records/long/results.jsonl'), { strict: true });
+  assert.ok(long.every((r) => r.benchmark.name === 'orchestrator-bench-long' && r.provenance.original?.benchmark?.name === 'swebench-pro-v2' && r.provenance.original.benchmark.commit === r.benchmark.commit));
+  const session = readJsonl(join(BENCH_ROOT, 'records/session/results.jsonl'), { strict: true });
+  assert.ok(session.every((r) => r.benchmark.name === 'sbp-sessions' && !r.provenance.original), 'session rows were written with their own label and are not relabelled');
 });

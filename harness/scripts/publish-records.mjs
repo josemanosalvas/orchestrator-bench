@@ -42,7 +42,9 @@ import { validateResult } from '../lib/result-schema.mjs';
 import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
 
-export const SCRIPT_VERSION = '1.0.0';
+export const SCRIPT_VERSION = '1.1.0';
+/** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
+export const LONG_LABEL = 'orchestrator-bench-long';
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
 export const ARTIFACTS_ENV = 'ORCHESTRATOR_BENCH_ARTIFACTS';
 export const MANIFEST_SCHEMA = 'orchestrator-bench/publish-manifest@1';
@@ -98,6 +100,15 @@ export const TRANSFORMS = {
       return true;
     },
   },
+  'relabel-long': {
+    rule: `In rows of long-results.jsonl whose run_id starts with "sbp-long-" and whose benchmark.name is "swebench-pro-v2", set benchmark.name to "${LONG_LABEL}" (the runner wrote the SWE-bench Pro label for these tasks, which are this benchmark's own long tasks under tasks/long/). benchmark.commit stays as written: it is the commit of the long-tasks repository. The original benchmark object is kept in provenance.original.benchmark.`,
+    apply: (r, ctx) => {
+      if (!r.run_id?.startsWith('sbp-long-') || r.benchmark?.name !== 'swebench-pro-v2') return false;
+      ctx.original.benchmark = { ...r.benchmark };
+      r.benchmark.name = LONG_LABEL;
+      return true;
+    },
+  },
 };
 
 /** Applied to every published run record, last. */
@@ -108,7 +119,7 @@ export const PROVENANCE_RULE = 'Append provenance: the source machine (A or B) a
 export const RUN_SOURCES = [
   { suite: 'swebench-pro', machine: 'A', path: 'sbp-results.jsonl', out: 'records/swebench-pro/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'], hard51: true },
   { suite: 'swe-rebench', machine: 'A', path: 'reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench'] },
-  { suite: 'long', machine: 'A', path: 'long-results.jsonl', out: 'records/long/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'] },
+  { suite: 'long', machine: 'A', path: 'long-results.jsonl', out: 'records/long/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-long'] },
   { suite: 'session', machine: 'A', path: 'session-results.jsonl', out: 'records/session/results.jsonl', schema: SBP_SESSION, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'] },
   { suite: 'programbench', machine: 'A', path: 'pb-results.jsonl', out: 'records/programbench/results.jsonl', schema: PB_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'] },
   { suite: 'fixtures', machine: 'B', path: 'h2h/results-h2h.jsonl', out: 'records/fixtures/2026-11-29-h2h/results.jsonl', schema: RESULT_SCHEMA, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'], optional: true },

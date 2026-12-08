@@ -1,8 +1,8 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
   "output": "records/long/results.jsonl",
-  "output_sha256": "d919b5829cf8cdf1e95c1f5fe0dfabbdb9e01b10b1055381da4700d14e11bff5",
-  "output_bytes": 497387,
+  "output_sha256": "5f421e09a2119c37d25e8bb053fc84eaa7624df4d89a36cf03c1fe3059f7365a",
+  "output_bytes": 513516,
   "sources": [
     {
       "machine": "A",
@@ -16,7 +16,7 @@
   "rows_out": 127,
   "script": {
     "path": "harness/scripts/publish-records.mjs",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "transformations": [
     {
@@ -28,6 +28,11 @@
       "name": "drop-prompt-cwd-hash",
       "rule": "Delete runner.prompt.sections.cwd (and any cwd in runner.prompt.updates[].sections): a 12-hex-character hash of the system-prompt section that states the absolute run directory under the home directory. The run directory name is derived from the public run id, so a guessed user name could be confirmed against it. The other section hashes are kept.",
       "rows": 90
+    },
+    {
+      "name": "relabel-long",
+      "rule": "In rows of long-results.jsonl whose run_id starts with \"sbp-long-\" and whose benchmark.name is \"swebench-pro-v2\", set benchmark.name to \"orchestrator-bench-long\" (the runner wrote the SWE-bench Pro label for these tasks, which are this benchmark's own long tasks under tasks/long/). benchmark.commit stays as written: it is the commit of the long-tasks repository. The original benchmark object is kept in provenance.original.benchmark.",
+      "rows": 127
     },
     {
       "name": "add-provenance",
