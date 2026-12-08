@@ -22,7 +22,7 @@ cd orchestrator-bench
 npm test
 ```
 
-Four tests need the extension under test. They are skipped when `PI_ORCHESTRATOR_MODE_DIR` is not set. When it is set, they fail instead of skipping if the extension or a Pi that starts is missing. To run them, clone the extension, install its dependencies, and point `PI_ORCHESTRATOR_MODE_DIR` at it:
+Three tests need the extension under test. They are skipped when `PI_ORCHESTRATOR_MODE_DIR` is not set. When it is set, they fail instead of skipping if the extension or a Pi that starts is missing. To run them, clone the extension, install its dependencies, and point `PI_ORCHESTRATOR_MODE_DIR` at it:
 
 ```sh
 git clone https://github.com/josemanosalvas/pi-orchestrator-mode.git ../pi-orchestrator-mode
@@ -40,7 +40,7 @@ Do not edit these by hand. Each is written by a script, and a test fails when th
 | Files | Script | After a change, run |
 |---|---|---|
 | `experiments/**`, `docs/leaderboard.md`, and the block between the two `leaderboard` comments in `README.md` | `analysis/scripts/build-leaderboard.mjs` | `npm run build:leaderboard` |
-| `records/**`, `studies/model-selector-routing/results/**` | `harness/scripts/publish-records.mjs`, from a private archive | Not run by contributors. See [docs/guides/records.md](docs/guides/records.md). |
+| `records/**`, `analysis/model-selector-routing/results/**` | `harness/scripts/publish-records.mjs`, from a private archive | Not run by contributors. See [docs/guides/records.md](docs/guides/records.md). |
 
 `npm run check:leaderboard` shows what would change without writing anything.
 
@@ -57,7 +57,7 @@ CI has two jobs ([.github/workflows/check.yml](.github/workflows/check.yml)). Th
 To move the pin:
 
 1. Check out the new commit of the extension and run `npm ci` in it.
-2. Run `PI_ORCHESTRATOR_MODE_DIR=<checkout> npm test` here. If the extension's guard tests changed, `node harness/scripts/pin-commands.mjs --update-guard` refreshes `harness/test/golden/guard-commands.json`, and `--check` then lists any change in the heuristic's verdicts. Do not use `--update` unless the heuristic was changed on purpose.
+2. Run `PI_ORCHESTRATOR_MODE_DIR=<checkout> npm test` here and fix what fails.
 3. Change `EXTENSION_COMMIT` and say in the pull request why the pin moved.
 
 The pin affects the tests only. Each run record names the extension commit that run used.

@@ -29,19 +29,9 @@ test('stimuli: a changed, added or removed fixture file is named', () => {
   assert.match(msg, /node scripts\/pin-stimuli\.mjs --update/);
 });
 
-test('pin scripts: --check passes on the committed pins; no mode is a usage error', () => {
-  for (const s of ['pin-commands.mjs', 'pin-stimuli.mjs']) {
-    const ok = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', s), '--check'], { encoding: 'utf8' });
-    assert.equal(ok.status, 0, `${s}: ${ok.stderr}`);
-    const usage = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', s)], { encoding: 'utf8' });
-    assert.equal(usage.status, 64);
-  }
-});
-
-test('pin scripts: refreshing the guard snapshot without an extension checkout exits 3 and names PI_ORCHESTRATOR_MODE_DIR', () => {
-  const env = { ...process.env };
-  delete env.PI_ORCHESTRATOR_MODE_DIR;
-  const r = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'pin-commands.mjs'), '--update-guard'], { encoding: 'utf8', env });
-  assert.equal(r.status, 3);
-  assert.match(r.stderr, /^--update-guard needs the extension: PI_ORCHESTRATOR_MODE_DIR is not set/);
+test('pin-stimuli: --check passes on the committed pins; no mode is a usage error', () => {
+  const ok = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'pin-stimuli.mjs'), '--check'], { encoding: 'utf8' });
+  assert.equal(ok.status, 0, ok.stderr);
+  const usage = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'pin-stimuli.mjs')], { encoding: 'utf8' });
+  assert.equal(usage.status, 64);
 });
