@@ -72,7 +72,7 @@ test('a local name counts as a whole token only: on a machine whose user is runn
   assert.ok(findLeaks(rec({ note: 'runner' }), { names }).some((l) => l.why === 'local user or host name'), 'a value that is the name alone');
 });
 
-test('names shorter than four characters are ignored', () => {
+test('machine names shorter than three characters are ignored', () => {
   assert.deepEqual(findLeaks(rec(), { names: ['t3', 'pi'] }), []);
 });
 

@@ -4,8 +4,11 @@
 //
 // 1. Drops the fields listed in DROP from every record.
 // 2. Checks every remaining key and string value for anything that identifies
-//    the machine, the person or a conversation (see findLeaks). If anything is
-//    found, it prints where and exits 1 without writing.
+//    the machine, the person or a conversation (findLeaks in lib/leaks.mjs; the
+//    private names are this machine's and those in ORCHESTRATOR_BENCH_PRIVATE_NAMES).
+//    If anything is found, it prints where and exits 1 without writing.
+//
+// The run records of the larger suites are published by scripts/publish-records.mjs.
 //
 // Result records already hold only numbers, model ids, check results and
 // run-relative paths. The one identifying field is
@@ -13,21 +16,15 @@
 // holding a thread id confirm that it ran a given cell. Nothing in the report
 // uses it.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { hostname, userInfo } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { hasNameToken, parseArgs, parseJsonl } from '../lib/util.mjs';
+import { findLeaks, privateNames } from '../lib/leaks.mjs';
+import { parseArgs, parseJsonl } from '../lib/util.mjs';
 
 /** Fields removed from every record, as key paths. */
 export const DROP = [['runner', 'thread']];
 
-/** Longer strings are refused: no grader detail comes close, transcript text would. */
-export const MAX_STRING = 200;
-
-const PATTERNS = [
-  ['absolute path', /(?:^|[\s"'`(=:])(?:\/(?:home|Users|var|tmp|root|private|mnt|media|run|opt|srv|etc)\/|~\/|[A-Za-z]:\\)/],
-  ['e-mail address', /[\w.+-]+@[\w-]+\.[\w.-]+/],
-  ['UUID', /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i],
-];
+// The leak check itself lives in lib/leaks.mjs, shared with scripts/publish-records.mjs.
+export { findLeaks, MAX_STRING } from '../lib/leaks.mjs';
 
 /** Returns a copy of the record without the DROP fields. */
 export function scrubRecord(record, drop = DROP) {
@@ -38,34 +35,6 @@ export function scrubRecord(record, drop = DROP) {
     if (o && typeof o === 'object') delete o[path.at(-1)];
   }
   return out;
-}
-
-/**
- * Every key or string value that looks identifying, as { at, why }.
- * `names` are the local user and host names; each counts only as a whole token
- * (hasNameToken), and a key that is the name alone is a field name (every
- * record has a `runner` block).
- */
-export function findLeaks(record, { names = [] } = {}) {
-  const words = names.filter((n) => n && n.length >= 4).map((n) => n.toLowerCase());
-  const leaks = [];
-  const check = (s, at, isKey = false) => {
-    if (s.length > MAX_STRING) leaks.push({ at, why: `string longer than ${MAX_STRING} characters` });
-    for (const [why, re] of PATTERNS) if (re.test(s)) leaks.push({ at, why });
-    for (const w of words) if (hasNameToken(s, w) && !(isKey && s.toLowerCase() === w)) leaks.push({ at, why: 'local user or host name' });
-  };
-  const walk = (v, at) => {
-    if (typeof v === 'string') check(v, at);
-    else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
-    else if (v && typeof v === 'object') {
-      for (const [k, x] of Object.entries(v)) {
-        check(k, `${at}.${k} (key)`, true);
-        walk(x, `${at}.${k}`);
-      }
-    }
-  };
-  walk(record, record?.run_id ?? '(record)');
-  return leaks;
 }
 
 /** Scrubs and checks a JSONL text. Returns { text, leaks }; text is null when leaks were found. */
@@ -81,7 +50,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error('usage: scrub-results.mjs <results.jsonl> --out <published.jsonl>');
     process.exit(64);
   }
-  const { text, leaks, count } = scrubJsonl(readFileSync(a._[0], 'utf8'), { names: [userInfo().username, hostname()] });
+  const { text, leaks, count } = scrubJsonl(readFileSync(a._[0], 'utf8'), { names: privateNames() });
   if (leaks.length) {
     for (const l of leaks) console.error(`${l.at}: ${l.why}`);
     console.error(`${leaks.length} problem(s); nothing written`);
