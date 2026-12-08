@@ -77,6 +77,9 @@ test('pathContext: the run\'s own path behind a prefix (a regex anchor, an optio
   assert.equal(internal(`grep -rn x --include=*.go /cache/runs/wabc/lib | grep -v "^/cache/runs/wabc/lib/a.go"`), false);
   assert.equal(internal('git -C /cache/runs/wabc diff --output=/cache/runs/wabc/d.txt'), false);
   assert.equal(internal(`grep -v "^/cache/runs/wother/x" a.txt`), true, 'another run behind a prefix is still internal');
+  assert.equal(internal(`sed -i 's#/cache/runs/wabc#/workspace#g' scratch/cmp.sh`), false, 'the run before a sed delimiter');
+  assert.equal(internal(`sed -i 's#/cache/runs/wother#/workspace#g' scratch/cmp.sh`), true);
+  assert.equal(internal(`sed -i 's#/cache/runs/wabc#/cache/runs/wother#g' scratch/cmp.sh`), true, 'another run after the delimiter');
   // A home reached through a symlink (/home -> /var/home): both spellings are internal prefixes.
   const aliased = pathContext({ runDir: '/var/home/u/runs/wabc', internals: ['/home/u/runs', '/var/home/u/runs'] });
   assert.equal(aliased.text('cd /var/home/u/runs/wabc && cat src/a.js').eval_internals, false, 'the run under its canonical path');

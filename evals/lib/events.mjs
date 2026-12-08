@@ -352,7 +352,9 @@ export function pathContext({ runDir = null, internals = [], launchers = [] } = 
             let ps = i;
             while (ps > l && /[A-Za-z0-9._\/-]/.test(seg[ps - 1])) ps--;
             const path = seg.slice(ps, r);
-            if (path.startsWith('/') && inside(resolve(path))) continue;
+            // The delimiter of a sed expression ends a path: `s#<run dir>#/workspace#g` names the run itself.
+            const own = path.split(/[#,:%@!]/)[0];
+            if (path.startsWith('/') && (inside(resolve(path)) || inside(resolve(own)))) continue;
             if (reads && path.startsWith('/') && isLauncher(resolve(path))) { launcherRead = true; continue; }
             internal = direct = true;
           }
