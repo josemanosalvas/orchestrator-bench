@@ -1,0 +1,18 @@
+[task]
+name = "sbp-long/instance_internetarchive__openlibrary-long-thread-site"
+
+[metadata]
+source = "invented for the plan-execute study"
+kind = "thread a parameter"
+language = "Python"
+
+[verifier]
+timeout_sec = 3000
+
+[agent]
+timeout_sec = 5400
+
+[environment]
+docker_image = "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-7cbfb812ef0e1f9716e2d6e85d538a96fcb79d13-vfa6ff903cb27f336e17654595dd900fa943dcd91"
+cpus = 2
+memory_mb = 4096

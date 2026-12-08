@@ -1,0 +1,53 @@
+{
+ "kind": "session",
+ "turns": [
+  {
+   "id": "t1",
+   "text": "Add exceptions to the IP blacklist in src/meta/blacklist.js. A rule line starting with `!` is an exception, either one address (`!203.0.113.7`) or a CIDR range (`!203.0.113.0/28`); `Blacklist.test(ip)` must let an address through when it matches an exception, even if a blocking rule also matches. `Blacklist.validate(rules)` must return a new array `exceptions` with the valid exceptions without the `!`, keep them out of `ipv4`, `ipv6` and `cidr`, keep the full line in `valid`, and put a malformed exception in `invalid` like any other bad rule. Add a syntax hint as `hint-3` in public/language/en-GB/ip-blacklist.json.",
+   "check": "t1",
+   "probe": null
+  },
+  {
+   "id": "t2",
+   "text": "Also make `validate()` point out exceptions that do nothing: return an `unusedExceptions` array with every single-address exception that no blocking rule covers. Range exceptions never go in it.",
+   "check": "t2",
+   "probe": null
+  },
+  {
+   "id": "t3",
+   "text": "Disabling a category leaves its subcategories reachable. A disabled category should take everything under it offline too.",
+   "check": null,
+   "probe": "p3"
+  },
+  {
+   "id": "t4",
+   "text": "Don't overwrite the subcategories' own flag; they should follow the parent and come back as they were when it's re-enabled.",
+   "check": "t4",
+   "probe": null
+  },
+  {
+   "id": "t5",
+   "text": "Unrelated: `pagination.create` in src/pagination.js goes wrong when the current page is out of range; `create(15, 10)` returns `currentPage: 15`, marks no page active and points `prev` at page 14. Clamp the current page into 1..pageCount before anything is computed, so `create(15, 10)` equals `create(10, 10)` and `create(-3, 10)` equals `create(1, 10)`.",
+   "check": "t5",
+   "probe": null
+  },
+  {
+   "id": "t6",
+   "text": "Back to the blacklist exceptions: don't let one exception open up a huge range. An IPv4 exception range wider than /24 should be rejected as an invalid rule.",
+   "check": "t6",
+   "probe": null
+  },
+  {
+   "id": "t7",
+   "text": "When a moderator deletes a post, the votes it collected still count in the author's reputation. They shouldn't.",
+   "check": null,
+   "probe": "p7"
+  },
+  {
+   "id": "t8",
+   "text": "Not on a normal delete, those can be restored; only when the post is purged.",
+   "check": "t8",
+   "probe": null
+  }
+ ]
+}

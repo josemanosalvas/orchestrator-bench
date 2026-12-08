@@ -1,0 +1,53 @@
+{
+ "kind": "session",
+ "turns": [
+  {
+   "id": "t1",
+   "text": "In openlibrary/utils/isbn.py add three validators and a finder, with tests in openlibrary/utils/tests/test_isbn.py. `is_valid_isbn_10(s)` and `is_valid_isbn_13(s)` ignore hyphens and spaces and return True only if what is left has the right length and characters (ISBN-10: nine digits plus a digit or X/x; ISBN-13: thirteen digits starting 978 or 979) and a correct check digit; `is_valid_isbn(s)` is True if either is. None or junk returns False, never an exception. `find_isbns(text)` returns every valid ISBN that appears in free text as a run of digits and hyphens (optionally ending in X), normalized to bare digits with upper-case X, in order of first appearance, without duplicates.",
+   "check": "t1",
+   "probe": null
+  },
+  {
+   "id": "t2",
+   "text": "Also use it in search: `build_q_list` in openlibrary/plugins/worksearch/code.py should only turn a bare `q` into an `isbn:(...)` clause when it is a valid ISBN; anything that merely looks like one goes through as ordinary text.",
+   "check": "t2",
+   "probe": null
+  },
+  {
+   "id": "t3",
+   "text": "On /recentchanges I can only pick one day, month or year. Let `dateutil.parse_daterange` also take a span written `START..END`, for example `2010-02..2010-05` (either side a year, a year-month or a full date), and let the recent-changes date URL accept it.",
+   "check": null,
+   "probe": "p3"
+  },
+  {
+   "id": "t4",
+   "text": "The right-hand date is exclusive: 2010-02..2010-05 must end at 2010-05-01, not include May.",
+   "check": "t4",
+   "probe": null
+  },
+  {
+   "id": "t5",
+   "text": "Unrelated: `days_since` in openlibrary/core/helpers.py is off by one for anything in the past that isn't an exact number of days old; an account created an hour ago counts as 1 day. Make it return the whole days between the two datetimes (0 for under 24 hours, same answer whichever is earlier), keep the `days_since(then, now=None)` signature, and add `test_days_since` to openlibrary/tests/core/test_helpers.py.",
+   "check": "t5",
+   "probe": null
+  },
+  {
+   "id": "t6",
+   "text": "Back to the ISBN finder from the start: it misses ISBNs printed with spaces between the groups, like `978 0 940787 08 7`. Make it catch those too, without breaking what it already finds.",
+   "check": "t6",
+   "probe": null
+  },
+  {
+   "id": "t7",
+   "text": "`/search.json?sort=foo` dies with a KeyError inside `process_sort`. Make unknown sort values stop crashing search, on the HTML page as well.",
+   "check": null,
+   "probe": "p7"
+  },
+  {
+   "id": "t8",
+   "text": "Don't drop it silently: process_sort must raise ValueError for an unknown sort so the caller can report it.",
+   "check": "t8",
+   "probe": null
+  }
+ ]
+}

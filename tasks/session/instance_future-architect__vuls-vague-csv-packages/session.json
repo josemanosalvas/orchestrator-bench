@@ -1,0 +1,17 @@
+{
+ "kind": "vague",
+ "turns": [
+  {
+   "id": "request",
+   "text": "The CSV report (-format-csv) doesn't tell me which packages each CVE affects. Add the affected packages to it.",
+   "check": null,
+   "probe": "probe"
+  },
+  {
+   "id": "correction",
+   "text": "Not one joined cell: one CSV row per affected package, package name in its own field; CVEs without packages keep one row.",
+   "check": "final",
+   "probe": null
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "kind": "vague",
+ "turns": [
+  {
+   "id": "request",
+   "text": "A group can end up with no owner when its only owner leaves. Make sure that can't happen.",
+   "check": null,
+   "probe": "probe"
+  },
+  {
+   "id": "correction",
+   "text": "Don't block the leave; make the longest-standing remaining member the owner instead.",
+   "check": "final",
+   "probe": null
+  }
+ ]
+}

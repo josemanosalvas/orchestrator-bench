@@ -1,0 +1,3 @@
+A code repository is available in the `/app` directory.
+
+Add exceptions to the IP blacklist in src/meta/blacklist.js. A rule line starting with `!` is an exception, either one address (`!203.0.113.7`) or a CIDR range (`!203.0.113.0/28`); `Blacklist.test(ip)` must let an address through when it matches an exception, even if a blocking rule also matches. `Blacklist.validate(rules)` must return a new array `exceptions` with the valid exceptions without the `!`, keep them out of `ipv4`, `ipv6` and `cidr`, keep the full line in `valid`, and put a malformed exception in `invalid` like any other bad rule. Add a syntax hint as `hint-3` in public/language/en-GB/ip-blacklist.json.

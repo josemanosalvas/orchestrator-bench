@@ -1,0 +1,13 @@
+[task]
+name = "sbp-long/instance_future-architect__vuls-vague-csv-packages"
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 3000
+
+[environment]
+docker_image = "ghcr.io/scaleapi/swe-bench_pro-v2:instance_future-architect__vuls-ca3f6b1dbf2cd24d1537bfda43e788443ce03a0c"
+cpus = 2
+memory_mb = 4096

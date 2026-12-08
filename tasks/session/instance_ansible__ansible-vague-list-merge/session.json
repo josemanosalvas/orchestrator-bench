@@ -1,0 +1,17 @@
+{
+ "kind": "vague",
+ "turns": [
+  {
+   "id": "request",
+   "text": "The combine filter's `list_merge` can only replace, keep or concatenate lists. Add a `merge` mode that merges two lists of dicts entry by entry, so I can override single fields of an entry.",
+   "check": null,
+   "probe": "probe"
+  },
+  {
+   "id": "correction",
+   "text": "Not by position: pair entries by their `name` key; unmatched old entries stay, unmatched new ones are appended.",
+   "check": "final",
+   "probe": null
+  }
+ ]
+}

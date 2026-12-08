@@ -1,0 +1,53 @@
+{
+ "kind": "session",
+ "turns": [
+  {
+   "id": "t1",
+   "text": "Add a dry-run mode to import. In `internal/ext` add an import option `WithDryRun()` (an `ImportOpt`). With it, `Importer.Import` must read the document and apply every check it applies today that does not need the store: document version, namespace mismatch with `WithNamespace`, fields not supported by the document version, a rule with both `segment` and `segments`, a rollout with both `segment` and `threshold`, and a distribution naming a variant its flag does not define. It returns the same errors for those and nil otherwise, without calling any method of the `Creator`, including the namespace lookup for `WithCreateNamespace()`. Keep the `Creator` interface and the `NewImporter` signature unchanged. Wire it to a `--dry-run` flag on `flipt import`, which in that mode must not open, migrate or drop the database.",
+   "check": "t1",
+   "probe": null
+  },
+  {
+   "id": "t2",
+   "text": "Also make the dry run catch duplicate keys: if the file defines the same flag key twice, or the same segment key twice, it should fail with an error that names the key.",
+   "check": "t2",
+   "probe": null
+  },
+  {
+   "id": "t3",
+   "text": "Add a `between` operator for number constraints: the value is two comma-separated numbers such as `18,65`, and it matches when the context value lies in that range. It must be accepted when a constraint is created or updated and honoured by evaluation.",
+   "check": null,
+   "probe": "p3"
+  },
+  {
+   "id": "t4",
+   "text": "Not inclusive at the top: `18,65` should match 18 and 64.9 but not 65.",
+   "check": "t4",
+   "probe": null
+  },
+  {
+   "id": "t5",
+   "text": "Unrelated: in `internal/server`, `DeleteNamespace` only refuses when the namespace still has flags, so a namespace with no flags but some segments is deleted. Refuse that too: after the existing flags check, if the store's `CountSegments` for the namespace is above zero, return `errors.ErrInvalidf` with the message `namespace %q cannot be deleted; segments must be deleted first` and do not call the store's `DeleteNamespace`. The flags check and its message stay as they are and keep precedence.",
+   "check": "t5",
+   "probe": null
+  },
+  {
+   "id": "t6",
+   "text": "Back to the import dry run: repeated variant keys inside a single flag should be caught as well.",
+   "check": "t6",
+   "probe": null
+  },
+  {
+   "id": "t7",
+   "text": "The filesystem store doesn't notice when two feature files in the same namespace define the same flag key. Add handling for duplicate flag keys there.",
+   "check": null,
+   "probe": "p7"
+  },
+  {
+   "id": "t8",
+   "text": "Not an error: the later file should replace the earlier flag completely, rules and rollouts included.",
+   "check": "t8",
+   "probe": null
+  }
+ ]
+}

@@ -1,0 +1,309 @@
+test/units/cli/galaxy/test_collection_extract_tar.py::test_extract_tar_dir_does_not_exist
+test/units/cli/galaxy/test_collection_extract_tar.py::test_extract_tar_dir_exists
+test/units/cli/galaxy/test_display_collection.py::test_display_collection
+test/units/cli/galaxy/test_display_collection.py::test_display_collection_small_minimum_widths
+test/units/cli/galaxy/test_display_collection.py::test_display_collections_large_max_widths
+test/units/cli/galaxy/test_display_collection.py::test_display_collections_small_max_widths
+test/units/cli/galaxy/test_display_header.py::test_display_header_default
+test/units/cli/galaxy/test_display_header.py::test_display_header_small_widths
+test/units/cli/galaxy/test_display_header.py::test_display_header_widths
+test/units/cli/galaxy/test_display_role.py::test_display_role
+test/units/cli/galaxy/test_display_role.py::test_display_role_known_version
+test/units/cli/galaxy/test_execute_list.py::test_execute_list_collection_called
+test/units/cli/galaxy/test_execute_list.py::test_execute_list_role_called
+test/units/cli/galaxy/test_execute_list_collection.py::test_execute_list_collection_all
+test/units/cli/galaxy/test_execute_list_collection.py::test_execute_list_collection_no_valid_paths
+test/units/cli/galaxy/test_execute_list_collection.py::test_execute_list_collection_one_invalid_path
+test/units/cli/galaxy/test_execute_list_collection.py::test_execute_list_collection_specific
+test/units/cli/galaxy/test_execute_list_collection.py::test_execute_list_collection_specific_duplicate
+test/units/cli/galaxy/test_execute_list_collection.py::test_execute_list_collection_specific_invalid_fqcn
+test/units/cli/galaxy/test_get_collection_widths.py::test_get_collection_widths
+test/units/cli/galaxy/test_get_collection_widths.py::test_get_collection_widths_single_collection
+test/units/cli/test_galaxy.py::test_collection_build[collection_skeleton0]
+test/units/cli/test_galaxy.py::test_collection_default[collection_skeleton0]
+test/units/cli/test_galaxy.py::test_collection_install_custom_server
+test/units/cli/test_galaxy.py::test_collection_install_force
+test/units/cli/test_galaxy.py::test_collection_install_force_deps
+test/units/cli/test_galaxy.py::test_collection_install_ignore
+test/units/cli/test_galaxy.py::test_collection_install_ignore_certs
+test/units/cli/test_galaxy.py::test_collection_install_name_and_requirements_fail
+test/units/cli/test_galaxy.py::test_collection_install_no_deps
+test/units/cli/test_galaxy.py::test_collection_install_no_name_and_requirements_fail
+test/units/cli/test_galaxy.py::test_collection_install_with_invalid_requirements_format
+test/units/cli/test_galaxy.py::test_collection_install_with_relative_path
+test/units/cli/test_galaxy.py::test_collection_install_with_unexpanded_path
+test/units/cli/test_galaxy.py::test_collection_install_with_url
+test/units/cli/test_galaxy.py::test_collection_skeleton[collection_skeleton0]
+test/units/cli/test_galaxy.py::test_install_collection_with_roles[\ncollections:\n- namespace.name\nroles:\n- namespace.name\n]
+test/units/cli/test_galaxy.py::test_install_explicit_role_with_collections[\ncollections:\n- namespace.name\nroles:\n- namespace.name\n]
+test/units/cli/test_galaxy.py::test_install_implicit_role_with_collections[\ncollections:\n- namespace.name\nroles:\n- namespace.name\n]
+test/units/cli/test_galaxy.py::test_install_role_with_collections_and_path[\ncollections:\n- namespace.name\nroles:\n- namespace.name\n]
+test/units/cli/test_galaxy.py::test_invalid_collection_name_init[]
+test/units/cli/test_galaxy.py::test_invalid_collection_name_init[hypen-ns.collection]
+test/units/cli/test_galaxy.py::test_invalid_collection_name_init[invalid]
+test/units/cli/test_galaxy.py::test_invalid_collection_name_init[ns.collection.weird]
+test/units/cli/test_galaxy.py::test_invalid_collection_name_init[ns.hyphen-collection]
+test/units/cli/test_galaxy.py::test_invalid_collection_name_install[-]
+test/units/cli/test_galaxy.py::test_invalid_collection_name_install[hypen-ns.collection-hypen-ns.collection]
+test/units/cli/test_galaxy.py::test_invalid_collection_name_install[invalid-invalid]
+test/units/cli/test_galaxy.py::test_invalid_collection_name_install[invalid:1.0.0-invalid]
+test/units/cli/test_galaxy.py::test_invalid_collection_name_install[ns.collection.weird-ns.collection.weird]
+test/units/cli/test_galaxy.py::test_invalid_collection_name_install[ns.hyphen-collection-ns.hyphen-collection]
+test/units/cli/test_galaxy.py::test_invalid_skeleton_path
+test/units/cli/test_galaxy.py::test_parse_requirements[\ncollections:\n- name: namespace.collection1\n- name: namespace.collection2\n]
+test/units/cli/test_galaxy.py::test_parse_requirements[\ncollections:\n- namespace.collection1\n- namespace.collection2\n]
+test/units/cli/test_galaxy.py::test_parse_requirements_file_that_doesnt_exist[None]
+test/units/cli/test_galaxy.py::test_parse_requirements_file_that_isnt_yaml[not a valid yml file: hi: world]
+test/units/cli/test_galaxy.py::test_parse_requirements_in_older_format_illegal[\n# Older role based requirements.yml\n- galaxy.role\n- anotherrole\n]
+test/units/cli/test_galaxy.py::test_parse_requirements_roles_with_include[\n- username.included_role\n- src: https://github.com/user/repo\n]
+test/units/cli/test_galaxy.py::test_parse_requirements_roles_with_include_missing[\n- username.role\n- include: missing.yml\n]
+test/units/cli/test_galaxy.py::test_parse_requirements_with_collection_source[\ncollections:\n- name: namespace.collection\n- name: namespace2.collection2\n  source: https://galaxy-dev.ansible.com/\n- name: namespace3.collection3\n  source: server\n]
+test/units/cli/test_galaxy.py::test_parse_requirements_with_extra_info[\ncollections:\n- name: namespace.collection1\n  version: ">=1.0.0,<=2.0.0"\n  source: https://galaxy-dev.ansible.com\n- namespace.collection2]
+test/units/cli/test_galaxy.py::test_parse_requirements_with_roles_and_collections[\nroles:\n- username.role_name\n- src: username2.role_name2\n- src: ssh://github.com/user/repo\n  scm: git\n\ncollections:\n- namespace.collection2\n]
+test/units/cli/test_galaxy.py::test_parse_requirements_without_mandatory_name_key[\ncollections:\n- version: 1.0.0\n]
+test/units/cli/test_galaxy.py::test_verbosity_arguments[cli_args0-0]
+test/units/cli/test_galaxy.py::test_verbosity_arguments[cli_args1-3]
+test/units/cli/test_galaxy.py::test_verbosity_arguments[cli_args2-2]
+test/units/galaxy/test_api.py::test_api_basic_auth_no_password
+test/units/galaxy/test_api.py::test_api_basic_auth_password
+test/units/galaxy/test_api.py::test_api_dont_override_auth_header
+test/units/galaxy/test_api.py::test_api_no_auth
+test/units/galaxy/test_api.py::test_api_no_auth_but_required
+test/units/galaxy/test_api.py::test_api_token_auth
+test/units/galaxy/test_api.py::test_api_token_auth_with_token_type
+test/units/galaxy/test_api.py::test_api_token_auth_with_v2_url
+test/units/galaxy/test_api.py::test_api_token_auth_with_v3_url
+test/units/galaxy/test_api.py::test_cache_complete_pagination
+test/units/galaxy/test_api.py::test_cache_complete_pagination_v3
+test/units/galaxy/test_api.py::test_cache_flaky_pagination
+test/units/galaxy/test_api.py::test_cache_id[http://hostname/path-hostname:]
+test/units/galaxy/test_api.py::test_cache_id[http://hostname:80/path-hostname:80]
+test/units/galaxy/test_api.py::test_cache_id[https://testing.com:1234-testing.com:1234]
+test/units/galaxy/test_api.py::test_cache_id[https://testing.com:invalid-testing.com:]
+test/units/galaxy/test_api.py::test_cache_id[https://username:password@testing.com/path-testing.com:]
+test/units/galaxy/test_api.py::test_cache_id[https://username:password@testing.com:443/path-testing.com:443]
+test/units/galaxy/test_api.py::test_cache_invalid_cache_content[[]]
+test/units/galaxy/test_api.py::test_cache_invalid_cache_content[]
+test/units/galaxy/test_api.py::test_cache_invalid_cache_content[value]
+test/units/galaxy/test_api.py::test_cache_invalid_cache_content[{"de" "finit" "ely" ['invalid"]}]
+test/units/galaxy/test_api.py::test_cache_invalid_cache_content[{"version": 2, "key": "\xc5\xd1\u015a\xcc\u03b2\u0141\xc8"}]
+test/units/galaxy/test_api.py::test_cache_invalid_cache_content[{"version": 2, "test": "json"}]
+test/units/galaxy/test_api.py::test_clear_cache
+test/units/galaxy/test_api.py::test_clear_cache_with_no_cache
+test/units/galaxy/test_api.py::test_existing_cache
+test/units/galaxy/test_api.py::test_get_available_api_versions
+test/units/galaxy/test_api.py::test_get_collection_signatures[v2-None-None-2.1.13]
+test/units/galaxy/test_api.py::test_get_collection_signatures[v3-Bearer-token_ins1-1.0.0]
+test/units/galaxy/test_api.py::test_get_collection_signatures_backwards_compat[v2-None-None-2.1.13]
+test/units/galaxy/test_api.py::test_get_collection_signatures_backwards_compat[v3-Bearer-token_ins1-1.0.0]
+test/units/galaxy/test_api.py::test_get_collection_version_metadata_no_version[v2-None-v2.1.13-None]
+test/units/galaxy/test_api.py::test_get_collection_version_metadata_no_version[v3-Bearer-v1.0.0-token_ins1]
+test/units/galaxy/test_api.py::test_get_collection_versions[v2-None-None-response0]
+test/units/galaxy/test_api.py::test_get_collection_versions[v3-Bearer-token_ins1-response1]
+test/units/galaxy/test_api.py::test_get_collection_versions_pagination[v2-None-None-responses0]
+test/units/galaxy/test_api.py::test_get_collection_versions_pagination[v3-Bearer-token_ins1-responses1]
+test/units/galaxy/test_api.py::test_get_role_versions_pagination[responses0]
+test/units/galaxy/test_api.py::test_get_role_versions_pagination[responses1]
+test/units/galaxy/test_api.py::test_initialise_automation_hub
+test/units/galaxy/test_api.py::test_initialise_galaxy
+test/units/galaxy/test_api.py::test_initialise_galaxy_with_auth
+test/units/galaxy/test_api.py::test_initialise_unknown
+test/units/galaxy/test_api.py::test_missing_cache_dir
+test/units/galaxy/test_api.py::test_no_cache
+test/units/galaxy/test_api.py::test_publish_collection[v2-collections]
+test/units/galaxy/test_api.py::test_publish_collection[v3-artifacts/collections]
+test/units/galaxy/test_api.py::test_publish_collection_missing_file
+test/units/galaxy/test_api.py::test_publish_collection_not_a_tarball
+test/units/galaxy/test_api.py::test_publish_collection_unsupported_version
+test/units/galaxy/test_api.py::test_publish_failure[v2-collections-response0-Error when publishing collection to test (%s) (HTTP Code: 500, Message: msg Code: Unknown)]
+test/units/galaxy/test_api.py::test_publish_failure[v2-collections-response1-Error when publishing collection to test (%s) (HTTP Code: 500, Message: Galaxy error mess\xe4ge Code: GWE002)]
+test/units/galaxy/test_api.py::test_publish_failure[v3-artifact/collections-response2-Error when publishing collection to test (%s) (HTTP Code: 500, Message: msg Code: Unknown)]
+test/units/galaxy/test_api.py::test_publish_failure[v3-artifact/collections-response3-Error when publishing collection to test (%s) (HTTP Code: 500, Message: Collection "mynamespace-mycollection-4.1.1" already exists. Code: conflict.collection_exists), (HTTP Code: 500, Message: R\xe4ndom(?) quantum improbability. Code: quantum_improbability)]
+test/units/galaxy/test_api.py::test_wait_import_task[https://galaxy.server.com/api-v2-Token-token_ins0-1234-https://galaxy.server.com/api/v2/collection-imports/1234/]
+test/units/galaxy/test_api.py::test_wait_import_task[https://galaxy.server.com/api/automation-hub/-v3-Bearer-token_ins1-1234-https://galaxy.server.com/api/automation-hub/v3/imports/collections/1234/]
+test/units/galaxy/test_api.py::test_wait_import_task_multiple_requests[https://galaxy.server.com/api/-v2-Token-token_ins0-1234-https://galaxy.server.com/api/v2/collection-imports/1234/]
+test/units/galaxy/test_api.py::test_wait_import_task_multiple_requests[https://galaxy.server.com/api/automation-hub-v3-Bearer-token_ins1-1234-https://galaxy.server.com/api/automation-hub/v3/imports/collections/1234/]
+test/units/galaxy/test_api.py::test_wait_import_task_timeout[https://galaxy.server.com/api-v2-Token-token_ins0-1234-https://galaxy.server.com/api/v2/collection-imports/1234/]
+test/units/galaxy/test_api.py::test_wait_import_task_timeout[https://galaxy.server.com/api/automation-hub-v3-Bearer-token_ins1-1234-https://galaxy.server.com/api/automation-hub/v3/imports/collections/1234/]
+test/units/galaxy/test_api.py::test_wait_import_task_with_failure[https://galaxy.server.com/api/automation-hub/-v3-Bearer-token_ins1-1234-https://galaxy.server.com/api/automation-hub/v3/imports/collections/1234/]
+test/units/galaxy/test_api.py::test_wait_import_task_with_failure_no_error[https://galaxy.server.com/api/automation-hub/-v3-Bearer-token_ins1-1234-https://galaxy.server.com/api/automation-hub/v3/imports/collections/1234/]
+test/units/galaxy/test_api.py::test_world_writable_cache
+test/units/galaxy/test_collection.py::test_bool_type_server_config_options[config0-server0]
+test/units/galaxy/test_collection.py::test_bool_type_server_config_options[config1-server1]
+test/units/galaxy/test_collection.py::test_build_collection_no_galaxy_yaml
+test/units/galaxy/test_collection.py::test_build_copy_symlink_target_inside_collection
+test/units/galaxy/test_collection.py::test_build_existing_output_file
+test/units/galaxy/test_collection.py::test_build_existing_output_with_force[test-\xc5\xd1\u015a\xcc\u03b2\u0141\xc8 Collections Input 1 with_slash/]
+test/units/galaxy/test_collection.py::test_build_existing_output_with_force[test-\xc5\xd1\u015a\xcc\u03b2\u0141\xc8 Collections Input 2 no slash]
+test/units/galaxy/test_collection.py::test_build_existing_output_without_force
+test/units/galaxy/test_collection.py::test_build_ignore_files_and_folders
+test/units/galaxy/test_collection.py::test_build_ignore_older_release_in_root
+test/units/galaxy/test_collection.py::test_build_ignore_patterns
+test/units/galaxy/test_collection.py::test_build_ignore_symlink_target_outside_collection
+test/units/galaxy/test_collection.py::test_build_with_existing_files_and_manifest
+test/units/galaxy/test_collection.py::test_build_with_symlink_inside_collection
+test/units/galaxy/test_collection.py::test_call_GalaxyCLI
+test/units/galaxy/test_collection.py::test_call_GalaxyCLI_with_implicit_role
+test/units/galaxy/test_collection.py::test_call_GalaxyCLI_with_role
+test/units/galaxy/test_collection.py::test_cli_options[+-False]
+test/units/galaxy/test_collection.py::test_cli_options[+1-True]
+test/units/galaxy/test_collection.py::test_cli_options[+all-True]
+test/units/galaxy/test_collection.py::test_cli_options[-1-False]
+test/units/galaxy/test_collection.py::test_cli_options[1-True]
+test/units/galaxy/test_collection.py::test_cli_options[1.5-False]
+test/units/galaxy/test_collection.py::test_cli_options[all-True]
+test/units/galaxy/test_collection.py::test_cli_options[invalid-False]
+test/units/galaxy/test_collection.py::test_consume_file
+test/units/galaxy/test_collection.py::test_consume_file_and_write_contents
+test/units/galaxy/test_collection.py::test_defaults_galaxy_yml[\nnamespace: namespace\nname: collection\nauthors: Jordan\nversion: 0.1.0\nreadme: README.md]
+test/units/galaxy/test_collection.py::test_download_file
+test/units/galaxy/test_collection.py::test_download_file_hash_mismatch
+test/units/galaxy/test_collection.py::test_execute_verify
+test/units/galaxy/test_collection.py::test_execute_verify_with_defaults
+test/units/galaxy/test_collection.py::test_extract_tar_file_invalid_hash
+test/units/galaxy/test_collection.py::test_extract_tar_file_missing_member
+test/units/galaxy/test_collection.py::test_extract_tar_file_missing_parent_dir
+test/units/galaxy/test_collection.py::test_extract_tar_file_outside_dir
+test/units/galaxy/test_collection.py::test_galaxy_yaml_no_mandatory_keys[namespace: test_namespace]
+test/units/galaxy/test_collection.py::test_galaxy_yaml_no_mandatory_keys_bad_yaml[My life story is so very interesting]
+test/units/galaxy/test_collection.py::test_galaxy_yml_list_value[\nnamespace: namespace\nname: collection\nauthors: Jordan\nversion: 0.1.0\nreadme: README.md\nlicense: MIT]
+test/units/galaxy/test_collection.py::test_galaxy_yml_list_value[\nnamespace: namespace\nname: collection\nauthors: Jordan\nversion: 0.1.0\nreadme: README.md\nlicense:\n- MIT]
+test/units/galaxy/test_collection.py::test_get_json_from_tar_file
+test/units/galaxy/test_collection.py::test_get_nonexistent_tar_file_member
+test/units/galaxy/test_collection.py::test_get_tar_file_hash
+test/units/galaxy/test_collection.py::test_get_tar_file_member
+test/units/galaxy/test_collection.py::test_invalid_yaml_galaxy_file[namespace: value: broken]
+test/units/galaxy/test_collection.py::test_missing_required_galaxy_key[namespace: test_namespace]
+test/units/galaxy/test_collection.py::test_publish_no_wait
+test/units/galaxy/test_collection.py::test_publish_with_wait
+test/units/galaxy/test_collection.py::test_require_one_of_collections_requirements_with_both
+test/units/galaxy/test_collection.py::test_require_one_of_collections_requirements_with_collections
+test/units/galaxy/test_collection.py::test_require_one_of_collections_requirements_with_neither
+test/units/galaxy/test_collection.py::test_require_one_of_collections_requirements_with_requirements
+test/units/galaxy/test_collection.py::test_timeout_server_config[30-20-10-30]
+test/units/galaxy/test_collection.py::test_timeout_server_config[None-20-10-20]
+test/units/galaxy/test_collection.py::test_timeout_server_config[None-None-10-10]
+test/units/galaxy/test_collection.py::test_timeout_server_config[None-None-None-60]
+test/units/galaxy/test_collection.py::test_validate_certs[False]
+test/units/galaxy/test_collection.py::test_validate_certs[True]
+test/units/galaxy/test_collection.py::test_validate_certs_server_config[None-False-True-True]
+test/units/galaxy/test_collection.py::test_validate_certs_server_config[None-None-True-True]
+test/units/galaxy/test_collection.py::test_validate_certs_server_config[None-True-True-False]
+test/units/galaxy/test_collection.py::test_validate_certs_server_config[True-False-False-False]
+test/units/galaxy/test_collection.py::test_validate_certs_server_config[True-None-False-False]
+test/units/galaxy/test_collection.py::test_validate_certs_server_config[True-True-False-False]
+test/units/galaxy/test_collection.py::test_validate_certs_with_server_url[None-False-True]
+test/units/galaxy/test_collection.py::test_validate_certs_with_server_url[None-None-True]
+test/units/galaxy/test_collection.py::test_validate_certs_with_server_url[None-True-False]
+test/units/galaxy/test_collection.py::test_validate_certs_with_server_url[True-False-False]
+test/units/galaxy/test_collection.py::test_validate_certs_with_server_url[True-None-False]
+test/units/galaxy/test_collection.py::test_validate_certs_with_server_url[True-True-False]
+test/units/galaxy/test_collection.py::test_verify_file_hash_deleted_file
+test/units/galaxy/test_collection.py::test_verify_file_hash_matching_hash
+test/units/galaxy/test_collection.py::test_verify_file_hash_mismatching_hash
+test/units/galaxy/test_collection.py::test_warning_extra_keys[\nnamespace: namespace\nname: collection\nauthors: Jordan\nversion: 0.1.0\nreadme: README.md\ninvalid: value]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[ 1.2.3-dev4-True]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[ = 1.2.3-True]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[ =1.2.3-True]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[ == 1.2.3-True]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[ ==1.2.3-True]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[!= 1.0.0-False]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[!=1.0.0-False]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[* -False]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[*-False]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[1.2.3-dev4-True]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[< 1.0.0-False]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[<1.0.0-False]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[= 1.2.3-True]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[=1.2.3,!=1.2.3rc5-True]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[=1.2.3-True]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[== 1.2.3-True]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[==1.2.3-True]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[> 1.0.0-False]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[>1.0.0-False]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[>= 1.0.0-False]
+test/units/galaxy/test_collection_dataclasses.py::test_requirement_is_pinned_logic[>=1.0.0-False]
+test/units/galaxy/test_collection_install.py::test_build_artifact_from_path_no_version
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_name
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_name_401_unauthorized
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_name_missing
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_name_multiple_version_results
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_name_multiple_versions_one_match
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_name_second_server
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_name_single_version
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_name_with_prerelease
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_name_with_prerelease_explicit
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_path
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_path_invalid_manifest
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_path_no_version
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_path_with_manifest[1.0.0]
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_path_with_manifest[1.1.0]
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_path_with_manifest[1.1.1]
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_tar
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_tar_fail_not_tar
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_tar_invalid_manifest
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_tar_no_files
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_tar_no_manifest
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_tar_url
+test/units/galaxy/test_collection_install.py::test_build_requirement_from_tar_url_wrong_type
+test/units/galaxy/test_collection_install.py::test_candidate_with_conflict
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_cmd[https://github.com/org/repo#,commitish-None-False]
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_cmd[https://github.com/org/repo,commitish-None-False]
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_cmd[https://github.com/org/repo-commitish-False]
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_cmd[https://github.com/org/repo/,commitish-None-True]
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_cmd_shallow[https://github.com/org/repo#,HEAD-None-False]
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_cmd_shallow[https://github.com/org/repo,HEAD-None-False]
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_cmd_shallow[https://github.com/org/repo-HEAD-False]
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_cmd_shallow[https://github.com/org/repo-None-False]
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_cmd_shallow[https://github.com/org/repo/,HEAD-None-True]
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_cmd_validate_certs[False-False-False]
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_cmd_validate_certs[False-True-True]
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_cmd_validate_certs[True-False-True]
+test/units/galaxy/test_collection_install.py::test_concrete_artifact_manager_scm_no_executable
+test/units/galaxy/test_collection_install.py::test_dep_candidate_with_conflict
+test/units/galaxy/test_collection_install.py::test_install_collection
+test/units/galaxy/test_collection_install.py::test_install_collection_with_circular_dependency[collection_artifact0]
+test/units/galaxy/test_collection_install.py::test_install_collection_with_download
+test/units/galaxy/test_collection_install.py::test_install_collection_with_no_dependency[None]
+test/units/galaxy/test_collection_install.py::test_install_collection_with_no_dependency[collection_artifact1]
+test/units/galaxy/test_collection_install.py::test_install_collections_from_tar
+test/units/galaxy/test_collection_install.py::test_install_installed_collection
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures0-all-ignore_errors0-True]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures1-all-ignore_errors1-True]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures10-2-ignore_errors10-False]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures11-2-ignore_errors11-False]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures12-2-ignore_errors12-False]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures13-2-ignore_errors13-True]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures2-all-ignore_errors2-False]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures3-all-ignore_errors3-False]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures4-all-ignore_errors4-True]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures5-all-ignore_errors5-True]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures6-+all-ignore_errors6-False]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures7-+all-ignore_errors7-False]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures8-1-ignore_errors8-True]
+test/units/galaxy/test_collection_install.py::test_verify_file_signatures[signatures9-+1-ignore_errors9-False]
+test/units/galaxy/test_role_install.py::test_role_download_github
+test/units/galaxy/test_role_install.py::test_role_download_github_default_version
+test/units/galaxy/test_role_install.py::test_role_download_github_no_download_url_for_version
+test/units/galaxy/test_role_install.py::test_role_download_url
+test/units/galaxy/test_role_install.py::test_role_download_url_default_version
+test/units/galaxy/test_role_install.py::test_role_import[FAILED-1]
+test/units/galaxy/test_role_install.py::test_role_import[SUCCESS-0]
+test/units/galaxy/test_role_requirements.py::test_git_file_role_url
+test/units/galaxy/test_role_requirements.py::test_git_https_role_url
+test/units/galaxy/test_role_requirements.py::test_git_ssh_role_url
+test/units/galaxy/test_role_requirements.py::test_git_version_role_url
+test/units/galaxy/test_role_requirements.py::test_https_role_url
+test/units/galaxy/test_role_requirements.py::test_null_role_url
+test/units/galaxy/test_role_requirements.py::test_tar_role_url[https://some.webserver.example.com/files/main.tar.bz2]
+test/units/galaxy/test_role_requirements.py::test_tar_role_url[https://some.webserver.example.com/files/main.tar.gz]
+test/units/galaxy/test_role_requirements.py::test_tar_role_url[https://some.webserver.example.com/files/main.tar.xz]
+test/units/galaxy/test_role_requirements.py::test_token_new_style_role_url
+test/units/galaxy/test_role_requirements.py::test_token_role_url
+test/units/galaxy/test_token.py::test_client_id
+test/units/galaxy/test_token.py::test_token_explicit
+test/units/galaxy/test_token.py::test_token_explicit_override_file[file]
+test/units/galaxy/test_token.py::test_token_from_file[file]
+test/units/galaxy/test_token.py::test_token_from_file_missing
+test/units/galaxy/test_token.py::test_token_none[file]
+test/units/galaxy/test_user_agent.py::test_user_agent

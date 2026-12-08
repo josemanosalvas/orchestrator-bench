@@ -1,0 +1,10 @@
+{
+  "name": "hitwindow",
+  "version": "0.3.1",
+  "private": true,
+  "type": "module",
+  "description": "Sliding-window call limiter with weighted calls.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,3 @@
+A code repository is available in the `/app` directory.
+
+In openlibrary/utils/isbn.py add three validators and a finder, with tests in openlibrary/utils/tests/test_isbn.py. `is_valid_isbn_10(s)` and `is_valid_isbn_13(s)` ignore hyphens and spaces and return True only if what is left has the right length and characters (ISBN-10: nine digits plus a digit or X/x; ISBN-13: thirteen digits starting 978 or 979) and a correct check digit; `is_valid_isbn(s)` is True if either is. None or junk returns False, never an exception. `find_isbns(text)` returns every valid ISBN that appears in free text as a run of digits and hyphens (optionally ending in X), normalized to bare digits with upper-case X, in order of first appearance, without duplicates.

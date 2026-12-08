@@ -1,0 +1,14 @@
+flags:
+  - key: f
+    name: f
+    variants:
+      - key: v
+    rules:
+      - segment: s1
+        distributions:
+          - variant: missing
+            rollout: 100
+segments:
+  - key: s1
+    name: s1
+    match_type: ALL_MATCH_TYPE

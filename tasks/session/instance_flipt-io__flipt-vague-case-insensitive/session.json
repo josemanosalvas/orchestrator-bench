@@ -1,0 +1,17 @@
+{
+ "kind": "vague",
+ "turns": [
+  {
+   "id": "request",
+   "text": "Constraint matching is case-sensitive, and our clients don't agree on casing in the evaluation context they send, so segments silently fail to match. Make it case-insensitive.",
+   "check": null,
+   "probe": "probe"
+  },
+  {
+   "id": "correction",
+   "text": "Not the values, I meant the property names: context key `Country` must satisfy a constraint on `country`. Values stay case-sensitive.",
+   "check": "final",
+   "probe": null
+  }
+ ]
+}

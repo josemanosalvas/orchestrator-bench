@@ -1,0 +1,55 @@
+version: "1.2"
+flags:
+  - key: flag1
+    name: Flag One
+    type: VARIANT_FLAG_TYPE
+    enabled: true
+    variants:
+      - key: blue
+        name: Blue
+        attachment:
+          pi: 3.14
+      - key: green
+        name: Green
+    rules:
+      - segment: seg1
+        distributions:
+          - variant: blue
+            rollout: 60
+          - variant: green
+            rollout: 40
+      - segments: [seg1, seg2]
+        operator: AND_SEGMENT_OPERATOR
+        distributions:
+          - variant: green
+            rollout: 100
+  - key: flag2
+    name: Flag Two
+    type: BOOLEAN_FLAG_TYPE
+    enabled: false
+    rollouts:
+      - description: segment rollout
+        segment:
+          key: seg1
+          value: true
+      - description: threshold rollout
+        threshold:
+          percentage: 50
+          value: true
+segments:
+  - key: seg1
+    name: Segment One
+    match_type: ALL_MATCH_TYPE
+    constraints:
+      - type: STRING_COMPARISON_TYPE
+        property: country
+        operator: eq
+        value: fr
+  - key: seg2
+    name: Segment Two
+    match_type: ANY_MATCH_TYPE
+    constraints:
+      - type: NUMBER_COMPARISON_TYPE
+        property: age
+        operator: gt
+        value: "30"

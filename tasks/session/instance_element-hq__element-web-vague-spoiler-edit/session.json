@@ -1,0 +1,17 @@
+{
+ "kind": "vague",
+ "turns": [
+  {
+   "id": "request",
+   "text": "If I edit a message that contains a spoiler, the editor shows the hidden text as ordinary text, and saving the edit sends it unspoilered. Spoilers should survive an edit.",
+   "check": null,
+   "probe": "probe"
+  },
+  {
+   "id": "correction",
+   "text": "Not raw HTML in the editor: show spoilers as ||text|| and make ||text|| serialise back to a spoiler span.",
+   "check": "final",
+   "probe": null
+  }
+ ]
+}

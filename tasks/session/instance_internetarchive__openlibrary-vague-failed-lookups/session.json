@@ -1,0 +1,17 @@
+{
+ "kind": "vague",
+ "turns": [
+  {
+   "id": "request",
+   "text": "A failed Amazon lookup comes back as None and `memcache_memoize` keeps that None for the whole timeout (a week for Amazon). That's why vendors.py and the related-carousel code each carry their own workaround. Fix it in `memcache_memoize` so failures don't stick, and drop the workarounds.",
+   "check": null,
+   "probe": "probe"
+  },
+  {
+   "id": "correction",
+   "text": "Not uncached: cache a None too, but only for `fail_timeout` seconds (new memcache_memoize argument), then fetch again.",
+   "check": "final",
+   "probe": null
+  }
+ ]
+}

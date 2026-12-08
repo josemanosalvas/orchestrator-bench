@@ -1,0 +1,13 @@
+[task]
+name = "sbp-long/instance_flipt-io__flipt-vague-case-insensitive"
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 3000
+
+[environment]
+docker_image = "ghcr.io/scaleapi/swe-bench_pro-v2:instance_flipt-io__flipt-524f277313606f8cd29b299617d6565c01642e15"
+cpus = 2
+memory_mb = 4096
