@@ -29,8 +29,10 @@ export function repoVersion(repo = BENCH_ROOT, paths = HARNESS_PATHS) {
   return v.commit === null ? null : v;
 }
 
+// A program that is not installed has no version (null), rather than failing the record.
 const firstLine = (cmd, args) => {
-  const r = sh(cmd, args);
+  let r;
+  try { r = sh(cmd, args); } catch { return null; }
   return r.code === 0 ? (r.stdout.trim().split('\n')[0] || null) : null;
 };
 

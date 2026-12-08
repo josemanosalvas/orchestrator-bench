@@ -13,7 +13,8 @@ import { SBP_PRICES, buildRecord, webCalls } from '../record.mjs';
 import { SANDBOX_NOTE, loadSet, loadTask, parseTaskToml, taskPrompt } from '../tasks.mjs';
 import { SBX_CONFIG, SBX_SCRIPT, collectPatch } from '../workspace.mjs';
 import { testSummary } from '../replay.mjs';
-import { repoVersion } from '../versions.mjs';
+import { recordVersions, repoVersion, runVersions } from '../versions.mjs';
+import { EXTENSION_DIR_ENV, ExtensionNotFound } from '../../lib/extension.mjs';
 
 const git = (cwd, ...args) => {
   const r = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@localhost', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@localhost' } });
@@ -182,17 +183,59 @@ test('repoVersion: a commit and a dirty flag for the benchmark code', () => {
   const root = mkdtempSync(join(tmpdir(), 'sbp-'));
   try {
     git(root, 'init', '-q', '-b', 'main');
-    mkdirSync(join(root, 'evals'));
-    writeFileSync(join(root, 'evals', 'a.mjs'), '1\n');
+    mkdirSync(join(root, 'harness'));
+    mkdirSync(join(root, 'tasks'));
+    writeFileSync(join(root, 'harness', 'a.mjs'), '1\n');
+    writeFileSync(join(root, 'tasks', 't.md'), 't\n');
     git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'base');
     const v = repoVersion(root);
     assert.match(v.commit, /^[0-9a-f]{40}$/);
     assert.equal(v.dirty, false);
     writeFileSync(join(root, 'notes.txt'), 'outside the benchmark code\n');
     assert.equal(repoVersion(root).dirty, false);
-    writeFileSync(join(root, 'evals', 'a.mjs'), '2\n');
+    writeFileSync(join(root, 'tasks', 't.md'), 'edited\n');
+    assert.equal(repoVersion(root).dirty, true, 'a task edit counts');
+    git(root, 'checkout', '-q', '--', 'tasks');
+    writeFileSync(join(root, 'harness', 'a.mjs'), '2\n');
     assert.equal(repoVersion(root).dirty, true);
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('runVersions: a Pi run needs the extension and names PI_ORCHESTRATOR_MODE_DIR; a T3 run records it only when set', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sbp-ext-'));
+  try {
+    assert.throws(() => runVersions({ harness: 'pi', pi: join(root, 'no-pi'), env: {} }),
+      (e) => e instanceof ExtensionNotFound && /^the record of a Pi run needs the extension: PI_ORCHESTRATOR_MODE_DIR is not set/.test(e.message));
+    const t3 = runVersions({ harness: 't3', env: {} });
+    assert.equal(t3.extension, null);
+    assert.equal(t3.harness.repo, 'orchestrator-bench');
+    assert.match(t3.harness.commit, /^[0-9a-f]{40}$/);
+    assert.ok('t3' in t3 && !('pi' in t3));
+    // A checkout: its commit, and a missing Pi binary is a null version rather than an error.
+    mkdirSync(join(root, 'extensions', 'plan-execute'), { recursive: true });
+    writeFileSync(join(root, 'extensions', 'plan-execute', 'index.ts'), '');
+    git(root, 'init', '-q', '-b', 'main'); git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'ext');
+    const pi = runVersions({ harness: 'pi', pi: join(root, 'no-pi'), env: { [EXTENSION_DIR_ENV]: root } });
+    assert.equal(pi.pi, null);
+    assert.deepEqual({ ...pi.extension, commit: 'c' }, { repo: 'pi-orchestrator-mode', commit: 'c', dirty: false, prompts: { files: {}, planner: null, executor: null }, skill: null });
+    assert.match(pi.extension.commit, /^[0-9a-f]{40}$/);
+    assert.ok(!JSON.stringify(pi).includes(root), 'no path in versions');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('recordVersions: records from before the split (versions.repo) and after it read in one form', () => {
+  const c = 'a'.repeat(40), e = 'b'.repeat(40);
+  assert.deepEqual(recordVersions({ versions: { repo: { commit: c, dirty: false }, pi: '0.80.0' } }), {
+    layout: 'combined', harness: { commit: c, dirty: false }, extension: { commit: c, dirty: false, prompts: null, skill: null }, programs: { pi: '0.80.0' },
+  });
+  assert.deepEqual(recordVersions({ versions: { repo: null, t3: '1.2.3', antigravity: '2.0' } }), { layout: 'combined', harness: null, extension: null, programs: { t3: '1.2.3', antigravity: '2.0' } });
+  const ext = { repo: 'pi-orchestrator-mode', commit: e, dirty: true, prompts: { files: {}, planner: null, executor: null }, skill: null };
+  assert.deepEqual(recordVersions({ versions: { harness: { repo: 'orchestrator-bench', commit: c, dirty: false }, extension: ext, pi: '0.81.0' } }), {
+    layout: 'split', harness: { repo: 'orchestrator-bench', commit: c, dirty: false }, extension: ext, programs: { pi: '0.81.0' },
+  });
+  assert.deepEqual(recordVersions({ versions: { harness: null, extension: null, t3: null } }), { layout: 'split', harness: null, extension: null, programs: { t3: null } });
+  assert.equal(recordVersions({}), null);
+  assert.equal(recordVersions({ versions: null }), null);
 });
 
 test('SWE-bench price table: every model a pilot arm names has a price', () => {

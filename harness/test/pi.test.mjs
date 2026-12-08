@@ -1,6 +1,7 @@
 // Pi: extension telemetry format, session event reader, prompt fingerprint,
-// runner command line, and (when a `pi` binary is available) the runner end to
-// end against the scripted faux provider.
+// runner command line, and (when PI_ORCHESTRATOR_MODE_DIR names an extension
+// checkout with its dependencies installed) the runner end to end against the
+// scripted faux provider.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -10,7 +11,8 @@ import { join } from 'node:path';
 import { normalisePi, normalisePiSession, piLoopSummary, piPromptFingerprint, piPhase } from '../lib/telemetry/pi.mjs';
 import { validateEvent } from '../lib/events.mjs';
 import { commonRules, protocolRules, afterConflict } from '../lib/rules.mjs';
-import { piArgs, piEnv, piVariant, prepareAgentDir, redactPiSession, searchToolsOnPath, sha256, EXTENSION_ENTRY, FAUX_PROVIDER, PI_ENV_REMOVED } from '../lib/pi-runner.mjs';
+import { piArgs, piEnv, piVariant, prepareAgentDir, redactPiSession, searchToolsOnPath, sha256, PI_ENV_REMOVED } from '../lib/pi-runner.mjs';
+import { EXTENSION_DIR_ENV, ExtensionNotFound, extensionPaths, extensionProblem } from '../lib/extension.mjs';
 import { ARMS_FILE_ENV, loadArms } from '../lib/arms.mjs';
 import { hashId } from '../lib/telemetry/schema.mjs';
 import { EVALS_ROOT } from '../lib/paths.mjs';
@@ -137,14 +139,28 @@ test('pi loop summary: segments in order, first call after each switch, guard an
   assert.ok(!JSON.stringify(s).includes('sess-synthetic-1'));
 });
 
+/** A directory laid out like an extension checkout (only the entry point the resolver looks for). */
+function fakeExtensionDir() {
+  const root = mkdtempSync(join(tmpdir(), 'pe-fake-ext-'));
+  mkdirSync(join(root, 'extensions', 'plan-execute'), { recursive: true });
+  writeFileSync(join(root, 'extensions', 'plan-execute', 'index.ts'), '');
+  return root;
+}
+
 test('pi runner: both arms get the same isolation flags; faux adds only the provider', () => {
-  const base = { agentDir: '/a', sessionDir: '/s', telemetryPath: '/t.jsonl', configFile: '/a/plan-execute.json', model: { provider: 'anthropic', model: 'm' }, thinking: 'high' };
-  const real = piArgs(base);
-  for (const f of ['--no-extensions', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--no-mcp', '--no-approve', '--offline']) assert.ok(real.includes(f), f);
-  assert.equal(real[real.indexOf('-e') + 1], EXTENSION_ENTRY);
-  assert.equal(real[real.indexOf('--agent-dir') + 1], '/a');
-  const faux = piArgs({ ...base, faux: true });
-  assert.deepEqual(faux.filter((x) => !real.includes(x)), [FAUX_PROVIDER]);
+  const root = fakeExtensionDir();
+  try {
+    const extension = extensionPaths({ [EXTENSION_DIR_ENV]: root });
+    const base = { agentDir: '/a', sessionDir: '/s', telemetryPath: '/t.jsonl', configFile: '/a/plan-execute.json', model: { provider: 'anthropic', model: 'm' }, thinking: 'high', extension };
+    const real = piArgs(base);
+    for (const f of ['--no-extensions', '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files', '--no-mcp', '--no-approve', '--offline']) assert.ok(real.includes(f), f);
+    assert.equal(real[real.indexOf('-e') + 1], join(root, 'extensions', 'plan-execute', 'index.ts'));
+    assert.equal(real[real.indexOf('--agent-dir') + 1], '/a');
+    const faux = piArgs({ ...base, faux: true });
+    assert.deepEqual(faux.filter((x) => !real.includes(x)), [join(root, 'extensions', 'plan-execute', 'test', 'fixtures', 'faux-provider.ts')]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
   const env = piEnv({ PATH: '/bin', PI_PLAN_EXECUTE_ENABLED: '1', PI_CODING_AGENT_DIR: '/x', HOME: '/h' }, { pathPrepend: '/tool' });
   assert.deepEqual(env, { PATH: '/tool:/bin', HOME: '/h' });
   assert.deepEqual(piEnv({ NODE_OPTIONS: '--x', NODE_TEST_CONTEXT: 'child', PI_CODING_AGENT_X: '1', KEEP: '1' }), { KEEP: '1' });
@@ -302,17 +318,55 @@ test('pi runner: a real cell without rg or fd on PATH exits 3 before anything is
   }
 });
 
-const piWorks = spawnSync('pi', ['--version'], { encoding: 'utf8' }).status === 0
-  && existsSync(join(EVALS_ROOT, '..', 'node_modules', '@earendil-works', 'pi-ai'));
+test('pi runner: without an extension checkout the command line and a cell name PI_ORCHESTRATOR_MODE_DIR', () => {
+  const saved = process.env[EXTENSION_DIR_ENV];
+  delete process.env[EXTENSION_DIR_ENV];
+  try {
+    assert.throws(() => piArgs({ agentDir: '/a', sessionDir: '/s', telemetryPath: '/t.jsonl', configFile: '/c', model: { provider: 'p', model: 'm' }, thinking: 'high' }),
+      (e) => e instanceof ExtensionNotFound && /^a Pi run needs the extension: PI_ORCHESTRATOR_MODE_DIR is not set/.test(e.message));
+  } finally {
+    if (saved !== undefined) process.env[EXTENSION_DIR_ENV] = saved;
+  }
+  const home = mkdtempSync(join(tmpdir(), 'pe-noext-'));
+  try {
+    for (const value of [undefined, join(home, 'nowhere')]) {
+      const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
+      delete env.NODE_TEST_CONTEXT;
+      delete env[ARMS_FILE_ENV];
+      if (value === undefined) delete env[EXTENSION_DIR_ENV]; else env[EXTENSION_DIR_ENV] = value;
+      // --faux: no rg/fd or credential check runs first, so the missing extension is what stops the cell.
+      const r = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'run-pi-cell.mjs'), '--arm', 'base-pi', '--fixture', 'bytefmt', '--run-id', 't-noext',
+        '--faux', join(EVALS_ROOT, 'test', 'pi-faux', 'bytefmt-base-pi.json')], { env, encoding: 'utf8', timeout: 30_000 });
+      assert.equal(r.status, 3, r.stderr);
+      assert.match(r.stderr, value === undefined ? /^a Pi cell needs the extension: PI_ORCHESTRATOR_MODE_DIR is not set/ : /^a Pi cell needs the extension: PI_ORCHESTRATOR_MODE_DIR does not point at a checkout of pi-orchestrator-mode/);
+      assert.deepEqual(readdirSync(home).filter((f) => f !== 'nowhere'), [], 'no agent dir, run dir or record');
+    }
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
 
-test('pi runner end to end with the faux provider (base-pi and ext-pi on bytefmt)', { skip: !piWorks && 'no runnable pi binary or repo node_modules' }, () => {
+// The end-to-end runs need the extension checkout, its installed dependencies
+// (the faux provider imports @earendil-works/pi-ai) and a Pi binary: the one the
+// extension installs as a dev dependency, else `pi` on PATH.
+const e2e = (() => {
+  const problem = extensionProblem();
+  if (problem) return { skip: problem };
+  const ext = extensionPaths();
+  const pi = [ext.piBin, 'pi'].find((p) => spawnSync(p, ['--version'], { encoding: 'utf8' }).status === 0);
+  if (!pi) return { skip: `no runnable pi binary: neither the extension's node_modules/.bin/pi (run npm ci in ${EXTENSION_DIR_ENV}) nor pi on PATH` };
+  if (!existsSync(join(ext.root, 'node_modules', '@earendil-works', 'pi-ai'))) return { skip: `the extension checkout has no node_modules/@earendil-works/pi-ai (run npm ci in ${EXTENSION_DIR_ENV})` };
+  return { skip: false, pi, ext };
+})();
+
+test('pi runner end to end with the faux provider (base-pi and ext-pi on bytefmt)', { skip: e2e.skip }, () => {
   const home = mkdtempSync(join(tmpdir(), 'pe-pi-e2e-'));
   try {
     const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
     delete env.NODE_TEST_CONTEXT;
     for (const arm of ['base-pi', 'ext-pi']) {
       const r = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'run-pi-cell.mjs'), '--arm', arm, '--fixture', 'bytefmt', '--run-id', `t-bytefmt-${arm}`,
-        '--faux', join(EVALS_ROOT, 'test', 'pi-faux', `bytefmt-${arm}.json`), '--timeout', '60'], { env, encoding: 'utf8', timeout: 120_000 });
+        '--faux', join(EVALS_ROOT, 'test', 'pi-faux', `bytefmt-${arm}.json`), '--timeout', '60', '--pi', e2e.pi], { env, encoding: 'utf8', timeout: 120_000 });
       assert.equal(r.status, 0, r.stderr);
     }
     const recs = readFileSync(join(home, 'results.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
@@ -323,6 +377,20 @@ test('pi runner end to end with the faux provider (base-pi and ext-pi on bytefmt
       assert.deepEqual(Object.keys(x.runner.search_tools), ['rg', 'fd']);
       assert.ok(Object.values(x.runner.search_tools).every((v) => typeof v === 'boolean'), 'booleans only, no paths');
     }
+    // Each record states the harness and extension commits, and the prompt hashes the extension checkout builds.
+    for (const x of recs) {
+      assert.equal(x.versions.harness.repo, 'orchestrator-bench');
+      assert.match(x.versions.harness.commit, /^[0-9a-f]{40}$/);
+      assert.equal(typeof x.versions.harness.dirty, 'boolean');
+      assert.equal(x.versions.extension.repo, 'pi-orchestrator-mode');
+      assert.equal(x.versions.extension.commit, spawnSync('git', ['-C', e2e.ext.root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim());
+      assert.equal(typeof x.versions.extension.dirty, 'boolean');
+      assert.ok(Object.keys(x.versions.extension.prompts.files).includes('planner.md'));
+      assert.ok(!JSON.stringify(x.versions).includes(e2e.ext.root), 'no path in versions');
+    }
+    // The hashes computed from the checkout's prompt files match what the extension reported it ran.
+    assert.equal(e.versions.extension.prompts.planner[e.variant.bash_guard], e.variant.planner_prompt.sha256);
+    assert.equal(e.versions.extension.prompts.executor, e.variant.executor_prompt.sha256);
     assert.deepEqual(b.usage.by_model_phase.map((x) => x.phase), ['solo']);
     assert.deepEqual(e.usage.by_model_phase.map((x) => [x.model, x.phase]), [['planner-model', 'planner'], ['executor-model', 'executor']]);
     assert.equal(e.rules.protocol.blocked_calls, 1);
@@ -344,7 +412,7 @@ test('pi runner end to end with the faux provider (base-pi and ext-pi on bytefmt
   }
 });
 
-test('pi runner end to end with an external arms file: custom planner prompt, guard off, variant block, no prompt text in results', { skip: !piWorks && 'no runnable pi binary or repo node_modules' }, () => {
+test('pi runner end to end with an external arms file: custom planner prompt, guard off, variant block, no prompt text in results', { skip: e2e.skip }, () => {
   const home = mkdtempSync(join(tmpdir(), 'pe-pi-variant-'));
   const v = variantArmsDir();
   try {
@@ -358,7 +426,7 @@ test('pi runner end to end with an external arms file: custom planner prompt, gu
     delete env.NODE_TEST_CONTEXT;
     delete env[ARMS_FILE_ENV];
     const r = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'run-pi-cell.mjs'), '--arm', 'ext-pi-variant', '--arms-file', v.file,
-      '--fixture', 'bytefmt', '--run-id', 't-bytefmt-variant', '--faux', script, '--timeout', '60', '--keep'], { env, encoding: 'utf8', timeout: 120_000 });
+      '--fixture', 'bytefmt', '--run-id', 't-bytefmt-variant', '--faux', script, '--timeout', '60', '--keep', '--pi', e2e.pi], { env, encoding: 'utf8', timeout: 120_000 });
     assert.equal(r.status, 0, r.stderr);
     const out = readFileSync(join(home, 'results.jsonl'), 'utf8');
     const rec = JSON.parse(out.trim());

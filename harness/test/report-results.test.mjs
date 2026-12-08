@@ -1,8 +1,10 @@
-// The root README's benchmark numbers come from the published records: its
-// result tables must equal what lib/render.mjs and results/2026-11-29/breakdown.mjs
-// compute from results/2026-11-29/results.jsonl, and so must the numbers in its
+// The fixture study's report (docs/reports/2026-11-29-fixture-study/README.md,
+// the results section first published in the extension's README) takes its
+// numbers from the published records: its result tables must equal what
+// lib/render.mjs and records/fixtures/2026-11-29/breakdown.mjs compute from
+// records/fixtures/2026-11-29/results.jsonl, and so must the numbers in its
 // prose that follow a fixed pattern (each claim below names its sentence).
-// A table or sentence that is not in the README fails, naming what was
+// A table or sentence that is not in the report fails, naming what was
 // expected (reword it and the check must change with it). Every table must
 // have exactly the expected rows: a missing or repeated row fails, and so does
 // a row with no pin here, so that a new row gets one.
@@ -16,7 +18,8 @@ import { requireDoc, requireTable, tables } from '../lib/markdown.mjs';
 import { isVoid, partitionAll, renderMarkdown } from '../lib/render.mjs';
 import { readJsonl } from '../lib/util.mjs';
 
-const README = requireDoc(join(REPO_ROOT, 'README.md'));
+const REPORT_FILE = 'docs/reports/2026-11-29-fixture-study/README.md';
+const README = requireDoc(join(REPO_ROOT, REPORT_FILE));
 const DIR = join(RECORDS_DIR, '2026-11-29');
 const all = readJsonl(join(DIR, 'results.jsonl'), { strict: true }).filter((r) => r.schema === 'plan-execute-evals/result@1');
 const { current: counted } = partitionAll(all);
@@ -60,7 +63,7 @@ const b = {
 };
 const bfx = (rows, fx) => pick(rows, (r) => r.Fixture === fx);
 
-// ---- formats as the README writes them -------------------------------------
+// ---- formats as the report writes them -------------------------------------
 const first = (cell) => cell.split(' (')[0];
 const secs = (cell) => first(cell).replace(/^([\d.]+)s$/, '$1 s').replace(/^([\d.]+)m$/, '$1 min');
 const cost = (cell) => first(cell);
@@ -80,12 +83,12 @@ const cnt = (f) => counted.filter(f);
 
 // ---- tables ------------------------------------------------------------------
 /**
- * Compares every row of a README table with the expected row for its key.
+ * Compares every row of a report table with the expected row for its key.
  * `expect(key)` returns the expected cells (after the key cell), or undefined for a row with no pin.
  * `keys` are the rows the table must have, each exactly once.
  */
 function compareTable(header, keyOf, expect, keys) {
-  const rows = requireTable(README, header, 'README.md');
+  const rows = requireTable(README, header, REPORT_FILE);
   const problems = [];
   const seen = new Map();
   for (const row of rows.rows) seen.set(keyOf(row[0]), (seen.get(keyOf(row[0])) ?? 0) + 1);
@@ -96,10 +99,10 @@ function compareTable(header, keyOf, expect, keys) {
     if (want === undefined) { problems.push(`row "${row[0]}": no pin for this row in test/readme-results.test.mjs`); continue; }
     want.forEach((w, i) => {
       const got = row[i + 1];
-      if (w instanceof RegExp ? !w.test(got) : got !== w) problems.push(`row "${row[0]}", column "${header[i + 1]}": README says "${got}", the records give ${w instanceof RegExp ? w : `"${w}"`}`);
+      if (w instanceof RegExp ? !w.test(got) : got !== w) problems.push(`row "${row[0]}", column "${header[i + 1]}": report says "${got}", the records give ${w instanceof RegExp ? w : `"${w}"`}`);
     });
   }
-  assert.deepEqual(problems, [], `README.md table | ${header.join(' | ')} | disagrees with results/2026-11-29/results.jsonl:\n${problems.join('\n')}`);
+  assert.deepEqual(problems, [], `${REPORT_FILE} table | ${header.join(' | ')} | disagrees with records/fixtures/2026-11-29/results.jsonl:\n${problems.join('\n')}`);
 }
 
 
@@ -109,24 +112,24 @@ const vs = (fx, a) => {
   return `${pctOf(d['Wall clock'])} time, ${pctOf(d['Cost (est.)'])} cost`;
 };
 
-test('README table: T3 Code time and cost per fixture (medians)', () => {
+test('report table: T3 Code time and cost per fixture (medians)', () => {
   compareTable(['Fixture', '`base-cc`', '`skill-t3`', '`skill-t3` vs `base-cc`', '`ref-agy` (not comparable)'], fixtureOf,
     (fx) => (FIXTURES.includes(fx) ? [tc(fx, 'base-cc'), tc(fx, 'skill-t3'), vs(fx, 'skill-t3'), tc(fx, 'ref-agy')] : undefined), FIXTURES);
 });
 
-test('README table: Pi time and cost per fixture (medians)', () => {
+test('report table: Pi time and cost per fixture (medians)', () => {
   compareTable(['Fixture', '`base-pi`', '`ext-pi`', '`ext-pi` vs `base-pi`'], fixtureOf,
     (fx) => (FIXTURES.includes(fx) ? [tc(fx, 'base-pi'), tc(fx, 'ext-pi'), vs(fx, 'ext-pi')] : undefined), FIXTURES);
 });
 
-test('README table: where the skill\'s extra cost goes (breakdown.mjs)', () => {
+test('report table: where the skill\'s extra cost goes (breakdown.mjs)', () => {
   compareTable(['Fixture', '`base-cc`', '`skill-t3`', 'Extra', 'Planner beyond the solo run', 'Executor cache writes', 'Executor, everything else'], fixtureOf, (fx) => {
     const r = b.t3.find((x) => x.Fixture === fx);
     return r && [r['base-cc'], r['skill-t3'], r.Extra, r['Planner beyond solo'], r['Executor cache writes'], r['Executor, rest']].map(zero);
   }, b.t3.map((x) => x.Fixture));
 });
 
-test('README table: where the extension\'s extra cost goes (breakdown.mjs)', () => {
+test('report table: where the extension\'s extra cost goes (breakdown.mjs)', () => {
   compareTable(['Fixture', '`base-pi`', '`ext-pi`', 'Extra', 'Planning, before the hand-off', 'Executor\'s first call after the switch (cache-write part)', 'Executor, rest', 'Planner review'], fixtureOf, (fx) => {
     const r = b.pi.find((x) => x.Fixture === fx);
     const firstCall = zero(r?.['Executor first call after switch'] ?? '');
@@ -145,7 +148,7 @@ const baseMeanCw = (fx) => mean(cnt((r) => r.fixture === fx && r.arm === 'base-c
 const baseMoves = FIXTURES.map((fx) => Math.round((usd(bfx(b.pi, fx)['base-pi']) / usd(bfx(b.pi1, fx)['base-pi']) - 1) * 100));
 const signed = (n) => `${n >= 0 ? '+' : '−'}${Math.abs(n)}%`;
 
-/** [name, pattern, expected captures]: each match of the pattern in the README must capture exactly these. */
+/** [name, pattern, expected captures]: each match of the pattern in the report must capture exactly these. */
 const CLAIMS = [
   ['counted and superseded records', /(\d+) counted runs\. The other (\d+) records are superseded/g, () => [counted.length, all.length - counted.length].map(String)],
   ['superseded skill-t3 runs', /(\d+) early `skill-t3` runs/g, () => [String(all.filter((r) => r.arm === 'skill-t3' && !counted.includes(r)).length)]],
@@ -197,12 +200,12 @@ const CLAIMS = [
 ];
 
 for (const [name, re, expect] of CLAIMS) {
-  test(`README prose: ${name}`, () => {
+  test(`report prose: ${name}`, () => {
     const matches = [...README.matchAll(re)];
-    assert.ok(matches.length > 0, `README.md: no sentence matching ${re} (the check "${name}" reads it; restore the sentence or change the check)`);
+    assert.ok(matches.length > 0, `${REPORT_FILE}: no sentence matching ${re} (the check "${name}" reads it; restore the sentence or change the check)`);
     const want = expect();
     for (const m of matches) {
-      assert.deepEqual(m.slice(1), want, `README.md says "${m[0]}"; from results/2026-11-29/results.jsonl (lib/render.mjs, breakdown.mjs) the numbers are ${want.join(', ')}`);
+      assert.deepEqual(m.slice(1), want, `${REPORT_FILE} says "${m[0]}"; from records/fixtures/2026-11-29/results.jsonl (lib/render.mjs, breakdown.mjs) the numbers are ${want.join(', ')}`);
     }
   });
 }

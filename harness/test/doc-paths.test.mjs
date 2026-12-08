@@ -72,7 +72,8 @@ test('doc paths: every .md doc named in a comment, message or --help text exists
       }
     }
   }
-  for (const known of ['extensions/plan-execute/index.ts -> docs/pi-extension.md', 'extensions/plan-execute/test/require-node.mjs -> docs/pi-extension.md', 'harness/scripts/t3-cell.mjs -> docs/t3-runbook.md']) {
+  // A comment in a script, a comment two directories down, and a string in a config file.
+  for (const known of ['harness/scripts/t3-cell.mjs -> docs/t3-runbook.md', 'harness/swebench/sbp.mjs -> docs/t3-runbook.md', 'harness/config/arms.json -> docs/t3-runbook.md']) {
     assert.ok(seen.has(known), `the scan no longer sees ${known}; it is broken`);
   }
   assert.deepEqual([...new Set(problems)], [], `doc paths that do not exist (point to where the information now lives, or drop the pointer):\n${[...new Set(problems)].join('\n')}`);
@@ -84,6 +85,6 @@ test('doc paths: the scan reads comments and messages, resolves upwards, and ign
   assert.deepEqual(readerText(join('evals', 'lib', 'a.mjs'), src).flatMap(mdPaths), ['docs/x.md', 'evals/y.md', 'w/z.md']);
   assert.deepEqual(readerText(join('evals', 'test', 'a.test.mjs'), src).flatMap(mdPaths), ['docs/x.md'], 'test strings are data');
   assert.ok(resolves(join('harness', 'scripts', 't3-cell.mjs'), 'docs/t3-runbook.md'), 'harness/docs/ from harness/scripts/');
-  assert.ok(resolves(join('extensions', 'plan-execute', 'index.ts'), 'docs/pi-extension.md'), 'docs/ at the root');
+  assert.ok(resolves(join('harness', 'swebench', 'tasks.mjs'), 'docs/reports/2026-12-07-larger-tasks/README.md'), 'docs/ at the root');
   assert.ok(!resolves(join('harness', 'lib', 'pi-runner.mjs'), 'docs/pi-runner.md'));
 });
