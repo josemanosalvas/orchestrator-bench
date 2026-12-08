@@ -13,6 +13,7 @@
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
   "total_instances": 6,
+  "task_set": "long",
   "submitted_instances": 6,
   "completed_instances": 6,
   "submitted_runs": 18,
@@ -249,9 +250,13 @@
       "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
       "pair_arm": "skill-t3",
       "baseline_role": "planner alone",
+      "pair_ranked": true,
+      "pair_coverage": "6/6",
       "wanted": "claude-opus-5-5 at high, alone, in claude-code",
       "baseline": "20261207_claude-code_claude-opus-5-5-high",
       "baseline_arm": "base-cc",
+      "baseline_ranked": true,
+      "baseline_coverage": "6/6",
       "common_tasks": 6,
       "runs_pair": 18,
       "runs_baseline": 18,
@@ -290,13 +295,19 @@
           "excludes_zero": true
         }
       ],
-      "notes": []
+      "notes": [
+        "scaffolds differ: pair Claude Code + plan-execute skill (through T3), single Claude Code (through T3)",
+        "pair: executor.thinking inferred, not recorded (source in the entry's metadata.yaml)",
+        "harness checkout with uncommitted changes: pair 28% of runs, single 33%"
+      ]
     },
     {
       "suite": "long",
       "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
       "pair_arm": "skill-t3",
       "baseline_role": "executor alone",
+      "pair_ranked": true,
+      "pair_coverage": "6/6",
       "wanted": "claude-sonnet-5-5 at medium, alone, in claude-code",
       "baseline": null,
       "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in claude-code ran in this suite",
@@ -305,6 +316,9 @@
           "entry": "20261207_claude-code_claude-opus-5-5-high",
           "why": "another model (claude-opus-5-5) in the same scaffold"
         }
+      ],
+      "notes": [
+        "pair: executor.thinking inferred, not recorded (source in the entry's metadata.yaml)"
       ]
     }
   ]

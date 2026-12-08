@@ -14,6 +14,15 @@ suite:
   tasks_in_suite: 3
   grading: "programbench eval on the submitted tree: score is the share of hidden tests passed. Resolved: every hidden test passed (score 1) and not void. harness/programbench/README.md lists the differences from the baseline."
   records_file: records/programbench/results.jsonl
+leaderboard:
+  task_set: programbench
+  task_set_basis: "the tasks that appear in the records"
+  tasks_in_task_set: 3
+  coverage: "3/3"
+  ranked: true
+  rank: 2
+  ranked_configurations: 4
+  rule: "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked."
 configuration:
   arm: ext-pi-sonnet-high-opus-xhigh
   defined_in: harness/programbench/arms.json

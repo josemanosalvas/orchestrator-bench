@@ -13,6 +13,7 @@
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
   "total_instances": 44,
+  "task_set": "swe-rebench",
   "submitted_instances": 13,
   "completed_instances": 13,
   "submitted_runs": 13,
@@ -268,9 +269,13 @@
       "pair": "20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high",
       "pair_arm": "ext-pi-fable-sonnet-high",
       "baseline_role": "planner alone",
+      "pair_ranked": false,
+      "pair_coverage": "13/44",
       "wanted": "claude-fable-5-2 at high, alone, in pi",
       "baseline": "20261207_pi_claude-fable-5-2-high",
       "baseline_arm": "base-pi-fable",
+      "baseline_ranked": false,
+      "baseline_coverage": "16/44",
       "common_tasks": 13,
       "runs_pair": 13,
       "runs_baseline": 13,
@@ -303,6 +308,8 @@
       "pair": "20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high",
       "pair_arm": "ext-pi-fable-sonnet-high",
       "baseline_role": "executor alone",
+      "pair_ranked": false,
+      "pair_coverage": "13/44",
       "wanted": "claude-sonnet-5-5 at high, alone, in pi",
       "baseline": null,
       "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at high in pi ran in this suite",
@@ -311,7 +318,8 @@
           "entry": "20261206_pi_claude-sonnet-5-5-medium",
           "why": "same model at medium, not high"
         }
-      ]
+      ],
+      "notes": []
     }
   ]
 }

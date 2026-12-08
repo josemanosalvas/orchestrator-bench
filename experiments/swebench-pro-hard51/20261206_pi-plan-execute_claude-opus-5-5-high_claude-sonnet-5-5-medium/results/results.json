@@ -13,6 +13,7 @@
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
   "total_instances": 51,
+  "task_set": "swebench-pro-hard51",
   "submitted_instances": 51,
   "completed_instances": 51,
   "submitted_runs": 153,
@@ -1168,9 +1169,13 @@
       "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
       "pair_arm": "ext-pi",
       "baseline_role": "planner alone",
+      "pair_ranked": true,
+      "pair_coverage": "51/51",
       "wanted": "claude-opus-5-5 at high, alone, in pi",
       "baseline": "20261206_pi_claude-opus-5-5-high",
       "baseline_arm": "base-pi",
+      "baseline_ranked": true,
+      "baseline_coverage": "51/51",
       "common_tasks": 51,
       "runs_pair": 152,
       "runs_baseline": 150,
@@ -1233,16 +1238,22 @@
           "excludes_zero": true
         }
       ],
-      "notes": []
+      "notes": [
+        "judged also on 44 sets of swebench-pro-hard51-noref (Δ −1.06), 15 sets of swebench-pro-thinking-screen (Δ −1.43)"
+      ]
     },
     {
       "suite": "swebench-pro-hard51",
       "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
       "pair_arm": "ext-pi",
       "baseline_role": "executor alone",
+      "pair_ranked": true,
+      "pair_coverage": "51/51",
       "wanted": "claude-sonnet-5-5 at medium, alone, in pi",
       "baseline": "20261206_pi_claude-sonnet-5-5-medium",
       "baseline_arm": "base-pi-sonnet",
+      "baseline_ranked": true,
+      "baseline_coverage": "51/51",
       "common_tasks": 51,
       "runs_pair": 152,
       "runs_baseline": 153,
@@ -1293,7 +1304,9 @@
           "excludes_zero": true
         }
       ],
-      "notes": []
+      "notes": [
+        "judged also on 44 sets of swebench-pro-hard51-noref (Δ +1.99)"
+      ]
     }
   ]
 }

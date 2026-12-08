@@ -14,6 +14,16 @@ suite:
   tasks_in_suite: 51
   grading: "Patch replay: the run's patch is applied to a fresh container of the task image and the task's own tests/test.sh runs unchanged (local Docker, not Modal). Resolved: reward 1 and not void. harness/swebench/README.md lists the differences from the benchmark's locked protocol."
   records_file: records/swebench-pro/results.jsonl
+leaderboard:
+  task_set: swebench-pro-hard51
+  task_set_basis: tasks/sets/hard-51.json
+  tasks_in_task_set: 51
+  coverage: "6/51"
+  ranked: false
+  rank: null
+  ranked_configurations: 4
+  partial_task_set: E
+  rule: "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked."
 configuration:
   arm: ext-pi-sol-luna-max
   defined_in: harness/swebench/arms.json

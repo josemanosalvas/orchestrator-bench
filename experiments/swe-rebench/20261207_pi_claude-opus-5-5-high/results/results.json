@@ -13,6 +13,7 @@
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
   "total_instances": 44,
+  "task_set": "swe-rebench",
   "submitted_instances": 44,
   "completed_instances": 44,
   "submitted_runs": 61,

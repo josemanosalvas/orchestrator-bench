@@ -13,6 +13,7 @@
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
   "total_instances": 44,
+  "task_set": "swe-rebench",
   "submitted_instances": 44,
   "completed_instances": 44,
   "submitted_runs": 61,
@@ -722,9 +723,13 @@
       "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
       "pair_arm": "ext-pi",
       "baseline_role": "planner alone",
+      "pair_ranked": true,
+      "pair_coverage": "44/44",
       "wanted": "claude-opus-5-5 at high, alone, in pi",
       "baseline": "20261207_pi_claude-opus-5-5-high",
       "baseline_arm": "base-pi",
+      "baseline_ranked": true,
+      "baseline_coverage": "44/44",
       "common_tasks": 44,
       "runs_pair": 61,
       "runs_baseline": 61,
@@ -763,16 +768,22 @@
           "excludes_zero": false
         }
       ],
-      "notes": []
+      "notes": [
+        "harness checkout with uncommitted changes: pair 79% of runs, single 77%"
+      ]
     },
     {
       "suite": "swe-rebench",
       "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
       "pair_arm": "ext-pi",
       "baseline_role": "executor alone",
+      "pair_ranked": true,
+      "pair_coverage": "44/44",
       "wanted": "claude-sonnet-5-5 at medium, alone, in pi",
       "baseline": "20261206_pi_claude-sonnet-5-5-medium",
       "baseline_arm": "base-pi-sonnet",
+      "baseline_ranked": true,
+      "baseline_coverage": "44/44",
       "common_tasks": 44,
       "runs_pair": 61,
       "runs_baseline": 44,
@@ -811,7 +822,9 @@
           "excludes_zero": true
         }
       ],
-      "notes": []
+      "notes": [
+        "harness checkout with uncommitted changes: pair 79% of runs, single 68%"
+      ]
     }
   ]
 }

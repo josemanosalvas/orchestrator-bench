@@ -47,3 +47,36 @@ test('generated files name no YAML dependency and carry the generator line', () 
     if (rel.endsWith('.json')) assert.equal(JSON.parse(text).generated_by, 'analysis/scripts/build-leaderboard.mjs');
   }
 });
+
+test('only configurations that completed every task of their task set are ranked; the rest are partial and unranked', () => {
+  for (const s of model.suites) {
+    for (const g of s.groups) {
+      for (const e of g.ranked) { assert.equal(e.perTask.length, g.tasks.size, e.id); assert.ok(e.rank >= 1); }
+      for (const e of g.partial) { assert.ok(e.perTask.length < g.tasks.size, e.id); assert.equal(e.rank, null); assert.match(e.taskSet, /^[A-Z]$/); }
+      const rates = g.ranked.map((e) => e.stats.resolved_rate_tasks.value);
+      assert.deepEqual(rates, [...rates].sort((a, b) => b - a), `${g.id} ranked by task average`);
+    }
+  }
+  const hard = model.suites.find((s) => s.suite.id === 'swebench-pro-hard51');
+  assert.deepEqual(hard.groups[0].ranked.map((e) => [e.rank, e.configuration.arm]), [[1, 'ext-pi'], [2, 'base-pi'], [3, 'ext-pi-opus-luna-max'], [4, 'base-pi-sonnet']]);
+  const session = model.suites.find((s) => s.suite.id === 'session');
+  assert.deepEqual(session.groups.map((g) => [g.id, g.tasks.size, g.ranked.length, g.partial.length]), [['session/vague', 6, 4, 0], ['session/session', 3, 5, 0]]);
+  const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 3, 6]);
+});
+
+test('pair-versus-single: full-coverage comparisons first, and known differences in conditions are noted', () => {
+  for (const s of model.suites) {
+    const tier = (c) => (!c.pair_ranked ? 2 : c.baseline && c.baseline_ranked ? 0 : 1);
+    const tiers = s.comparisons.map(tier);
+    assert.deepEqual(tiers, [...tiers].sort((a, b) => a - b), s.suite.id);
+    for (const c of s.comparisons.filter((x) => x.baseline)) {
+      const p = s.entries.find((e) => e.id === c.pair).configuration; const b = s.entries.find((e) => e.id === c.baseline).configuration;
+      if ((p.bash_guard ?? null) !== (b.bash_guard ?? null)) assert.ok(c.notes.some((n) => n.startsWith('bash guard:')), c.pair);
+      if (p.scaffold === 't3-skill') assert.ok(c.notes.some((n) => n.startsWith('scaffolds differ:')), c.pair);
+      for (const i of [...p.inferred]) assert.ok(c.notes.some((n) => n.startsWith(`pair: ${i.field} inferred`)), c.pair);
+    }
+  }
+  const pb = model.suites.find((s) => s.suite.id === 'programbench');
+  assert.ok(pb.comparisons.every((c) => c.notes.includes('bash guard: pair off, single allowlist')));
+});

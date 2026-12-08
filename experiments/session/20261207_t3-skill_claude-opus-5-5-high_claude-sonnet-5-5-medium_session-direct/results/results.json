@@ -12,7 +12,8 @@
     "superseded_by_version": 0
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
-  "total_instances": 9,
+  "total_instances": 3,
+  "task_set": "session/session",
   "submitted_instances": 3,
   "completed_instances": 3,
   "submitted_runs": 6,
@@ -180,9 +181,13 @@
       "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
       "pair_arm": "skill-t3",
       "baseline_role": "planner alone",
+      "pair_ranked": true,
+      "pair_coverage": "3/3",
       "wanted": "claude-opus-5-5 at high, alone, in claude-code, session with a direct user",
       "baseline": "20261207_claude-code_claude-opus-5-5-high_session-direct",
       "baseline_arm": "base-cc",
+      "baseline_ranked": true,
+      "baseline_coverage": "3/3",
       "common_tasks": 3,
       "runs_pair": 6,
       "runs_baseline": 6,
@@ -221,13 +226,18 @@
           "excludes_zero": true
         }
       ],
-      "notes": []
+      "notes": [
+        "scaffolds differ: pair Claude Code + plan-execute skill (through T3), single Claude Code (through T3)",
+        "pair: executor.thinking inferred, not recorded (source in the entry's metadata.yaml)"
+      ]
     },
     {
       "suite": "session",
       "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
       "pair_arm": "skill-t3",
       "baseline_role": "executor alone",
+      "pair_ranked": true,
+      "pair_coverage": "3/3",
       "wanted": "claude-sonnet-5-5 at medium, alone, in claude-code, session with a direct user",
       "baseline": null,
       "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in claude-code ran in this suite",
@@ -236,6 +246,9 @@
           "entry": "20261207_claude-code_claude-opus-5-5-high_session-direct",
           "why": "another model (claude-opus-5-5) in the same scaffold"
         }
+      ],
+      "notes": [
+        "pair: executor.thinking inferred, not recorded (source in the entry's metadata.yaml)"
       ]
     }
   ]

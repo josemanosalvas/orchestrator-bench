@@ -13,6 +13,7 @@
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
   "total_instances": 51,
+  "task_set": "swebench-pro-hard51",
   "submitted_instances": 6,
   "completed_instances": 6,
   "submitted_runs": 6,
@@ -186,9 +187,13 @@
       "pair": "20261207_pi-plan-execute_claude-sonnet-5-5-high_gpt-6-luna-max",
       "pair_arm": "ext-pi-sonnet-luna-max",
       "baseline_role": "planner alone",
+      "pair_ranked": false,
+      "pair_coverage": "6/51",
       "wanted": "claude-sonnet-5-5 at high, alone, in pi",
       "baseline": "20261206_pi_claude-sonnet-5-5-high",
       "baseline_arm": "base-pi-sonnet-high",
+      "baseline_ranked": false,
+      "baseline_coverage": "15/51",
       "common_tasks": 6,
       "runs_pair": 6,
       "runs_baseline": 6,
@@ -214,16 +219,22 @@
         "tasks": 6
       },
       "judged": [],
-      "notes": []
+      "notes": [
+        "harness checkout with uncommitted changes: pair 100% of runs, single 53%"
+      ]
     },
     {
       "suite": "swebench-pro-hard51",
       "pair": "20261207_pi-plan-execute_claude-sonnet-5-5-high_gpt-6-luna-max",
       "pair_arm": "ext-pi-sonnet-luna-max",
       "baseline_role": "executor alone",
+      "pair_ranked": false,
+      "pair_coverage": "6/51",
       "wanted": "gpt-6-luna at max, alone, in pi",
       "baseline": "20261207_pi_gpt-6-luna-max",
       "baseline_arm": "base-pi-luna-max",
+      "baseline_ranked": false,
+      "baseline_coverage": "7/51",
       "common_tasks": 6,
       "runs_pair": 6,
       "runs_baseline": 6,

@@ -13,6 +13,7 @@
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
   "total_instances": 51,
+  "task_set": "swebench-pro-hard51",
   "submitted_instances": 1,
   "completed_instances": 1,
   "submitted_runs": 1,
@@ -123,9 +124,13 @@
       "pair": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max",
       "pair_arm": "ext-pi-opus-medium-sonnet-max",
       "baseline_role": "planner alone",
+      "pair_ranked": false,
+      "pair_coverage": "1/51",
       "wanted": "claude-opus-5-5 at medium, alone, in pi",
       "baseline": "20261206_pi_claude-opus-5-5-medium",
       "baseline_arm": "base-pi-opus-medium",
+      "baseline_ranked": false,
+      "baseline_coverage": "15/51",
       "common_tasks": 1,
       "runs_pair": 1,
       "runs_baseline": 1,
@@ -146,6 +151,7 @@
       },
       "judged": [],
       "notes": [
+        "harness checkout with uncommitted changes: pair 100% of runs, single 53%",
         "fewer than two common tasks: no interval"
       ]
     },
@@ -154,23 +160,26 @@
       "pair": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max",
       "pair_arm": "ext-pi-opus-medium-sonnet-max",
       "baseline_role": "executor alone",
+      "pair_ranked": false,
+      "pair_coverage": "1/51",
       "wanted": "claude-sonnet-5-5 at max, alone, in pi",
       "baseline": null,
       "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at max in pi ran in this suite",
       "near_matches_not_used": [
         {
-          "entry": "20261206_pi_claude-sonnet-5-5-xhigh",
-          "why": "same model at xhigh, not max"
+          "entry": "20261206_pi_claude-sonnet-5-5-medium",
+          "why": "same model at medium, not max"
         },
         {
           "entry": "20261206_pi_claude-sonnet-5-5-high",
           "why": "same model at high, not max"
         },
         {
-          "entry": "20261206_pi_claude-sonnet-5-5-medium",
-          "why": "same model at medium, not max"
+          "entry": "20261206_pi_claude-sonnet-5-5-xhigh",
+          "why": "same model at xhigh, not max"
         }
-      ]
+      ],
+      "notes": []
     }
   ]
 }

@@ -14,6 +14,15 @@ suite:
   tasks_in_suite: 9
   grading: "End-state grade after the last scripted user turn: the task's hidden checks (tasks/session/<task>/tests). Resolved: final reward 1 and not void."
   records_file: records/session/results.jsonl
+leaderboard:
+  task_set: session/session
+  task_set_basis: "the tasks of kind \"session\" in the records"
+  tasks_in_task_set: 3
+  coverage: "3/3"
+  ranked: true
+  rank: 1
+  ranked_configurations: 5
+  rule: "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked."
 configuration:
   arm: ext-pi-opus-sonnet-high
   defined_in: harness/swebench/arms.json

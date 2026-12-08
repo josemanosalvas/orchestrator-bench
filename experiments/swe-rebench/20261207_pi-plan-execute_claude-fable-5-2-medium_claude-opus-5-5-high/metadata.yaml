@@ -14,6 +14,16 @@ suite:
   tasks_in_suite: 44
   grading: "Patch replay in the task image with the task's tests, as for SWE-bench Pro. Resolved: reward 1 and not void."
   records_file: records/swe-rebench/results.jsonl
+leaderboard:
+  task_set: swe-rebench
+  task_set_basis: "the tasks that appear in the records"
+  tasks_in_task_set: 44
+  coverage: "17/44"
+  ranked: false
+  rank: null
+  ranked_configurations: 3
+  partial_task_set: A
+  rule: "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked."
 configuration:
   arm: ext-pi-fable-medium-opus-high
   defined_in: harness/swebench/arms.json
