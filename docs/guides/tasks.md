@@ -8,7 +8,7 @@ A **task** is one unit of work given to an agent: a statement, a repository stat
 |---|---|---|---|---|
 | `swebench-pro-hard51` | 51 | SWE-bench Pro V2 (Scale AI), repository checkout at commit `66f92766bba642462d4bbe5479e83f91f9211862`, the HARD-51 list `v2/hard51_ids.txt` | `harness/swebench/sbp.mjs` | Patch replay |
 | (pilot) | 3 | The same checkout: one navidrome, one ansible and one NodeBB task, the id with the smallest sha256 of `sbp-pilot-1:<id>` in each | `harness/swebench/sbp.mjs` | Patch replay. Run once per configuration to test the pipeline; published, no leaderboard entry |
-| `swe-rebench` | 44 | SWE-rebench, as downloaded through Harbor (`swe-rebench-leaderboard`). The download has no version, and the records have `benchmark.commit` null | `harness/swebench/sbp.mjs` | Patch replay |
+| `swe-rebench` | 44 | SWE-rebench, as downloaded through Harbor (`swe-rebench/swe-rebench-leaderboard`), the list [`tasks/sets/swe-rebench.json`](../../tasks/sets/swe-rebench.json). The records do not name the dataset version, and have `benchmark.commit` null | `harness/swebench/sbp.mjs`, after [conversion](#swe-rebench-tasks) | Patch replay |
 | `long` | 6 | [`tasks/long/`](../../tasks/long/): written for this benchmark, one per upstream repository (NodeBB, ansible, element-web, flipt, vuls, openlibrary). Records carry the commit of the long-tasks repository they were written in | `harness/swebench/sbp.mjs` with `PLAN_EXECUTE_SBP_ROOT=tasks/long` | Patch replay |
 | `session` | 9 | [`tasks/session/`](../../tasks/session/): written for this benchmark. Six vague requests of two messages and three scripted sessions of eight messages, on the same six repositories | `harness/swebench/sbp-session.mjs`, `sbp-session-t3.mjs` | End-state checks after the last message |
 | `programbench` | 3 | ProgramBench (Meta), checkout at commit `895f659`, with the baseline task text of mini-swe-agent at `04d809c`. The tasks are tty-clock, dupl and code-minimap | `harness/programbench/pb.mjs` | `programbench eval` |
@@ -20,7 +20,7 @@ The task counts, the records files and the number of entries per suite are in [e
 
 The repository holds:
 
-- the id lists in [`tasks/sets/`](../../tasks/sets/) (`hard-51.json`, `pilot-1.json`, and the two subsets chosen from outcomes, `swe-rebench-hard17.json` and `hard51-mix-6.json`), each with its source and purpose;
+- the id lists in [`tasks/sets/`](../../tasks/sets/) (`hard-51.json`, `pilot-1.json`, `swe-rebench.json`, and the two subsets chosen from outcomes, `swe-rebench-hard17.json` and `hard51-mix-6.json`), each with its source and purpose;
 - the tasks written for this benchmark (`tasks/long/`, `tasks/session/`, `tasks/fixtures/`);
 - per-run sizes and sha256 hashes in the records.
 
@@ -52,11 +52,27 @@ How far each local task kind is from a Harbor task, as of version 0.1.0:
 
 | Tasks | Have | Do not have |
 |---|---|---|
-| SWE-bench Pro V2, `swe-rebench` | They are Harbor tasks, read from the upstream checkout. | Nothing to add. |
+| SWE-bench Pro V2 | They are Harbor tasks, read from the upstream checkout. | Nothing to add. |
+| `swe-rebench` | Harbor tasks, as Harbor exports them. | The layout the runner reads: the `instance_` prefix, an image in `task.toml`, `memory_mb` and `solution/gold_patch.diff`. [`harness/swebench/rebench.mjs`](../../harness/swebench/rebench.mjs) converts them ([below](#swe-rebench-tasks)). |
 | `tasks/long/` | `instruction.md`, `task.toml` (with `[task]`, `[metadata]`, `[verifier]`, `[agent]`, `[environment]` and an image), `tests/test.sh` with helper scripts. | `solution/`, so Harbor's `oracle` agent has nothing to run. An `environment/` directory: the image is only named. `schema_version` in `task.toml`. Nobody has run Harbor's `task lint` or `oracle` on them. |
 | `tasks/session/` | The same files as the long tasks, without `[metadata]`; `tests/hidden/` holds the checks. | Everything above, and a place for the scripted user. `session.json` holds the messages, with a check or a probe each, and `instruction.md` is the first message. Harbor's multi-step tasks and simulated user are a different mechanism, and the mapping has not been made. |
 | `tasks/fixtures/` | `fixture.json`, `prompt.md`, `project/`, `hidden/`, `grade.mjs`, `solutions/`. | A `task.toml` and a `tests/test.sh`. The fixtures use their own format and grader. |
 | ProgramBench | Read from its own repository, by its own loader. | Not a Harbor task directory in this harness. |
+
+## SWE-rebench tasks
+
+A Harbor export of `swe-rebench/swe-rebench-leaderboard` is not in the layout the runner reads. Its task directories have no `instance_` prefix; its `task.toml` names no image, because `environment/Dockerfile` builds one from a prebuilt `swerebench/...` image (adding `uv` and `/logs`); its memory limit is `memory = '8G'`, not `memory_mb`; the reference patch is a here-document inside `solution/solve.sh`; and `instruction.md` has no sentence naming the repository's path, which the runner replaces with "the project directory" and refuses to run without. [`harness/swebench/rebench.mjs`](../../harness/swebench/rebench.mjs) writes a converted copy of each task, builds its image, and puts the sentence ``A code repository is available in the `/testbed` directory.`` first in the task text, as SWE-bench Pro's texts have it. It leaves the Harbor `task.toml` and `instruction.md` beside the new ones as `task.harbor.toml` and `instruction.harbor.md`. Nothing it writes is in this repository.
+
+The records do not name the version of the dataset their runs used, nor how its tasks were converted for them; this conversion was written afterwards, from the export and from what the runner reads. The two versions of the dataset in Harbor's registry hold the same files, and neither has the location sentence, so the task text of the recorded runs was changed in some way that is not recorded; the records keep no hash of it. All 44 tasks of [`tasks/sets/swe-rebench.json`](../../tasks/sets/swe-rebench.json) are in the version below. With Docker usable by your user and Harbor installed (`pipx install harbor`, version 0.28.0 here), from the root of this repository:
+
+```sh
+harbor download "swe-rebench/swe-rebench-leaderboard@sha256:c90d7716b4ab56bd545dd31af46a808ff3ce44c0537fba041524c5dad353a159" -o ~/.cache/sbp/harbor
+cd harness
+node swebench/rebench.mjs --src ~/.cache/sbp/harbor/swe-rebench-leaderboard --out ~/.cache/sbp/swe-rebench --set swe-rebench --build
+PLAN_EXECUTE_SBP_ROOT=~/.cache/sbp/swe-rebench node swebench/sbp.mjs gate --set swe-rebench
+```
+
+The download holds all 860 tasks of the dataset (73 MB); the build pulls one image per task. The last command checks that each reference patch resolves its task and an empty patch does not. Run the tasks with `PLAN_EXECUTE_SBP_ROOT` set the same way. The runner labels their records `swebench-pro-v2`; the publish script relabels rows whose run id starts with `sbp-reb-` as `swe-rebench` ([records.md](records.md)), so use that prefix.
 
 ## Adding a task source
 
