@@ -20,11 +20,11 @@
 
 ---
 
-## 📰 News
+## News
 * **[Dec. 8, 2026]**: Version 0.1.0. The evaluation code and data moved here from the repository of the extension under test, `pi-orchestrator-mode`. See the [changelog](CHANGELOG.md).
 * **[Dec. 8, 2026]**: Errata to the [larger-task report of 2026-12-07](docs/reports/2026-12-07-larger-tasks/README.md).
 
-## 👋 Overview
+## Overview
 Orchestrator-Bench asks whether a planner model paired with a smaller executor model resolves agentic coding tasks better than one model working alone. In a pair, the planner reads the task and the code and writes a plan, and the executor carries the plan out. A single model does both. The benchmark measures whether the pair does better in the share of tasks resolved, in the quality of the patch, or in cost.
 
 The unit of comparison is a **configuration**: a scaffold (the program that runs the models, such as Pi with an extension, or Claude Code), a mode (`single` or `pair`), a planner model with its thinking level and, for a pair, an executor model with its thinking level. The leaderboard ranks configurations, not models, because the same model behaves differently in different scaffolds and at different thinking levels. Each run is one attempt (pass@1). On the SWE-bench Pro, SWE-rebench and long tasks, the agent's patch is applied to a fresh container of the task's image, and the task's own tests decide whether the task is **resolved**. The other suites have their own graders ([evaluation](docs/guides/evaluation.md)).
@@ -54,7 +54,7 @@ Every comparison, the partial-coverage and post-hoc rows, and the flags are in [
 
 Read the [limitations](docs/limitations.md) before you quote a number. Three of them touch every ranked row above: few trials per task, runs from a harness checkout with uncommitted changes, and small suites with wide intervals.
 
-## 🚀 Set Up
+## Set up
 You need git and Node 22.13.0 or later. The repository has no dependencies to install.
 ```sh
 git clone https://github.com/josemanosalvas/orchestrator-bench.git
@@ -72,7 +72,7 @@ npm test
 
 CI uses a pinned commit of the extension ([CONTRIBUTING.md](CONTRIBUTING.md#updating-the-pinned-extension-commit)). A run against real models also needs Docker, a checkout of each upstream task source, credentials for the models, and `rg` and `fd` on the path. The [quickstart](docs/guides/quickstart.md) lists them.
 
-## 💽 Usage
+## Usage
 Run the tests, without and with the extension:
 ```sh
 npm test
@@ -101,7 +101,7 @@ node harness/scripts/run-pi-cell.mjs --arm ext-pi --fixture bytefmt --run-id smo
 
 Runs on the real tasks are documented in [harness/swebench/README.md](harness/swebench/README.md) (SWE-bench Pro, SWE-rebench, long and session tasks), [harness/programbench/README.md](harness/programbench/README.md), and, for Claude Code and Antigravity through T3 Code, [docs/guides/t3-runs.md](docs/guides/t3-runs.md).
 
-## ⬇️ Tasks and data
+## Tasks and data
 | Suite | Source | Tasks | Records | Entries |
 |---|---|---|---|---|
 | `swebench-pro-hard51` | SWE-bench Pro V2 (Scale AI), the HARD-51 list at commit `66f9276` | 51 | [`records/swebench-pro/`](records/swebench-pro/) | [`experiments/swebench-pro-hard51/`](experiments/swebench-pro-hard51/) |
@@ -113,10 +113,10 @@ Runs on the real tasks are documented in [harness/swebench/README.md](harness/sw
 
 Nothing from an upstream benchmark is redistributed. Records hold ids, counts and sha256 hashes, not patches, test output or transcripts. [docs/guides/tasks.md](docs/guides/tasks.md) describes each source, [records/README.md](records/README.md) each record, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) each upstream and its licence.
 
-## 💫 Contributions
+## Contributions
 Issues and pull requests are welcome. To add a configuration, open a "new configuration" issue first, then follow [docs/guides/configurations.md](docs/guides/configurations.md). [CONTRIBUTING.md](CONTRIBUTING.md) says how to run the checks and which files are generated.
 
-## ✍️ Citation & licence
+## Citation and licence
 MIT licence. Check [`LICENSE`](LICENSE). Upstream task content keeps its own licences and is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 If you use this benchmark or its results, please cite it. [`CITATION.cff`](CITATION.cff) has the same information.
