@@ -39,7 +39,8 @@ To move the pin:
 
 1. Check out the new commit of the extension and run `npm ci` in it.
 2. Run `PI_ORCHESTRATOR_MODE_DIR=<checkout> npm test` here and fix what fails.
-3. Change `EXTENSION_COMMIT` and say in the pull request why the pin moved.
+3. Change `EXTENSION_COMMIT`, and the same commit in the `checkout` line of this file, the README and the quickstart. A test fails while a document names another commit.
+4. Say in the pull request why the pin moved.
 
 The pin affects the tests only. Each run record names the extension commit that run used.
 

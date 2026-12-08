@@ -29,10 +29,13 @@ Three tests are skipped without the extension, that is, when `PI_ORCHESTRATOR_MO
 
 ```sh
 git clone https://github.com/josemanosalvas/pi-orchestrator-mode.git ../pi-orchestrator-mode
+git -C ../pi-orchestrator-mode checkout e246eb328fb49e5b6a845633e5ff669b568549e6
 npm ci --prefix ../pi-orchestrator-mode
 export PI_ORCHESTRATOR_MODE_DIR=$PWD/../pi-orchestrator-mode
 npm test
 ```
+
+The second command checks out the commit of the extension that CI tests against, the one [CONTRIBUTING.md](../../CONTRIBUTING.md#updating-the-pinned-extension-commit) pins. The extension's `main` can be ahead of it. To try another commit, check that one out instead; the tests are known to pass at the pinned commit only.
 
 Use Node 22.19.0 or later for this step. On an older Node, Pi does not start, and with the variable set the three tests fail instead of skipping.
 

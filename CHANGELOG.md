@@ -25,6 +25,7 @@ All notable changes to this repository are listed here. The format follows [Keep
 ### Fixed
 
 - The quickstart and the pull-request template said four tests need the extension; three do.
+- The quickstart and the README cloned the extension at its default branch, which had moved one commit past the commit CI pins. Both now check out the pinned commit, as `CONTRIBUTING.md` did, and a test fails when a document that clones the extension does not check out `EXTENSION_COMMIT` (#1).
 
 ## [0.1.0] - 2026-12-08
 

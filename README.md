@@ -65,12 +65,13 @@ npm test
 The extension under test, [`pi-orchestrator-mode`](https://github.com/josemanosalvas/pi-orchestrator-mode), is optional. Three tests need it. They are skipped when `PI_ORCHESTRATOR_MODE_DIR` is not set, and they fail, not skip, when it is set and the extension or a runnable Pi is missing. To run them, use Node 22.19.0 or later (Pi requires it), clone the extension, install its dependencies, and set `PI_ORCHESTRATOR_MODE_DIR`:
 ```sh
 git clone https://github.com/josemanosalvas/pi-orchestrator-mode.git ../pi-orchestrator-mode
+git -C ../pi-orchestrator-mode checkout e246eb328fb49e5b6a845633e5ff669b568549e6
 npm ci --prefix ../pi-orchestrator-mode
 export PI_ORCHESTRATOR_MODE_DIR=$PWD/../pi-orchestrator-mode
 npm test
 ```
 
-CI uses a pinned commit of the extension ([CONTRIBUTING.md](CONTRIBUTING.md#updating-the-pinned-extension-commit)). A run against real models also needs Docker, a checkout of each upstream task source, credentials for the models, and `rg` and `fd` on the path. The [quickstart](docs/guides/quickstart.md) lists them.
+The second command checks out the commit of the extension that CI tests against ([CONTRIBUTING.md](CONTRIBUTING.md#updating-the-pinned-extension-commit)); the extension's `main` can be ahead of it. A run against real models also needs Docker, a checkout of each upstream task source, credentials for the models, and `rg` and `fd` on the path. The [quickstart](docs/guides/quickstart.md) lists them.
 
 ## Usage
 Run the tests, without and with the extension:

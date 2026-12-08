@@ -4,7 +4,7 @@
 // and what is there must agree with its source, named in each test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONFIG_DIR } from '../lib/paths.mjs';
 import { REPO_ROOT } from '../lib/pins.mjs';
@@ -48,4 +48,24 @@ test('arms: model ids, effort and thinking levels in the fixture report\'s arm l
     }
     assert.ok(seen > 0, `${REPORT_FILE}: the line for arm ${arm.id} names none of its models (${own.join(', ')})`);
   }
+});
+
+test('extension pin: every document that clones the extension checks out the commit CI pins', () => {
+  const WORKFLOW = '.github/workflows/check.yml';
+  const pin = readFileSync(join(REPO_ROOT, WORKFLOW), 'utf8').match(/^ +EXTENSION_COMMIT: ([0-9a-f]{40})$/m)?.[1];
+  assert.ok(pin, `${WORKFLOW}: expected a line "EXTENSION_COMMIT: <40 hex digits>"`);
+  const docs = ['README.md', 'CONTRIBUTING.md', ...readdirSync(join(REPO_ROOT, 'docs'), { recursive: true }).filter((p) => p.endsWith('.md')).map((p) => join('docs', p))];
+  const problems = [];
+  let clones = 0;
+  for (const doc of docs) {
+    const lines = readFileSync(join(REPO_ROOT, doc), 'utf8').split('\n');
+    lines.forEach((line, i) => {
+      if (!/^git clone \S*\/pi-orchestrator-mode(\.git)? /.test(line)) return;
+      clones++;
+      const want = `git -C ../pi-orchestrator-mode checkout ${pin}`;
+      if (lines[i + 1] !== want) problems.push(`${doc}:${i + 2}: expected "${want}" after the clone, found "${lines[i + 1]}"`);
+    });
+  }
+  assert.ok(clones > 0, 'no document clones the extension; this check reads nothing');
+  assert.deepEqual(problems, [], `a document clones the extension without checking out EXTENSION_COMMIT of ${WORKFLOW}:\n${problems.join('\n')}`);
 });
