@@ -8,7 +8,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { homedir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { cleanEnv, git, parseArgs, parseJsonl, sh } from '../lib/util.mjs';
+import { cleanEnv, git, parseArgs, parseJsonl, sh } from '../../harness/lib/util.mjs';
 
 export { cleanEnv, git, parseArgs, parseJsonl, sh };
 

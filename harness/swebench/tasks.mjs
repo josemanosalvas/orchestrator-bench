@@ -1,7 +1,10 @@
 // SWE-bench Pro V2 tasks, read from a local checkout of the benchmark's
 // repository (v2/tasks/<instance_id>/: instruction.md, task.toml, tests/,
 // solution/). The checkout stays outside this repository; only task ids and the
-// checkout's commit are recorded here.
+// checkout's commit are recorded here. Tasks in the same format kept in this
+// repository (tasks/long/, tasks/session/: <instance_id>/ directly under the
+// root, without solution/) are read the same way with the root set to that
+// directory.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -10,7 +13,7 @@ import { sh } from '../lib/util.mjs';
 
 export const SBP_ROOT_ENV = 'PLAN_EXECUTE_SBP_ROOT';
 export const DEFAULT_SBP_ROOT = join(homedir(), '.cache', 'sbp', 'SWE-bench_Pro-os');
-export const SETS_DIR = join(dirname(fileURLToPath(import.meta.url)), 'sets');
+export const SETS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'tasks', 'sets');
 
 const ID = /^instance_[A-Za-z0-9_.-]+$/;
 
@@ -44,8 +47,9 @@ export function parseTaskToml(text) {
 
 export function loadTask(id, { root = sbpRoot() } = {}) {
   if (!ID.test(id)) throw new Error(`invalid task id: ${id}`);
-  const dir = join(root, 'v2', 'tasks', id);
-  if (!existsSync(join(dir, 'task.toml'))) throw new Error(`task ${id} not found under ${join(root, 'v2', 'tasks')} (set ${SBP_ROOT_ENV} to the SWE-bench Pro checkout)`);
+  const nested = join(root, 'v2', 'tasks', id);
+  const dir = existsSync(join(nested, 'task.toml')) || !existsSync(join(root, id, 'task.toml')) ? nested : join(root, id);
+  if (!existsSync(join(dir, 'task.toml'))) throw new Error(`task ${id} not found under ${join(root, 'v2', 'tasks')} or ${root} (set ${SBP_ROOT_ENV} to the SWE-bench Pro checkout, or to tasks/long or tasks/session of this repository)`);
   const toml = parseTaskToml(readFileSync(join(dir, 'task.toml'), 'utf8'));
   const image = toml['environment.docker_image'];
   if (typeof image !== 'string' || !image) throw new Error(`task ${id}: no environment.docker_image in task.toml`);
@@ -71,11 +75,11 @@ export function listTaskIds({ root = sbpRoot() } = {}) {
   return readdirSync(join(root, 'v2', 'tasks')).filter((d) => ID.test(d)).sort();
 }
 
-/** A named task set (sets/<name>.json): `{ name, tasks: [ids], ... }`. */
+/** A named task set (tasks/sets/<name>.json): `{ name, tasks: [ids], ... }`. */
 export function loadSet(name) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error(`invalid set name: ${name}`);
   const set = JSON.parse(readFileSync(join(SETS_DIR, `${name}.json`), 'utf8'));
-  if (set.name !== name || !Array.isArray(set.tasks) || !set.tasks.length) throw new Error(`sets/${name}.json: expected { "name": "${name}", "tasks": [ ... ] }`);
+  if (set.name !== name || !Array.isArray(set.tasks) || !set.tasks.length) throw new Error(`tasks/sets/${name}.json: expected { "name": "${name}", "tasks": [ ... ] }`);
   return set;
 }
 

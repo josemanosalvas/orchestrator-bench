@@ -5,8 +5,12 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const EVALS_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const FIXTURES_DIR = join(EVALS_ROOT, 'fixtures');
+/** The repository root: harness/ (EVALS_ROOT), tasks/, records/, studies/, docs/. */
+export const BENCH_ROOT = resolve(EVALS_ROOT, '..');
+export const FIXTURES_DIR = join(BENCH_ROOT, 'tasks', 'fixtures');
 export const CONFIG_DIR = join(EVALS_ROOT, 'config');
+/** Published fixture records, one directory per study date: records/fixtures/<date>/results.jsonl. */
+export const RECORDS_DIR = join(BENCH_ROOT, 'records', 'fixtures');
 
 const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 
@@ -22,8 +26,8 @@ export function evalsHome(env = process.env) {
     throw new Error(`PLAN_EXECUTE_EVALS_HOME is not set under the test runner; a test must point it at a temporary directory, never the default ${DEFAULT_EVALS_HOME}`);
   }
   const home = resolve(env.PLAN_EXECUTE_EVALS_HOME || DEFAULT_EVALS_HOME);
-  // The repository (one level above evals/) must never contain run state.
-  const repo = resolve(EVALS_ROOT, '..');
+  // The repository must never contain run state.
+  const repo = BENCH_ROOT;
   if (home === repo || home.startsWith(repo + sep)) {
     throw new Error(`evals home must be outside the repository: ${home}`);
   }

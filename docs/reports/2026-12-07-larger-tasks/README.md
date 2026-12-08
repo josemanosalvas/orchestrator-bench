@@ -1,6 +1,6 @@
 # Does a plan-execute pair beat one model working alone?
 
-Runs of 2026-12-05 to 2026-12-07 in Pi 1.7.0, on [SWE-bench Pro](../../swebench/README.md), SWE-rebench and [ProgramBench](../../programbench/README.md) tasks. "A → B" means A plans and B executes with the extension; "A alone" is the same harness with the loop off.
+Runs of 2026-12-05 to 2026-12-07 in Pi 1.7.0, on [SWE-bench Pro](../../../harness/swebench/README.md), SWE-rebench and [ProgramBench](../../../harness/programbench/README.md) tasks. "A → B" means A plans and B executes with the extension; "A alone" is the same harness with the loop off.
 
 ## Answer
 
@@ -37,7 +37,7 @@ The planner came back to review the executor's work in 13 of 152 pair runs on SW
 
 ## SWE-bench Pro, 51 hard tasks
 
-Three runs per arm, except Opus → Luna with one. The tasks are [`hard-51.json`](../../swebench/sets/hard-51.json).
+Three runs per arm, except Opus → Luna with one. The tasks are [`hard-51.json`](../../../tasks/sets/hard-51.json).
 
 | Arm | Resolved, of valid runs | Cost | Judged |
 |---|---|---|---|

@@ -9,7 +9,7 @@ Runs Pi arms on [ProgramBench](https://github.com/facebookresearch/ProgramBench)
 
 ## Run
 
-Clone `facebookresearch/ProgramBench` and `SWE-agent/mini-swe-agent` into `$PLAN_EXECUTE_PB_HOME` (default `~/.cache/pb`), then from `evals/`:
+Clone `facebookresearch/ProgramBench` and `SWE-agent/mini-swe-agent` into `$PLAN_EXECUTE_PB_HOME` (default `~/.cache/pb`), then from `harness/`:
 
 ```sh
 node programbench/pb.mjs prompt                       # the task text every arm gets

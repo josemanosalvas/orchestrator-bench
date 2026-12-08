@@ -16,8 +16,8 @@ test('command verdicts: the heuristic gives every command in the corpus its pinn
 
 test('command verdicts: the corpus reaches every kind of source', () => {
   const files = new Set([...corpus.values()].flat().map((f) => f.split('/').slice(0, 3).join('/')));
-  for (const where of ['evals/test/samples', 'evals/test/pi-faux', 'evals/test/rules.test.mjs', 'extensions/plan-execute/test']) assert.ok(files.has(where), `no command from ${where}`);
-  assert.ok([...corpus.values()].flat().some((f) => /^evals\/fixtures\/[^/]+\/solutions\//.test(f)), 'no command from a fixture solution');
+  for (const where of ['harness/test/samples', 'harness/test/pi-faux', 'harness/test/rules.test.mjs', 'extensions/plan-execute/test']) assert.ok(files.has(where), `no command from ${where}`);
+  assert.ok([...corpus.values()].flat().some((f) => /^tasks\/fixtures\/[^/]+\/solutions\//.test(f)), 'no command from a fixture solution');
   assert.ok(corpus.size > 400, `only ${corpus.size} commands`);
 });
 
@@ -27,7 +27,7 @@ test('command verdicts: a changed verdict is named with the regrade warning; a c
   const { changed, messages } = verdictProblems({ pinned: flipped, corpus });
   assert.deepEqual(changed.map((c) => c.command), ['cat a >> b']);
   assert.match(messages[0], /1 command\(s\) changed verdict:\n {2}"cat a >> b": mutates false -> true/);
-  assert.match(messages[0], /evals\/test\/rules\.test\.mjs/);
+  assert.match(messages[0], /harness\/test\/rules\.test\.mjs/);
   assert.match(messages[0], /a regrade of the published records could differ/);
   assert.match(messages[0], /pin-commands\.mjs --update/);
   const fewer = verdictProblems({ pinned: pinned.slice(1), corpus });

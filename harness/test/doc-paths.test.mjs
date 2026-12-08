@@ -6,8 +6,8 @@
 // the *.test.* files (whose strings are test data), strings in the
 // JSON config files and comments in YAML. A path is looked up from the
 // directory of the file that names it and from each directory above it up to
-// the repository root. Not read: node_modules, evals/fixtures (stimuli, pinned
-// byte for byte) and evals/ablation (experiment records kept as they ran).
+// the repository root. Not read: node_modules, tasks/fixtures (stimuli, pinned
+// byte for byte) and studies/ (experiment records kept as they ran).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import { REPO_ROOT } from '../lib/pins.mjs';
 import { jsTokens } from '../lib/js-literals.mjs';
 
-const SKIP = new Set(['.git', 'node_modules', join('evals', 'fixtures'), join('evals', 'ablation')]);
+const SKIP = new Set(['.git', 'node_modules', join('tasks', 'fixtures'), 'studies']);
 const CODE = /\.(mjs|cjs|js|ts)$/;
 
 function files(dir = REPO_ROOT) {
@@ -38,7 +38,7 @@ export function readerText(rel, src) {
     return [tokens.filter((t) => t.type === 'comment').map((t) => t.value).join('\n'), ...tokens.filter((t) => t.type !== 'comment').map((t) => t.value)];
   }
   if (rel.endsWith('.json')) {
-    if (!rel.startsWith(join('evals', 'config')) && rel !== 'package.json') return [];
+    if (!rel.startsWith(join('harness', 'config')) && rel !== 'package.json') return [];
     const out = [];
     const walk = (v) => { if (typeof v === 'string') out.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
     walk(JSON.parse(src));
@@ -72,7 +72,7 @@ test('doc paths: every .md doc named in a comment, message or --help text exists
       }
     }
   }
-  for (const known of ['extensions/plan-execute/index.ts -> docs/pi-extension.md', 'extensions/plan-execute/test/require-node.mjs -> docs/pi-extension.md', 'evals/scripts/t3-cell.mjs -> docs/t3-runbook.md']) {
+  for (const known of ['extensions/plan-execute/index.ts -> docs/pi-extension.md', 'extensions/plan-execute/test/require-node.mjs -> docs/pi-extension.md', 'harness/scripts/t3-cell.mjs -> docs/t3-runbook.md']) {
     assert.ok(seen.has(known), `the scan no longer sees ${known}; it is broken`);
   }
   assert.deepEqual([...new Set(problems)], [], `doc paths that do not exist (point to where the information now lives, or drop the pointer):\n${[...new Set(problems)].join('\n')}`);
@@ -83,7 +83,7 @@ test('doc paths: the scan reads comments and messages, resolves upwards, and ign
   const src = "// See docs/x.md.\nconst m = 'run --help, or read evals/y.md';\nconst cmd = `cat w/z.md`;\n";
   assert.deepEqual(readerText(join('evals', 'lib', 'a.mjs'), src).flatMap(mdPaths), ['docs/x.md', 'evals/y.md', 'w/z.md']);
   assert.deepEqual(readerText(join('evals', 'test', 'a.test.mjs'), src).flatMap(mdPaths), ['docs/x.md'], 'test strings are data');
-  assert.ok(resolves(join('evals', 'scripts', 't3-cell.mjs'), 'docs/t3-runbook.md'), 'evals/docs/ from evals/scripts/');
+  assert.ok(resolves(join('harness', 'scripts', 't3-cell.mjs'), 'docs/t3-runbook.md'), 'harness/docs/ from harness/scripts/');
   assert.ok(resolves(join('extensions', 'plan-execute', 'index.ts'), 'docs/pi-extension.md'), 'docs/ at the root');
-  assert.ok(!resolves(join('evals', 'lib', 'pi-runner.mjs'), 'docs/pi-runner.md'));
+  assert.ok(!resolves(join('harness', 'lib', 'pi-runner.mjs'), 'docs/pi-runner.md'));
 });

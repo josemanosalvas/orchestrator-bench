@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } fr
 import { dirname, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadFixture } from './fixtures.mjs';
-import { EVALS_ROOT, runPaths } from './paths.mjs';
+import { BENCH_ROOT, runPaths } from './paths.mjs';
 import { git } from './util.mjs';
 
 const GIT_ENV = {
@@ -23,7 +23,7 @@ function isInside(child, parent) {
 export async function setupRun({ fixtureId, runId, arm = null, force = false, env = process.env }) {
   const fx = loadFixture(fixtureId);
   const p = runPaths(runId, env);
-  if (isInside(p.runDir, EVALS_ROOT) || isInside(EVALS_ROOT, p.runDir)) throw new Error('run dir overlaps the evals tree');
+  if (isInside(p.runDir, BENCH_ROOT) || isInside(BENCH_ROOT, p.runDir)) throw new Error('run dir overlaps the benchmark repository');
   if (existsSync(p.runDir) || existsSync(p.toolDir)) {
     if (!force) throw new Error(`run ${runId} already exists at ${p.runDir} (use --force to recreate)`);
     rmSync(p.runDir, { recursive: true, force: true });

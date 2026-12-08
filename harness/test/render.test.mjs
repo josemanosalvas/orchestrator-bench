@@ -94,10 +94,11 @@ const PUBLISHED_NOTE = "Why the counted Pi versions changed: after the first Pi 
 test('published report: renders from its records; env-2 Pi runs count, all 36 env-1 Pi runs are superseded, the v1 ext-pi runs among them', async () => {
   const { readFileSync } = await import('node:fs');
   const { readJsonl } = await import('../lib/util.mjs');
-  const dir = new URL('../results/2026-11-29/', import.meta.url);
-  const recs = readJsonl(new URL('results.jsonl', dir).pathname, { strict: true }).filter((r) => r.schema === 'plan-execute-evals/result@1');
+  const records = new URL('../../records/fixtures/2026-11-29/', import.meta.url);
+  const report = new URL('../../docs/reports/2026-11-29-fixture-study/', import.meta.url);
+  const recs = readJsonl(new URL('results.jsonl', records).pathname, { strict: true }).filter((r) => r.schema === 'plan-execute-evals/result@1');
   const md = renderMarkdown(recs, { note: PUBLISHED_NOTE });
-  assert.equal(md, readFileSync(new URL('results.md', dir), 'utf8'));
+  assert.equal(md, readFileSync(new URL('results.md', report), 'utf8'));
   const { current, groups } = partitionAll(recs);
   const by = Object.fromEntries(groups.map((g) => [g.label.key, g.superseded]));
   assert.equal(by.prompt.length, 0, 'no counted-environment run is of an older prompt version');

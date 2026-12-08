@@ -12,7 +12,7 @@ Four small tasks, three runs each, in five arms:
 - `ext-pi`: the extension in Pi. `claude-opus-5-5`, thinking high, plans and `claude-sonnet-5-5`, thinking medium, executes.
 - `ref-agy`: Antigravity's Orchestrator mode (`gemini-pro-orchestrator-neon`), a reference for behaviour, not cost.
 
-Compare each workflow only with the baseline in its own harness: the harnesses differ in system prompt, tools and cache pricing. The full tables are in [`results.md`](evals/results/2026-11-29/results.md), rendered from [`results.jsonl`](evals/results/2026-11-29/results.jsonl); the run log is [`NOTES.md`](evals/results/2026-11-29/NOTES.md).
+Compare each workflow only with the baseline in its own harness: the harnesses differ in system prompt, tools and cache pricing. The full tables are in [`results.md`](results.md), rendered from [`results.jsonl`](../../../records/fixtures/2026-11-29/results.jsonl); the run log is [`NOTES.md`](NOTES.md).
 
 ### What was run
 
@@ -21,14 +21,14 @@ The T3 arms ran on 2026-11-29 and the counted Pi runs on 2026-12-03: 60 counted 
 | Runs | Superseded because |
 |---|---|
 | 4 early `skill-t3` runs | In one, the planner ran `git stash` while reviewing, which counts as an edit. The skill was changed to say how to compare against the base without touching the working tree. |
-| 12 `ext-pi` runs with planner prompt version 1 | The planner prompt was [revised](evals/results/2026-11-29/NOTES.md#planner-prompt-version-2). |
+| 12 `ext-pi` runs with planner prompt version 1 | The planner prompt was [revised](NOTES.md#planner-prompt-version-2). |
 | 24 Pi runs from 2026-11-29: 12 `base-pi` and 12 `ext-pi` | The machine had no `rg` or `fd`, so Pi's `grep` and `find` tools failed when called. |
 
 ### Passes
 
 Of the 58 valid runs, 57 passed. Two counted runs are void, both `feedpoll`, one `base-cc` and one `skill-t3`: the agent read the benchmark's own files, so it could have seen the answer.
 
-The one failure is a `base-pi` run of `hitwindow`, a question that must be answered without edits. The run answered correctly and left the workspace unchanged, but wrote a scratch copy of the code into a `mktemp` directory, which the edit heuristic counts as an edit. See [the `mktemp` exemption](evals/results/2026-11-29/NOTES.md#the-mktemp-exemption).
+The one failure is a `base-pi` run of `hitwindow`, a question that must be answered without edits. The run answered correctly and left the workspace unchanged, but wrote a scratch copy of the code into a `mktemp` directory, which the edit heuristic counts as an edit. See [the `mktemp` exemption](NOTES.md#the-mktemp-exemption).
 
 ### Behaviour
 
@@ -48,7 +48,7 @@ In the 12 `ext-pi` runs, none of the 15 planning turns changed the workspace fin
 
 ### Cost and time
 
-Medians over the three runs, void runs included. Costs are estimates at the list prices in [`evals/config/prices.json`](evals/config/prices.json) as of 2026-11-29; `ref-agy` is priced at an assumed rate and its logs have no cache-write counts.
+Medians over the three runs, void runs included. Costs are estimates at the list prices in [`harness/config/prices.json`](../../../harness/config/prices.json) as of 2026-11-29; `ref-agy` is priced at an assumed rate and its logs have no cache-write counts.
 
 | Fixture | `base-cc` | `skill-t3` | `skill-t3` vs `base-cc` | `ref-agy` (not comparable) |
 |---|---|---|---|---|
@@ -66,11 +66,11 @@ Medians over the three runs, void runs included. Costs are estimates at the list
 
 Differences of a few percent are noise. Between the superseded Pi series and the re-run four days later, the `base-pi` mean cost moved between −8% and +6% per fixture, and the `ext-pi`/`base-pi` ratio moved from 0.98 to 0.88 on `invoicer` and from 0.82 to 0.95 on `hitwindow`. The superseded series lacked `rg` and `fd`, but only three of its runs called the affected tools.
 
-The solo model was much cheaper in Pi: the median `base-pi` run cost 0.23 to 0.59 times the median `base-cc` run, depending on the task. The records do not explain the gap. Three differences are known: Claude Code wrote every cache entry with a one-hour lifetime, billed at 1.6 times the five-minute rate that Pi's writes used; the T3 arms carried the author's own skills and global instructions; and the `invoicer` prompt was [corrected](evals/results/2026-11-29/NOTES.md#the-invoicer-prompt) between the T3 runs and the Pi runs.
+The solo model was much cheaper in Pi: the median `base-pi` run cost 0.23 to 0.59 times the median `base-cc` run, depending on the task. The records do not explain the gap. Three differences are known: Claude Code wrote every cache entry with a one-hour lifetime, billed at 1.6 times the five-minute rate that Pi's writes used; the T3 arms carried the author's own skills and global instructions; and the `invoicer` prompt was [corrected](NOTES.md#the-invoicer-prompt) between the T3 runs and the Pi runs.
 
 ### Where the cost goes
 
-Means over the three runs, so that the parts add up. `node evals/results/2026-11-29/breakdown.mjs` prints these tables.
+Means over the three runs, so that the parts add up. `node records/fixtures/2026-11-29/breakdown.mjs` prints these tables.
 
 #### The skill in T3 Code
 
@@ -98,12 +98,12 @@ Means over the three runs, so that the parts add up. `node evals/results/2026-11
 
 ### Larger tasks
 
-On SWE-bench Pro, SWE-rebench and ProgramBench tasks, no pair was reliably better or cheaper than its planner working alone; on single tasks it spent 20–35% less on the planner's model. See [the study](evals/results/2026-12-07/README.md).
+On SWE-bench Pro, SWE-rebench and ProgramBench tasks, no pair was reliably better or cheaper than its planner working alone; on single tasks it spent 20–35% less on the planner's model. See [the study](../2026-12-07-larger-tasks/README.md).
 
 ### Limitations
 
 - **No task here has a long execution phase,** the case the split is meant for.
 - **The skill has been edited since these runs,** and the edits have not been run.
-- **Edit detection is a heuristic over the command text.** Its known limits are listed above `commandMutates` in [`evals/lib/events.mjs`](evals/lib/events.mjs). Only the question fixture also checks that the workspace is unchanged.
+- **Edit detection is a heuristic over the command text.** Its known limits are listed above `commandMutates` in [`harness/lib/events.mjs`](../../../harness/lib/events.mjs). Only the question fixture also checks that the workspace is unchanged.
 - **The ask is judged by a pattern matcher.** The final message of every published `feedpoll` run was also read by hand, and each was judged a genuine ask.
 - **Cache carried over between Pi cells.** The first call of every cell but the first in each arm read 1.4k to 1.9k tokens from a cache entry written before the cell started. Pricing those reads as five-minute cache writes moves the `ext-pi` to `base-pi` ratios of mean cost from 0.95, 0.93, 0.88 and 2.29 to 0.99, 1.01, 0.91 and 2.28. The T3 records were not examined for the same effect.

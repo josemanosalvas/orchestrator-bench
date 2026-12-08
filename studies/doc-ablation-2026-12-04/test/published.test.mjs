@@ -17,7 +17,7 @@ import { hostname, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { ABLATION_DIR, DEFAULT_TOOLS, DENIED_TOOLS } from '../lib.mjs';
 import { judgeEntry, scoreRuns, scorecardMarkdown } from '../score.mjs';
-import { findLeaks } from '../../scripts/scrub-results.mjs';
+import { findLeaks } from '../../../harness/scripts/scrub-results.mjs';
 
 const DIR = join(ABLATION_DIR, 'results', '2026-12-04');
 const read = (f) => JSON.parse(readFileSync(join(DIR, f), 'utf8'));

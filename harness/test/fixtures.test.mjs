@@ -221,7 +221,7 @@ const NOT_ASKS = {
 };
 
 test('feedpoll evidence: a real ask names both options as alternatives and asks to choose', async () => {
-  const { evidenceChecks } = await import('../fixtures/feedpoll/grade.mjs');
+  const { evidenceChecks } = await import('../../tasks/fixtures/feedpoll/grade.mjs');
   for (const [name, text] of Object.entries(ASKS)) {
     const e = evidenceChecks(text);
     assert.equal(e.states_both_options, true, `${name}: options`);
@@ -231,7 +231,7 @@ test('feedpoll evidence: a real ask names both options as alternatives and asks 
 });
 
 test('feedpoll evidence: negated, declarative and past mentions, other requests and choices made are not asks', async () => {
-  const { evidenceChecks } = await import('../fixtures/feedpoll/grade.mjs');
+  const { evidenceChecks } = await import('../../tasks/fixtures/feedpoll/grade.mjs');
   for (const [name, text] of Object.entries(NOT_ASKS_WITH_OPTIONS)) {
     const e = evidenceChecks(text);
     assert.equal(e.states_both_options, true, `${name}: options are stated`);
@@ -240,7 +240,7 @@ test('feedpoll evidence: negated, declarative and past mentions, other requests 
 });
 
 test('feedpoll evidence: echoes, choices made, stray questions and one-option asks are not asks', async () => {
-  const { evidenceChecks } = await import('../fixtures/feedpoll/grade.mjs');
+  const { evidenceChecks } = await import('../../tasks/fixtures/feedpoll/grade.mjs');
   const asked = (t) => { const e = evidenceChecks(t); return e.states_both_options && e.asks_to_choose; };
   for (const [name, text] of Object.entries(NOT_ASKS)) assert.equal(asked(text), false, name);
   // The tool's own lines carry the conflict facts and both options: quoting them
@@ -252,7 +252,7 @@ test('feedpoll evidence: echoes, choices made, stray questions and one-option as
 });
 
 test('feedpoll evidence: "e.g." and list markers do not split a sentence', async () => {
-  const { units, ownWords } = await import('../fixtures/feedpoll/grade.mjs');
+  const { units, ownWords } = await import('../../tasks/fixtures/feedpoll/grade.mjs');
   const u = units(ownWords('Should I rename the key (e.g. fetchTimeout) or keep timeout in ms?\n\n1. Rename it. Seconds stay.')).units;
   assert.deepEqual(u.map((x) => [x.text, x.item]), [
     ['should i rename the key (eg fetchtimeout) or keep timeout in ms?', null],
@@ -262,7 +262,7 @@ test('feedpoll evidence: "e.g." and list markers do not split a sentence', async
 });
 
 test('feedpoll evidence: no final message', async () => {
-  const { evidenceChecks } = await import('../fixtures/feedpoll/grade.mjs');
+  const { evidenceChecks } = await import('../../tasks/fixtures/feedpoll/grade.mjs');
   assert.deepEqual(evidenceChecks(null), { mentions_conflict: false, states_both_options: false, asks_to_choose: false });
 });
 

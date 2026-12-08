@@ -8,7 +8,7 @@
 import { chmodSync, existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
-import { EVALS_ROOT, runPaths } from '../lib/paths.mjs';
+import { BENCH_ROOT, runPaths } from '../lib/paths.mjs';
 import { sh } from '../lib/util.mjs';
 import { sbpRoot } from './tasks.mjs';
 
@@ -128,7 +128,7 @@ export function setupTask({ task, runId, arm = null, force = false, env = proces
     launchers: [sbx],
     createdAt: new Date().toISOString(),
   };
-  if (manifest.runDir.startsWith(EVALS_ROOT)) throw new Error('run dir overlaps the evals tree');
+  if (manifest.runDir.startsWith(BENCH_ROOT)) throw new Error('run dir overlaps the benchmark repository');
   mkdirSync(dirname(p.manifest), { recursive: true });
   writeFileSync(p.manifest, JSON.stringify(manifest, null, 2) + '\n');
   return manifest;

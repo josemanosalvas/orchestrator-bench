@@ -10,7 +10,7 @@ import { piModels } from '../../lib/pi-runner.mjs';
 import { launchersFor } from '../../lib/telemetry/internals.mjs';
 import { aggregateWithCosts, estimateCost } from '../../lib/telemetry/cost.mjs';
 import { SBP_PRICES, buildRecord, webCalls } from '../record.mjs';
-import { SANDBOX_NOTE, loadSet, parseTaskToml, taskPrompt } from '../tasks.mjs';
+import { SANDBOX_NOTE, loadSet, loadTask, parseTaskToml, taskPrompt } from '../tasks.mjs';
 import { SBX_CONFIG, SBX_SCRIPT, collectPatch } from '../workspace.mjs';
 import { testSummary } from '../replay.mjs';
 import { repoVersion } from '../versions.mjs';
@@ -52,6 +52,19 @@ test('pilot set: three task ids', () => {
   const set = loadSet('pilot-1');
   assert.equal(set.tasks.length, 3);
   for (const id of set.tasks) assert.match(id, /^instance_/);
+});
+
+test('in-repo tasks: tasks/long and tasks/session load with the root set to that directory', () => {
+  const repo = fileURLToPath(new URL('../../../', import.meta.url));
+  for (const [kind, id] of [['long', 'instance_flipt-io__flipt-long-typed-notfound'], ['session', 'instance_flipt-io__flipt-session-1']]) {
+    const t = loadTask(id, { root: join(repo, 'tasks', kind) });
+    assert.equal(t.dir, join(repo, 'tasks', kind, id));
+    assert.equal(t.repo, 'flipt-io');
+    assert.match(t.image, /^ghcr\.io\/scaleapi\/swe-bench_pro-v2:/);
+    assert.equal(t.agentTimeoutSec, 5400);
+    assert.match(taskPrompt(t.instruction), /available in the project directory/);
+  }
+  assert.throws(() => loadTask('instance_nope', { root: join(repo, 'tasks', 'long') }), /not found under .*tasks\/long/);
 });
 
 test('collectPatch: counts edits, new files and commits against the base tree, ignored files excluded', () => {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Where the protocol arms' extra cost goes, per fixture, from results.jsonl here.
-//   node evals/results/2026-11-29/breakdown.mjs [--env-version 1] [--prompt-version 1]
+//   node records/fixtures/2026-11-29/breakdown.mjs [--env-version 1] [--prompt-version 1]
 //
 // The Pi figures use the counted Pi records: the newest environment version
 // (`variant.env_version`) and, for ext-pi, the newest extension prompt version
@@ -34,10 +34,10 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { envVersionOf, median, partitionAll, partitionVersions, promptVersionOf } from '../../lib/render.mjs';
+import { envVersionOf, median, partitionAll, partitionVersions, promptVersionOf } from '../../../harness/lib/render.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const prices = JSON.parse(readFileSync(join(here, '..', '..', 'config', 'prices.json'), 'utf8'));
+const prices = JSON.parse(readFileSync(join(here, '..', '..', '..', 'harness', 'config', 'prices.json'), 'utf8'));
 const all = readFileSync(join(here, 'results.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 const { current: counted } = partitionAll(all);
 const flag = (name) => { const i = process.argv.indexOf(name); return i === -1 ? null : Number(process.argv[i + 1]); };

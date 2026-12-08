@@ -5,7 +5,8 @@
 // means a regrade of the published records could differ.
 //
 // Where commands are, as the graders read them:
-//   - JSON and JSONL files under test/, fixtures/ and results/: the value of
+//   - JSON and JSONL files under harness/test/, tasks/fixtures/ and
+//     records/fixtures/: the value of
 //     every `command`, `cmd` or `CommandLine` key (an array is joined with
 //     spaces, as simulate.mjs and the Codex normaliser join it; a JSON-encoded
 //     string literal is decoded, as the Antigravity normaliser does), also
@@ -13,8 +14,8 @@
 //     This covers the provider transcript samples (test/samples/), the scripted
 //     Pi runs (test/pi-faux/) and the fixture solutions' `run` steps. The
 //     published result records hold no command text (lib/events.mjs stores
-//     none), so results/ adds nothing today.
-//   - Test sources (test/*.test.mjs): string literals passed straight to
+//     none), so records/fixtures/ adds nothing today.
+//   - Test sources (harness/test/*.test.mjs): string literals passed straight to
 //     commandMutates, commandSyncOnly or execFlags, literals at a `command`,
 //     `cmd` or `CommandLine` key, and the literals of an array that a
 //     `for (const c of [...])` loop hands to one of those functions. Template
@@ -27,11 +28,12 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { commandMutates, commandSyncOnly } from './events.mjs';
-import { EVALS_ROOT } from './paths.mjs';
+import { BENCH_ROOT, EVALS_ROOT } from './paths.mjs';
 import { REPO_ROOT } from './pins.mjs';
 import { closingBracket, codeOnly, jsTokens } from './js-literals.mjs';
 
-export const CORPUS_DIRS = ['test', 'fixtures', 'results'];
+/** Where the corpus is read, relative to the repository root. */
+export const CORPUS_DIRS = ['harness/test', 'tasks/fixtures', 'records/fixtures'];
 export const GUARD_TESTS = join(REPO_ROOT, 'extensions', 'plan-execute', 'test', 'guard.test.ts');
 export const VERDICTS_FILE = join(EVALS_ROOT, 'test', 'golden', 'command-verdicts.json');
 export const VERDICTS_SCHEMA = 'plan-execute-evals/command-verdicts@1';
@@ -119,12 +121,12 @@ export function guardTableCommands(src) {
 }
 
 /** Map of command -> sorted list of the files (relative to the repository root) it appears in. */
-export function collectCommands(root = EVALS_ROOT, guardTests = GUARD_TESTS) {
+export function collectCommands(root = BENCH_ROOT, guardTests = GUARD_TESTS) {
   const found = new Map();
   const add = (cmd, file) => {
     if (typeof cmd !== 'string' || !cmd.trim()) return;
     if (!found.has(cmd)) found.set(cmd, new Set());
-    found.get(cmd).add(posix(relative(join(root, '..'), file)));
+    found.get(cmd).add(posix(relative(root, file)));
   };
   for (const d of CORPUS_DIRS) {
     const dir = join(root, d);
@@ -140,7 +142,7 @@ export function collectCommands(root = EVALS_ROOT, guardTests = GUARD_TESTS) {
           if (!line.trim()) continue;
           try { for (const c of jsonCommands(JSON.parse(line))) add(c, f); } catch { /* a torn line holds no command we can read */ }
         }
-      } else if (d === 'test' && /\.test\.mjs$/.test(f) && f !== SELF_TEST) {
+      } else if (d === 'harness/test' && /\.test\.mjs$/.test(f) && f !== SELF_TEST) {
         for (const c of sourceCommands(readFileSync(f, 'utf8'))) add(c, f);
       }
     }
@@ -171,14 +173,14 @@ export function readVerdicts(file = VERDICTS_FILE) {
   return v.commands;
 }
 
-const REGRADE = 'A changed verdict means a regrade of the published records could differ: the heuristic decides `mutates` and `registry_sync` on every exec event, which feed the edit counts and the rule checks. If the change is intended, regrade the archived runs and compare with results/, then record the new verdicts with `node scripts/pin-commands.mjs --update`.';
+const REGRADE = 'A changed verdict means a regrade of the published records could differ: the heuristic decides `mutates` and `registry_sync` on every exec event, which feed the edit counts and the rule checks. If the change is intended, regrade the archived runs and compare with records/fixtures/, then record the new verdicts with `node scripts/pin-commands.mjs --update`.';
 
 /**
  * Everything that differs between the pinned table and the heuristic's answers on the
  * current corpus, as { changed, added, removed, messages } ([] messages when all hold).
  */
 export function verdictProblems({ pinned = readVerdicts(), corpus = collectCommands() } = {}) {
-  if (!pinned) return { changed: [], added: [], removed: [], messages: [`${relative(EVALS_ROOT, VERDICTS_FILE)} is missing; record it with \`node scripts/pin-commands.mjs --update\`.`] };
+  if (!pinned) return { changed: [], added: [], removed: [], messages: [`${relative(BENCH_ROOT, VERDICTS_FILE)} is missing; record it with \`node scripts/pin-commands.mjs --update\`.`] };
   const now = new Map(verdicts(corpus.keys()).map((r) => [r.command, r]));
   const old = new Map(pinned.map((r) => [r.command, r]));
   const changed = [], added = [], removed = [];

@@ -9,7 +9,7 @@
 // `commandMutates` and `commandSyncOnly` (lib/events.mjs). A changed verdict
 // means a regrade of the published records could differ: --update is for a
 // deliberate change to the heuristic, after the archived runs were regraded and
-// compared with results/.
+// compared with records/fixtures/.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { VERDICTS_FILE, collectCommands, formatVerdicts, verdictProblems, verdicts } from '../lib/command-corpus.mjs';

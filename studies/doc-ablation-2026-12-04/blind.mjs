@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, s
 import { homedir, userInfo } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { isMain, parseArgs, parseStream, readJson, under, usage, writeJson } from './lib.mjs';
-import { hasNameToken } from '../lib/util.mjs';
+import { hasNameToken } from '../../harness/lib/util.mjs';
 
 const HELP = `
 usage: blind.mjs --runs <runs.json> --judge <dir> --sealed <file> [--scan <file>] [--prereg <prereg.json>]

@@ -10,14 +10,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { EVALS_ROOT } from '../lib/paths.mjs';
+import { RECORDS_DIR } from '../lib/paths.mjs';
 import { REPO_ROOT } from '../lib/pins.mjs';
 import { requireDoc, requireTable, tables } from '../lib/markdown.mjs';
 import { isVoid, partitionAll, renderMarkdown } from '../lib/render.mjs';
 import { readJsonl } from '../lib/util.mjs';
 
 const README = requireDoc(join(REPO_ROOT, 'README.md'));
-const DIR = join(EVALS_ROOT, 'results', '2026-11-29');
+const DIR = join(RECORDS_DIR, '2026-11-29');
 const all = readJsonl(join(DIR, 'results.jsonl'), { strict: true }).filter((r) => r.schema === 'plan-execute-evals/result@1');
 const { current: counted } = partitionAll(all);
 const rendered = renderMarkdown(all);

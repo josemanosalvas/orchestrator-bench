@@ -9,7 +9,7 @@ Runs the benchmark's arms on [SWE-bench Pro V2](https://github.com/scaleapi/SWE-
 
 ## Run
 
-Clone the benchmark outside this repository (`$PLAN_EXECUTE_SBP_ROOT`, default `~/.cache/sbp/SWE-bench_Pro-os`), then from `evals/`:
+Clone the benchmark outside this repository (`$PLAN_EXECUTE_SBP_ROOT`, default `~/.cache/sbp/SWE-bench_Pro-os`), then from `harness/`:
 
 ```sh
 node swebench/sbp.mjs gate --set pilot-1     # reference patch resolves, empty patch does not

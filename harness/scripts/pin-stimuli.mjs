@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Check or record the hashes of the benchmark stimuli the published results were measured on.
 //   node scripts/pin-stimuli.mjs --check     exit 1 and name every changed, added or removed fixture file
-//   node scripts/pin-stimuli.mjs --update    rewrite results/2026-11-29/stimuli.sha256 from the fixtures on disk
+//   node scripts/pin-stimuli.mjs --update    rewrite records/fixtures/2026-11-29/stimuli.sha256 from the fixtures on disk
 //
 // Every file under fixtures/ counts (project, prompt, hidden tests, grader, setup hook,
 // tool, solutions, fixture.json). Changing any of them
 // invalidates the published results; --update is for a deliberate change only, with
-// the results to be re-run. The manifest also works with `sha256sum -c` from evals/.
+// the results to be re-run. The manifest also works with `sha256sum -c` from tasks/.
 import { writeFileSync } from 'node:fs';
 import { STIMULI_FILE, formatStimuliManifest, stimulusHashes, stimulusProblems } from '../lib/pins.mjs';
 import { parseArgs } from '../lib/util.mjs';

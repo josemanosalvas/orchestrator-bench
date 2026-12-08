@@ -2,8 +2,8 @@
 // directory exists and, for a link into a Markdown file, the anchor is one of
 // its headings. A Markdown file that is absent has no links to check; a link
 // to a file that is absent fails. Not checked as sources (links into them
-// are): fixtures, which are stimuli; evals/ablation/, experiment records
-// kept as they ran; and the rendered reports results/<date>/results.md, which are
+// are): tasks/fixtures/, which are stimuli; studies/, experiment records
+// kept as they ran; and the rendered reports docs/reports/<study>/results.md, which are
 // published data, pinned byte for byte by test/render.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,14 +13,14 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { REPO_ROOT } from '../lib/pins.mjs';
 import { anchors, links, readDoc } from '../lib/markdown.mjs';
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', join('evals', 'fixtures'), join('evals', 'ablation')]);
+const SKIP_DIRS = new Set(['.git', 'node_modules', join('tasks', 'fixtures'), 'studies']);
 
 function markdownFiles(dir = REPO_ROOT) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
     const p = join(dir, d.name);
     const rel = relative(REPO_ROOT, p);
     if (d.isDirectory()) return SKIP_DIRS.has(rel) || SKIP_DIRS.has(d.name) ? [] : markdownFiles(p);
-    if (/^evals\/results\/[^/]+\/results\.md$/.test(rel.split(sep).join('/'))) return [];
+    if (/^docs\/reports\/[^/]+\/results\.md$/.test(rel.split(sep).join('/'))) return [];
     return d.name.endsWith('.md') ? [p] : [];
   });
 }

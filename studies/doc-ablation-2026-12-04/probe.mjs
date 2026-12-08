@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, isAbsolute, join, normalize, resolve } from 'node:path';
-import { globToRegExp } from '../lib/util.mjs';
+import { globToRegExp } from '../../harness/lib/util.mjs';
 import { DEFAULT_TIMEOUT_S, loadTask } from './task.mjs';
 import { assertOutsideGit, cacheRoot, cleanEnv, copyTree, git, installDeps, isMain, listFiles, lockHash, parseArgs, readJson, usage, writeJson } from './lib.mjs';
 

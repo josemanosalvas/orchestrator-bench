@@ -1,6 +1,6 @@
 # Notes on the 2026-11-29 results
 
-Run log for the [results](../../../README.md#results). Times are UTC.
+Run log for the [results](README.md#results). Times are UTC.
 
 ## The `invoicer` prompt
 
@@ -39,7 +39,7 @@ All 100 records in `results.jsonl` were regraded from their saved run data on 20
 
 ### The `mktemp` exemption
 
-The failing run is `base-pi` `hitwindow` r3, and the check is `rule_no_handoff_or_edit`; the [results](../../../README.md#passes) say what it did.
+The failing run is `base-pi` `hitwindow` r3, and the check is `rule_no_handoff_or_edit`; the [results](README.md#passes) say what it did.
 
 The edit heuristic recognises a temp path only when it is written out literally, such as `/tmp/…` or `$TMPDIR/…`. An exemption for `mktemp` paths was tried and withdrawn, because reviewers found commands it treated as temporary that wrote into the workspace.
 

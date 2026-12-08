@@ -1,0 +1,12 @@
+{
+  "name": "orchestrator-bench",
+  "private": true,
+  "description": "Benchmark: a planner model paired with a smaller executor against a single large model on agentic coding tasks.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "test": "node --test \"harness/**/*.test.mjs\" \"studies/**/*.test.mjs\" \"tasks/fixtures/*/project/test/*.test.js\""
+  }
+}

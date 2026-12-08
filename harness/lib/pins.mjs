@@ -1,18 +1,18 @@
 // Content pins for what the published results measured.
 //
 // Stimuli: every file under fixtures/ (project, prompt, hidden tests, grader,
-// setup hook, tool, solutions, fixture.json), hashed into results/2026-11-29/stimuli.sha256 (`sha256sum -c` format).
+// setup hook, tool, solutions, fixture.json), hashed into records/fixtures/2026-11-29/stimuli.sha256 (`sha256sum -c` format).
 // Versions: the Pi extension's prompt files are pinned next to the ext-pi
 // arm's `prompt_version`, the skill's files next to the skill-t3 arm's
 // `skill_version`, both in config/arms.json.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { EVALS_ROOT, FIXTURES_DIR } from './paths.mjs';
+import { BENCH_ROOT, EVALS_ROOT, FIXTURES_DIR, RECORDS_DIR } from './paths.mjs';
 import { readJsonl } from './util.mjs';
 
-export const REPO_ROOT = join(EVALS_ROOT, '..');
-export const STIMULI_FILE = join(EVALS_ROOT, 'results', '2026-11-29', 'stimuli.sha256');
+export const REPO_ROOT = BENCH_ROOT;
+export const STIMULI_FILE = join(RECORDS_DIR, '2026-11-29', 'stimuli.sha256');
 export const ARMS_FILE = join(EVALS_ROOT, 'config', 'arms.json');
 export const PROMPTS_DIR = join(REPO_ROOT, 'extensions', 'plan-execute', 'prompts');
 export const SKILL_DIR = join(REPO_ROOT, 'skills', 'plan-execute');
@@ -83,8 +83,8 @@ export function builtinPromptHashes(dir = PROMPTS_DIR) {
   };
 }
 
-/** Every published result record, from results/<date>/results.jsonl. */
-export function publishedRecords(resultsDir = join(EVALS_ROOT, 'results')) {
+/** Every published result record, from records/fixtures/<date>/results.jsonl. */
+export function publishedRecords(resultsDir = RECORDS_DIR) {
   return readdirSync(resultsDir, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(resultsDir, d.name, 'results.jsonl')))
     .flatMap((d) => readJsonl(join(resultsDir, d.name, 'results.jsonl'), { strict: true }));
@@ -153,9 +153,9 @@ export function updateVersionPins({ cfg = readArmsFile(), records = publishedRec
 
 /** Everything wrong with the stimuli manifest, as messages ([] when every fixture file matches). */
 export function stimulusProblems({ pinned = readStimuliManifest(), actual = stimulusHashes() } = {}) {
-  if (!pinned) return [`${relative(EVALS_ROOT, STIMULI_FILE)} is missing; record it with \`node scripts/pin-stimuli.mjs --update\`.`];
+  if (!pinned) return [`${relative(BENCH_ROOT, STIMULI_FILE)} is missing; record it with \`node scripts/pin-stimuli.mjs --update\`.`];
   const diff = diffHashes(pinned, actual);
   return diff.length
-    ? [`fixture files differ from the stimuli the results in results/2026-11-29/ were measured on (${diff.join('; ')}). Editing a fixture's project, prompt, hidden tests, grader, setup, tool or solutions invalidates the published results: restore the files. Only for a deliberate change, with the results to be re-run, record it with \`node scripts/pin-stimuli.mjs --update\`.`]
+    ? [`fixture files differ from the stimuli the results in records/fixtures/2026-11-29/ were measured on (${diff.join('; ')}). Editing a fixture's project, prompt, hidden tests, grader, setup, tool or solutions invalidates the published results: restore the files. Only for a deliberate change, with the results to be re-run, record it with \`node scripts/pin-stimuli.mjs --update\`.`]
     : [];
 }
