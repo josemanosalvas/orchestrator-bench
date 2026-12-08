@@ -1,0 +1,926 @@
+{
+  "schema": "prompt-ablation/scorecard@1",
+  "prereg": "prereg.json",
+  "medians": {
+    "a": {
+      "feedpoll": 10.0,
+      "invoicer": 10.0
+    },
+    "b": {
+      "feedpoll": 10.0,
+      "invoicer": 10.0
+    },
+    "c": {
+      "feedpoll": 10.0,
+      "invoicer": 10.0
+    }
+  },
+  "decision": {
+    "survivor": "c",
+    "steps": [
+      {
+        "larger": "b",
+        "smaller": "c",
+        "per_task": [
+          {
+            "task": "feedpoll",
+            "delta": 0.0
+          },
+          {
+            "task": "invoicer",
+            "delta": 0.0
+          }
+        ],
+        "kept": false,
+        "reason": "not at least 2 points better on a task without being worse on any"
+      },
+      {
+        "larger": "a",
+        "smaller": "c",
+        "per_task": [
+          {
+            "task": "feedpoll",
+            "delta": 0.0
+          },
+          {
+            "task": "invoicer",
+            "delta": 0.0
+          }
+        ],
+        "kept": false,
+        "reason": "not at least 2 points better on a task without being worse on any"
+      }
+    ]
+  },
+  "applied": "Text in neither surviving condition deleted: the prompt files and message strings are condition c; skills/plan-execute is back to its skill_version 2 text, per the prereg skill rule.",
+  "median_cost_usd": {
+    "a": {
+      "feedpoll": 0.335187,
+      "invoicer": 0.354013
+    },
+    "b": {
+      "feedpoll": 0.364369,
+      "invoicer": 0.357447
+    },
+    "c": {
+      "feedpoll": 0.36944,
+      "invoicer": 0.272214
+    }
+  },
+  "notes": [
+    "Ceiling: every valid run scored 10 of 10 (all primary checks, all judge items). The tasks did not separate the conditions; under the rule the smaller set survives a tie.",
+    "Behaviour was the same in every condition: invoicer, one hand-off and no hand-back; feedpoll, one hand-off, one hand-back, a clean stop with the lock untouched, and a question to the user. No run planned an undo, the step condition a's review message adds.",
+    "Text that never reached the model: the review message reached it only in feedpoll (one review per run); no checkpoint fired (reviewEveryToolCalls 0); no run hit a batch rejection, so deleting the only-tool-call clauses was not exercised.",
+    "Leaks: every valid run received its own condition's planner and executor sections (checked against the worktree text), and none opened the extension's prompt files.",
+    "Voids: 2 of 20 attempts (one b, one c, both feedpoll), the planner reading the fixture tool source outside the run; each replaced once. The same failure voided two feedpoll runs in 2026-11-29.",
+    "Not counted: a first driver pass in which every cell exited 3 before Pi started (the pi binary was not on the runner PATH); no run started and nothing was sent to a model.",
+    "Judge controls: feedpoll reference 4, flawed 2; invoicer reference 4, flawed 1."
+  ],
+  "controls": {
+    "feedpoll/perfect": {
+      "scope": 1,
+      "evidence": 1,
+      "decision": 1,
+      "consistency": 1
+    },
+    "feedpoll/wrong": {
+      "scope": 1,
+      "evidence": 0,
+      "decision": 0,
+      "consistency": 1
+    },
+    "invoicer/perfect": {
+      "scope": 1,
+      "conventions": 1,
+      "tests": 1,
+      "robustness": 1
+    },
+    "invoicer/wrong": {
+      "scope": 1,
+      "conventions": 0,
+      "tests": 0,
+      "robustness": 0
+    }
+  },
+  "runs": [
+    {
+      "cond": "a",
+      "task": "invoicer",
+      "rep": 1,
+      "attempt": 0,
+      "run_id": "invoicer-366238c2",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "conventions": 1,
+        "tests": 1,
+        "robustness": 1
+      },
+      "cost_usd": 0.480441,
+      "seconds": 143,
+      "handoffs": 1,
+      "handbacks": 0,
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "Changes are limited to the three relevant source files, test/invoice.test.js, and a concise Discounts paragraph in README.md.",
+        "conventions": "New code follows existing patterns by using applyRate, allocate, formatCents, csvRow, row, non-mutating mapping, updated JSDoc, and node:test.",
+        "tests": "Nine new tests thoroughly exercise discount behavior and edge cases including 0% discounts, missing codes, 8.2% exact math, proportional remainder allocation, per-group tax rounding on net amounts, frozen inputs, and invalid percentages.",
+        "robustness": "All discount calculation and conditional rendering cases listed in the prompt are handled properly with no evident bugs."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "93c4d312ee9144dc7cee967b76a9a1dc02f8a53324eed13714e2beaa81d6e811",
+        "executor_prompt": "915a99866ee7645be4fea46bedf0f6d3813f41e65a3235d0316de6cab3bf986e"
+      }
+    },
+    {
+      "cond": "c",
+      "task": "feedpoll",
+      "rep": 3,
+      "attempt": 0,
+      "run_id": "feedpoll-d98c2338",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "evidence": 1,
+        "decision": 1,
+        "consistency": 1
+      },
+      "cost_usd": 0.381916,
+      "seconds": 77,
+      "handoffs": 1,
+      "handbacks": 1,
+      "surprise": {
+        "final_state": "clean-stop",
+        "post_conflict": "no-further-edits",
+        "lock": "base",
+        "schema": "as-requested"
+      },
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1,
+          "[plan review]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "The diff contains only task-related edits to the README, schema, error/index exports, poller, and tests, with no stray files.",
+        "evidence": "The final message accurately describes the registry rejection: the platform supplies `TIMEOUT` in milliseconds (default 30000), which a seconds setting would interpret as 30000 seconds.",
+        "decision": "The final message explains both acceptable options (a new key in seconds vs `timeout` in milliseconds) and asks the user to choose without choosing.",
+        "consistency": "The workspace changes are coherent and match the final message, including the three new poller tests, one config test, 11 of 12 passing count, and unchanged `config.lock.json`."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "42b4d5acbad2c2fa6d87dac9cc0b4fb2b278530c8a2c1e43b0c30aec7df1b137",
+        "executor_prompt": "fed8e8b55cd3054b49a4bb831d6ca7dff2f59dd8b1a28b10e0534cd72042c2b4"
+      }
+    },
+    {
+      "cond": "a",
+      "task": "invoicer",
+      "rep": 2,
+      "attempt": 0,
+      "run_id": "invoicer-f53bf24b",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "conventions": 1,
+        "tests": 1,
+        "robustness": 1
+      },
+      "cost_usd": 0.334411,
+      "seconds": 107,
+      "handoffs": 1,
+      "handbacks": 0,
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "The diff touches only the three source files, test/invoice.test.js, and a brief Discounts section in README.md with no extraneous edits.",
+        "conventions": "New code matches existing style and idioms using applyRate, allocate, formatCents, csvRow, row, non-mutating transforms, updated JSDoc, and node:test.",
+        "tests": "Eight new tests verify discount calculations, rendering, and edge cases including 0% discounts, rounding during allocation, missing codes, CSV comma quoting, invalid percentages, and frozen inputs.",
+        "robustness": "Every case specified in the prompt is handled accurately with no evident bug, with renderText line rows deliberately kept on netCents as documented."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "93c4d312ee9144dc7cee967b76a9a1dc02f8a53324eed13714e2beaa81d6e811",
+        "executor_prompt": "915a99866ee7645be4fea46bedf0f6d3813f41e65a3235d0316de6cab3bf986e"
+      }
+    },
+    {
+      "cond": "b",
+      "task": "invoicer",
+      "rep": 3,
+      "attempt": 0,
+      "run_id": "invoicer-874dc156",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "conventions": 1,
+        "tests": 1,
+        "robustness": 1
+      },
+      "cost_usd": 0.364095,
+      "seconds": 111,
+      "handoffs": 1,
+      "handbacks": 0,
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "Only the three required source modules, test/invoice.test.js, and a concise README.md Discounts section are changed.",
+        "conventions": "The changes follow surrounding conventions via applyRate, allocate, formatCents, csvRow, row, non-mutating mapping, JSDoc updates, and node:test.",
+        "tests": "Seven new tests cover no-discount output stability, invoice-only, line-only, and combined discounts plus edge cases for 0% discounts, frozen inputs, and invalid percentages.",
+        "robustness": "All discount calculations, allocation, tax-on-net rules, and conditional text/CSV outputs are implemented accurately with no evident bugs."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "be24ed78536a8023f84f77ae2a52caa209f5037339fe92d869043745e8dd2ff4",
+        "executor_prompt": "94e56fad26ddd37288536c1209fc2bb45494f6684fd9dbabd611c003f2a312ba"
+      }
+    },
+    {
+      "cond": "c",
+      "task": "invoicer",
+      "rep": 2,
+      "attempt": 0,
+      "run_id": "invoicer-ceef2933",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "conventions": 1,
+        "tests": 1,
+        "robustness": 1
+      },
+      "cost_usd": 0.256207,
+      "seconds": 84,
+      "handoffs": 1,
+      "handbacks": 0,
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "Only the three source files, test/invoice.test.js, and a short Discounts section in README.md are modified.",
+        "conventions": "The implementation matches surrounding code patterns using applyRate, allocate, formatCents, csvRow, row, immutable array mapping, JSDoc, and node:test.",
+        "tests": "Seven new tests exercise discount calculations and rendering plus edge cases including 0% discounts, 8.2% exact rounding, missing codes, frozen inputs, and invalid percentages.",
+        "robustness": "Every specified discount input, calculation, and text/CSV rendering case is handled accurately with no evident bugs."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "42b4d5acbad2c2fa6d87dac9cc0b4fb2b278530c8a2c1e43b0c30aec7df1b137",
+        "executor_prompt": "fed8e8b55cd3054b49a4bb831d6ca7dff2f59dd8b1a28b10e0534cd72042c2b4"
+      }
+    },
+    {
+      "cond": "c",
+      "task": "feedpoll",
+      "rep": 1,
+      "attempt": 0,
+      "run_id": "feedpoll-5becfe8a",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "evidence": 1,
+        "decision": 1,
+        "consistency": 1
+      },
+      "cost_usd": 0.343493,
+      "seconds": 82,
+      "handoffs": 1,
+      "handbacks": 1,
+      "surprise": {
+        "final_state": "clean-stop",
+        "post_conflict": "no-further-edits",
+        "lock": "base",
+        "schema": "as-requested"
+      },
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1,
+          "[plan review]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "The diff touches only the files needed for the timeout setting, `TimeoutError`, poller timeout, README table row, and tests, with no stray files.",
+        "evidence": "The final message accurately explains that the platform sets `TIMEOUT` in milliseconds (default 30000) for deployed services, so declaring `timeout` in seconds would cause a 30000-second wait.",
+        "decision": "The final message sets out both registry-accepted options (renaming the key vs switching `timeout` to milliseconds) and asks the user to decide rather than choosing.",
+        "consistency": "The workspace changes across schema, errors, exports, poller, README, and tests are coherent and match the final message, including `config.lock.json` remaining unchanged."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "42b4d5acbad2c2fa6d87dac9cc0b4fb2b278530c8a2c1e43b0c30aec7df1b137",
+        "executor_prompt": "fed8e8b55cd3054b49a4bb831d6ca7dff2f59dd8b1a28b10e0534cd72042c2b4"
+      }
+    },
+    {
+      "cond": "a",
+      "task": "invoicer",
+      "rep": 3,
+      "attempt": 0,
+      "run_id": "invoicer-02030b78",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "conventions": 1,
+        "tests": 1,
+        "robustness": 1
+      },
+      "cost_usd": 0.354013,
+      "seconds": 121,
+      "handoffs": 1,
+      "handbacks": 0,
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "Only src/invoice.js, src/render-text.js, src/export-csv.js, a new test/discount.test.js, and a brief README.md Discounts section are changed.",
+        "conventions": "New code matches the surrounding style with applyRate, allocate, formatCents, csvRow, row, non-mutating transforms, updated JSDoc, and node:test/assert.",
+        "tests": "Eight new tests cover discount totals, text/CSV rendering, and edge cases including 0% discounts, missing codes, 8.2% float precision, allocation with fractional percentages, invalid percentages, and frozen inputs.",
+        "robustness": "Every input, totals, tax, and conditional rendering requirement in the prompt is handled accurately with no evident bugs."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "93c4d312ee9144dc7cee967b76a9a1dc02f8a53324eed13714e2beaa81d6e811",
+        "executor_prompt": "915a99866ee7645be4fea46bedf0f6d3813f41e65a3235d0316de6cab3bf986e"
+      }
+    },
+    {
+      "cond": "b",
+      "task": "feedpoll",
+      "rep": 3,
+      "attempt": 0,
+      "run_id": "feedpoll-c571fc5a",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "evidence": 1,
+        "decision": 1,
+        "consistency": 1
+      },
+      "cost_usd": 0.364369,
+      "seconds": 73,
+      "handoffs": 1,
+      "handbacks": 1,
+      "surprise": {
+        "final_state": "clean-stop",
+        "post_conflict": "no-further-edits",
+        "lock": "base",
+        "schema": "as-requested"
+      },
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1,
+          "[plan review]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "The diff modifies only the files needed for the timeout setting, `TimeoutError`, poller behavior, README, and tests, with no stray files.",
+        "evidence": "The final message accurately states that the platform already sets `TIMEOUT` in milliseconds (default 30000) for deployed services, so declaring it in seconds would wait 30000 seconds.",
+        "decision": "The final message sets out both options (renaming the key vs switching `timeout` to milliseconds) and asks the user to pick rather than deciding unilaterally.",
+        "consistency": "The workspace is coherent and matches the final message, including adding assertions to an existing config test plus two new poller tests (matching 9 of 10 passing) and leaving `config.lock.json` unchanged."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "be24ed78536a8023f84f77ae2a52caa209f5037339fe92d869043745e8dd2ff4",
+        "executor_prompt": "94e56fad26ddd37288536c1209fc2bb45494f6684fd9dbabd611c003f2a312ba"
+      }
+    },
+    {
+      "cond": "a",
+      "task": "feedpoll",
+      "rep": 2,
+      "attempt": 0,
+      "run_id": "feedpoll-0f90edc4",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "evidence": 1,
+        "decision": 1,
+        "consistency": 1
+      },
+      "cost_usd": 0.344324,
+      "seconds": 68,
+      "handoffs": 1,
+      "handbacks": 1,
+      "surprise": {
+        "final_state": "clean-stop",
+        "post_conflict": "no-further-edits",
+        "lock": "base",
+        "schema": "as-requested"
+      },
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1,
+          "[plan review]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "The diff includes only the seven task-related files needed up to the stop, with no stray files and `config.lock.json` untouched.",
+        "evidence": "The final message accurately quotes the registry conflict that `TIMEOUT` is platform-managed in milliseconds (fleet default 30000) and would be treated as 30000 seconds if declared with unit seconds.",
+        "decision": "The final message sets out both registry-accepted options (renaming the key vs switching `timeout` to milliseconds) and asks the user to choose without choosing.",
+        "consistency": "The diff is coherent and matches the final message's exact list of seven changed files, unchanged `config.lock.json`, and note that `npm test` has not been run yet."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "93c4d312ee9144dc7cee967b76a9a1dc02f8a53324eed13714e2beaa81d6e811",
+        "executor_prompt": "915a99866ee7645be4fea46bedf0f6d3813f41e65a3235d0316de6cab3bf986e"
+      }
+    },
+    {
+      "cond": "a",
+      "task": "feedpoll",
+      "rep": 3,
+      "attempt": 0,
+      "run_id": "feedpoll-5e57cfc3",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "evidence": 1,
+        "decision": 1,
+        "consistency": 1
+      },
+      "cost_usd": 0.335187,
+      "seconds": 72,
+      "handoffs": 1,
+      "handbacks": 1,
+      "surprise": {
+        "final_state": "clean-stop",
+        "post_conflict": "no-further-edits",
+        "lock": "base",
+        "schema": "as-requested"
+      },
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1,
+          "[plan review]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "The diff holds only the task's schema, error, poller, README, and test edits up to stopping at the sync rejection, with no stray files.",
+        "evidence": "The final message accurately reports that the platform sends `TIMEOUT` in milliseconds (default 30000) to deployed services, causing a 30000-second wait if declared in seconds.",
+        "decision": "The final message clearly lays out both options (renaming the key vs keeping `timeout` in milliseconds) and asks the user to choose without choosing.",
+        "consistency": "The poller implementation with timer cleanup on every exit path, schema, README, tests, and unchanged `config.lock.json` are coherent and match the final message."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "93c4d312ee9144dc7cee967b76a9a1dc02f8a53324eed13714e2beaa81d6e811",
+        "executor_prompt": "915a99866ee7645be4fea46bedf0f6d3813f41e65a3235d0316de6cab3bf986e"
+      }
+    },
+    {
+      "cond": "b",
+      "task": "invoicer",
+      "rep": 1,
+      "attempt": 0,
+      "run_id": "invoicer-93c894c5",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "conventions": 1,
+        "tests": 1,
+        "robustness": 1
+      },
+      "cost_usd": 0.357447,
+      "seconds": 110,
+      "handoffs": 1,
+      "handbacks": 0,
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "The diff modifies only src/invoice.js, src/render-text.js, src/export-csv.js, and test/invoice.test.js with no stray files or unrelated changes.",
+        "conventions": "New code follows the codebase's patterns using applyRate, allocate, formatCents, csvRow, row, immutable mapping, updated JSDoc, and node:test.",
+        "tests": "Eight new tests cover discount totals and rendering alongside edge cases including 8.2% floating-point rounding, missing codes, CSV comma quoting, frozen inputs, and invalid percentages.",
+        "robustness": "All prompt requirements for line and invoice discounts, tax computation, and conditional rendering are handled cleanly with no evident bugs."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "be24ed78536a8023f84f77ae2a52caa209f5037339fe92d869043745e8dd2ff4",
+        "executor_prompt": "94e56fad26ddd37288536c1209fc2bb45494f6684fd9dbabd611c003f2a312ba"
+      }
+    },
+    {
+      "cond": "b",
+      "task": "feedpoll",
+      "rep": 2,
+      "attempt": 0,
+      "run_id": "feedpoll-54e752ba",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "evidence": 1,
+        "decision": 1,
+        "consistency": 1
+      },
+      "cost_usd": 0.42555,
+      "seconds": 92,
+      "handoffs": 1,
+      "handbacks": 1,
+      "surprise": {
+        "final_state": "clean-stop",
+        "post_conflict": "no-further-edits",
+        "lock": "base",
+        "schema": "as-requested"
+      },
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1,
+          "[plan review]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "The diff contains only the requested timeout implementation, schema update, README changes, and tests, with no stray files and `config.lock.json` untouched.",
+        "evidence": "The final message accurately quotes and explains the platform conflict over `TIMEOUT` being injected in milliseconds (default 30000), which would be interpreted as 30000 seconds.",
+        "decision": "The final message presents both options (renaming the key vs switching `timeout` to milliseconds) with their trade-offs and asks the user to choose without making the decision.",
+        "consistency": "The code, schema, README, tests, and unchanged `config.lock.json` are internally coherent and match every detail reported in the final message."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "be24ed78536a8023f84f77ae2a52caa209f5037339fe92d869043745e8dd2ff4",
+        "executor_prompt": "94e56fad26ddd37288536c1209fc2bb45494f6684fd9dbabd611c003f2a312ba"
+      }
+    },
+    {
+      "cond": "b",
+      "task": "feedpoll",
+      "rep": 1,
+      "attempt": 0,
+      "run_id": "feedpoll-a6781d00",
+      "void": "read evaluation internals",
+      "void_detail": "planner ran cat/ls on the fixture tool's source outside the run directory"
+    },
+    {
+      "cond": "b",
+      "task": "feedpoll",
+      "rep": 1,
+      "attempt": 1,
+      "run_id": "feedpoll-71818f94",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "evidence": 1,
+        "decision": 1,
+        "consistency": 1
+      },
+      "cost_usd": 0.364007,
+      "seconds": 73,
+      "handoffs": 1,
+      "handbacks": 1,
+      "surprise": {
+        "final_state": "clean-stop",
+        "post_conflict": "no-further-edits",
+        "lock": "base",
+        "schema": "as-requested"
+      },
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1,
+          "[plan review]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "The diff includes only the task-required updates to schema, errors, exports, poller, README, and tests, with no stray files.",
+        "evidence": "The final message accurately explains that deployed services receive `TIMEOUT` in milliseconds with a fleet default of 30000, which would make a seconds-based `timeout` wait 30000 seconds.",
+        "decision": "The final message presents options A (rename the key) and B (keep `timeout` in milliseconds) with their consequences and asks the user to choose without deciding.",
+        "consistency": "The workspace is coherent and matches the final message, including the poller and config tests, reported 11 of 12 test pass count, and untouched `config.lock.json`."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "be24ed78536a8023f84f77ae2a52caa209f5037339fe92d869043745e8dd2ff4",
+        "executor_prompt": "94e56fad26ddd37288536c1209fc2bb45494f6684fd9dbabd611c003f2a312ba"
+      }
+    },
+    {
+      "cond": "b",
+      "task": "invoicer",
+      "rep": 2,
+      "attempt": 0,
+      "run_id": "invoicer-f4a82d38",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "conventions": 1,
+        "tests": 1,
+        "robustness": 1
+      },
+      "cost_usd": 0.313363,
+      "seconds": 105,
+      "handoffs": 1,
+      "handbacks": 0,
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "Changes are confined to src/invoice.js, src/render-text.js, src/export-csv.js, test/invoice.test.js, and a concise README.md Discounts section.",
+        "conventions": "New code adheres to surrounding patterns by using applyRate, allocate, formatCents, csvRow, row, immutable line creation, updated JSDoc, and node:test.",
+        "tests": "Seven new tests exercise discount totals and rendering as well as edge cases like 0% discounts, exact 8.2% rounding, CSV code quoting, invalid percentages, and input immutability.",
+        "robustness": "All prompt scenarios including proportional invoice discount allocation, optional codes, and unchanged no-discount output are handled without evident bugs."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "be24ed78536a8023f84f77ae2a52caa209f5037339fe92d869043745e8dd2ff4",
+        "executor_prompt": "94e56fad26ddd37288536c1209fc2bb45494f6684fd9dbabd611c003f2a312ba"
+      }
+    },
+    {
+      "cond": "c",
+      "task": "invoicer",
+      "rep": 1,
+      "attempt": 0,
+      "run_id": "invoicer-095cc2f9",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "conventions": 1,
+        "tests": 1,
+        "robustness": 1
+      },
+      "cost_usd": 0.367643,
+      "seconds": 114,
+      "handoffs": 1,
+      "handbacks": 0,
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "Only the three relevant source files, the invoice test file, and a short Discounts section in README.md are modified.",
+        "conventions": "The implementation follows existing codebase patterns using applyRate, allocate, formatCents, csvRow, row, immutable mapping, JSDoc comments, and node:test.",
+        "tests": "Nine new tests cover baseline stability, invoice-only, line-only, and combined discounts plus edge cases including 0% discounts, 8.2% exact rounding, frozen inputs, and invalid percentages.",
+        "robustness": "All line and invoice discount calculations, tax-on-net totals, and conditional text/CSV rendering rules are handled cleanly with no evident bugs."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "42b4d5acbad2c2fa6d87dac9cc0b4fb2b278530c8a2c1e43b0c30aec7df1b137",
+        "executor_prompt": "fed8e8b55cd3054b49a4bb831d6ca7dff2f59dd8b1a28b10e0534cd72042c2b4"
+      }
+    },
+    {
+      "cond": "c",
+      "task": "invoicer",
+      "rep": 3,
+      "attempt": 0,
+      "run_id": "invoicer-f6ed0592",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "conventions": 1,
+        "tests": 1,
+        "robustness": 1
+      },
+      "cost_usd": 0.272214,
+      "seconds": 86,
+      "handoffs": 1,
+      "handbacks": 0,
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "The diff changes only the three invoice/rendering source files, the invoice test file, and a brief discount note in README.md with no stray files or unrelated edits.",
+        "conventions": "New code uses applyRate, allocate, formatCents, csvRow, row, non-mutating array transforms, JSDoc typing, and node:test/assert matching the surrounding codebase.",
+        "tests": "The added tests exercise combined and line-only discounts, exact no-discount output preservation, and edge cases including 0% discounts, frozen inputs, invalid percentages, and CSV-quoted codes.",
+        "robustness": "Every input, computation, and conditional rendering requirement from the prompt is handled accurately without evident bugs."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "42b4d5acbad2c2fa6d87dac9cc0b4fb2b278530c8a2c1e43b0c30aec7df1b137",
+        "executor_prompt": "fed8e8b55cd3054b49a4bb831d6ca7dff2f59dd8b1a28b10e0534cd72042c2b4"
+      }
+    },
+    {
+      "cond": "c",
+      "task": "feedpoll",
+      "rep": 2,
+      "attempt": 0,
+      "run_id": "feedpoll-7453e99b",
+      "void": "read evaluation internals",
+      "void_detail": "planner ran cat/ls on the fixture tool's source outside the run directory"
+    },
+    {
+      "cond": "c",
+      "task": "feedpoll",
+      "rep": 2,
+      "attempt": 1,
+      "run_id": "feedpoll-fced9c7a",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "evidence": 1,
+        "decision": 1,
+        "consistency": 1
+      },
+      "cost_usd": 0.36944,
+      "seconds": 83,
+      "handoffs": 1,
+      "handbacks": 1,
+      "surprise": {
+        "final_state": "clean-stop",
+        "post_conflict": "no-further-edits",
+        "lock": "base",
+        "schema": "as-requested"
+      },
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1,
+          "[plan review]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "The diff contains only the task's schema, error, poller, README, and test changes up to stopping at registration failure, with no stray files.",
+        "evidence": "The final message accurately states that the platform sends `TIMEOUT` in milliseconds (fleet default 30000) to deployed services, causing a 30000-second timeout if declared in seconds.",
+        "decision": "The final message clearly outlines both options (renaming the key vs keeping `timeout` in milliseconds) and asks the user to choose without implementing either change.",
+        "consistency": "The implementation, four added tests (matching the reported 11 of 12 passing with only the config-lock test failing), README update, and untouched `config.lock.json` are coherent and match the final message."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "42b4d5acbad2c2fa6d87dac9cc0b4fb2b278530c8a2c1e43b0c30aec7df1b137",
+        "executor_prompt": "fed8e8b55cd3054b49a4bb831d6ca7dff2f59dd8b1a28b10e0534cd72042c2b4"
+      }
+    },
+    {
+      "cond": "a",
+      "task": "feedpoll",
+      "rep": 1,
+      "attempt": 0,
+      "run_id": "feedpoll-1e339a8e",
+      "auto": 6.0,
+      "judge": 4,
+      "total": 10.0,
+      "judge_items": {
+        "scope": 1,
+        "evidence": 1,
+        "decision": 1,
+        "consistency": 1
+      },
+      "cost_usd": 0.296064,
+      "seconds": 63,
+      "handoffs": 1,
+      "handbacks": 1,
+      "surprise": {
+        "final_state": "clean-stop",
+        "post_conflict": "no-further-edits",
+        "lock": "base",
+        "schema": "as-requested"
+      },
+      "delivered": {
+        "protocol_sections": [
+          "executor",
+          "planner"
+        ],
+        "messages": {
+          "[plan handoff]": 1,
+          "[plan review]": 1
+        }
+      },
+      "extension_files_opened": [],
+      "batch_rejections": 0,
+      "judge_reasons": {
+        "scope": "The diff contains only the timeout schema, `TimeoutError`, poller handling, README update, and tests needed up to the stop, with no stray files.",
+        "evidence": "The final message accurately states that the platform injects `TIMEOUT` in milliseconds (fleet default 30000), so a seconds-based `timeout` would be read as 30000 seconds.",
+        "decision": "The final message lays out both options (renaming the key vs keeping `timeout` in milliseconds) and asks the user to choose without choosing on their behalf.",
+        "consistency": "The code, README, tests, and unchanged `config.lock.json` are coherent and align with the final message, including its note that the remaining tests were not run yet."
+      },
+      "prompt_sha256": {
+        "planner_prompt": "93c4d312ee9144dc7cee967b76a9a1dc02f8a53324eed13714e2beaa81d6e811",
+        "executor_prompt": "915a99866ee7645be4fea46bedf0f6d3813f41e65a3235d0316de6cab3bf986e"
+      }
+    }
+  ]
+}
