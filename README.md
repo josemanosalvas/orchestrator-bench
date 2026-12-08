@@ -165,11 +165,7 @@ A configuration is defined as an arm in `harness/config/arms.json` or the suite'
 
 ## Studies
 
-Three studies live under [`studies/`](studies/). They concern the extension under test, not the main question, and were run before the move to this repository.
-
-- [`model-selector-routing/`](studies/model-selector-routing/README.md): can a model that reads only a task's text tell which tasks need the strong model? It scores a routed policy against the existing records.
-- `doc-ablation-2026-12-04/`: does the repository's documentation help a coding agent change the extension's code? A pre-registered comparison of three documentation conditions on two tasks, three replicates each. Its pre-registration, scorecards and code are published.
-- `prompt-ablation-2026-12-05/`: which additions to the planner and executor prompts earn their place? A pre-registered comparison of three prompt conditions on two fixtures. Its pre-registration and scorecard are published.
+One study lives under [`studies/`](studies/): [`model-selector-routing/`](studies/model-selector-routing/README.md). It asks whether a model that reads only a task's text can tell which tasks need the strong model, and scores a routed policy against the existing records. It is here because it uses this repository's records to ask which tasks need the large model at all.
 
 The two dated reports under [`docs/reports/`](docs/reports/) are the fixture study of 2026-11-29 and the larger-task report of 2026-12-07, with its errata of 2026-12-08.
 
@@ -212,8 +208,8 @@ If you use this benchmark or its results, please cite it. [`CITATION.cff`](CITAT
 }
 ```
 
-This repository is released under the MIT licence ([LICENSE](LICENSE)). Upstream task content keeps its own licences and is not redistributed here. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the third-party material, and the upstreams the repository depends on by reference, with their licences. The `main` branch contains no third-party material. The archive tags (see History) carry the extension's full tree, including bash-guard code partly derived from Pi (MIT), with the extension's own notice in each tree.
+This repository is released under the MIT licence ([LICENSE](LICENSE)). Upstream task content keeps its own licences and is not redistributed here. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the third-party material, and the upstreams the repository depends on by reference, with their licences. The `main` branch contains no third-party material. The four archive tags (see History) carry the extension's full tree, including bash-guard code partly derived from Pi (MIT). Three of them have the extension's own notice in the tree; the fourth, `fixture-study-2026-11-29`, does not (see THIRD_PARTY_NOTICES.md).
 
 ## History
 
-The harness, the tasks and the data were written inside the repository of the extension under test, [`pi-orchestrator-mode`](https://github.com/josemanosalvas/pi-orchestrator-mode), and moved here on 2026-12-08. The extension's earlier history is kept in this repository as tags under `archive/pi-orchestrator-mode/`: list them with `git tag --list 'archive/pi-orchestrator-mode/*'`. [CHANGELOG.md](CHANGELOG.md) records changes from version 0.1.0 on.
+The harness, the tasks and the data were written inside the repository of the extension under test, [`pi-orchestrator-mode`](https://github.com/josemanosalvas/pi-orchestrator-mode), and moved here on 2026-12-08. Four tags under `archive/pi-orchestrator-mode/` keep the extension commits that the published records, reports and arm definitions cite. [CHANGELOG.md](CHANGELOG.md) records changes from version 0.1.0 on.

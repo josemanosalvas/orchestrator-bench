@@ -62,18 +62,9 @@ To move the pin:
 
 The pin affects the tests only. Each run record names the extension commit that run used.
 
-## For the maintainer: what the leak check does not cover, and how to push
+## For the maintainer: what the leak check does not cover
 
-`node harness/scripts/check-leaks.mjs --all` reads the published records and the files that git tracks. It does not read git history, commit messages or tag messages, and it does not read untracked files until they are added. Check those by hand before a push: `git log --branches --tags --format=%B` (not `--all`, which also reads the `refs/t3/*` refs below) and `git cat-file -p <tag>` for each annotated tag, looking for home paths, e-mail addresses, UUIDs, host or user names, and the identifiers a tool put in a message (a worktree, thread or session id). Private names are never read from a file: pass them for the run, for example `ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mjs --all`.
-
-The maintainer's clone carries other refs besides `main` and the archive tags: `refs/t3/*`, which the T3 Code app writes as checkpoints. They hold agent working state and must never be pushed. So push `main` and the tags by name, and never with `--mirror` or `--all`:
-
-```sh
-git push origin main
-git push origin $(git tag --list 'archive/pi-orchestrator-mode/*')
-```
-
-Push the tags in the one command, as above. The tree of every archive tag holds the extension's old workflow, which runs on `on: push`, and a push of one or two tags at a time would start a run for each. GitHub documents that a push of more than three tags at once creates no push events. This was not tested here. The two `git push` commands were not run, because they push. The tag listing inside the second one was.
+`node harness/scripts/check-leaks.mjs --all` reads the published records and the files that git tracks. It does not read git history, commit messages or tag messages, and it does not read untracked files until they are added. Check those by hand before a push: `git log --branches --tags --format=%B` and `git cat-file -p <tag>` for each annotated tag, looking for home paths, e-mail addresses, UUIDs, host or user names, and the identifiers a tool put in a message (a worktree, thread or session id). Private names are never read from a file: pass them for the run, for example `ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mjs --all`.
 
 ## Pull requests
 
