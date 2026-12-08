@@ -1,0 +1,37 @@
+name: Bug
+description: Something in the harness, the analysis, the records or the documentation is wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: Name the file, table row or command. Say what you expected and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command you ran
+      description: The exact command, and the output that shows the problem. Leave out paths that name your home directory, and never paste credentials.
+      render: shell
+  - type: input
+    id: commit
+    attributes:
+      label: Commit of this repository
+      description: The output of `git rev-parse --short HEAD`.
+  - type: dropdown
+    id: extension
+    attributes:
+      label: Was PI_ORCHESTRATOR_MODE_DIR set?
+      options:
+        - "No"
+        - "Yes, to the commit CI pins"
+        - "Yes, to another commit"
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node version
+      description: The output of `node --version`. The harness needs 22.13.0 or later.

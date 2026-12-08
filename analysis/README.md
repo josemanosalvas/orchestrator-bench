@@ -8,10 +8,10 @@ Code that turns the published records into numbers.
 | [`lib/configurations.mjs`](lib/configurations.mjs) | A configuration (scaffold, mode, planner and executor with thinking levels) from the arm definitions, checked against the records. |
 | [`lib/stats.mjs`](lib/stats.mjs) | The statistics defined below. |
 | [`lib/judged.mjs`](lib/judged.mjs) | Judged quality from `records/judging/`. |
-| [`lib/leaderboard.mjs`](lib/leaderboard.mjs), [`scripts/build-leaderboard.mjs`](scripts/build-leaderboard.mjs) | Build `experiments/` and [docs/leaderboard.md](../docs/leaderboard.md). |
+| [`lib/leaderboard.mjs`](lib/leaderboard.mjs), [`scripts/build-leaderboard.mjs`](scripts/build-leaderboard.mjs) | Build `experiments/`, [docs/leaderboard.md](../docs/leaderboard.md) and the results block of the [root README](../README.md) (the text between its two `leaderboard` comments; the rest of the README is written by hand). |
 | [`judging/`](judging/README.md) | The blind-judge councils that produced `records/judging/`. |
 
-`npm run build:leaderboard` regenerates every entry under `experiments/`, `experiments/leaderboard.json` and `docs/leaderboard.md` from `records/`; `npm run check:leaderboard` writes nothing and fails on any difference. `analysis/test/leaderboard.test.mjs` runs the same comparison in `npm test`, and `analysis/test/selection.test.mjs` pins the 2026-12-07 report's headline counts to what the selection code derives.
+`npm run build:leaderboard` regenerates every entry under `experiments/`, `experiments/leaderboard.json`, `docs/leaderboard.md` and the results block of `README.md` from `records/`; `npm run check:leaderboard` writes nothing and fails on any difference. `analysis/test/leaderboard.test.mjs` runs the same comparison in `npm test`, and `analysis/test/selection.test.mjs` pins the 2026-12-07 report's headline counts to what the selection code derives.
 
 ## Statistics
 

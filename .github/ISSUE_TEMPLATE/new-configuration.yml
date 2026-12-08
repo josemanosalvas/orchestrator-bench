@@ -1,0 +1,75 @@
+name: New configuration
+description: Propose results for a configuration that is not on the leaderboard.
+labels: [configuration]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A configuration is a scaffold, a mode (single or pair), and a planner model and an executor model, each with its thinking level. Read [docs/guides/configurations.md](https://github.com/josemanosalvas/orchestrator-bench/blob/main/docs/guides/configurations.md) first. Records enter this repository through the publish script, so this issue is where the maintainer and you agree on how your result files get there.
+  - type: input
+    id: scaffold
+    attributes:
+      label: Scaffold
+      description: For example Pi, Pi with the plan-execute extension, Claude Code, Claude Code with the plan-execute skill, Antigravity, or your own.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - single (one model)
+        - pair (planner and executor)
+    validations:
+      required: true
+  - type: input
+    id: planner
+    attributes:
+      label: Planner model and thinking level
+      description: For a single model, the model and its level.
+    validations:
+      required: true
+  - type: input
+    id: executor
+    attributes:
+      label: Executor model and thinking level
+      description: Leave empty for a single model.
+  - type: checkboxes
+    id: suites
+    attributes:
+      label: Suites you ran
+      options:
+        - label: swebench-pro-hard51
+        - label: swe-rebench
+        - label: long
+        - label: session
+        - label: programbench
+        - label: fixtures
+  - type: input
+    id: trials
+    attributes:
+      label: Trials per task
+      description: The target for new entries is 5.
+    validations:
+      required: true
+  - type: input
+    id: commits
+    attributes:
+      label: Harness commit and extension commit
+      description: Both commits, and whether either working tree had uncommitted changes.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      description: The full list is in docs/guides/configurations.md.
+      options:
+        - label: Each run is one attempt (pass@1). No run was chosen after seeing the tests' result.
+          required: true
+        - label: The agent had no access to the task's tests, its reference patch or hints beyond the task text.
+          required: true
+        - label: Cost is reported for every run, with the price table used.
+          required: true
+        - label: The records pass `node harness/scripts/check-leaks.mjs --records`.
+          required: true

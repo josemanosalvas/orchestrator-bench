@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Generates the leaderboard from records/ (no archive needed):
 //   experiments/<suite>/<YYYYMMDD>_<configuration>/{metadata.yaml, README.md, results/results.json}
-//   experiments/README.md, experiments/leaderboard.json, docs/leaderboard.md
+//   experiments/README.md, experiments/leaderboard.json, docs/leaderboard.md,
+//   and the results block of README.md, between its two leaderboard comments
+//   (the rest of README.md is written by hand and is never touched)
 //
 //   node analysis/scripts/build-leaderboard.mjs (--write | --check)
 //

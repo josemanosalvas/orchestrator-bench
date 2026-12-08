@@ -1,6 +1,7 @@
 // Builds the leaderboard model from records/ and renders every generated file:
 //   experiments/<suite>/<YYYYMMDD>_<configuration>/{metadata.yaml, README.md, results/results.json}
-//   experiments/README.md, experiments/leaderboard.json, docs/leaderboard.md
+//   experiments/README.md, experiments/leaderboard.json, docs/leaderboard.md,
+//   and the results block of README.md (between its two leaderboard comments)
 // Nothing is written here; analysis/scripts/build-leaderboard.mjs writes or
 // checks the files, and analysis/test/leaderboard.test.mjs requires the
 // committed files to equal what this module produces.
@@ -584,6 +585,26 @@ function leaderboardJson(model) {
   };
 }
 
+const notesCell = (c) => (c.notes.length ? md(c.notes.join('; ')) : '—');
+const pairLabel = (c) => `${roleLabel(c.planner)} → ${roleLabel(c.executor)}`;
+/** The pair of a comparison as a table cell: scaffold, models with levels, a link to its entry (`up` leads from the page to the repository root). */
+function comparisonPairCell(pair, up) {
+  return `${pair.configuration.scaffold}: [${pairLabel(pair.configuration)}](${up}${pair.dir}/README.md)${pair.configuration.session ? ` (${pair.configuration.session.kind}, ${pair.configuration.session.user})` : ''}`;
+}
+/** The numbers of a comparison that has a baseline, as table cells. */
+function comparisonCells(c) {
+  const r = c.resolved_rate; const k = c.cost_usd; const j = c.judged[0];
+  const ex = [r.excludes_zero ? 'resolved' : null, k.excludes_zero ? 'cost' : null, j?.excludes_zero ? 'judged' : null].filter(Boolean);
+  const ci = (x, f) => (x.ci95 ? ` [${f(x.ci95[0])}, ${f(x.ci95[1])}]` : ' [no interval]');
+  return {
+    resolved: `${pct(r.pair)} vs ${pct(r.baseline)}`,
+    dResolved: `${signed(r.diff, ppts)}${ci(r, (x) => (x * 100).toFixed(1))}`,
+    dCost: `${signed(k.diff, usd)}${ci(k, (x) => x.toFixed(3))}`,
+    dJudged: j ? `${signed(j.diff, (x) => x.toFixed(2))}${ci(j, (x) => x.toFixed(2))} (${j.sets}, ${j.unit})` : '—',
+    excludes: ex.length ? ex.join(', ') : 'none',
+  };
+}
+
 function leaderboardMd(model) {
   const L = [];
   L.push('# Leaderboard', '');
@@ -633,20 +654,17 @@ function leaderboardMd(model) {
   L.push('For every pair configuration: its planner model alone and its executor model alone, at the same thinking level and in the matching single-model scaffold of the same suite, on the tasks both ran. Within each suite, comparisons where both sides completed every task come first, then those where the pair did, then the rest; the Coverage column gives tasks completed over tasks in the suite for each side. Differences are pair minus single. Resolved and cost differences are means over common tasks of per-task values, with a paired bootstrap over tasks; the judged difference is over judged sets both appear in. "Excludes zero" names the differences whose 95% interval excludes zero. A missing baseline is stated, never replaced by a near match. Notes list the differences in conditions between the two sides that the records show (scaffold beyond the plan-execute loop switch, bash guard, model or level mismatches, inferred fields, assumed prices, uncommitted harness changes, other judging units); the same notes are in each pair\'s results.json.', '');
   L.push('| Suite | Pair | Against | Baseline | Coverage (pair / single) | Common tasks | Runs (pair / single) | Resolved, pair vs single | Δ resolved [95%] | Δ mean cost [95%] | Δ judged [95%] (sets, unit) | Excludes zero | Notes |');
   L.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
-  const notesCell = (c) => (c.notes.length ? md(c.notes.join('; ')) : '—');
   for (const s of model.suites) {
     for (const c of s.comparisons) {
       const pair = s.entries.find((e) => e.id === c.pair);
-      const pairCell = `${pair.configuration.scaffold}: [${roleLabel(pair.configuration.planner)} → ${roleLabel(pair.configuration.executor)}](../${pair.dir}/README.md)${pair.configuration.session ? ` (${pair.configuration.session.kind}, ${pair.configuration.session.user})` : ''}`;
+      const pairCell = comparisonPairCell(pair, '../');
       if (!c.baseline) {
         L.push(`| ${s.suite.id} | ${pairCell} | ${c.baseline_role} | none: ${md(c.reason.replace(/^no proper baseline: /, ''))}${c.near_matches_not_used.length ? `; not substituted: ${c.near_matches_not_used.map((n) => `\`${n.entry}\``).join(', ')}` : ''} | ${c.pair_coverage} / — | — | — | — | — | — | — | — | ${notesCell(c)} |`);
         continue;
       }
       const base = s.entries.find((e) => e.id === c.baseline);
-      const r = c.resolved_rate; const k = c.cost_usd; const j = c.judged[0];
-      const ex = [r.excludes_zero ? 'resolved' : null, k.excludes_zero ? 'cost' : null, j?.excludes_zero ? 'judged' : null].filter(Boolean);
-      const ci = (x, f) => (x.ci95 ? ` [${f(x.ci95[0])}, ${f(x.ci95[1])}]` : ' [no interval]');
-      L.push(`| ${s.suite.id} | ${pairCell} | ${c.baseline_role} | ${base.configuration.scaffold}: [${roleLabel(base.configuration.planner)}](../${base.dir}/README.md) | ${c.pair_coverage} / ${c.baseline_coverage} | ${c.common_tasks} | ${c.runs_pair} / ${c.runs_baseline} | ${pct(r.pair)} vs ${pct(r.baseline)} | ${signed(r.diff, ppts)}${ci(r, (x) => (x * 100).toFixed(1))} | ${signed(k.diff, usd)}${ci(k, (x) => x.toFixed(3))} | ${j ? `${signed(j.diff, (x) => x.toFixed(2))}${ci(j, (x) => x.toFixed(2))} (${j.sets}, ${j.unit})` : '—'} | ${ex.length ? ex.join(', ') : 'none'} | ${notesCell(c)} |`);
+      const x = comparisonCells(c);
+      L.push(`| ${s.suite.id} | ${pairCell} | ${c.baseline_role} | ${base.configuration.scaffold}: [${roleLabel(base.configuration.planner)}](../${base.dir}/README.md) | ${c.pair_coverage} / ${c.baseline_coverage} | ${c.common_tasks} | ${c.runs_pair} / ${c.runs_baseline} | ${x.resolved} | ${x.dResolved} | ${x.dCost} | ${x.dJudged} | ${x.excludes} | ${notesCell(c)} |`);
     }
   }
   L.push('');
@@ -680,6 +698,99 @@ function experimentsReadme(model) {
   return L.join('\n');
 }
 
+// --- the README's results block ----------------------------------------------
+// README.md is written by hand except for the text between two comments. The
+// block shows the ranked table of the main suite and the pair-versus-single
+// rows of every pair that completed all the tasks of its suite, then counts
+// computed from those rows. docs/leaderboard.md has everything else.
+
+export const README_FILE = 'README.md';
+export const README_START = '<!-- leaderboard:start (generated by analysis/scripts/build-leaderboard.mjs; do not edit between the markers) -->';
+export const README_END = '<!-- leaderboard:end -->';
+/** The suite whose ranked table the README shows. */
+export const README_SUITE = 'swebench-pro-hard51';
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** The text between the README's markers, as a Markdown fragment. Links are relative to the repository root. */
+export function readmeBlock(model) {
+  const main = model.suites.find((s) => s.suite.id === README_SUITE);
+  if (!main) throw new Error(`README block: no suite ${README_SUITE}`);
+  const g = main.groups[0];
+  const L = [];
+  L.push(`**Ranked: ${main.suite.title}.** ${g.tasks.size} tasks, ${main.sel.counted.length} counted runs. ${plural(g.ranked.length, 'configuration')} completed every task and ${g.ranked.length === 1 ? 'is' : 'are'} ranked, by the resolved rate averaged over tasks. ${plural(g.partial.length, 'other configuration')} completed only some of the tasks and ${g.partial.length === 1 ? 'is' : 'are'} listed, unranked, in [docs/leaderboard.md](docs/leaderboard.md). Intervals are 95%. "Judged" is a 0 to 10 score from blind judges, with the number of judged sets.`, '');
+  L.push('| # | Scaffold | Mode | Planner | Executor | Thinking | Tasks | Runs | % resolved, task average [95%] | Mean cost | Judged | Flags |');
+  L.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
+  for (const e of g.ranked) {
+    const c = e.configuration;
+    L.push(`| ${e.rank} | ${c.scaffold}${c.scout ? ' + scout' : ''} | ${c.mode} | [${c.planner.model}](${e.dir}/README.md) | ${c.executor ? md(c.executor.model) : '—'} | ${thinkingCell(c)} | ${e.coverage.text} | ${e.stats.runs} | ${taskRateCell(e.stats)} | ${usd(e.stats.cost_usd.mean_per_run)}${e.price.assumedRuns ? ' (assumed price)' : ''} | ${judgedCell(e.stats)} | ${e.flags.map((f) => f.short).join('; ')} |`);
+  }
+  L.push('');
+  const all = model.suites.flatMap((s) => s.comparisons.map((c) => ({ s, c, pair: s.entries.find((e) => e.id === c.pair) })));
+  const full = all.filter((x) => x.c.pair_ranked);
+  const shown = full.filter((x) => x.c.baseline);
+  L.push(`**Pair versus each model alone.** Every pair that completed all the tasks of its suite, against its planner model alone and its executor model alone, at the same thinking level, on the tasks both ran. ${plural(shown.length, 'comparison')} in ${plural(new Set(shown.map((x) => x.s.suite.id)).size, 'suite')}. Differences are pair minus single. "Excludes zero" names the differences whose 95% interval excludes zero. Notes list the differences in conditions between the two sides. How the baseline is chosen and every other comparison: [docs/leaderboard.md](docs/leaderboard.md#pair-versus-each-model-alone).`, '');
+  L.push('| Suite | Pair | Against | Common tasks | Runs (pair / single) | Resolved, pair vs single | Δ resolved [95%] | Δ mean cost [95%] | Δ judged [95%] (sets, unit) | Excludes zero | Notes |');
+  L.push('|---|---|---|---|---|---|---|---|---|---|---|');
+  for (const { s, c, pair } of shown) {
+    const x = comparisonCells(c);
+    L.push(`| ${s.suite.id} | ${comparisonPairCell(pair, '')} | ${c.baseline_role} | ${c.common_tasks} | ${c.runs_pair} / ${c.runs_baseline} | ${x.resolved} | ${x.dResolved} | ${x.dCost} | ${x.dJudged} | ${x.excludes} | ${notesCell(c)} |`);
+  }
+  L.push('');
+  L.push(...readmeSummary(all));
+  L.push('');
+  return L.join('\n');
+}
+
+/** Counts over the comparisons of the table above, and over the ones left out of it. */
+function readmeSummary(all) {
+  const full = all.filter((x) => x.c.pair_ranked);
+  const matched = full.filter((x) => x.c.baseline);
+  const diffText = (x) => `${x.s.suite.id}: ${pairLabel(x.pair.configuration)} (${signed(x.c.resolved_rate.diff, ppts)})`;
+  const roles = [['planner alone', 'the planner alone'], ['executor alone', 'the executor alone']];
+  const out = [];
+  out.push(`**What the table above contains, counted.** ${plural(matched.length, 'comparison')}: ${roles.map(([r, t]) => `${matched.filter((x) => x.c.baseline_role === r).length} against ${t}`).join(' and ')}.`);
+  out.push('');
+  const of = (r) => matched.filter((x) => x.c.baseline_role === r);
+  const resolved = roles.map(([r, t]) => {
+    const ex = of(r).filter((x) => x.c.resolved_rate.excludes_zero);
+    return `${ex.length} of ${of(r).length} against ${t}`;
+  });
+  const exList = matched.filter((x) => x.c.resolved_rate.excludes_zero);
+  out.push(`- *Resolved rate.* The 95% interval of the difference excludes zero in ${resolved.join(' and ')}${exList.length ? `: ${exList.map((x) => `${diffText(x)} against ${x.c.baseline_role}`).join('; ')}` : ''}.`);
+  const judged = roles.map(([r, t]) => {
+    const rows = of(r).filter((x) => x.c.judged[0]);
+    const lower = rows.filter((x) => x.c.judged[0].excludes_zero && x.c.judged[0].diff < 0).length;
+    const higher = rows.filter((x) => x.c.judged[0].excludes_zero && x.c.judged[0].diff > 0).length;
+    return `of the ${rows.length} against ${t} that have judged scores, the pair's score is lower in ${lower}, higher in ${higher}, and not distinguishable in ${rows.length - lower - higher}`;
+  });
+  out.push(`- *Judged quality.* Counting a difference only when its 95% interval excludes zero: ${judged.join('; ')}.`);
+  const cost = roles.map(([r, t]) => {
+    const higher = of(r).filter((x) => x.c.cost_usd.diff > 0);
+    return `in ${higher.length} of ${of(r).length} against ${t} (the interval excludes zero in ${higher.filter((x) => x.c.cost_usd.excludes_zero).length})`;
+  });
+  out.push(`- *Cost.* The pair's mean cost per task is higher ${cost.join(' and ')}.`);
+  const partial = all.filter((x) => !x.c.pair_ranked);
+  const partialMatched = partial.filter((x) => x.c.baseline);
+  const partialEx = partialMatched.filter((x) => x.c.resolved_rate.excludes_zero);
+  const noBaseline = all.filter((x) => !x.c.baseline).length;
+  out.push('');
+  out.push(`**Not in the table.** ${plural(partial.length, 'comparison')} where the pair completed only part of its suite, of which ${partialMatched.length} have a matching single-model configuration. Of those ${partialMatched.length}, the resolved-rate interval excludes zero in ${partialEx.length}${partialEx.length ? `: ${partialEx.map((x) => `${diffText(x)}, against ${x.c.baseline_role}, on ${plural(x.c.common_tasks, 'common task')}`).join('; ')}` : ''}. In all, ${plural(noBaseline, 'comparison')} (full or partial) ${noBaseline === 1 ? 'has' : 'have'} no matching single-model configuration and show no numbers. All of them are in [docs/leaderboard.md](docs/leaderboard.md#pair-versus-each-model-alone).`);
+  return out;
+}
+
+/** README text `text` with the block between its markers replaced by `block`. Throws when a marker is missing or repeated. */
+export function spliceReadme(text, block) {
+  const count = (m) => text.split(m).length - 1;
+  if (count(README_START) !== 1 || count(README_END) !== 1) {
+    throw new Error(`README.md must hold the line "${README_START}" and the line "${README_END}" once each`);
+  }
+  const a = text.indexOf(README_START) + README_START.length;
+  const b = text.indexOf(README_END);
+  if (b < a) throw new Error('README.md: the end marker comes before the start marker');
+  return `${text.slice(0, a)}\n\n${block.trimEnd()}\n\n${text.slice(b)}`;
+}
+
 /** Every generated file: Map repository-relative path -> text. */
 export function renderAll(model = buildModel()) {
   const files = new Map();
@@ -694,5 +805,6 @@ export function renderAll(model = buildModel()) {
   files.set('experiments/README.md', experimentsReadme(model));
   files.set('experiments/leaderboard.json', json(leaderboardJson(model)));
   files.set('docs/leaderboard.md', leaderboardMd(model));
+  files.set(README_FILE, spliceReadme(readFileSync(join(BENCH_ROOT, README_FILE), 'utf8'), readmeBlock(model)));
   return files;
 }

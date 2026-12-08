@@ -1,0 +1,70 @@
+# Tasks
+
+A **task** is one unit of work given to an agent: a statement, a repository state, and tests or checks that grade the result. A **suite** is a set of tasks with one grading rule. This page lists the suites, says where their tasks come from and what the repository holds of them, states the task format decision, and says how to add a source.
+
+## Suites
+
+| Suite | Tasks | Source and version | Run through | Grading |
+|---|---|---|---|---|
+| `swebench-pro-hard51` | 51 | SWE-bench Pro V2 (Scale AI), repository checkout at commit `66f92766bba642462d4bbe5479e83f91f9211862`, the HARD-51 list `v2/hard51_ids.txt` | `harness/swebench/sbp.mjs` | Patch replay |
+| (pilot) | 3 | The same checkout: one navidrome, one ansible and one NodeBB task, the id with the smallest sha256 of `sbp-pilot-1:<id>` in each | `harness/swebench/sbp.mjs` | Patch replay. Run once per configuration to test the pipeline; published, no leaderboard entry |
+| `swe-rebench` | 44 | SWE-rebench, as downloaded through Harbor (`swe-rebench-leaderboard`). The download has no version, and the records have `benchmark.commit` null | `harness/swebench/sbp.mjs` | Patch replay |
+| `long` | 6 | [`tasks/long/`](../../tasks/long/): written for this benchmark, one per upstream repository (NodeBB, ansible, element-web, flipt, vuls, openlibrary). Records carry the commit of the long-tasks repository they were written in | `harness/swebench/sbp.mjs` with `PLAN_EXECUTE_SBP_ROOT=tasks/long` | Patch replay |
+| `session` | 9 | [`tasks/session/`](../../tasks/session/): written for this benchmark. Six vague requests of two messages and three scripted sessions of eight messages, on the same six repositories | `harness/swebench/sbp-session.mjs`, `sbp-session-t3.mjs` | End-state checks after the last message |
+| `programbench` | 3 | ProgramBench (Meta), checkout at commit `895f659`, with the baseline task text of mini-swe-agent at `04d809c`. The tasks are tty-clock, dupl and code-minimap | `harness/programbench/pb.mjs` | `programbench eval` |
+| `fixtures` | 4 | [`tasks/fixtures/`](../../tasks/fixtures/): `bytefmt`, `feedpoll`, `hitwindow`, `invoicer`, written for the study of 2026-11-29 and pinned by hash in [`records/fixtures/2026-11-29/stimuli.sha256`](../../records/fixtures/2026-11-29/stimuli.sha256) | `harness/scripts/run-pi-cell.mjs`, `harness/scripts/t3-cell.mjs` | Fixture checks |
+
+The task counts, the records files and the number of entries per suite are in [experiments/README.md](../../experiments/README.md). How each grading rule works is in [evaluation.md](evaluation.md).
+
+## What the repository holds, and what it must not
+
+The repository holds:
+
+- the id lists in [`tasks/sets/`](../../tasks/sets/) (`hard-51.json`, `pilot-1.json`), each with its source, commit and purpose;
+- the tasks written for this benchmark (`tasks/long/`, `tasks/session/`, `tasks/fixtures/`);
+- per-run sizes and sha256 hashes in the records.
+
+It must not hold any of the following, in the tree or in a record:
+
+- the statement, the tests or the reference patch of an upstream task. The public SWE-bench Pro tasks come from GPL and AGPL repositories, and the licence of the SWE-rebench task content was not verified ([THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md));
+- a model's patch, test output, a transcript or a judge's reply, all of which quote or paraphrase task text;
+- task images, or checkouts of an upstream task source. They live outside the repository and are found through the environment variables in the [quickstart](quickstart.md#what-you-need).
+
+The leak check and the published-records tests refuse long strings and the shapes that would carry such text (`node harness/scripts/check-leaks.mjs --all`).
+
+## Task format
+
+**The format going forward is the Harbor task directory**, the format Terminal-Bench 2 and SWE-bench Pro V2 use. Our runner stays the Node harness. Replacing it with Harbor's runner, and exporting records in Harbor's result and trajectory formats, are deferred. New task sources arrive as Harbor task directories or through an existing Harbor adapter.
+
+A Harbor task is a directory with an `instruction.md` (the prompt), a `task.toml` (name, timeouts, the environment's image and limits), an `environment/` directory or an image reference, `tests/test.sh` (which writes the reward, 1 or 0, to `/logs/verifier/reward.txt`), and `solution/solve.sh` for the reference solution. The details are in [Harbor's documentation](https://github.com/harbor-framework/harbor).
+
+What our runner reads from a task directory today ([`harness/swebench/tasks.mjs`](../../harness/swebench/tasks.mjs)):
+
+| In the task | Used for |
+|---|---|
+| `task.toml`, `[environment] docker_image` | The image the agent's commands and the grader run in. Required. |
+| `task.toml`, `cpus`, `memory_mb` under `[environment]`; `timeout_sec` under `[agent]` and `[verifier]` | Container limits and the two time limits. |
+| `instruction.md` | The task text. |
+| `tests/` | Uploaded into the grading container after the agent finishes. `tests/test.sh` must write the reward. |
+| `solution/gold_patch.diff` | Only by the `gate` command, which checks that the reference patch resolves the task and an empty patch does not. |
+
+How far each local task kind is from a Harbor task, as of version 0.1.0:
+
+| Tasks | Have | Do not have |
+|---|---|---|
+| SWE-bench Pro V2, `swe-rebench` | They are Harbor tasks, read from the upstream checkout. | Nothing to add. |
+| `tasks/long/` | `instruction.md`, `task.toml` (with `[task]`, `[metadata]`, `[verifier]`, `[agent]`, `[environment]` and an image), `tests/test.sh` with helper scripts. | `solution/`, so Harbor's `oracle` agent has nothing to run. An `environment/` directory: the image is only named. `schema_version` in `task.toml`. Nobody has run Harbor's `task lint` or `oracle` on them. |
+| `tasks/session/` | The same files as the long tasks, without `[metadata]`; `tests/hidden/` holds the checks. | Everything above, and a place for the scripted user. `session.json` holds the messages, with a check or a probe each, and `instruction.md` is the first message. Harbor's multi-step tasks and simulated user are a different mechanism, and the mapping has not been made. |
+| `tasks/fixtures/` | `fixture.json`, `prompt.md`, `project/`, `hidden/`, `grade.mjs`, `solutions/`. | A `task.toml` and a `tests/test.sh`. The fixtures use their own format and grader. |
+| ProgramBench | Read from its own repository, by its own loader. | Not a Harbor task directory in this harness. |
+
+## Adding a task source
+
+1. **Get the tasks as Harbor task directories.** Use an existing Harbor adapter for the source if there is one, or write one. Keep the output outside this repository.
+2. **Check the licence.** Read the source's licence and, for task content derived from other repositories, theirs. Add what you find to [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md), and write "not verified" for what you could not establish.
+3. **Prove the tasks are solvable and gradable.** The reference patch resolves each task and an empty patch does not. The `gate` command of `harness/swebench/sbp.mjs` does this for the tasks of a set ([harness/swebench/README.md](../../harness/swebench/README.md#run)); it needs Docker and the upstream checkout, and was not run for this page. Running Harbor's own `oracle` and `nop` agents on the same tasks and requiring the same rewards from our runner is the check we want and have not yet done.
+4. **Commit only the ids.** Add `tasks/sets/<name>.json`, with `name`, `purpose`, `source` (benchmark, repository, commit, list) and `tasks`, as in [`hard-51.json`](../../tasks/sets/hard-51.json). Tasks you wrote yourself may go under `tasks/<kind>/` if they contain no upstream text.
+5. **Define how the suite is run and read.** Add the arms the suite uses (see [configurations.md](configurations.md)), and an entry in `SUITES` of [`analysis/lib/selection.mjs`](../../analysis/lib/selection.mjs) and in `SUITE_INFO` of [`analysis/lib/leaderboard.mjs`](../../analysis/lib/leaderboard.mjs), with the records file, the number of tasks and the grading rule. This is a code change with tests.
+6. **Run, publish, rebuild.** Runs go through the harness, the records through the publish script ([records.md](records.md)), and the entries and the leaderboard come from `npm run build:leaderboard`.
+
+Open an issue before you start: a new source changes the schemas and the publish script, so the maintainer needs to agree on its shape.

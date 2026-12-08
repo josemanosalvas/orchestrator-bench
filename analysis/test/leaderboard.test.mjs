@@ -2,10 +2,15 @@
 // exactly the committed files (experiments/**, docs/leaderboard.md), and the
 // model must keep its promises: every pair is compared with both of its models
 // alone or says why not, and a baseline always has the pair's model and level.
+// The same comparison covers the results block of README.md (the rest of the
+// README is written by hand).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
-import { buildModel, renderAll } from '../lib/leaderboard.mjs';
+import { README_END, README_START, README_SUITE, buildModel, readmeBlock, renderAll, spliceReadme } from '../lib/leaderboard.mjs';
 
 const model = buildModel();
 const files = renderAll(model);
@@ -79,4 +84,52 @@ test('pair-versus-single: full-coverage comparisons first, and known differences
   }
   const pb = model.suites.find((s) => s.suite.id === 'programbench');
   assert.ok(pb.comparisons.every((c) => c.notes.includes('bash guard: pair off, single allowlist')));
+});
+
+// --- README.md: a generated block inside a hand-written file ------------------
+
+const readme = readFileSync(join(BENCH_ROOT, 'README.md'), 'utf8');
+
+test('README.md holds the generated block once, and the committed block is the generated one', () => {
+  assert.equal(readme.split(README_START).length - 1, 1);
+  assert.equal(readme.split(README_END).length - 1, 1);
+  const inside = readme.slice(readme.indexOf(README_START) + README_START.length, readme.indexOf(README_END));
+  assert.equal(inside, `\n\n${readmeBlock(model).trimEnd()}\n\n`);
+  assert.equal(files.get('README.md'), readme);
+});
+
+test('splicing replaces only the block, is idempotent, and refuses a README without exactly one pair of markers', () => {
+  const doc = `before\n${README_START}\nold\n${README_END}\nafter\n`;
+  const once = spliceReadme(doc, 'new text\n');
+  assert.equal(once, `before\n${README_START}\n\nnew text\n\n${README_END}\nafter\n`);
+  assert.equal(spliceReadme(once, 'new text\n'), once);
+  assert.throws(() => spliceReadme('no markers', 'x'), /once each/);
+  assert.throws(() => spliceReadme(`${doc}${doc}`, 'x'), /once each/);
+  assert.throws(() => spliceReadme(`${README_END}\n${README_START}\n`, 'x'), /before the start/);
+  // A hand edit inside the block is a difference compareTree reports.
+  const edited = readme.replace('| 1 |', '| 2 |');
+  assert.notEqual(spliceReadme(edited, readmeBlock(model)), edited);
+});
+
+test('the README block shows every ranked configuration of the main suite, and counts that follow from the comparisons', () => {
+  const main = model.suites.find((s) => s.suite.id === README_SUITE);
+  const block = readmeBlock(model);
+  for (const e of main.groups[0].ranked) assert.ok(block.includes(`(${e.dir}/README.md)`), e.id);
+  for (const e of main.groups[0].partial) assert.ok(!block.includes(e.dir), `${e.id} is partial coverage and stays out of the README`);
+  const rows = model.suites.flatMap((s) => s.comparisons).filter((c) => c.pair_ranked && c.baseline);
+  const against = (r) => rows.filter((c) => c.baseline_role === r);
+  assert.match(block, new RegExp(`${rows.length} comparisons: ${against('planner alone').length} against the planner alone and ${against('executor alone').length} against the executor alone`));
+  const zero = (r) => against(r).filter((c) => c.resolved_rate.excludes_zero).length;
+  assert.ok(block.includes(`excludes zero in ${zero('planner alone')} of ${against('planner alone').length} against the planner alone and ${zero('executor alone')} of ${against('executor alone').length} against the executor alone`));
+  // Every shown row is a comparison of a pair that completed its whole task set.
+  const shownRows = block.split('\n').filter((l) => /^\| [a-z0-9-]+ \| [a-z0-9-]+: \[/.test(l));
+  assert.equal(shownRows.length, rows.length);
+});
+
+test('the README names every suite with its task count', () => {
+  for (const s of model.suites) {
+    const row = readme.split('\n').find((l) => l.startsWith(`| \`${s.suite.id}\` |`));
+    assert.ok(row, `README table row for ${s.suite.id}`);
+    assert.equal(row.split('|')[3].trim(), String(s.info.tasks_in_suite), s.suite.id);
+  }
 });

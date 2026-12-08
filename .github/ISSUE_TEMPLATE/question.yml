@@ -1,0 +1,17 @@
+name: Question
+description: Ask how something is defined, measured or run.
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Say which page or table you read, so the answer can point at the gap.
+    validations:
+      required: true
+  - type: checkboxes
+    id: read
+    attributes:
+      label: Before asking
+      options:
+        - label: I read the README, docs/guides/evaluation.md and analysis/README.md.
