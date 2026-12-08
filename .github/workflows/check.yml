@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.13.0' # engines.node in package.json and harness/package.json: >=22.13.0
+          node-version: '22.13.0' # engines.node in package.json: >=22.13.0
       - name: Tests (the three tests that need the extension are skipped)
         run: npm test
       - name: The generated leaderboard and README block match the records

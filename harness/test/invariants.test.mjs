@@ -1,13 +1,13 @@
 // Invariants of the suite itself: plain Node with no npm dependencies, model
 // ids only in config, every script's usage error, and one message per task
-// whatever the arm. (Only harness/ is scanned.)
+// whatever the arm. (Only harness/ is scanned, plus the root package.json.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { CONFIG_DIR, EVALS_ROOT } from '../lib/paths.mjs';
+import { BENCH_ROOT, CONFIG_DIR, EVALS_ROOT } from '../lib/paths.mjs';
 import { composeMessage, loadArms } from '../lib/arms.mjs';
 
 function files(dir, keep) {
@@ -18,11 +18,11 @@ function files(dir, keep) {
   });
 }
 
-test('no npm dependencies: no package.json under harness/ declares any', () => {
-  for (const f of files(EVALS_ROOT, (n) => n === 'package.json')) {
+test('no npm dependencies: neither the root package.json nor any under harness/ declares any', () => {
+  for (const f of [join(BENCH_ROOT, 'package.json'), ...files(EVALS_ROOT, (n) => n === 'package.json')]) {
     const pkg = JSON.parse(readFileSync(f, 'utf8'));
     for (const k of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies', 'bundleDependencies']) {
-      assert.ok(!pkg[k] || Object.keys(pkg[k]).length === 0, `${relative(EVALS_ROOT, f)}: ${k} (the suite is plain Node with no npm dependencies)`);
+      assert.ok(!pkg[k] || Object.keys(pkg[k]).length === 0, `${relative(BENCH_ROOT, f)}: ${k} (the suite is plain Node with no npm dependencies)`);
     }
   }
 });
