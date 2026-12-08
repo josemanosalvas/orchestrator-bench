@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this repository are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). The version covers the repository as a whole: harness, tasks, published records, generated leaderboard and documentation.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-08
+
+Initial import. The evaluation code and data in this repository used to live inside the repository of the extension under test, `pi-orchestrator-mode`; they were moved here and given a layout of their own. The extension's earlier history is kept in this repository as tags under `archive/pi-orchestrator-mode/`.
+
+### Added
+
+- `harness/`: the Node harness that sets up a run, drives Pi or a T3 child session, grades the result and writes one record per run. It finds the extension under test through `PI_ORCHESTRATOR_MODE_DIR` and records the extension's commit and prompt hashes.
+- `tasks/`: the four fixtures, the long tasks, the vague-request and scripted-session tasks, and the lists of upstream task ids (`tasks/sets/`). No upstream task text, gold patch or test is included.
+- `records/`: the published run records of six suites, the blind-judge scores and the schemas that describe them, with a manifest per file, the selection rule that says which rows count, and the publish script that writes them.
+- `experiments/` and `docs/leaderboard.md`: one generated entry per configuration and suite, and the leaderboard built from them, with ranked tables, partial-coverage tables and pair-versus-single comparisons.
+- `analysis/`: the selection rule, the statistics (intervals clustered by task, paired comparisons on common tasks) and the generator for the leaderboard; the code of the blind judge councils.
+- `studies/`: the model-selector routing study, the documentation ablation of 2026-12-04 and the prompt ablation of 2026-12-05.
+- `docs/reports/`: the fixture study of 2026-11-29 and the larger-task report of 2026-12-07, with its errata of 2026-12-08.
+- `README.md`, the guides under `docs/guides/`, `LICENSE` (MIT), `THIRD_PARTY_NOTICES.md`, `CITATION.cff`, `CONTRIBUTING.md`, issue and pull-request templates, and a GitHub Actions workflow that runs the tests, the leaderboard check and the leak check, with and without the extension checkout.

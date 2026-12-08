@@ -1,6 +1,8 @@
 {
   "name": "orchestrator-bench",
+  "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Benchmark: a planner model paired with a smaller executor against a single large model on agentic coding tasks.",
   "type": "module",
   "engines": {
