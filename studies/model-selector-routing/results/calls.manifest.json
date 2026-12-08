@@ -1,0 +1,28 @@
+{
+  "schema": "orchestrator-bench/publish-manifest@1",
+  "output": "studies/model-selector-routing/results/calls.jsonl",
+  "output_sha256": "1725c24272c502a3e3cd07f88916e8128807a9b879336f606793a783ade24a22",
+  "output_bytes": 696444,
+  "sources": [
+    {
+      "machine": "A",
+      "path": "workspaces/selector-study/calls.jsonl",
+      "sha256": "4a05bd4853a2f7ff8f88a726d3aedd7b4c6304ede485b00d5f7546bc9b0b79e1",
+      "bytes": 1013692,
+      "rows": 966
+    }
+  ],
+  "rows_in": 966,
+  "rows_out": 966,
+  "script": {
+    "path": "harness/scripts/publish-records.mjs",
+    "version": "1.0.0"
+  },
+  "transformations": [
+    {
+      "name": "hash-selector-text",
+      "rule": "Every call row of calls.jsonl, with the selector's free-text answer replaced by text_sha256 and text_chars (the reasoning paraphrases and quotes upstream task text). The parsed numbers (p_cheap, p_strong, pick), usage, cost and timing are kept.",
+      "rows": 966
+    }
+  ]
+}

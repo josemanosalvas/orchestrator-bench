@@ -1,0 +1,46 @@
+{
+  "schema": "orchestrator-bench/publish-manifest@1",
+  "output": "records/fixtures/2026-11-29-h2h/results.jsonl",
+  "output_sha256": "39e70b4309a2770a744372bb3116fab58a46ff8a2ee7eb1d3403893a58d403db",
+  "output_bytes": 216595,
+  "sources": [
+    {
+      "machine": "B",
+      "path": "workspaces/h2h/results-h2h.jsonl",
+      "sha256": "c9d7933a246ec325cc4c7f393d2cb8cc7b4a2bee0fc48192bf157324ff08a9ba",
+      "bytes": 208828,
+      "rows": 36
+    }
+  ],
+  "rows_in": 36,
+  "rows_out": 36,
+  "script": {
+    "path": "harness/scripts/publish-records.mjs",
+    "version": "1.0.0"
+  },
+  "transformations": [
+    {
+      "name": "drop-runner-thread",
+      "rule": "Delete runner.thread: a 12-hex-character sha256 prefix of the T3 thread id (T3-harness runs only). Anyone holding a thread id could confirm which cell it ran; nothing uses it.",
+      "rows": 0
+    },
+    {
+      "name": "drop-prompt-cwd-hash",
+      "rule": "Delete runner.prompt.sections.cwd (and any cwd in runner.prompt.updates[].sections): a 12-hex-character hash of the system-prompt section that states the absolute run directory under the home directory. The run directory name is derived from the public run id, so a guessed user name could be confirmed against it. The other section hashes are kept.",
+      "rows": 36
+    },
+    {
+      "name": "add-provenance",
+      "rule": "Append provenance: the source machine (A or B) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.",
+      "rows": 36
+    }
+  ],
+  "counts": {
+    "run_ids": 36,
+    "run_ids_with_several_rows": 0,
+    "by_status": {
+      "pass": 34,
+      "void: read evaluation internals": 2
+    }
+  }
+}

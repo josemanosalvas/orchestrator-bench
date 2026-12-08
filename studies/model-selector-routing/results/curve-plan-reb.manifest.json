@@ -1,0 +1,28 @@
+{
+  "schema": "orchestrator-bench/publish-manifest@1",
+  "output": "studies/model-selector-routing/results/curve-plan-reb.csv",
+  "output_sha256": "05d2dba2ee8b31feda4ed8eed3e2e70eecc191e81816afc93805cdec59d16d01",
+  "output_bytes": 6521,
+  "sources": [
+    {
+      "machine": "A",
+      "path": "workspaces/selector-study/curve-plan-reb.csv",
+      "sha256": "05d2dba2ee8b31feda4ed8eed3e2e70eecc191e81816afc93805cdec59d16d01",
+      "bytes": 6521,
+      "rows": 112
+    }
+  ],
+  "rows_in": 112,
+  "rows_out": 112,
+  "script": {
+    "path": "harness/scripts/publish-records.mjs",
+    "version": "1.0.0"
+  },
+  "transformations": [
+    {
+      "name": "copy",
+      "rule": "Copied byte for byte: numeric output only (task short names, selector names, numbers).",
+      "rows": 112
+    }
+  ]
+}

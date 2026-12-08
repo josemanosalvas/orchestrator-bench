@@ -1,0 +1,89 @@
+{
+  "schema": "orchestrator-bench/publish-manifest@1",
+  "output": "records/judging/long-vague-session.jsonl",
+  "output_sha256": "78c13e6130707666fece71fa5d26320362c1b37f57529ffa342d610d5b2103c8",
+  "output_bytes": 320695,
+  "sources": [
+    {
+      "machine": "A",
+      "path": "workspaces/sbp-council-long/rubric.py",
+      "sha256": "613403d9e809fddc1f0fab1265a29d351e1dc5fc24fab18e72515fb064ca0e13",
+      "bytes": 2358
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/sbp-council-long/key/r1-key.json",
+      "sha256": "dd34bf259f602b162d872fed7a5694903e4854c28df8a043aa979379e572c76e",
+      "bytes": 12048
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/sbp-council-long/key/r1-run.json",
+      "sha256": "75cdee7f0ab88467b96469e44eb704e9a77187cd6efba413bbf21bae39057e8e",
+      "bytes": 56500,
+      "rows": 36
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/sbp-council-long/key/r2-key.json",
+      "sha256": "4c2150906fe978e412991939f639195b5785d6fbec5e8045e54adce6793c9720",
+      "bytes": 11220
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/sbp-council-long/key/r2-run.json",
+      "sha256": "2a66533b6fc7e742045c7c3fcc3ab6bf648c45f26fe61d456b4d617e07887f71",
+      "bytes": 47535,
+      "rows": 36
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/sbp-council-long/key/r3-key.json",
+      "sha256": "876772a6a865c53d1e2b742ff02d67de4a523369f60676f29fdf4e370ee325e6",
+      "bytes": 13260
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/sbp-council-long/key/r3-run.json",
+      "sha256": "fa7ee67a048b1c68d2741d45a58b4969748601c8be005fee21b88cb48c1f607e",
+      "bytes": 56902,
+      "rows": 54
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/sbp-council-long/key/r4-key.json",
+      "sha256": "b629f4060b5db4a166244f47ff0ff38f31a6a0da276622fdf7d32655b4f21989",
+      "bytes": 4904
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/sbp-council-long/key/r4-run.json",
+      "sha256": "40174046ba0fb2431012e2ab76e25ca96f8379c83cb8f787d896ae391ce7de02",
+      "bytes": 16781,
+      "rows": 12
+    }
+  ],
+  "rows_in": 138,
+  "rows_out": 138,
+  "script": {
+    "path": "harness/scripts/publish-records.mjs",
+    "version": "1.0.0"
+  },
+  "transformations": [
+    {
+      "name": "judgement-scores-only",
+      "rule": "One record per judgement (set x order x judge) in the council state file. Kept: the set and its labels -> arm and run_id (from the key), the judge model, the rubric code and its sha256, the sha256 and size of the blind set text, each attempt's outcome category, protocol and tool-call count, and for the accepted attempt the integer scores, rank, token usage, and the sha256 and length of the reply and of each one-sentence reason. Dropped: reply and reason text (they can quote task text, reference fixes and patches), T3 thread ids, attempt hex ids, error output.",
+      "rows": 138
+    }
+  ],
+  "counts": {
+    "judgements": {
+      "neon: not done": 34,
+      "neon: valid": 8,
+      "opus: valid": 60,
+      "sol: not done": 20,
+      "sol: valid": 16
+    },
+    "sets": 60
+  }
+}

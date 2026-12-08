@@ -1,0 +1,92 @@
+{
+ "instance_aallan__vera-662_interface": {
+  "base-pi": 7.5,
+  "base-pi-sonnet": 4.5,
+  "ext-pi": 9
+ },
+ "instance_astronomy-commons__lsdb-1349": {
+  "base-pi": 9,
+  "base-pi-sonnet": 3.25,
+  "ext-pi": 7.25
+ },
+ "instance_copier-org__copier-2646": {
+  "base-pi": 5.25,
+  "base-pi-sonnet": 3.75,
+  "ext-pi": 8
+ },
+ "instance_cpp-linter__cpp-linter-hooks-206_interface": {
+  "base-pi": 8,
+  "base-pi-sonnet": 4.5,
+  "ext-pi": 8.5
+ },
+ "instance_geopython__pygeoapi-2338": {
+  "base-pi": 7.5,
+  "base-pi-sonnet": 4.5,
+  "ext-pi": 9
+ },
+ "instance_graphistry__pygraphistry-1107_interface": {
+  "base-pi": 8.75,
+  "base-pi-sonnet": 5.25,
+  "ext-pi": 7.25
+ },
+ "instance_keras-team__keras-22642": {
+  "base-pi": 8.5,
+  "base-pi-sonnet": 5.75,
+  "ext-pi": 7.75
+ },
+ "instance_line__line-bot-sdk-python-981_interface": {
+  "base-pi": 7.75,
+  "base-pi-sonnet": 4.25,
+  "ext-pi": 7.5
+ },
+ "instance_meltano__meltano-9950": {
+  "base-pi": 7.25,
+  "base-pi-sonnet": 3.75,
+  "ext-pi": 7.75
+ },
+ "instance_olofk__fusesoc-776_interface": {
+  "base-pi": 7.5,
+  "base-pi-sonnet": 5.25,
+  "ext-pi": 7
+ },
+ "instance_pipecat-ai__pipecat-4283": {
+  "base-pi": 7,
+  "base-pi-sonnet": 4.5,
+  "ext-pi": 8.75
+ },
+ "instance_python-scim__scim2-models-139_interface": {
+  "base-pi": 8.5,
+  "base-pi-sonnet": 4,
+  "ext-pi": 7.25
+ },
+ "instance_python-wheel-build__fromager-1106": {
+  "base-pi": 8.25,
+  "base-pi-sonnet": 4.75,
+  "ext-pi": 8
+ },
+ "instance_raullenchai__rapid-mlx-227": {
+  "base-pi": 8.5,
+  "base-pi-sonnet": 5.75,
+  "ext-pi": 8.25
+ },
+ "instance_raullenchai__rapid-mlx-341_interface": {
+  "base-pi": 9,
+  "base-pi-sonnet": 5.25,
+  "ext-pi": 6.5
+ },
+ "instance_spack__spack-52244": {
+  "base-pi": 8.5,
+  "base-pi-sonnet": 3.5,
+  "ext-pi": 7.25
+ },
+ "instance_tobymao__sqlglot-7457": {
+  "base-pi": 6.25,
+  "base-pi-sonnet": 6.75,
+  "ext-pi": 6.5
+ },
+ "instance_vprusso__toqito-1538": {
+  "base-pi": 8.5,
+  "base-pi-sonnet": 4.25,
+  "ext-pi": 7
+ }
+}
