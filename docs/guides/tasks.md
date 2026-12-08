@@ -26,7 +26,7 @@ The repository holds:
 
 It must not hold any of the following, in the tree or in a record:
 
-- the statement, the tests or the reference patch of an upstream task. The public SWE-bench Pro tasks come from GPL and AGPL repositories, and the licence of the SWE-rebench task content was not verified ([THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md));
+- the statement, the tests or the reference patch of an upstream task. The public SWE-bench Pro tasks come from open-source repositories, most of them under GPL-3.0 or AGPL-3.0, and the licence of the SWE-rebench task content was not verified ([THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md));
 - a model's patch, test output, a transcript or a judge's reply, all of which quote or paraphrase task text;
 - task images, or checkouts of an upstream task source. They live outside the repository and are found through the environment variables in the [quickstart](quickstart.md#what-you-need).
 

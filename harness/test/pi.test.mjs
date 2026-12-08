@@ -12,7 +12,7 @@ import { normalisePi, normalisePiSession, piLoopSummary, piPromptFingerprint, pi
 import { validateEvent } from '../lib/events.mjs';
 import { commonRules, protocolRules, afterConflict } from '../lib/rules.mjs';
 import { piArgs, piEnv, piVariant, prepareAgentDir, redactPiSession, searchToolsOnPath, sha256, PI_ENV_REMOVED } from '../lib/pi-runner.mjs';
-import { EXTENSION_DIR_ENV, ExtensionNotFound, extensionPaths, extensionProblem } from '../lib/extension.mjs';
+import { EXTENSION_DIR_ENV, ExtensionNotFound, extensionPaths, extensionProblem, failWhenExtensionSet, skipWithoutExtension } from '../lib/extension.mjs';
 import { ARMS_FILE_ENV, loadArms } from '../lib/arms.mjs';
 import { hashId } from '../lib/telemetry/schema.mjs';
 import { EVALS_ROOT } from '../lib/paths.mjs';
@@ -347,19 +347,23 @@ test('pi runner: without an extension checkout the command line and a cell name 
 });
 
 // The end-to-end runs need the extension checkout, its installed dependencies
-// (the faux provider imports @earendil-works/pi-ai) and a Pi binary: the one the
-// extension installs as a dev dependency, else `pi` on PATH.
+// (the faux provider imports @earendil-works/pi-ai) and a Pi binary that starts
+// (Pi needs the Node version its package.json names): the one the extension
+// installs as a dev dependency, else `pi` on PATH. Without PI_ORCHESTRATOR_MODE_DIR
+// they skip. With it set, a missing piece fails them.
 const e2e = (() => {
   const problem = extensionProblem();
-  if (problem) return { skip: problem };
+  if (problem) return { reason: problem };
   const ext = extensionPaths();
   const pi = [ext.piBin, 'pi'].find((p) => spawnSync(p, ['--version'], { encoding: 'utf8' }).status === 0);
-  if (!pi) return { skip: `no runnable pi binary: neither the extension's node_modules/.bin/pi (run npm ci in ${EXTENSION_DIR_ENV}) nor pi on PATH` };
-  if (!existsSync(join(ext.root, 'node_modules', '@earendil-works', 'pi-ai'))) return { skip: `the extension checkout has no node_modules/@earendil-works/pi-ai (run npm ci in ${EXTENSION_DIR_ENV})` };
-  return { skip: false, pi, ext };
+  if (!pi) return { reason: `no runnable pi binary: neither the extension's node_modules/.bin/pi (run npm ci in ${EXTENSION_DIR_ENV}; Pi needs the Node version its package.json names, this is ${process.version}) nor pi on PATH` };
+  if (!existsSync(join(ext.root, 'node_modules', '@earendil-works', 'pi-ai'))) return { reason: `the extension checkout has no node_modules/@earendil-works/pi-ai (run npm ci in ${EXTENSION_DIR_ENV})` };
+  return { reason: null, pi, ext };
 })();
+const e2eSkip = skipWithoutExtension(e2e.reason);
 
-test('pi runner end to end with the faux provider (base-pi and ext-pi on bytefmt)', { skip: e2e.skip }, () => {
+test('pi runner end to end with the faux provider (base-pi and ext-pi on bytefmt)', { skip: e2eSkip }, () => {
+  failWhenExtensionSet(e2e.reason);
   const home = mkdtempSync(join(tmpdir(), 'pe-pi-e2e-'));
   try {
     const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
@@ -412,7 +416,8 @@ test('pi runner end to end with the faux provider (base-pi and ext-pi on bytefmt
   }
 });
 
-test('pi runner end to end with an external arms file: custom planner prompt, guard off, variant block, no prompt text in results', { skip: e2e.skip }, () => {
+test('pi runner end to end with an external arms file: custom planner prompt, guard off, variant block, no prompt text in results', { skip: e2eSkip }, () => {
+  failWhenExtensionSet(e2e.reason);
   const home = mkdtempSync(join(tmpdir(), 'pe-pi-variant-'));
   const v = variantArmsDir();
   try {

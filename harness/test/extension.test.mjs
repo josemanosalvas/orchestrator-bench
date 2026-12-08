@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { EXTENSION_DIR_ENV, ExtensionNotFound, builtinPromptHashes, extensionPaths, extensionProblem, extensionVersion } from '../lib/extension.mjs';
+import { EXTENSION_DIR_ENV, ExtensionNotFound, builtinPromptHashes, extensionPaths, extensionProblem, extensionVersion, failWhenExtensionSet, skipWithoutExtension } from '../lib/extension.mjs';
 
 const sha = (t) => createHash('sha256').update(t, 'utf8').digest('hex');
 const git = (cwd, ...args) => {
@@ -49,6 +49,17 @@ test('extension resolver: unset, empty and wrong values are refused with a messa
   } finally {
     rmSync(empty, { recursive: true, force: true });
   }
+});
+
+test('extension tests skip only when PI_ORCHESTRATOR_MODE_DIR is unset, and fail when it is set', () => {
+  const why = 'no runnable pi binary';
+  assert.equal(skipWithoutExtension(why, {}), why, 'unset: skip');
+  assert.equal(skipWithoutExtension(why, { [EXTENSION_DIR_ENV]: '' }), why, 'empty counts as unset');
+  assert.equal(skipWithoutExtension(why, { [EXTENSION_DIR_ENV]: '/x' }), false, 'set: the test runs');
+  assert.equal(skipWithoutExtension(null, {}), false, 'nothing missing: the test runs');
+  assert.doesNotThrow(() => failWhenExtensionSet(why, {}));
+  assert.doesNotThrow(() => failWhenExtensionSet(null, { [EXTENSION_DIR_ENV]: '/x' }));
+  assert.throws(() => failWhenExtensionSet(why, { [EXTENSION_DIR_ENV]: '/x' }), /PI_ORCHESTRATOR_MODE_DIR is set, so this test must run, but it cannot: no runnable pi binary/);
 });
 
 test('extension resolver: a checkout gives the entry point, faux provider, prompts, skill and Pi binary paths', () => {
@@ -96,7 +107,8 @@ test('extension version: commit, dirty state, prompt file hashes, built prompt s
 });
 
 const problem = extensionProblem();
-test('extension version of the checkout PI_ORCHESTRATOR_MODE_DIR names: a commit and prompt sections built from its files', { skip: problem ?? false }, () => {
+test('extension version of the checkout PI_ORCHESTRATOR_MODE_DIR names: a commit and prompt sections built from its files', { skip: skipWithoutExtension(problem) }, () => {
+  failWhenExtensionSet(problem);
   const v = extensionVersion(extensionPaths());
   assert.match(v.commit, /^[0-9a-f]{40}$/);
   assert.equal(typeof v.dirty, 'boolean');

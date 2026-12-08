@@ -80,7 +80,7 @@ How to read the tables:
 
 ## Set up
 
-You need Node 22.13.0 or later and git. The repository has no dependencies to install.
+You need git and Node 22.13.0 or later to run the tests without the extension. The repository has no dependencies to install. With the extension (below) you need Node 22.19.0 or later, because Pi, which the extension installs, requires it.
 
 ```sh
 git clone https://github.com/josemanosalvas/orchestrator-bench.git
@@ -89,7 +89,7 @@ node --version
 npm test
 ```
 
-Four tests need the extension under test. They are skipped without it. To run them, clone the extension, install its dependencies, and set `PI_ORCHESTRATOR_MODE_DIR`:
+Four tests need the extension under test. They are skipped when `PI_ORCHESTRATOR_MODE_DIR` is not set, and they fail, not skip, when it is set and the extension or a runnable Pi is missing. To run them, use Node 22.19.0 or later, clone the extension, install its dependencies, and set `PI_ORCHESTRATOR_MODE_DIR`:
 
 ```sh
 git clone https://github.com/josemanosalvas/pi-orchestrator-mode.git ../pi-orchestrator-mode
@@ -140,14 +140,14 @@ A **suite** is a set of tasks with one grading rule. Each has a records file and
 
 | Suite | Source | Tasks | In this repository | Not in this repository | Upstream licence |
 |---|---|---|---|---|---|
-| `swebench-pro-hard51` | SWE-bench Pro V2 (Scale AI), the HARD-51 list at commit `66f9276` | 51 | The 51 task ids ([`tasks/sets/hard-51.json`](tasks/sets/hard-51.json)); run records | Problem statements, tests, reference patches, task images | Tooling MIT; task content under the licences of the 11 upstream repositories (GPL-3.0 and AGPL-3.0; one not verified) |
+| `swebench-pro-hard51` | SWE-bench Pro V2 (Scale AI), the HARD-51 list at commit `66f9276` | 51 | The 51 task ids ([`tasks/sets/hard-51.json`](tasks/sets/hard-51.json)); run records | Problem statements, tests, reference patches, task images | Tooling MIT; task content under the licences of the 11 upstream repositories, read at the task commits in the task images: GPL-3.0 for eight, AGPL-3.0 for one (openlibrary), Apache-2.0 for two (element-web, teleport) ([table](THIRD_PARTY_NOTICES.md#2-upstreams-the-benchmark-depends-on-by-reference)) |
 | `swe-rebench` | SWE-rebench, as downloaded through Harbor (no version) | 44 | Run records, which name each task | Everything about the tasks | Not verified |
 | `long` | Written for this benchmark ([`tasks/long/`](tasks/long/)), run in SWE-bench Pro V2 images | 6 | Instructions and tests | The images and the upstream repositories in them | Tasks: MIT, this repository. Images and repositories: as for SWE-bench Pro |
 | `session` | Written for this benchmark ([`tasks/session/`](tasks/session/)): 6 vague requests of 2 messages and 3 scripted sessions of 8 messages | 9 | Instructions, scripted messages and hidden checks | The images and the upstream repositories | As for `long` |
 | `programbench` | ProgramBench (Meta), commit `895f659`, with the baseline task text of mini-swe-agent | 3 | Run records | Task images, grader, the baseline text | ProgramBench and mini-swe-agent: MIT. The programs to rebuild: not verified |
 | `fixtures` | Written for this benchmark ([`tasks/fixtures/`](tasks/fixtures/)): `bytefmt`, `feedpoll`, `hitwindow`, `invoicer` | 4 | Everything | Nothing | MIT, this repository |
 
-Nothing from an upstream benchmark is redistributed. The public SWE-bench Pro tasks come from GPL and AGPL repositories, so this repository keeps task ids, counts and hashes and leaves the task text where it is. Model patches, test output and transcripts are not published either: records keep sizes and sha256 hashes. Three SWE-bench Pro tasks outside HARD-51 ([`tasks/sets/pilot-1.json`](tasks/sets/pilot-1.json)) were run once per configuration to test the pipeline. Their records are published and have no leaderboard entry. [docs/guides/tasks.md](docs/guides/tasks.md) describes each source, the task format, and how to add a source.
+Nothing from an upstream benchmark is redistributed. The public SWE-bench Pro tasks come from open-source repositories, most of them under GPL-3.0 or AGPL-3.0, so this repository keeps task ids, counts and hashes and leaves the task text where it is. Model patches, test output and transcripts are not published either: records keep sizes and sha256 hashes. Three SWE-bench Pro tasks outside HARD-51 ([`tasks/sets/pilot-1.json`](tasks/sets/pilot-1.json)) were run once per configuration to test the pipeline. Their records are published and have no leaderboard entry. [docs/guides/tasks.md](docs/guides/tasks.md) describes each source, the task format, and how to add a source.
 
 New tasks will use the Harbor task directory, the format Terminal-Bench 2 and SWE-bench Pro V2 use. The runner stays the Node harness in `harness/`. Replacing it with Harbor's runner, and exporting records in Harbor's result and trajectory formats, are deferred.
 
@@ -212,7 +212,7 @@ If you use this benchmark or its results, please cite it. [`CITATION.cff`](CITAT
 }
 ```
 
-This repository is released under the MIT licence ([LICENSE](LICENSE)). Upstream task content keeps its own licences and is not redistributed here. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the third-party material the repository contains, which is none, and the upstreams it depends on by reference, with their licences.
+This repository is released under the MIT licence ([LICENSE](LICENSE)). Upstream task content keeps its own licences and is not redistributed here. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the third-party material, and the upstreams the repository depends on by reference, with their licences. The `main` branch contains no third-party material. The archive tags (see History) carry the extension's full tree, including bash-guard code partly derived from Pi (MIT), with the extension's own notice in each tree.
 
 ## History
 

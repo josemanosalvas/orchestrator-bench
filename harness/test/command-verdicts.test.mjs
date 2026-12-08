@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GUARD_SNAPSHOT, GUARD_TESTS, collectCommands, guardTableCommands, jsonCommands, readVerdicts, sourceCommands, verdictProblems, verdicts } from '../lib/command-corpus.mjs';
-import { extensionPaths, extensionProblem } from '../lib/extension.mjs';
+import { extensionPaths, extensionProblem, failWhenExtensionSet, skipWithoutExtension } from '../lib/extension.mjs';
 
 const corpus = collectCommands();
 
@@ -49,7 +49,8 @@ test('command corpus: the readers find commands where the graders read them, and
 });
 
 const problem = extensionProblem();
-test('command verdicts: the guard snapshot holds the decision tables of the extension checkout PI_ORCHESTRATOR_MODE_DIR names', { skip: problem ?? false }, () => {
+test('command verdicts: the guard snapshot holds the decision tables of the extension checkout PI_ORCHESTRATOR_MODE_DIR names', { skip: skipWithoutExtension(problem) }, () => {
+  failWhenExtensionSet(problem);
   const snapshot = JSON.parse(readFileSync(GUARD_SNAPSHOT, 'utf8')).commands.map((c) => c.command);
   const live = guardTableCommands(readFileSync(join(extensionPaths().root, ...GUARD_TESTS), 'utf8'));
   assert.deepEqual(snapshot, live, 'the extension\'s guard tests changed: refresh the snapshot with `node scripts/pin-commands.mjs --update-guard`, then check the verdicts with --check');

@@ -27,6 +27,23 @@ export function extensionProblem(env = process.env) {
 }
 
 /**
+ * The `skip` option of a test that needs the extension (or a runnable Pi from
+ * it). `reason` is why it cannot run here, or null/undefined when it can. A
+ * test may skip only when PI_ORCHESTRATOR_MODE_DIR is unset, which is the
+ * ordinary run without the extension. When the variable is set, whoever set it
+ * asked for the extension tests, so a missing piece is a failure: the test
+ * calls failWhenExtensionSet(reason) first and throws.
+ */
+export function skipWithoutExtension(reason, env = process.env) {
+  return reason && !env[EXTENSION_DIR_ENV] ? reason : false;
+}
+
+/** The failure that replaces a skip when PI_ORCHESTRATOR_MODE_DIR is set: call it as the first line of a test given skipWithoutExtension(reason). */
+export function failWhenExtensionSet(reason, env = process.env) {
+  if (reason && env[EXTENSION_DIR_ENV]) throw new Error(`${EXTENSION_DIR_ENV} is set, so this test must run, but it cannot: ${reason}`);
+}
+
+/**
  * Paths in the extension checkout. Throws ExtensionNotFound, naming the variable
  * (and `need`, what asked for it), when the checkout cannot be located.
  */

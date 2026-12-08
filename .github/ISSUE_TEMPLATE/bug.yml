@@ -34,4 +34,4 @@ body:
     id: node
     attributes:
       label: Node version
-      description: The output of `node --version`. The harness needs 22.13.0 or later.
+      description: The output of `node --version`. The harness needs 22.13.0 or later, and 22.19.0 or later with the extension.
