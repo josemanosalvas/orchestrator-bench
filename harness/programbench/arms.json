@@ -1,0 +1,133 @@
+{
+  "note": "Arms for ProgramBench cells (pb.mjs loads this file). The published baseline runs every model at its xhigh level, so Opus does too. The pairs run with the planner's bash guard off: the planner has to run the reference executable to learn what the program does.",
+  "arms": [
+    {
+      "id": "base-pi-opus-xhigh",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with opus as the only model, at xhigh reasoning.",
+      "plannerThinking": "xhigh"
+    },
+    {
+      "id": "base-pi-sonnet-high",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with sonnet as the only model, at high reasoning.",
+      "plannerThinking": "high"
+    },
+    {
+      "id": "ext-pi-opus-xhigh-sonnet-high",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "prompt_sha256": {
+        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
+        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
+        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
+        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
+      },
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "xhigh",
+      "executorThinking": "high",
+      "extension": {
+        "bashGuard": "off"
+      }
+    },
+    {
+      "id": "ext-pi-sonnet-high-opus-xhigh",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "prompt_sha256": {
+        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
+        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
+        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
+        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
+      },
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "The inverted pair: the cheaper model explores and plans, the stronger one carries the plan out. The extension's prompts are unchanged, so they still call the executor the cheaper model.",
+      "plannerThinking": "high",
+      "executorThinking": "xhigh",
+      "extension": {
+        "bashGuard": "off"
+      }
+    },
+    {
+      "id": "scout-pi-haiku-max-opus-xhigh",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "Two phases without the extension: haiku at max reasoning probes the reference for at most 20 minutes and writes notes, then opus alone at xhigh reasoning does the task with the notes in the workspace.",
+      "plannerThinking": "xhigh",
+      "scout": {
+        "model": {
+          "provider": "anthropic",
+          "id": "claude-haiku-5-5"
+        },
+        "thinking": "max",
+        "timeoutSec": 1200
+      }
+    }
+  ]
+}

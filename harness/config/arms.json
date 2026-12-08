@@ -1,0 +1,165 @@
+{
+  "models": {
+    "planner": {
+      "provider": "anthropic",
+      "id": "claude-opus-5-5",
+      "t3Provider": "claudeAgent"
+    },
+    "executor": {
+      "provider": "anthropic",
+      "id": "claude-sonnet-5-5",
+      "t3Provider": "claudeAgent"
+    },
+    "reference": {
+      "provider": "antigravity",
+      "id": "gemini-pro-orchestrator-neon",
+      "t3Provider": "antigravity"
+    }
+  },
+  "pi": {
+    "note": "Pi runner settings shared by base-pi and ext-pi. Both arms load the extension with the loop off; ext-pi turns it on with its activation command.",
+    "env_version": 2,
+    "env_note": "env_version labels the machine environment Pi ran in. 1 (unlabelled records): rg and fd missing, so Pi's grep and find tools failed. 2: both installed; the runner refuses a real cell without them.",
+    "plannerThinking": "high",
+    "executorThinking": "medium",
+    "bashGuard": "allowlist",
+    "observeCommands": [
+      "npm test",
+      "npm run test",
+      "node --test",
+      "npm run config:check"
+    ],
+    "faux": {
+      "planner": {
+        "provider": "faux",
+        "id": "planner-model"
+      },
+      "executor": {
+        "provider": "faux",
+        "id": "executor-model"
+      }
+    }
+  },
+  "t3": {
+    "note": "Exact delegate_task targets per T3 arm (docs/t3-runbook.md). Options are always given in full because a child inherits the caller's options for any key left out.",
+    "targets": {
+      "base-cc": {
+        "providerInstanceId": "claudeAgent",
+        "model": "claude-opus-5-5",
+        "options": {
+          "effort": "high",
+          "fastMode": false,
+          "ultracode": false
+        }
+      },
+      "skill-t3": {
+        "providerInstanceId": "claudeAgent",
+        "model": "claude-opus-5-5",
+        "options": {
+          "effort": "high",
+          "fastMode": false,
+          "ultracode": false
+        }
+      },
+      "ref-agy": {
+        "providerInstanceId": "antigravity",
+        "model": "gemini-pro-orchestrator-neon",
+        "options": {}
+      },
+      "probe": {
+        "providerInstanceId": "claudeAgent",
+        "model": "claude-haiku-5-5",
+        "options": {
+          "effort": "low",
+          "ultracode": false
+        }
+      }
+    }
+  },
+  "arms": [
+    {
+      "id": "base-cc",
+      "harness": "t3",
+      "protocol": false,
+      "baseline": null,
+      "planner": "$planner",
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "claude-code"
+      ]
+    },
+    {
+      "id": "base-pi",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": "$planner",
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "Pi with the plan-execute extension loaded and its loop off (enabled: false); nothing extra is sent."
+    },
+    {
+      "id": "skill-t3",
+      "harness": "t3",
+      "protocol": true,
+      "baseline": "base-cc",
+      "planner": "$planner",
+      "executor": "$executor",
+      "skill_version": 2,
+      "skill_sha256": {
+        "SKILL.md": "890177efc0c055ed6b668525bf101e5a23abcc3bb2db75303af9a31e9d96f306",
+        "brief-template.md": "f35f4c67e899df38e833ca40576865d8f0e3b8eaf712c1e6252f2ca72f0c1cb9"
+      },
+      "skill_note": "skill_version labels the text of skills/plan-execute/ (SKILL.md, brief-template.md) a run used; t3-cell.mjs collect records it from --skill-version. 0: the first runs. 1: the counted runs of 2026-11-29 (the text of commit 31dc9e9). 2: the current text, edited after those runs (commit 9df5d62) and not run yet.",
+      "activation": {
+        "type": "prompt-line",
+        "text": "Use the plan-execute skill for this task."
+      },
+      "telemetry": [
+        "claude-code"
+      ]
+    },
+    {
+      "id": "ext-pi",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "prompt_sha256": {
+        "bash-guard/allowlist.md": "7d4027086ebd6e3783448d97da1dd8daf46b7d1fcbc7f1f3368625f0e9c6eb99",
+        "bash-guard/off.md": "f7fb06fe6bb2c2cabc408e38491e39c34a12030fb252146c3eab26085989ce15",
+        "executor.md": "1ad2adf06455b4a395a248251c2c3e9958bb48642e091e828cac5f05ce8e92d4",
+        "planner.md": "de197ed84647ca2b189d433f6221372171d9c72d23dfab97efd12225dbb76762"
+      },
+      "baseline": "base-pi",
+      "planner": "$planner",
+      "executor": "$executor",
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ]
+    },
+    {
+      "id": "ref-agy",
+      "harness": "t3",
+      "protocol": true,
+      "baseline": null,
+      "planner": "$reference",
+      "executor": null,
+      "activation": {
+        "type": "model",
+        "note": "Antigravity's Orchestrator mode is selected by the model id; its worker model is chosen by Antigravity"
+      },
+      "telemetry": [
+        "antigravity"
+      ]
+    }
+  ]
+}
