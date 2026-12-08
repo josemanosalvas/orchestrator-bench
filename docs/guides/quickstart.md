@@ -7,7 +7,7 @@ This page takes you from a clone to an offline run of one configuration. Each co
 | For | You need |
 |---|---|
 | The tests without the extension, rebuilding the leaderboard, `simulate.mjs` | Node 22.13.0 or later and git. The repository has no dependencies to install. |
-| The four tests and the offline run that load the extension, and any run of Pi | Node 22.19.0 or later (Pi's requirement, in the extension's `package.json`), and a checkout of the extension under test, with its dependencies installed, named by `PI_ORCHESTRATOR_MODE_DIR`. |
+| The three tests and the offline run that load the extension, and any run of Pi | Node 22.19.0 or later (Pi's requirement, in the extension's `package.json`), and a checkout of the extension under test, with its dependencies installed, named by `PI_ORCHESTRATOR_MODE_DIR`. |
 | A run on real models | Credentials for the models in the configuration; `rg` and `fd` on the path (the runner refuses a real Pi cell without them); Docker for the task images. |
 | SWE-bench Pro, SWE-rebench, long and session tasks | A checkout of the task source, named by `PLAN_EXECUTE_SBP_ROOT` (default `~/.cache/sbp/SWE-bench_Pro-os`). The long and session tasks are read from `tasks/long` and `tasks/session`. See [harness/swebench/README.md](../../harness/swebench/README.md). |
 | ProgramBench | Checkouts of ProgramBench and mini-swe-agent under `PLAN_EXECUTE_PB_HOME` (default `~/.cache/pb`), and `uvx` for the grader. See [harness/programbench/README.md](../../harness/programbench/README.md). |
@@ -23,7 +23,7 @@ cd orchestrator-bench
 npm test
 ```
 
-Four tests are skipped without the extension, that is, when `PI_ORCHESTRATOR_MODE_DIR` is not set.
+Three tests are skipped without the extension, that is, when `PI_ORCHESTRATOR_MODE_DIR` is not set.
 
 ## 2. Add the extension
 
@@ -34,7 +34,7 @@ export PI_ORCHESTRATOR_MODE_DIR=$PWD/../pi-orchestrator-mode
 npm test
 ```
 
-Use Node 22.19.0 or later for this step. On an older Node, Pi does not start, and with the variable set the four tests fail instead of skipping.
+Use Node 22.19.0 or later for this step. On an older Node, Pi does not start, and with the variable set the three tests fail instead of skipping.
 
 The harness takes the extension's entry point and test provider from this checkout, and records the checkout's commit, whether it was clean, and the hashes of its prompt files in every run record.
 

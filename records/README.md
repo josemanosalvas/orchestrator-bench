@@ -91,7 +91,7 @@ One row per grading of one run: one agent session on one task, graded by replayi
 
 #### What `versions.repo.dirty: true` means
 
-`versions.repo` is the commit of the repository that held both the harness and the extension at the time of the run (the extension repository, before the harness moved here). `dirty: true` means that repository's working tree differed from that commit when the record was written. A dirty run therefore cannot be reproduced exactly from the commit alone. Counts by suite:
+`versions.repo` is the commit of the repository that held both the harness and the extension at the time of the run (the extension repository, before the harness moved here). The extension commits the records cite resolve in this repository through the four tags under `archive/pi-orchestrator-mode/`. `dirty: true` means that repository's working tree differed from that commit when the record was written. A dirty run therefore cannot be reproduced exactly from the commit alone. Counts by suite:
 
 | Suite | Dirty | Clean | No `versions` |
 |---|---|---|---|

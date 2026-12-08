@@ -37,7 +37,7 @@ A single-model arm for a Pi pair is the same arm with `protocol` false and the m
 3. **Run every task of the suite.** Only a configuration that completed every task of the suite is ranked. The target is five trials per task, the same number on every task. Runs go through the harness: [quickstart.md](quickstart.md) and the READMEs of each task source.
 4. **Run from clean checkouts.** Commit the harness and the extension first. A run made with uncommitted changes in either is flagged `dirty` and cannot be reproduced exactly.
 5. **Get the records published.** See below.
-6. **Rebuild.** `npm run build:leaderboard` writes the entry `experiments/<suite>/<YYYYMMDD>_<configuration>/`, updates the leaderboard and the README block, and `npm test` checks that the committed files match. You never write an entry by hand: the date in its name is the date of the last counted run, and everything in it comes from the records and the arm definitions.
+6. **Rebuild.** `npm run build:leaderboard` writes the entry `experiments/<suite>/<YYYYMMDD>_<configuration>/`, updates the leaderboard and the README block, and `npm test` checks that the committed files match. You never write an entry by hand: the date in its name is the date of the last counted run, and everything in it (counts, run ids, statistics and flags) comes from the records and the arm definitions.
 
 ## How records enter
 

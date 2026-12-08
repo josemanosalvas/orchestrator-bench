@@ -55,3 +55,13 @@ Cost is an estimate: the tokens of each model request, priced at list prices fro
 ## The judged score
 
 Resolved is a pass or fail on the tests. The judged score measures the patch itself. A panel of models scored each set of candidate patches for the same task without knowing which configuration wrote which, on a scale of 0 to 10 for correctness, scope, fit, readability, tests and overall (and completeness for the long tasks). The leaderboard shows the median overall score of a run across the judgements of its set, averaged over the sets the configuration appears in, with the number of sets. Only runs that resolved the task are judged, and scores from different judging units are not on one scale. [judging.md](judging.md) points to the details, and the flags say when a row has no judged score or few.
+
+## Relation to other benchmarks
+
+- **SWE-bench.** A task is resolved when the task's own tests pass, graded in the task's container, with one attempt per task. The repository layout and the `experiments` entries (a directory per entry named by date and configuration, with a metadata file, a README and a results file) follow its `experiments` repository, and the submission checklist is adapted from it. The unit differs: a configuration, not a model and an agent, with the planner and the executor as separate fields.
+- **SWE-bench Pro.** Its V2 tasks are the main task source, and the grader replays the patch in a fresh container of the task image and runs `tests/test.sh` unchanged, as its locked protocol does. Here the agent runs on the host with network access, and only the commands it runs through `sbx` are offline. Grading uses local Docker, not Modal. [harness/swebench/README.md](../../harness/swebench/README.md) lists every difference.
+- **Terminal-Bench and Harbor.** The target of five trials per task comes from Terminal-Bench. New tasks use the Harbor task directory. The runner, the records and the leaderboard are this repository's own, and no result here is a Terminal-Bench or Harbor result.
+- **Aider.** Its leaderboard has rows for an architect model paired with an editor model, and shows cost beside accuracy. A pair is one row here too.
+- **Inspect.** A reference for per-role usage and clustered intervals. No Inspect code is used.
+
+[THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) lists each upstream and its licence.

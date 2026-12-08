@@ -2,28 +2,34 @@
   <img src="docs/assets/icon.svg" width="64" height="64" alt="">
 </p>
 
-# Orchestrator-Bench: Can a Large–Small LLM Pair Outperform a Single Large Model on Agentic Coding Tasks?
+<h1 align="center">Orchestrator-Bench</h1>
 
-<p>
+<p align="center">Can a large–small LLM pair outperform a single large model on agentic coding tasks?</p>
+
+<p align="center">
   <strong>[&nbsp;<a href="docs/leaderboard.md">Leaderboard</a>&nbsp;]</strong>
-  <strong>[&nbsp;<a href="docs/README.md">Guides</a>&nbsp;]</strong>
-  <strong>[&nbsp;<a href="docs/reports/2026-12-07-larger-tasks/README.md">Report of 2026-12-07</a>&nbsp;]</strong>
-  <strong>[&nbsp;<a href="CHANGELOG.md">Changelog</a>&nbsp;]</strong>
+  <strong>[&nbsp;<a href="docs/README.md">Docs</a>&nbsp;]</strong>
+  <strong>[&nbsp;<a href="docs/reports/2026-12-07-larger-tasks/README.md">Report</a>&nbsp;]</strong>
 </p>
 
-## Overview
+<p align="center">
+  <a href="https://nodejs.org/"><img alt="Node" src="https://img.shields.io/badge/Node-22.13.0+-339933.svg"></a>
+  <a href="LICENSE"><img alt="Licence" src="https://img.shields.io/badge/Licence-MIT-blue"></a>
+  <a href="https://github.com/josemanosalvas/orchestrator-bench/actions/workflows/check.yml"><img alt="check" src="https://github.com/josemanosalvas/orchestrator-bench/actions/workflows/check.yml/badge.svg"></a>
+</p>
 
-Orchestrator-Bench asks whether a planner model paired with a smaller executor model resolves agentic coding tasks better than one model working alone. In a pair, the planner reads the task and the code and writes a plan, and the executor carries the plan out. A single model does both. The benchmark measures whether the pair does better than the single model in the share of tasks resolved, in the quality of the patch, or in cost.
+---
 
-The unit of comparison is a **configuration**: a scaffold (the program that runs the models, such as Pi with an extension, or Claude Code), a mode (`single` or `pair`), a planner model with its thinking level, and, for a pair, an executor model with its thinking level. The leaderboard ranks configurations, not models, because the same model behaves differently in different scaffolds and at different thinking levels. For every pair, the leaderboard also compares it with its planner alone and its executor alone, at the same thinking level, on the tasks both ran.
+## 📰 News
+* **[Dec. 8, 2026]**: Version 0.1.0. The evaluation code and data moved here from the repository of the extension under test, `pi-orchestrator-mode`. See the [changelog](CHANGELOG.md).
+* **[Dec. 8, 2026]**: Errata to the [larger-task report of 2026-12-07](docs/reports/2026-12-07-larger-tasks/README.md).
 
-On the SWE-bench Pro, SWE-rebench and long tasks, a run is graded as SWE-bench Pro grades one: the agent's patch is applied to a fresh container of the task's image, and the task's own tests decide whether the task is **resolved**. The other suites have their own graders ([docs/guides/evaluation.md](docs/guides/evaluation.md)). Each run is one attempt (pass@1). The repository holds the harness that produces runs, the tasks it uses, every published run record, and the code that turns the records into the numbers below. The extension under test is a separate repository, found through the environment variable `PI_ORCHESTRATOR_MODE_DIR`.
+## 👋 Overview
+Orchestrator-Bench asks whether a planner model paired with a smaller executor model resolves agentic coding tasks better than one model working alone. In a pair, the planner reads the task and the code and writes a plan, and the executor carries the plan out. A single model does both. The benchmark measures whether the pair does better in the share of tasks resolved, in the quality of the patch, or in cost.
 
-The layout follows SWE-bench and its `experiments` repository in one repository: `harness/`, `tasks/`, `records/`, `experiments/<suite>/<date>_<configuration>/`, `analysis/`, `docs/`.
+The unit of comparison is a **configuration**: a scaffold (the program that runs the models, such as Pi with an extension, or Claude Code), a mode (`single` or `pair`), a planner model with its thinking level and, for a pair, an executor model with its thinking level. The leaderboard ranks configurations, not models, because the same model behaves differently in different scaffolds and at different thinking levels. Each run is one attempt (pass@1). On the SWE-bench Pro, SWE-rebench and long tasks, the agent's patch is applied to a fresh container of the task's image, and the task's own tests decide whether the task is **resolved**. The other suites have their own graders ([evaluation](docs/guides/evaluation.md)).
 
-## Results
-
-The tables in this section are generated from `records/` by `npm run build:leaderboard`, and a test fails if they differ from the records. Everything else about a result, including the flags that limit each row, is in [docs/leaderboard.md](docs/leaderboard.md). The statistics are defined in [analysis/README.md](analysis/README.md#statistics) and the rule that says which runs count in [records/SELECTION.md](records/SELECTION.md).
+The results below are generated from [`records/`](records/README.md) by `npm run build:leaderboard`.
 
 <!-- leaderboard:start (generated by analysis/scripts/build-leaderboard.mjs; do not edit between the markers) -->
 
@@ -46,26 +52,17 @@ Every comparison, the partial-coverage and post-hoc rows, and the flags are in [
 
 <!-- leaderboard:end -->
 
-How to read the tables:
+Read the [limitations](docs/limitations.md) before you quote a number. Three of them touch every ranked row above: few trials per task, runs from a harness checkout with uncommitted changes, and small suites with wide intervals.
 
-- Only a configuration that ran every task of a suite is ranked. A rank is not a difference: compare the intervals, which are clustered by task.
-- A pair-versus-single difference is computed on the tasks both sides ran, paired by task. An interval that includes zero does not show that the two are equal. The suites are small, and the intervals are wide.
-- The counts above state what the intervals exclude, and nothing more. They do not say why a pair did better or worse.
-- Every row carries flags, and the [limitations](#limitations) below apply to every row.
-
-## Set up
-
-You need git and Node 22.13.0 or later to run the tests without the extension. The repository has no dependencies to install. With the extension (below) you need Node 22.19.0 or later, because Pi, which the extension installs, requires it.
-
+## 🚀 Set Up
+You need git and Node 22.13.0 or later. The repository has no dependencies to install.
 ```sh
 git clone https://github.com/josemanosalvas/orchestrator-bench.git
 cd orchestrator-bench
-node --version
 npm test
 ```
 
-Four tests need the extension under test. They are skipped when `PI_ORCHESTRATOR_MODE_DIR` is not set, and they fail, not skip, when it is set and the extension or a runnable Pi is missing. To run them, use Node 22.19.0 or later, clone the extension, install its dependencies, and set `PI_ORCHESTRATOR_MODE_DIR`:
-
+The extension under test, [`pi-orchestrator-mode`](https://github.com/josemanosalvas/pi-orchestrator-mode), is optional. Three tests need it. They are skipped when `PI_ORCHESTRATOR_MODE_DIR` is not set, and they fail, not skip, when it is set and the extension or a runnable Pi is missing. To run them, use Node 22.19.0 or later (Pi requires it), clone the extension, install its dependencies, and set `PI_ORCHESTRATOR_MODE_DIR`:
 ```sh
 git clone https://github.com/josemanosalvas/pi-orchestrator-mode.git ../pi-orchestrator-mode
 npm ci --prefix ../pi-orchestrator-mode
@@ -73,33 +70,28 @@ export PI_ORCHESTRATOR_MODE_DIR=$PWD/../pi-orchestrator-mode
 npm test
 ```
 
-CI uses a pinned commit of the extension ([CONTRIBUTING.md](CONTRIBUTING.md#updating-the-pinned-extension-commit)). Running a configuration against real models needs more: Docker for the task images, a checkout of each upstream task source, credentials for the models, and `rg` and `fd` on the path. [docs/guides/quickstart.md](docs/guides/quickstart.md) lists them.
+CI uses a pinned commit of the extension ([CONTRIBUTING.md](CONTRIBUTING.md#updating-the-pinned-extension-commit)). A run against real models also needs Docker, a checkout of each upstream task source, credentials for the models, and `rg` and `fd` on the path. The [quickstart](docs/guides/quickstart.md) lists them.
 
-## Usage
-
+## 💽 Usage
 Run the tests, without and with the extension:
-
 ```sh
 npm test
 PI_ORCHESTRATOR_MODE_DIR=$PWD/../pi-orchestrator-mode npm test
 ```
 
 Rebuild the leaderboard, the experiment entries and the results block of this README from the records, or check that they are up to date without writing anything:
-
 ```sh
 npm run build:leaderboard
 npm run check:leaderboard
 ```
 
-Verify the published records. The leak check reads every record and every tracked file and fails on an absolute path, an e-mail address, a UUID, a credential or a private name. `npm test` also validates every record against its schema and every manifest against its file. The maintainer can check that the records are what the private archive produces ([docs/guides/records.md](docs/guides/records.md)):
-
+Check every record and every tracked file for absolute paths, e-mail addresses, UUIDs, credentials and private names. The maintainer also checks that the records are what the private archive produces ([records guide](docs/guides/records.md)):
 ```sh
 node harness/scripts/check-leaks.mjs --all
 ORCHESTRATOR_BENCH_ARTIFACTS=<archive> node harness/scripts/publish-records.mjs --check
 ```
 
-Run a configuration. The command below runs the `ext-pi` configuration (Pi with the plan-execute extension) on one fixture against a scripted stand-in for the models, so it needs no credentials and costs nothing. It sets up a run directory, runs Pi, grades the result and appends one record to `$PLAN_EXECUTE_EVALS_HOME/results.jsonl`. Run state lives outside the repository.
-
+Run the `ext-pi` configuration on one fixture against a scripted stand-in for the models. It needs no credentials, costs nothing, and appends one record to `$PLAN_EXECUTE_EVALS_HOME/results.jsonl`:
 ```sh
 export PLAN_EXECUTE_EVALS_HOME=$(mktemp -d)
 node harness/scripts/run-pi-cell.mjs --arm ext-pi --fixture bytefmt --run-id smoke-1 \
@@ -107,72 +99,27 @@ node harness/scripts/run-pi-cell.mjs --arm ext-pi --fixture bytefmt --run-id smo
   --pi "$PI_ORCHESTRATOR_MODE_DIR/node_modules/.bin/pi"
 ```
 
-Runs on the real tasks are described in [harness/swebench/README.md](harness/swebench/README.md) (SWE-bench Pro, SWE-rebench, the long and session tasks), [harness/programbench/README.md](harness/programbench/README.md), and, for Claude Code and Antigravity through T3 Code, [docs/guides/t3-runs.md](docs/guides/t3-runs.md).
+Runs on the real tasks are documented in [harness/swebench/README.md](harness/swebench/README.md) (SWE-bench Pro, SWE-rebench, long and session tasks), [harness/programbench/README.md](harness/programbench/README.md), and, for Claude Code and Antigravity through T3 Code, [docs/guides/t3-runs.md](docs/guides/t3-runs.md).
 
-## Tasks and suites
+## ⬇️ Tasks and data
+| Suite | Source | Tasks | Records | Entries |
+|---|---|---|---|---|
+| `swebench-pro-hard51` | SWE-bench Pro V2 (Scale AI), the HARD-51 list at commit `66f9276` | 51 | [`records/swebench-pro/`](records/swebench-pro/) | [`experiments/swebench-pro-hard51/`](experiments/swebench-pro-hard51/) |
+| `swe-rebench` | SWE-rebench, as downloaded through Harbor (no version) | 44 | [`records/swe-rebench/`](records/swe-rebench/) | [`experiments/swe-rebench/`](experiments/swe-rebench/) |
+| `long` | Written for this benchmark ([`tasks/long/`](tasks/long/)), run in SWE-bench Pro V2 images | 6 | [`records/long/`](records/long/) | [`experiments/long/`](experiments/long/) |
+| `session` | Written for this benchmark ([`tasks/session/`](tasks/session/)) | 9 | [`records/session/`](records/session/) | [`experiments/session/`](experiments/session/) |
+| `programbench` | ProgramBench (Meta), commit `895f659`, with the baseline task text of mini-swe-agent | 3 | [`records/programbench/`](records/programbench/) | [`experiments/programbench/`](experiments/programbench/) |
+| `fixtures` | Written for this benchmark ([`tasks/fixtures/`](tasks/fixtures/)) | 4 | [`records/fixtures/`](records/fixtures/) | [`experiments/fixtures/`](experiments/fixtures/) |
 
-A **suite** is a set of tasks with one grading rule. Each has a records file and, once it has configurations, an entry per configuration under `experiments/<suite>/`.
+Nothing from an upstream benchmark is redistributed. Records hold ids, counts and sha256 hashes, not patches, test output or transcripts. [docs/guides/tasks.md](docs/guides/tasks.md) describes each source, [records/README.md](records/README.md) each record, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) each upstream and its licence.
 
-| Suite | Source | Tasks | In this repository | Not in this repository | Upstream licence |
-|---|---|---|---|---|---|
-| `swebench-pro-hard51` | SWE-bench Pro V2 (Scale AI), the HARD-51 list at commit `66f9276` | 51 | The 51 task ids ([`tasks/sets/hard-51.json`](tasks/sets/hard-51.json)); run records | Problem statements, tests, reference patches, task images | Tooling MIT; task content under the licences of the 11 upstream repositories, read at the task commits in the task images: GPL-3.0 for eight, AGPL-3.0 for one (openlibrary), Apache-2.0 for two (element-web, teleport) ([table](THIRD_PARTY_NOTICES.md#2-upstreams-the-benchmark-depends-on-by-reference)) |
-| `swe-rebench` | SWE-rebench, as downloaded through Harbor (no version) | 44 | Run records, which name each task | Everything about the tasks | Not verified |
-| `long` | Written for this benchmark ([`tasks/long/`](tasks/long/)), run in SWE-bench Pro V2 images | 6 | Instructions and tests | The images and the upstream repositories in them | Tasks: MIT, this repository. Images and repositories: as for SWE-bench Pro |
-| `session` | Written for this benchmark ([`tasks/session/`](tasks/session/)): 6 vague requests of 2 messages and 3 scripted sessions of 8 messages | 9 | Instructions, scripted messages and hidden checks | The images and the upstream repositories | As for `long` |
-| `programbench` | ProgramBench (Meta), commit `895f659`, with the baseline task text of mini-swe-agent | 3 | Run records | Task images, grader, the baseline text | ProgramBench and mini-swe-agent: MIT. The programs to rebuild: not verified |
-| `fixtures` | Written for this benchmark ([`tasks/fixtures/`](tasks/fixtures/)): `bytefmt`, `feedpoll`, `hitwindow`, `invoicer` | 4 | Everything | Nothing | MIT, this repository |
+## 💫 Contributions
+Issues and pull requests are welcome. To add a configuration, open a "new configuration" issue first, then follow [docs/guides/configurations.md](docs/guides/configurations.md). [CONTRIBUTING.md](CONTRIBUTING.md) says how to run the checks and which files are generated.
 
-Nothing from an upstream benchmark is redistributed. The public SWE-bench Pro tasks come from open-source repositories, most of them under GPL-3.0 or AGPL-3.0, so this repository keeps task ids, counts and hashes and leaves the task text where it is. Model patches, test output and transcripts are not published either: records keep sizes and sha256 hashes. Three SWE-bench Pro tasks outside HARD-51 ([`tasks/sets/pilot-1.json`](tasks/sets/pilot-1.json)) were run once per configuration to test the pipeline. Their records are published and have no leaderboard entry. [docs/guides/tasks.md](docs/guides/tasks.md) describes each source, the task format, and how to add a source.
-
-New tasks will use the Harbor task directory, the format Terminal-Bench 2 and SWE-bench Pro V2 use. The runner stays the Node harness in `harness/`. Replacing it with Harbor's runner, and exporting records in Harbor's result and trajectory formats, are deferred.
-
-## Records and experiments
-
-[`records/`](records/README.md) holds one JSON line per run (the schema depends on the suite), one file per suite, each with a manifest that lists its source files, row counts and the transformations applied. Nothing is filtered: void, failed and superseded rows are published as they are. A run is **void** when the agent could have seen evaluation data, for example by reading the benchmark's own files, or, in ProgramBench, when it used the network from the host; a void run never counts. The blind judges' scores are under `records/judging/`, one row per judgement, with scores and hashes and no text.
-
-[`records/SELECTION.md`](records/SELECTION.md) states which rows count: one attempt per run id, void runs dropped, failed runs kept, outcome-dependent runs set aside. It is implemented once, in [`analysis/lib/selection.mjs`](analysis/lib/selection.mjs).
-
-[`experiments/`](experiments/README.md) has one generated directory per configuration and suite, named `<YYYYMMDD>_<configuration>` after SWE-bench's `experiments` repository, with `metadata.yaml`, a `README.md` and `results/results.json`. They hold counts, run ids, statistics and flags. [`experiments/leaderboard.json`](experiments/leaderboard.json) holds the leaderboard's numbers. Do not edit these files: `npm run build:leaderboard` writes them.
-
-## Adding a configuration
-
-A configuration is defined as an arm in `harness/config/arms.json` or the suite's own arms file, run for every task of a suite with the target number of five trials per task, and published through the publish script. Existing entries that fall short of five trials are flagged in the leaderboard. [docs/guides/configurations.md](docs/guides/configurations.md) gives the definition, the steps, and a submission checklist. Open a "new configuration" issue first.
-
-## Studies
-
-One study lives under [`analysis/`](analysis/): [`model-selector-routing/`](analysis/model-selector-routing/README.md). It asks whether a model that reads only a task's text can tell which tasks need the strong model, and scores a routed policy against the existing records. It is here because it uses this repository's records to ask which tasks need the large model at all.
-
-The two dated reports under [`docs/reports/`](docs/reports/) are the fixture study of 2026-11-29 and the larger-task report of 2026-12-07, with its errata of 2026-12-08.
-
-## Relation to other benchmarks
-
-- **SWE-bench.** The README follows its order. A task is resolved when the task's own tests pass, graded in the task's container, with one attempt per task. The repository layout and the `experiments` entries (a directory per entry named by date and configuration, with a metadata file, a README and a results file) follow its `experiments` repository, and the submission checklist is adapted from it. The unit differs: a configuration, not a model and an agent, with the planner and the executor as separate fields.
-- **SWE-bench Pro.** Its V2 tasks are the main task source, and the grader replays the patch in a fresh container of the task image and runs `tests/test.sh` unchanged, as its locked protocol does. Here the agent runs on the host with network access, and only the commands it runs through `sbx` are offline. Grading uses local Docker, not Modal. [harness/swebench/README.md](harness/swebench/README.md) lists every difference.
-- **Terminal-Bench and Harbor.** The target of five trials per task comes from Terminal-Bench. New tasks use the Harbor task directory. The runner, the records and the leaderboard are this repository's own, and no result here is a Terminal-Bench or Harbor result.
-- **Aider.** Its leaderboard has rows for an architect model paired with an editor model, and shows cost beside accuracy. A pair is one row here too.
-- **Inspect.** A reference for per-role usage and clustered intervals. No Inspect code is used.
-
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists each upstream and its licence.
-
-## Limitations
-
-- **Uncommitted harness changes.** The `dirty N%` flag marks runs made from a harness checkout with uncommitted changes. Such a run cannot be reproduced exactly from its commit, and for one of the two machines that made the runs the changes were not kept ([records/README.md](records/README.md#what-versionsrepodirty-true-means)). In the records of version 0.1.0, every ranked configuration of the main suite is flagged this way.
-- **Few trials.** Five trials per task is the target for new entries. In the records of version 0.1.0 no ranked configuration of the main suite reaches it, and some tasks have more trials than others (`unequal trials`), which makes the run share and the task average differ.
-- **Small suites.** Several suites have between 3 and 6 tasks. A rate over so few tasks has a wide interval, and in three of those suites most or all rows resolve every task, which does not separate the configurations.
-- **Chosen subsets.** The partial-coverage rows ran subsets that are not comparable with ranked rows. In SWE-rebench, the subset the Fable configurations ran is the tasks that none of the three ranked configurations resolved in its first run, so it was drawn from results ([docs/leaderboard.md](docs/leaderboard.md), "Task sets"). A difference measured on such a subset is not evidence about the whole suite.
-- **Known tasks.** SWE-bench Pro's public tasks are open-source repositories, and a model may have seen them. The 2026-12-07 report counts tasks on which a model reproduced reference-fix comments from memory; its errata say that count cannot be derived from the published records. Contamination is not measured here.
-- **Assumed prices.** Costs are estimates at list prices, not billed amounts. One scaffold, Antigravity, has a price assumed for its models and logs without cache-write counts, which the `price assumed` flag marks.
-- **Judged quality.** The judges are models. Scores from different judging units are not on one scale, and each score is the mean over the sets judged, so the number of sets matters. The judges' replies are not published, only their hashes.
-- **One pair design.** Most pair rows are the plan-execute extension for Pi, in which, according to [the 2026-12-07 report](docs/reports/2026-12-07-larger-tasks/README.md#why), the planner plans once and the executor works unsupervised; a pair with a required final review is untested ([Limits](docs/reports/2026-12-07-larger-tasks/README.md#limits)). The results say nothing about other ways to build a pair.
-- **Differences from the SWE-bench Pro protocol.** The agent has network access on the host, grading is local, and time budgets differ ([harness/swebench/README.md](harness/swebench/README.md#differences-from-the-benchmarks-locked-protocol)). Web tool calls are counted and a run that used one in ProgramBench is void.
-- **Records cannot be rebuilt from this repository.** The publish script reads a private archive of raw run data. The tests check the records against their schemas and manifests, not against the runs. Patches and transcripts are not published, so a third party cannot re-grade a run.
-- **No outside submissions yet.** There is no pipeline for records made by someone else. The archive layout the publish script reads is fixed, so a new entry goes through the maintainer ([docs/guides/configurations.md](docs/guides/configurations.md)).
-- **Tasks that are not yet in the Harbor format.** The long tasks have the files of a Harbor task but no `environment/` or `solution/` directory, the session tasks add a scripted user, and the fixtures use their own format ([docs/guides/tasks.md](docs/guides/tasks.md)).
-
-## Citation and licence
+## ✍️ Citation & licence
+MIT licence. Check [`LICENSE`](LICENSE). Upstream task content keeps its own licences and is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 If you use this benchmark or its results, please cite it. [`CITATION.cff`](CITATION.cff) has the same information.
-
 ```bibtex
 @software{manosalvas2026orchestratorbench,
   title   = {Orchestrator-Bench: Can a Large--Small {LLM} Pair Outperform a Single Large Model on Agentic Coding Tasks?},
@@ -182,9 +129,3 @@ If you use this benchmark or its results, please cite it. [`CITATION.cff`](CITAT
   url     = {https://github.com/josemanosalvas/orchestrator-bench}
 }
 ```
-
-This repository is released under the MIT licence ([LICENSE](LICENSE)). Upstream task content keeps its own licences and is not redistributed here. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the third-party material, and the upstreams the repository depends on by reference, with their licences. The `main` branch contains no third-party material. The four archive tags (see History) carry the extension's full tree, including bash-guard code partly derived from Pi (MIT). Three of them have the extension's own notice in the tree; the fourth, `fixture-study-2026-11-29`, does not (see THIRD_PARTY_NOTICES.md).
-
-## History
-
-The harness, the tasks and the data were written inside the repository of the extension under test, [`pi-orchestrator-mode`](https://github.com/josemanosalvas/pi-orchestrator-mode), and moved here on 2026-12-08. Four tags under `archive/pi-orchestrator-mode/` keep the extension commits that the published records, reports and arm definitions cite. [CHANGELOG.md](CHANGELOG.md) records changes from version 0.1.0 on.

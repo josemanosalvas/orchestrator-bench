@@ -1,37 +1,22 @@
 # Contributing
 
-Contributions are welcome: bug reports, corrections to the documentation, new configurations, new task sources, and fixes to the harness or the analysis. Open an issue first for anything larger than a fix, using the template that fits: bug, question or new configuration.
+Bug reports, corrections, new configurations, new task sources and fixes are welcome. For anything larger than a fix, open an issue first with the template that fits: bug, question or new configuration.
 
-## What goes where
+## Run the checks
 
-| You want to | Start here |
-|---|---|
-| Report a wrong number, a broken command or a broken link | A bug issue. Name the file and the command you ran. |
-| Ask how something is defined or measured | A question issue, after reading [docs/guides/evaluation.md](docs/guides/evaluation.md) and [analysis/README.md](analysis/README.md#statistics). |
-| Add a configuration to the leaderboard | A new-configuration issue, then [docs/guides/configurations.md](docs/guides/configurations.md). |
-| Add a task source | [docs/guides/tasks.md](docs/guides/tasks.md). New tasks arrive as Harbor task directories. |
-| Change the harness or the analysis | A pull request with a test. |
-
-## Set up
-
-You need Node 22.13.0 or later. This repository has no dependencies to install. The extension needs Node 22.19.0 or later, because Pi does, so use that for everything below that sets `PI_ORCHESTRATOR_MODE_DIR`.
+You need Node 22.13.0 or later, or 22.19.0 or later for the runs that set `PI_ORCHESTRATOR_MODE_DIR`, because Pi requires it. A pull request is expected to pass `npm test` without and with the extension, at the commit CI uses:
 
 ```sh
-git clone https://github.com/josemanosalvas/orchestrator-bench.git
-cd orchestrator-bench
 npm test
-```
-
-Three tests need the extension under test. They are skipped when `PI_ORCHESTRATOR_MODE_DIR` is not set. When it is set, they fail instead of skipping if the extension or a Pi that starts is missing. To run them, clone the extension, install its dependencies, and point `PI_ORCHESTRATOR_MODE_DIR` at it:
-
-```sh
 git clone https://github.com/josemanosalvas/pi-orchestrator-mode.git ../pi-orchestrator-mode
 git -C ../pi-orchestrator-mode checkout e246eb328fb49e5b6a845633e5ff669b568549e6
 npm ci --prefix ../pi-orchestrator-mode
 PI_ORCHESTRATOR_MODE_DIR=../pi-orchestrator-mode npm test
+npm run check:leaderboard
+node harness/scripts/check-leaks.mjs --all
 ```
 
-The commit in the second command is the one CI uses. A pull request is expected to pass `npm test` in both modes.
+Without `PI_ORCHESTRATOR_MODE_DIR`, the three tests that need the extension are skipped. With it, they fail instead of skipping if the extension or a Pi that starts is missing.
 
 ## Generated files
 
@@ -42,13 +27,9 @@ Do not edit these by hand. Each is written by a script, and a test fails when th
 | `experiments/**`, `docs/leaderboard.md`, and the block between the two `leaderboard` comments in `README.md` | `analysis/scripts/build-leaderboard.mjs` | `npm run build:leaderboard` |
 | `records/**`, `analysis/model-selector-routing/results/**` | `harness/scripts/publish-records.mjs`, from a private archive | Not run by contributors. See [docs/guides/records.md](docs/guides/records.md). |
 
-`npm run check:leaderboard` shows what would change without writing anything.
+## Propose a configuration or a task source
 
-## What must not be committed
-
-- Upstream task text, gold patches or tests. The public SWE-bench Pro tasks come from open-source repositories, most of them under GPL-3.0 or AGPL-3.0, so this repository holds task ids and counts only.
-- Model patches, test output, transcripts, judge replies, or anything quoting them. Records keep sizes and hashes instead.
-- Absolute paths, e-mail addresses, UUIDs, host or user names, and credentials. `node harness/scripts/check-leaks.mjs --all` looks for them and `npm test` runs the same check. It also reads private names from the environment variable `ORCHESTRATOR_BENCH_PRIVATE_NAMES`, a comma-separated list. Never write those names into a file.
+Open a "new configuration" issue, then follow [docs/guides/configurations.md](docs/guides/configurations.md). For a task source, follow [docs/guides/tasks.md](docs/guides/tasks.md#adding-a-task-source); that page also lists [what must not be committed](docs/guides/tasks.md#what-the-repository-holds-and-what-it-must-not).
 
 ## Updating the pinned extension commit
 
