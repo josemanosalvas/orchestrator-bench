@@ -55,7 +55,7 @@ It drops the one field that identifies a conversation (`runner.thread`) and stop
 
 Adapted from the checklist of SWE-bench's `experiments` repository, in our own words, for a configuration of this benchmark. Copy it into the issue or the pull request.
 
-- [ ] **One attempt per run (pass@1).** Each run is a single attempt. Repeated runs of a task are independent trials. No run was picked or dropped after its tests were seen, and no best-of-k selection was applied.
+- [ ] **One attempt per run (pass@1).** Each run is a single attempt. Repeated runs of a task are trials planned before their outcomes were known: no repeat was made, and no task subset chosen, because of earlier outcomes. No run was picked or dropped after its tests were seen, and no best-of-k selection was applied.
 - [ ] **No use of test knowledge.** Neither the configuration nor its prompts use the task's tests, its reference patch, its hidden checks or any hint beyond the task text. The harness voids a run that reads evaluation files, but it cannot see what a prompt or a scaffold was built from.
 - [ ] **No lookup of solutions.** The agent did not search the web for the task's fix. Web tool calls are counted in every record, and in ProgramBench they void the run. State whether the configuration had web access.
 - [ ] **Trials per task.** Five on every task, which is the target. If fewer, the entry carries the `trials` flag, and if the numbers differ between tasks, `unequal trials`. Say how many, and why.

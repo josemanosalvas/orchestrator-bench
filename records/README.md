@@ -8,7 +8,7 @@ ORCHESTRATOR_BENCH_ARTIFACTS=<archive> node harness/scripts/publish-records.mjs 
 
 `--check` writes nothing and exits 1 if any file on disk differs from what the archive produces.
 
-Nothing is filtered out. Void runs, failed runs and superseded rows (earlier grades of the same run id) are all published, in the order they appear in the source file. Which rows the reports count is a separate step, described in [SELECTION.md](SELECTION.md) and implemented in [`analysis/lib/selection.mjs`](../analysis/lib/selection.mjs).
+Nothing is filtered out. Void runs, failed runs and superseded rows (other grades of the same attempt, and other attempts under the same run id) are all published, in the order they appear in the source file. Which rows the reports count is a separate step, described in [SELECTION.md](SELECTION.md) and implemented in [`analysis/lib/selection.mjs`](../analysis/lib/selection.mjs).
 
 ## Suites
 
@@ -142,7 +142,7 @@ See `harness/lib/result-schema.mjs` and `docs/reports/2026-11-29-fixture-study/`
 | `source` | The source file, relative to that machine's `workspaces/`. |
 | `line` | The 1-based line number in the source file. |
 | `raw_sha256` | The sha256 of the raw line's bytes, so a holder of the archive can match the published row to its original line. |
-| `occurrence`, `occurrences` | This row is the k-th of n rows with the same `run_id`, in file order. Later rows are regrades or reruns, and the last row is the one the reports use. |
+| `occurrence`, `occurrences` | This row is the k-th of n rows with the same `run_id`, in file order. Later rows are regrades of the same agent session or reruns under the same id; [SELECTION.md](SELECTION.md) rule 1 says which one counts. |
 | `transformations` | The names of the transformations that changed this row. |
 | `original` | The original values of fields a transformation changed. Today this is only `original.benchmark`, from `relabel-swe-rebench` and `relabel-long`. |
 
@@ -212,8 +212,8 @@ The judges' replies and one-sentence reasons are not published. Only their sha25
 
 ## Counts the reports rely on
 
-- **Run ids with several rows.** In swebench-pro, 521 of 689 run ids have more than one row. Every one of them differs from its earlier rows in more than `graded_at`. 83 of them are true reruns under the same id. long has one regrade (`sbp-long-vuls-skill-t3-r2`), programbench has two duplicated ids, and swe-rebench and session have none. Only the last row counts.
-- **Judge coverage of runs that count** (last row, not void, resolved):
+- **Run ids with several rows.** In swebench-pro, 521 of 689 run ids have more than one row. Every one of them differs from its earlier rows in more than `graded_at`. 83 of them are reruns under the same id (a new agent session): 76 replace an infrastructure failure (the agent never ran: no output token, zero cost, empty patch) and 7 follow a real attempt (6 ended by a provider error, 1 by a removed sandbox container). The rest are regrades of the same session and patch. long has one regrade (`sbp-long-vuls-skill-t3-r2`), programbench has two (two duplicated ids), and swe-rebench and session have none. Under [SELECTION.md](SELECTION.md) rule 1 a regrade's last grade counts, an infrastructure failure is replaced, and of two real attempts the first counts; the 2026-12-07 report counted the last row in every case.
+- **Judge coverage of the runs the 2026-12-07 report counted** (last row, not void, resolved; the leaderboard's counted runs differ by the rules of [SELECTION.md](SELECTION.md)):
 
   | Suite | Runs that count | Judged |
   |---|---|---|

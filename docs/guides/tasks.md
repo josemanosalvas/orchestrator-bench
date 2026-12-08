@@ -20,7 +20,7 @@ The task counts, the records files and the number of entries per suite are in [e
 
 The repository holds:
 
-- the id lists in [`tasks/sets/`](../../tasks/sets/) (`hard-51.json`, `pilot-1.json`), each with its source, commit and purpose;
+- the id lists in [`tasks/sets/`](../../tasks/sets/) (`hard-51.json`, `pilot-1.json`, and the two subsets chosen from outcomes, `swe-rebench-hard17.json` and `hard51-mix-6.json`), each with its source and purpose;
 - the tasks written for this benchmark (`tasks/long/`, `tasks/session/`, `tasks/fixtures/`);
 - per-run sizes and sha256 hashes in the records.
 

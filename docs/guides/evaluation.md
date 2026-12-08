@@ -42,11 +42,11 @@ In the SWE suites, web tool calls are counted (`rules.web_calls` in a record) bu
 
 ## Which runs count
 
-The leaderboard counts the last row of each run id, drops void runs, keeps failed runs, and filters nothing else: not the dirty flag, not the commit, not the number of trials. The rule is [records/SELECTION.md](../../records/SELECTION.md), implemented once in [`analysis/lib/selection.mjs`](../../analysis/lib/selection.mjs).
+The leaderboard counts one attempt per run id (a regrade of the same session replaces the earlier grade; a rerun after an infrastructure failure replaces the failure; of two real attempts the first counts), drops void runs, keeps failed runs, and sets aside outcome-dependent runs: a run does not count toward a statistic if the decision to make it, or the choice of its task set, depended on outcomes that statistic includes. It filters nothing else: not the dirty flag, not the commit, not the number of trials. Every set-aside row stays in the records, and the leaderboard lists the counts per suite. The rule is [records/SELECTION.md](../../records/SELECTION.md), implemented once in [`analysis/lib/selection.mjs`](../../analysis/lib/selection.mjs).
 
 ## Statistics
 
-Each run is one attempt (pass@1). Repeated runs of a task are independent trials and are reported as run: the leaderboard never takes the best of several. The resolved rate is given over runs and averaged over tasks, with a 95% interval that resamples tasks, so that the trials of one task stay together. A pair is compared with its planner alone and its executor alone on the tasks both ran, paired by task. The target for new entries is five trials per task, which is Terminal-Bench's minimum. Entries with fewer, with unequal trials, or with fewer than 20 tasks carry a flag. [analysis/README.md](../../analysis/README.md#statistics) defines all of it.
+Each run is one attempt (pass@1). Repeated runs of a task are trials and are reported as run: the leaderboard never takes the best of several. Repeats count only when the decision to make them did not depend on the outcomes being measured; repeats made only where earlier runs failed, or a task subset chosen from results, are counted separately or flagged. The resolved rate is given over runs and averaged over tasks, with a 95% interval that resamples tasks, so that the trials of one task stay together. A pair is compared with its planner alone and its executor alone on the tasks both ran, paired by task. The target for new entries is five trials per task, which is Terminal-Bench's minimum. Entries with fewer, with unequal trials, or with fewer than 20 tasks carry a flag. [analysis/README.md](../../analysis/README.md#statistics) defines all of it.
 
 ## Cost
 
