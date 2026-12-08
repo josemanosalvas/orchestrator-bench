@@ -1,0 +1,8 @@
+{
+  "note": "The judge targets of the councils, as run_full.py and run.py start them (TARGET): the T3 provider, model and option of each judge key. harness/scripts/publish-records.mjs copies them into each judgement record.",
+  "judges": {
+    "opus": { "provider": "claudeAgent", "model": "claude-opus-5-5", "option": "effort=high" },
+    "sol": { "provider": "codex", "model": "gpt-6.2-sol", "option": "reasoningEffort=high" },
+    "neon": { "provider": "antigravity", "model": "gemini-4-neon", "option": "thought_level=high" }
+  }
+}
