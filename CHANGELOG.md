@@ -17,4 +17,9 @@ Initial import. The evaluation code and data in this repository used to live ins
 - `analysis/`: the selection rule, the statistics (intervals clustered by task, paired comparisons on common tasks) and the generator for the leaderboard; the code of the blind judge councils.
 - `studies/`: the model-selector routing study, the documentation ablation of 2026-12-04 and the prompt ablation of 2026-12-05.
 - `docs/reports/`: the fixture study of 2026-11-29 and the larger-task report of 2026-12-07, with its errata of 2026-12-08.
+
+### Selection
+
+- Outcome-dependent runs are excluded from the statistics they depend on (`records/SELECTION.md`, rule 4): SWE-rebench full-suite figures use each configuration's first run per task, and the 17 tasks no 44-task configuration resolved first are a separate post-hoc subset, not ranked, counting only runs made after it was chosen. The six tasks of the HARD-51 mixed-model screen are flagged as a post-hoc task set.
+- Under one run id, a regrade of the same session and a rerun after an infrastructure failure replace the earlier row; of two real attempts the first counts (`records/SELECTION.md`, rule 1). The set-aside rows stay in `records/`, and the leaderboard lists them per suite.
 - `README.md`, the guides under `docs/guides/`, `LICENSE` (MIT), `THIRD_PARTY_NOTICES.md`, `CITATION.cff`, `CONTRIBUTING.md`, issue and pull-request templates, and a GitHub Actions workflow that runs the tests, the leaderboard check and the leak check, with and without the extension checkout.
