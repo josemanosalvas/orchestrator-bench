@@ -8,8 +8,15 @@ All notable changes to this repository are listed here. The format follows [Keep
 
 - The tag `archive/pi-orchestrator-mode/fixture-study-2026-11-29`, at the commit `9df5d62`, which a removed tag used to hold. It keeps the two skill commits cited in `harness/config/arms.json` resolvable.
 
+### Changed
+
+- The model-selector routing study moved from `studies/model-selector-routing/` to `analysis/model-selector-routing/`, and `studies/` is gone. The `output` path in the manifests of its results changed with it; no data file changed.
+- The T3 runbook moved from `harness/docs/t3-runbook.md` to `docs/guides/t3-runs.md`, and the icon from `assets/icon.svg` to `docs/assets/icon.svg`. `harness/docs/` and `assets/` are gone.
+- The results block of the README is shorter: the ranked table of SWE-bench Pro, HARD-51, the counted summary of the pair-versus-single comparisons of the pairs that completed every task of their suite, and a link to `docs/leaderboard.md`. The table of those comparisons and the paragraph on the comparisons outside it left the README; the table was already in `docs/leaderboard.md`, which now also carries the counts that paragraph gave. No number changed.
+
 ### Removed
 
+- The pinning of the extension's bash-guard commands and of the edit heuristic's verdicts on every shell command in the repository: `harness/test/golden/` (`guard-commands.json`, `command-verdicts.json`), `harness/test/command-verdicts.test.mjs`, `harness/lib/command-corpus.mjs` and `harness/scripts/pin-commands.mjs`. `harness/lib/js-literals.mjs` stays, because the doc-path test uses it. The pin of the task fixtures (`harness/scripts/pin-stimuli.mjs`) stays.
 - `studies/doc-ablation-2026-12-04/` and `studies/prompt-ablation-2026-12-05/`. They were about developing the extension under test, not about a planner-executor pair against a single model. `studies/model-selector-routing/` stays.
 - Eleven of the fourteen tags under `archive/pi-orchestrator-mode/`. Three remain: `t3/long-task-plan-execute-benchmark`, `t3/long-task-plan-execute-benchmark+untracked` and `t3/programbench-adapter`. They hold the extension commits that the records and documents cite.
 

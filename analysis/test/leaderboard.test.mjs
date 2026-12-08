@@ -124,9 +124,21 @@ test('the README block shows every ranked configuration of the main suite, and c
   assert.match(block, new RegExp(`${rows.length} comparisons: ${against('planner alone').length} against the planner alone and ${against('executor alone').length} against the executor alone`));
   const zero = (r) => against(r).filter((c) => c.resolved_rate.excludes_zero).length;
   assert.ok(block.includes(`excludes zero in ${zero('planner alone')} of ${against('planner alone').length} against the planner alone and ${zero('executor alone')} of ${against('executor alone').length} against the executor alone`));
-  // Every shown row is a comparison of a pair that completed its whole task set.
-  const shownRows = block.split('\n').filter((l) => /^\| [a-z0-9-]+ \| [a-z0-9-]+: \[/.test(l));
-  assert.equal(shownRows.length, rows.length);
+  // The block holds the ranked table and the counts, not the comparison table, and points at docs/leaderboard.md for the rest.
+  assert.equal(block.split('\n').filter((l) => /^\| [a-z0-9-]+ \| [a-z0-9-]+: \[/.test(l)).length, 0);
+  assert.ok(!block.includes('Not in the table'));
+  assert.match(block, /\*\*Pair versus each model alone, for the pairs that completed every task of their suite\.\*\* /);
+  assert.match(block, /\[docs\/leaderboard\.md\]\(docs\/leaderboard\.md#pair-versus-each-model-alone\)\.\n$/);
+  assert.ok(block.trimEnd().split('\n').length < 25, 'the README block stays short');
+});
+
+test('docs/leaderboard.md carries every comparison and the counts of the ones the README leaves out', () => {
+  const doc = renderAll(model).get('docs/leaderboard.md');
+  const all = model.suites.flatMap((s) => s.comparisons);
+  const partial = all.filter((c) => !c.pair_ranked).length;
+  assert.ok(doc.includes(`**Pairs that did not complete every task, counted.** ${partial - model.suites.filter((s) => s.suite.posthoc).flatMap((s) => s.comparisons).length} comparisons where the pair completed only part of its suite`));
+  const section = doc.slice(doc.indexOf('## Pair versus each model alone'), doc.indexOf('## Not in the leaderboard'));
+  assert.equal(section.split('\n').filter((l) => /^\| [a-z0-9-]+ \| [a-z0-9-]+: \[/.test(l)).length, all.length);
 });
 
 test('the README names every suite with its task count', () => {
