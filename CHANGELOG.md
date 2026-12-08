@@ -6,6 +6,7 @@ All notable changes to this repository are listed here. The format follows [Keep
 
 ### Added
 
+- An overview figure of the pipeline in the README, from tasks through the single and pair configurations, grading, records and analysis to the leaderboard: `docs/assets/overview-light.svg` and `docs/assets/overview-dark.svg`, chosen by the reader's colour scheme.
 - The tag `archive/pi-orchestrator-mode/fixture-study-2026-11-29`, at the commit `9df5d62`, which a removed tag used to hold. It keeps the two skill commits cited in `harness/config/arms.json` resolvable.
 
 ### Changed
