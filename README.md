@@ -153,9 +153,13 @@ Means over the three runs, so that the parts add up. `node evals/results/2026-11
 1. The executor's first call read little from cache (see [Limitations](#limitations)) and wrote to cache means of 5.8k tokens on `bytefmt`, 15.5k on `invoicer` and 14.6k on `feedpoll`. That write was 27%, 14% and 12% of `ext-pi`'s mean cost on those tasks.
 2. Each `feedpoll` review took one call. Reviews cost a mean of $0.0944, 53% of the mean extra cost; $0.0801 of it was cache writes.
 
+### Larger tasks
+
+On SWE-bench Pro, SWE-rebench and ProgramBench tasks, no pair was reliably better or cheaper than its planner working alone; on single tasks it spent 20–35% less on the planner's model. See [the study](evals/results/2026-12-07/README.md).
+
 ### Limitations
 
-- **No task has a long execution phase,** the case the split is meant for.
+- **No task here has a long execution phase,** the case the split is meant for.
 - **The skill has been edited since these runs,** and the edits have not been run.
 - **Edit detection is a heuristic over the command text.** Its known limits are listed above `commandMutates` in [`evals/lib/events.mjs`](evals/lib/events.mjs). Only the question fixture also checks that the workspace is unchanged.
 - **The ask is judged by a pattern matcher.** The final message of every published `feedpoll` run was also read by hand, and each was judged a genuine ask.
