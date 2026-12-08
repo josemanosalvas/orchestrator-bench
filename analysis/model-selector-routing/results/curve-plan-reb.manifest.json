@@ -1,6 +1,6 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
-  "output": "studies/model-selector-routing/results/curve-plan-reb.csv",
+  "output": "analysis/model-selector-routing/results/curve-plan-reb.csv",
   "output_sha256": "05d2dba2ee8b31feda4ed8eed3e2e70eecc191e81816afc93805cdec59d16d01",
   "output_bytes": 6521,
   "sources": [

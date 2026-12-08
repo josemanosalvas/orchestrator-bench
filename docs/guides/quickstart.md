@@ -11,7 +11,7 @@ This page takes you from a clone to an offline run of one configuration. Each co
 | A run on real models | Credentials for the models in the configuration; `rg` and `fd` on the path (the runner refuses a real Pi cell without them); Docker for the task images. |
 | SWE-bench Pro, SWE-rebench, long and session tasks | A checkout of the task source, named by `PLAN_EXECUTE_SBP_ROOT` (default `~/.cache/sbp/SWE-bench_Pro-os`). The long and session tasks are read from `tasks/long` and `tasks/session`. See [harness/swebench/README.md](../../harness/swebench/README.md). |
 | ProgramBench | Checkouts of ProgramBench and mini-swe-agent under `PLAN_EXECUTE_PB_HOME` (default `~/.cache/pb`), and `uvx` for the grader. See [harness/programbench/README.md](../../harness/programbench/README.md). |
-| Claude Code and Antigravity configurations | T3 Code, driven by an agent as in [harness/docs/t3-runbook.md](../../harness/docs/t3-runbook.md). |
+| Claude Code and Antigravity configurations | T3 Code, driven by an agent as in [the T3 runs guide](t3-runs.md). |
 
 Run state (run directories, results, archives) lives outside the repository, in `PLAN_EXECUTE_EVALS_HOME` (default `~/.cache/workspaces`). The harness refuses a directory inside the repository.
 

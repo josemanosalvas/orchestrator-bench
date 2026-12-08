@@ -1,6 +1,6 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
-  "output": "studies/model-selector-routing/results/judged-reb.json",
+  "output": "analysis/model-selector-routing/results/judged-reb.json",
   "output_sha256": "9457a909aeeb32d1965160b2fb05b13e93987f3244f0173a338f04428f2e02b7",
   "output_bytes": 1938,
   "sources": [

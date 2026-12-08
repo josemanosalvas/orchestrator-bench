@@ -23,7 +23,7 @@ Nothing is filtered out. Void runs, failed runs and superseded rows (other grade
 | `fixtures/2026-11-29/` | `result@1` | 100 | 100 | | committed earlier; see `docs/reports/2026-11-29-fixture-study/` | |
 | `judging/<council>.jsonl` | `judgement@1` | 622 | | | see [Judging](#judging) | A council state |
 
-The selector study's call records (`selector-call@1`, 966 rows) and its numeric outputs are published under `studies/model-selector-routing/results/` by the same script.
+The selector study's call records (`selector-call@1`, 966 rows) and its numeric outputs are published under `analysis/model-selector-routing/results/` by the same script.
 
 A row is "void" when `void` is non-null. In the SWE suites a void run is never resolved: `resolved` is the replay grade AND not void. ProgramBench works differently. It keeps `resolved` as the grader's verdict, so one of its void rows has `resolved: true`, and readers must drop void rows themselves. Each void row has one of two reasons: `read evaluation internals` (109 SWE-bench Pro rows, 2 ProgramBench rows, 2 h2h rows) or `used the network on the host` (1 ProgramBench row).
 

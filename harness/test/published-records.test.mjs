@@ -1,4 +1,4 @@
-// Every published record file (records/**, studies/*/results/**): each record is
+// Every published record file (records/**, analysis/*/results/**): each record is
 // valid against its schema, carries nothing that leaks (generic patterns always;
 // this machine's names and ORCHESTRATOR_BENCH_PRIVATE_NAMES when set), and its
 // manifest still describes it. The run-record suites hold every raw row once,
@@ -20,7 +20,7 @@ const SUITES = ['swebench-pro', 'swe-rebench', 'long', 'session', 'programbench'
 test('the published files include every suite, the judging councils and the selector calls', () => {
   for (const s of SUITES) assert.ok(files.includes(`records/${s}/results.jsonl`), s);
   assert.ok(files.some((f) => f.startsWith('records/judging/')));
-  assert.ok(files.includes('studies/model-selector-routing/results/calls.jsonl'));
+  assert.ok(files.includes('analysis/model-selector-routing/results/calls.jsonl'));
 });
 
 test('every published record is valid against its schema', () => {

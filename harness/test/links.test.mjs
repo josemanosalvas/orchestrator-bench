@@ -2,8 +2,7 @@
 // directory exists and, for a link into a Markdown file, the anchor is one of
 // its headings. A Markdown file that is absent has no links to check; a link
 // to a file that is absent fails. Not checked as sources (links into them
-// are): tasks/fixtures/, which are stimuli; studies/, experiment records
-// kept as they ran; and the rendered reports docs/reports/<study>/results.md, which are
+// are): tasks/fixtures/, which are stimuli; and the rendered reports docs/reports/<study>/results.md, which are
 // published data, pinned byte for byte by test/render.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +12,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { REPO_ROOT } from '../lib/pins.mjs';
 import { anchors, links, readDoc } from '../lib/markdown.mjs';
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', join('tasks', 'fixtures'), 'studies']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', join('tasks', 'fixtures')]);
 
 function markdownFiles(dir = REPO_ROOT) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((d) => {

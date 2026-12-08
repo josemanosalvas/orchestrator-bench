@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Scripted multi-message sessions for T3 arms, driven by a caller agent as in
-// docs/t3-runbook.md: `delegate_task` with the first message, `t3_thread_send`
+// docs/guides/t3-runs.md: `delegate_task` with the first message, `t3_thread_send`
 // to the same child thread with each later one.
 //
 //   node swebench/sbp-session-t3.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--rep <n>] [--force]

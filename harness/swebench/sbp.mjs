@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SWE-bench Pro V2 cells with the benchmark's harnesses: the agent works on the
-// host (Pi directly, T3 arms through a caller agent, as in docs/t3-runbook.md),
+// host (Pi directly, T3 arms through a caller agent, as in docs/guides/t3-runs.md),
 // and the patch is graded by replaying it on a fresh task image.
 //
 //   node swebench/sbp.mjs gate (--set <name> | --task <id> ...)

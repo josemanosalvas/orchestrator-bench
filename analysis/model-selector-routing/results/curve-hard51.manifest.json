@@ -1,6 +1,6 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
-  "output": "studies/model-selector-routing/results/curve-hard51.csv",
+  "output": "analysis/model-selector-routing/results/curve-hard51.csv",
   "output_sha256": "3d1b669913ee23117743720107a58674c7b518dcc0abd9d8885ef504a34a3c99",
   "output_bytes": 12477,
   "sources": [

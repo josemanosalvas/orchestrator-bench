@@ -48,7 +48,7 @@ Archive paths are written `raw/<A>/...` and `raw/<B>/...`, where `<A>` and `<B>`
 | Long tasks | long, reps 1–3 for cost and Opus spend (the sum of `cost_usd_est` over model rows whose model contains "opus"); rep 4 for the median wall time | mean; median | `raw/<A>/workspaces/sbp-long/analyze1.mjs` lines 12, 20, 31–34 (`1dc4aa76f9ee`), `speed.py` lines 7, 34, 41 (`a0649d819a63`) | high |
 | Long judged | long council round r1 (round r2 for the T3 skill) | mean over all judgements, not per set | `raw/<A>/workspaces/sbp-council-long/report.py` lines 27–36 (`472826a663ae`) | high |
 | Vague requests and sessions | session, grouped by (kind, arm, user) | mean cost and Opus spend; judged from long council rounds r3 and r4 | `raw/<A>/workspaces/sbp-long/analyze2.py` lines 37–38, 47–48, 54–62, 85 (`9b05cf5daefc`) | high |
-| Selector | swebench-pro and swe-rebench last rows | as in the study | `raw/<A>/workspaces/selector-study/analyze.py` (`c4aaee96ec40`); now `studies/model-selector-routing/analyze.py` | high |
+| Selector | swebench-pro and swe-rebench last rows | as in the study | `raw/<A>/workspaces/selector-study/analyze.py` (`c4aaee96ec40`); now `analysis/model-selector-routing/analyze.py` | high |
 | ProgramBench | programbench, the r1 cell of each (task, arm), except dupl Sonnet → Opus, which uses r2 because its r1 is void | per-run cells | `raw/<A>/workspaces/pb-study/tally.mjs` lines 4–13 (`6b511195bb81`) | high |
 
 Any implementation of the HARD-51 and Fable cost rule needs exactly this computation:

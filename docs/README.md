@@ -12,6 +12,7 @@ The [root README](../README.md) says what the benchmark asks and shows the resul
 | [Configurations](guides/configurations.md) | Define a configuration, add it to the leaderboard, and check a submission against the checklist. |
 | [Records](guides/records.md) | Find your way in the published run records and verify them. |
 | [Judging](guides/judging.md) | Understand the blind judged score. |
+| [T3 runs](guides/t3-runs.md) | Run a Claude Code or Antigravity cell through T3 Code, driven by a caller agent. |
 
 ## Results and reports
 
@@ -30,5 +31,5 @@ The [root README](../README.md) says what the benchmark asks and shows the resul
 | [records/SELECTION.md](../records/SELECTION.md) | Which records the numbers count. |
 | [experiments/README.md](../experiments/README.md) | The layout of an experiment entry. |
 | [analysis/judging/README.md](../analysis/judging/README.md) | How the blind councils worked. |
-| [harness/swebench/README.md](../harness/swebench/README.md), [harness/programbench/README.md](../harness/programbench/README.md), [harness/docs/t3-runbook.md](../harness/docs/t3-runbook.md) | How to run each kind of cell. |
-| [studies/model-selector-routing/README.md](../studies/model-selector-routing/README.md) | The model-selector study. |
+| [harness/swebench/README.md](../harness/swebench/README.md), [harness/programbench/README.md](../harness/programbench/README.md) | How to run each kind of cell. |
+| [analysis/model-selector-routing/README.md](../analysis/model-selector-routing/README.md) | The model-selector study. |

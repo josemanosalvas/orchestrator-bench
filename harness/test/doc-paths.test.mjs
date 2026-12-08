@@ -6,8 +6,8 @@
 // the *.test.* files (whose strings are test data), strings in the
 // JSON config files and comments in YAML. A path is looked up from the
 // directory of the file that names it and from each directory above it up to
-// the repository root. Not read: node_modules, tasks/fixtures (stimuli, pinned
-// byte for byte) and studies/ (experiment records kept as they ran).
+// the repository root. Not read: node_modules and tasks/fixtures (stimuli, pinned
+// byte for byte).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import { REPO_ROOT } from '../lib/pins.mjs';
 import { jsTokens } from '../lib/js-literals.mjs';
 
-const SKIP = new Set(['.git', 'node_modules', join('tasks', 'fixtures'), 'studies']);
+const SKIP = new Set(['.git', 'node_modules', join('tasks', 'fixtures')]);
 const CODE = /\.(mjs|cjs|js|ts)$/;
 
 function files(dir = REPO_ROOT) {
@@ -73,7 +73,7 @@ test('doc paths: every .md doc named in a comment, message or --help text exists
     }
   }
   // A comment in a script, a comment two directories down, and a string in a config file.
-  for (const known of ['harness/scripts/t3-cell.mjs -> docs/t3-runbook.md', 'harness/swebench/sbp.mjs -> docs/t3-runbook.md', 'harness/config/arms.json -> docs/t3-runbook.md']) {
+  for (const known of ['harness/scripts/t3-cell.mjs -> docs/guides/t3-runs.md', 'harness/swebench/sbp.mjs -> docs/guides/t3-runs.md', 'harness/config/arms.json -> docs/guides/t3-runs.md']) {
     assert.ok(seen.has(known), `the scan no longer sees ${known}; it is broken`);
   }
   assert.deepEqual([...new Set(problems)], [], `doc paths that do not exist (point to where the information now lives, or drop the pointer):\n${[...new Set(problems)].join('\n')}`);
@@ -84,7 +84,7 @@ test('doc paths: the scan reads comments and messages, resolves upwards, and ign
   const src = "// See docs/x.md.\nconst m = 'run --help, or read evals/y.md';\nconst cmd = `cat w/z.md`;\n";
   assert.deepEqual(readerText(join('evals', 'lib', 'a.mjs'), src).flatMap(mdPaths), ['docs/x.md', 'evals/y.md', 'w/z.md']);
   assert.deepEqual(readerText(join('evals', 'test', 'a.test.mjs'), src).flatMap(mdPaths), ['docs/x.md'], 'test strings are data');
-  assert.ok(resolves(join('harness', 'scripts', 't3-cell.mjs'), 'docs/t3-runbook.md'), 'harness/docs/ from harness/scripts/');
+  assert.ok(resolves(join('harness', 'scripts', 't3-cell.mjs'), 'docs/guides/t3-runs.md'), 'docs/guides/ from harness/scripts/');
   assert.ok(resolves(join('harness', 'swebench', 'tasks.mjs'), 'docs/reports/2026-12-07-larger-tasks/README.md'), 'docs/ at the root');
   assert.ok(!resolves(join('harness', 'lib', 'pi-runner.mjs'), 'docs/pi-runner.md'));
 });

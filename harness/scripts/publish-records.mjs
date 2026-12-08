@@ -8,7 +8,7 @@
 // --write       write the outputs (a file whose content is unchanged is left alone).
 // --artifacts   the private archive (default: $ORCHESTRATOR_BENCH_ARTIFACTS). Nothing
 //               in the repository names its location.
-// --root        where records/ and studies/ are written (default: this repository).
+// --root        where records/ and analysis/model-selector-routing/results/ are written (default: this repository).
 // --check       write nothing; exit 1 if any output differs from what is on disk.
 //
 // The archive holds one directory per worker machine under raw/, each with a
@@ -20,7 +20,7 @@
 // What it writes (records/README.md describes every field and transformation):
 //   records/<suite>/results.jsonl         every raw row, in source order, transformed
 //   records/judging/<council>.jsonl       one row per blind-judge judgement, scores only
-//   studies/model-selector-routing/results/calls.jsonl and the study's numeric outputs
+//   analysis/model-selector-routing/results/calls.jsonl and the study's numeric outputs
 //   <output>.manifest.json                per output: sources and their sha256, row
 //                                         counts in and out, script version, the
 //                                         transformations applied and to how many rows
@@ -143,9 +143,9 @@ export const COUNCILS = [
 
 export const SELECTOR = {
   dir: 'selector-study',
-  calls: { path: 'calls.jsonl', out: 'studies/model-selector-routing/results/calls.jsonl' },
+  calls: { path: 'calls.jsonl', out: 'analysis/model-selector-routing/results/calls.jsonl' },
   // Numeric outputs of analyze.py and the council scores it read, copied byte for byte.
-  copies: ['curve-reb.csv', 'curve-hard51.csv', 'curve-plan-reb.csv', 'judged-reb.json'].map((f) => ({ path: f, out: `studies/model-selector-routing/results/${f}` })),
+  copies: ['curve-reb.csv', 'curve-hard51.csv', 'curve-plan-reb.csv', 'judged-reb.json'].map((f) => ({ path: f, out: `analysis/model-selector-routing/results/${f}` })),
 };
 
 // --- run records ----------------------------------------------------------------

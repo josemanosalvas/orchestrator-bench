@@ -18,14 +18,14 @@ const cfg = loadArms(undefined, { armsFile: null });
 
 /** Docs that are kept and read by people or agents; each must exist. */
 const KEPT_DOCS = [
-  'harness/docs/t3-runbook.md',
+  'docs/guides/t3-runs.md',
   'docs/reports/2026-11-29-fixture-study/README.md',
   'docs/reports/2026-11-29-fixture-study/NOTES.md',
   'docs/reports/2026-11-29-fixture-study/results.md',
   'docs/reports/2026-12-07-larger-tasks/README.md',
 ];
 
-test('kept docs: the T3 runbook and the dated reports exist', () => {
+test('kept docs: the T3 runs guide and the dated reports exist', () => {
   const missing = KEPT_DOCS.filter((p) => !existsSync(join(REPO_ROOT, p)));
   assert.deepEqual(missing, [], `missing doc(s): ${missing.join(', ')}`);
 });

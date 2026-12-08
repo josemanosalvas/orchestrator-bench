@@ -1,6 +1,6 @@
 // Invariants of the suite itself: plain Node with no npm dependencies, model
 // ids only in config, every script's usage error, and one message per task
-// whatever the arm. (Only harness/ is scanned; studies/ lies outside it.)
+// whatever the arm. (Only harness/ is scanned.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

@@ -19,10 +19,10 @@ function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
 }
 
-/** Every published JSONL file (records/**, studies/<study>/results/**), repository-relative, sorted. */
+/** Every published JSONL file (records/**, analysis/<study>/results/**), repository-relative, sorted. */
 export function publishedFiles(root = BENCH_ROOT) {
-  const studies = existsSync(join(root, 'studies'))
-    ? readdirSync(join(root, 'studies'), { withFileTypes: true }).filter((d) => d.isDirectory()).flatMap((d) => walk(join(root, 'studies', d.name, 'results')))
+  const studies = existsSync(join(root, 'analysis'))
+    ? readdirSync(join(root, 'analysis'), { withFileTypes: true }).filter((d) => d.isDirectory()).flatMap((d) => walk(join(root, 'analysis', d.name, 'results')))
     : [];
   return [...walk(join(root, 'records')), ...studies]
     .filter((f) => f.endsWith('.jsonl'))

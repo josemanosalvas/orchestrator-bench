@@ -1,7 +1,7 @@
-# T3 runbook (`base-cc`, `skill-t3`, `ref-agy`)
+# T3 runs (`base-cc`, `skill-t3`, `ref-agy`)
 
 A T3 child can only be started by an agent calling `delegate_task`, so a
-caller agent runs each cell: a few `scripts/t3-cell.mjs` commands (by
+caller agent runs each cell: a few `harness/scripts/t3-cell.mjs` commands (by
 absolute path; usage in the script's header) around one `delegate_task` call.
 
 1. Start the caller as a new T3 thread in a fresh empty directory outside any
@@ -14,7 +14,7 @@ absolute path; usage in the script's header) around one `delegate_task` call.
    exit 0. Call `orchestrator_capabilities` once.
 3. `t3-cell.mjs prepare --arm <arm> --fixture <id> --run-id <id>`, then one
    `delegate_task` call with the printed `delegate` arguments, exactly as
-   printed and nothing added. Targets change in `config/arms.json`, never in
+   printed and nothing added. Targets change in `harness/config/arms.json`, never in
    the call. Then end the turn: do not poll, sleep or wait on the child.
 4. On each wake-up, call `task_status` once. `waiting_for_children` (normal
    in `skill-t3`, whose planner delegates and reviews later): end the turn

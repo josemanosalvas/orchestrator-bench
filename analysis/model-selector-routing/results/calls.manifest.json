@@ -1,6 +1,6 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
-  "output": "studies/model-selector-routing/results/calls.jsonl",
+  "output": "analysis/model-selector-routing/results/calls.jsonl",
   "output_sha256": "1725c24272c502a3e3cd07f88916e8128807a9b879336f606793a783ade24a22",
   "output_bytes": 696444,
   "sources": [

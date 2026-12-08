@@ -18,7 +18,7 @@ Arms live in [`harness/config/arms.json`](../../harness/config/arms.json) (the f
 | Field | Meaning |
 |---|---|
 | `id` | The arm's name. A run record carries it. It must be new. |
-| `harness` | `pi` (the harness starts Pi) or `t3` (a caller agent starts a T3 child session, [harness/docs/t3-runbook.md](../../harness/docs/t3-runbook.md)). |
+| `harness` | `pi` (the harness starts Pi) or `t3` (a caller agent starts a T3 child session, [the T3 runs guide](t3-runs.md)). |
 | `protocol` | `true` when the plan-execute loop is on, which makes the arm a pair. |
 | `baseline` | The id of the arm to compare it with, where the definition names one. The leaderboard picks baselines itself by the rule above. |
 | `planner`, `executor` | `{ provider, id }`, or `$planner`, `$executor` and `$reference`, the models named under `models` in `arms.json`. A single-model arm has no executor. |

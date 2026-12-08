@@ -162,10 +162,10 @@ test('judgements keep scores and ranks, and only hashes of reply and reason text
     assert.equal(opus.set_sha256, sha('<task>\nsynthetic task\n</task>\n'), 'the hash of the judged set text');
     assert.equal(sol.done, false); assert.equal(sol.valid, false); assert.equal(sol.accepted, null);
     for (const s of [REASON, 'Misses the empty', 'thread-one', 'thread-two', 'aa11bb22', 'boom', 'synthetic task']) assert.equal(text.includes(s), false, s);
-    const calls = files.get('studies/model-selector-routing/results/calls.jsonl');
+    const calls = files.get('analysis/model-selector-routing/results/calls.jsonl');
     assert.equal(calls.includes('The task text'), false);
     assert.equal(JSON.parse(calls).pick, 'strong');
-    assert.equal(files.get('studies/model-selector-routing/results/curve-reb.csv'), 'selector,score\nopus,0.5\n');
+    assert.equal(files.get('analysis/model-selector-routing/results/curve-reb.csv'), 'selector,score\nopus,0.5\n');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon.svg" width="64" height="64" alt="">
+  <img src="docs/assets/icon.svg" width="64" height="64" alt="">
 </p>
 
 # Orchestrator-Bench: Can a Large–Small LLM Pair Outperform a Single Large Model on Agentic Coding Tasks?
@@ -19,7 +19,7 @@ The unit of comparison is a **configuration**: a scaffold (the program that runs
 
 On the SWE-bench Pro, SWE-rebench and long tasks, a run is graded as SWE-bench Pro grades one: the agent's patch is applied to a fresh container of the task's image, and the task's own tests decide whether the task is **resolved**. The other suites have their own graders ([docs/guides/evaluation.md](docs/guides/evaluation.md)). Each run is one attempt (pass@1). The repository holds the harness that produces runs, the tasks it uses, every published run record, and the code that turns the records into the numbers below. The extension under test is a separate repository, found through the environment variable `PI_ORCHESTRATOR_MODE_DIR`.
 
-The layout follows SWE-bench and its `experiments` repository in one repository: `harness/`, `tasks/`, `records/`, `experiments/<suite>/<date>_<configuration>/`, `analysis/`, `studies/`, `docs/`.
+The layout follows SWE-bench and its `experiments` repository in one repository: `harness/`, `tasks/`, `records/`, `experiments/<suite>/<date>_<configuration>/`, `analysis/`, `docs/`.
 
 ## Results
 
@@ -132,7 +132,7 @@ node harness/scripts/run-pi-cell.mjs --arm ext-pi --fixture bytefmt --run-id smo
   --pi "$PI_ORCHESTRATOR_MODE_DIR/node_modules/.bin/pi"
 ```
 
-Runs on the real tasks are described in [harness/swebench/README.md](harness/swebench/README.md) (SWE-bench Pro, SWE-rebench, the long and session tasks), [harness/programbench/README.md](harness/programbench/README.md), and, for Claude Code and Antigravity through T3 Code, [harness/docs/t3-runbook.md](harness/docs/t3-runbook.md).
+Runs on the real tasks are described in [harness/swebench/README.md](harness/swebench/README.md) (SWE-bench Pro, SWE-rebench, the long and session tasks), [harness/programbench/README.md](harness/programbench/README.md), and, for Claude Code and Antigravity through T3 Code, [docs/guides/t3-runs.md](docs/guides/t3-runs.md).
 
 ## Tasks and suites
 
@@ -165,7 +165,7 @@ A configuration is defined as an arm in `harness/config/arms.json` or the suite'
 
 ## Studies
 
-One study lives under [`studies/`](studies/): [`model-selector-routing/`](studies/model-selector-routing/README.md). It asks whether a model that reads only a task's text can tell which tasks need the strong model, and scores a routed policy against the existing records. It is here because it uses this repository's records to ask which tasks need the large model at all.
+One study lives under [`analysis/`](analysis/): [`model-selector-routing/`](analysis/model-selector-routing/README.md). It asks whether a model that reads only a task's text can tell which tasks need the strong model, and scores a routed policy against the existing records. It is here because it uses this repository's records to ask which tasks need the large model at all.
 
 The two dated reports under [`docs/reports/`](docs/reports/) are the fixture study of 2026-11-29 and the larger-task report of 2026-12-07, with its errata of 2026-12-08.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Helpers for running one T3 cell (base-cc, skill-t3, ref-agy). The child
 // itself can only be started by an agent calling `delegate_task`; see
-// docs/t3-runbook.md for the whole procedure.
+// docs/guides/t3-runs.md for the whole procedure.
 //
 //   node scripts/t3-cell.mjs preflight [--arm skill-t3]
 //        caller cwd empty and outside git; for skill-t3 also skill + preferences

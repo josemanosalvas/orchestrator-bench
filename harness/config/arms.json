@@ -41,7 +41,7 @@
     }
   },
   "t3": {
-    "note": "Exact delegate_task targets per T3 arm (docs/t3-runbook.md). Options are always given in full because a child inherits the caller's options for any key left out.",
+    "note": "Exact delegate_task targets per T3 arm (docs/guides/t3-runs.md). Options are always given in full because a child inherits the caller's options for any key left out.",
     "targets": {
       "base-cc": {
         "providerInstanceId": "claudeAgent",

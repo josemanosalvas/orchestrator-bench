@@ -5,7 +5,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const EVALS_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-/** The repository root: harness/ (EVALS_ROOT), tasks/, records/, studies/, docs/. */
+/** The repository root: harness/ (EVALS_ROOT), tasks/, records/, analysis/, docs/. */
 export const BENCH_ROOT = resolve(EVALS_ROOT, '..');
 export const FIXTURES_DIR = join(BENCH_ROOT, 'tasks', 'fixtures');
 export const CONFIG_DIR = join(EVALS_ROOT, 'config');
