@@ -107,6 +107,19 @@
   "timeout_ids": [],
   "empty_patch_ids": [],
   "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 1,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
   "per_task": {
     "instance_ansible__ansible-long-galaxy-errors": {
       "trials": 3,

@@ -76,6 +76,21 @@
   "timeout_ids": [],
   "empty_patch_ids": [],
   "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": [
+        "sbp-h51-ansible-40ade1f8-ref-agy-high-r1"
+      ]
+    },
+    "outcome_dependent": []
+  },
   "per_task": {
     "instance_ansible__ansible-40ade1f84b8bb10a63576b0ac320c13f57c87d34-v6382ea168a93d80a64aab1fbd8c4f02dc5ada5bf": {
       "trials": 1,
@@ -153,9 +168,9 @@
       "method": "wilson"
     },
     "cost_usd": {
-      "mean_per_run": 4.7164,
+      "mean_per_run": 4.5569,
       "median_per_run": 3.9282,
-      "total": 33.02,
+      "total": 31.9,
       "runs_with_cost": 7,
       "price_tables": [
         {
@@ -168,7 +183,7 @@
     },
     "wall_clock_s": {
       "median": 1196.2,
-      "mean": 1275.8
+      "mean": 1245.8
     },
     "judged": null
   },

@@ -7,7 +7,8 @@ One directory per configuration per suite, after the layout of SWE-bench's `expe
 | Suite | Entries | Counted runs | Records |
 |---|---|---|---|
 | `swebench-pro-hard51` | 24 | 652 | [`records/swebench-pro/results.jsonl`](../records/swebench-pro/results.jsonl) |
-| `swe-rebench` | 9 | 297 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
+| `swe-rebench` | 3 | 132 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
+| `swe-rebench-hard17` | 8 | 165 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
 | `long` | 6 | 126 | [`records/long/results.jsonl`](../records/long/results.jsonl) |
 | `session` | 9 | 102 | [`records/session/results.jsonl`](../records/session/results.jsonl) |
 | `programbench` | 5 | 15 | [`records/programbench/results.jsonl`](../records/programbench/results.jsonl) |

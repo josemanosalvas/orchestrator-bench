@@ -1,0 +1,37 @@
+{
+  "name": "swe-rebench-hard17",
+  "purpose": "A post-hoc hard subset of the 44 SWE-rebench tasks, used to try Fable as planner and alone. It is not a suite: it was chosen from results, so only runs made after it was chosen count on it (records/SELECTION.md, \"Outcome-dependent runs\").",
+  "source": {
+    "benchmark": "SWE-rebench",
+    "suite": "swe-rebench (records/swe-rebench/results.jsonl)",
+    "list": "the private archive's workspaces/sbp-rebench/fable-tasks.tsv (sha256 8b3be755cab1...)"
+  },
+  "selection": "The tasks that none of the three configurations base-pi, ext-pi and base-pi-sonnet resolved on its first run (rep 1). analysis/lib/selection.mjs checks this against the records.",
+  "selected_by": {
+    "configurations": [
+      "base-pi",
+      "ext-pi",
+      "base-pi-sonnet"
+    ],
+    "runs": "rep 1"
+  },
+  "tasks": [
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_youssofal__mtplx-21",
+    "instance_itsdnns__docsight-437",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
+    "instance_meltano__meltano-9929",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pdm-project__pdm-3759",
+    "instance_databricks__dbt-databricks-1428"
+  ]
+}

@@ -100,3 +100,4 @@ flags:
   - "7 tasks (fewer than 20)"
   - "7 of 7 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
   - "no judge scores"
+  - "task set chosen from earlier results: 6 of these 7 are the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium (`tasks/sets/hard51-mix-6.json`)"

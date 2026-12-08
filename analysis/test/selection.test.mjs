@@ -1,21 +1,30 @@
 // The selection rule (analysis/lib/selection.mjs) against the numbers the
 // 2026-12-07 report and the 2026-11-29 fixture study state. Each count below is
 // written in docs/reports/2026-12-07-larger-tasks/README.md or
-// docs/reports/2026-11-29-fixture-study/README.md; if the records or the rule
-// change so that any of them moves, this test fails.
+// docs/reports/2026-11-29-fixture-study/README.md, except where a comment says
+// the rule of 2026-12-08 changed it (a second real attempt under a run id no
+// longer replaces the first; see records/SELECTION.md). If the records or the
+// rule change so that any of them moves, this test fails.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isEmptyPatch, isResolved, isTimeout, lastRows, selectSuite } from '../lib/selection.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
+import {
+  HARD51_MIX, REBENCH_HARD17, chooseRow, configKeyOf, isEmptyPatch, isInfrastructureFailure, isResolved, isTimeout, selectSuite, taskOf,
+} from '../lib/selection.mjs';
 import { loadJudging, judgedSummary } from '../lib/judged.mjs';
 import { reportRoundedCost } from '../lib/stats.mjs';
 
 const tally = (suite, rows) => `${rows.filter((r) => isResolved(suite, r)).length}/${rows.length}`;
 
-test('HARD-51 resolved, of valid runs: 145/150, 150/152, 48/51, 113/153', () => {
+// ext-pi was 150/152 in the report: under last-row-wins, a rerun of sbp-h51-tutanota-f373ac38-ext-pi-r3
+// (resolved) replaced its first real attempt (an empty patch after model calls). The first attempt counts now.
+test('HARD-51 resolved, of valid runs: 145/150, 149/152, 48/51, 113/153', () => {
   const { suite, counted, voided } = selectSuite('swebench-pro-hard51');
   const by = (arm) => counted.filter((r) => r.arm === arm);
   assert.equal(tally(suite, by('base-pi')), '145/150');
-  assert.equal(tally(suite, by('ext-pi')), '150/152');
+  assert.equal(tally(suite, by('ext-pi')), '149/152');
   assert.equal(tally(suite, by('ext-pi-opus-luna-max')), '48/51');
   assert.equal(tally(suite, by('base-pi-sonnet')), '113/153');
   assert.deepEqual(voided.map((r) => r.run_id).sort(), [
@@ -23,32 +32,40 @@ test('HARD-51 resolved, of valid runs: 145/150, 150/152, 48/51, 113/153', () => 
   ]);
 });
 
-test('HARD-51 cost: the report\'s per-rep rounded means give $0.67, $0.71, $0.73, $0.10', () => {
+// The report gave $0.67 and $0.71 for base-pi and ext-pi; with the first real attempts of the six rerun
+// run ids counted instead of their reruns, the same rounding rule gives $0.66 and $0.70.
+test('HARD-51 cost: the report\'s per-rep rounded means, under the current rule, give $0.66, $0.70, $0.73, $0.10', () => {
   const { counted } = selectSuite('swebench-pro-hard51');
   const cost = (arm) => reportRoundedCost(counted.filter((r) => r.arm === arm));
-  assert.deepEqual(['base-pi', 'ext-pi', 'ext-pi-opus-luna-max', 'base-pi-sonnet'].map(cost), [0.67, 0.71, 0.73, 0.1]);
+  assert.deepEqual(['base-pi', 'ext-pi', 'ext-pi-opus-luna-max', 'base-pi-sonnet'].map(cost), [0.66, 0.7, 0.73, 0.1]);
 });
 
 test('HARD-51 judged: 7.88, 6.93, 7.49, 4.47 on 44, 44, 35, 44 sets of the hard51 council', () => {
-  const { counted } = selectSuite('swebench-pro-hard51');
+  const { counted, judgeable } = selectSuite('swebench-pro-hard51');
   const units = loadJudging();
   const got = ['base-pi', 'ext-pi', 'ext-pi-opus-luna-max', 'base-pi-sonnet'].map((arm) => {
-    const u = judgedSummary(units, new Set(counted.filter((r) => r.arm === arm).map((r) => r.run_id))).units.find((x) => x.unit === 'swebench-pro-hard51');
+    const u = judgedSummary(units, new Set(counted.filter((r) => r.arm === arm && judgeable.has(r.run_id)).map((r) => r.run_id))).units.find((x) => x.unit === 'swebench-pro-hard51');
     return [Math.round(u.mean * 100) / 100, u.sets];
   });
   assert.deepEqual(got, [[7.88, 44], [6.93, 44], [7.49, 35], [4.47, 44]]);
 });
 
-test('SWE-rebench, rep 1: 27/44, 23/44, 19/44; costs $0.54, $0.60, $0.06', () => {
+test('SWE-rebench counts first runs only: 27/44, 23/44, 19/44; costs $0.54, $0.60, $0.06', () => {
   const { suite, counted } = selectSuite('swe-rebench');
+  assert.ok(counted.every((r) => r.rep === 1));
+  assert.deepEqual([...new Set(counted.map((r) => r.arm))].sort(), ['base-pi', 'base-pi-sonnet', 'ext-pi']);
+  assert.equal(counted.length, 132);
   const r1 = (arm) => counted.filter((r) => r.arm === arm && r.rep === 1);
   assert.deepEqual(['base-pi', 'ext-pi', 'base-pi-sonnet'].map((a) => tally(suite, r1(a))), ['27/44', '23/44', '19/44']);
   const plain = (rs) => Math.round((rs.reduce((s, r) => s + r.usage.cost_usd_est, 0) / rs.length) * 100) / 100;
   assert.deepEqual(['base-pi', 'ext-pi', 'base-pi-sonnet'].map((a) => plain(r1(a))), [0.54, 0.6, 0.06]);
 });
 
-test('Fable rows: resolved of 17 per run, as in the report', () => {
-  const { suite, counted } = selectSuite('swe-rebench');
+test('the post-hoc subset: Fable rows as in the report, the later runs of Opus and the pair, no Sonnet row', () => {
+  const { suite, counted, outcomeDependent } = selectSuite('swe-rebench-hard17');
+  assert.ok(!counted.some((r) => r.arm === 'base-pi-sonnet'));
+  assert.ok(!counted.some((r) => REBENCH_HARD17.selectedBy.includes(r.arm) && r.rep === 1));
+  assert.equal(outcomeDependent.filter((x) => x.reason === 'chose-subset').length, 51);
   const perRep = (arm) => [...new Set(counted.filter((r) => r.arm === arm).map((r) => r.rep))].sort().map((k) => counted.filter((r) => r.arm === arm && r.rep === k && isResolved(suite, r)).length);
   assert.deepEqual(perRep('ext-pi-fable-medium-sonnet-high'), [4, 3]);
   assert.deepEqual(perRep('ext-pi-fable-medium-opus-high'), [4]);
@@ -60,14 +77,53 @@ test('Fable rows: resolved of 17 per run, as in the report', () => {
   assert.equal(tally(suite, counted.filter((r) => r.arm === 'ext-pi-fable-sonnet-high')), '2/13');
 });
 
+test('the post-hoc subsets were chosen as their files say', () => {
+  const read = (rel) => new Set(JSON.parse(readFileSync(join(BENCH_ROOT, rel), 'utf8')).tasks);
+  // SWE-rebench: the tasks none of the three configurations resolved on rep 1.
+  const reb = selectSuite('swe-rebench');
+  const unresolved = new Set(reb.counted.map(taskOf).filter((t) => !reb.counted.some((r) => taskOf(r) === t && isResolved(reb.suite, r))));
+  assert.deepEqual([...unresolved].sort(), [...read(REBENCH_HARD17.tasksFile)].sort());
+  // Within it, Fable at high ran exactly where Fable at medium failed its first run.
+  const sub = selectSuite('swe-rebench-hard17');
+  for (const n of REBENCH_HARD17.nested) {
+    const failed = sub.counted.filter((r) => r.arm === n.selectedBy && r.rep === n.rep && !isResolved(sub.suite, r)).map(taskOf).sort();
+    assert.deepEqual(sub.counted.filter((r) => r.arm === n.arm).map(taskOf).sort(), failed, n.arm);
+  }
+  // HARD-51 mix: on each task, Opus alone at high resolved every run and Sonnet alone at medium failed at least one.
+  const sbp = selectSuite('swebench-pro-hard51');
+  for (const t of read(HARD51_MIX.tasksFile)) {
+    const runs = (arm) => sbp.counted.filter((r) => r.arm === arm && taskOf(r) === t);
+    assert.ok(runs('base-pi').length === 3 && runs('base-pi').every((r) => isResolved(sbp.suite, r)), t);
+    assert.ok(runs('base-pi-sonnet').some((r) => !isResolved(sbp.suite, r)), t);
+    assert.ok(!sbp.counted.some((r) => HARD51_MIX.selectedBy.includes(configKeyOf(r)) && taskOf(r) === t && r.started_at > '2026-12-06T12:00'), 'no later run of a choosing configuration');
+  }
+});
+
+test('rule 1 on the records: re-grades, infrastructure failures and second real attempts', () => {
+  const kinds = (id) => { const k = {}; for (const x of selectSuite(id).rerunRows) k[x.kind] = (k[x.kind] ?? 0) + 1; return k; };
+  assert.deepEqual(kinds('swebench-pro-hard51'), { regrade: 734, infrastructure: 76, 'rerun-after-attempt': 7 });
+  assert.deepEqual(kinds('long'), { regrade: 1 });
+  assert.deepEqual(kinds('programbench'), { regrade: 2 });
+  for (const id of ['swe-rebench', 'session', 'fixtures']) assert.deepEqual(kinds(id), {}, id);
+  const sbp = selectSuite('swebench-pro-hard51');
+  assert.deepEqual(sbp.rerunRows.filter((x) => x.kind === 'rerun-after-attempt').map((x) => x.row.run_id).sort(), [
+    'sbp-h51-ansible-40ade1f8-ref-agy-high-r1', 'sbp-h51-element-web-5dfde12c-base-pi-r3', 'sbp-h51-qutebrowser-3e21c821-base-pi-r3',
+    'sbp-h51-teleport-1316e672-ext-pi-r3', 'sbp-h51-tutanota-f373ac38-ext-pi-r3', 'sbp-h51-webclients-e65cc5f3-base-pi-r3', 'sbp-h51-webclients-e65cc5f3-ext-pi-r3',
+  ]);
+  assert.ok(sbp.counted.every((r) => !isInfrastructureFailure(r)));
+});
+
 test('rule 3: timeouts and empty patches stay as counted runs; a timeout is graded on its patch, an empty patch never resolves', () => {
   const sbp = selectSuite('swebench-pro-hard51'); const reb = selectSuite('swe-rebench');
   assert.equal(sbp.counted.filter(isTimeout).length, 6);
-  assert.equal(reb.counted.filter(isTimeout).length, 2);
-  assert.equal(sbp.counted.filter(isEmptyPatch).length, 1);
+  // The second SWE-rebench timeout is a Fable run on the post-hoc subset, which is its own suite.
+  assert.equal(reb.counted.filter(isTimeout).length, 1);
+  assert.deepEqual(selectSuite('swe-rebench-hard17').counted.filter(isTimeout).map((r) => r.run_id), ['sbp-reb-pygraphistry-1277-base-pi-fable-r1']);
+  // Two in HARD-51: Luna's flipt-c1728053 run, and the first real attempt of tutanota-f373ac38 ext-pi r3 (rule 1).
+  assert.equal(sbp.counted.filter(isEmptyPatch).length, 2);
   assert.equal(reb.counted.filter(isEmptyPatch).length, 1);
   for (const s of [sbp, reb]) assert.ok(s.counted.filter(isEmptyPatch).every((r) => !isResolved(s.suite, r)));
-  // All six HARD-51 timeouts and one of the two SWE-rebench timeouts left a patch that passes. The
+  // All six HARD-51 timeouts and the SWE-rebench first-run timeout left a patch that passes. The
   // report counts them as resolved: forcing them unresolved would give base-pi 144/150
   // on HARD-51 and 26/44 on SWE-rebench, not the reported 145/150 and 27/44.
   assert.equal(sbp.counted.filter((r) => isTimeout(r) && isResolved(sbp.suite, r)).length, 6);
@@ -79,7 +135,7 @@ test('rule 3: timeouts and empty patches stay as counted runs; a timeout is grad
 test('long and session: every counted run resolved; the long regrade counts its last row', () => {
   const long = selectSuite('long'); const session = selectSuite('session');
   assert.equal(tally(long.suite, long.counted), '126/126');
-  assert.equal(long.earlierRows, 1);
+  assert.equal(long.rerunRows.length, 1);
   assert.equal(tally(session.suite, session.counted), '102/102');
 });
 
@@ -97,14 +153,13 @@ test('fixtures: 60 counted runs, 2 void, 57 of 58 valid runs pass (fixture study
   assert.equal(tally(fx.suite, fx.counted), '57/58');
 });
 
-test('the rule on synthetic rows: last row wins, void dropped, superseded rows ignored', () => {
-  const p = (k, n) => ({ provenance: { occurrence: k, occurrences: n } });
-  const rows = [
-    { run_id: 'a', resolved: false, void: null, ...p(1, 2) },
-    { run_id: 'b', resolved: false, void: 'read evaluation internals', ...p(1, 1) },
-    { run_id: 'a', resolved: true, void: null, ...p(2, 2) },
-  ];
-  const last = lastRows(rows);
-  assert.deepEqual(last.map((r) => [r.run_id, r.resolved]), [['a', true], ['b', false]]);
-  assert.throws(() => lastRows([{ run_id: 'x', ...p(1, 2) }]), /occurrence 1 of 2/);
+test('rule 1 on synthetic rows: re-grades keep the attempt, an infrastructure failure is replaced, a second real attempt is set aside', () => {
+  const row = (session, o) => ({ run_id: 'a', started_at: session, ended_at: session, patch: { bytes: 10, sha256: 'p' }, usage: { cost_usd_est: 1, by_model_phase: [{ output: 5 }] }, ...o });
+  const infra = { patch: { bytes: 0, sha256: 'e' }, usage: { cost_usd_est: 0, by_model_phase: [{ output: 0 }] } };
+  // infrastructure failure, then a real attempt graded twice, then a second real attempt
+  const rows = [row('s0', { ...infra, resolved: false }), row('s1', { resolved: false }), row('s1', { resolved: true }), row('s2', { patch: { bytes: 9, sha256: 'q' }, resolved: false })];
+  const c = chooseRow(rows);
+  assert.equal(c.chosen, rows[2]);
+  assert.deepEqual(c.setAside.map((x) => [rows.indexOf(x.row), x.kind]), [[0, 'infrastructure'], [1, 'regrade'], [3, 'rerun-after-attempt']]);
+  assert.throws(() => chooseRow([row('s1', {}), row('s1', { patch: { bytes: 3, sha256: 'other' } })]), /different patches/);
 });

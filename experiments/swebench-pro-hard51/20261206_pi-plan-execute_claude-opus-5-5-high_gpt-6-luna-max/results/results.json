@@ -301,6 +301,19 @@
     "sbp-h51-flipt-c1728053-ext-pi-opus-luna-max-r1"
   ],
   "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 47,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
   "per_task": {
     "instance_ansible__ansible-40ade1f84b8bb10a63576b0ac320c13f57c87d34-v6382ea168a93d80a64aab1fbd8c4f02dc5ada5bf": {
       "trials": 1,
@@ -773,11 +786,11 @@
       },
       "cost_usd": {
         "pair": 0.7337,
-        "baseline": 0.6621,
-        "diff": 0.0716,
+        "baseline": 0.6568,
+        "diff": 0.0769,
         "ci95": [
-          -0.0246,
-          0.1818
+          -0.0212,
+          0.1879
         ],
         "excludes_zero": false,
         "tasks": 51

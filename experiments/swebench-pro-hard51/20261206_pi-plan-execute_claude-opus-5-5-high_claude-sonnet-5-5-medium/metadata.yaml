@@ -102,5 +102,5 @@ assets:
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:
   - "fewer than 5 trials per task: 2 to 3 (median 3)"
-  - "tasks have different numbers of counted runs (2 to 3), so the run-level rate weights some tasks more than others; the task-averaged rate is 98.7%"
+  - "tasks have different numbers of counted runs (2 to 3), so the run-level rate weights some tasks more than others; the task-averaged rate is 98.0%"
   - "152 of 152 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"

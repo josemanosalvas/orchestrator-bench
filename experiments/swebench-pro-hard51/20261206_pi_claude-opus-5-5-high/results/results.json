@@ -603,6 +603,50 @@
   ],
   "empty_patch_ids": [],
   "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 257,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": [
+        "sbp-h51-ansible-d62496fe-base-pi-r3",
+        "sbp-h51-ansible-d72025be-base-pi-r3",
+        "sbp-h51-ansible-de5858f4-base-pi-r3",
+        "sbp-h51-element-web-66d0b318-base-pi-r3",
+        "sbp-h51-element-web-772df302-base-pi-r3",
+        "sbp-h51-element-web-ecfd1736-base-pi-r3",
+        "sbp-h51-flipt-524f2773-base-pi-r3",
+        "sbp-h51-flipt-c188284f-base-pi-r3",
+        "sbp-h51-flipt-cd18e54a-base-pi-r3",
+        "sbp-h51-navidrome-bf2bcb12-base-pi-r3",
+        "sbp-h51-qutebrowser-c09e1439-base-pi-r3",
+        "sbp-h51-qutebrowser-deeb15d6-base-pi-r3",
+        "sbp-h51-teleport-2b15263e-base-pi-r3",
+        "sbp-h51-teleport-65438e6e-base-pi-r3",
+        "sbp-h51-teleport-7744f72c-base-pi-r3",
+        "sbp-h51-teleport-eda668c3-base-pi-r3",
+        "sbp-h51-teleport-f432a71a-base-pi-r3",
+        "sbp-h51-tutanota-f373ac38-base-pi-r3",
+        "sbp-h51-vuls-5af1a227-base-pi-r3",
+        "sbp-h51-vuls-ca3f6b1d-base-pi-r3",
+        "sbp-h51-vuls-e1fab805-base-pi-r3",
+        "sbp-h51-vuls-ef2be3d6-base-pi-r3",
+        "sbp-h51-webclients-08bb0991-base-pi-r3",
+        "sbp-h51-webclients-5f0745dd-base-pi-r3",
+        "sbp-h51-webclients-715dbd4e-base-pi-r3",
+        "sbp-h51-webclients-c5a2089c-base-pi-r3"
+      ]
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": [
+        "sbp-h51-element-web-5dfde12c-base-pi-r3",
+        "sbp-h51-qutebrowser-3e21c821-base-pi-r3",
+        "sbp-h51-webclients-e65cc5f3-base-pi-r3"
+      ]
+    },
+    "outcome_dependent": []
+  },
   "per_task": {
     "instance_ansible__ansible-40ade1f84b8bb10a63576b0ac320c13f57c87d34-v6382ea168a93d80a64aab1fbd8c4f02dc5ada5bf": {
       "trials": 3,
@@ -1087,9 +1131,9 @@
       "method": "task-bootstrap"
     },
     "cost_usd": {
-      "mean_per_run": 0.6641,
+      "mean_per_run": 0.6586,
       "median_per_run": 0.5243,
-      "total": 99.61,
+      "total": 98.8,
       "runs_with_cost": 150,
       "price_tables": [
         {
@@ -1102,7 +1146,7 @@
     },
     "wall_clock_s": {
       "median": 316.7,
-      "mean": 435.4
+      "mean": 435.5
     },
     "judged": {
       "rule": "median overall score across the valid judgements of each set, then the mean over sets",

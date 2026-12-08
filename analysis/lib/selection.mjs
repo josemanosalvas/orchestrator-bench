@@ -5,16 +5,23 @@
 // 2026-12-07 report's counts) calls it.
 //
 // Rules shared by every suite (records/SELECTION.md, "Rules shared by every table"):
-//   1. The last row per run_id wins (the row with provenance.occurrence ==
-//      provenance.occurrences); earlier rows never count.
+//   1. One row per run id: the grade of the first real attempt. Rows of one agent
+//      session are re-grades of the same patch (the last grade counts); a session
+//      in which no model produced output, at zero cost and with no change, is an
+//      infrastructure failure and is set aside; a real attempt made after the
+//      counted one is set aside as outcome-dependent.
 //   2. Void runs (void non-null) are dropped.
 //   3. Failed runs are kept as counted runs: timeouts (runner.exit "timeout")
 //      and empty patches (replay.apply "empty"). Each is graded like any other
 //      run: an empty patch never resolves; a timed-out run whose saved patch
 //      passes the replay is resolved (all 6 HARD-51 timeouts and 1 of the 2
 //      SWE-rebench timeouts), which is how the report's counts reproduce.
-//   4. Nothing else is filtered: not base_dirty, not versions.repo.dirty, not
-//      the number of repeats.
+//   4. Outcome-dependent runs do not count: a run may not count toward a statistic
+//      if the decision to make it, or the choice of the task set it is evaluated
+//      on, depended on outcomes the same statistic includes. SWE-rebench counts
+//      first runs only; its post-hoc hard subset is a suite of its own that counts
+//      only runs made after it was chosen (REBENCH_HARD17).
+//   5. Nothing else is filtered: not base_dirty, not versions.repo.dirty.
 //
 // The fixture study of 2026-11-29 predates the rule and has its own, stated in
 // docs/reports/2026-11-29-fixture-study/README.md ("What was run", "Passes"):
@@ -28,6 +35,32 @@ import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { isVoid as fixtureVoid, partitionAll } from '../../harness/lib/render.mjs';
 
 /**
+ * Post-hoc subsets: task sets chosen from earlier outcomes (records/SELECTION.md,
+ * "Outcome-dependent runs"). `selectedBy` are the configurations whose runs up to
+ * `definingRep` chose the tasks. A subset that is a suite of its own (`posthoc`)
+ * counts only runs made on its tasks after those runs ended, and never those runs;
+ * its parent suite leaves such runs out. A flagged task set (`flaggedTaskSets`)
+ * is only marked in the output, because no runs of its choosing configurations
+ * were made on it afterwards and its rows stay in the suite.
+ */
+export const REBENCH_HARD17 = {
+  id: 'swe-rebench-hard17', parent: 'swe-rebench', tasksFile: 'tasks/sets/swe-rebench-hard17.json',
+  selectedBy: ['base-pi', 'ext-pi', 'base-pi-sonnet'], definingRep: 1,
+  selection: 'the 17 tasks that none of the three 44-task configurations resolved on its first run',
+  // Within the subset, Fable at high ran only where Fable at medium had failed (archive: sbp-rebench/start-fable.sh, stage 2).
+  nested: [
+    { arm: 'base-pi-fable', selectedBy: 'base-pi-fable-medium', rep: 1 },
+    { arm: 'ext-pi-fable-sonnet-high', selectedBy: 'ext-pi-fable-medium-sonnet-high', rep: 1 },
+  ],
+};
+export const HARD51_MIX = {
+  id: 'hard51-mix-6', tasksFile: 'tasks/sets/hard51-mix-6.json', selectedBy: ['base-pi', 'base-pi-sonnet'], definingRep: 3,
+  // The arms the mixed-model screen ran on these tasks (archive: sbp-queue/mix-screen.sh, ARMS_LIST default).
+  arms: ['ext-pi-sonnet-luna-max', 'ext-pi-sol-luna-max', 'ext-pi-opus-medium-luna-max', 'base-pi-terra', 'ext-pi-opus-medium-terra-high', 'ext-pi-sol-sonnet-high', 'base-pi-luna-max', 'ext-pi-terra-luna-max', 'base-pi-sol'],
+  selection: 'the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium',
+};
+
+/**
  * The suites of the leaderboard. `records` is the published file; `include`
  * picks the rows of that file that belong to the suite (rows it rejects are
  * reported as `outside`); `armsFile` is the second arms file the suite's runner
@@ -36,9 +69,16 @@ import { isVoid as fixtureVoid, partitionAll } from '../../harness/lib/render.mj
 export const SUITES = [
   {
     id: 'swebench-pro-hard51', title: 'SWE-bench Pro, HARD-51', records: 'records/swebench-pro/results.jsonl',
-    include: (r) => r.hard51 === true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved',
+    include: (r) => r.hard51 === true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved', flaggedTaskSets: [HARD51_MIX],
   },
-  { id: 'swe-rebench', title: 'SWE-rebench', records: 'records/swe-rebench/results.jsonl', include: () => true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved' },
+  {
+    id: 'swe-rebench', title: 'SWE-rebench', records: 'records/swe-rebench/results.jsonl', include: () => true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved',
+    firstRunOnly: true, subsets: [REBENCH_HARD17],
+  },
+  {
+    id: 'swe-rebench-hard17', title: 'SWE-rebench, post-hoc hard subset (17 tasks)', records: 'records/swe-rebench/results.jsonl', include: () => true,
+    armsFile: 'harness/swebench/arms.json', outcome: 'resolved', posthoc: REBENCH_HARD17,
+  },
   { id: 'long', title: 'Long tasks', records: 'records/long/results.jsonl', include: () => true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved' },
   { id: 'session', title: 'Vague requests and sessions', records: 'records/session/results.jsonl', include: () => true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved' },
   { id: 'programbench', title: 'ProgramBench', records: 'records/programbench/results.jsonl', include: () => true, armsFile: 'harness/programbench/arms.json', outcome: 'resolved' },
@@ -74,45 +114,165 @@ export function readRows(rel, root = BENCH_ROOT) {
   return cache.get(key);
 }
 
+// --- rows of one run id: re-grades, infrastructure failures and reruns -------
+
+/** The agent session a row grades: rows with the same start and end come from one session (re-grades). */
+export const sessionOf = (r) => `${r.started_at}|${r.ended_at}`;
+const outputTokens = (r) => (r.usage?.by_model_phase ?? []).reduce((n, m) => n + (m.output ?? 0), 0);
+const costOf = (r) => r.usage?.cost_usd_est ?? (r.usage?.by_model_phase ?? []).reduce((n, m) => n + (m.cost_usd_est ?? 0), 0);
+const patchSha = (r) => r.patch?.sha256 ?? r.submission?.sha256 ?? null;
+
 /**
- * Rule 1: the last row of each run id, in order of first appearance. Throws if
- * a published row's provenance disagrees (the last row must be occurrence n of n).
+ * An infrastructure failure: the agent never ran. No model produced an output
+ * token, the estimated cost is zero, and nothing was changed (empty patch when
+ * the record has one). Such a row is not an attempt; it may be replaced by a
+ * later run under the same id.
  */
+export function isInfrastructureFailure(r) {
+  if (outputTokens(r) > 0 || costOf(r) > 0) return false;
+  if (r.patch && (r.patch.bytes ?? 0) > 0) return false;
+  return true;
+}
+
+/**
+ * Rule 1: which row of a run id counts. The rows are grouped into attempts (one
+ * agent session each, in order of first appearance); within an attempt the last
+ * row is its grade and earlier rows are earlier grades of the same patch. The
+ * first attempt that is not an infrastructure failure counts. Infrastructure
+ * failures are set aside; a real attempt made after the counted one is set aside
+ * as outcome-dependent (counting it would make the run id best-of-two).
+ * Returns { chosen (row or null), setAside: [{ row, kind }] } with kind one of
+ * 'regrade', 'infrastructure', 'rerun-after-attempt'.
+ */
+export function chooseRow(rows) {
+  const attempts = [];
+  for (const r of rows) {
+    let a = attempts.find((x) => x.session === sessionOf(r));
+    if (!a) { a = { session: sessionOf(r), rows: [] }; attempts.push(a); }
+    a.rows.push(r);
+  }
+  const setAside = [];
+  let chosen = null;
+  for (const a of attempts) {
+    const grade = a.rows.at(-1);
+    const shas = new Set(a.rows.map(patchSha));
+    if (shas.size > 1) throw new Error(`${grade.run_id}: rows of one session grade different patches`);
+    for (const r of a.rows.slice(0, -1)) setAside.push({ row: r, kind: 'regrade' });
+    if (isInfrastructureFailure(grade)) setAside.push({ row: grade, kind: 'infrastructure' });
+    else if (!chosen) chosen = grade;
+    else setAside.push({ row: grade, kind: 'rerun-after-attempt' });
+  }
+  return { chosen, setAside };
+}
+
+/** The row each run id counts with (rule 1), in order of the run id's first appearance, and the rows set aside. */
+export function chooseRows(rows) {
+  const by = new Map();
+  for (const r of rows) { if (!by.has(r.run_id)) by.set(r.run_id, []); by.get(r.run_id).push(r); }
+  const chosen = []; const setAside = []; const neverAttempted = [];
+  for (const [id, rs] of by) {
+    const c = chooseRow(rs);
+    if (c.chosen) chosen.push(c.chosen); else neverAttempted.push(id);
+    setAside.push(...c.setAside);
+  }
+  return { chosen, setAside, neverAttempted };
+}
+
+/** The last row of each run id (what "last row wins" would count); kept for comparison with rule 1. */
 export function lastRows(rows) {
   const last = new Map();
   for (const r of rows) last.set(r.run_id, r);
-  for (const r of last.values()) {
-    const p = r.provenance;
-    if (p && p.occurrence !== p.occurrences) throw new Error(`${r.run_id}: last row is occurrence ${p.occurrence} of ${p.occurrences}`);
-  }
   return [...last.values()];
 }
 
 /** Whether a row is void under the suite's rule. */
 export const isVoid = (suite, r) => (suite.fixtureRule ? fixtureVoid(r) : r.void != null);
 
+// --- outcome-dependent runs ----------------------------------------------------
+
+const firstRunKey = (r) => [r.rep ?? 0, r.started_at ?? ''];
+/** The first run of each (configuration, task), by rep and then start time; the rest are later runs. */
+export function firstRuns(rows) {
+  const first = new Map();
+  for (const r of rows) {
+    const k = `${configKeyOf(r)}\n${taskOf(r)}`;
+    const f = first.get(k);
+    if (!f || firstRunKey(r)[0] < firstRunKey(f)[0] || (firstRunKey(r)[0] === firstRunKey(f)[0] && firstRunKey(r)[1] < firstRunKey(f)[1])) first.set(k, r);
+  }
+  const keep = new Set(first.values());
+  return { first: rows.filter((r) => keep.has(r)), later: rows.filter((r) => !keep.has(r)) };
+}
+
+const subsetCache = new Map();
+/** A post-hoc subset: its task set file, and when the runs that chose it had all ended. */
+export function posthocSubset(spec, rows) {
+  const key = spec.tasksFile;
+  if (!subsetCache.has(key)) {
+    const file = JSON.parse(readFileSync(join(BENCH_ROOT, spec.tasksFile), 'utf8'));
+    const tasks = new Set(file.tasks);
+    const defining = rows.filter((r) => spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep);
+    const chosenAt = defining.map((r) => r.ended_at).sort().at(-1);
+    subsetCache.set(key, { file, tasks, chosenAt });
+  }
+  return subsetCache.get(key);
+}
+/** Whether a run belongs to a post-hoc subset: on one of its tasks, started after the choosing runs ended, and not one of them. */
+export const ownedBySubset = (spec, sub, r) => sub.tasks.has(taskOf(r)) && r.started_at > sub.chosenAt
+  && !(spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep);
+
 /**
  * The counted runs of a suite and what was set aside:
- * { counted, voided, superseded (fixture versions), earlierRows, outside }.
- * `counted` are last rows, not void, in file order.
+ * { counted, voided, superseded (fixture versions), outcomeDependent, rerunRows, earlierRows, outside, considered }.
+ * `considered` are the rows chosen by rule 1 that the suite's allocation keeps (void included);
+ * `counted` are those that are not void and not of a superseded fixture version, in file order.
+ * `rerunRows` are the rows set aside by rule 1, with their kind; `outcomeDependent` the runs set
+ * aside by the outcome-dependence rule, with a reason.
  */
 export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
   const suite = typeof suiteOrId === 'string' ? suiteById(suiteOrId) : suiteOrId;
   const all = readRows(suite.records, root);
   const inSuite = all.filter(suite.include);
   const outside = all.length - inSuite.length;
-  const last = lastRows(inSuite);
-  const earlierRows = inSuite.length - last.length;
-  let current = last; let superseded = [];
+  const { chosen, setAside: rerunRows, neverAttempted } = chooseRows(inSuite);
+  const earlierRows = inSuite.length - chosen.length;
+  let considered = chosen; const outcomeDependent = [];
+  if (suite.posthoc) {
+    // A post-hoc subset counts only runs made after it was chosen, never the runs whose outcomes chose it.
+    const spec = suite.posthoc; const sub = posthocSubset(spec, chosen);
+    const onTasks = chosen.filter((r) => sub.tasks.has(taskOf(r)));
+    for (const r of onTasks) {
+      if (ownedBySubset(spec, sub, r)) continue;
+      outcomeDependent.push({ row: r, reason: spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep ? 'chose-subset' : 'before-subset' });
+    }
+    considered = onTasks.filter((r) => ownedBySubset(spec, sub, r));
+  }
+  if (suite.subsets) {
+    // Runs made on a post-hoc subset after it was chosen are counted there, not in the full suite.
+    for (const spec of suite.subsets) {
+      const sub = posthocSubset(spec, chosen);
+      for (const r of considered.filter((x) => ownedBySubset(spec, sub, x))) outcomeDependent.push({ row: r, reason: 'on-subset', subset: spec.id });
+      considered = considered.filter((x) => !ownedBySubset(spec, sub, x));
+    }
+  }
+  if (suite.firstRunOnly) {
+    // Full-suite statistics use the first run of each configuration on each task.
+    const { first, later } = firstRuns(considered);
+    for (const r of later) outcomeDependent.push({ row: r, reason: 'later-run' });
+    considered = first;
+  }
+  let current = considered; let superseded = [];
   if (suite.fixtureRule) {
-    const p = partitionAll(last);
+    const p = partitionAll(considered);
     const keep = new Set(p.current);
-    current = last.filter((r) => keep.has(r));
-    superseded = last.filter((r) => !keep.has(r));
+    current = considered.filter((r) => keep.has(r));
+    superseded = considered.filter((r) => !keep.has(r));
   }
   const voided = current.filter((r) => isVoid(suite, r));
   const counted = current.filter((r) => !isVoid(suite, r));
-  return { suite, rows: inSuite, counted, voided, superseded, earlierRows, outside };
+  const lastOf = new Map(); for (const r of inSuite) lastOf.set(r.run_id, r);
+  /** Run ids whose counted row is also their last row: the patch a judge saw (judging read the last row). */
+  const judgeable = new Set(counted.filter((r) => lastOf.get(r.run_id) === r).map((r) => r.run_id));
+  return { suite, rows: inSuite, considered, counted, voided, superseded, outcomeDependent, rerunRows, neverAttempted, earlierRows, outside, judgeable };
 }
 
 /** Rule 3: a counted run's outcome, from its grade (`resolved`, or `pass` for fixtures). Timeouts and empty patches are graded, not dropped. */

@@ -72,6 +72,19 @@
   "timeout_ids": [],
   "empty_patch_ids": [],
   "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
   "per_task": {
     "instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86": {
       "trials": 1,
@@ -177,6 +190,10 @@
     {
       "code": "judged",
       "text": "no judge scores"
+    },
+    {
+      "code": "posthoc",
+      "text": "task set chosen from earlier results: exactly the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium (`tasks/sets/hard51-mix-6.json`)"
     }
   ],
   "paired_comparisons": [
@@ -217,7 +234,9 @@
         "tasks": 6
       },
       "judged": [],
-      "notes": []
+      "notes": [
+        "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
+      ]
     },
     {
       "suite": "swebench-pro-hard51",
@@ -257,7 +276,8 @@
       },
       "judged": [],
       "notes": [
-        "harness checkout with uncommitted changes: pair 100% of runs, single 53%"
+        "harness checkout with uncommitted changes: pair 100% of runs, single 53%",
+        "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
       ]
     }
   ]

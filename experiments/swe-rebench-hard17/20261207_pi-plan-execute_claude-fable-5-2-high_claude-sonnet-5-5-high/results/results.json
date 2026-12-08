@@ -1,0 +1,340 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench-hard17",
+  "entry": "20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high",
+  "configuration": "ext-pi-fable-sonnet-high",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 13,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 17,
+  "task_set": "swe-rebench-hard17",
+  "submitted_instances": 13,
+  "completed_instances": 13,
+  "submitted_runs": 13,
+  "completed_runs": 13,
+  "resolved_runs": 2,
+  "unresolved_runs": 11,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_itsdnns__docsight-437",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_meltano__meltano-9929",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pyinfra-dev__pyinfra-1679_interface"
+  ],
+  "completed_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_itsdnns__docsight-437",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_meltano__meltano-9929",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pyinfra-dev__pyinfra-1679_interface"
+  ],
+  "submitted_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-datamodel-code-generator-3070-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-datamodel-code-generator-3071-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-docsight-437-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-hermes-webui-2056-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-huggingface_hub-4056-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-meltano-9929-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-pdm-3759-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-pennylane-9298-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-pyinfra-1679-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-wtforms-892-ext-pi-fable-sonnet-high-r1"
+  ],
+  "completed_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-datamodel-code-generator-3070-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-datamodel-code-generator-3071-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-docsight-437-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-hermes-webui-2056-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-huggingface_hub-4056-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-meltano-9929-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-pdm-3759-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-pennylane-9298-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-pyinfra-1679-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-wtforms-892-ext-pi-fable-sonnet-high-r1"
+  ],
+  "resolved_ids": [
+    "sbp-reb-dbt-databricks-1428-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-huggingface_hub-4056-ext-pi-fable-sonnet-high-r1"
+  ],
+  "unresolved_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-datamodel-code-generator-3070-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-datamodel-code-generator-3071-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-docsight-437-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-hermes-webui-2056-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-meltano-9929-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-pdm-3759-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-pennylane-9298-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-pyinfra-1679-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-fable-sonnet-high-r1",
+    "sbp-reb-wtforms-892-ext-pi-fable-sonnet-high-r1"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
+  "per_task": {
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-qwenpaw-3278-ext-pi-fable-sonnet-high-r1"
+      ]
+    },
+    "instance_azure-samples__azure-search-openai-demo-3025": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-azure-search-openai-demo-3025-ext-pi-fable-sonnet-high-r1"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-dbt-databricks-1428-ext-pi-fable-sonnet-high-r1"
+      ]
+    },
+    "instance_huggingface__huggingface_hub-4056": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-huggingface_hub-4056-ext-pi-fable-sonnet-high-r1"
+      ]
+    },
+    "instance_itsdnns__docsight-437": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-docsight-437-ext-pi-fable-sonnet-high-r1"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3070": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3070-ext-pi-fable-sonnet-high-r1"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3071": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3071-ext-pi-fable-sonnet-high-r1"
+      ]
+    },
+    "instance_meltano__meltano-9929": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-meltano-9929-ext-pi-fable-sonnet-high-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-2056": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-2056-ext-pi-fable-sonnet-high-r1"
+      ]
+    },
+    "instance_pallets-eco__wtforms-892_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-wtforms-892-ext-pi-fable-sonnet-high-r1"
+      ]
+    },
+    "instance_pdm-project__pdm-3759": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pdm-3759-ext-pi-fable-sonnet-high-r1"
+      ]
+    },
+    "instance_pennylaneai__pennylane-9298": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pennylane-9298-ext-pi-fable-sonnet-high-r1"
+      ]
+    },
+    "instance_pyinfra-dev__pyinfra-1679_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pyinfra-1679-ext-pi-fable-sonnet-high-r1"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 13,
+    "runs": 13,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 2,
+    "resolved_rate_runs": {
+      "value": 0.1538,
+      "ci95": [
+        0.0433,
+        0.4223
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.1538,
+      "ci95": [
+        0.0433,
+        0.4223
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 1.8105,
+      "median_per_run": 1.7431,
+      "total": 23.54,
+      "runs_with_cost": 13,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 13
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 300.6,
+      "mean": 343.8
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "13 tasks (fewer than 20)"
+    },
+    {
+      "code": "dirty",
+      "text": "13 of 13 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    },
+    {
+      "code": "posthoc",
+      "text": "on a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "swe-rebench-hard17",
+      "pair": "20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high",
+      "pair_arm": "ext-pi-fable-sonnet-high",
+      "baseline_role": "planner alone",
+      "pair_ranked": false,
+      "pair_coverage": "13/17",
+      "wanted": "claude-fable-5-2 at high, alone, in pi",
+      "baseline": "20261207_pi_claude-fable-5-2-high",
+      "baseline_arm": "base-pi-fable",
+      "baseline_ranked": false,
+      "baseline_coverage": "16/17",
+      "common_tasks": 13,
+      "runs_pair": 13,
+      "runs_baseline": 13,
+      "resolved_rate": {
+        "pair": 0.1538,
+        "baseline": 0.0769,
+        "diff": 0.0769,
+        "ci95": [
+          0,
+          0.2308
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 1.8105,
+        "baseline": 1.3344,
+        "diff": 0.4762,
+        "ci95": [
+          0.2336,
+          0.7986
+        ],
+        "excludes_zero": true,
+        "tasks": 13
+      },
+      "judged": [],
+      "notes": [
+        "single ran only the tasks on which base-pi-fable-medium did not resolve its run 1",
+        "pair ran only the tasks on which ext-pi-fable-medium-sonnet-high did not resolve its run 1"
+      ]
+    },
+    {
+      "suite": "swe-rebench-hard17",
+      "pair": "20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high",
+      "pair_arm": "ext-pi-fable-sonnet-high",
+      "baseline_role": "executor alone",
+      "pair_ranked": false,
+      "pair_coverage": "13/17",
+      "wanted": "claude-sonnet-5-5 at high, alone, in pi",
+      "baseline": null,
+      "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at high in pi ran in this suite",
+      "near_matches_not_used": [],
+      "notes": []
+    }
+  ]
+}

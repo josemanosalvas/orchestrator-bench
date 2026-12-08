@@ -1,0 +1,795 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench",
+  "entry": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+  "configuration": "ext-pi",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 44,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 44,
+  "task_set": "swe-rebench",
+  "submitted_instances": 44,
+  "completed_instances": 44,
+  "submitted_runs": 44,
+  "completed_runs": 44,
+  "resolved_runs": 23,
+  "unresolved_runs": 21,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_aallan__vera-662_interface",
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_astronomy-commons__lsdb-1349",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_celestoai__smolvm-172",
+    "instance_copier-org__copier-2646",
+    "instance_cpp-linter__cpp-linter-hooks-206_interface",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_geopython__pygeoapi-2338",
+    "instance_graphistry__pygraphistry-1107_interface",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_itsdnns__docsight-437",
+    "instance_keras-team__keras-22642",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_line__line-bot-sdk-python-981_interface",
+    "instance_meltano__meltano-9929",
+    "instance_meltano__meltano-9950",
+    "instance_mempalace__mempalace-1004",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pipecat-ai__pipecat-4283",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
+    "instance_pypa__build-1027",
+    "instance_python-scim__scim2-models-139_interface",
+    "instance_python-wheel-build__fromager-1106",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_raullenchai__rapid-mlx-227",
+    "instance_raullenchai__rapid-mlx-289",
+    "instance_raullenchai__rapid-mlx-341_interface",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_schemathesis__schemathesis-3933",
+    "instance_spack__spack-52244",
+    "instance_tobymao__sqlglot-7457",
+    "instance_tobymao__sqlglot-7479",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ],
+  "completed_instance_ids": [
+    "instance_aallan__vera-662_interface",
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_astronomy-commons__lsdb-1349",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_celestoai__smolvm-172",
+    "instance_copier-org__copier-2646",
+    "instance_cpp-linter__cpp-linter-hooks-206_interface",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_geopython__pygeoapi-2338",
+    "instance_graphistry__pygraphistry-1107_interface",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_itsdnns__docsight-437",
+    "instance_keras-team__keras-22642",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_line__line-bot-sdk-python-981_interface",
+    "instance_meltano__meltano-9929",
+    "instance_meltano__meltano-9950",
+    "instance_mempalace__mempalace-1004",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pipecat-ai__pipecat-4283",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
+    "instance_pypa__build-1027",
+    "instance_python-scim__scim2-models-139_interface",
+    "instance_python-wheel-build__fromager-1106",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_raullenchai__rapid-mlx-227",
+    "instance_raullenchai__rapid-mlx-289",
+    "instance_raullenchai__rapid-mlx-341_interface",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_schemathesis__schemathesis-3933",
+    "instance_spack__spack-52244",
+    "instance_tobymao__sqlglot-7457",
+    "instance_tobymao__sqlglot-7479",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ],
+  "submitted_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-r1",
+    "sbp-reb-build-1027-ext-pi-r1",
+    "sbp-reb-copier-2646-ext-pi-r1",
+    "sbp-reb-cpp-linter-hooks-206-ext-pi-r1",
+    "sbp-reb-datamodel-code-generator-3070-ext-pi-r1",
+    "sbp-reb-datamodel-code-generator-3071-ext-pi-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-r1",
+    "sbp-reb-docsight-437-ext-pi-r1",
+    "sbp-reb-fromager-1106-ext-pi-r1",
+    "sbp-reb-fromager-1124-ext-pi-r1",
+    "sbp-reb-fusesoc-776-ext-pi-r1",
+    "sbp-reb-hermes-webui-1818-ext-pi-r1",
+    "sbp-reb-hermes-webui-2056-ext-pi-r1",
+    "sbp-reb-hermes-webui-330-ext-pi-r1",
+    "sbp-reb-huggingface_hub-4056-ext-pi-r1",
+    "sbp-reb-keras-22642-ext-pi-r1",
+    "sbp-reb-line-bot-sdk-python-981-ext-pi-r1",
+    "sbp-reb-lsdb-1349-ext-pi-r1",
+    "sbp-reb-meltano-9929-ext-pi-r1",
+    "sbp-reb-meltano-9950-ext-pi-r1",
+    "sbp-reb-mempalace-1004-ext-pi-r1",
+    "sbp-reb-mtplx-21-ext-pi-r1",
+    "sbp-reb-pdm-3759-ext-pi-r1",
+    "sbp-reb-pennylane-9298-ext-pi-r1",
+    "sbp-reb-pipecat-4283-ext-pi-r1",
+    "sbp-reb-pygeoapi-2338-ext-pi-r1",
+    "sbp-reb-pygraphistry-1107-ext-pi-r1",
+    "sbp-reb-pygraphistry-1277-ext-pi-r1",
+    "sbp-reb-pyinfra-1679-ext-pi-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-r1",
+    "sbp-reb-rapid-mlx-227-ext-pi-r1",
+    "sbp-reb-rapid-mlx-289-ext-pi-r1",
+    "sbp-reb-rapid-mlx-341-ext-pi-r1",
+    "sbp-reb-reframe-3660-ext-pi-r1",
+    "sbp-reb-schemathesis-3778-ext-pi-r1",
+    "sbp-reb-schemathesis-3933-ext-pi-r1",
+    "sbp-reb-scim2-models-139-ext-pi-r1",
+    "sbp-reb-smolvm-172-ext-pi-r1",
+    "sbp-reb-spack-52244-ext-pi-r1",
+    "sbp-reb-sqlglot-7457-ext-pi-r1",
+    "sbp-reb-sqlglot-7479-ext-pi-r1",
+    "sbp-reb-toqito-1538-ext-pi-r1",
+    "sbp-reb-vera-662-ext-pi-r1",
+    "sbp-reb-wtforms-892-ext-pi-r1"
+  ],
+  "completed_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-r1",
+    "sbp-reb-build-1027-ext-pi-r1",
+    "sbp-reb-copier-2646-ext-pi-r1",
+    "sbp-reb-cpp-linter-hooks-206-ext-pi-r1",
+    "sbp-reb-datamodel-code-generator-3070-ext-pi-r1",
+    "sbp-reb-datamodel-code-generator-3071-ext-pi-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-r1",
+    "sbp-reb-docsight-437-ext-pi-r1",
+    "sbp-reb-fromager-1106-ext-pi-r1",
+    "sbp-reb-fromager-1124-ext-pi-r1",
+    "sbp-reb-fusesoc-776-ext-pi-r1",
+    "sbp-reb-hermes-webui-1818-ext-pi-r1",
+    "sbp-reb-hermes-webui-2056-ext-pi-r1",
+    "sbp-reb-hermes-webui-330-ext-pi-r1",
+    "sbp-reb-huggingface_hub-4056-ext-pi-r1",
+    "sbp-reb-keras-22642-ext-pi-r1",
+    "sbp-reb-line-bot-sdk-python-981-ext-pi-r1",
+    "sbp-reb-lsdb-1349-ext-pi-r1",
+    "sbp-reb-meltano-9929-ext-pi-r1",
+    "sbp-reb-meltano-9950-ext-pi-r1",
+    "sbp-reb-mempalace-1004-ext-pi-r1",
+    "sbp-reb-mtplx-21-ext-pi-r1",
+    "sbp-reb-pdm-3759-ext-pi-r1",
+    "sbp-reb-pennylane-9298-ext-pi-r1",
+    "sbp-reb-pipecat-4283-ext-pi-r1",
+    "sbp-reb-pygeoapi-2338-ext-pi-r1",
+    "sbp-reb-pygraphistry-1107-ext-pi-r1",
+    "sbp-reb-pygraphistry-1277-ext-pi-r1",
+    "sbp-reb-pyinfra-1679-ext-pi-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-r1",
+    "sbp-reb-rapid-mlx-227-ext-pi-r1",
+    "sbp-reb-rapid-mlx-289-ext-pi-r1",
+    "sbp-reb-rapid-mlx-341-ext-pi-r1",
+    "sbp-reb-reframe-3660-ext-pi-r1",
+    "sbp-reb-schemathesis-3778-ext-pi-r1",
+    "sbp-reb-schemathesis-3933-ext-pi-r1",
+    "sbp-reb-scim2-models-139-ext-pi-r1",
+    "sbp-reb-smolvm-172-ext-pi-r1",
+    "sbp-reb-spack-52244-ext-pi-r1",
+    "sbp-reb-sqlglot-7457-ext-pi-r1",
+    "sbp-reb-sqlglot-7479-ext-pi-r1",
+    "sbp-reb-toqito-1538-ext-pi-r1",
+    "sbp-reb-vera-662-ext-pi-r1",
+    "sbp-reb-wtforms-892-ext-pi-r1"
+  ],
+  "resolved_ids": [
+    "sbp-reb-build-1027-ext-pi-r1",
+    "sbp-reb-copier-2646-ext-pi-r1",
+    "sbp-reb-cpp-linter-hooks-206-ext-pi-r1",
+    "sbp-reb-fromager-1106-ext-pi-r1",
+    "sbp-reb-fusesoc-776-ext-pi-r1",
+    "sbp-reb-keras-22642-ext-pi-r1",
+    "sbp-reb-line-bot-sdk-python-981-ext-pi-r1",
+    "sbp-reb-lsdb-1349-ext-pi-r1",
+    "sbp-reb-meltano-9950-ext-pi-r1",
+    "sbp-reb-pipecat-4283-ext-pi-r1",
+    "sbp-reb-pygeoapi-2338-ext-pi-r1",
+    "sbp-reb-pygraphistry-1107-ext-pi-r1",
+    "sbp-reb-rapid-mlx-227-ext-pi-r1",
+    "sbp-reb-rapid-mlx-341-ext-pi-r1",
+    "sbp-reb-reframe-3660-ext-pi-r1",
+    "sbp-reb-schemathesis-3778-ext-pi-r1",
+    "sbp-reb-schemathesis-3933-ext-pi-r1",
+    "sbp-reb-scim2-models-139-ext-pi-r1",
+    "sbp-reb-spack-52244-ext-pi-r1",
+    "sbp-reb-sqlglot-7457-ext-pi-r1",
+    "sbp-reb-sqlglot-7479-ext-pi-r1",
+    "sbp-reb-toqito-1538-ext-pi-r1",
+    "sbp-reb-vera-662-ext-pi-r1"
+  ],
+  "unresolved_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-r1",
+    "sbp-reb-datamodel-code-generator-3070-ext-pi-r1",
+    "sbp-reb-datamodel-code-generator-3071-ext-pi-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-r1",
+    "sbp-reb-docsight-437-ext-pi-r1",
+    "sbp-reb-fromager-1124-ext-pi-r1",
+    "sbp-reb-hermes-webui-1818-ext-pi-r1",
+    "sbp-reb-hermes-webui-2056-ext-pi-r1",
+    "sbp-reb-hermes-webui-330-ext-pi-r1",
+    "sbp-reb-huggingface_hub-4056-ext-pi-r1",
+    "sbp-reb-meltano-9929-ext-pi-r1",
+    "sbp-reb-mempalace-1004-ext-pi-r1",
+    "sbp-reb-mtplx-21-ext-pi-r1",
+    "sbp-reb-pdm-3759-ext-pi-r1",
+    "sbp-reb-pennylane-9298-ext-pi-r1",
+    "sbp-reb-pygraphistry-1277-ext-pi-r1",
+    "sbp-reb-pyinfra-1679-ext-pi-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-r1",
+    "sbp-reb-rapid-mlx-289-ext-pi-r1",
+    "sbp-reb-smolvm-172-ext-pi-r1",
+    "sbp-reb-wtforms-892-ext-pi-r1"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": [
+      {
+        "reason": "made on the post-hoc subset after it was chosen; counted in that subset's suite",
+        "counted_in": "swe-rebench-hard17",
+        "run_ids": [
+          "sbp-reb-azure-search-openai-demo-3025-ext-pi-r2",
+          "sbp-reb-datamodel-code-generator-3070-ext-pi-r2",
+          "sbp-reb-datamodel-code-generator-3071-ext-pi-r2",
+          "sbp-reb-dbt-databricks-1428-ext-pi-r2",
+          "sbp-reb-docsight-437-ext-pi-r2",
+          "sbp-reb-fromager-1124-ext-pi-r2",
+          "sbp-reb-hermes-webui-2056-ext-pi-r2",
+          "sbp-reb-hermes-webui-330-ext-pi-r2",
+          "sbp-reb-huggingface_hub-4056-ext-pi-r2",
+          "sbp-reb-meltano-9929-ext-pi-r2",
+          "sbp-reb-mtplx-21-ext-pi-r2",
+          "sbp-reb-pdm-3759-ext-pi-r2",
+          "sbp-reb-pennylane-9298-ext-pi-r2",
+          "sbp-reb-pygraphistry-1277-ext-pi-r2",
+          "sbp-reb-pyinfra-1679-ext-pi-r2",
+          "sbp-reb-qwenpaw-3278-ext-pi-r2",
+          "sbp-reb-wtforms-892-ext-pi-r2"
+        ]
+      }
+    ]
+  },
+  "per_task": {
+    "instance_aallan__vera-662_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-vera-662-ext-pi-r1"
+      ]
+    },
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-qwenpaw-3278-ext-pi-r1"
+      ]
+    },
+    "instance_astronomy-commons__lsdb-1349": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-lsdb-1349-ext-pi-r1"
+      ]
+    },
+    "instance_azure-samples__azure-search-openai-demo-3025": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-azure-search-openai-demo-3025-ext-pi-r1"
+      ]
+    },
+    "instance_celestoai__smolvm-172": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-smolvm-172-ext-pi-r1"
+      ]
+    },
+    "instance_copier-org__copier-2646": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-copier-2646-ext-pi-r1"
+      ]
+    },
+    "instance_cpp-linter__cpp-linter-hooks-206_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-cpp-linter-hooks-206-ext-pi-r1"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-dbt-databricks-1428-ext-pi-r1"
+      ]
+    },
+    "instance_geopython__pygeoapi-2338": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pygeoapi-2338-ext-pi-r1"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1107_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pygraphistry-1107-ext-pi-r1"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1277": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pygraphistry-1277-ext-pi-r1"
+      ]
+    },
+    "instance_huggingface__huggingface_hub-4056": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-huggingface_hub-4056-ext-pi-r1"
+      ]
+    },
+    "instance_itsdnns__docsight-437": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-docsight-437-ext-pi-r1"
+      ]
+    },
+    "instance_keras-team__keras-22642": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-keras-22642-ext-pi-r1"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3070": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3070-ext-pi-r1"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3071": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3071-ext-pi-r1"
+      ]
+    },
+    "instance_line__line-bot-sdk-python-981_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-line-bot-sdk-python-981-ext-pi-r1"
+      ]
+    },
+    "instance_meltano__meltano-9929": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-meltano-9929-ext-pi-r1"
+      ]
+    },
+    "instance_meltano__meltano-9950": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-meltano-9950-ext-pi-r1"
+      ]
+    },
+    "instance_mempalace__mempalace-1004": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-mempalace-1004-ext-pi-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-1818": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-1818-ext-pi-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-2056": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-2056-ext-pi-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-330_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-330-ext-pi-r1"
+      ]
+    },
+    "instance_olofk__fusesoc-776_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-fusesoc-776-ext-pi-r1"
+      ]
+    },
+    "instance_pallets-eco__wtforms-892_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-wtforms-892-ext-pi-r1"
+      ]
+    },
+    "instance_pdm-project__pdm-3759": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pdm-3759-ext-pi-r1"
+      ]
+    },
+    "instance_pennylaneai__pennylane-9298": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pennylane-9298-ext-pi-r1"
+      ]
+    },
+    "instance_pipecat-ai__pipecat-4283": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pipecat-4283-ext-pi-r1"
+      ]
+    },
+    "instance_pyinfra-dev__pyinfra-1679_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pyinfra-1679-ext-pi-r1"
+      ]
+    },
+    "instance_pypa__build-1027": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-build-1027-ext-pi-r1"
+      ]
+    },
+    "instance_python-scim__scim2-models-139_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-scim2-models-139-ext-pi-r1"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1106": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-fromager-1106-ext-pi-r1"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1124": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-fromager-1124-ext-pi-r1"
+      ]
+    },
+    "instance_raullenchai__rapid-mlx-227": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-rapid-mlx-227-ext-pi-r1"
+      ]
+    },
+    "instance_raullenchai__rapid-mlx-289": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-rapid-mlx-289-ext-pi-r1"
+      ]
+    },
+    "instance_raullenchai__rapid-mlx-341_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-rapid-mlx-341-ext-pi-r1"
+      ]
+    },
+    "instance_reframe-hpc__reframe-3660_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-reframe-3660-ext-pi-r1"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3778": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-schemathesis-3778-ext-pi-r1"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3933": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-schemathesis-3933-ext-pi-r1"
+      ]
+    },
+    "instance_spack__spack-52244": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-spack-52244-ext-pi-r1"
+      ]
+    },
+    "instance_tobymao__sqlglot-7457": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sqlglot-7457-ext-pi-r1"
+      ]
+    },
+    "instance_tobymao__sqlglot-7479": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sqlglot-7479-ext-pi-r1"
+      ]
+    },
+    "instance_vprusso__toqito-1538": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-toqito-1538-ext-pi-r1"
+      ]
+    },
+    "instance_youssofal__mtplx-21": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-mtplx-21-ext-pi-r1"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 44,
+    "runs": 44,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 23,
+    "resolved_rate_runs": {
+      "value": 0.5227,
+      "ci95": [
+        0.3794,
+        0.6625
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.5227,
+      "ci95": [
+        0.3794,
+        0.6625
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.5972,
+      "median_per_run": 0.5383,
+      "total": 26.28,
+      "runs_with_cost": 44,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 44
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 173.4,
+      "mean": 287.2
+    },
+    "judged": {
+      "rule": "median overall score across the valid judgements of each set, then the mean over sets",
+      "primary": "swe-rebench",
+      "sets": 18,
+      "mean": 7.67,
+      "units": [
+        {
+          "unit": "swe-rebench",
+          "file": "records/judging/swe-rebench.jsonl",
+          "sets": 18,
+          "mean": 7.67,
+          "judges": [
+            "neon",
+            "opus"
+          ],
+          "reference_fix_shown": false
+        }
+      ]
+    }
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "dirty",
+      "text": "31 of 44 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "swe-rebench",
+      "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+      "pair_arm": "ext-pi",
+      "baseline_role": "planner alone",
+      "pair_ranked": true,
+      "pair_coverage": "44/44",
+      "wanted": "claude-opus-5-5 at high, alone, in pi",
+      "baseline": "20261206_pi_claude-opus-5-5-high",
+      "baseline_arm": "base-pi",
+      "baseline_ranked": true,
+      "baseline_coverage": "44/44",
+      "common_tasks": 44,
+      "runs_pair": 44,
+      "runs_baseline": 44,
+      "resolved_rate": {
+        "pair": 0.5227,
+        "baseline": 0.6136,
+        "diff": -0.0909,
+        "ci95": [
+          -0.1818,
+          -0.0227
+        ],
+        "excludes_zero": true
+      },
+      "cost_usd": {
+        "pair": 0.5972,
+        "baseline": 0.5372,
+        "diff": 0.06,
+        "ci95": [
+          -0.0153,
+          0.1226
+        ],
+        "excludes_zero": false,
+        "tasks": 44
+      },
+      "judged": [
+        {
+          "unit": "swe-rebench",
+          "sets": 18,
+          "pair": 7.67,
+          "baseline": 7.89,
+          "diff": -0.22,
+          "ci95": [
+            -0.89,
+            0.47
+          ],
+          "excludes_zero": false
+        }
+      ],
+      "notes": [
+        "harness checkout with uncommitted changes: pair 70% of runs, single 68%"
+      ]
+    },
+    {
+      "suite": "swe-rebench",
+      "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
+      "pair_arm": "ext-pi",
+      "baseline_role": "executor alone",
+      "pair_ranked": true,
+      "pair_coverage": "44/44",
+      "wanted": "claude-sonnet-5-5 at medium, alone, in pi",
+      "baseline": "20261206_pi_claude-sonnet-5-5-medium",
+      "baseline_arm": "base-pi-sonnet",
+      "baseline_ranked": true,
+      "baseline_coverage": "44/44",
+      "common_tasks": 44,
+      "runs_pair": 44,
+      "runs_baseline": 44,
+      "resolved_rate": {
+        "pair": 0.5227,
+        "baseline": 0.4318,
+        "diff": 0.0909,
+        "ci95": [
+          0,
+          0.2045
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 0.5972,
+        "baseline": 0.0581,
+        "diff": 0.5391,
+        "ci95": [
+          0.4375,
+          0.6547
+        ],
+        "excludes_zero": true,
+        "tasks": 44
+      },
+      "judged": [
+        {
+          "unit": "swe-rebench",
+          "sets": 18,
+          "pair": 7.67,
+          "baseline": 4.58,
+          "diff": 3.08,
+          "ci95": [
+            2.44,
+            3.67
+          ],
+          "excludes_zero": true
+        }
+      ],
+      "notes": [
+        "harness checkout with uncommitted changes: pair 70% of runs, single 68%"
+      ]
+    }
+  ]
+}

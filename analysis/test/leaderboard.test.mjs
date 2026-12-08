@@ -38,7 +38,7 @@ test('every pair has a planner-alone and an executor-alone comparison; a baselin
 });
 
 test('entries: one per configuration, unique names, and the suites and exclusions the leaderboard states', () => {
-  assert.deepEqual(model.suites.map((s) => s.suite.id), ['swebench-pro-hard51', 'swe-rebench', 'long', 'session', 'programbench', 'fixtures']);
+  assert.deepEqual(model.suites.map((s) => s.suite.id), ['swebench-pro-hard51', 'swe-rebench', 'swe-rebench-hard17', 'long', 'session', 'programbench', 'fixtures']);
   const ids = model.suites.flatMap((s) => s.entries.map((e) => e.dir));
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(!model.suites.flatMap((s) => s.entries).some((e) => e.configuration.arm.startsWith('h2h-')), 'h2h arms have no definition and no entry');
@@ -57,7 +57,7 @@ test('only configurations that completed every task of their task set are ranked
   for (const s of model.suites) {
     for (const g of s.groups) {
       for (const e of g.ranked) { assert.equal(e.perTask.length, g.tasks.size, e.id); assert.ok(e.rank >= 1); }
-      for (const e of g.partial) { assert.ok(e.perTask.length < g.tasks.size, e.id); assert.equal(e.rank, null); assert.match(e.taskSet, /^[A-Z]$/); }
+      for (const e of g.partial) { assert.ok(g.posthoc || e.perTask.length < g.tasks.size, e.id); assert.equal(e.rank, null); assert.match(e.taskSet, /^[A-Z]$/); }
       const rates = g.ranked.map((e) => e.stats.resolved_rate_tasks.value);
       assert.deepEqual(rates, [...rates].sort((a, b) => b - a), `${g.id} ranked by task average`);
     }
@@ -67,7 +67,10 @@ test('only configurations that completed every task of their task set are ranked
   const session = model.suites.find((s) => s.suite.id === 'session');
   assert.deepEqual(session.groups.map((g) => [g.id, g.tasks.size, g.ranked.length, g.partial.length]), [['session/vague', 6, 4, 0], ['session/session', 3, 5, 0]]);
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 3, 6]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 3, 0]);
+  const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
+  assert.deepEqual([sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length], [17, 0, 8]);
+  assert.ok(!sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'), 'no post-selection run of Sonnet alone');
 });
 
 test('pair-versus-single: full-coverage comparisons first, and known differences in conditions are noted', () => {
@@ -127,7 +130,7 @@ test('the README block shows every ranked configuration of the main suite, and c
 });
 
 test('the README names every suite with its task count', () => {
-  for (const s of model.suites) {
+  for (const s of model.suites.filter((x) => !x.suite.posthoc)) {
     const row = readme.split('\n').find((l) => l.startsWith(`| \`${s.suite.id}\` |`));
     assert.ok(row, `README table row for ${s.suite.id}`);
     assert.equal(row.split('|')[3].trim(), String(s.info.tasks_in_suite), s.suite.id);

@@ -46,6 +46,19 @@
   "timeout_ids": [],
   "empty_patch_ids": [],
   "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
   "per_task": {
     "instance_NodeBB__NodeBB-8168c6c40707478f71b8af60300830fe554c778c-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e": {
       "trials": 1,
@@ -152,7 +165,8 @@
       "judged": [],
       "notes": [
         "harness checkout with uncommitted changes: pair 100% of runs, single 53%",
-        "fewer than two common tasks: no interval"
+        "fewer than two common tasks: no interval",
+        "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
       ]
     },
     {

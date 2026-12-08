@@ -18,12 +18,12 @@
   "completed_instances": 51,
   "submitted_runs": 153,
   "completed_runs": 152,
-  "resolved_runs": 150,
-  "unresolved_runs": 2,
+  "resolved_runs": 149,
+  "unresolved_runs": 3,
   "void_runs": 1,
   "superseded_runs": 0,
   "timeout_runs": 0,
-  "empty_patch_runs": 0,
+  "empty_patch_runs": 1,
   "error_runs": 0,
   "submitted_instance_ids": [
     "instance_NodeBB__NodeBB-8168c6c40707478f71b8af60300830fe554c778c-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
@@ -563,7 +563,6 @@
     "sbp-h51-teleport-f432a71a-ext-pi-r3",
     "sbp-h51-tutanota-f373ac38-ext-pi-r1",
     "sbp-h51-tutanota-f373ac38-ext-pi-r2",
-    "sbp-h51-tutanota-f373ac38-ext-pi-r3",
     "sbp-h51-vuls-5af1a227-ext-pi-r1",
     "sbp-h51-vuls-5af1a227-ext-pi-r2",
     "sbp-h51-vuls-5af1a227-ext-pi-r3",
@@ -594,15 +593,61 @@
   ],
   "unresolved_ids": [
     "sbp-h51-navidrome-69e0a266-ext-pi-r2",
-    "sbp-h51-openlibrary-7cbfb812-ext-pi-r3"
+    "sbp-h51-openlibrary-7cbfb812-ext-pi-r3",
+    "sbp-h51-tutanota-f373ac38-ext-pi-r3"
   ],
   "void_ids": [
     "sbp-h51-navidrome-874b17b8-ext-pi-r2"
   ],
   "superseded_ids": [],
   "timeout_ids": [],
-  "empty_patch_ids": [],
+  "empty_patch_ids": [
+    "sbp-h51-tutanota-f373ac38-ext-pi-r3"
+  ],
   "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 214,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": [
+        "sbp-h51-ansible-d62496fe-ext-pi-r3",
+        "sbp-h51-ansible-d72025be-ext-pi-r3",
+        "sbp-h51-ansible-de5858f4-ext-pi-r3",
+        "sbp-h51-element-web-66d0b318-ext-pi-r3",
+        "sbp-h51-element-web-772df302-ext-pi-r3",
+        "sbp-h51-element-web-ecfd1736-ext-pi-r3",
+        "sbp-h51-flipt-524f2773-ext-pi-r3",
+        "sbp-h51-flipt-c188284f-ext-pi-r3",
+        "sbp-h51-flipt-cd18e54a-ext-pi-r3",
+        "sbp-h51-navidrome-bf2bcb12-ext-pi-r3",
+        "sbp-h51-qutebrowser-c09e1439-ext-pi-r3",
+        "sbp-h51-qutebrowser-deeb15d6-ext-pi-r3",
+        "sbp-h51-teleport-2b15263e-ext-pi-r3",
+        "sbp-h51-teleport-65438e6e-ext-pi-r3",
+        "sbp-h51-teleport-7744f72c-ext-pi-r3",
+        "sbp-h51-teleport-eda668c3-ext-pi-r3",
+        "sbp-h51-teleport-f432a71a-ext-pi-r3",
+        "sbp-h51-vuls-5af1a227-ext-pi-r3",
+        "sbp-h51-vuls-ca3f6b1d-ext-pi-r3",
+        "sbp-h51-vuls-e1fab805-ext-pi-r3",
+        "sbp-h51-vuls-ef2be3d6-ext-pi-r3",
+        "sbp-h51-webclients-08bb0991-ext-pi-r3",
+        "sbp-h51-webclients-5f0745dd-ext-pi-r3",
+        "sbp-h51-webclients-715dbd4e-ext-pi-r3",
+        "sbp-h51-webclients-c5a2089c-ext-pi-r3"
+      ]
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": [
+        "sbp-h51-teleport-1316e672-ext-pi-r3",
+        "sbp-h51-tutanota-f373ac38-ext-pi-r3",
+        "sbp-h51-webclients-e65cc5f3-ext-pi-r3"
+      ]
+    },
+    "outcome_dependent": []
+  },
   "per_task": {
     "instance_ansible__ansible-40ade1f84b8bb10a63576b0ac320c13f57c87d34-v6382ea168a93d80a64aab1fbd8c4f02dc5ada5bf": {
       "trials": 3,
@@ -1055,7 +1100,7 @@
     },
     "instance_tutao__tutanota-f373ac3808deefce8183dad8d16729839cc330c1-v2939aa9f4356f0dc9f523ee5ce19d09e08ab979b": {
       "trials": 3,
-      "resolved": 3,
+      "resolved": 2,
       "run_ids": [
         "sbp-h51-tutanota-f373ac38-ext-pi-r1",
         "sbp-h51-tutanota-f373ac38-ext-pi-r2",
@@ -1071,27 +1116,27 @@
       "median": 3,
       "max": 3
     },
-    "resolved_runs": 150,
+    "resolved_runs": 149,
     "resolved_rate_runs": {
-      "value": 0.9868,
+      "value": 0.9803,
       "ci95": [
-        0.9671,
+        0.9542,
         1
       ],
       "method": "task-bootstrap"
     },
     "resolved_rate_tasks": {
-      "value": 0.9869,
+      "value": 0.9804,
       "ci95": [
-        0.9673,
+        0.9542,
         1
       ],
       "method": "task-bootstrap"
     },
     "cost_usd": {
-      "mean_per_run": 0.703,
-      "median_per_run": 0.5833,
-      "total": 106.86,
+      "mean_per_run": 0.6941,
+      "median_per_run": 0.5706,
+      "total": 105.5,
       "runs_with_cost": 152,
       "price_tables": [
         {
@@ -1103,8 +1148,8 @@
       "price_assumed_runs": 0
     },
     "wall_clock_s": {
-      "median": 228.2,
-      "mean": 341.7
+      "median": 224.8,
+      "mean": 336.8
     },
     "judged": {
       "rule": "median overall score across the valid judgements of each set, then the mean over sets",
@@ -1156,7 +1201,7 @@
     },
     {
       "code": "unequal-trials",
-      "text": "tasks have different numbers of counted runs (2 to 3), so the run-level rate weights some tasks more than others; the task-averaged rate is 98.7%"
+      "text": "tasks have different numbers of counted runs (2 to 3), so the run-level rate weights some tasks more than others; the task-averaged rate is 98.0%"
     },
     {
       "code": "dirty",
@@ -1180,22 +1225,22 @@
       "runs_pair": 152,
       "runs_baseline": 150,
       "resolved_rate": {
-        "pair": 0.9869,
+        "pair": 0.9804,
         "baseline": 0.9673,
-        "diff": 0.0196,
+        "diff": 0.0131,
         "ci95": [
-          -0.0065,
+          -0.0196,
           0.0458
         ],
         "excludes_zero": false
       },
       "cost_usd": {
-        "pair": 0.7023,
-        "baseline": 0.6621,
-        "diff": 0.0402,
+        "pair": 0.6934,
+        "baseline": 0.6568,
+        "diff": 0.0366,
         "ci95": [
-          -0.004,
-          0.0804
+          -0.0128,
+          0.0805
         ],
         "excludes_zero": false,
         "tasks": 51
@@ -1258,22 +1303,22 @@
       "runs_pair": 152,
       "runs_baseline": 153,
       "resolved_rate": {
-        "pair": 0.9869,
+        "pair": 0.9804,
         "baseline": 0.7386,
-        "diff": 0.2484,
+        "diff": 0.2418,
         "ci95": [
-          0.1634,
+          0.1503,
           0.3399
         ],
         "excludes_zero": true
       },
       "cost_usd": {
-        "pair": 0.7023,
+        "pair": 0.6934,
         "baseline": 0.1055,
-        "diff": 0.5968,
+        "diff": 0.5879,
         "ci95": [
-          0.5119,
-          0.6847
+          0.5064,
+          0.6732
         ],
         "excludes_zero": true,
         "tasks": 51
