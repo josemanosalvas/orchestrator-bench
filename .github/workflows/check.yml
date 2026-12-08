@@ -1,0 +1,65 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The commit of the extension under test (pi-orchestrator-mode) that the
+  # second job checks out. To change it, follow CONTRIBUTING.md, "Updating the
+  # pinned extension commit".
+  EXTENSION_COMMIT: e246eb328fb49e5b6a845633e5ff669b568549e6
+
+jobs:
+  check:
+    name: tests, leaderboard and leak check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0' # engines.node in package.json is >=22.13.0
+      - name: Tests (the four tests that need the extension are skipped)
+        run: npm test
+      - name: The generated leaderboard and README block match the records
+        run: npm run check:leaderboard
+      - name: Leak check over the published records and every tracked file
+        run: node harness/scripts/check-leaks.mjs --all
+
+  with-extension:
+    name: tests with the extension checkout
+    runs-on: ubuntu-latest
+    # The two checkouts sit side by side. The extension must not be inside this
+    # repository's tree: the tests that scan the tree (doc paths, links, leaks)
+    # would read its files too.
+    defaults:
+      run:
+        working-directory: bench
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: bench
+      - uses: actions/checkout@v4
+        with:
+          repository: josemanosalvas/pi-orchestrator-mode
+          ref: ${{ env.EXTENSION_COMMIT }}
+          path: extension
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0'
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - name: Install the extension's dependencies (Pi and its faux provider)
+        run: npm ci
+        working-directory: extension
+      - name: Tests, all of them
+        run: npm test
+        env:
+          PI_ORCHESTRATOR_MODE_DIR: ${{ github.workspace }}/extension
