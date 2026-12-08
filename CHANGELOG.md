@@ -4,10 +4,14 @@ All notable changes to this repository are listed here. The format follows [Keep
 
 ## [Unreleased]
 
+### Added
+
+- The tag `archive/pi-orchestrator-mode/fixture-study-2026-11-29`, at the commit `9df5d62`, which a removed tag used to hold. It keeps the two skill commits cited in `harness/config/arms.json` resolvable.
+
 ### Removed
 
 - `studies/doc-ablation-2026-12-04/` and `studies/prompt-ablation-2026-12-05/`. They were about developing the extension under test, not about a planner-executor pair against a single model. `studies/model-selector-routing/` stays.
-- Ten of the fourteen tags under `archive/pi-orchestrator-mode/`. Four remain: `t3/long-task-plan-execute-benchmark`, `t3/long-task-plan-execute-benchmark+untracked`, `t3/programbench-adapter` and `fixture-study-2026-11-29`. They hold the extension commits that the records and documents cite. `fixture-study-2026-11-29` is new: it points at the commit `9df5d62`, which a removed tag used to hold, so that `harness/config/arms.json` can still cite the skill texts of `31dc9e9` and `9df5d62`.
+- Eleven of the fourteen tags under `archive/pi-orchestrator-mode/`. Three remain: `t3/long-task-plan-execute-benchmark`, `t3/long-task-plan-execute-benchmark+untracked` and `t3/programbench-adapter`. They hold the extension commits that the records and documents cite.
 
 ## [0.1.0] - 2026-12-08
 
