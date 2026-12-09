@@ -1,23 +1,25 @@
 #!/usr/bin/env node
 // SWE-rebench tasks, as Harbor exports them, converted to the layout
-// tasks.mjs reads. A Harbor export of `swe-rebench/swe-rebench-leaderboard`
-// differs from it in four ways: the task directories have no `instance_`
-// prefix; `task.toml` names no image, because `environment/Dockerfile` builds
-// one from a prebuilt `swerebench/...` image; the memory limit is `memory =
-// '8G'`, not `memory_mb`; the reference patch is inside `solution/solve.sh`,
-// not in `solution/gold_patch.diff`; and `instruction.md` lacks the sentence
-// naming the repository's path, which taskPrompt() requires.
+// tasks.mjs reads, the way the recorded swe-rebench runs had them. A Harbor
+// export of `swe-rebench/swe-rebench-leaderboard` differs from that layout in
+// five ways: the task directories have no `instance_` prefix; `task.toml`
+// names no image, because `environment/Dockerfile` builds one from a prebuilt
+// `swerebench/...` image; the memory limit is `memory = '8G'`, not
+// `memory_mb`; the reference patch is inside `solution/solve.sh`, not in
+// `solution/gold_patch.diff`; and `instruction.md` is the bare issue text,
+// without the sentence naming the repository's path that taskPrompt() requires.
 //
 //   node swebench/rebench.mjs --src <export>/swe-rebench-leaderboard --out <dir>
 //        (--set <name> | --task <id> ...) [--build]
 //
 // For each task it writes <out>/instance_<id>/ with a task.toml the runner
-// reads (the Harbor one is kept as task.harbor.toml), instruction.md with the
-// location sentence put first (the original kept as instruction.harbor.md),
-// tests/ as it is, and solution/gold_patch.diff taken from solve.sh. With
-// --build it also builds environment/Dockerfile as the image the new task.toml
-// names. Point $PLAN_EXECUTE_SBP_ROOT at <out> to run the tasks. Both
-// directories stay outside this repository.
+// reads (the Harbor one is kept as task.harbor.toml), instruction.md as the
+// recorded runs had it (the original kept as instruction.harbor.md), tests/ as
+// it is, solution/gold_patch.diff taken from solve.sh, and environment/: the
+// Harbor one with the task's Python environment put first on PATH, as in the
+// recorded runs' images. With --build it also builds that environment/ as the
+// image the new task.toml names. Point $PLAN_EXECUTE_SBP_ROOT at <out> to run
+// the tasks. Both directories stay outside this repository.
 // Exit codes: 0 every task converted, 1 a task failed, 64 usage.
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -59,27 +61,41 @@ export function convertTaskToml(harborToml, image) {
   ].join('\n');
 }
 
-/** The sentence that names the repository's container path, as SWE-bench Pro and tasks/long write it. */
-export const LOCATION_SENTENCE = 'A code repository is available in the `/testbed` directory.';
+/**
+ * The opening of every task text in the recorded runs. Its first sentence names
+ * the repository's container path, which taskPrompt() replaces; the images hold
+ * the repository in /testbed.
+ */
+export const TASK_PREAMBLE = 'A code repository is available in the `/testbed` directory. Your task is to make the changes necessary to resolve the following issue:';
 const LOCATION = /A code repository is available in the `\/(?:app|testbed)` directory\./g;
 
 /**
- * The task text with the location sentence taskPrompt() replaces. The export's
- * texts have none, so it is put first, as in SWE-bench Pro's texts; a text that
- * has one is kept as it is. The images hold the repository in /testbed.
+ * The task text of the recorded runs, from the export's instruction.md, which
+ * is the bare issue text: the preamble, a blank line, then the issue text
+ * trimmed and with CRLF line endings made LF, ending with one newline.
  */
-export function instructionWithLocation(text) {
-  const n = [...text.matchAll(LOCATION)].length;
-  if (n === 1) return text;
-  if (n > 1) throw new Error(`instruction.md: the location sentence appears ${n} times`);
-  return `${LOCATION_SENTENCE}\n\n${text}`;
+export function taskInstruction(issue) {
+  if (issue.match(LOCATION)) throw new Error('instruction.md: already has the location sentence');
+  return `${TASK_PREAMBLE}\n\n${issue.replace(/\r\n/g, '\n').trim()}\n`;
 }
 
-/** The reference patch: the `__SOLUTION__` here-document that solve.sh writes and applies. */
+/** The reference patch: the `__SOLUTION__` here-document that solve.sh writes and applies, without its trailing blank lines. */
 export function goldPatchFromSolve(solve) {
   const m = solve.match(/<<\s*'__SOLUTION__'\n([\s\S]*?)\n__SOLUTION__\n/);
   if (!m) throw new Error("solve.sh: no here-document delimited by '__SOLUTION__'");
-  return `${m[1]}\n`;
+  return `${m[1].replace(/\n+$/, '')}\n`;
+}
+
+/**
+ * The line the recorded runs' images add to the Harbor Dockerfile. The prebuilt
+ * image puts the base interpreter (/opt/conda/bin) first; this puts the task's
+ * environment first, so `python` under sbx is the one with the project installed.
+ */
+export const PATH_LINE = 'ENV PATH=/opt/conda/envs/testbed/bin:$PATH';
+
+/** The Harbor Dockerfile with PATH_LINE at the end. */
+export function dockerfileWithPath(dockerfile) {
+  return `${dockerfile.replace(/\n*$/, '\n')}${PATH_LINE}\n`;
 }
 
 /**
@@ -100,11 +116,14 @@ export function convertTask({ src, out, id, build = false, run = sh }) {
   writeFileSync(join(to, 'task.toml'), toml);
   const instruction = readFileSync(join(from, 'instruction.md'), 'utf8');
   writeFileSync(join(to, 'instruction.harbor.md'), instruction);
-  writeFileSync(join(to, 'instruction.md'), instructionWithLocation(instruction));
+  writeFileSync(join(to, 'instruction.md'), taskInstruction(instruction));
   cpSync(join(from, 'tests'), join(to, 'tests'), { recursive: true });
   writeFileSync(join(to, 'solution', 'gold_patch.diff'), gold);
+  const env = join(to, 'environment');
+  cpSync(join(from, 'environment'), env, { recursive: true });
+  writeFileSync(join(env, 'Dockerfile'), dockerfileWithPath(readFileSync(join(from, 'environment', 'Dockerfile'), 'utf8')));
   if (build) {
-    const r = run('docker', ['build', '-q', '-t', image, join(from, 'environment')]);
+    const r = run('docker', ['build', '-q', '-t', image, env]);
     if (r.code !== 0) throw new Error(`docker build ${image}: ${(r.stderr || r.stdout).trim().split('\n').pop()}`);
   }
   return { id: `instance_${bare}`, dir: to, image };

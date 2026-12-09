@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOCATION_SENTENCE, convertTask, convertTaskToml, goldPatchFromSolve, imageTag, instructionWithLocation, memoryMb } from '../rebench.mjs';
+import { PATH_LINE, TASK_PREAMBLE, convertTask, convertTaskToml, dockerfileWithPath, goldPatchFromSolve, imageTag, memoryMb, taskInstruction } from '../rebench.mjs';
 import { loadSet, loadTask, taskPrompt } from '../tasks.mjs';
 
 // A synthetic task in the shape of a Harbor export of swe-rebench-leaderboard.
@@ -26,7 +26,7 @@ const HARBOR_TOML = [
   '',
 ].join('\n');
 const PATCH = 'diff --git a/w.py b/w.py\n--- a/w.py\n+++ b/w.py\n@@ -1 +1 @@\n-x = 1\n+x = 2';
-const SOLVE = `#!/bin/bash\nset -euo pipefail\ncd /testbed\n\ncat > /tmp/solution_patch.diff << '__SOLUTION__'\n${PATCH}\n__SOLUTION__\n\ngit apply --verbose /tmp/solution_patch.diff\n`;
+const SOLVE = `#!/bin/bash\nset -euo pipefail\ncd /testbed\n\ncat > /tmp/solution_patch.diff << '__SOLUTION__'\n${PATCH}\n\n__SOLUTION__\n\ngit apply --verbose /tmp/solution_patch.diff\n`;
 
 function harborTask(root, id) {
   const dir = join(root, id);
@@ -34,8 +34,9 @@ function harborTask(root, id) {
   mkdirSync(join(dir, 'solution'), { recursive: true });
   mkdirSync(join(dir, 'tests'), { recursive: true });
   writeFileSync(join(dir, 'task.toml'), HARBOR_TOML);
-  writeFileSync(join(dir, 'instruction.md'), 'Change x so the widget counts from two.\n');
-  writeFileSync(join(dir, 'environment', 'Dockerfile'), 'FROM example/base:latest\nRUN mkdir -p /logs\n');
+  writeFileSync(join(dir, 'instruction.md'), '\r\nChange x so the widget counts from two.\r\nIt counts from one.\r\n\r\n');
+  writeFileSync(join(dir, 'environment', 'Dockerfile'), 'FROM example/base:latest\nRUN mkdir -p /logs\n\n');
+  writeFileSync(join(dir, 'environment', 'extra.txt'), 'kept\n');
   writeFileSync(join(dir, 'solution', 'solve.sh'), SOLVE);
   writeFileSync(join(dir, 'tests', 'test.sh'), '#!/bin/bash\necho 1 > /logs/verifier/reward.txt\n');
   return dir;
@@ -56,17 +57,21 @@ test('convertTaskToml: names the image and carries the limits the runner reads',
   assert.match(toml, /\[verifier\]\ntimeout_sec = 3000\n/);
 });
 
-test('instructionWithLocation: puts the location sentence first when the text has none, and keeps a text that has one', () => {
-  const bare = 'Fix the parser.\n';
-  const out = instructionWithLocation(bare);
-  assert.equal(out, `${LOCATION_SENTENCE}\n\n${bare}`);
-  assert.match(taskPrompt(out), /^A code repository is available in the project directory\.\n\nFix the parser\./);
-  const has = 'A code repository is available in the `/app` directory. Fix it.\n';
-  assert.equal(instructionWithLocation(has), has);
-  assert.throws(() => instructionWithLocation(`${has}${has}`), /2 times/);
+test('taskInstruction: the preamble, a blank line, then the issue trimmed with LF line endings', () => {
+  const out = taskInstruction('\n  Fix the parser.\r\nIt fails on tabs.\r\n\r\n');
+  assert.equal(out, `${TASK_PREAMBLE}\n\nFix the parser.\nIt fails on tabs.\n`);
+  assert.equal(TASK_PREAMBLE, 'A code repository is available in the `/testbed` directory. Your task is to make the changes necessary to resolve the following issue:');
+  assert.equal(taskPrompt(out).split('\n')[0], 'A code repository is available in the project directory. Your task is to make the changes necessary to resolve the following issue:');
+  assert.throws(() => taskInstruction('A code repository is available in the `/app` directory. Fix it.\n'), /already has/);
 });
 
-test('goldPatchFromSolve: returns the here-document and refuses a solve.sh without one', () => {
+test('dockerfileWithPath: the Harbor Dockerfile with the testbed environment first on PATH at the end', () => {
+  assert.equal(PATH_LINE, 'ENV PATH=/opt/conda/envs/testbed/bin:$PATH');
+  assert.equal(dockerfileWithPath('FROM a\nRUN b\n\n'), `FROM a\nRUN b\n${PATH_LINE}\n`);
+  assert.equal(dockerfileWithPath('FROM a'), `FROM a\n${PATH_LINE}\n`);
+});
+
+test('goldPatchFromSolve: returns the here-document without its trailing blank line, and refuses a solve.sh without one', () => {
   assert.equal(goldPatchFromSolve(SOLVE), `${PATCH}\n`);
   assert.throws(() => goldPatchFromSolve('#!/bin/bash\ngit apply fix.diff\n'), /__SOLUTION__/);
 });
@@ -82,7 +87,10 @@ test('convertTask: writes a task tasks.mjs loads, and builds the environment whe
     const t = convertTask({ src, out, id: 'instance_acme__widget-12', build: true, run });
     assert.equal(t.id, 'instance_acme__widget-12');
     assert.equal(t.image, imageTag('acme__widget-12'));
-    assert.deepEqual(calls, [['docker', 'build', '-q', '-t', 'orchbench-reb/acme__widget-12:local', join(src, 'acme__widget-12', 'environment')]]);
+    assert.deepEqual(calls, [['docker', 'build', '-q', '-t', 'orchbench-reb/acme__widget-12:local', join(out, 'instance_acme__widget-12', 'environment')]]);
+    assert.equal(readFileSync(join(t.dir, 'environment', 'Dockerfile'), 'utf8'), `FROM example/base:latest\nRUN mkdir -p /logs\n${PATH_LINE}\n`);
+    assert.equal(readFileSync(join(t.dir, 'environment', 'extra.txt'), 'utf8'), 'kept\n');
+    assert.equal(readFileSync(join(src, 'acme__widget-12', 'environment', 'Dockerfile'), 'utf8'), 'FROM example/base:latest\nRUN mkdir -p /logs\n\n');
 
     const task = loadTask('instance_acme__widget-12', { root: out });
     assert.equal(task.image, 'orchbench-reb/acme__widget-12:local');
@@ -93,8 +101,8 @@ test('convertTask: writes a task tasks.mjs loads, and builds the environment whe
     assert.equal(readFileSync(task.goldPatchFile, 'utf8'), `${PATCH}\n`);
     assert.equal(readFileSync(join(task.testsDir, 'test.sh'), 'utf8'), readFileSync(join(src, 'acme__widget-12', 'tests', 'test.sh'), 'utf8'));
     assert.equal(readFileSync(join(t.dir, 'task.harbor.toml'), 'utf8'), HARBOR_TOML);
-    assert.equal(readFileSync(join(t.dir, 'instruction.harbor.md'), 'utf8'), 'Change x so the widget counts from two.\n');
-    assert.match(taskPrompt(task.instruction), /^A code repository is available in the project directory\.\n\nChange x so the widget counts from two\./);
+    assert.equal(readFileSync(join(t.dir, 'instruction.harbor.md'), 'utf8'), '\r\nChange x so the widget counts from two.\r\nIt counts from one.\r\n\r\n');
+    assert.equal(task.instruction, `${TASK_PREAMBLE}\n\nChange x so the widget counts from two.\nIt counts from one.\n`);
 
     const failing = () => ({ code: 1, stdout: '', stderr: 'pull access denied' });
     assert.throws(() => convertTask({ src, out, id: 'acme__widget-12', build: true, run: failing }), /docker build .*pull access denied/);

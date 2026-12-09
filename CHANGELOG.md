@@ -6,7 +6,7 @@ All notable changes to this repository are listed here. The format follows [Keep
 
 ### Added
 
-- `harness/swebench/rebench.mjs`, which converts a Harbor export of the SWE-rebench leaderboard dataset into the layout the runner reads and builds each task's image, puts the repository location sentence the runner requires first in each task text, and `tasks/sets/swe-rebench.json`, the 44 task ids of the `swe-rebench` suite. `docs/guides/tasks.md` says how to download, convert and gate the tasks; it used to say they needed nothing.
+- `harness/swebench/rebench.mjs`, which converts a Harbor export of the SWE-rebench leaderboard dataset into the layout the runner reads, as the recorded `swe-rebench` runs had it: each task text is the sentence naming `/testbed` and the request to resolve the issue, then the issue text, trimmed and with LF line endings; each image is the Harbor `environment/Dockerfile` with the task's Python environment put first on `PATH`. Also `tasks/sets/swe-rebench.json`, the 44 task ids of the `swe-rebench` suite. `docs/guides/tasks.md` says how to download, convert and gate the tasks; it used to say they needed nothing.
 - An overview figure of the pipeline in the README, from tasks through the single and pair configurations, grading, records and analysis to the leaderboard: `docs/assets/overview-light.svg` and `docs/assets/overview-dark.svg`, chosen by the reader's colour scheme.
 - The tag `archive/pi-orchestrator-mode/fixture-study-2026-11-29`, at the commit `9df5d62`, which a removed tag used to hold. It keeps the two skill commits cited in `harness/config/arms.json` resolvable.
 

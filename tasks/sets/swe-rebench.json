@@ -7,7 +7,7 @@
     "suite": "swe-rebench (records/swe-rebench/results.jsonl)",
     "list": "the distinct task ids of records/swe-rebench/results.jsonl; harness/swebench/test/rebench.test.mjs checks that they match"
   },
-  "version": "The records do not name the dataset version their runs used. All 44 tasks are in version sha256:c90d7716b4ab56bd545dd31af46a808ff3ce44c0537fba041524c5dad353a159 of the Harbor dataset, which docs/guides/tasks.md names for new runs.",
+  "version": "The records do not name the dataset version their runs downloaded. All 44 tasks are in version sha256:c90d7716b4ab56bd545dd31af46a808ff3ce44c0537fba041524c5dad353a159 of the Harbor dataset, which docs/guides/tasks.md names for new runs. harness/swebench/rebench.mjs converts them as the recorded runs had them (task text and image); docs/guides/tasks.md describes the conversion.",
   "tasks": [
     "instance_aallan__vera-662_interface",
     "instance_agentscope-ai__qwenpaw-3278",
