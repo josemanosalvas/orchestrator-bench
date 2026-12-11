@@ -256,7 +256,7 @@ export const ownedBySubset = (spec, sub, r) => sub.tasks.has(taskOf(r)) && r.sta
  * `considered` are the rows chosen by rule 1 that the suite's allocation keeps (void included);
  * `counted` are those that are not void and not of a superseded fixture version, in file order.
  * `rerunRows` are the rows set aside by rule 1, with their kind; `outcomeDependent` the runs set
- * aside by the outcome-dependence rule, with a reason. `planned` are the considered rows that
+ * aside by the outcome-dependence rule, with a reason. `planned` are the counted rows that
  * are planned trials of this suite (PLANNED_RUNS), which the outcome-dependence rule keeps.
  */
 export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
@@ -306,7 +306,7 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
   const lastOf = new Map(); for (const r of inSuite) lastOf.set(r.run_id, r);
   /** Run ids whose counted row is also their last row: the patch a judge saw (judging read the last row). */
   const judgeable = new Set(counted.filter((r) => lastOf.get(r.run_id) === r).map((r) => r.run_id));
-  const planned = considered.filter((r) => isPlanned(suite, r));
+  const planned = counted.filter((r) => isPlanned(suite, r));
   return { suite, rows: inSuite, considered, counted, voided, superseded, outcomeDependent, rerunRows, neverAttempted, earlierRows, outside, judgeable, planned };
 }
 

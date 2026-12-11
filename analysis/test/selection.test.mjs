@@ -190,6 +190,8 @@ test('planned runs on synthetic rows: every planned trial counts in the full sui
   ];
   for (const task of [hard, other]) for (let rep = 1; rep <= p.trials; rep++) rows.push(row('base-pi-r2', task, rep, '2026-12-09T00:00:00Z'));
   rows.push(row('base-pi-r2', other, p.trials + 1, '2026-12-09T00:00:00Z'));
+  const voidTrial = { ...row('base-pi-fable-medium-r2', other, 1, '2026-12-09T00:00:00Z'), void: 'invalid setup' };
+  rows.push(voidTrial);
   const root = mkdtempSync(join(tmpdir(), 'planned-'));
   mkdirSync(join(root, 'records'));
   writeFileSync(join(root, 'records', 'reb.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n'));
@@ -201,6 +203,7 @@ test('planned runs on synthetic rows: every planned trial counts in the full sui
     `base-pi-${hard}-r1`, `base-pi-${other}-r1`,
     ...[hard, other].flatMap((t) => [1, 2, 3, 4, 5].map((k) => `base-pi-r2-${t}-r${k}`)),
   ]);
+  assert.deepEqual(sel.voided.map((r) => r.run_id), [voidTrial.run_id]);
   assert.equal(sel.planned.length, 10);
   assert.deepEqual(sel.outcomeDependent.map((x) => [x.row.run_id, x.reason]), [
     [`base-pi-${hard}-r2`, 'on-subset'], [`base-pi-${other}-r2`, 'later-run'], [`base-pi-r2-${other}-r6`, 'later-run'],
