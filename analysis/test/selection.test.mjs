@@ -7,11 +7,12 @@
 // rule change so that any of them moves, this test fails.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import {
-  HARD51_MIX, REBENCH_HARD17, chooseRow, configKeyOf, isEmptyPatch, isInfrastructureFailure, isResolved, isTimeout, selectSuite, taskOf,
+  HARD51_MIX, PLANNED_RUNS, REBENCH_HARD17, chooseRow, configKeyOf, isEmptyPatch, isInfrastructureFailure, isPlanned, isResolved, isTimeout, planOf, selectSuite, suiteById, taskOf,
 } from '../lib/selection.mjs';
 import { loadJudging, judgedSummary } from '../lib/judged.mjs';
 import { reportRoundedCost } from '../lib/stats.mjs';
@@ -81,7 +82,8 @@ test('the post-hoc subsets were chosen as their files say', () => {
   const read = (rel) => new Set(JSON.parse(readFileSync(join(BENCH_ROOT, rel), 'utf8')).tasks);
   // SWE-rebench: the tasks none of the three configurations resolved on rep 1.
   const reb = selectSuite('swe-rebench');
-  const unresolved = new Set(reb.counted.map(taskOf).filter((t) => !reb.counted.some((r) => taskOf(r) === t && isResolved(reb.suite, r))));
+  const choosing = reb.counted.filter((r) => REBENCH_HARD17.selectedBy.includes(configKeyOf(r)) && r.rep <= REBENCH_HARD17.definingRep);
+  const unresolved = new Set(choosing.map(taskOf).filter((t) => !choosing.some((r) => taskOf(r) === t && isResolved(reb.suite, r))));
   assert.deepEqual([...unresolved].sort(), [...read(REBENCH_HARD17.tasksFile)].sort());
   // Within it, Fable at high ran exactly where Fable at medium failed its first run.
   const sub = selectSuite('swe-rebench-hard17');
@@ -162,4 +164,48 @@ test('rule 1 on synthetic rows: re-grades keep the attempt, an infrastructure fa
   assert.equal(c.chosen, rows[2]);
   assert.deepEqual(c.setAside.map((x) => [rows.indexOf(x.row), x.kind]), [[0, 'infrastructure'], [1, 'regrade'], [3, 'rerun-after-attempt']]);
   assert.throws(() => chooseRow([row('s1', {}), row('s1', { patch: { bytes: 3, sha256: 'other' } })]), /different patches/);
+});
+
+test('planned runs: the plan of issue #2 names arms defined in the SWE-rebench arms file', () => {
+  const arms = new Set(JSON.parse(readFileSync(join(BENCH_ROOT, suiteById('swe-rebench').armsFile), 'utf8')).arms.map((a) => a.id));
+  for (const p of PLANNED_RUNS) {
+    suiteById(p.suite);
+    for (const a of p.arms) assert.ok(arms.has(a), a);
+    for (const a of p.arms) assert.equal(planOf(a), p);
+  }
+  assert.equal(planOf('base-pi'), null);
+});
+
+test('planned runs on synthetic rows: every planned trial counts in the full suite, on the post-hoc subset\'s tasks too; other later runs do not', () => {
+  const [p] = PLANNED_RUNS;
+  const hard = JSON.parse(readFileSync(join(BENCH_ROOT, REBENCH_HARD17.tasksFile), 'utf8')).tasks[0];
+  const other = 'instance_example__not-in-the-subset-1';
+  const row = (arm, task, rep, at) => ({
+    run_id: `${arm}-${task}-r${rep}`, arm, task, rep, started_at: at, ended_at: at, resolved: rep % 2 === 1, void: null,
+    patch: { bytes: 10, sha256: `${arm}${task}${rep}` }, usage: { cost_usd_est: 1, by_model_phase: [{ output: 5 }] },
+  });
+  const rows = [
+    row('base-pi', hard, 1, '2026-12-01T00:00:00Z'), row('base-pi', other, 1, '2026-12-01T00:00:00Z'),
+    row('base-pi', hard, 2, '2026-12-05T00:00:00Z'), row('base-pi', other, 2, '2026-12-05T00:00:00Z'),
+  ];
+  for (const task of [hard, other]) for (let rep = 1; rep <= p.trials; rep++) rows.push(row('base-pi-r2', task, rep, '2026-12-09T00:00:00Z'));
+  rows.push(row('base-pi-r2', other, p.trials + 1, '2026-12-09T00:00:00Z'));
+  const root = mkdtempSync(join(tmpdir(), 'planned-'));
+  mkdirSync(join(root, 'records'));
+  writeFileSync(join(root, 'records', 'reb.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n'));
+  // The subset's spec with another spelling of its file, so this test does not share the cached choice time of the real records.
+  const spec = { ...REBENCH_HARD17, tasksFile: `tasks/sets/./${REBENCH_HARD17.tasksFile.split('/').pop()}` };
+  const suite = { ...suiteById('swe-rebench'), records: 'records/reb.jsonl', subsets: [spec] };
+  const sel = selectSuite(suite, { root });
+  assert.deepEqual(sel.counted.map((r) => r.run_id), [
+    `base-pi-${hard}-r1`, `base-pi-${other}-r1`,
+    ...[hard, other].flatMap((t) => [1, 2, 3, 4, 5].map((k) => `base-pi-r2-${t}-r${k}`)),
+  ]);
+  assert.equal(sel.planned.length, 10);
+  assert.deepEqual(sel.outcomeDependent.map((x) => [x.row.run_id, x.reason]), [
+    [`base-pi-${hard}-r2`, 'on-subset'], [`base-pi-${other}-r2`, 'later-run'], [`base-pi-r2-${other}-r6`, 'later-run'],
+  ]);
+  // A row of a planned arm counts as planned only from the time the plan was fixed, and only in its suite.
+  assert.equal(isPlanned(suite, row('base-pi-r2', other, 1, p.fixedAt)), false);
+  assert.equal(isPlanned(suiteById('swe-rebench-hard17'), row('base-pi-r2', hard, 1, '2026-12-09T00:00:00Z')), false);
 });

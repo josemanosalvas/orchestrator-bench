@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
-import { README_END, README_START, README_SUITE, buildModel, readmeBlock, renderAll, spliceReadme } from '../lib/leaderboard.mjs';
+import { README_END, README_START, README_SUITE, buildModel, harnessVersions, pickBaseline, readmeBlock, renderAll, spliceReadme } from '../lib/leaderboard.mjs';
 
 const model = buildModel();
 const files = renderAll(model);
@@ -147,4 +147,25 @@ test('the README names every suite with its task count', () => {
     assert.ok(row, `README table row for ${s.suite.id}`);
     assert.equal(row.split('|')[3].trim(), String(s.info.tasks_in_suite), s.suite.id);
   }
+});
+
+test('a pair whose model alone matches two configurations takes the one from its own planned run, or the one outside any', () => {
+  const e = (id, arm) => ({ id, configuration: { arm } });
+  const old = e('old', 'base-pi'); const planned = e('planned', 'base-pi-r2');
+  assert.deepEqual(pickBaseline(e('p', 'ext-pi-fable-medium-opus-high-r2'), [old, planned]), { found: [planned], passedOver: [old] });
+  assert.deepEqual(pickBaseline(e('p', 'ext-pi'), [old, planned]), { found: [old], passedOver: [planned] });
+  assert.deepEqual(pickBaseline(e('p', 'ext-pi'), [planned]), { found: [planned], passedOver: [] });
+  // Two matches and none from the pair's side: still ambiguous, and compare() refuses it.
+  assert.equal(pickBaseline(e('p', 'ext-pi'), [planned, e('planned-too', 'base-pi-fable-medium-r2')]).found.length, 2);
+});
+
+test('harness commits are read from both record layouts: versions.repo and versions.harness', () => {
+  const combined = { versions: { repo: { commit: 'a', dirty: true }, pi: '1.7.0' } };
+  const split = { versions: { harness: { repo: 'orchestrator-bench', commit: 'b', dirty: false }, extension: { repo: 'pi-orchestrator-mode', commit: 'e', dirty: false }, pi: '1.7.0' } };
+  const v = harnessVersions([combined, split, split, {}]);
+  assert.equal(v.noVersions, 1);
+  assert.equal(v.dirty, 1);
+  assert.deepEqual(v.repoCommits, [{ commit: 'a', runs: 1, dirty_runs: 1 }, { commit: 'b', runs: 2, dirty_runs: 0 }]);
+  assert.equal(v.split.length, 2);
+  assert.deepEqual(v.extensionCommits, [{ commit: 'e', runs: 2, dirty_runs: 0 }]);
 });

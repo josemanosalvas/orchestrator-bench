@@ -32,7 +32,7 @@ A single-model arm for a Pi pair is the same arm with `protocol` false and the m
 
 ## Adding a configuration
 
-1. **Open a "new configuration" issue** with the scaffold, the models, the thinking levels, the suites and the number of trials per task. This is the step where the maintainer and you agree how your result files will get into the repository (see "How records enter" below).
+1. **Open a "new configuration" issue** with the scaffold, the models, the thinking levels, the suites and the number of trials per task. This is the step where the maintainer and you agree how your result files will get into the repository (see "How records enter" below). Post the plan before the first run: on SWE-rebench, where the leaderboard otherwise counts only each configuration's first run on each task, all the trials of a plan posted in advance count once the plan is added to `PLANNED_RUNS` in `analysis/lib/selection.mjs` ([records/SELECTION.md](../../records/SELECTION.md), rule 4).
 2. **Define the arm** in an arms file, and the baselines a pair needs. Check that a model or level you write is the one the records will show: a record whose observed model or level differs from the definition is flagged `model/level mismatch`.
 3. **Run every task of the suite.** Only a configuration that completed every task of the suite is ranked. The target is five trials per task, the same number on every task. Runs go through the harness: [quickstart.md](quickstart.md) and the READMEs of each task source.
 4. **Run from clean checkouts.** Commit the harness and the extension first. A run made with uncommitted changes in either is flagged `dirty` and cannot be reproduced exactly.

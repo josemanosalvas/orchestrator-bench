@@ -725,6 +725,64 @@
       "telemetry": [
         "antigravity"
       ]
+    },
+    {
+      "id": "base-pi-r2",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": "$planner",
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "Pi with the plan-execute extension loaded and its loop off (enabled: false); nothing extra is sent.",
+      "note": "Copy of base-pi for the 5-trial SWE-rebench run of issue #2 (josemanosalvas/orchestrator-bench), extension e246eb3; a separate id so its rows do not join the earlier base-pi rows."
+    },
+    {
+      "id": "base-pi-fable-medium-r2",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-fable-5-2"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with fable as the only model, at medium reasoning.",
+      "plannerThinking": "medium",
+      "note": "Copy of base-pi-fable-medium for the 5-trial SWE-rebench run of issue #2 (josemanosalvas/orchestrator-bench), extension e246eb3; a separate id so its rows do not join the earlier base-pi-fable-medium rows."
+    },
+    {
+      "id": "ext-pi-fable-medium-opus-high-r2",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-fable-5-2"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "executorThinking": "high",
+      "plannerThinking": "medium",
+      "note": "Copy of ext-pi-fable-medium-opus-high for the 5-trial SWE-rebench run of issue #2 (josemanosalvas/orchestrator-bench), extension e246eb3; a separate id so its rows do not join the earlier ext-pi-fable-medium-opus-high rows."
     }
   ],
   "t3": {
