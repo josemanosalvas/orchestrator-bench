@@ -11,9 +11,10 @@ import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { BASELINE_SCAFFOLD, configurationOf, configurationSlug, loadDefinitions, roleLabel } from './configurations.mjs';
 import { judgedSummary, loadJudging, primaryUnit, scoresFor } from './judged.mjs';
 import {
-  EXCLUDED, REBENCH_HARD17, SUITES, configKeyOf, sessionOf, isEmptyPatch, isError, isResolved, isTimeout, readRows, selectSuite, taskOf,
+  EXCLUDED, PLANNED_RUNS, REBENCH_HARD17, SUITES, configKeyOf, sessionOf, isEmptyPatch, isError, isResolved, isTimeout, planOf, readRows, selectSuite, taskOf,
 } from './selection.mjs';
 import { BOOTSTRAP_B, BOOTSTRAP_SEED, mean, median, pairedDiff, resolvedRate, round, sum } from './stats.mjs';
+import { recordVersions } from '../../harness/swebench/versions.mjs';
 import { toYaml } from './yaml.mjs';
 
 export const GENERATOR = 'analysis/scripts/build-leaderboard.mjs';
@@ -120,6 +121,25 @@ const ppts = (x) => `${(x * 100).toFixed(1)} pts`;
 
 // --- the model ---------------------------------------------------------------
 
+/**
+ * The harness and extension commits of an entry's rows, in either record layout:
+ * versions.repo (written while one repository held the harness and the extension)
+ * or versions.harness and versions.extension (written after the harness left it).
+ */
+export function harnessVersions(rows) {
+  const harnessOf = (r) => recordVersions(r)?.harness ?? null;
+  const dirty = rows.filter((r) => harnessOf(r)?.dirty === true).length;
+  const noVersions = rows.filter((r) => !harnessOf(r)?.commit).length;
+  const repoCommits = counts(rows.filter((r) => harnessOf(r)?.commit).map((r) => harnessOf(r).commit)).map(([commit, n]) => ({
+    commit, runs: n, dirty_runs: rows.filter((r) => harnessOf(r)?.commit === commit && harnessOf(r).dirty === true).length,
+  }));
+  const split = rows.filter((r) => recordVersions(r)?.layout === 'split');
+  const extensionCommits = counts(split.map((r) => recordVersions(r).extension?.commit ?? null)).map(([commit, n]) => ({
+    commit, runs: n, dirty_runs: split.filter((r) => recordVersions(r).extension?.commit === commit && recordVersions(r).extension.dirty === true).length,
+  }));
+  return { dirty, noVersions, repoCommits, split, extensionCommits };
+}
+
 function entryOf(suite, key, sel, ctx) {
   const { counted, considered: all, voided, superseded } = sel;
   const rows = counted.filter((r) => configKeyOf(r) === key);
@@ -143,11 +163,7 @@ function entryOf(suite, key, sel, ctx) {
   const aliases = [...new Set(assumedRuns.flatMap((r) => r.usage.by_model_phase.filter((m) => m.price_assumed).map((m) => `${m.model} priced as ${m.price_key}`)))].sort();
   const basisMissing = [...new Set(rows.flatMap((r) => (r.usage?.by_model_phase ?? []).flatMap((m) => m.cost_basis_missing ?? [])))].sort();
   const tables = counts(rows.map((r) => r.usage?.price_table ?? null));
-  const dirty = rows.filter((r) => r.versions?.repo?.dirty === true).length;
-  const noVersions = rows.filter((r) => !r.versions?.repo).length;
-  const repoCommits = counts(rows.filter((r) => r.versions?.repo).map((r) => r.versions.repo.commit)).map(([commit, n]) => ({
-    commit, runs: n, dirty_runs: rows.filter((r) => r.versions?.repo?.commit === commit && r.versions.repo.dirty).length,
-  }));
+  const { dirty, noVersions, repoCommits, split, extensionCommits } = harnessVersions(rows);
   const programs = {};
   for (const p of ['pi', 't3', 'antigravity']) {
     const c = counts(rows.map((r) => r.versions?.[p]).filter(Boolean));
@@ -172,7 +188,7 @@ function entryOf(suite, key, sel, ctx) {
   if (Math.min(...trials) < MIN_TRIALS) flags.push({ code: 'trials', short: `${Math.min(...trials) === Math.max(...trials) ? Math.min(...trials) : `${Math.min(...trials)}–${Math.max(...trials)}`} trial${Math.max(...trials) > 1 ? 's' : ''}/task`, text: Math.min(...trials) === Math.max(...trials) ? `fewer than ${MIN_TRIALS} trials per task: ${trials[0]} on every task` : `fewer than ${MIN_TRIALS} trials per task: ${Math.min(...trials)} to ${Math.max(...trials)} (median ${median(trials)})` });
   if (Math.min(...trials) !== Math.max(...trials)) flags.push({ code: 'unequal-trials', short: 'unequal trials', text: `tasks have different numbers of counted runs (${Math.min(...trials)} to ${Math.max(...trials)}), so the run-level rate weights some tasks more than others; the task-averaged rate is ${pct(rate.macro.value)}` });
   if (perTask.length < SMALL_TASKS) flags.push({ code: 'tasks', short: `${perTask.length} task${perTask.length === 1 ? '' : 's'}`, text: `${perTask.length} task${perTask.length === 1 ? '' : 's'} (fewer than ${SMALL_TASKS})` });
-  if (dirty) flags.push({ code: 'dirty', short: `dirty ${Math.round((dirty / rows.length) * 100)}%`, text: `${dirty} of ${rows.length} counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)` });
+  if (dirty) flags.push({ code: 'dirty', short: `dirty ${Math.round((dirty / rows.length) * 100)}%`, text: `${dirty} of ${rows.length} counted runs ran from a harness checkout with uncommitted changes (${split.length === 0 ? 'versions.repo.dirty' : split.length === rows.length ? 'versions.harness.dirty' : 'versions.repo.dirty or versions.harness.dirty'})` });
   if (noVersions) flags.push({ code: 'no-commit', short: `${noVersions} runs no commit`, text: `${noVersions} of ${rows.length} counted runs record no harness commit (no versions.repo)` });
   if (assumedRuns.length) flags.push({ code: 'price', short: 'price assumed', text: `price assumed for ${assumedRuns.length} of ${rows.length} runs (${aliases.join('; ')})${basisMissing.length ? `; not counted in the cost: ${basisMissing.join(', ')}` : ''}` });
   if (!judged) flags.push({ code: 'judged', short: 'not judged', text: 'no judge scores' });
@@ -202,7 +218,7 @@ function entryOf(suite, key, sel, ctx) {
   return {
     suite: suite.id, id, dir: `experiments/${suite.id}/${id}`, date, key, configuration, rows, perTask, stats: st, flags,
     allRows, voidRows, supRows, runIds, setAside,
-    harness: { programs, repoCommits, dirty, noVersions },
+    harness: { programs, repoCommits, dirty, noVersions, splitRuns: split.length, extensionCommits },
     price: { tables, assumedRuns: assumedRuns.length, aliases, basisMissing },
   };
 }
@@ -239,6 +255,21 @@ function conditionNotes(pair, b, units) {
   return notes;
 }
 
+/**
+ * The baseline of a pair when more than one single-model configuration matches
+ * it: the one from the pair's own planned run (records/SELECTION.md, rule 4), or,
+ * for a pair outside any planned run, the one outside any planned run. The
+ * configurations of one planned run ran together under one plan. Returns the
+ * matches kept and those passed over.
+ */
+export function pickBaseline(pair, matched) {
+  if (matched.length < 2) return { found: matched, passedOver: [] };
+  const plan = planOf(pair.configuration.arm)?.id ?? null;
+  const found = matched.filter((e) => (planOf(e.configuration.arm)?.id ?? null) === plan);
+  if (!found.length) return { found: matched, passedOver: [] };
+  return { found, passedOver: matched.filter((e) => !found.includes(e)) };
+}
+
 /** One pair-versus-single comparison, or a statement that there is no proper baseline. */
 function compare(suite, entries, pair, role, judging) {
   const want = pair.configuration[role];
@@ -249,8 +280,9 @@ function compare(suite, entries, pair, role, judging) {
     pair_ranked: pair.ranked, pair_coverage: pair.coverage.text,
     wanted: `${want.model} at ${want.thinking ?? 'an unrecorded level'}, alone, in ${scaffold}${pair.configuration.session ? `, ${pair.configuration.session.kind} with a ${pair.configuration.session.user} user` : ''}`,
   };
-  const found = want.thinking == null ? [] : entries.filter((e) => e.configuration.mode === 'single' && e.configuration.scaffold === scaffold && !e.configuration.scout
+  const matched = want.thinking == null ? [] : entries.filter((e) => e.configuration.mode === 'single' && e.configuration.scaffold === scaffold && !e.configuration.scout
     && sameSession(e, pair) && e.configuration.planner.model === want.model && e.configuration.planner.thinking === want.thinking);
+  const { found, passedOver } = pickBaseline(pair, matched);
   if (found.length > 1) throw new Error(`${suite.id}: ${found.length} baselines for ${pair.id} (${label})`);
   if (!found.length) {
     return {
@@ -282,6 +314,7 @@ function compare(suite, entries, pair, role, judging) {
   const primary = primaryUnit(new Map(units.map((u) => [u.unit, u.sets])));
   units.sort((x, y) => (x.unit === primary ? -1 : y.unit === primary ? 1 : 0));
   const notes = conditionNotes(pair, b, units);
+  if (passedOver.length) notes.push(`baseline from ${planOf(pair.configuration.arm) ? `the pair's planned run (${planOf(pair.configuration.arm).id})` : 'outside any planned run, as the pair is'}; also matching, not used: ${passedOver.map((e) => e.id).join(', ')}`);
   if (common.length < 2) notes.push('fewer than two common tasks: no interval');
   // Post-hoc task sets (records/SELECTION.md, "Outcome-dependent runs"): a comparison must never include runs whose outcomes chose its tasks.
   for (const f of pair.group.flagged ?? []) {
@@ -475,8 +508,11 @@ function entryMetadata(s, e) {
     trials_per_task: e.stats.trials_per_task,
     grading: s.info.grading,
     harness: {
-      repo_commits_note: 'versions.repo of the records: the repository that held both the harness and the extension when the run was made',
+      repo_commits_note: e.harness.splitRuns === 0 ? 'versions.repo of the records: the repository that held both the harness and the extension when the run was made'
+        : e.harness.splitRuns === e.rows.length ? 'versions.harness of the records: this repository; the extension\'s commits are under extension_commits (versions.extension)'
+          : 'versions.repo of the records written while one repository held both the harness and the extension, versions.harness of the later ones; the later ones\' extension commits are under extension_commits',
       repo_commits: e.harness.repoCommits, runs_dirty: e.harness.dirty, runs_without_commit: e.harness.noVersions, runs: e.rows.length,
+      ...(e.harness.splitRuns ? { extension_commits: e.harness.extensionCommits } : {}),
       program_versions: e.harness.programs,
     },
     price_basis: {
@@ -632,6 +668,7 @@ function leaderboardJson(model) {
       counted_runs: s.sel.counted.length, set_aside: setAsideCounts(s),
       ...(s.suite.posthoc ? { posthoc_subset_of: s.suite.posthoc.parent, selection: s.suite.posthoc.selection, selected_by: s.suite.posthoc.selectedBy, ranked: false } : {}),
       ...(s.suite.firstRunOnly ? { runs_counted: 'first run of each configuration on each task' } : {}),
+      ...(s.sel.planned.length ? { planned_runs: plannedRunsOf(s) } : {}),
       rank_rule: RANK_RULE,
       task_sets: s.groups.map((g) => ({
         id: g.id, title: g.title, tasks: g.tasks.size, basis: g.basis,
@@ -705,6 +742,19 @@ function setAsideText(s) {
   return parts.length ? `Set aside (still in the records): ${parts.join('; ')}.` : 'Set aside: nothing.';
 }
 
+/** The planned runs counted in a suite (records/SELECTION.md, rule 4), with their counted trials. */
+function plannedRunsOf(s) {
+  return PLANNED_RUNS.filter((p) => s.sel.planned.some((r) => p.arms.includes(configKeyOf(r)))).map((p) => ({
+    id: p.id, plan: p.plan, fixed_at: p.fixedAt, trials_per_task: p.trials, arms: p.arms,
+    counted_runs: s.sel.planned.filter((r) => p.arms.includes(configKeyOf(r))).length,
+  }));
+}
+function plannedText(s) {
+  const runs = plannedRunsOf(s);
+  if (!runs.length) return '';
+  return ` Except planned runs, whose trials per task were fixed in public before any of them ran: every planned trial counts here, on all ${s.info.tasks_in_suite} tasks (${runs.map((p) => `${p.arms.map((a) => `\`${a}\``).join(', ')}: ${p.trials_per_task} trials, planned in ${p.plan}`).join('; ')}).`;
+}
+
 function leaderboardMd(model) {
   const L = [];
   L.push('# Leaderboard', '');
@@ -721,7 +771,7 @@ function leaderboardMd(model) {
     L.push(`## ${s.suite.title}`, '');
     const src = s.info.task_source;
     L.push(`${s.info.tasks_in_suite} tasks; task source: ${src.benchmark}${src.version ? ` (${src.version.length === 40 ? src.version.slice(0, 7) : src.version})` : ''}. ${s.sel.counted.length} counted runs from \`${s.suite.records}\`.`, '');
-    if (s.suite.firstRunOnly) L.push(`Each configuration's first run on each task only. ${s.suite.subsets?.length ? `Runs made later, on the post-hoc subset of ${s.suite.subsets.map((x) => x.selection).join('; ')}, are in the next section, which is not ranked.` : ''}`, '');
+    if (s.suite.firstRunOnly) L.push(`Each configuration's first run on each task only. ${s.suite.subsets?.length ? `Runs made later, on the post-hoc subset of ${s.suite.subsets.map((x) => x.selection).join('; ')}, are in the next section, which is not ranked.` : ''}${plannedText(s)}`, '');
     if (s.suite.posthoc) L.push(`Not a suite: a post-hoc subset of \`${s.suite.posthoc.parent}\`, ${s.suite.posthoc.selection} (\`${s.suite.posthoc.tasksFile}\`). Because the tasks were chosen from those outcomes, only runs made after the choice count here: for the configurations whose runs chose it, their later runs only; for every other configuration, all its runs. A configuration with no run after the choice has no row. Nothing here is ranked, and these rates describe tasks selected for being hard, not the suite.`, '');
     L.push(setAsideText(s), '');
     if (s.groups.length > 1) L.push(`Ranked separately by ${s.suite.id === 'session' ? 'session kind' : 'task set'}: ${s.groups.map((g) => `${g.title.toLowerCase()} (${g.tasks.size} tasks)`).join(' and ')}; the task lists do not overlap.`, '');
@@ -784,7 +834,7 @@ function leaderboardMd(model) {
   L.push(`- \`N trial(s)/task\`: fewer than ${MIN_TRIALS} counted runs per task (Terminal-Bench requires at least ${MIN_TRIALS}).`);
   L.push(`- \`N tasks\`: fewer than ${SMALL_TASKS} tasks.`);
   L.push('- `unequal trials`: tasks have different numbers of counted runs, so the run share and the task average differ.');
-  L.push('- `dirty N%`: share of counted runs made from a harness checkout with uncommitted changes (`versions.repo.dirty`); `runs no commit`: runs that record no harness commit.');
+  L.push('- `dirty N%`: share of counted runs made from a harness checkout with uncommitted changes (`versions.repo.dirty`, or `versions.harness.dirty` in records written after the harness left the extension\'s repository); `runs no commit`: runs that record no harness commit.');
   L.push('- `price assumed`: some model in the run has no list price of its own and is priced as another model; Antigravity logs also lack cache-write counts.');
   L.push(`- \`not judged\` / \`judged N sets\`: no judge scores, or fewer than ${FEW_JUDGED_SETS} judged sets in the unit shown.`);
   L.push('- `model/level mismatch`: the records show a model or thinking level other than the definition\'s; `inferred field`: a configuration field no definition states (see the entry).');

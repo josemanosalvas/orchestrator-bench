@@ -257,7 +257,7 @@ For every pair configuration: its planner model alone and its executor model alo
 - `N trial(s)/task`: fewer than 5 counted runs per task (Terminal-Bench requires at least 5).
 - `N tasks`: fewer than 20 tasks.
 - `unequal trials`: tasks have different numbers of counted runs, so the run share and the task average differ.
-- `dirty N%`: share of counted runs made from a harness checkout with uncommitted changes (`versions.repo.dirty`); `runs no commit`: runs that record no harness commit.
+- `dirty N%`: share of counted runs made from a harness checkout with uncommitted changes (`versions.repo.dirty`, or `versions.harness.dirty` in records written after the harness left the extension's repository); `runs no commit`: runs that record no harness commit.
 - `price assumed`: some model in the run has no list price of its own and is priced as another model; Antigravity logs also lack cache-write counts.
 - `not judged` / `judged N sets`: no judge scores, or fewer than 10 judged sets in the unit shown.
 - `model/level mismatch`: the records show a model or thinking level other than the definition's; `inferred field`: a configuration field no definition states (see the entry).

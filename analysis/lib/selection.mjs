@@ -20,7 +20,10 @@
 //      if the decision to make it, or the choice of the task set it is evaluated
 //      on, depended on outcomes the same statistic includes. SWE-rebench counts
 //      first runs only; its post-hoc hard subset is a suite of its own that counts
-//      only runs made after it was chosen (REBENCH_HARD17).
+//      only runs made after it was chosen (REBENCH_HARD17). A planned run, whose
+//      trials per task were fixed in public before any of them ran
+//      (PLANNED_RUNS), is exempt from both: every planned trial counts in the
+//      suite it was planned for.
 //   5. Nothing else is filtered: not base_dirty, not versions.repo.dirty.
 //
 // The fixture study of 2026-11-29 predates the rule and has its own, stated in
@@ -59,6 +62,33 @@ export const HARD51_MIX = {
   arms: ['ext-pi-sonnet-luna-max', 'ext-pi-sol-luna-max', 'ext-pi-opus-medium-luna-max', 'base-pi-terra', 'ext-pi-opus-medium-terra-high', 'ext-pi-sol-sonnet-high', 'base-pi-luna-max', 'ext-pi-terra-luna-max', 'base-pi-sol'],
   selection: 'the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium',
 };
+
+/**
+ * Planned runs (records/SELECTION.md, rule 4): configurations whose trials per
+ * task were fixed in public before any of their runs started, so no trial was
+ * made because of an outcome. In the suite they were planned for, every
+ * planned trial counts: `firstRunOnly` keeps them all, and a post-hoc subset of
+ * the suite does not take them (they count there too, having been made after
+ * it was chosen). A row is planned when its configuration is one of `arms`, its
+ * rep is at most `trials`, and it started after `fixedAt`, the time the plan was
+ * posted. Rows of these arms outside that are counted by the suite's usual rule.
+ */
+export const PLANNED_RUNS = [
+  {
+    id: 'swe-rebench-r2', suite: 'swe-rebench',
+    arms: ['ext-pi-fable-medium-opus-high-r2', 'base-pi-fable-medium-r2', 'base-pi-r2'],
+    trials: 5, fixedAt: '2026-12-08T17:39:33Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/2',
+    description: 'Fable 5.2 (medium) planning with Opus 5.5 (high) executing, and both models alone, 5 trials on each of the 44 tasks',
+  },
+];
+/** The planned run an arm belongs to, or null. */
+export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;
+/** Whether a row is a planned trial of a planned run of this suite. */
+export function isPlanned(suite, r) {
+  const p = planOf(configKeyOf(r));
+  return Boolean(p && p.suite === suite.id && Number.isInteger(r.rep) && r.rep >= 1 && r.rep <= p.trials && r.started_at > p.fixedAt);
+}
 
 /**
  * The suites of the leaderboard. `records` is the published file; `include`
@@ -226,7 +256,8 @@ export const ownedBySubset = (spec, sub, r) => sub.tasks.has(taskOf(r)) && r.sta
  * `considered` are the rows chosen by rule 1 that the suite's allocation keeps (void included);
  * `counted` are those that are not void and not of a superseded fixture version, in file order.
  * `rerunRows` are the rows set aside by rule 1, with their kind; `outcomeDependent` the runs set
- * aside by the outcome-dependence rule, with a reason.
+ * aside by the outcome-dependence rule, with a reason. `planned` are the counted rows that
+ * are planned trials of this suite (PLANNED_RUNS), which the outcome-dependence rule keeps.
  */
 export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
   const suite = typeof suiteOrId === 'string' ? suiteById(suiteOrId) : suiteOrId;
@@ -247,18 +278,21 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
     considered = onTasks.filter((r) => ownedBySubset(spec, sub, r));
   }
   if (suite.subsets) {
-    // Runs made on a post-hoc subset after it was chosen are counted there, not in the full suite.
+    // Runs made on a post-hoc subset after it was chosen are counted there, not in the full suite,
+    // unless they are planned trials of the full suite.
     for (const spec of suite.subsets) {
       const sub = posthocSubset(spec, chosen);
-      for (const r of considered.filter((x) => ownedBySubset(spec, sub, x))) outcomeDependent.push({ row: r, reason: 'on-subset', subset: spec.id });
-      considered = considered.filter((x) => !ownedBySubset(spec, sub, x));
+      const moves = (x) => ownedBySubset(spec, sub, x) && !isPlanned(suite, x);
+      for (const r of considered.filter(moves)) outcomeDependent.push({ row: r, reason: 'on-subset', subset: spec.id });
+      considered = considered.filter((x) => !moves(x));
     }
   }
   if (suite.firstRunOnly) {
-    // Full-suite statistics use the first run of each configuration on each task.
-    const { first, later } = firstRuns(considered);
+    // Full-suite statistics use the first run of each configuration on each task, and every planned trial.
+    const later = firstRuns(considered).later.filter((r) => !isPlanned(suite, r));
+    const drop = new Set(later);
     for (const r of later) outcomeDependent.push({ row: r, reason: 'later-run' });
-    considered = first;
+    considered = considered.filter((r) => !drop.has(r));
   }
   let current = considered; let superseded = [];
   if (suite.fixtureRule) {
@@ -272,7 +306,8 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
   const lastOf = new Map(); for (const r of inSuite) lastOf.set(r.run_id, r);
   /** Run ids whose counted row is also their last row: the patch a judge saw (judging read the last row). */
   const judgeable = new Set(counted.filter((r) => lastOf.get(r.run_id) === r).map((r) => r.run_id));
-  return { suite, rows: inSuite, considered, counted, voided, superseded, outcomeDependent, rerunRows, neverAttempted, earlierRows, outside, judgeable };
+  const planned = counted.filter((r) => isPlanned(suite, r));
+  return { suite, rows: inSuite, considered, counted, voided, superseded, outcomeDependent, rerunRows, neverAttempted, earlierRows, outside, judgeable, planned };
 }
 
 /** Rule 3: a counted run's outcome, from its grade (`resolved`, or `pass` for fixtures). Timeouts and empty patches are graded, not dropped. */

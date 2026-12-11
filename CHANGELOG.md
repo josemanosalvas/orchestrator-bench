@@ -10,8 +10,11 @@ All notable changes to this repository are listed here. The format follows [Keep
 - An overview figure of the pipeline in the README, from tasks through the single and pair configurations, grading, records and analysis to the leaderboard: `docs/assets/overview-light.svg` and `docs/assets/overview-dark.svg`, chosen by the reader's colour scheme.
 - The tag `archive/pi-orchestrator-mode/fixture-study-2026-11-29`, at the commit `9df5d62`, which a removed tag used to hold. It keeps the two skill commits cited in `harness/config/arms.json` resolvable.
 
+- `PLANNED_RUNS` in `analysis/lib/selection.mjs`: runs whose trials per task were posted before any of them ran. On SWE-rebench every planned trial counts, where the leaderboard otherwise counts each configuration's first run on each task, and planned trials on the 17-task post-hoc subset stay in the full suite as well as counting on the subset (`records/SELECTION.md`, rule 4). The one planned run is the 5-trial run of #2. Its arms, `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2` and `base-pi-r2`, are now in `harness/swebench/arms.json`, as copies of the original arms under new ids. No published number changes until its records are published.
+
 ### Changed
 
+- When a pair's model alone matches two configurations of a suite, the leaderboard compares the pair with the one from its own planned run, or, for a pair outside any planned run, with the one outside any, and names the other. It used to stop with an error.
 - The model-selector routing study moved from `studies/model-selector-routing/` to `analysis/model-selector-routing/`, and `studies/` is gone. The `output` path in the manifests of its results changed with it; no data file changed.
 - The T3 runbook moved from `harness/docs/t3-runbook.md` to `docs/guides/t3-runs.md`, and the icon from `assets/icon.svg` to `docs/assets/icon.svg`. `harness/docs/` and `assets/` are gone.
 - The results block of the README is shorter: the ranked table of SWE-bench Pro, HARD-51, the counted summary of the pair-versus-single comparisons of the pairs that completed every task of their suite, and a link to `docs/leaderboard.md`. The table of those comparisons and the paragraph on the comparisons outside it left the README; the table was already in `docs/leaderboard.md`, which now also carries the counts that paragraph gave. No number changed.
@@ -26,6 +29,7 @@ All notable changes to this repository are listed here. The format follows [Keep
 
 ### Fixed
 
+- The leaderboard read the harness commit only from `versions.repo`, the layout of records written while one repository held the harness and the extension. Records from the current harness carry `versions.harness` and `versions.extension`, and would have been flagged as having no harness commit. Both layouts are read now (`recordVersions` in `harness/swebench/versions.mjs`), and an entry with records of the newer layout also lists their extension commits. The flag legend in `docs/leaderboard.md` names both fields.
 - The quickstart and the pull-request template said four tests need the extension; three do.
 - The quickstart and the README cloned the extension at its default branch, which had moved one commit past the commit CI pins. Both now check out the pinned commit, as `CONTRIBUTING.md` did, and a test fails when a document that clones the extension does not check out `EXTENSION_COMMIT` (#1).
 
