@@ -1,6 +1,8 @@
 # How a run is graded
 
-A **run** is one agent session on one task, made with one configuration. A **trial** is one counted run of a configuration on a task. This page says how a run turns into "resolved" or "not resolved", which runs do not count, and what the judged score is. The statistics built on top are in [analysis/README.md](../../analysis/README.md#statistics) and the rule that says which rows count is [records/SELECTION.md](../../records/SELECTION.md). Terms used below that the scripts call something else: a run is a "cell" in the scripts, a configuration's definition is an "arm", a run that does not count is "void", and a run made from a harness checkout with uncommitted changes is "dirty".
+A run is one session on one task with one configuration. The scripts call a run a `cell` and a configuration an `arm`. Each counted run is a trial.
+
+The [selection rules](../../records/SELECTION.md) exclude void runs. A dirty run used a harness checkout with uncommitted changes. See [statistics](../../analysis/README.md#statistics) for how the leaderboard combines trials.
 
 ## What the agent does
 
@@ -42,26 +44,32 @@ In the SWE suites, web tool calls are counted (`rules.web_calls` in a record) bu
 
 ## Which runs count
 
-The leaderboard counts one attempt per run id (a regrade of the same session replaces the earlier grade; a rerun after an infrastructure failure replaces the failure; of two real attempts the first counts), drops void runs, keeps failed runs, and sets aside outcome-dependent runs: a run does not count toward a statistic if the decision to make it, or the choice of its task set, depended on outcomes that statistic includes. It filters nothing else: not the dirty flag, not the commit, not the number of trials. Every set-aside row stays in the records, and the leaderboard lists the counts per suite. The rule is [records/SELECTION.md](../../records/SELECTION.md), implemented once in [`analysis/lib/selection.mjs`](../../analysis/lib/selection.mjs).
+For each run ID, count the first real attempt at its latest grade. A retry can replace an infrastructure failure. Failed attempts count. Void runs do not.
+
+If earlier results determined which tasks to repeat, the repeats cannot contribute to the same statistic. The [selection code](../../analysis/lib/selection.mjs) keeps all rows in the records and reports exclusions by suite. Commit, working tree status and trial count do not affect eligibility.
 
 ## Statistics
 
-Each run is one attempt (pass@1). Repeated runs of a task are trials and are reported as run: the leaderboard never takes the best of several. Repeats count only when the decision to make them did not depend on the outcomes being measured; repeats made only where earlier runs failed, or a task subset chosen from results, are counted separately or flagged. The resolved rate is given over runs and averaged over tasks, with a 95% interval that resamples tasks, so that the trials of one task stay together. A pair is compared with its planner alone and its executor alone on the tasks both ran, paired by task. The target for new entries is five trials per task, which is Terminal-Bench's minimum. Entries with fewer, with unequal trials, or with fewer than 20 tasks carry a flag. [analysis/README.md](../../analysis/README.md#statistics) defines all of it.
+Each run is one attempt (pass@1). The leaderboard reports the share of runs resolved and the average of each task's resolution rate. The latter gives each task equal weight. The [95% intervals](../../analysis/README.md#statistics) keep trials of the same task together.
+
+Pair comparisons use only tasks both configurations attempted. Flags identify fewer than five trials per task, unequal trial counts and fewer than 20 tasks.
 
 ## Cost
 
-Cost is an estimate: the tokens of each model request, priced at list prices from [`harness/config/prices.json`](../../harness/config/prices.json) (or [`harness/swebench/prices.json`](../../harness/swebench/prices.json) for the SWE-bench Pro style suites, which price request by request so that long-input prices apply). A model without a list price of its own is priced as another model, and the `price assumed` flag says so.
+The harness estimates cost from token counts and [list prices](../../harness/config/prices.json). The [SWE price table](../../harness/swebench/prices.json) applies per request to account for long inputs. `price assumed` means the estimate uses another model's rate.
 
 ## The judged score
 
-Resolved is a pass or fail on the tests. The judged score measures the patch itself. A panel of models scored each set of candidate patches for the same task without knowing which configuration wrote which, on a scale of 0 to 10 for correctness, scope, fit, readability, tests and overall (and completeness for the long tasks). The leaderboard shows the median overall score of a run across the judgements of its set, averaged over the sets the configuration appears in, with the number of sets. Only runs that resolved the task are judged, and scores from different judging units are not on one scale. [judging.md](judging.md) points to the details, and the flags say when a row has no judged score or few.
+For resolved runs, [blind judges](judging.md) score correctness, scope, fit, readability, tests and overall quality from 0 to 10. Long tasks also get a completeness score. The leaderboard averages each set's median overall score and shows the set count. Compare scores only within a judging unit.
 
 ## Relation to other benchmarks
 
-- **SWE-bench.** A task is resolved when the task's own tests pass, graded in the task's container, with one attempt per task. The repository layout and the `experiments` entries (a directory per entry named by date and configuration, with a metadata file, a README and a results file) follow its `experiments` repository, and the submission checklist is adapted from it. The unit differs: a configuration, not a model and an agent, with the planner and the executor as separate fields.
-- **SWE-bench Pro.** Its V2 tasks are the main task source, and the grader replays the patch in a fresh container of the task image and runs `tests/test.sh` unchanged, as its locked protocol does. Here the agent runs on the host with network access, and only the commands it runs through `sbx` are offline. Grading uses local Docker, not Modal. [harness/swebench/README.md](../../harness/swebench/README.md) lists every difference.
-- **Terminal-Bench and Harbor.** The target of five trials per task comes from Terminal-Bench. New tasks use the Harbor task directory. The runner, the records and the leaderboard are this repository's own, and no result here is a Terminal-Bench or Harbor result.
-- **Aider.** Its leaderboard has rows for an architect model paired with an editor model, and shows cost beside accuracy. A pair is one row here too.
-- **Inspect.** A reference for per-role usage and clustered intervals. No Inspect code is used.
+| Benchmark | What we use |
+|---|---|
+| SWE-bench | Container tests, experiment directories and the submission checklist. Our entries list the planner and executor separately. |
+| SWE-bench Pro | V2 task images and unchanged `tests/test.sh` in a fresh container. We grade locally with Docker. The host has network access, while `sbx` runs offline. See [protocol differences](../../harness/swebench/README.md). |
+| Terminal-Bench and Harbor | Five trials per task as a target and Harbor directories for new tasks. We use our own runner and leaderboard. |
+| Aider | One row per model pair, with cost beside accuracy. |
+| Inspect | Per-role usage and clustered intervals. We use our own implementation. |
 
 [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) lists each upstream and its licence.

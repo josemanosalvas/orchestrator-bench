@@ -1,16 +1,18 @@
 # Does a plan-execute pair beat one model working alone?
 
-Runs of 2026-12-05 to 2026-12-07 in Pi 1.7.0, on [SWE-bench Pro](../../../harness/swebench/README.md), SWE-rebench and [ProgramBench](../../../harness/programbench/README.md) tasks. "A → B" means A plans and B executes with the extension; "A alone" is the same harness with the loop off.
+The [December 8 corrections](#errata-2026-12-08-second-check) update the original tables below. On HARD-51, Opus paired with Sonnet resolved 149 of 152 attempts. Mean cost per run was $0.694 for the pair and $0.659 for Opus alone.
+
+We ran Pi 1.7.0 on [SWE-bench Pro](../../../harness/swebench/README.md), SWE-rebench and [ProgramBench](../../../harness/programbench/README.md) from December 5 to 7, 2026. In the tables, A → B means A plans and B executes. A alone uses the same setup with the loop off.
 
 ## Answer
 
-No pair was reliably better or cheaper than its planner working alone. Neither was choosing the model per task, nor a cheap model that explores first.
+No pair reliably beat its planner alone on quality or cost. Selecting a model per task or sending a cheaper model to explore first also showed no reliable advantage.
 
-1. **Use the strongest model alone.** Judged quality of the pair was equal or lower in every experiment, at about the same total cost.
-2. **To spend less, lower the thinking level before adding a second model.** Opus alone at medium cost 36% less than at high. The pair cost 8% more.
-3. **Use a pair only when the planner's quota is what runs out.** On single tasks the pair spent 20–35% less on the planner's model. In multi-message sessions it spent more.
+- Judges rated pairs at or below the planner alone at similar total cost.
+- Lowering Opus thinking from high to medium cut cost by 36%. Pairing Opus with an executor raised it by 8%.
+- Pairs spent 20–35% less on the planner model for single tasks, but more in multi-message sessions.
 
-One result points the other way and is not settled: on the 17 hardest tasks, pairs planned by Fable resolved more than Fable alone ([below](#fable-as-planner)).
+[Fable pairs](#fable-as-planner) solved more of the 17 selected hard tasks than Fable alone. That comparison covers only the selected tasks.
 
 ## Why
 
@@ -158,7 +160,7 @@ Three tasks, one run per cell: tests passed and cost. Opus at xhigh, Sonnet at h
 
 ## Errata (2026-12-08)
 
-Appended on 2026-12-08. The text above is unchanged. Each item was checked against the published records in [`records/`](../../../records/README.md), with the selection rule of [`records/SELECTION.md`](../../../records/SELECTION.md) as implemented in [`analysis/lib/selection.mjs`](../../../analysis/lib/selection.mjs) (last row per run id, void runs dropped).
+These corrections refer to the original December 7 tables. Each item was checked against the published records in [`records/`](../../../records/README.md), with the selection rule of [`records/SELECTION.md`](../../../records/SELECTION.md) as implemented in [`analysis/lib/selection.mjs`](../../../analysis/lib/selection.mjs) (last row per run id, void runs dropped).
 
 ### Confirmed wrong
 
@@ -186,7 +188,7 @@ Three figures the earlier check could not trace do follow from the records with 
 
 ## Errata (2026-12-08, second check)
 
-Appended after the items above, which are also left unchanged. The selection rule was revised on 2026-12-08 ([`records/SELECTION.md`](../../../records/SELECTION.md), rules 1 and 4): of two real attempts under one run id the first counts, and a run does not count toward a statistic if the decision to make it, or the choice of its task set, depended on outcomes the statistic includes. The first errata's "last row per run id" and its "HARD-51 and SWE-rebench resolved counts and costs ... reproduce" describe the earlier rule.
+The [revised selection rules](../../../records/SELECTION.md) count the first real attempt per run ID and exclude outcome-dependent repeats. The earlier checks used the last row per ID.
 
 - **The records are published ("The records behind these numbers are not published here", Limits).** They are published in [`records/`](../../../records/README.md), with the judges' scores in `records/judging/`; the errata above were checked against them.
 - **Opus → Sonnet on HARD-51 ("150 of 152", "$0.71").** Seven HARD-51 run ids were run a second time under the same id after a real attempt (six ended by a provider error, one by a removed sandbox container). The report counted the later attempt. With the first attempt counted, Opus → Sonnet resolved 149 of 152, not 150: `sbp-h51-tutanota-f373ac38-ext-pi-r3` left an empty patch in its first attempt and resolved in the second. Costs by the report's rule (mean of per-run means rounded to cents): Opus alone $0.66 (was $0.67), Opus → Sonnet $0.70 (was $0.71); plain means over runs $0.659 and $0.694. Opus → Luna max, Sonnet alone and the judged scores are unchanged.

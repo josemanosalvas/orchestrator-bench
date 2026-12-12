@@ -1,27 +1,30 @@
 # Analysis
 
-Code that turns the published records into numbers.
+Run `npm run build:leaderboard` to rebuild the experiment files, [leaderboard](../docs/leaderboard.md) and [README results](../README.md#results) from the published records. `npm run check:leaderboard` reports differences without writing files. `npm test` also checks the December 7 report's headline counts.
 
-| Path | What it does |
+| Module | Purpose |
 |---|---|
-| [`lib/selection.mjs`](lib/selection.mjs) | The selection rule of [records/SELECTION.md](../records/SELECTION.md): which rows count and what a counted run's outcome is. The only implementation of it. |
-| [`lib/configurations.mjs`](lib/configurations.mjs) | A configuration (scaffold, mode, planner and executor with thinking levels) from the arm definitions, checked against the records. |
-| [`lib/stats.mjs`](lib/stats.mjs) | The statistics defined below. |
-| [`lib/judged.mjs`](lib/judged.mjs) | Judged quality from `records/judging/`. |
-| [`lib/leaderboard.mjs`](lib/leaderboard.mjs), [`scripts/build-leaderboard.mjs`](scripts/build-leaderboard.mjs) | Build `experiments/`, [docs/leaderboard.md](../docs/leaderboard.md) and the results block of the [root README](../README.md) (the text between its two `leaderboard` comments; the rest of the README is written by hand). |
-| [`judging/`](judging/README.md) | The blind-judge councils that produced `records/judging/`. |
-
-`npm run build:leaderboard` regenerates every entry under `experiments/`, `experiments/leaderboard.json`, `docs/leaderboard.md` and the results block of `README.md` from `records/`; `npm run check:leaderboard` writes nothing and fails on any difference. `analysis/test/leaderboard.test.mjs` runs the same comparison in `npm test`, and `analysis/test/selection.test.mjs` pins the 2026-12-07 report's headline counts to what the selection code derives.
+| [selection](lib/selection.mjs) | Choose eligible runs and grades. |
+| [configurations](lib/configurations.mjs) | Compare arm definitions with observed models and thinking levels. |
+| [stats](lib/stats.mjs) | Calculate rates, costs and intervals. |
+| [judged](lib/judged.mjs) | Aggregate [blind judgements](judging/README.md). |
+| [leaderboard](lib/leaderboard.mjs) and [build script](scripts/build-leaderboard.mjs) | Render and check experiment files and tables. |
 
 ## Statistics
 
-Every number in the leaderboard is computed here, from counted runs only (the first real attempt of each run id at its last grade, void runs dropped, outcome-dependent runs set aside; see [records/SELECTION.md](../records/SELECTION.md)). Each suite's section in `docs/leaderboard.md`, its `set_aside` field in `leaderboard.json` and each entry's `set_aside` list how many rows were set aside and why.
+### Eligible runs
 
-**Units.** A *run* is one agent session on one task. A *task* is an upstream instance (or a fixture). *Trials per task* is the number of counted runs of a configuration on a task; the minimum, median and maximum are reported. Each run is one attempt (pass@1); repeated runs are counted as trials, never best-of-k. A repeat only counts as a trial if the decision to make it did not depend on outcomes the same statistic includes (below).
+A trial is one counted attempt on a task (pass@1). We use the latest grade for the first real attempt under each run ID. We exclude void runs and later attempts (`rerun-after-attempt`). Each suite and experiment reports exclusions under `set_aside`. Trial counts include the minimum, median and maximum per task.
 
-**Outcome-dependent runs.** A run may not count toward a statistic if the decision to make it, or the choice of the task set it is evaluated on, depended on outcomes that the same statistic includes. `selection.mjs` applies this per suite: on SWE-rebench, where second runs were made only on the 17 tasks none of the three 44-task configurations resolved first, full-suite statistics use each configuration's first run per task (`firstRunOnly`), except the trials of a planned run, whose trials per task were posted before any of its runs (`PLANNED_RUNS`), which all count; the 17-task subset is its own section (`swe-rebench-hard17`), not ranked, counting only runs started after the subset was chosen and none of the runs that chose it. A subset chosen from outcomes whose choosing configurations did not run on it again (the six tasks of the HARD-51 mixed-model screen, and Fable high's tasks inside the 17) keeps its rows but is flagged `post-hoc task set`, and no comparison sets a choosing configuration against a row on it. A later real attempt under the same run id (`rerun-after-attempt`) is set aside on the same ground. [records/SELECTION.md](../records/SELECTION.md#outcome-dependent-runs-what-was-checked-suite-by-suite) gives the evidence for every suite.
+A result cannot contribute to a statistic if earlier outcomes in that statistic determined whether to run it. The [selection rules](../records/SELECTION.md#outcome-dependent-runs-what-was-checked-suite-by-suite) document the evidence by suite.
 
-**Configuration.** Arm definitions are read the way each suite's runner read them (`harness/config/arms.json` plus the suite's arms file). Pi thinking levels come from the arm or the shared `pi` defaults, T3 levels from the arm's T3 target. The records' observed models and levels (Pi loop segments, usage rows) are compared with the definition, and any difference is reported as a mismatch. A field no definition states is listed under `inferred` with its source. In the session suite, the session kind and the scripted user are part of the configuration.
+- SWE-rebench counts the first run per task (`firstRunOnly`) unless the trial count was public in advance (`PLANNED_RUNS`). All planned trials count.
+- The three original configurations all missed the same 17 tasks on their first attempts. The unranked `swe-rebench-hard17` subset counts only runs after selection.
+- The six-task HARD-51 screen and Fable high's subset of the 17 carry the `post-hoc task set` flag. The configurations used to select those tasks did not rerun them, so we omit comparisons against them.
+
+### Configuration
+
+Each runner combines `harness/config/arms.json` with its suite's arms file. Pi uses the arm's thinking levels or shared defaults. T3 uses the target's levels. We check the definitions against Pi loop segments and usage rows, flag mismatches and list sources for `inferred` fields. Session configurations also specify the session kind and scripted user.
 
 **Resolved rate.**
 - *Over runs*: resolved runs divided by counted runs, the figure the reports give.
@@ -29,32 +32,40 @@ Every number in the leaderboard is computed here, from counted runs only (the fi
 - *95% interval*: Wilson when every task has exactly one run; otherwise a percentile bootstrap that resamples tasks with replacement, so that the trials of one task stay together. If every run resolved, or none did, the bootstrap has no spread and the interval is Wilson over tasks (one observation per task).
 - *Bootstrap*: 10,000 resamples, a fixed seed (20261208, combined with an FNV-1a hash of a label naming the quantity, so adding a quantity changes no other), percentile limits at 2.5% and 97.5%.
 
-**Cost.** *Mean cost per run* (entries, ranked and partial tables) is the plain mean of `usage.cost_usd_est` over counted runs, with the price table(s) the records name (`harness/config/prices.json` or `harness/swebench/prices.json`) and the number of runs priced at an assumed rate. The 2026-12-07 report averaged per-rep means rounded to cents for HARD-51 and the Fable rows; `reportRoundedCost` in `lib/stats.mjs` reproduces that rule for the pinning test only. *Δ cost per task* (pair-versus-single tables) is the mean over common tasks of the difference of each side's mean cost per run on that task, so tasks weigh equally whatever their number of runs.
+### Cost and time
 
-**Wall clock.** Median and mean of `wall_clock_ms` over counted runs.
+Mean cost per run averages `usage.cost_usd_est` across counted runs. Entries list the price tables and number of runs with assumed prices. The December 7 report averaged repetition means rounded to cents for HARD-51 and Fable. Only the regression test uses `reportRoundedCost` to reproduce that calculation.
 
-**ProgramBench score.** The mean share of hidden tests passed; resolved means every test passed.
+Wall time uses the median and mean of `wall_clock_ms`.
 
-**Judged quality.** Per judging unit (one council, or one round of the long council): for each set, the median `overall` score of a run across the set's valid judgements (every judge and order); then the mean over the sets the configuration appears in. The number of sets is always stated. When a configuration appears in several units, the row shows the unit with the most sets (ties: HARD-51, thinking screen, HARD-51 without reference, SWE-rebench, long rounds r1 to r4), and every unit is listed in the entry. Scores from different units used different rubrics and judges and are not compared across rows. This rule is the HARD-51 council's; the reports used a mean per set (SWE-rebench, thinking screen) or a mean over all judgements (long rounds), so those judged values here differ slightly from the report.
+### ProgramBench score
 
-**Coverage and ranking.** As on SWE-bench, only configurations that cover the whole task set are ranked. A configuration's coverage is the number of tasks with at least one counted run over the tasks in its task set. The task set is the suite, with two specifics: HARD-51 is the 51 tasks of `tasks/sets/hard-51.json`, and the session suite is split by session kind, vague requests (6 tasks) and scripted sessions (3 tasks), whose task lists do not overlap; the scripted user is a condition of the configuration, so configurations with different users on the same kind are ranked together. SWE-rebench is the 44 tasks in its records. The 17 tasks the Fable configurations ran (exactly the tasks none of the three 44-task configurations resolved in its first run) are a post-hoc subset drawn from results: a separate section, never ranked, listed with the task-set letters below. On HARD-51 the rows on the six tasks of the mixed-model screen are flagged `post-hoc task set`. Configurations with full coverage are ranked by the resolved rate over tasks, ties sharing a rank. The others are listed as partial coverage, not ranked, ordered by task count and then name, with a task-set letter: equal letters mean the same tasks, and partial rows are comparable only with rows of the same letter. `leaderboard.json` gives `ranked`, `rank` (null when not ranked), `coverage` and `task_set` for every entry, and each entry's `metadata.yaml` repeats them under `leaderboard`.
+The score averages the fraction of hidden tests passed. A solution must pass every test to count as resolved.
 
-**Pair versus single.** For every pair configuration, two comparisons in the same suite: (a) its planner model alone and (b) its executor model alone, each at the pair's thinking level for that model, in the matching single-model scaffold (Pi with the loop off for the Pi extension, Claude Code for the T3 skill, Antigravity for Antigravity), with the same session kind and user, and without a scout phase. Only an exact match is used; when there is none, the output says so and lists the near matches it did not use. On the tasks both configurations ran:
-- resolved: the mean over common tasks of (pair's resolved share − single's resolved share);
-- cost: the mean over common tasks of (pair's mean cost − single's mean cost);
-- judged: per judging unit, the mean over sets where both appear of the difference of set medians; the unit with most common sets is shown first;
-- each with a paired percentile bootstrap over tasks (or sets), and whether its 95% interval excludes zero. An interval of [0, 0] means the two were equal on every common task.
-- notes: every difference in conditions between the two sides that the model knows: a scaffold difference beyond the Pi loop switch (the T3 skill against plain Claude Code), the bash guard, model or level mismatches, inferred fields, assumed prices, different shares of runs from a dirty harness checkout, and judged units other than the one shown.
+### Judged quality
 
-Within each suite, comparisons where both sides have full coverage are listed first, then those where only the pair has, then the rest.
+Within each set, take the median `overall` score for a run across valid judges and candidate orders. Average those medians across sets. Each judging unit uses its own judges and rubric. A unit is one panel or one round of the long-task panel.
 
-**Flags** (stated next to the numbers in every entry):
-- fewer than 5 trials per task (Terminal-Bench's minimum);
-- fewer than 20 tasks;
-- tasks with unequal numbers of runs;
-- counted runs from a dirty harness checkout (`versions.repo.dirty`, or `versions.harness.dirty` in records written after the harness left the extension's repository), or with no harness commit recorded;
-- prices assumed for some model, and cost counters missing (Antigravity logs lack cache writes);
-- no judge scores, or fewer than 10 judged sets;
-- a model or thinking level in the records that differs from the definition;
-- configuration fields that had to be inferred;
-- a task set chosen from outcomes (`post-hoc task set`).
+Entries list every unit. The leaderboard shows the unit with the most sets. Ties follow this order: HARD-51, thinking screen, HARD-51 without reference, SWE-rebench, then long rounds r1 through r4.
+
+This follows the HARD-51 method. Earlier reports averaged scores within sets for SWE-rebench and the thinking screen. They averaged all judgements for long tasks.
+
+### Coverage and ranking
+
+Coverage counts tasks with at least one eligible run. Full coverage qualifies a configuration for ranking by mean task resolution rate. Ties share a rank.
+
+- HARD-51 uses `tasks/sets/hard-51.json`. SWE-rebench uses all 44 tasks in the records.
+- Sessions rank six vague requests separately from three scripted sessions. Different scripted users can share a ranking.
+- Partial results sort by task count, then name. Within a group, matching letters identify identical task sets.
+
+`leaderboard.json` and each entry's `metadata.yaml` report `ranked`, `rank` (null if unranked), `coverage` and `task_set`.
+
+### Pair versus single
+
+Compare each model alone at its original thinking level in the [matching scaffold](../docs/guides/configurations.md). Require the same suite, session kind and user, with no scout. Missing baselines list unused alternatives.
+
+Subtract the single-model result from the pair result. For resolution and cost, calculate each task's resolution rate and mean cost per run, then average differences across shared tasks. For judged quality, average differences in set medians within each unit. Show the unit with the most shared sets first.
+
+The paired bootstrap resamples shared tasks or judged sets. The table marks 95% intervals that exclude zero. An interval of `[0, 0]` indicates equal observed results on every shared task.
+
+Within each suite, full coverage on both sides comes first, followed by full coverage for the pair only, then partial pairs. Notes identify differences in run conditions. See the [flag definitions](../docs/leaderboard.md#flags) for thresholds and missing data.

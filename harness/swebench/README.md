@@ -1,11 +1,8 @@
-# SWE-bench Pro cells
+# Run SWE-bench Pro tasks
 
-Runs the benchmark's arms on [SWE-bench Pro V2](https://github.com/scaleapi/SWE-bench_Pro-os/tree/main/v2) tasks and grades the result with the task's own verifier.
+The runner copies the repository from a [SWE-bench Pro V2](https://github.com/scaleapi/SWE-bench_Pro-os/tree/main/v2) image to the host. Pi or Antigravity edits that copy. The agent runs `sbx <command>` in an offline container with the working directory mounted.
 
-1. The repository is copied out of the task image into a run directory, so Pi, and Antigravity through T3, edit it on the host like a fixture.
-2. The agent runs code with `sbx <command>`, in a container of the same image with the run directory mounted and no network.
-3. The patch is the difference between the tree at setup and the tree at the end.
-4. The patch is applied to a fresh container of the task image and `tests/test.sh` runs unchanged, as in the benchmark's `patch_replay`.
+The grader applies the final diff to a fresh container and runs the original `tests/test.sh` (`patch_replay`).
 
 ## Run
 
@@ -16,13 +13,13 @@ node swebench/sbp.mjs gate --set pilot-1     # reference patch resolves, empty p
 node swebench/sbp.mjs run-pi --arm ext-pi --task <id> --run-id <id>
 ```
 
-SWE-rebench tasks are converted from a Harbor export first; [docs/guides/tasks.md](../../docs/guides/tasks.md#swe-rebench-tasks) gives the commands, and `PLAN_EXECUTE_SBP_ROOT` then names the converted copy.
+For [SWE-rebench](../../docs/guides/tasks.md#swe-rebench-tasks), convert the Harbor export and point `PLAN_EXECUTE_SBP_ROOT` at the converted copy.
 
-T3 arms follow [the T3 runs guide](../../docs/guides/t3-runs.md), with `sbp.mjs prepare` and `sbp.mjs collect-t3` in place of `t3-cell.mjs prepare` and `collect`. Run `sbp.mjs install-sbx` once first: a T3 child gets T3's `PATH`, not the run's.
+For [T3 runs](../../docs/guides/t3-runs.md), run `sbp.mjs install-sbx` once because children inherit T3's `PATH`. Use `sbp.mjs prepare` and `sbp.mjs collect-t3` in place of the fixture commands.
 
-Arms are those of `config/arms.json` plus the planner/executor pairs in `arms.json` here. Costs use `prices.json` here, request by request, so long-input prices apply; `sbp.mjs reprice` recomputes them from each run's saved usage.
+The runner combines `config/arms.json` with this directory's `arms.json`. It applies `prices.json` per request to account for long inputs. Use `sbp.mjs reprice` to recalculate costs from saved usage.
 
-Records go to `sbp-results.jsonl` in the evals home; each run's `model.patch` and verifier logs stay in its results directory.
+Records go to `$PLAN_EXECUTE_EVALS_HOME/sbp-results.jsonl`. Each run keeps `model.patch` and verifier logs in its results directory.
 
 ## Differences from the benchmark's locked protocol
 

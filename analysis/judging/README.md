@@ -1,8 +1,8 @@
 # Blind patch-quality councils
 
-This directory holds the code that judged the patch quality of resolved runs: a panel of models scored each set of candidate patches without knowing which arm wrote which patch. Each published score is in `records/judging/<council>.jsonl`, one row per judgement. `records/README.md` describes the fields, and `harness/scripts/publish-records.mjs` writes the rows from the councils' state files.
+Model panels scored patches from resolved runs without knowing which configuration wrote each patch. [Published records](../../records/README.md#judging) contain one judgement per line in `records/judging/<council>.jsonl`. The publisher reads each panel's state files.
 
-The code was moved here from the private archive. The only change is how it finds its inputs: paths that used to be hard-coded now come from environment variables (`paths.py`). The rubrics (`*/rubric.py`) are byte-identical to the versions that ran. Each published row records its rubric's sha256.
+Only input paths changed when this code moved from the private archive. `paths.py` reads environment variables. Each record includes the SHA-256 hash of the original, unchanged `*/rubric.py`.
 
 | Directory | Council (`records/judging/`) | Candidates | Reference fix shown | Orders | Judges |
 |---|---|---|---|---|---|

@@ -1,8 +1,6 @@
 # Astra 6.3 on 12 SWE-rebench tasks
 
-December 13, 2026 · Exploratory pilot
-
-Astra 6.3 alone and Astra 6.3 paired with Sol resolved the same nine tasks. The Sol pair cost 27% less per attempt on average. On those nine tasks, the judges gave the pair a higher overall score on seven and a lower score on two. Opus was the only executor to resolve an additional task, Rapid-MLX #289.
+In the December 13 pilot, Astra 6.3 alone and Astra paired with Sol solved the same nine tasks. The pair cost an estimated 27% less per attempt. Judges preferred its patch on seven tasks and Astra's on two. Only the Opus pair also solved Rapid-MLX #289.
 
 ## Results
 
@@ -39,8 +37,12 @@ Both judges scored Sol above solo on average. The largest improvement among the 
 
 ## Protocol and limits
 
-We sampled 12 tasks with Python's `random.Random(20261212).sample(sorted(ids), 12)` from the 44 distinct task IDs in the [SWE-rebench records](../../../records/swe-rebench/results.jsonl). We used Pi 1.10.0, harness commit `a4ba57e` and pi-orchestrator-mode commit `7c0fdb1`. Solo models and planners ran at high thinking, as did Opus and Sol. Sonnet ran at medium. The [patch replay grader](../../guides/evaluation.md) ran each task's tests in a fresh container. We checked session errors because the harness recorded interrupted attempts as ordinary failures.
+We sampled 12 of the 44 [SWE-rebench tasks](../../../records/swe-rebench/results.jsonl) with Python's `random.Random(20261212).sample(sorted(ids), 12)`.
 
-Gemini 4 Neon and Claude Fable 5.2 used high reasoning and the [SWE-rebench rubric](../../../analysis/judging/reb/rubric.py). Each received the task and anonymized passing patches without a reference fix. The second shuffle moved every candidate to a different position. Each judge reviewed nine sets in one session per order and used file tools to read sets and write scores. The [original protocol](../../../analysis/judging/README.md) isolates each set in a fresh session without tools. Batching allows earlier sets to influence later judgements. The 208 assessments are repeated observations of nine tasks.
+- We used Pi 1.10.0, harness commit `a4ba57e` and pi-orchestrator-mode commit `7c0fdb1`. All models used high thinking except Sonnet, which used medium.
+- The [grader](../../guides/evaluation.md) replayed each patch in a fresh container. We checked session errors because interrupted attempts appeared as ordinary failures.
+- Gemini 4 Neon and Claude Fable 5.2 used high reasoning and the [SWE-rebench rubric](../../../analysis/judging/reb/rubric.py). They saw the task and anonymized passing patches without a reference fix. Every patch changed position in the second order.
+
+The [original protocol](../../../analysis/judging/README.md) isolates each set in a fresh session without tools. Here each judge reviewed all nine sets in one session per order, using file tools to read patches and write scores. Earlier sets could influence later judgements. The 208 assessments cover only nine tasks.
 
 This pilot is separate from the leaderboard. The CSVs omit task text, patches, transcripts and judge explanations.

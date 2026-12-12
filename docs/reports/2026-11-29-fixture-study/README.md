@@ -1,10 +1,10 @@
 # Fixture study, 2026-11-29
 
-The results section of the pi-orchestrator-mode README (lines 62 to 166 at a4a7605), where these results were first published.
+First published in the `pi-orchestrator-mode` README at `a4a7605`, lines 62 to 166.
 
 ## Results
 
-Four small tasks, three runs each, in five arms:
+We ran each of four tasks three times with five configurations.
 
 - `base-cc`: `claude-opus-5-5`, effort high, alone in Claude Code.
 - `skill-t3`: the skill in Claude Code. `claude-opus-5-5`, effort high, plans and delegates to `claude-sonnet-5-5`, effort medium.
@@ -12,11 +12,11 @@ Four small tasks, three runs each, in five arms:
 - `ext-pi`: the extension in Pi. `claude-opus-5-5`, thinking high, plans and `claude-sonnet-5-5`, thinking medium, executes.
 - `ref-agy`: Antigravity's Orchestrator mode (`gemini-pro-orchestrator-neon`), a reference for behaviour, not cost.
 
-Compare each workflow only with the baseline in its own harness: the harnesses differ in system prompt, tools and cache pricing. The full tables are in [`results.md`](results.md), rendered from [`results.jsonl`](../../../records/fixtures/2026-11-29/results.jsonl); the run log is [`NOTES.md`](NOTES.md).
+Compare configurations within each harness. System prompts, tools and cache prices differ. See the [tables](results.md), [records](../../../records/fixtures/2026-11-29/results.jsonl) and [run log](NOTES.md).
 
 ### What was run
 
-The T3 arms ran on 2026-11-29 and the counted Pi runs on 2026-12-03: 60 counted runs. The other 40 records are superseded, listed separately in the report and left out of every aggregate:
+We counted 60 runs and excluded 40 superseded runs. T3 ran on November 29 and Pi on December 3.
 
 | Runs | Superseded because |
 |---|---|
@@ -93,8 +93,8 @@ Means over the three runs, so that the parts add up. `node records/fixtures/2026
 | `invoicer` | $0.3136 | $0.2774 | -$0.0363 | $0.1713 | $0.0436 ($0.0387) | $0.0625 | $0 |
 | `feedpoll` | $0.1375 | $0.3152 | +$0.1777 | $0.1487 | $0.0537 ($0.0366) | $0.0183 | $0.0944 |
 
-1. The executor's first call read little from cache (see [Limitations](#limitations)) and wrote to cache means of 5.8k tokens on `bytefmt`, 15.5k on `invoicer` and 14.6k on `feedpoll`. That write was 27%, 14% and 12% of `ext-pi`'s mean cost on those tasks.
-2. Each `feedpoll` review took one call. Reviews cost a mean of $0.0944, 53% of the mean extra cost; $0.0801 of it was cache writes.
+1. The executor's first call wrote an average of 5.8k tokens to cache on `bytefmt`, 15.5k on `invoicer` and 14.6k on `feedpoll`. Those writes accounted for 27%, 14% and 12% of mean `ext-pi` cost, respectively.
+2. Each `feedpoll` review took one call and averaged $0.0944, or 53% of the extra cost. Cache writes accounted for $0.0801.
 
 ### Larger tasks
 
@@ -102,8 +102,7 @@ On SWE-bench Pro, SWE-rebench and ProgramBench tasks, no pair was reliably bette
 
 ### Limitations
 
-- **No task here has a long execution phase,** the case the split is meant for.
-- **The skill has been edited since these runs,** and the edits have not been run.
-- **Edit detection is a heuristic over the command text.** Its known limits are listed above `commandMutates` in [`harness/lib/events.mjs`](../../../harness/lib/events.mjs). Only the question fixture also checks that the workspace is unchanged.
-- **The ask is judged by a pattern matcher.** The final message of every published `feedpoll` run was also read by hand, and each was judged a genuine ask.
+- None of the tasks required a long execution phase. The study predates later changes to the skill.
+- [Edit detection](../../../harness/lib/events.mjs) relies on command text. Only the question fixture also checks for workspace changes.
+- A pattern matcher checks whether the agent asked for a decision. Manual review confirmed every published `feedpoll` request.
 - **Cache carried over between Pi cells.** The first call of every cell but the first in each arm read 1.4k to 1.9k tokens from a cache entry written before the cell started. Pricing those reads as five-minute cache writes moves the `ext-pi` to `base-pi` ratios of mean cost from 0.95, 0.93, 0.88 and 2.29 to 0.99, 1.01, 0.91 and 2.28. The T3 records were not examined for the same effect.

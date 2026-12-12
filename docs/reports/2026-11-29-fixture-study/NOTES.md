@@ -4,9 +4,7 @@ Run log for the [results](README.md#results). Times are UTC.
 
 ## The `invoicer` prompt
 
-The `invoicer` prompt said that CSV line rows hold "the line's `discountCents`". The hidden test expects that amount formatted like the other amount columns: `1.00`, not `100`. The prompt now says so.
-
-The correction was made after the T3 runs and before the Pi runs. All ten T3 `invoicer` runs used the earlier wording, and all ten formatted the amount correctly anyway.
+The original prompt named `discountCents` without specifying CSV formatting. The hidden test expects `1.00` for 100 cents. All ten T3 runs used the correct format. We clarified the prompt before the Pi runs.
 
 ## The Pi runs
 

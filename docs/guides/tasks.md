@@ -1,6 +1,6 @@
 # Tasks
 
-A **task** is one unit of work given to an agent: a statement, a repository state, and tests or checks that grade the result. A **suite** is a set of tasks with one grading rule. This page lists the suites, says where their tasks come from and what the repository holds of them, states the task format decision, and says how to add a source.
+A task gives the agent a problem and a starting repository. Tests or checks grade the result. Tasks in a suite share a grading rule.
 
 ## Suites
 
@@ -14,31 +14,23 @@ A **task** is one unit of work given to an agent: a statement, a repository stat
 | `programbench` | 3 | ProgramBench (Meta), checkout at commit `895f659`, with the baseline task text of mini-swe-agent at `04d809c`. The tasks are tty-clock, dupl and code-minimap | `harness/programbench/pb.mjs` | `programbench eval` |
 | `fixtures` | 4 | [`tasks/fixtures/`](../../tasks/fixtures/): `bytefmt`, `feedpoll`, `hitwindow`, `invoicer`, written for the study of 2026-11-29 and pinned by hash in [`records/fixtures/2026-11-29/stimuli.sha256`](../../records/fixtures/2026-11-29/stimuli.sha256) | `harness/scripts/run-pi-cell.mjs`, `harness/scripts/t3-cell.mjs` | Fixture checks |
 
-The task counts, the records files and the number of entries per suite are in [experiments/README.md](../../experiments/README.md). How each grading rule works is in [evaluation.md](evaluation.md).
+See [experiment counts](../../experiments/README.md) and [grading rules](evaluation.md).
 
 ## What the repository holds, and what it must not
 
-The repository holds:
+Commit [task IDs and sources](../../tasks/sets/), original tasks and record metadata such as sizes and SHA-256 hashes.
 
-- the id lists in [`tasks/sets/`](../../tasks/sets/) (`hard-51.json`, `pilot-1.json`, `swe-rebench.json`, and the two subsets chosen from outcomes, `swe-rebench-hard17.json` and `hard51-mix-6.json`), each with its source and purpose;
-- the tasks written for this benchmark (`tasks/long/`, `tasks/session/`, `tasks/fixtures/`);
-- per-run sizes and sha256 hashes in the records.
+Keep upstream checkouts and images [outside the repository](quickstart.md#what-you-need). Never commit upstream prompts, tests or reference patches. Model patches, test output, transcripts and judge replies can also contain [licensed material](../../THIRD_PARTY_NOTICES.md). Omit them from files and records.
 
-It must not hold any of the following, in the tree or in a record:
-
-- the statement, the tests or the reference patch of an upstream task. The public SWE-bench Pro tasks come from open-source repositories, most of them under GPL-3.0 or AGPL-3.0, and the licence of the SWE-rebench task content was not verified ([THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md));
-- a model's patch, test output, a transcript or a judge's reply, all of which quote or paraphrase task text;
-- task images, or checkouts of an upstream task source. They live outside the repository and are found through the environment variables in the [quickstart](quickstart.md#what-you-need).
-
-The leak check and the published-records tests refuse long strings and the shapes that would carry such text (`node harness/scripts/check-leaks.mjs --all`).
+Run `node harness/scripts/check-leaks.mjs --all` to check for long strings and other possible leaks.
 
 ## Task format
 
-**The format going forward is the Harbor task directory**, the format Terminal-Bench 2 and SWE-bench Pro V2 use. Our runner stays the Node harness. Replacing it with Harbor's runner, and exporting records in Harbor's result and trajectory formats, are deferred. New task sources arrive as Harbor task directories or through an existing Harbor adapter.
+Use [Harbor](https://github.com/harbor-framework/harbor) directories for new sources. The Node runner reads these files directly and writes its own records.
 
-A Harbor task is a directory with an `instruction.md` (the prompt), a `task.toml` (name, timeouts, the environment's image and limits), an `environment/` directory or an image reference, `tests/test.sh` (which writes the reward, 1 or 0, to `/logs/verifier/reward.txt`), and `solution/solve.sh` for the reference solution. The details are in [Harbor's documentation](https://github.com/harbor-framework/harbor).
+A Harbor task includes `instruction.md`, `task.toml`, an image or `environment/`, and a reference solution in `solution/solve.sh`. The verifier in `tests/test.sh` writes 1 or 0 to `/logs/verifier/reward.txt`.
 
-What our runner reads from a task directory today ([`harness/swebench/tasks.mjs`](../../harness/swebench/tasks.mjs)):
+The [task loader](../../harness/swebench/tasks.mjs) reads the following fields.
 
 | In the task | Used for |
 |---|---|
@@ -61,14 +53,17 @@ How far each local task kind is from a Harbor task, as of version 0.1.0:
 
 ## SWE-rebench tasks
 
-A Harbor export of `swe-rebench/swe-rebench-leaderboard` is not in the layout the runner reads. Its task directories have no `instance_` prefix; its `task.toml` names no image, because `environment/Dockerfile` builds one from a prebuilt `swerebench/...` image (adding `uv` and `/logs`); its memory limit is `memory = '8G'`, not `memory_mb`; the reference patch is a here-document inside `solution/solve.sh`; and `instruction.md` is the bare issue text, without the sentence naming the repository's path, which the runner replaces with "the project directory" and refuses to run without. [`harness/swebench/rebench.mjs`](../../harness/swebench/rebench.mjs) writes a converted copy of each task and builds its image, as the recorded runs had them:
+The [converter](../../harness/swebench/rebench.mjs) adapts Harbor tasks for the runner. It adds the `instance_` prefix, converts memory limits to `memory_mb`, extracts the reference patch from `solution/solve.sh` and builds each image.
 
-- **Task text.** ``A code repository is available in the `/testbed` directory. Your task is to make the changes necessary to resolve the following issue:``, a blank line, then the issue text, trimmed, with CRLF line endings made LF (3 of the 44 tasks have them), ending with one newline.
-- **Image.** The Harbor `environment/Dockerfile` with one line added at the end, `ENV PATH=/opt/conda/envs/testbed/bin:$PATH`. The prebuilt image puts the base interpreter first on `PATH`; this puts the task's Python environment first, so `python` under `sbx` is the interpreter that has the project installed. The converted task's `environment/` holds that Dockerfile.
+To match the recorded runs, it normalises line endings to LF, trims the issue text and adds a final newline. It inserts this prompt before the issue, followed by a blank line.
 
-The converter leaves the Harbor `task.toml` and `instruction.md` beside the new ones as `task.harbor.toml` and `instruction.harbor.md`. Nothing it writes is in this repository. The repository's maintainer compared an earlier version of this converter with the conversion the recorded runs used, a private script, on all 44 tasks. The task text and image above are as that conversion makes them; `cpus`, `memory_mb`, both timeouts, the reference patches and the task ids already matched. The image names and the output layout differ, which does not change a run.
+> A code repository is available in the `/testbed` directory. Your task is to make the changes necessary to resolve the following issue:
 
-The records do not name the version of the dataset their runs downloaded. All 44 tasks of [`tasks/sets/swe-rebench.json`](../../tasks/sets/swe-rebench.json) are in the version below, and the two versions in Harbor's registry hold the same files. With Docker usable by your user and Harbor installed (`pipx install harbor`, version 0.28.0 here), from the root of this repository:
+The runner replaces the path with "the project directory". The converter appends `ENV PATH=/opt/conda/envs/testbed/bin:$PATH` to Harbor's Dockerfile so `sbx` uses the project's Python interpreter. It saves the originals as `task.harbor.toml` and `instruction.harbor.md`.
+
+The records omit the dataset version. Both Harbor registry versions contained the same files, including [all 44 tasks](../../tasks/sets/swe-rebench.json). A comparison with the original private converter confirmed matching task IDs, CPU and memory limits, timeouts and reference patches. Image names and output paths differ.
+
+Install Harbor with `pipx install harbor` (tested with 0.28.0). Check that your user can run Docker. From the repository root, download the dataset and build the selected images.
 
 ```sh
 harbor download "swe-rebench/swe-rebench-leaderboard@sha256:c90d7716b4ab56bd545dd31af46a808ff3ce44c0537fba041524c5dad353a159" -o ~/.cache/sbp/harbor
@@ -81,11 +76,11 @@ The download holds all 860 tasks of the dataset (73 MB); the build pulls one ima
 
 ## Adding a task source
 
-1. **Get the tasks as Harbor task directories.** Use an existing Harbor adapter for the source if there is one, or write one. Keep the output outside this repository.
-2. **Check the licence.** Read the source's licence and, for task content derived from other repositories, theirs. Add what you find to [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md), and write "not verified" for what you could not establish.
-3. **Prove the tasks are solvable and gradable.** The reference patch resolves each task and an empty patch does not. The `gate` command of `harness/swebench/sbp.mjs` does this for the tasks of a set ([harness/swebench/README.md](../../harness/swebench/README.md#run)); it needs Docker and the upstream checkout, and was not run for this page. Running Harbor's own `oracle` and `nop` agents on the same tasks and requiring the same rewards from our runner is the check we want and have not yet done.
-4. **Commit only the ids.** Add `tasks/sets/<name>.json`, with `name`, `purpose`, `source` (benchmark, repository, commit, list) and `tasks`, as in [`hard-51.json`](../../tasks/sets/hard-51.json). Tasks you wrote yourself may go under `tasks/<kind>/` if they contain no upstream text.
-5. **Define how the suite is run and read.** Add the arms the suite uses (see [configurations.md](configurations.md)), and an entry in `SUITES` of [`analysis/lib/selection.mjs`](../../analysis/lib/selection.mjs) and in `SUITE_INFO` of [`analysis/lib/leaderboard.mjs`](../../analysis/lib/leaderboard.mjs), with the records file, the number of tasks and the grading rule. This is a code change with tests.
-6. **Run, publish, rebuild.** Runs go through the harness, the records through the publish script ([records.md](records.md)), and the entries and the leaderboard come from `npm run build:leaderboard`.
+Open an issue first to agree on schema and publisher changes.
 
-Open an issue before you start: a new source changes the schemas and the publish script, so the maintainer needs to agree on its shape.
+1. Use or write a Harbor adapter. Keep converted tasks outside the repository.
+2. Check licences for the dataset and its source repositories. Add them to [third-party notices](../../THIRD_PARTY_NOTICES.md). Mark unknown licences "not verified".
+3. With Docker and the upstream checkout, run [`gate`](../../harness/swebench/README.md#run). Each reference patch must pass and each empty patch must fail. We have yet to compare the rewards with Harbor's `oracle` and `nop` agents.
+4. Add task IDs to `tasks/sets/<name>.json` following [hard-51.json](../../tasks/sets/hard-51.json). Only original tasks free of upstream text belong in `tasks/<kind>/`.
+5. Define the [arms](configurations.md). Register the records file, task count and grading rule in [`SUITES`](../../analysis/lib/selection.mjs) and [`SUITE_INFO`](../../analysis/lib/leaderboard.mjs). Add tests.
+6. Run the suite, [publish the records](records.md) and run `npm run build:leaderboard`.

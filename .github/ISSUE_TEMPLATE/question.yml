@@ -6,7 +6,7 @@ body:
     id: question
     attributes:
       label: Your question
-      description: Say which page or table you read, so the answer can point at the gap.
+      description: Link the page or table and describe what was unclear.
     validations:
       required: true
   - type: checkboxes

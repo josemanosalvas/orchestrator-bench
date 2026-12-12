@@ -1,19 +1,8 @@
 # Quickstart
 
-This page takes you from a clone to an offline run of one configuration. Each command below was run as written.
-
 ## What you need
 
-| For | You need |
-|---|---|
-| The tests without the extension, rebuilding the leaderboard, `simulate.mjs` | Node 22.13.0 or later and git. The repository has no dependencies to install. |
-| The three tests and the offline run that load the extension, and any run of Pi | Node 22.19.0 or later (Pi's requirement, in the extension's `package.json`), and a checkout of the extension under test, with its dependencies installed, named by `PI_ORCHESTRATOR_MODE_DIR`. |
-| A run on real models | Credentials for the models in the configuration; `rg` and `fd` on the path (the runner refuses a real Pi cell without them); Docker for the task images. |
-| SWE-bench Pro, SWE-rebench, long and session tasks | A checkout of the task source, named by `PLAN_EXECUTE_SBP_ROOT` (default `~/.cache/sbp/SWE-bench_Pro-os`). The long and session tasks are read from `tasks/long` and `tasks/session`, and the SWE-rebench tasks from a converted Harbor export ([tasks.md](tasks.md#swe-rebench-tasks)). See [harness/swebench/README.md](../../harness/swebench/README.md). |
-| ProgramBench | Checkouts of ProgramBench and mini-swe-agent under `PLAN_EXECUTE_PB_HOME` (default `~/.cache/pb`), and `uvx` for the grader. See [harness/programbench/README.md](../../harness/programbench/README.md). |
-| Claude Code and Antigravity configurations | T3 Code, driven by an agent as in [the T3 runs guide](t3-runs.md). |
-
-Run state (run directories, results, archives) lives outside the repository, in `PLAN_EXECUTE_EVALS_HOME` (default `~/.cache/workspaces`). The harness refuses a directory inside the repository.
+Use Git and Node.js 22.13.0 or later. The core tests, leaderboard and fixture grader need no extra packages. To run Pi offline, use Node.js 22.19.0 or later.
 
 ## 1. Clone and test
 
@@ -23,9 +12,11 @@ cd orchestrator-bench
 npm test
 ```
 
-Three tests are skipped without the extension, that is, when `PI_ORCHESTRATOR_MODE_DIR` is not set.
+If `PI_ORCHESTRATOR_MODE_DIR` is unset, the test runner skips three extension tests. You can still run steps 3 and 4.
 
 ## 2. Add the extension
+
+Use the [extension commit pinned in CI](../../CONTRIBUTING.md#updating-the-pinned-extension-commit). Once you set the variable, the three tests fail if the extension is missing or Pi cannot start.
 
 ```sh
 git clone https://github.com/josemanosalvas/pi-orchestrator-mode.git ../pi-orchestrator-mode
@@ -35,11 +26,7 @@ export PI_ORCHESTRATOR_MODE_DIR=$PWD/../pi-orchestrator-mode
 npm test
 ```
 
-The second command checks out the commit of the extension that CI tests against, the one [CONTRIBUTING.md](../../CONTRIBUTING.md#updating-the-pinned-extension-commit) pins. The extension's `main` can be ahead of it. To try another commit, check that one out instead; the tests are known to pass at the pinned commit only.
-
-Use Node 22.19.0 or later for this step. On an older Node, Pi does not start, and with the variable set the three tests fail instead of skipping.
-
-The harness takes the extension's entry point and test provider from this checkout, and records the checkout's commit, whether it was clean, and the hashes of its prompt files in every run record.
+The harness loads the extension and test provider from this checkout. Each run records the commit, working tree status and prompt hashes.
 
 ## 3. Rebuild the leaderboard
 
@@ -52,7 +39,7 @@ The first command rewrites `experiments/`, `docs/leaderboard.md` and the results
 
 ## 4. Grade a hand-made solution
 
-Every fixture ships solutions, one that passes and some that fail on purpose. `simulate.mjs` sets up a run, applies a solution and grades it:
+Each fixture includes a passing solution and deliberate failures. Store runs outside the repository. The harness rejects paths inside it and defaults to `~/.cache/workspaces`.
 
 ```sh
 export PLAN_EXECUTE_EVALS_HOME=$(mktemp -d)
@@ -63,7 +50,7 @@ The output lists each check of the fixture and whether it passed. `ls tasks/fixt
 
 ## 5. Run a configuration offline
 
-The next command runs the `ext-pi` configuration (Pi with the plan-execute extension, loop on) on the `bytefmt` fixture. The models are replaced by a scripted stand-in (`--faux`), so no credentials are needed and nothing is billed. Everything else is as in a real run: a fresh run directory, Pi started by the harness, the transcript collected and graded, and one record appended to `$PLAN_EXECUTE_EVALS_HOME/results.jsonl`.
+Run Pi with the plan-execute loop on. `--faux` supplies scripted model replies, so the run costs nothing and needs no credentials. The harness grades the transcript and appends one record to `$PLAN_EXECUTE_EVALS_HOME/results.jsonl`.
 
 ```sh
 node harness/scripts/run-pi-cell.mjs --arm ext-pi --fixture bytefmt --run-id smoke-1 \
@@ -75,4 +62,11 @@ It ends with a line of the form `smoke-1: PASS; exit done; ...`. Use `--arm base
 
 ## 6. Run on real models
 
-The step is the same command without `--faux`, for a fixture, or `harness/swebench/sbp.mjs run-pi` for a SWE-bench Pro style task, with an arm from [`harness/config/arms.json`](../../harness/config/arms.json) or the suite's arms file. It needs the things in the table above. It was not run for this page, because it spends money. [Configurations](configurations.md) says how a run becomes a leaderboard entry, and [harness/swebench/README.md](../../harness/swebench/README.md) and [harness/programbench/README.md](../../harness/programbench/README.md) give the commands for each task source.
+Real runs incur charges. Configure model credentials and put `rg` and `fd` on your path. For a fixture, omit `--faux` and its filename. Choose an arm from [arms.json](../../harness/config/arms.json) or the suite's arms file.
+
+For tasks with Docker images, install Docker and follow the relevant guide.
+
+- [SWE-bench Pro](../../harness/swebench/README.md) uses `PLAN_EXECUTE_SBP_ROOT`, which defaults to `~/.cache/sbp/SWE-bench_Pro-os`. Long and session tasks live in `tasks/long` and `tasks/session`. [SWE-rebench](tasks.md#swe-rebench-tasks) uses a converted Harbor export.
+- [ProgramBench](../../harness/programbench/README.md) needs `uvx` and checkouts of ProgramBench and mini-swe-agent under `PLAN_EXECUTE_PB_HOME`, which defaults to `~/.cache/pb`.
+
+For Claude Code or Antigravity, follow the [T3 guide](t3-runs.md). To submit results, [plan the configuration](configurations.md) before the first run.

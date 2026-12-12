@@ -1,10 +1,10 @@
 # Contributing
 
-Bug reports, corrections, new configurations, new task sources and fixes are welcome. For anything larger than a fix, open an issue first with the template that fits: bug, question or new configuration.
+For changes beyond a fix, open an issue first. Follow the guides for [new configurations](docs/guides/configurations.md) and [task sources](docs/guides/tasks.md#adding-a-task-source). Check [what you can commit](docs/guides/tasks.md#what-the-repository-holds-and-what-it-must-not) before sharing data.
 
 ## Run the checks
 
-You need Node 22.13.0 or later, or 22.19.0 or later for the runs that set `PI_ORCHESTRATOR_MODE_DIR`, because Pi requires it. A pull request is expected to pass `npm test` without and with the extension, at the commit CI uses:
+Run the tests with and without the pinned extension. The core tests need Node.js 22.13.0 or later. Pi needs 22.19.0 or later.
 
 ```sh
 npm test
@@ -16,43 +16,38 @@ npm run check:leaderboard
 node harness/scripts/check-leaks.mjs --all
 ```
 
-Without `PI_ORCHESTRATOR_MODE_DIR`, the three tests that need the extension are skipped. With it, they fail instead of skipping if the extension or a Pi that starts is missing.
+Three tests skip when `PI_ORCHESTRATOR_MODE_DIR` is unset. If set, the checkout must contain a working Pi installation.
 
 ## Generated files
 
-Do not edit these by hand. Each is written by a script, and a test fails when the committed file differs from what the script produces.
+Run `npm run build:leaderboard` to update `experiments/`, `docs/leaderboard.md` and the results block in `README.md`. Tests compare the committed files with freshly generated output.
 
-| Files | Script | After a change, run |
-|---|---|---|
-| `experiments/**`, `docs/leaderboard.md`, and the block between the two `leaderboard` comments in `README.md` | `analysis/scripts/build-leaderboard.mjs` | `npm run build:leaderboard` |
-| `records/**`, `analysis/model-selector-routing/results/**` | `harness/scripts/publish-records.mjs`, from a private archive | Not run by contributors. See [docs/guides/records.md](docs/guides/records.md). |
-
-## Propose a configuration or a task source
-
-Open a "new configuration" issue, then follow [docs/guides/configurations.md](docs/guides/configurations.md). For a task source, follow [docs/guides/tasks.md](docs/guides/tasks.md#adding-a-task-source); that page also lists [what must not be committed](docs/guides/tasks.md#what-the-repository-holds-and-what-it-must-not).
+Only the maintainer can regenerate [records](docs/guides/records.md) and `analysis/model-selector-routing/results/` from the private archive.
 
 ## Updating the pinned extension commit
 
-CI has two jobs ([.github/workflows/check.yml](.github/workflows/check.yml)). The first runs without the extension. The second checks out `josemanosalvas/pi-orchestrator-mode` at the commit named by `EXTENSION_COMMIT`, the one variable at the top of the workflow, installs its dependencies, and runs `npm test` with `PI_ORCHESTRATOR_MODE_DIR` set.
-
-To move the pin:
+The [CI workflow](.github/workflows/check.yml) pins the extension for tests. Each benchmark run records the commit it actually used.
 
 1. Check out the new commit of the extension and run `npm ci` in it.
 2. Run `PI_ORCHESTRATOR_MODE_DIR=<checkout> npm test` here and fix what fails.
-3. Change `EXTENSION_COMMIT`, and the same commit in the `checkout` line of this file, the README and the quickstart. A test fails while a document names another commit.
-4. Say in the pull request why the pin moved.
+3. Update `EXTENSION_COMMIT` in the workflow and the checkout commands here and in the [quickstart](docs/guides/quickstart.md). Tests check that the pins match.
+4. Explain the update in the pull request.
 
-The pin affects the tests only. Each run record names the extension commit that run used.
+## Maintainer checks before pushing
 
-## For the maintainer: what the leak check does not cover
+The leak check scans records and tracked files. Inspect untracked files before adding them. Check commit messages with `git log --branches --tags --format=%B` and annotated tags with `git cat-file -p <tag>`. Review history separately.
 
-`node harness/scripts/check-leaks.mjs --all` reads the published records and the files that git tracks. It does not read git history, commit messages or tag messages, and it does not read untracked files until they are added. Check those by hand before a push: `git log --branches --tags --format=%B` and `git cat-file -p <tag>` for each annotated tag, looking for home paths, e-mail addresses, UUIDs, host or user names, and the identifiers a tool put in a message (a worktree, thread or session id). Private names are never read from a file: pass them for the run, for example `ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mjs --all`.
+Look for home paths, email addresses, UUIDs, host and user names, and worktree, thread or session IDs. Supply private names through the environment only.
+
+```sh
+ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mjs --all
+```
 
 ## Pull requests
 
-- Keep a change to one subject. Plain commit messages, in the imperative.
+- Keep each pull request focused. Write commit messages in the imperative.
 - Add or update a test for a change in behaviour. Do not weaken the leak check or the link check to make a change pass.
-- Every command written in a document must be one that was run. Every relative link must resolve: `npm test` checks them.
+- Run every command you document. `npm test` checks relative links.
 - Record the change in [CHANGELOG.md](CHANGELOG.md) under "Unreleased".
 
 By contributing you agree that your contribution is licensed under the MIT licence of this repository ([LICENSE](LICENSE)).

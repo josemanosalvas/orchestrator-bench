@@ -4,15 +4,15 @@
 
 ## Checks
 
-- [ ] `npm test` passes without `PI_ORCHESTRATOR_MODE_DIR`.
-- [ ] `npm test` passes with `PI_ORCHESTRATOR_MODE_DIR` set to the extension checkout (see CONTRIBUTING.md), or this change cannot affect the three extension tests.
-- [ ] `npm run check:leaderboard` passes. If records or the generator changed, I ran `npm run build:leaderboard` and committed the result.
-- [ ] `node harness/scripts/check-leaks.mjs --all` reports no leak.
-- [ ] No upstream task text, gold patch, test, model patch, transcript or judge reply is added.
-- [ ] Every command I wrote in a document is one I ran, and every relative link resolves.
-- [ ] CHANGELOG.md has a line under "Unreleased".
+- [ ] `npm test` passes without the extension.
+- [ ] Tests pass with the pinned extension, or this change cannot affect the three extension tests.
+- [ ] `npm run check:leaderboard` passes. I committed any regenerated files.
+- [ ] `node harness/scripts/check-leaks.mjs --all` reports no leaks.
+- [ ] I excluded upstream tasks, tests, patches, transcripts and judge replies.
+- [ ] I ran the documented commands and checked relative links.
+- [ ] I updated "Unreleased" in CHANGELOG.md.
 
-## For a new configuration or records
+## New configurations or records
 
-- [ ] I followed the submission checklist in docs/guides/configurations.md.
-- [ ] Trials per task, harness commit and extension commit are stated, with whether either working tree was clean.
+- [ ] I followed the checklist in docs/guides/configurations.md.
+- [ ] I listed trials per task, both commits and any uncommitted changes.

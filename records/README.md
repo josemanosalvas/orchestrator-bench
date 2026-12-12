@@ -1,14 +1,6 @@
 # Published records
 
-Every run record behind the reports in `docs/reports/`, plus the scores of the blind judges. The files are generated from the private run archive by `harness/scripts/publish-records.mjs`, and the script produces the same bytes each time it runs. Do not edit them by hand. To regenerate them, run:
-
-```sh
-ORCHESTRATOR_BENCH_ARTIFACTS=<archive> node harness/scripts/publish-records.mjs --write   # or --check
-```
-
-`--check` writes nothing and exits 1 if any file on disk differs from what the archive produces.
-
-Nothing is filtered out. Void runs, failed runs and superseded rows (other grades of the same attempt, and other attempts under the same run id) are all published, in the order they appear in the source file. Which rows the reports count is a separate step, described in [SELECTION.md](SELECTION.md) and implemented in [`analysis/lib/selection.mjs`](../analysis/lib/selection.mjs).
+The [publisher](../harness/scripts/publish-records.mjs) preserves source order, including failures, void runs, earlier grades and repeat attempts. The [selection rules](SELECTION.md) determine which rows count. See the [records guide](../docs/guides/records.md) for local checks and regeneration from the private archive.
 
 ## Suites
 

@@ -1,6 +1,6 @@
 # Model-selector routing
 
-This study asks whether a model that reads only a task's text can tell which tasks need the strong model. Each selector model (`selector.py`) receives the task text exactly as the agents were sent it. It has no repository, no tools and no session. It answers with the probability that the cheap arm resolves the task, and with a pick: cheap or strong. `analyze.py` then scores the routed policy against the existing run records: resolved rate, cost and judged quality.
+Can a model choose between a cheaper and a stronger model from the task text alone? Each selector sees the original prompt without tools, a repository or session history. It estimates the cheaper model's chance of success and picks a model. We use recorded runs to calculate the resulting resolution rate, cost and patch quality.
 
 The code was moved from the private archive. Only the path handling changed: hard-coded paths are now the environment variables listed in each file's header.
 

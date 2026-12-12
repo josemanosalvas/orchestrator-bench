@@ -1,36 +1,38 @@
 # Selection rule: which records the reports count
 
-This file describes the rule that turns the records in this directory into the leaderboard's numbers, and how the numbers in `docs/reports/2026-12-07-larger-tasks/README.md` were made. It is not applied to the files here: every published file still contains all of its rows. The report's rule was reconstructed from the analysis scripts kept in the private archive, and all 98 checked values reproduce with it. On 2026-12-08 two of its rules were replaced (rules 1 and 4 below), after an audit found that they let outcome-dependent runs count. The section "Per table" still says how the report computed each table; where the current rule gives a different number, that section and the report's errata say so.
+The [leaderboard](../docs/leaderboard.md) applies [selection.mjs](../analysis/lib/selection.mjs) without deleting any published rows. On December 8, 2026, an audit found that rules 1 and 4 counted attempts chosen after seeing earlier outcomes. The revised rules exclude those attempts from the affected statistics.
 
-The rule is implemented once, in [`analysis/lib/selection.mjs`](../analysis/lib/selection.mjs), and the leaderboard ([`docs/leaderboard.md`](../docs/leaderboard.md)) uses it. `analysis/test/selection.test.mjs` pins the headline counts to what that code derives from these records, and marks each pin that the rule of 2026-12-08 moved away from the report. The fixture study of 2026-11-29 keeps its own rule (superseded skill, environment and prompt versions left out; a run that read evaluation internals is void), which the same module applies to `fixtures/2026-11-29/`.
+The original analysis scripts in the private archive reproduce all 98 checked values in the [December 7 report](../docs/reports/2026-12-07-larger-tasks/README.md). "Per table" documents the original calculations. The report's errata and `analysis/test/selection.test.mjs` identify changed results.
+
+The November 29 fixture study excludes superseded skill, environment and prompt versions. It also voids a run that read evaluation internals.
 
 Archive paths are written `raw/<A>/...` and `raw/<B>/...`, where `<A>` and `<B>` stand for machines A and B (see README.md). `<W>` stands for the archived scratch directory of the T3 thread that wrote the report. Each cited file is also identified by the first 12 hex characters of its sha256.
 
 ## Rules shared by every table
 
-1. **One row per run id: the last grade of its first real attempt.** The rows of a run id are grouped into attempts, one per agent session; rows with the same `started_at` and `ended_at` come from the same session. Within an attempt:
-   - Later rows are **re-grades** of the same patch, and the attempt's last grade counts. The code refuses an attempt whose rows grade different patches (`patch.sha256`). A re-grade re-derives the transcript rules and the void reason with a revised classifier (`sbp.mjs rerule`, `pb.mjs rerule`), or replays the same patch again after a grading failure.
-   - An attempt in which no model produced an output token, at zero estimated cost and with no change (empty patch where the record has one), is an **infrastructure failure**: the agent never ran. It is not an attempt. It is set aside, and a later run under the same id may replace it.
-   - The **first real attempt** counts. A real attempt (model output, non-zero cost, a patch or a test result) made under the same run id after it is set aside as outcome-dependent (rule 4): letting the last one win would make the run id the better of two attempts.
-   - A run id with no real attempt is not counted (none in the published records).
-
-   The report used "the last row per run id wins". The two rules differ on 7 run ids of HARD-51; see "Reruns under one run id" below.
+1. Count the latest grade of the first real attempt under each run ID. Matching `started_at` and `ended_at` identify the same session.
+   - Regrades can follow a grading failure or a classifier change (`sbp.mjs rerule` or `pb.mjs rerule`). The patch hash (`patch.sha256`) must match across grades.
+   - Skip infrastructure failures with no model output, cost or change. A later attempt can replace the failure. All published run IDs have a real attempt.
+   - After a real attempt, exclude retries under that ID. The original report used the last row, which selects different attempts for seven HARD-51 run IDs. See [reruns](#reruns-under-one-run-id).
 2. **Void runs are dropped.** A void run is one whose `void` is non-null. In swebench-pro, 4 run ids have a void counted row:
    - base-pi `openlibrary-53d376b1` r2 and r3
    - base-pi `openlibrary-6e889f4a` r2
    - ext-pi `navidrome-874b17b8` r2
 
    In programbench, the dupl Sonnet → Opus r1 run is void.
-3. **Failed attempts are kept and graded like any other run.** Timeouts (`runner.exit: "timeout"`) and empty patches (`replay.apply: "empty"`) from real attempts are counted. An empty patch from a real attempt (the model ran and changed nothing) never resolves. A row with an empty patch in which the model never ran is an infrastructure failure under rule 1, not a counted run. A timed-out run is graded on the patch it left. Counted: in HARD-51, 6 timeouts (all resolved) and 2 empty patches (Luna's `flipt-c1728053` r1, and the first attempt of ext-pi `tutanota-f373ac38` r3); in SWE-rebench, 1 timeout (resolved) and 1 empty patch; on its post-hoc subset, 1 timeout (Fable at high on `pygraphistry-1277`, unresolved). Forcing the resolved timeouts to unresolved would give Opus alone 144 of 150 on HARD-51 and 26 of 44 on SWE-rebench.
-4. **Outcome-dependent runs do not count.** A run may not count toward a statistic if the decision to make it, or the choice of the task set it is evaluated on, depended on outcomes that the same statistic includes. Applied:
-   - SWE-rebench's full-suite statistics (its 44 tasks: the ranked table and the pair-versus-single comparisons) use each configuration's first run on each task only, except planned runs (below).
-   - **Planned runs.** A run whose configurations, tasks and trials per task were posted in public before any of its runs started made no trial because of an outcome. In the suite it was planned for, every planned trial counts: first-runs-only does not drop them, and a post-hoc subset of the suite does not take them out of it. They count on the subset too, since they were made after it was chosen. A row is a planned trial when its configuration is one of the plan's, its rep is at most the planned number, and it started after the plan was posted. Each planned run is listed in `PLANNED_RUNS` (`analysis/lib/selection.mjs`). There is one: `swe-rebench-r2`, the 5-trial run of `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2` and `base-pi-r2` on all 44 SWE-rebench tasks, posted in [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) at 2026-12-08 17:39 UTC. When a pair's model alone matches two configurations of a suite, the pair is compared with the one from its own planned run, or, outside any planned run, with the one outside any; the comparison names the other.
-   - Statistics on a subset chosen from outcomes use only runs made after it was chosen: for the configurations whose runs chose it, their later runs only; for every other configuration, all its runs. A configuration with no run after the choice has no row there. SWE-rebench's 17-task subset is such a subset and is reported as its own section, `swe-rebench-hard17`, never ranked (`tasks/sets/swe-rebench-hard17.json`).
-   - A second real attempt under one run id (rule 1).
-   - Where the runs that chose a subset cannot be separated out, or a subset's rows stay in their suite, the rows carry the flag `post-hoc task set`. That is the case for the HARD-51 mix set (`tasks/sets/hard51-mix-6.json`): no configuration whose runs chose it ran on it afterwards, and no comparison in the leaderboard sets one of those configurations against a mix row (the generator refuses such a comparison).
+3. Count failures. Empty patches (`replay.apply: "empty"`) never resolve. Grade timeouts (`runner.exit: "timeout"`) on the final patch.
+   - HARD-51 had six resolved timeouts and two empty patches (Luna on `flipt-c1728053` r1 and the first ext-pi attempt on `tutanota-f373ac38` r3).
+   - SWE-rebench had one resolved timeout and one empty patch. The hard subset had one unresolved timeout (Fable high on `pygraphistry-1277`).
+   - Treating resolved timeouts as failures would give Opus alone 144 of 150 on HARD-51 and 26 of 44 on SWE-rebench.
+4. Exclude attempts or subsets selected using outcomes in the same statistic.
+   - For all 44 SWE-rebench tasks, count each configuration's first run per task unless trials were planned in advance.
+   - Count every planned trial when the configuration matches `PLANNED_RUNS`, its repetition number falls within the plan and it started after publication. Trials also count on subsets selected before those trials began.
+   - [Issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) registered `swe-rebench-r2` on December 8, 2026 at 17:39 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2` and `base-pi-r2`. When two baselines match, use the one from the same plan, or the unplanned one for an unplanned pair. List the alternative.
+   - The unranked `swe-rebench-hard17` subset counts only runs after selection. See `tasks/sets/swe-rebench-hard17.json`.
+   - Flag subsets that remain in the suite or whose selection runs cannot be separated as `post-hoc task set`. For `tasks/sets/hard51-mix-6.json`, no selecting configuration ran again. The generator rejects comparisons against those configurations.
+5. Apply no other filters. Eligibility ignores `base_dirty`, the harness commit, uncommitted changes and Pi version.
 
-   The generated output lists, per suite, how many runs each rule set aside and why, and each entry's `results/results.json` lists the run ids (`set_aside`). The set-aside rows stay in `records/` untouched.
-5. **Nothing else is filtered.** There is no filter on `base_dirty`, the harness commit or whether its checkout was dirty (`versions.repo`, or `versions.harness` in records written after the harness left the extension's repository), or the Pi version.
+The leaderboard lists exclusions by suite. Each experiment lists excluded run IDs under `set_aside` in `results/results.json`. The source records retain every row.
 
 ## Per table
 
