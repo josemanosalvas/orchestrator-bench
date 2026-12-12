@@ -21,6 +21,7 @@
 ---
 
 ## News
+* **[Dec. 13, 2026]**: In a [12-task SWE-rebench pilot](docs/reports/2026-12-13-astra-pilot/README.md), Astra 6.3 paired with Sol resolved the same nine tasks as Astra 6.3 alone at 27% lower mean estimated cost per attempt.
 * **[Dec. 8, 2026]**: Version 0.1.0. The evaluation code and data moved here from the repository of the extension under test, `pi-orchestrator-mode`. See the [changelog](CHANGELOG.md).
 * **[Dec. 8, 2026]**: Errata to the [larger-task report of 2026-12-07](docs/reports/2026-12-07-larger-tasks/README.md).
 

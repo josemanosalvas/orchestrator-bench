@@ -22,6 +22,7 @@ The [root README](../README.md) says what the benchmark asks and shows the main 
 | [Limitations](limitations.md) | How to read the tables, and the limitations that apply to every row. |
 | [Report of 2026-11-29](reports/2026-11-29-fixture-study/README.md) | The first study, on four small fixtures. |
 | [Report of 2026-12-07](reports/2026-12-07-larger-tasks/README.md) | The study on SWE-bench Pro, SWE-rebench and ProgramBench tasks, with errata of 2026-12-08. |
+| [Astra pilot of 2026-12-13](reports/2026-12-13-astra-pilot/README.md) | Resolution, estimated costs and blind patch scores for six configurations on 12 SWE-rebench tasks. |
 | [Model-selector routing](../analysis/model-selector-routing/README.md) | A study that asks whether a model that reads only a task's text can tell which tasks need the strong model, and scores a routed policy against the existing records. It is in this repository because it uses the records to ask which tasks need the large model at all. |
 
 ## Reference pages elsewhere in the repository
