@@ -1,9 +1,18 @@
-# T3 runs (`base-cc`, `skill-t3`, `ref-agy`)
+# Run a fixture through T3 Code
 
-A caller agent starts each fixture run with one `delegate_task` call. Use the absolute path to `harness/scripts/t3-cell.mjs` for the commands below.
+Use a caller agent for `base-cc`, `skill-t3` or `ref-agy`. Invoke `harness/scripts/t3-cell.mjs` by absolute path.
 
-1. Start a T3 thread in an empty directory outside any Git repository. Use a neutral first message. The child sees the directory contents and its name, which T3 derives from that message. Avoid Claude Code memories because children load them by directory.
-2. Run `t3-cell.mjs preflight`. For the skill arm, add `--arm skill-t3`. Continue only on exit code 0. Call `orchestrator_capabilities` once.
-3. Run `t3-cell.mjs prepare --arm <arm> --fixture <id> --run-id <id>`. Pass the printed `delegate` arguments unchanged to `delegate_task`. Set targets in `harness/config/arms.json`. End the turn without polling.
-4. On each wake-up, call `task_status` once. If the status is `waiting_for_children`, end the turn again. If `hasPendingQuestion` is set, leave the question unanswered and end the run. Otherwise the run is complete.
-5. Run `t3-cell.mjs collect --run-id <id> --thread <childThreadId>` to grade, archive and record the result before starting another run. For `skill-t3`, pass the arm's `skill_version` to `--skill-version`. Use `--force` if collection still reports a running child after an unanswered question.
+## Prepare the thread
+
+Start in an empty directory outside Git. The child sees the contents and the directory name, which T3 derives from the first message. Use neutral wording and save no Claude Code memories in that directory.
+
+1. Run `t3-cell.mjs preflight`. Add `--arm skill-t3` for the skill. Continue only on exit code 0.
+2. Call `orchestrator_capabilities` once.
+3. Run `t3-cell.mjs prepare --arm <arm> --fixture <id> --run-id <id>`.
+4. Call `delegate_task` once with the printed `delegate` arguments. End the turn without polling. Change targets in [arms.json](../../harness/config/arms.json).
+
+## Collect the result
+
+Call `task_status` once per wake-up. For `waiting_for_children`, end the turn again. For `hasPendingQuestion`, leave the question unanswered and finish the run.
+
+Before starting another run, grade and archive the result with `t3-cell.mjs collect --run-id <id> --thread <childThreadId>`. For `skill-t3`, pass the arm's `skill_version` to `--skill-version`. Use `--force` only if the unanswered question left the child running.

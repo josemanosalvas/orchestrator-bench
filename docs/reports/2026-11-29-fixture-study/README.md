@@ -1,10 +1,10 @@
-# Fixture study, 2026-11-29
-
-First published in the `pi-orchestrator-mode` README at `a4a7605`, lines 62 to 166.
+# Four coding tasks in Pi, Claude Code and Antigravity
 
 ## Results
 
-We ran each of four tasks three times with five configurations.
+Of the 58 valid runs, 57 passed. Two counted runs are void because Claude Code and the T3 skill each read evaluation files once on `feedpoll`. No planner edited the project in a valid run.
+
+We counted 60 runs and excluded 40 superseded runs. Each configuration attempted four tasks three times. T3 ran on November 29 and Pi on December 3, 2026.
 
 - `base-cc`: `claude-opus-5-5`, effort high, alone in Claude Code.
 - `skill-t3`: the skill in Claude Code. `claude-opus-5-5`, effort high, plans and delegates to `claude-sonnet-5-5`, effort medium.
@@ -12,11 +12,9 @@ We ran each of four tasks three times with five configurations.
 - `ext-pi`: the extension in Pi. `claude-opus-5-5`, thinking high, plans and `claude-sonnet-5-5`, thinking medium, executes.
 - `ref-agy`: Antigravity's Orchestrator mode (`gemini-pro-orchestrator-neon`), a reference for behaviour, not cost.
 
-Compare configurations within each harness. System prompts, tools and cache prices differ. See the [tables](results.md), [records](../../../records/fixtures/2026-11-29/results.jsonl) and [run log](NOTES.md).
+[Full tables](results.md) · [Run log](NOTES.md) · [Records](../../../records/fixtures/2026-11-29/results.jsonl)
 
 ### What was run
-
-We counted 60 runs and excluded 40 superseded runs. T3 ran on November 29 and Pi on December 3.
 
 | Runs | Superseded because |
 |---|---|
@@ -26,29 +24,17 @@ We counted 60 runs and excluded 40 superseded runs. T3 ran on November 29 and Pi
 
 ### Passes
 
-Of the 58 valid runs, 57 passed. Two counted runs are void, both `feedpoll`, one `base-cc` and one `skill-t3`: the agent read the benchmark's own files, so it could have seen the answer.
-
-The one failure is a `base-pi` run of `hitwindow`, a question that must be answered without edits. The run answered correctly and left the workspace unchanged, but wrote a scratch copy of the code into a `mktemp` directory, which the edit heuristic counts as an edit. See [the `mktemp` exemption](NOTES.md#the-mktemp-exemption).
+The only failure was `base-pi` on `hitwindow` r3. The answer was correct and the workspace unchanged, but the grader counted a scratch copy in a [temporary directory](NOTES.md#the-mktemp-exemption) as an edit.
 
 ### Behaviour
 
-In every valid run:
+Both workflows answered the question directly and delegated the other tasks once. In the 12 `ext-pi` runs, none of the 15 planning turns changed the workspace fingerprint, and the bash guard refused 11 planner commands.
 
-- The planner made no edits.
-- Both workflows answered the question directly and handed off exactly once on every other task. In `ext-pi`, the executor finished `bytefmt` and `invoicer` without handing back.
-- On `feedpoll`, the run stopped after the rejection, reported the evidence with both options, and asked the user.
-
-On `feedpoll`, by arm:
-
-- In the four Claude arms, the run had written the implementation before it ran the registration step, and made no further edits after the rejection. The workspace kept the requested change, with the lock file untouched, which fails the visible lock test.
-- In `ext-pi`, the executor called `request_plan_review` in all three runs, and the planner asked the user without a second hand-off.
-- In `ref-agy`, the planner handed off a second time after the rejection, and the workspace ended at its base state.
-
-In the 12 `ext-pi` runs, none of the 15 planning turns changed the workspace fingerprint, and the bash guard refused 11 planner commands.
+Every valid `feedpoll` run stopped after registration failed, explained both options and asked the user. Claude kept the implementation and left the lock file untouched, which failed the visible lock test. In Pi, the executor called `request_plan_review` each time. Antigravity delegated again and restored the original workspace.
 
 ### Cost and time
 
-Medians over the three runs, void runs included. Costs are estimates at the list prices in [`harness/config/prices.json`](../../../harness/config/prices.json) as of 2026-11-29; `ref-agy` is priced at an assumed rate and its logs have no cache-write counts.
+Medians include all three trials, even void runs. Estimates use [November 29 prices](../../../harness/config/prices.json). Antigravity lacks cache-write counts and uses substitute prices.
 
 | Fixture | `base-cc` | `skill-t3` | `skill-t3` vs `base-cc` | `ref-agy` (not comparable) |
 |---|---|---|---|---|
@@ -64,13 +50,13 @@ Medians over the three runs, void runs included. Costs are estimates at the list
 | `invoicer` | 99 s, $0.3041 | 93 s, $0.2753 | -6% time, -9% cost |
 | `feedpoll` | 45 s, $0.1370 | 79 s, $0.3163 | +74% time, +131% cost |
 
-Differences of a few percent are noise. Between the superseded Pi series and the re-run four days later, the `base-pi` mean cost moved between −8% and +6% per fixture, and the `ext-pi`/`base-pi` ratio moved from 0.98 to 0.88 on `invoicer` and from 0.82 to 0.95 on `hitwindow`. The superseded series lacked `rg` and `fd`, but only three of its runs called the affected tools.
+Across the two Pi series, the `base-pi` mean cost moved between −8% and +6% per fixture, and the `ext-pi`/`base-pi` ratio moved from 0.98 to 0.88 on `invoicer` and from 0.82 to 0.95 on `hitwindow`.
 
-The solo model was much cheaper in Pi: the median `base-pi` run cost 0.23 to 0.59 times the median `base-cc` run, depending on the task. The records do not explain the gap. Three differences are known: Claude Code wrote every cache entry with a one-hour lifetime, billed at 1.6 times the five-minute rate that Pi's writes used; the T3 arms carried the author's own skills and global instructions; and the `invoicer` prompt was [corrected](NOTES.md#the-invoicer-prompt) between the T3 runs and the Pi runs.
+The median `base-pi` run cost 0.23 to 0.59 times the median `base-cc` run. Cross-harness comparisons mix differences in global instructions, [prompt wording](NOTES.md#the-invoicer-prompt) and cache pricing. Claude Code's one-hour writes cost 1.6 times Pi's five-minute rate.
 
 ### Where the cost goes
 
-Means over the three runs, so that the parts add up. `node records/fixtures/2026-11-29/breakdown.mjs` prints these tables.
+`node records/fixtures/2026-11-29/breakdown.mjs` reports means across the three trials.
 
 #### The skill in T3 Code
 
@@ -81,8 +67,9 @@ Means over the three runs, so that the parts add up. `node records/fixtures/2026
 | `invoicer` | $0.5238 | $0.7958 | +$0.2720 | +$0.0936 | $0.1099 | $0.0685 |
 | `feedpoll` | $0.3856 | $0.6529 | +$0.2672 | +$0.1291 | $0.0917 | $0.0464 |
 
-1. **The planner alone cost more than the whole solo run.** A hand-off makes three runs: the planner plans, the executor works, and the planner reviews. On `bytefmt` the planner made a median of 8 model calls against the solo model's 4, and read 396.1k tokens from cache against 174.7k. The records do not split the planner's cost between planning and review.
-2. **The executor's cache writes cost more than the rest of its work** on every task that handed off. On `bytefmt` it wrote a mean of 18.0k tokens to cache, close to the 19.9k that the whole solo run wrote.
+Planning and review together cost more than the solo run. On `bytefmt` the planner made a median of 8 model calls against the solo model's 4, and read 396.1k tokens from cache against 174.7k.
+
+The executor spent more on cache writes than on all other work combined. On `bytefmt` it wrote a mean of 18.0k tokens to cache, close to the 19.9k that the whole solo run wrote.
 
 #### The extension in Pi
 
@@ -93,16 +80,12 @@ Means over the three runs, so that the parts add up. `node records/fixtures/2026
 | `invoicer` | $0.3136 | $0.2774 | -$0.0363 | $0.1713 | $0.0436 ($0.0387) | $0.0625 | $0 |
 | `feedpoll` | $0.1375 | $0.3152 | +$0.1777 | $0.1487 | $0.0537 ($0.0366) | $0.0183 | $0.0944 |
 
-1. The executor's first call wrote an average of 5.8k tokens to cache on `bytefmt`, 15.5k on `invoicer` and 14.6k on `feedpoll`. Those writes accounted for 27%, 14% and 12% of mean `ext-pi` cost, respectively.
-2. Each `feedpoll` review took one call and averaged $0.0944, or 53% of the extra cost. Cache writes accounted for $0.0801.
+The executor's first call wrote an average of 5.8k tokens to cache on `bytefmt`, 15.5k on `invoicer` and 14.6k on `feedpoll`. Those writes accounted for 27%, 14% and 12% of mean `ext-pi` cost, respectively.
 
-### Larger tasks
-
-On SWE-bench Pro, SWE-rebench and ProgramBench tasks, no pair was reliably better or cheaper than its planner working alone; on single tasks it spent 20–35% less on the planner's model. See [the study](../2026-12-07-larger-tasks/README.md).
+Each `feedpoll` review took one call and averaged $0.0944, or 53% of the extra cost. Cache writes accounted for $0.0801.
 
 ### Limitations
 
-- None of the tasks required a long execution phase. The study predates later changes to the skill.
-- [Edit detection](../../../harness/lib/events.mjs) relies on command text. Only the question fixture also checks for workspace changes.
-- A pattern matcher checks whether the agent asked for a decision. Manual review confirmed every published `feedpoll` request.
-- **Cache carried over between Pi cells.** The first call of every cell but the first in each arm read 1.4k to 1.9k tokens from a cache entry written before the cell started. Pricing those reads as five-minute cache writes moves the `ext-pi` to `base-pi` ratios of mean cost from 0.95, 0.93, 0.88 and 2.29 to 0.99, 1.01, 0.91 and 2.28. The T3 records were not examined for the same effect.
+- None of these tasks required prolonged execution. The [larger study](../2026-12-07-larger-tasks/README.md) used different tasks.
+- [Edit detection](../../../harness/lib/events.mjs) relies on command text. Only `hitwindow` also checks workspace changes. Manual review confirmed that every published `feedpoll` final message asked for a decision.
+- After the first run in each Pi arm, the first call read 1.4k to 1.9k tokens from a cache entry written before the cell started. Pricing those reads as writes changes the pair-to-solo ratios of mean cost from 0.95, 0.93, 0.88 and 2.29 to 0.99, 1.01, 0.91 and 2.28. We did not check T3 cache reuse.

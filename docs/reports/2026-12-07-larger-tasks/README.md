@@ -1,26 +1,12 @@
 # Does a plan-execute pair beat one model working alone?
 
-The [December 8 corrections](#errata-2026-12-08-second-check) update the original tables below. On HARD-51, Opus paired with Sonnet resolved 149 of 152 attempts. Mean cost per run was $0.694 for the pair and $0.659 for Opus alone.
+On HARD-51, Opus with Sonnet resolved 149 of 152 runs. Opus alone resolved 145 of 150, scored higher on patch quality and cost slightly less. On SWE-rebench, the pair solved four fewer tasks.
 
-We ran Pi 1.7.0 on [SWE-bench Pro](../../../harness/swebench/README.md), SWE-rebench and [ProgramBench](../../../harness/programbench/README.md) from December 5 to 7, 2026. In the tables, A → B means A plans and B executes. A alone uses the same setup with the loop off.
-
-## Answer
-
-No pair reliably beat its planner alone on quality or cost. Selecting a model per task or sending a cheaper model to explore first also showed no reliable advantage.
-
-- Judges rated pairs at or below the planner alone at similar total cost.
-- Lowering Opus thinking from high to medium cut cost by 36%. Pairing Opus with an executor raised it by 8%.
-- Pairs spent 20–35% less on the planner model for single tasks, but more in multi-message sessions.
-
-[Fable pairs](#fable-as-planner) solved more of the 17 selected hard tasks than Fable alone. That comparison covers only the selected tasks.
-
-## Why
-
-The executor's share is too small for a cheaper executor to pay for the hand-off. The planner took 70–72% of Opus → Sonnet's cost on the SWE tasks and 82–91% on ProgramBench. In single-model runs, about 60% of the cost went to reading and probing, 20% to writing code and 16% to building and testing (Opus alone: 63/16/16 on SWE-rebench, 60/23/16 on ProgramBench; each model call classed by its tool calls).
-
-The planner came back to review the executor's work in 13 of 152 pair runs on SWE-bench Pro and none of 44 on SWE-rebench, so the pair measured here plans once and executes unsupervised.
+These tables cover December 5–7, 2026 in Pi 1.7.0 and incorporate the [December 8 corrections](#errata-2026-12-08). See the [original calculations](../../../records/SELECTION.md#per-table) and [current leaderboard](../../leaderboard.md).
 
 ## Set-up
+
+A → B means A plans and B executes. Single models use Pi with the loop off. Opus uses high thinking and Sonnet medium unless stated otherwise. Costs are estimates in USD. Blind judges score passing patches from 0 to 10.
 
 | Name | Model | USD per million tokens, input / output |
 |---|---|---|
@@ -33,28 +19,20 @@ The planner came back to review the executor's work in 13 of 152 pair runs on SW
 | Terra | `gpt-6.1-terra` | 1 / 5 |
 | Luna | `gpt-6-luna` | 0.1 / 0.5 |
 
-- Thinking is high for Opus and medium for Sonnet unless a level is named.
-- "Resolved" means the task's own tests pass. Costs are estimates at the list prices above, per task.
-- "Judged" is a 0–10 score for the patch from blind judges (Opus, and Sol or Antigravity's Neon), on tasks that every compared arm resolved.
-
 ## SWE-bench Pro, 51 hard tasks
 
-Three runs per arm, except Opus → Luna with one. The tasks are [`hard-51.json`](../../../tasks/sets/hard-51.json).
+We scheduled three trials per [task](../../../tasks/sets/hard-51.json), except one for Opus → Luna. The table shows mean cost per valid run.
 
 | Arm | Resolved, of valid runs | Cost | Judged |
 |---|---|---|---|
-| Opus alone | 145 of 150 | $0.67 | 7.88 |
-| Opus → Sonnet | 150 of 152 | $0.71 | 6.93 |
-| Opus → Luna max | 48 of 51 | $0.73 | 7.49 |
-| Sonnet alone | 113 of 153 | $0.10 | 4.47 |
+| Opus alone | 145 of 150 | $0.659 | 7.88 |
+| Opus → Sonnet | 149 of 152 | $0.694 | 6.93 |
+| Opus → Luna max | 48 of 51 | $0.734 | 7.49 |
+| Sonnet alone | 113 of 153 | $0.105 | 4.47 |
 
-Judged on 44 tasks by three judges (35 tasks for Opus → Luna). Opus alone scored above Opus → Sonnet on 32 tasks and below on 9.
-
-On 25 of the 51 tasks a model wrote comment lines of the reference fix word for word without having read them in the run, so these tasks were partly known to the models.
+Three judges scored 44 sets, including Luna in 35. Opus alone outscored Opus → Sonnet on 32 tasks and scored lower on nine.
 
 ## SWE-rebench, 44 newer tasks
-
-One run per arm. Two of 132 runs showed lines from memory.
 
 | Arm | Resolved | Cost | Judged |
 |---|---|---|---|
@@ -62,24 +40,30 @@ One run per arm. Two of 132 runs showed lines from memory.
 | Opus → Sonnet | 23 of 44 | $0.60 | 7.69 |
 | Sonnet alone | 19 of 44 | $0.06 | 4.64 |
 
-Judged on the 18 tasks all three resolved. Four tasks were resolved by Opus alone only, none by the pair only.
+The three configurations shared 18 successes. Only Opus alone solved four additional tasks. The pair had no unique successes.
+
+## Why
+
+Opus accounted for 70–72% of the pair's SWE cost. With Opus alone, reading and exploring took 63% of SWE-rebench cost, writing code 16%, and building and testing 16%. On ProgramBench the shares were 60%, 23% and 16%, based on tool calls.
+
+The planner reviewed the executor's work in 13 of 152 HARD-51 runs and none of 44 SWE-rebench runs. Mandatory review remains untested.
 
 ## Thinking levels
 
-15 of the 51 hard tasks, one run per arm, two judges.
+On 15 HARD-51 tasks, lowering Opus from high to medium saved 36%. The table uses first attempts. Judges saw 14 passing Opus medium patches and 13 Sonnet high patches.
 
 | Arm | Judged | Cost |
 |---|---|---|
 | Opus high alone | 8.07 | $0.73 |
 | Opus high → Sonnet high | 6.72 | $0.81 |
-| Opus high → Sonnet medium | 6.70 | $0.79 |
+| Opus high → Sonnet medium | 6.70 | $0.80 |
 | Opus medium alone | 6.30 | $0.47 |
 | Opus medium → Sonnet high | 5.72 | $0.56 |
 | Sonnet high alone | 4.90 | $0.20 |
 
 ## Other model mixes
 
-Six of the 51 hard tasks on which Sonnet alone failed most, one run per arm.
+We ran each configuration once on [six tasks selected from earlier results](../../../tasks/sets/hard51-mix-6.json). No pair beat its stronger member alone.
 
 | Arm | Resolved, of 6 | Cost |
 |---|---|---|
@@ -95,11 +79,9 @@ Six of the 51 hard tasks on which Sonnet alone failed most, one run per arm.
 | Sol alone | 4 | $0.40 |
 | Opus medium → Terra | 4 | $0.61 |
 
-No pair resolved more than the better of its two models alone.
-
 ## Fable as planner
 
-The 17 SWE-rebench tasks that none of the three arms above resolved. Counts are per run.
+All three original configurations missed [these 17 tasks](../../../tasks/sets/swe-rebench-hard17.json) on their first attempt. Only subsequent runs count. Commas separate repetitions.
 
 | Arm | Resolved, of 17 | Cost |
 |---|---|---|
@@ -110,11 +92,13 @@ The 17 SWE-rebench tasks that none of the three arms above resolved. Counts are 
 | Opus → Sonnet, second run | 2 | $0.58 |
 | Opus alone, second run | 1 | $0.42 |
 
-Pairs planned by Fable resolved 11 of 51 runs against 3 of 34 for Fable medium alone (Fisher p = 0.15; runs of one task are not independent). Nine of the pairs' 11 came from three tasks that Fable alone also resolved in some run, so the pairs were steadier rather than able to do more. Fable alone at low resolved 3 at about half the pair's cost. Fable at high, run only on the tasks its medium arm failed, cost three times as much: alone 3 of 16 at $1.63, with Sonnet 2 of 13 at $1.81.
+Fable medium pairs solved 11 of 51 attempts versus 3 of 34 for Fable medium alone. Nine of the pair successes came from three tasks Fable also solved alone. Repeats on the same task are correlated.
+
+Fable high ran only on earlier failures. It solved 3 of 16 alone ($1.63 per run) and 2 of 13 with Sonnet ($1.81). These subsets differ.
 
 ## Long tasks, vague requests, sessions
 
-Every run passed.
+All 126 long runs and 102 session runs passed. One long run needed a regrade after its verifier failed to start.
 
 | Six long mechanical tasks | Cost | Judged | Median time | Spent on Opus |
 |---|---|---|---|---|
@@ -123,21 +107,22 @@ Every run passed.
 | Opus medium alone | $0.54 | 7.68 | | $0.54 |
 | Sonnet high alone | $0.25 | 7.11 | 272 s | |
 
-- **Vague requests:** the pair cost $0.55 and Opus alone $0.51, judged 7.73 and 7.77.
-- **Sessions of eight messages:** the pair cost $4.62, of which $3.19 on Opus, and was judged 7.33. Opus alone cost $2.91 and was judged 8.67.
-- **The skill in T3 Code** against Opus alone in Claude Code: $1.32 against $1.09 on the long tasks, judged 7.08 against 8.04; $5.25 against $3.03 in sessions, judged 6.33 against 7.83.
+| Setting | Pair cost | Opus cost | Pair score | Opus score |
+|---|---:|---:|---:|---:|
+| Pi, vague requests | $0.55 | $0.51 | 7.73 | 7.77 |
+| Pi, eight messages | $4.62 | $2.91 | 7.33 | 8.67 |
+| T3 skill vs Claude Code, long | $1.32 | $1.09 | 7.08 | 8.04 |
+| T3 skill vs Claude Code, eight messages | $5.25 | $3.03 | 6.33 | 7.83 |
+
+Pairs spent 20–35% less on the planner model in single tasks. In eight-message Pi sessions the pair spent $3.19 on Opus alone, more than the entire single-model run.
 
 ## Choosing the model per task
 
-A selector model read only the task text and chose Opus alone or Sonnet alone; scored offline against the records above.
-
-- On SWE-rebench an Opus selector kept 26 of Opus's 27 resolved tasks at 25% lower cost (95% interval 14–39%). Judged quality on the 18 judged tasks fell from 7.86 to 5.85, because the saving comes from sending tasks both models resolve to Sonnet.
-- On the 51 hard tasks every selector was at chance.
-- Astra and Fable as selectors ranked tasks no better than Opus. Neither did a selector given Opus's plan, and that plan alone costs $0.43 of the $0.54 Opus needs for the whole task.
+An [Opus selector](../../../analysis/model-selector-routing/README.md) kept 26 of 27 SWE-rebench successes at 25% lower cost. On the 18 shared tasks the patch score fell from 7.86 to 5.85. Astra, Fable and selectors given a plan did no better. Planning alone cost $0.43 against $0.54 for the full Opus run.
 
 ## ProgramBench
 
-Three tasks, one run per cell: tests passed and cost. Opus at xhigh, Sonnet at high, the planner's bash guard off because it must run the reference program.
+Each cell shows tests passed and cost. Opus used xhigh and Sonnet high. We disabled the planner's bash guard so it could run the reference executable.
 
 | Task (tests) | Opus alone | Sonnet alone | Opus → Sonnet | Sonnet → Opus |
 |---|---|---|---|---|
@@ -145,56 +130,49 @@ Three tasks, one run per cell: tests passed and cost. Opus at xhigh, Sonnet at h
 | dupl (373) | 370, $6.13 | 370, $7.92 | 370, $4.49 | 371, $7.91 |
 | code-minimap (313) | 313, $6.97 | 310, $0.86 | 312, $2.67 | 311, $2.39 |
 
-- A second run of Opus alone on dupl passed the same 370 tests for $22.11, so the cost differences in this table are within run-to-run variation.
-- Planners wrote much of the code before handing off (20 of 32 edits on dupl for Opus → Sonnet), and the planner took 82–91% of that pair's cost.
-- The first Sonnet → Opus run on dupl is void: the planner deleted the reference executable, then searched the host for a copy.
-- The published Opus xhigh runs of these tasks pass every test at $3.50, $3.50 and $5.52.
+Opus made 20 of 32 edits on dupl before delegation. Its share of the pair's cost was 82.1% on dupl, 85.1% on code-minimap and 91.4% on tty-clock. The first Sonnet → Opus attempt on dupl was void after the planner deleted the reference and searched the host for a copy.
 
-**A cheap model that explores first.** Haiku at max probed the reference for 20 minutes and left notes; Opus then did the task. Cost did not fall: dupl 373 of 373 at $9.62, code-minimap 312 of 313 at $6.99. With the notes Opus still ran the reference 91 times on dupl, against 53 and 181 in its two runs alone.
+A 20-minute Haiku scout at max helped Opus pass 373 of 373 tests on dupl ($9.62) and 312 of 313 on code-minimap ($6.99). Opus still ran the dupl reference 91 times, compared with 53 and 181 alone.
 
 ## Limits
 
-- Most cells have one run. On ProgramBench one cell's cost varied 3.6 times between two runs, so nothing below a factor of about two is shown there.
-- The planner was not made to review the executor's work; a pair with a required final review is untested.
-- The records behind these numbers are not published here.
+Most configurations ran once per task. Two solo Opus runs on dupl passed the same 370 tests but cost $6.13 and $22.11. Small cost differences here are inconclusive.
+
+The original report attributed matching lines to memory on 25 HARD-51 tasks and two of 132 SWE-rebench runs. The public records contain hashes, so neither the matches nor their cause can be verified. The published ProgramBench baseline costs ($3.50, $3.50 and $5.52) come from the upstream study.
 
 ## Errata (2026-12-08)
 
-These corrections refer to the original December 7 tables. Each item was checked against the published records in [`records/`](../../../records/README.md), with the selection rule of [`records/SELECTION.md`](../../../records/SELECTION.md) as implemented in [`analysis/lib/selection.mjs`](../../../analysis/lib/selection.mjs) (last row per run id, void runs dropped).
+- The thinking screen originally mixed three repetitions for Opus high with first attempts for other configurations. First attempts alone cost $0.7316 for Opus and $0.8019 for the pair. The original pair average was $0.7864.
+- The six mix tasks were not Sonnet's six most frequent failures. It failed them 1, 2, 2, 2, 2 and 3 times.
+- The selector saving interval reproduces as 14.2–38.4%, previously reported as 14–39%. The $0.43 estimate uses the pair's planner phase. The selector code does not identify the plan source.
 
-### Confirmed wrong
+### Judge coverage
 
-- **Who judged ("blind judges (Opus, and Sol or Antigravity's Neon)", Set-up).** The judge panels in `records/judging/` (valid judgements) are: HARD-51, Opus, Sol and Neon, 88 each (the HARD-51 section's "three judges" is right); SWE-rebench and the thinking screen, Opus and Neon; long tasks round r1, Opus on 18 sets and Sol on 10; round r2 (the T3 skill against Claude Code), Opus on 18 and Neon on 6; vague requests (r3), Opus on 18, Sol on 6 and Neon on 2; sessions (r4), Opus alone on 6. "Sol or Neon" is wrong for HARD-51 and the vague requests (both took part) and for the sessions (neither did).
-- **"On tasks that every compared arm resolved" (Set-up).** False for the thinking-level screen: its 15 sets include tasks that an arm did not resolve, so Opus medium alone was judged on 14 sets and Sonnet high alone on 13 (`records/judging/swebench-pro-thinking-screen.jsonl`). In the long, vague and session councils every run resolved, so the condition holds there, but each figure is a mean over all finished judgements, and the judges finished different numbers of sets (previous item), so an arm's score mixes sets seen by one judge and by two.
-- **Thinking-level costs.** The Opus-high rows average all three HARD-51 runs on the 15 tasks, while every other row and all the judged patches are run 1. On run 1 only: Opus high alone $0.73 (0.7316; unchanged), Opus high → Sonnet medium $0.80 (0.8019; the report's $0.79 is the mean of 44 valid runs over three repeats, 0.7864). Derived as the plain mean of `usage.cost_usd_est` over the counted `base-pi` and `ext-pi` runs on the 15 tasks of `base-pi-opus-medium`, with `rep == 1`.
-- **"Six of the 51 hard tasks on which Sonnet alone failed most" (Other model mixes).** On the final records Sonnet alone (`base-pi-sonnet`, three runs per task) failed the six mix tasks 1, 2, 2, 2, 2 and 3 times of 3. It failed six HARD-51 tasks in all three runs, and five of those six are not mix tasks. The six tasks are those of `raw/<A>/workspaces/sbp-queue/mix-tasks.tsv` (records/SELECTION.md); they are not the tasks Sonnet failed most.
-- **Selector saving interval (Choosing the model per task).** The 95% interval of the Opus selector's 25% saving reproduces as 14–38% (14.2% to 38.4%), not 14–39%. Derived by running `analysis/model-selector-routing/analyze.py reb` on the published calls and printing the `saving` interval that `boot()` computes for "opus: own pick (mean of 3)".
+The original description overstated panel consistency. The [judge records](../../../records/README.md#judging) show the following completed judgements. Long and session scores average all completed judgements, so sets with more judges carry more weight.
 
-### Not traceable to the published records
+| Panel | Opus | Sol | Neon |
+|---|---:|---:|---:|
+| HARD-51 | 88 | 88 | 88 |
+| Long r1 | 18 | 10 | 0 |
+| Long r2 | 18 | 0 | 6 |
+| Vague r3 | 18 | 6 | 2 |
+| Sessions r4 | 6 | 0 | 0 |
 
-- **"On 25 of the 51 tasks a model wrote comment lines of the reference fix word for word"** and **"Two of 132 runs showed lines from memory".** The records hold patch sizes and sha256 only, no patch text and no per-run contamination field, so neither count can be derived from them.
-- **"The published Opus xhigh runs of these tasks pass every test at $3.50, $3.50 and $5.52" (ProgramBench).** These are figures of ProgramBench's own published baseline, not runs in `records/programbench/`.
-
-Three figures the earlier check could not trace do follow from the records with the rules below:
-
-- **$0.43 for Opus's plan (Choosing the model per task)** is the mean cost of the planner phase (usage rows with `phase: "planner"`) of Opus → Sonnet (`ext-pi`) on SWE-rebench, run 1: $0.4329, against $0.5372 for Opus alone on the same 44 tasks (the "$0.54"). That the selector's plan is this planning phase is an inference; `analysis/model-selector-routing/selector.py` does not name the plan's source.
-- **"The planner took 82–91% of that pair's cost" (ProgramBench)** is the planner-phase share of Opus xhigh → Sonnet high per task: tty-clock 91.4%, code-minimap 85.1%, dupl 82.1%.
-- **"20 of 32 edits on dupl for Opus → Sonnet"** is `rules.common.planner_edits` 20 of `rules.common.edits` 32 in `pb-dupl-ext-pi-opus-xhigh-sonnet-high-r1`.
-
-### Checked and holding
-
-- **"Every run passed" (Long tasks, vague requests, sessions).** 126 of 126 counted long runs and 102 of 102 session runs resolved. `records/long/` has 127 rows: the extra one is the first grading of `sbp-long-vuls-skill-t3-r2`, whose grading container did not start (verifier exit 125). The run was graded again from its saved patch and passed; counting rows instead of run ids would give the T3 skill 18 of 19.
-- **HARD-51 and SWE-rebench resolved counts and costs.** They reproduce (`analysis/test/selection.test.mjs`). Timed-out runs are graded on the patch they left: all 6 HARD-51 timeouts and 1 of the 2 SWE-rebench timeouts resolved, and the counts include them.
+Opus and Neon scored SWE-rebench and the thinking screen.
 
 ## Errata (2026-12-08, second check)
 
-The [revised selection rules](../../../records/SELECTION.md) count the first real attempt per run ID and exclude outcome-dependent repeats. The earlier checks used the last row per ID.
+The [retry audit](../../../records/SELECTION.md#reruns-under-one-run-id) replaced the last attempt with the first real attempt for seven HARD-51 IDs. Opus → Sonnet fell from 150 to 149 successes. Under the report's rounding convention, Opus went from $0.67 to $0.66 and the pair from $0.71 to $0.70. Judge scores were unaffected.
 
-- **The records are published ("The records behind these numbers are not published here", Limits).** They are published in [`records/`](../../../records/README.md), with the judges' scores in `records/judging/`; the errata above were checked against them.
-- **Opus → Sonnet on HARD-51 ("150 of 152", "$0.71").** Seven HARD-51 run ids were run a second time under the same id after a real attempt (six ended by a provider error, one by a removed sandbox container). The report counted the later attempt. With the first attempt counted, Opus → Sonnet resolved 149 of 152, not 150: `sbp-h51-tutanota-f373ac38-ext-pi-r3` left an empty patch in its first attempt and resolved in the second. Costs by the report's rule (mean of per-run means rounded to cents): Opus alone $0.66 (was $0.67), Opus → Sonnet $0.70 (was $0.71); plain means over runs $0.659 and $0.694. Opus → Luna max, Sonnet alone and the judged scores are unchanged.
-- **SWE-rebench second runs and the 17-task comparisons (SWE-rebench, Fable as planner).** The second runs of Opus alone and Opus → Sonnet were made only on the 17 tasks that none of the three arms resolved in its first run, and Sonnet alone had none. A second run was therefore made exactly where the first had failed, so it may not be combined with first runs in a figure over the 44 tasks, and the 17 tasks are a subset chosen for being hard, not a sample of the suite. The report's 44-task table uses first runs only and holds (27, 23 and 19 of 44). Its 17-task table counts second runs only for these two arms (2 and 1 of 17) and every run of the Fable arms, which is what the rule allows; the rates describe the hard subset only. Fable high (16 tasks) and Fable high → Sonnet high (13) ran only where the Fable medium arm failed, a subset of the subset. Corrected comparisons, paired by task with a 95% bootstrap interval over tasks, from [`docs/leaderboard.md`](../../leaderboard.md):
-  - Opus → Sonnet against Opus alone on the 44 tasks, first runs: −9.1 points [−18.2, −2.3] resolved; +$0.060 [−0.015, 0.123] cost per task. A version that also counted the 17 second runs gave −8.0 [−18.2, 1.1].
-  - Opus → Sonnet against Sonnet alone on the 44 tasks, first runs: +9.1 points [0.0, 20.4] resolved. With the second runs it was +11.4 [1.1, 22.7].
-  - On the 17 tasks, Fable medium → Opus high against Opus alone's second run: +17.6 points [−5.9, 41.2] (4 against 1 of 17). Counting Opus alone's failed first runs as well gave +20.6 [0.0, 41.2].
-  - On the 17 tasks, Fable medium → Opus high against Fable medium alone: +14.7 points [2.9, 29.4]; Fable medium → Sonnet high against Fable medium alone: +11.8 points [2.9, 23.5]. Both sides ran only after the subset was chosen.
-  - On the 17 tasks, Opus → Sonnet's second run against Opus alone's second run: +5.9 points [−11.8, 23.5] (2 against 1 of 17).
+The 17 SWE-rebench repeats followed failures. Including them in the full suite would bias the comparison. These corrected differences use a paired bootstrap over shared tasks.
+
+| Tasks | Pair | Baseline | Resolution difference in points [95%] |
+|---|---|---|---|
+| 44 | Opus → Sonnet | Opus | −9.1 [−18.2, −2.3] |
+| 44 | Opus → Sonnet | Sonnet | +9.1 [0.0, 20.4] |
+| 17 | Fable medium → Opus high | Opus, second run | +17.6 [−5.9, 41.2] |
+| 17 | Fable medium → Opus high | Fable medium | +14.7 [2.9, 29.4] |
+| 17 | Fable medium → Sonnet high | Fable medium | +11.8 [2.9, 23.5] |
+| 17 | Opus → Sonnet, second run | Opus, second run | +5.9 [−11.8, 23.5] |
+
+Across all 44 tasks the pair cost $0.060 more per task than Opus alone (95% interval −$0.015 to $0.123).

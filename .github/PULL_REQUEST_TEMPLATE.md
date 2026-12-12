@@ -1,18 +1,12 @@
-## What this changes
+## Change
 
-<!-- One or two sentences. Link the issue it closes, if any. -->
+<!-- What problem does this solve? Link the issue if applicable. -->
 
 ## Checks
 
-- [ ] `npm test` passes without the extension.
-- [ ] Tests pass with the pinned extension, or this change cannot affect the three extension tests.
-- [ ] `npm run check:leaderboard` passes. I committed any regenerated files.
-- [ ] `node harness/scripts/check-leaks.mjs --all` reports no leaks.
-- [ ] I excluded upstream tasks, tests, patches, transcripts and judge replies.
-- [ ] I ran the documented commands and checked relative links.
-- [ ] I updated "Unreleased" in CHANGELOG.md.
+- [ ] `npm test` passes without Pi and, if affected, with the pinned extension.
+- [ ] `npm run check:leaderboard` passes and generated files are current.
+- [ ] `node harness/scripts/check-leaks.mjs --all` passes. No upstream content, model patches, transcripts or judge replies are included.
+- [ ] I tested the documented commands and updated the changelog.
 
-## New configurations or records
-
-- [ ] I followed the checklist in docs/guides/configurations.md.
-- [ ] I listed trials per task, both commits and any uncommitted changes.
+<!-- For new configurations, include the submission checklist in docs/guides/configurations.md. -->

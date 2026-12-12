@@ -1,8 +1,6 @@
-# Blind patch-quality councils
+# Blind patch judging
 
-Model panels scored patches from resolved runs without knowing which configuration wrote each patch. [Published records](../../records/README.md#judging) contain one judgement per line in `records/judging/<council>.jsonl`. The publisher reads each panel's state files.
-
-Only input paths changed when this code moved from the private archive. `paths.py` reads environment variables. Each record includes the SHA-256 hash of the original, unchanged `*/rubric.py`.
+Judges score patches from resolved runs without seeing model names or which agents worked together. Each row below describes a panel. See [published scores](../../records/README.md#judging) for completed judgements.
 
 | Directory | Council (`records/judging/`) | Candidates | Reference fix shown | Orders | Judges |
 |---|---|---|---|---|---|
@@ -14,7 +12,7 @@ Only input paths changed when this code moved from the private archive. `paths.p
 
 ## Judges
 
-The judge models come from `judges.json`, and the scripts that start them (`TARGET` in `run_full.py` and `run.py`) use the same values. Each published judgement copies its judge's entry into `judge_model`.
+[`judges.json`](judges.json) defines the `judge_model` recorded with each judgement.
 
 | Key | T3 provider | Model | Option |
 |---|---|---|---|
@@ -24,48 +22,18 @@ The judge models come from `judges.json`, and the scripts that start them (`TARG
 
 ## How blinding worked
 
-1. **Neutral labels, seeded orders.** `build_sets.py` (`build.py` and `build2.py` in `long/`) writes each set as plain text: the task statement, the reference fix (`hard51/` only), and one `<patch label="A">` block per candidate.
-   - The labels A, B, C and so on are assigned in an order shuffled with `random.Random("<council seed>/<task>")`.
-   - The second order is a derangement of the first, so no candidate keeps the same position in both orders.
-   - The mapping from labels to arm and run id is written only to `key/`, which the judges never see.
-   - Label positions were checked for balance across arms.
-2. **Nothing in a set names an arm.** Before a set is written, the builder asserts that it contains no run id prefix, no home or cache path, and no arm name (`base-pi`, `ext-pi`, ...). Each patch is the run's `model.patch`, taken as written.
-3. **Each judgement gets a fresh, tool-less thread.** Each (set, order, judge) is a new T3 thread, started in a neutral directory (`JUDGE_CWD`). The rubric and the whole set go in the message itself (`inline.py`), so the judge has no file to read. The prompt forbids tools: no files, commands, search, web, memory or subagents.
-   - `collect.py` reads the thread's tool calls back from the T3 state database. A reply from a thread that made any tool call is discarded.
-   - A discarded reply, or one that does not parse (`verdict.py`), is retried, up to 3 attempts.
-   - The published `attempts[]` records each attempt's outcome and tool-call count. `accepted` is the last attempt that parsed with no tool calls.
-4. **The rubric says order carries no meaning.** It states that the order and labels of the candidates mean nothing, and it asks for integer scores from 0 to 10 per criterion, an overall score, a ranking with no ties, and one sentence per candidate.
-
-The judges were told the candidates were written independently. They were not told how many arms there were, which models took part, or that any patch came from a plan-execute pair.
+1. The builder collected the task, each unmodified `model.patch` and, for HARD-51 only, the reference fix. It rejected sets containing arm names, run ID prefixes or home and cache paths.
+2. It assigned letters with `random.Random("<council seed>/<task>")` and kept the mapping in `key/`. When a second order existed, every patch changed position. We checked label balance across arms.
+3. Each judge received the rubric and set inline in a fresh T3 thread. Judges ranked candidates without ties, scored each criterion and overall quality from 0 to 10, and gave one sentence per candidate.
+4. `collect.py` checked T3's database for tool calls. Tool use or an unparseable answer triggered a retry, up to three attempts. Only replies that passed both checks qualified.
 
 ## What is published and what is not
 
-**Published** in `records/judging/`, for every judgement:
-
-- set, order, judge and judge model;
-- rubric file and its sha256;
-- task and rep;
-- sha256 and size of the exact set text;
-- each attempt's outcome, protocol, tool-call count and time;
-- for the accepted attempt: token usage, and the sha256 and length of the reply;
-- for each candidate: label → arm and run id, the integer scores, the rank, and the sha256 and length of the reason.
-
-Judgements that never finished are published with `done: false`, `valid: false` and `scores: null`. These are 54 in the long council: sol 20, neon 34.
-
-**Not published**, and kept in the archive:
-
-- **The judges' replies and one-sentence reasons.** They quote and paraphrase upstream task text, reference fixes and patches, which come from GPL/AGPL repositories. Their hashes allow anyone who holds the archive to check them.
-- **The set texts.** These are the task statement, reference fix and patches, and they cannot be published.
-- **T3 thread ids, attempt ids and error output.**
-- **The side analyses in `hard51/`.** The code is here, but its outputs (`key/labels.json`, `key/measures.json`, `labels/`, `labels2/`) are not published. The scripts are:
-  - `measure.py`: patch measures, such as test and source lines.
-  - `rule.py` and `part1.py`: compare those measures with labels describing how each run's final message reported its own verification.
-
-  The labels quote the runs' final messages, which are transcript text. They are not judgements.
+[Records](../../records/README.md#judging) include scores, attempt outcomes and SHA-256 hashes. Candidate sets, replies and reasons can quote upstream code. The archive retains those texts, T3 IDs and errors. HARD-51 verification labels and patch measurements are separate analyses and remain private.
 
 ## Running it again
 
-Run the councils from a work directory: `key/`, `sets/` and `stage/` are created in the current directory, or in `$COUNCIL_DIR` for `long/go.sh`. Set the following first:
+Use a clean working directory for `key/`, `sets/` and `stage/`. For `long/go.sh`, use `COUNCIL_DIR`. Configure paths in the environment.
 
 | Variable | What it points to |
 |---|---|
@@ -80,10 +48,6 @@ Run the councils from a work directory: `key/`, `sets/` and `stage/` are created
 | `TASKS_TSV` | Defaults to `<EVALS_HOME>/sbp-long/tasks.tsv`. |
 | `COUNCIL_HARD51_DIR` | Used by `noref/compare.py`: the work directory of the hard51 council. |
 
-Order of steps:
-
-1. Build the sets: `build_sets.py`, or `long/build.py <round> ...` and `long/build2.py <round> ...`.
-2. Run the judges: `run_full.py`, or `long/run.py <round>`. Both can be re-run safely, because finished judgements are skipped.
-3. Report: `final.py` for hard51, `report.py` for the others, `compare.py` for noref.
-
-`records/SELECTION.md` describes how the reports aggregate the scores.
+1. Build sets with `build_sets.py`. Long rounds use `long/build.py` and `long/build2.py`.
+2. Start `run_full.py` or `long/run.py <round>`. Both skip finished judgements.
+3. Use `final.py` for HARD-51, `compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judged-quality).

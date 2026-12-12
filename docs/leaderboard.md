@@ -62,8 +62,6 @@ Excluded rows remain in the records.
 - Set G: 2 tasks; all within set A.
 - Set H: 1 task; all within set A.
 
-Not in this table: 69 rows (33 run ids) of SWE-bench Pro tasks outside HARD-51, in the same records file. The pilot-1 set (tasks/sets/pilot-1.json): 3 SWE-bench Pro tasks outside HARD-51, one run per arm, run to prove the pipeline end to end, not to compare arms (the set's stated purpose). Published in the records; not an entry.
-
 ## SWE-rebench
 
 44 tasks; task source: SWE-rebench. 132 counted runs from `records/swe-rebench/results.jsonl`.
@@ -200,8 +198,6 @@ Excluded rows remain in the records.
 | 1 | pi-plan-execute | pair | [claude-opus-5-5](../experiments/fixtures/20261203_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | claude-sonnet-5-5 | high → medium | 4/4 | 12 | 100.0% [51.0, 100.0] | 100.0% [51.0, 100.0] | $0.174 | — | 2026-12-03 | 3 trials/task; 4 tasks; 12 runs no commit; not judged |
 | 5 | pi | single | [claude-opus-5-5](../experiments/fixtures/20261203_pi_claude-opus-5-5-high/README.md) | — | high | 4/4 | 12 | 91.7% [75.0, 100.0] | 91.7% [75.0, 100.0] | $0.141 | — | 2026-12-03 | 3 trials/task; 4 tasks; 12 runs no commit; not judged |
 
-Not in this table: `records/fixtures/2026-11-29-h2h/results.jsonl`, 36 runs of `h2h-ours-open`, `h2h-ref-guard`, `h2h-ref-open`. The h2h arms (h2h-ours-open, h2h-ref-guard, h2h-ref-open) are defined in no arms file; their meaning is inferred from each record's variant (records/README.md). Published in the records; not an entry.
-
 ## Pair versus each model alone
 
 Each baseline runs one member of the pair at the same thinking level in the matching scaffold. Coverage shows completed tasks for each side. Rows with full coverage come first.
@@ -212,8 +208,6 @@ Differences subtract the baseline from the pair. Resolution and cost weight shar
 |---|---:|---:|---:|
 | Partial | 26 | 22 | 0 |
 | Post-hoc subsets | 8 | 5 | 2 |
-
-swe-rebench-hard17: claude-fable-5-2 medium → claude-opus-5-5 high (+14.7 pts), against planner alone, on 17 common tasks; swe-rebench-hard17: claude-fable-5-2 medium → claude-sonnet-5-5 high (+11.8 pts), against planner alone, on 17 common tasks.
 
 Across all rows, 13 comparisons have no matching baseline.
 
@@ -282,16 +276,14 @@ Across all rows, 13 comparisons have no matching baseline.
 
 ## Not in the leaderboard
 
-- `records/swebench-pro/results.jsonl` (rows with `hard51: false`): 69 rows, 33 run ids, 3 tasks, arms `base-pi`, `base-pi-haiku-max`, `base-pi-luna-max`, `ext-pi`, `ext-pi-opus-haiku-max`, `ext-pi-opus-luna-max`, `ext-pi-opus-sol`, `ext-pi-sol-haiku-max`, `ext-pi-sol-luna-max`, `ext-pi-sol-opus`, `ref-agy`. The pilot-1 set (tasks/sets/pilot-1.json): 3 SWE-bench Pro tasks outside HARD-51, one run per arm, run to prove the pipeline end to end, not to compare arms (the set's stated purpose). Published in the records; not an entry.
-- `records/fixtures/2026-11-29-h2h/results.jsonl`: 36 rows, 36 run ids, 4 tasks, arms `h2h-ours-open`, `h2h-ref-guard`, `h2h-ref-open`. The h2h arms (h2h-ours-open, h2h-ref-guard, h2h-ref-open) are defined in no arms file; their meaning is inferred from each record's variant (records/README.md). Published in the records; not an entry.
+- [Pilot tasks outside HARD-51](../records/swebench-pro/results.jsonl): 69 rows, 33 run IDs, 3 tasks.
+- [Fixture arms without definitions](../records/fixtures/2026-11-29-h2h/results.jsonl): 36 rows, 36 run IDs, 4 tasks.
 
 ## Flags
 
-- `N trial(s)/task`: fewer than 5 counted runs per task (Terminal-Bench requires at least 5).
-- `N tasks`: fewer than 20 tasks.
-- `unequal trials`: tasks have different numbers of counted runs, so the run share and the task average differ.
-- `dirty N%`: share of counted runs made from a harness checkout with uncommitted changes (`versions.repo.dirty`, or `versions.harness.dirty` in records written after the harness left the extension's repository); `runs no commit`: runs that record no harness commit.
-- `price assumed`: some model in the run has no list price of its own and is priced as another model; Antigravity logs also lack cache-write counts.
-- `not judged` / `judged N sets`: no judge scores, or fewer than 10 judged sets in the unit shown.
-- `model/level mismatch`: the records show a model or thinking level other than the definition's; `inferred field`: a configuration field no definition states (see the entry).
-- `post-hoc task set`: the row's tasks were chosen from earlier results (records/SELECTION.md, "Outcome-dependent runs"); its rates describe those tasks, not the suite.
+- Trial and task counts flag fewer than 5 trials per task or fewer than 20 tasks. With uneven trials, the run rate weights some tasks more heavily.
+- `dirty N%` gives the share of runs with uncommitted harness changes. `runs no commit` counts missing revisions.
+- `price assumed` uses rates from another model. Antigravity also omits cache writes.
+- Judging flags mark missing scores or fewer than 10 judged sets.
+- `model/level mismatch` marks a difference from the arm definition. `inferred field` marks a missing setting recovered from records.
+- `post-hoc task set` means earlier outcomes determined the subset.

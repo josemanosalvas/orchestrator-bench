@@ -607,9 +607,9 @@ function comparisonMarkdown(c) {
   const j = c.judged[0];
   return [
     heading, '',
-    `The pair and [baseline](../${c.baseline}/README.md) share ${plural(c.common_tasks, 'task')}. Trial counts were ${c.runs_pair} for the pair and ${c.runs_baseline} for the baseline.`, '',
-    '| Metric | Pair | Baseline | Difference [95%] |',
+    `| ${plural(c.common_tasks, 'shared task')} | Pair | [Baseline](../${c.baseline}/README.md) | Difference [95%] |`,
     '|---|---:|---:|---:|',
+    `| Trials | ${c.runs_pair} | ${c.runs_baseline} | — |`,
     `| Resolved | ${pct(c.resolved_rate.pair)} | ${pct(c.resolved_rate.baseline)} | ${x.dResolved} |`,
     `| Mean cost per task | ${usd(c.cost_usd.pair)} | ${usd(c.cost_usd.baseline)} | ${x.dCost} |`,
     ...(j ? [`| Judged | ${j.pair.toFixed(2)} | ${j.baseline.toFixed(2)} | ${x.dJudged} |`] : ['', 'No shared judged sets.']),
@@ -619,50 +619,51 @@ function comparisonMarkdown(c) {
 
 function entryReadme(s, e) {
   const c = e.configuration; const st = e.stats;
-  const role = (r) => `\`${r.model}\`, thinking ${r.thinking ?? 'not recorded'}`;
   const L = [];
-  L.push(`# ${s.suite.title}: ${c.model}${c.executor ? ' (pair)' : ''}`, '');
-  L.push('Regenerate with `npm run build:leaderboard`.', '');
-  L.push('## Configuration', '');
-  L.push(`- Scaffold: ${c.scaffold_display} (arm \`${c.arm}\`, defined in \`${c.defined_in}\`).`);
-  L.push(`- Mode: ${c.mode}.`);
-  L.push(`- ${c.executor ? 'Planner' : 'Model'}: ${role(c.planner)}.`);
-  if (c.executor) L.push(`- Executor: ${role(c.executor)}.`);
+  const root = '../'.repeat(3); // Entries live in experiments/<suite>/<configuration>.
+  const models = c.executor ? pairLabel(c) : roleLabel(c.planner);
+  L.push(`# ${s.suite.title}: ${models}`, '');
+  L.push(`${c.scaffold_display} · [\`${c.arm}\`](${root}${c.defined_in}) · ${c.mode}`, '');
+  if (!c.planner.thinking || (c.executor && !c.executor.thinking)) L.push('- The records omit one or more thinking levels.');
   if (c.scout) L.push(`- Scout phase first: \`${c.scout.model}\`, thinking ${c.scout.thinking}, at most ${c.scout.timeout_sec} s.`);
   if (c.session) L.push(`- Session kind: ${c.session.kind}; scripted user: ${c.session.user}.`);
   if (c.bash_guard) L.push(`- Bash guard: ${c.bash_guard}.`);
-  for (const i of c.inferred) L.push(`- Inferred \`${i.field}\`: ${i.source}.`);
-  L.push('');
+  if (c.inferred.length) L.push(`- Inferred from usage: ${c.inferred.map((i) => i.field).join(', ')}. See [sources](metadata.yaml).`);
+  if (L.at(-1)) L.push('');
   L.push('## Results', '');
-  L.push(`- Tasks: ${st.tasks} of ${e.coverage.tasks_in_suite} in ${e.group.title ? `the suite's ${e.group.title.toLowerCase()} (${e.group.id})` : 'the suite'}. Counted runs: ${st.runs}; ${st.trials_per_task.min === st.trials_per_task.max ? `${st.trials_per_task.min} trial${st.trials_per_task.min === 1 ? '' : 's'} per task` : `trials per task ${st.trials_per_task.min} to ${st.trials_per_task.max} (median ${st.trials_per_task.median})`}.`);
-  L.push(`- Resolved: ${st.resolved_runs} of ${st.runs} runs, ${pct(st.resolved_rate_runs.value)} ${ciPct(st.resolved_rate_runs.ci95)} (95%, ${st.resolved_rate_runs.method}); averaged over tasks ${pct(st.resolved_rate_tasks.value)} ${ciPct(st.resolved_rate_tasks.ci95)}.`);
+  const { min, max, median } = st.trials_per_task;
+  const trials = min === max ? plural(min, 'trial') : `${min} to ${max} trials (median ${median})`;
+  L.push(`- Coverage: ${e.coverage.text} tasks${e.group.title ? ` in ${e.group.title.toLowerCase()}` : ''}, ${trials} per task.`);
+  L.push(`- Resolved: ${st.resolved_runs} of ${st.runs} runs, ${rateCell(st)} (95% interval).`);
+  if (taskRateCell(st) !== rateCell(st)) L.push(`- Task average: ${taskRateCell(st)}.`);
   if (st.score) L.push(`- Mean score (share of hidden tests passed): ${(st.score.mean * 100).toFixed(1)}%.`);
-  L.push(`- Mean cost per run: ${usd(st.cost_usd.mean_per_run)} (${st.cost_usd.price_tables.map((t) => `price table ${t.version}${t.file ? `, \`${t.file}\`` : ''}`).join('; ')}${e.price.assumedRuns ? `; price assumed for ${e.price.assumedRuns} of ${st.runs} runs` : ''}).`);
-  L.push(`- Wall clock per run: median ${st.wall_clock_s.median} s, mean ${st.wall_clock_s.mean} s.`);
-  if (st.judged) L.push(`- Judged: ${st.judged.mean.toFixed(2)} on ${st.judged.sets} sets of ${st.judged.primary} (median across judgements per set, then mean).${st.judged.units.length > 1 ? ` Also: ${st.judged.units.filter((u) => u.unit !== st.judged.primary).map((u) => `${u.mean.toFixed(2)} on ${u.sets} sets of ${u.unit}`).join('; ')}.` : ''}`);
+  L.push(`- Mean cost per run: ${usd(st.cost_usd.mean_per_run)}.`);
+  L.push(`- Time per run: median ${st.wall_clock_s.median} s, mean ${st.wall_clock_s.mean} s.`);
+  if (st.judged) L.push(`- Patch scores: ${st.judged.units.map((u) => `${u.mean.toFixed(2)} (${plural(u.sets, 'set')}, ${u.unit})`).join(', ')}.`);
   L.push(`- Leaderboard: ${placeText(e)}`);
   if (e.voidRows.length) L.push(`- Void runs left out: ${e.voidRows.length}.`);
   if (e.supRows.length) L.push(`- Runs of a superseded version left out: ${e.supRows.length}.`);
   const sa = setAsideOfEntry(e);
-  if (sa.infrastructure_failures.run_ids.length) L.push(`- Infrastructure failures replaced by a later run under the same id (no model output, zero cost, no change): ${sa.infrastructure_failures.run_ids.length}.`);
-  if (sa.reruns_after_a_real_attempt.run_ids.length) L.push(`- Second real attempts under a run id, set aside as outcome-dependent (the first attempt counts): ${sa.reruns_after_a_real_attempt.run_ids.map((x) => `\`${x}\``).join(', ')}.`);
+  if (sa.infrastructure_failures.run_ids.length) L.push(`- Retried infrastructure failures: ${sa.infrastructure_failures.run_ids.length}.`);
+  if (sa.reruns_after_a_real_attempt.run_ids.length) L.push(`- Excluded repeat attempts: ${sa.reruns_after_a_real_attempt.run_ids.map((x) => `\`${x}\``).join(', ')}.`);
   for (const o of sa.outcome_dependent) L.push(`- Set aside as outcome-dependent, ${o.run_ids.length} run${o.run_ids.length === 1 ? '' : 's'}: ${o.reason}${o.counted_in ? ` (\`${o.counted_in}\`)` : ''}.`);
   L.push('');
-  L.push('## Limitations', '');
-  if (e.flags.length) for (const f of e.flags) L.push(`- ${f.text[0].toUpperCase()}${f.text.slice(1)}.`);
-  else L.push('- None of the flagged conditions applies.');
-  L.push('');
+  // Coverage and trial counts already appear in the results.
+  const limits = e.flags.filter((f) => !['trials', 'tasks', 'unequal-trials', 'inferred'].includes(f.code));
+  if (limits.length) {
+    L.push('## Limitations', '');
+    for (const f of limits) L.push(`- ${f.text[0].toUpperCase()}${f.text.slice(1)}.`);
+    L.push('');
+  }
   if (c.mode === 'pair') {
-    L.push('## Against each model alone', '');
-    L.push('Differences are pair minus baseline. Resolution and cost weight shared tasks equally. See [matching details](results/results.json).');
+    L.push('## Single-model comparisons');
+    if (e.comparisons.some((cmp) => cmp.baseline)) {
+      L.push('', 'Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.');
+    }
     for (const cmp of e.comparisons) L.push('', ...comparisonMarkdown(cmp));
     L.push('');
   }
-  L.push('## Files', '');
-  L.push('- [`metadata.yaml`](metadata.yaml): configuration, task source, grading, harness commits, price basis.');
-  L.push('- [`results/results.json`](results/results.json): counts, run ids, per-task trials, statistics.');
-  L.push(`- Records: [\`${s.suite.records}\`](${'../'.repeat(3)}${s.suite.records}). Definitions: [analysis/README.md](${'../'.repeat(3)}analysis/README.md#statistics).`);
-  L.push('');
+  L.push(`[Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](${root}${s.suite.records}) · [Methods](${root}analysis/README.md#statistics) · [Flags](${root}docs/leaderboard.md#flags)`, '');
   return L.join('\n');
 }
 
@@ -798,10 +799,8 @@ function leaderboardMd(model) {
       }
       if (g.partial.length && g.posthoc) {
         L.push(h(`Post-hoc subset, not ranked (${g.partial.length} configuration${g.partial.length === 1 ? '' : 's'})`), '');
-
       } else if (g.partial.length) {
         L.push(h(`Partial coverage, not ranked (${g.partial.length} configuration${g.partial.length === 1 ? '' : 's'})`), '');
-
       }
       if (g.partial.length) {
         L.push(`| Task set | ${head}`, `|---|${rule}`);
@@ -810,14 +809,6 @@ function leaderboardMd(model) {
         for (const t of g.taskSets) L.push(`- Set ${t.label}: ${t.description}.`);
         L.push('');
       }
-    }
-    if (s.suite.id === 'swebench-pro-hard51') {
-      const p = model.excluded.find((x) => x.id === 'swebench-pro-pilot');
-      L.push(`Not in this table: ${p.rows} rows (${p.run_ids} run ids) of SWE-bench Pro tasks outside HARD-51, in the same records file. ${p.reason}`, '');
-    }
-    if (s.suite.id === 'fixtures') {
-      const h = model.excluded.find((x) => x.id === 'fixtures-h2h');
-      L.push(`Not in this table: \`${h.records}\`, ${h.rows} runs of ${h.arms.map((a) => `\`${a}\``).join(', ')}. ${h.reason}`, '');
     }
   }
   L.push('## Pair versus each model alone', '');
@@ -841,32 +832,28 @@ function leaderboardMd(model) {
   }
   L.push('');
   L.push('## Not in the leaderboard', '');
-  for (const x of model.excluded) L.push(`- \`${x.records}\`${x.id === 'swebench-pro-pilot' ? ' (rows with `hard51: false`)' : ''}: ${x.rows} rows, ${x.run_ids} run ids, ${x.tasks} tasks, arms ${x.arms.map((a) => `\`${a}\``).join(', ')}. ${x.reason}`);
-  L.push('');
-  L.push('## Flags', '');
-  L.push(`- \`N trial(s)/task\`: fewer than ${MIN_TRIALS} counted runs per task (Terminal-Bench requires at least ${MIN_TRIALS}).`);
-  L.push(`- \`N tasks\`: fewer than ${SMALL_TASKS} tasks.`);
-  L.push('- `unequal trials`: tasks have different numbers of counted runs, so the run share and the task average differ.');
-  L.push('- `dirty N%`: share of counted runs made from a harness checkout with uncommitted changes (`versions.repo.dirty`, or `versions.harness.dirty` in records written after the harness left the extension\'s repository); `runs no commit`: runs that record no harness commit.');
-  L.push('- `price assumed`: some model in the run has no list price of its own and is priced as another model; Antigravity logs also lack cache-write counts.');
-  L.push(`- \`not judged\` / \`judged N sets\`: no judge scores, or fewer than ${FEW_JUDGED_SETS} judged sets in the unit shown.`);
-  L.push('- `model/level mismatch`: the records show a model or thinking level other than the definition\'s; `inferred field`: a configuration field no definition states (see the entry).');
-  L.push('- `post-hoc task set`: the row\'s tasks were chosen from earlier results (records/SELECTION.md, "Outcome-dependent runs"); its rates describe those tasks, not the suite.');
-  L.push('');
+  for (const x of model.excluded) {
+    const reason = x.id === 'swebench-pro-pilot' ? 'Pilot tasks outside HARD-51' : 'Fixture arms without definitions';
+    L.push(`- [${reason}](../${x.records}): ${x.rows} rows, ${x.run_ids} run IDs, ${x.tasks} tasks.`);
+  }
+  L.push('', '## Flags', '');
+  L.push(`- Trial and task counts flag fewer than ${MIN_TRIALS} trials per task or fewer than ${SMALL_TASKS} tasks. With uneven trials, the run rate weights some tasks more heavily.`);
+  L.push('- `dirty N%` gives the share of runs with uncommitted harness changes. `runs no commit` counts missing revisions.');
+  L.push('- `price assumed` uses rates from another model. Antigravity also omits cache writes.');
+  L.push(`- Judging flags mark missing scores or fewer than ${FEW_JUDGED_SETS} judged sets.`);
+  L.push('- `model/level mismatch` marks a difference from the arm definition. `inferred field` marks a missing setting recovered from records.');
+  L.push('- `post-hoc task set` means earlier outcomes determined the subset.', '');
   return L.join('\n');
 }
 
 function experimentsReadme(model) {
   const L = [];
   L.push('# Experiments', '');
-  L.push(`Generated by \`${GENERATOR}\` (\`npm run build:leaderboard\`). Do not edit by hand.`, '');
-  L.push('Each `<suite>/<YYYYMMDD>_<configuration>/` directory contains a README, `metadata.yaml` and `results/results.json`. The date marks the last counted run. See the [leaderboard](../docs/leaderboard.md) or [JSON data](leaderboard.json).', '');
+  L.push('Each suite has one directory per configuration, dated by its last counted run. Open `metadata.yaml` for settings and prices or `results/results.json` for individual trials.', '');
+  L.push('[Leaderboard](../docs/leaderboard.md) · [JSON](leaderboard.json) · [Rebuild instructions](../analysis/README.md)', '');
   L.push('| Suite | Entries | Counted runs | Records |');
   L.push('|---|---|---|---|');
   for (const s of model.suites) L.push(`| \`${s.suite.id}\` | ${s.entries.length} | ${s.sel.counted.length} | [\`${s.suite.records}\`](../${s.suite.records}) |`);
-  L.push('');
-  L.push('Records that have no entry:', '');
-  for (const x of model.excluded) L.push(`- \`${x.records}\`${x.id === 'swebench-pro-pilot' ? ' (rows with `hard51: false`)' : ''}: ${x.reason}`);
   L.push('');
   return L.join('\n');
 }
@@ -897,12 +884,14 @@ export function readmeBlock(model) {
   const g = main.groups[0];
   const L = [];
   L.push(`### ${main.suite.title}`, '');
-  L.push(`${main.sel.counted.length} runs across ${g.tasks.size} tasks. Only configurations that completed every task qualify for ranking. Each task has equal weight. Brackets show 95% intervals. Judges score patches from 0 to 10.`, '');
-  L.push('| # | Scaffold | Mode | Planner | Executor | Thinking | Tasks | Runs | % resolved, task average [95%] | Mean cost per run | Judged | Flags |');
-  L.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
+  L.push(`Ranked configurations completed all ${g.tasks.size} tasks. Each task has equal weight. Brackets show 95% intervals.`, '');
+  L.push('| Configuration | Runs | Resolved | USD per run | Patch score / 10 |');
+  L.push('|---|---:|---:|---:|---:|');
   for (const e of g.ranked) {
     const c = e.configuration;
-    L.push(`| ${e.rank} | ${c.scaffold}${c.scout ? ' + scout' : ''} | ${c.mode} | [${c.planner.model}](${e.dir}/README.md) | ${c.executor ? md(c.executor.model) : '—'} | ${thinkingCell(c)} | ${e.coverage.text} | ${e.stats.runs} | ${taskRateCell(e.stats)} | ${usd(e.stats.cost_usd.mean_per_run)}${e.price.assumedRuns ? ' (assumed price)' : ''} | ${judgedCell(e.stats)} | ${e.flags.map((f) => f.short).join('; ')} |`);
+    const models = c.executor ? pairLabel(c) : roleLabel(c.planner);
+    const score = e.stats.judged;
+    L.push(`| [${c.scaffold}${c.scout ? ' + scout' : ''}: ${models}](${e.dir}/README.md) | ${e.stats.runs} | ${taskRateCell(e.stats)} | ${usd(e.stats.cost_usd.mean_per_run)} | ${score ? `${score.mean.toFixed(2)} (${plural(score.sets, 'set')})` : '—'} |`);
   }
   L.push('');
   const all = comparisonsOf(model);
@@ -916,8 +905,8 @@ function readmeSummary(all) {
   const matched = all.filter(({ c }) => c.pair_ranked && c.baseline);
   const out = [
     '### Pairs versus single models', '',
-    `Across suites, pairs that completed every task had ${plural(matched.length, 'comparison')} with a matching baseline. Counts for resolution and patch quality include only differences whose 95% interval excludes zero.`, '',
-    '| Baseline | Comparisons | Pair resolved more / fewer | Judged comparisons | Pair scored higher / lower | Pair cost more | Higher cost with 95% interval above zero |',
+    `Across suites, ${plural(matched.length, 'comparison')} matched full-coverage pairs to single models. Resolution and score counts require a 95% interval excluding zero.`, '',
+    '| Baseline | Comparisons | Pair resolved more / fewer | Judged comparisons | Pair scored higher / lower | Pair cost more | Cost interval above zero |',
     '|---|---:|---:|---:|---:|---:|---:|',
   ];
   const directions = (metrics) => {
@@ -935,8 +924,6 @@ function readmeSummary(all) {
 
 /** The counts over the comparisons the README leaves out (partial coverage, post-hoc subsets, no baseline), written above the table of docs/leaderboard.md. */
 function outsideSummary(all) {
-  const diffText = (x) => `${x.s.suite.id}: ${pairLabel(x.pair.configuration)} (${signed(x.c.resolved_rate.diff, ppts)})`;
-  const exText = (xs) => xs.map((x) => `${diffText(x)}, against ${x.c.baseline_role}, on ${plural(x.c.common_tasks, 'common task')}`).join('; ');
   const partial = all.filter((x) => !x.c.pair_ranked && !x.s.suite.posthoc);
   const partialMatched = partial.filter((x) => x.c.baseline);
   const partialEx = partialMatched.filter((x) => x.c.resolved_rate.excludes_zero);
@@ -949,7 +936,6 @@ function outsideSummary(all) {
     '|---|---:|---:|---:|',
     `| Partial | ${partial.length} | ${partialMatched.length} | ${partialEx.length} |`,
     `| Post-hoc subsets | ${posthoc.length} | ${posthocMatched.length} | ${posthocEx.length} |`, '',
-    ...[partialEx, posthocEx].filter((xs) => xs.length).map((xs) => exText(xs) + '.\n'),
     `Across all rows, ${plural(noBaseline, 'comparison')} ${noBaseline === 1 ? 'has' : 'have'} no matching baseline.`,
   ].join('\n');
 }
