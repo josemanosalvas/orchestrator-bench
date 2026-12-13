@@ -12,7 +12,7 @@ npm run build:site
 npm run check:site
 ```
 
-The [page generator](lib/site.mjs) writes the [results page](../site/index.html), one self-contained file with charts, from the same records and the sources in [site/](site/). It adds per-task outcomes and the cost split by role, and computes no statistic.
+The [page generator](lib/site.mjs) writes the [results page](../site/index.html), one self-contained file with charts, from the same records and the sources in [site/](site/). It adds per-task outcomes and the cost split by role, and computes no statistic. The [pages workflow](../.github/workflows/pages.yml) publishes the committed file to [GitHub Pages](https://josemanosalvas.github.io/orchestrator-bench/).
 
 ## Statistics
 

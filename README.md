@@ -2,7 +2,7 @@
 
 Does a coding agent solve more tasks when one model plans the change and another implements it? We compare a planner → executor pair with each model alone on task resolution, patch quality and cost per attempt.
 
-[Leaderboard](docs/leaderboard.md) · [Results page](site/index.html) · [Documentation](docs/README.md) · [Study and corrections](docs/reports/2026-12-07-larger-tasks/README.md) · [Astra pilot](docs/reports/2026-12-13-astra-pilot/README.md)
+[Leaderboard](docs/leaderboard.md) · [Results page](https://josemanosalvas.github.io/orchestrator-bench/) · [Documentation](docs/README.md) · [Study and corrections](docs/reports/2026-12-07-larger-tasks/README.md) · [Astra pilot](docs/reports/2026-12-13-astra-pilot/README.md)
 
 ## Results
 
