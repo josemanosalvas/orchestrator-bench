@@ -41,10 +41,11 @@ import { JUDGEMENT, PB_RESULT, SBP_RESULT, SBP_SESSION, SELECTOR_CALL, validateR
 import { validateResult } from '../lib/result-schema.mjs';
 import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
+import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
 export const SCRIPT_VERSION = '1.1.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
-export const LONG_LABEL = 'orchestrator-bench-long';
+export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
 export const ARTIFACTS_ENV = 'ORCHESTRATOR_BENCH_ARTIFACTS';
 export const MANIFEST_SCHEMA = 'orchestrator-bench/publish-manifest@1';

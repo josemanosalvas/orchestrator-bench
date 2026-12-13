@@ -19,7 +19,7 @@ Only full coverage qualifies for a rank. Ties share a rank. Sessions rank six va
 
 ### Intervals
 
-[stats.mjs](lib/stats.mjs) uses Wilson intervals when each task has one trial or every trial has the same outcome. Otherwise it samples tasks with replacement 10,000 times, keeping each task's trials together. The 2.5th and 97.5th percentiles give the 95% interval. Each statistic uses seed 20261208 combined with an FNV-1a hash of its label.
+[stats.mjs](lib/stats.mjs) uses Wilson intervals when each task has one trial or every trial has the same outcome. Otherwise it samples tasks with replacement 10,000 times, keeping each task's trials together. The 2.5th and 97.5th percentiles give the 95% interval. Each statistic uses seed 20261208 combined with an FNV-1a hash of its label. When every task has the same number of trials, the run rate and the task average are one number, and both report the task average's interval.
 
 ### Cost and time
 

@@ -7,9 +7,8 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-sonnet`](../../
 ## Results
 
 - Coverage: 51/51 tasks, 3 trials per task.
-- Resolved: 113 of 153 runs, 73.9% [64.0, 83.0] (95% interval).
-- Task average: 73.9% [63.4, 83.7].
-- Mean cost per run: $0.105.
+- Resolved: 113 of 153 runs, 73.9% [63.4, 83.7] (95% interval).
+- Mean cost per run: $0.106.
 - Time per run: median 57.2 s, mean 107.1 s.
 - Patch scores: 4.47 (44 sets, swebench-pro-hard51), 4.63 (44 sets, swebench-pro-hard51-noref).
 - Leaderboard: ranked 4 of 4 by task-average resolution rate.

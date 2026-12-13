@@ -13,8 +13,12 @@
 // Spec language: a string names a scalar type (see SCALARS); an array is a union;
 // { obj, opt } is an object with required keys `obj` and optional keys `opt`;
 // { arr } an array of one spec; { map } an object with free keys (KEY) and one
-// value spec; { enum } a fixed set of values; { pick(value) } chooses a spec by
-// the value (used for the runner block, which differs by harness).
+// value spec (with `key`, a { test, what } replacing KEY for the map's keys);
+// { enum } a fixed set of values; { pick(value) } chooses a spec by the value
+// (used for the runner block, which differs by harness, and for `versions`,
+// which has two layouts).
+
+import { EXTENSION_REPO, SKILL_FILES } from './extension.mjs';
 
 export const SBP_RESULT = 'plan-execute-evals/sbp-result@1';
 export const SBP_SESSION = 'plan-execute-evals/sbp-session@1';
@@ -27,6 +31,16 @@ export const VOID_REASONS = ['read evaluation internals', 'used the network on t
 
 const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
 const KEY = /^[A-Za-z0-9_.-]{1,64}$/;
+// A plain relative path (`prompts.files` keys): at most 8
+// segments of KEY characters, no empty segment, none made only of dots (`.`, `..`),
+// so no absolute path, no `..`, no whitespace; at most 128 characters in all.
+const RELATIVE_PATH = {
+  what: 'plain relative path',
+  test: (k) => k.length <= 128 && k.split('/').length <= 8 && k.split('/').every((seg) => KEY.test(seg) && !/^\.+$/.test(seg)),
+};
+// A program's version, as its `--version` printed it (first line): no `/`, `\`, `:` or `@`,
+// so no path, URL or user@host can pass as one.
+const VERSION_STRING = /^[A-Za-z0-9][A-Za-z0-9 ._+()-]{0,63}$/;
 const SCALARS = {
   str: (v) => typeof v === 'string',
   int: (v) => Number.isInteger(v),
@@ -39,6 +53,7 @@ const SCALARS = {
   sha256: (v) => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v),
   sha1: (v) => typeof v === 'string' && /^[0-9a-f]{40}$/.test(v),
   hash12: (v) => typeof v === 'string' && /^[0-9a-f]{12}$/.test(v),
+  version: (v) => typeof v === 'string' && VERSION_STRING.test(v),
   partial: (v) => v === true || v === false || v === 'partial',
 };
 
@@ -72,8 +87,9 @@ export function check(v, spec, at, out = []) {
   }
   if (spec.map) {
     if (!isObj(v)) return out.push(`${at}: not an object`), out;
+    const key = spec.key ?? { test: (k) => KEY.test(k), what: 'plain key' };
     for (const [k, x] of Object.entries(v)) {
-      if (!KEY.test(k)) out.push(`${at}: key ${JSON.stringify(k).slice(0, 40)} is not a plain key`);
+      if (!key.test(k)) out.push(`${at}: key ${JSON.stringify(k).slice(0, 40)} is not a ${key.what}`);
       check(x, spec.map, `${at}.${k}`, out);
     }
     return out;
@@ -164,7 +180,35 @@ const PROMPT_REF = { obj: { custom: 'bool', sha256: 'sha256' } };
 const VARIANT = {
   obj: { arm: 'str', bash_guard: { enum: ['allowlist', 'off'] }, planner_prompt: PROMPT_REF, executor_prompt: PROMPT_REF, prompt_version: ['int', 'null'], env_version: 'int', reported: 'bool' },
 };
-const VERSIONS = { obj: { repo: { obj: { commit: 'sha1', dirty: 'bool' } } }, opt: { pi: 'str', t3: 'str', antigravity: 'str' } };
+// `versions` has two layouts (records/README.md), told apart by `harness` / `extension`
+// (swebench/versions.mjs recordVersions does the same):
+//   combined (published records, from when the harness lived in the extension's
+//   repository): `repo` { commit, dirty } and the program versions;
+//   split (what swebench/versions.mjs runVersions writes now): `harness` (this
+//   repository; null outside git), `extension` (the checkout named by
+//   PI_ORCHESTRATOR_MODE_DIR; null for a T3 run without it) and the program versions,
+//   null when the program is not installed. gitState gives null commit / dirty outside
+//   git or when `git status` fails. Hashes, commits, booleans, fixed repository names
+//   and relative paths only: no field takes free text.
+const HARNESS_REPO = 'orchestrator-bench'; // swebench/versions.mjs HARNESS_REPO (test/records.test.mjs checks they agree)
+const COMBINED_VERSIONS = { obj: { repo: { obj: { commit: 'sha1', dirty: 'bool' } } }, opt: { pi: 'str', t3: 'str', antigravity: 'str' } };
+const PROMPT_HASHES = {
+  obj: {
+    files: { map: 'sha256', key: RELATIVE_PATH }, // { '<path under prompts/>': sha256 }
+    planner: ['null', { map: 'sha256' }], // { '<bash guard>': sha256 }
+    executor: ['sha256', 'null'],
+  },
+};
+const SKILL_HASHES = { obj: {}, opt: Object.fromEntries(SKILL_FILES.map((f) => [f, 'sha256'])) };
+const GIT_STATE = { commit: ['sha1', 'null'], dirty: ['bool', 'null'] };
+const SPLIT_VERSIONS = {
+  obj: {
+    harness: ['null', { obj: { repo: { enum: [HARNESS_REPO] }, commit: 'sha1', dirty: ['bool', 'null'] } }],
+    extension: ['null', { obj: { repo: { enum: [EXTENSION_REPO] }, ...GIT_STATE, prompts: PROMPT_HASHES, skill: ['null', SKILL_HASHES] } }],
+  },
+  opt: { pi: ['version', 'null'], t3: ['version', 'null'], antigravity: ['version', 'null'] },
+};
+const VERSIONS = { pick: (v) => (isObj(v) && ('harness' in v || 'extension' in v) ? SPLIT_VERSIONS : COMBINED_VERSIONS) };
 const VOID = ['null', { enum: VOID_REASONS }];
 
 /** What scripts/publish-records.mjs adds to every published record. */

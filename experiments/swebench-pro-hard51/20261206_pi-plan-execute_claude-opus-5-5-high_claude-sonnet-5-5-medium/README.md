@@ -41,7 +41,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 |---|---:|---:|---:|
 | Trials | 152 | 153 | — |
 | Resolved | 98.0% | 73.9% | +24.2 pts [15.0, 34.0] |
-| Mean cost per task | $0.693 | $0.105 | +$0.588 [0.506, 0.673] |
+| Mean cost per task | $0.693 | $0.106 | +$0.588 [0.506, 0.673] |
 | Judged | 6.93 | 4.47 | +2.47 [2.05, 2.85] (44, swebench-pro-hard51) |
 
 - judged also on 44 sets of swebench-pro-hard51-noref (Δ +1.99)

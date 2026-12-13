@@ -8,9 +8,9 @@ Pi, plan-execute extension loaded with its loop off · [`scout-pi-haiku-max-opus
 ## Results
 
 - Coverage: 2/3 tasks, 1 trial per task.
-- Resolved: 1 of 2 runs, 50.0% [9.4, 90.5] (95% interval).
+- Resolved: 1 of 2 runs, 50.0% [9.5, 90.5] (95% interval).
 - Mean score (share of hidden tests passed): 99.8%.
-- Mean cost per run: $8.306.
+- Mean cost per run: $8.305.
 - Time per run: median 3214.8 s, mean 3214.8 s.
 - Leaderboard: unranked (task set A). Compare only within this task set.
 

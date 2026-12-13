@@ -7,7 +7,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 ## Results
 
 - Coverage: 44/44 tasks, 1 trial per task.
-- Resolved: 23 of 44 runs, 52.3% [37.9, 66.3] (95% interval).
+- Resolved: 23 of 44 runs, 52.3% [37.9, 66.2] (95% interval).
 - Mean cost per run: $0.597.
 - Time per run: median 173.4 s, mean 287.2 s.
 - Patch scores: 7.67 (18 sets, swe-rebench).
@@ -38,8 +38,8 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | 44 shared tasks | Pair | [Baseline](../20261206_pi_claude-sonnet-5-5-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 44 | 44 | — |
-| Resolved | 52.3% | 43.2% | +9.1 pts [0.0, 20.4] |
-| Mean cost per task | $0.597 | $0.058 | +$0.539 [0.438, 0.655] |
+| Resolved | 52.3% | 43.2% | +9.1 pts [0.0, 20.5] |
+| Mean cost per task | $0.597 | $0.058 | +$0.539 [0.437, 0.655] |
 | Judged | 7.67 | 4.58 | +3.08 [2.44, 3.67] (18, swe-rebench) |
 
 - harness checkout with uncommitted changes: pair 70% of runs, single 68%

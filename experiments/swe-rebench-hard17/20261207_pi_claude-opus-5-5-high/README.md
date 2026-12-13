@@ -7,7 +7,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi`](../../../harn
 ## Results
 
 - Coverage: 17/17 tasks, 1 trial per task.
-- Resolved: 1 of 17 runs, 5.9% [1.1, 27.0] (95% interval).
+- Resolved: 1 of 17 runs, 5.9% [1.0, 27.0] (95% interval).
 - Mean cost per run: $0.418.
 - Time per run: median 184.7 s, mean 324.5 s.
 - Leaderboard: unranked (task set A). Compare only within this task set.

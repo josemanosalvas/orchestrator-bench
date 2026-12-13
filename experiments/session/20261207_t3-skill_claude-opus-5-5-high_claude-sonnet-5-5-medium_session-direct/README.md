@@ -29,7 +29,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 |---|---:|---:|---:|
 | Trials | 6 | 6 | — |
 | Resolved | 100.0% | 100.0% | +0.0 pts [0.0, 0.0] |
-| Mean cost per task | $5.252 | $3.030 | +$2.221 [1.897, 2.572] |
+| Mean cost per task | $5.252 | $3.031 | +$2.221 [1.897, 2.572] |
 | Judged | 6.33 | 7.83 | −1.50 [-2.33, -0.83] (6, long-vague-session/r4) |
 
 - scaffolds differ: pair Claude Code + plan-execute skill (through T3), single Claude Code (through T3)

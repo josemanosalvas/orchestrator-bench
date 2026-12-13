@@ -8,7 +8,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-medium-terra-high`](../..
 
 - Coverage: 6/51 tasks, 1 trial per task.
 - Resolved: 4 of 6 runs, 66.7% [30.0, 90.3] (95% interval).
-- Mean cost per run: $0.606.
+- Mean cost per run: $0.605.
 - Time per run: median 135.8 s, mean 645.1 s.
 - Leaderboard: unranked (task set E). Compare only within this task set.
 
@@ -28,7 +28,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 |---|---:|---:|---:|
 | Trials | 6 | 6 | — |
 | Resolved | 66.7% | 100.0% | −33.3 pts [-66.7, 0.0] |
-| Mean cost per task | $0.606 | $0.337 | +$0.269 [-0.024, 0.677] |
+| Mean cost per task | $0.605 | $0.337 | +$0.269 [-0.024, 0.677] |
 
 No shared judged sets.
 
@@ -41,7 +41,7 @@ No shared judged sets.
 |---|---:|---:|---:|
 | Trials | 6 | 6 | — |
 | Resolved | 66.7% | 83.3% | −16.7 pts [-66.7, 33.3] |
-| Mean cost per task | $0.606 | $0.054 | +$0.552 [0.250, 1.027] |
+| Mean cost per task | $0.605 | $0.054 | +$0.552 [0.250, 1.027] |
 
 No shared judged sets.
 

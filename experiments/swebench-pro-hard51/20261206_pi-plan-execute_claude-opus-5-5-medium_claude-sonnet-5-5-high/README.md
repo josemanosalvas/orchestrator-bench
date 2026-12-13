@@ -38,7 +38,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 |---|---:|---:|---:|
 | Trials | 15 | 15 | — |
 | Resolved | 100.0% | 86.7% | +13.3 pts [0.0, 33.3] |
-| Mean cost per task | $0.563 | $0.197 | +$0.366 [0.283, 0.463] |
+| Mean cost per task | $0.563 | $0.197 | +$0.366 [0.284, 0.463] |
 | Judged | 5.65 | 4.92 | +0.73 [-0.35, 1.88] (13, swebench-pro-thinking-screen) |
 
 - harness checkout with uncommitted changes: pair 47% of runs, single 53%

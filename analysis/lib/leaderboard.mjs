@@ -111,13 +111,42 @@ const ymd = (iso) => iso.slice(0, 10);
 const counts = (xs) => {
   const m = new Map();
   for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1);
-  return [...m].sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  return [...m].sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'en'));
 };
 const pct = (x, dp = 1) => (x == null ? '—' : `${(x * 100).toFixed(dp)}%`);
 const ciPct = (ci) => (ci ? `[${(ci[0] * 100).toFixed(1)}, ${(ci[1] * 100).toFixed(1)}]` : '[no interval]');
 const usd = (x) => (x == null ? '—' : `$${x.toFixed(3)}`);
 const signed = (x, f) => (x == null ? '—' : `${x >= 0 ? '+' : '−'}${f(Math.abs(x))}`);
 const ppts = (x) => `${(x * 100).toFixed(1)} pts`;
+
+// The model keeps rates, costs, scores and differences at full precision, so the
+// Markdown formatters above round each number once. JSON and YAML publish them
+// rounded to 4 decimals (2 for scores, patch-score differences and the cost
+// total), by the two functions below.
+const roundCi = (ci, dp) => ci?.map((x) => round(x, dp)) ?? null;
+const publishRate = (r) => ({ ...r, value: round(r.value), ci95: roundCi(r.ci95) });
+/** The statistics of an entry as published in JSON and YAML. */
+function publishStats(st) {
+  return {
+    ...st,
+    resolved_rate_runs: publishRate(st.resolved_rate_runs),
+    resolved_rate_tasks: publishRate(st.resolved_rate_tasks),
+    cost_usd: { ...st.cost_usd, mean_per_run: round(st.cost_usd.mean_per_run, 4) },
+    ...(st.score ? { score: { ...st.score, mean: round(st.score.mean, 4) } } : {}),
+    judged: st.judged ? { ...st.judged, mean: round(st.judged.mean, 2), units: st.judged.units.map((u) => ({ ...u, mean: round(u.mean, 2) })) } : null,
+  };
+}
+/** A paired comparison as published in JSON. */
+function publishComparison(c) {
+  if (!c.baseline) return c;
+  const pair = (m, dp) => ({ ...m, pair: round(m.pair, dp), baseline: round(m.baseline, dp), diff: round(m.diff, dp), ci95: roundCi(m.ci95, dp) });
+  return {
+    ...c,
+    resolved_rate: pair(c.resolved_rate, 4),
+    cost_usd: pair(c.cost_usd, 4),
+    judged: c.judged.map((u) => pair(u, 2)),
+  };
+}
 
 // --- the model ---------------------------------------------------------------
 
@@ -155,7 +184,7 @@ function entryOf(suite, key, sel, ctx) {
     if (!tasks.has(t)) tasks.set(t, { task: t, trials: 0, resolved: 0, run_ids: [] });
     const o = tasks.get(t); o.trials++; o.run_ids.push(r.run_id); if (isResolved(suite, r)) o.resolved++;
   }
-  const perTask = [...tasks.values()].sort((a, b) => a.task.localeCompare(b.task));
+  const perTask = [...tasks.values()].sort((a, b) => a.task.localeCompare(b.task, 'en'));
   const trials = perTask.map((t) => t.trials);
   const rate = resolvedRate(perTask, `${suite.id}/${key}/resolved`);
   const costs = rows.map((r) => r.usage?.cost_usd_est).filter((x) => x != null);
@@ -200,19 +229,19 @@ function entryOf(suite, key, sel, ctx) {
     tasks: perTask.length, runs: rows.length,
     trials_per_task: { min: Math.min(...trials), median: median(trials), max: Math.max(...trials) },
     resolved_runs: rate.resolved,
-    resolved_rate_runs: { value: round(rate.micro.value), ci95: rate.micro.ci?.map((x) => round(x)) ?? null, method: rate.micro.method },
-    resolved_rate_tasks: { value: round(rate.macro.value), ci95: rate.macro.ci?.map((x) => round(x)) ?? null, method: rate.macro.method },
+    resolved_rate_runs: { value: rate.micro.value, ci95: rate.micro.ci ?? null, method: rate.micro.method },
+    resolved_rate_tasks: { value: rate.macro.value, ci95: rate.macro.ci ?? null, method: rate.macro.method },
     cost_usd: {
-      mean_per_run: round(mean(costs), 4), median_per_run: round(median(costs), 4), total: round(sum(costs), 2), runs_with_cost: costs.length,
+      mean_per_run: mean(costs), median_per_run: round(median(costs), 4), total: round(sum(costs), 2), runs_with_cost: costs.length,
       price_tables: tables.map(([v, n]) => ({ version: v, file: ctx.prices.get(v) ?? null, runs: n })),
       price_assumed_runs: assumedRuns.length,
     },
     wall_clock_s: { median: round(median(rows.map((r) => r.wall_clock_ms / 1000)), 1), mean: round(mean(rows.map((r) => r.wall_clock_ms / 1000)), 1) },
-    ...(suite.id === 'programbench' ? { score: { mean: round(mean(rows.map((r) => r.score)), 4), definition: 'share of hidden tests passed, mean over counted runs' } } : {}),
+    ...(suite.id === 'programbench' ? { score: { mean: mean(rows.map((r) => r.score)), definition: 'share of hidden tests passed, mean over counted runs' } } : {}),
     judged: judged ? {
       rule: 'median overall score across the valid judgements of each set, then the mean over sets',
-      primary: judged.primary, sets: primary.sets, mean: round(primary.mean, 2),
-      units: judged.units.map((u) => ({ unit: u.unit, file: u.file, sets: u.sets, mean: round(u.mean, 2), judges: u.judges, reference_fix_shown: u.reference_fix_shown })),
+      primary: judged.primary, sets: primary.sets, mean: primary.mean,
+      units: judged.units.map((u) => ({ unit: u.unit, file: u.file, sets: u.sets, mean: u.mean, judges: u.judges, reference_fix_shown: u.reference_fix_shown })),
     } : null,
   };
   return {
@@ -309,7 +338,7 @@ function compare(suite, entries, pair, role, judging) {
     const sets = [...ma.keys()].filter((s) => mb.has(s)).sort();
     if (!sets.length) continue;
     const d = pairedDiff(sets.map((s) => ({ a: ma.get(s), b: mb.get(s) })), `${id}/judged/${unit}`);
-    units.push({ unit, sets: d.n, pair: round(d.a, 2), baseline: round(d.b, 2), diff: round(d.diff, 2), ci95: d.ci?.map((x) => round(x, 2)) ?? null, excludes_zero: d.excludes_zero });
+    units.push({ unit, sets: d.n, pair: d.a, baseline: d.b, diff: d.diff, ci95: d.ci ?? null, excludes_zero: d.excludes_zero });
   }
   const primary = primaryUnit(new Map(units.map((u) => [u.unit, u.sets])));
   units.sort((x, y) => (x.unit === primary ? -1 : y.unit === primary ? 1 : 0));
@@ -332,8 +361,8 @@ function compare(suite, entries, pair, role, judging) {
     common_tasks: common.length,
     runs_pair: pair.rows.filter((r) => common.includes(taskOf(r))).length,
     runs_baseline: b.rows.filter((r) => common.includes(taskOf(r))).length,
-    resolved_rate: { pair: round(res.a), baseline: round(res.b), diff: round(res.diff), ci95: res.ci?.map((x) => round(x)) ?? null, excludes_zero: res.excludes_zero },
-    cost_usd: { pair: round(cost.a), baseline: round(cost.b), diff: round(cost.diff), ci95: cost.ci?.map((x) => round(x)) ?? null, excludes_zero: cost.excludes_zero, tasks: cost.n },
+    resolved_rate: { pair: res.a, baseline: res.b, diff: res.diff, ci95: res.ci ?? null, excludes_zero: res.excludes_zero },
+    cost_usd: { pair: cost.a, baseline: cost.b, diff: cost.diff, ci95: cost.ci ?? null, excludes_zero: cost.excludes_zero, tasks: cost.n },
     judged: units,
     notes,
   };
@@ -348,7 +377,7 @@ function compare(suite, entries, pair, role, judging) {
 const SESSION_KIND_TITLES = { vague: 'Vague requests', session: 'Scripted sessions' };
 function taskGroups(suite, info, rows, entries) {
   if (suite.id === 'session') {
-    const kinds = [...new Set(entries.map((e) => e.configuration.session.kind))].sort((a, b) => b.localeCompare(a));
+    const kinds = [...new Set(entries.map((e) => e.configuration.session.kind))].sort((a, b) => b.localeCompare(a, 'en'));
     const groups = kinds.map((k) => ({
       id: `${suite.id}/${k}`, title: SESSION_KIND_TITLES[k] ?? k, kind: k,
       tasks: new Set(entries.filter((e) => e.configuration.session.kind === k).flatMap((e) => e.allRows.map(taskOf))),
@@ -390,10 +419,10 @@ function rankGroup(suite, g) {
     e.rank = null;
     e.taskSet = null;
   }
-  const rate = (e) => e.stats.resolved_rate_tasks.value;
-  const ranked = g.members.filter((e) => e.ranked).sort((a, b) => rate(b) - rate(a) || a.id.localeCompare(b.id));
+  const rate = (e) => round(e.stats.resolved_rate_tasks.value); // ties are ties at the published precision
+  const ranked = g.members.filter((e) => e.ranked).sort((a, b) => rate(b) - rate(a) || a.id.localeCompare(b.id, 'en'));
   ranked.forEach((e, i) => { e.rank = i > 0 && rate(e) === rate(ranked[i - 1]) ? ranked[i - 1].rank : i + 1; });
-  const partial = g.members.filter((e) => !e.ranked).sort((a, b) => b.coverage.tasks_run - a.coverage.tasks_run || a.id.localeCompare(b.id));
+  const partial = g.members.filter((e) => !e.ranked).sort((a, b) => b.coverage.tasks_run - a.coverage.tasks_run || a.id.localeCompare(b.id, 'en'));
   // Task sets of the partial rows, A, B, ... in table order; equal sets share a label.
   const sets = [];
   for (const e of partial) {
@@ -590,9 +619,9 @@ function entryResults(s, e) {
     error_ids: ids(counted.filter(isError)),
     set_aside: setAsideOfEntry(e),
     per_task: Object.fromEntries(e.perTask.map((t) => [t.task, { trials: t.trials, resolved: t.resolved, run_ids: [...t.run_ids].sort() }])),
-    statistics: e.stats,
+    statistics: publishStats(e.stats),
     flags: e.flags.map((f) => ({ code: f.code, text: f.text })),
-    ...(e.configuration.mode === 'pair' ? { paired_comparisons: e.comparisons } : {}),
+    ...(e.configuration.mode === 'pair' ? { paired_comparisons: e.comparisons.map(publishComparison) } : {}),
   };
 }
 
@@ -684,18 +713,18 @@ function leaderboardJson(model) {
         id: g.id, title: g.title, tasks: g.tasks.size, basis: g.basis,
         ranked: g.ranked.map((e) => e.id), partial: g.partial.map((e) => e.id), partial_task_sets: g.taskSets,
       })),
-      entries: s.entries.map((e) => ({
+      entries: s.entries.map((e) => [e, publishStats(e.stats)]).map(([e, published]) => ({
         ranked: e.ranked, rank: e.rank, coverage: e.coverage.text, task_set: e.group.id, ...(e.ranked ? {} : { partial_task_set: e.taskSet }),
         entry: e.id, path: e.dir, arm: e.configuration.arm, scaffold: e.configuration.scaffold, mode: e.configuration.mode,
         planner: roleLabel(e.configuration.planner), executor: roleLabel(e.configuration.executor),
         ...(e.configuration.session ? { session: e.configuration.session } : {}),
         tasks: e.stats.tasks, runs: e.stats.runs, trials_per_task: e.stats.trials_per_task,
-        resolved_runs: e.stats.resolved_runs, resolved_rate_runs: e.stats.resolved_rate_runs, resolved_rate_tasks: e.stats.resolved_rate_tasks,
-        mean_cost_usd: e.stats.cost_usd.mean_per_run, price_tables: e.stats.cost_usd.price_tables.map((t) => t.version), price_assumed: e.price.assumedRuns > 0,
-        judged: e.stats.judged ? { mean: e.stats.judged.mean, sets: e.stats.judged.sets, unit: e.stats.judged.primary } : null,
+        resolved_runs: e.stats.resolved_runs, resolved_rate_runs: published.resolved_rate_runs, resolved_rate_tasks: published.resolved_rate_tasks,
+        mean_cost_usd: published.cost_usd.mean_per_run, price_tables: e.stats.cost_usd.price_tables.map((t) => t.version), price_assumed: e.price.assumedRuns > 0,
+        judged: e.stats.judged ? { mean: published.judged.mean, sets: e.stats.judged.sets, unit: e.stats.judged.primary } : null,
         date: e.date, flags: e.flags.map((f) => f.code),
       })),
-      comparisons: s.comparisons,
+      comparisons: s.comparisons.map(publishComparison),
     })),
     excluded: model.excluded,
   };

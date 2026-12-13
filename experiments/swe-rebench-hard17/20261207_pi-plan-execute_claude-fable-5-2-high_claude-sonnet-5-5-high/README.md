@@ -8,7 +8,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-sonnet-high`](../../../h
 
 - Coverage: 13/17 tasks, 1 trial per task.
 - Resolved: 2 of 13 runs, 15.4% [4.3, 42.2] (95% interval).
-- Mean cost per run: $1.810.
+- Mean cost per run: $1.811.
 - Time per run: median 300.6 s, mean 343.8 s.
 - Leaderboard: unranked (task set C). Compare only within this task set.
 
@@ -28,7 +28,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 |---|---:|---:|---:|
 | Trials | 13 | 13 | — |
 | Resolved | 15.4% | 7.7% | +7.7 pts [0.0, 23.1] |
-| Mean cost per task | $1.810 | $1.334 | +$0.476 [0.234, 0.799] |
+| Mean cost per task | $1.811 | $1.334 | +$0.476 [0.234, 0.799] |
 
 No shared judged sets.
 
