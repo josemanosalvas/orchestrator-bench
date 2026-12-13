@@ -13,6 +13,7 @@ git -C ../pi-orchestrator-mode checkout e246eb328fb49e5b6a845633e5ff669b568549e6
 npm ci --prefix ../pi-orchestrator-mode
 PI_ORCHESTRATOR_MODE_DIR=../pi-orchestrator-mode npm test
 npm run check:leaderboard
+npm run check:site
 node harness/scripts/check-leaks.mjs --all
 ```
 
@@ -21,6 +22,7 @@ If `PI_ORCHESTRATOR_MODE_DIR` is set, a missing extension or broken Pi installat
 ## Generated files
 
 - Run `npm run build:leaderboard` after changing the generator or records. Commit the regenerated README, leaderboard and experiment files.
+- Run `npm run build:site` after changing records, the generator or `analysis/site/`. Commit the regenerated `site/index.html`.
 - Only the maintainer can [publish records](records/README.md#regenerate-the-records) and routing results from the private archive.
 
 ## Updating the pinned extension commit

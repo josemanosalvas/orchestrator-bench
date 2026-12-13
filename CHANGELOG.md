@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Added a [results page](site/index.html): the leaderboard as one self-contained HTML file with charts, built by `npm run build:site` and checked by `npm run check:site` and CI. A workflow publishes it to [GitHub Pages](https://josemanosalvas.github.io/orchestrator-bench/) on each push to `main`.
 - Fixed last-digit rounding on the leaderboard and experiment pages: Markdown now rounds each number once. In the README, Sonnet medium costs $0.106 (was $0.105) and Opus alone has an upper bound of 99.3 (was 99.4). JSON and YAML values are unchanged.
 - The run rate and the task average share one interval when every task has the same number of trials. This changes the run-rate interval of two entries. Generated files no longer depend on the machine's locale.
 - The publish schema accepts the split `versions` layout the runner writes ([fields](records/README.md#the-split-versions-layout)).

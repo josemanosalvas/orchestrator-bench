@@ -257,7 +257,7 @@ function entryReadme(s, e) {
   return L.join('\n');
 }
 
-function leaderboardJson(model) {
+export function leaderboardJson(model) {
   return {
     schema: LEADERBOARD_SCHEMA, generated_by: GENERATOR,
     definitions: 'analysis/README.md#statistics',
