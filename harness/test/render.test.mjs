@@ -75,7 +75,7 @@ test('render with repeats: pass counts, median with min-max, delta of medians, p
   assert.match(md, /\| bytefmt-skill-t3-r2 \| bytefmt \| skill-t3 \| 2 \| 1 \| fail \| 50s \|/);
 });
 
-test('superseded skill versions stay out of aggregates and are shown separately', () => {
+test('superseded skill versions stay out of aggregates and appear separately', () => {
   const mk = (rep, v, n, pass) => ({ ...rec({ fixture: 'bytefmt', arm: 'skill-t3', pass, checks: { hidden_tests: { pass, detail: pass ? '' : '1 failed' } }, rows: [row('m', 'planner', n)] }), run_id: `s-${v}-${rep}`, rep, skill_version: v });
   const rs = [mk(1, 0, 9000, false), mk(1, 1, 100, true), mk(2, 1, 100, true)];
   const { current, superseded } = partitionVersions(rs);
@@ -83,13 +83,13 @@ test('superseded skill versions stay out of aggregates and are shown separately'
   assert.equal(current.length, 2);
   const md = renderMarkdown(rs, { armDefs: ARMS });
   assert.match(md, /\| bytefmt \| b-settled-edit \| 2\/2 pass \|/);
-  assert.match(md, /Skill versions counted: skill-t3 v1; 1 run\(s\) of older versions/);
+  assert.match(md, /Skill versions counted: skill-t3 v1; 1 run of older versions/);
   assert.match(md, /## Superseded skill versions[\s\S]*\| s-0-1 \| bytefmt \| skill-t3 \| 1 \| 0 \| fail \|[\s\S]*\| s-0-1 \| hidden_tests \| fail \| 1 failed \|/);
   assert.doesNotMatch(md.split('## Superseded')[0], /9\.0k/);
 });
 
 // The note the published report was rendered with (`render-results.mjs --note`).
-const PUBLISHED_NOTE = "Why the counted Pi versions changed: after the first Pi runs the extension's planner prompt was revised (prompt version 2), and both Pi arms were then re-run with `rg` and `fd` installed (environment version 2); see [NOTES.md](NOTES.md).";
+const PUBLISHED_NOTE = "Both Pi arms reran with `rg` and `fd` installed (environment v2). The extension also used [planner prompt v2](NOTES.md).";
 
 test('published report: renders from its records; env-2 Pi runs count, all 36 env-1 Pi runs are superseded, the v1 ext-pi runs among them', async () => {
   const { readFileSync } = await import('node:fs');
@@ -107,8 +107,8 @@ test('published report: renders from its records; env-2 Pi runs count, all 36 en
   assert.deepEqual(['base-pi', 'ext-pi'].map((a) => by.env.filter((r) => r.arm === a).length), [12, 24]);
   assert.equal(by.env.filter((r) => r.arm === 'ext-pi' && r.variant?.prompt_version == null).length, 12, 'the 12 prompt-version-1 ext-pi runs are environment 1 too');
   const env = md.split('## Superseded environment versions (not in any aggregate)')[1];
-  assert.match(env, /36 run\(s\) of environment version 1: 24 in the first table, 12 of an older prompt version/);
-  assert.match(env, /### Superseded prompt versions, also environment version 1\n\nThese 12 run\(s\) are of an older prompt version and also ran in environment version 1\./);
+  assert.match(env, /36 runs of environment version 1: 24 in the first table, 12 of an older prompt version/);
+  assert.match(env, /### Superseded prompt versions, also environment version 1\n\n12 runs used both an older prompt version and environment version 1\./);
   assert.doesNotMatch(md, /\| Run \| Check \| State \| Detail \|\n\|---\|---\|---\|---\|\n(?!\|)/, 'no header-only failing-checks table');
   for (const arm of ['base-pi', 'ext-pi']) {
     const rs = current.filter((r) => r.arm === arm);
@@ -129,7 +129,7 @@ test('prompt versions: v2 records count, unlabelled v1 records of that arm are l
   const md = renderMarkdown(rs, { armDefs: ARMS });
   const [main, tail] = md.split('## Superseded prompt versions');
   assert.match(main, /\| bytefmt \| b-settled-edit \| pass \| 2\/2 pass \|/);
-  assert.match(main, /Prompt versions counted: ext-pi v2; 2 run\(s\) of older prompt versions/);
+  assert.match(main, /Prompt versions counted: ext-pi v2; 2 runs of older prompt versions/);
   assert.match(main, /\| bytefmt \| ext-pi \| base-pi \| 2 vs 1 \|/);
   assert.doesNotMatch(main, /7\.0k|p1-a|p1-b/);
   assert.match(tail, /\| Run \| Fixture \| Arm \| Rep \| Prompt version \|/);
@@ -149,16 +149,16 @@ test('environment versions: the newest env_version per Pi arm counts, older and 
   assert.deepEqual(partitionEnvVersions(rs).superseded.map((x) => x.run_id), ['b1', 'e-v1', 'e-v2-env1'], 'on its own, every unlabelled Pi record is version 1');
   const md = renderMarkdown(rs, { armDefs: ARMS });
   const main = md.split('## Superseded')[0];
-  assert.match(main, /Environment versions counted: base-pi v2, ext-pi v2; 3 run\(s\) of older environment versions \(a run without a label is version 1\) are shown separately/);
+  assert.match(main, /Environment versions counted: base-pi v2, ext-pi v2; 3 runs of older environment versions \(a run without a label is version 1\) appear separately/);
   assert.match(main, /Prompt versions counted: ext-pi v2\.\n/);
   assert.doesNotMatch(main, /8\.0k|7\.0k|6\.0k|e-v1|b1 |e-v2-env1/);
   const env = md.split('## Superseded environment versions (not in any aggregate)')[1];
-  assert.match(env, /3 run\(s\) of environment version 1: 2 in the first table, 1 of an older prompt version in the table after it\./);
+  assert.match(env, /3 runs of environment version 1: 2 in the first table, 1 of an older prompt version in the table after it\./);
   const [outer, inner] = env.split('### Superseded prompt versions, also environment version 1');
   assert.match(outer, /\| Run \| Fixture \| Arm \| Rep \| Env version \|/);
   assert.match(outer, /\| b1 \| bytefmt \| base-pi \| 1 \| 1 \| pass \|/);
   assert.match(outer, /\| e-v2-env1 \| bytefmt \| ext-pi \| 1 \| 1 \| pass \|/);
-  assert.match(inner, /These 1 run\(s\) are of an older prompt version and also ran in environment version 1\./);
+  assert.match(inner, /1 run used both an older prompt version and environment version 1\./);
   assert.match(inner, /\| Run \| Fixture \| Arm \| Rep \| Prompt version \|/);
   assert.match(inner, /\| e-v1 \| bytefmt \| ext-pi \| 1 \| 1 \| pass \|/);
   assert.doesNotMatch(md, /\| Run \| Check \| State \| Detail \|/, 'no failing-checks table when nothing failed');

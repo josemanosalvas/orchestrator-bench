@@ -1,14 +1,19 @@
 # Published records
 
-Every run record behind the reports in `docs/reports/`, plus the scores of the blind judges. The files are generated from the private run archive by `harness/scripts/publish-records.mjs`, and the script produces the same bytes each time it runs. Do not edit them by hand. To regenerate them, run:
+Each JSON line describes a grade or a judgement. Files preserve source order, including failures, retries and superseded grades. Apply the [selection rules](SELECTION.md) before computing results.
+
+## Verify the records
 
 ```sh
-ORCHESTRATOR_BENCH_ARTIFACTS=<archive> node harness/scripts/publish-records.mjs --write   # or --check
+npm test
+node harness/scripts/check-leaks.mjs --records
 ```
 
-`--check` writes nothing and exits 1 if any file on disk differs from what the archive produces.
+Tests check schemas, source order, manifests and HARD-51 membership. The standalone check reports files and leak counts without printing matches. It checks local user and host names automatically. Supply additional names only through the environment.
 
-Nothing is filtered out. Void runs, failed runs and superseded rows (other grades of the same attempt, and other attempts under the same run id) are all published, in the order they appear in the source file. Which rows the reports count is a separate step, described in [SELECTION.md](SELECTION.md) and implemented in [`analysis/lib/selection.mjs`](../analysis/lib/selection.mjs).
+```sh
+ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mjs --all
+```
 
 ## Suites
 
@@ -23,34 +28,15 @@ Nothing is filtered out. Void runs, failed runs and superseded rows (other grade
 | `fixtures/2026-11-29/` | `result@1` | 100 | 100 | | committed earlier; see `docs/reports/2026-11-29-fixture-study/` | |
 | `judging/<council>.jsonl` | `judgement@1` | 622 | | | see [Judging](#judging) | A council state |
 
-The selector study's call records (`selector-call@1`, 966 rows) and its numeric outputs are published under `analysis/model-selector-routing/results/` by the same script.
+Filter out non-null `void` values even when `resolved` is true. ProgramBench preserves the raw verdict. Evaluation access voided 109 SWE-bench Pro rows, two ProgramBench rows and two h2h rows. Host network use voided one ProgramBench row.
 
-A row is "void" when `void` is non-null. In the SWE suites a void run is never resolved: `resolved` is the replay grade AND not void. ProgramBench works differently. It keeps `resolved` as the grader's verdict, so one of its void rows has `resolved: true`, and readers must drop void rows themselves. Each void row has one of two reasons: `read evaluation internals` (109 SWE-bench Pro rows, 2 ProgramBench rows, 2 h2h rows) or `used the network on the host` (1 ProgramBench row).
-
-Every output `X.jsonl` has a sibling `X.manifest.json` (`orchestrator-bench/publish-manifest@1`) that lists:
-
-- each source file, by machine and path relative to that machine's `workspaces/`, with its sha256, size and row count;
-- `rows_in` and `rows_out`;
-- the script path and `SCRIPT_VERSION`;
-- every transformation, with its rule and the number of rows it changed;
-- counts by status.
-
-`harness/test/published-records.test.mjs` checks that each manifest matches its output.
+The 69 SWE-bench Pro rows with `hard51: false` cover 33 pilot IDs outside the leaderboard. The [routing study](../analysis/model-selector-routing/README.md) publishes selector calls separately.
 
 ### Machines A and B
 
-The archive keeps one directory per worker machine under `raw/`. The repository never uses the real directory names. Each machine is identified by what its directory contains:
+Archive paths use `raw/<A>/` for the five suite result files and judging state, and `raw/<B>/` for fixtures. The 11 other result files on B contain earlier grades of the same 100 fixture runs and one smoke test.
 
-- **A** is the machine whose `workspaces/` holds all five result files. It ran every SWE, long, session and ProgramBench run, and every council.
-- **B** is the machine whose `workspaces/` holds `h2h/results-h2h.jsonl`. It ran the fixture study.
-
-Archive paths in these documents are written as `raw/<A>/...` and `raw/<B>/...`.
-
-### Why the h2h fixtures are published and the rest of B's files are not
-
-B also holds eleven files named `workspaces/results-*.jsonl`. Their run ids are the 100 runs already in `fixtures/2026-11-29/results.jsonl`, plus one smoke-test id. Their rows differ from the published ones only in `graded_at` and in regrades. They are earlier gradings of runs that are already published, not distinct runs, so they are left out.
-
-`h2h/results-h2h.jsonl` holds 36 distinct runs that appear nowhere else: 4 fixtures × 3 arms × 3 repeats. The arms are not defined in any arms file, so their meaning is inferred from each record's `variant`:
+The h2h file contains 36 distinct runs across four fixtures, three arms and three repeats. We inferred the arms from `variant`, so they have no leaderboard entry.
 
 | Arm | `variant.planner_prompt` | `variant.bash_guard` |
 |---|---|---|
@@ -60,11 +46,9 @@ B also holds eleven files named `workspaces/results-*.jsonl`. Their run ids are 
 
 ## Schemas and fields
 
-Every published object is closed. `harness/lib/record-schemas.mjs` lists every allowed key, and the publisher refuses a record that carries any other key. `result@1` (fixtures) is validated by `harness/lib/result-schema.mjs` instead. `harness/test/published-records.test.mjs` validates every published row.
+The [record schemas](../harness/lib/record-schemas.mjs) and [fixture schema](../harness/lib/result-schema.mjs) reject unknown fields.
 
 ### `plan-execute-evals/sbp-result@1` (swebench-pro, swe-rebench, long)
-
-One row per grading of one run: one agent session on one task, graded by replaying its patch in the task's container.
 
 | Field | Meaning |
 |---|---|
@@ -91,7 +75,7 @@ One row per grading of one run: one agent session on one task, graded by replayi
 
 #### What `versions.repo.dirty: true` means
 
-`versions.repo` is the commit of the repository that held both the harness and the extension at the time of the run (the extension repository, before the harness moved here). The extension commits the records cite resolve in this repository through the four tags under `archive/pi-orchestrator-mode/`. `dirty: true` means that repository's working tree differed from that commit when the record was written. A dirty run therefore cannot be reproduced exactly from the commit alone. Counts by suite:
+Before the repository split, `versions.repo` identified the combined harness and extension checkout. The archive tags preserve its commits. Uncommitted changes prevent exact reproduction from a commit alone. `base_dirty` describes the task image. Neither flag excludes a run.
 
 | Suite | Dirty | Clean | No `versions` |
 |---|---|---|---|
@@ -101,12 +85,7 @@ One row per grading of one run: one agent session on one task, graded by replayi
 | session | 56 | 46 | 0 |
 | programbench | 18 | 0 | 0 |
 
-Dirty runs fall at commits `4361bcd`, `93c1108`, `f338e00` and `6232b2c`.
-
-- **Machine B's dirty state was kept.** For runs at `4361bcd`, the archive holds machine B's dirty checkout: a 12-file diff in `raw/<B>/pi-orchestrator-mode-sbp`. 410 of the 689 SWE-bench Pro run ids have run manifests only on B, all at `4361bcd` with `dirty: true`.
-- **Machine A's dirty state was not kept**, so for those runs the exact code is not recoverable.
-
-`dirty` concerns the harness. `base_dirty` concerns the task image. Neither flag excludes a run from the reports (see SELECTION.md).
+Dirty checkouts used `4361bcd`, `93c1108`, `f338e00` or `6232b2c`. B preserved a 12-file diff at `4361bcd` in `raw/<B>/pi-orchestrator-mode-sbp`. Only B has manifests for 410 of the 689 SWE-bench Pro IDs, all at that dirty revision. A's changes are lost.
 
 ### `plan-execute-evals/sbp-session@1` (session)
 
@@ -148,8 +127,6 @@ See `harness/lib/result-schema.mjs` and `docs/reports/2026-11-29-fixture-study/`
 
 ## Transformations
 
-Each manifest lists the transformations that ran and how many rows they changed.
-
 | Name | Applies to | What it does | Rows changed |
 |---|---|---|---|
 | `drop-runner-thread` | rows with `runner.harness: "t3"` | Deletes `runner.thread`, a 12-hex-character prefix of the sha256 of a T3 thread id. Anyone holding a thread id could use it to confirm which run it was, and nothing uses it. | 17 swebench-pro, 37 long, 12 session |
@@ -163,7 +140,7 @@ Each manifest lists the transformations that ran and how many rows they changed.
 
 ### How every raw field is treated
 
-The raw records were already written without content. They contain no message text, command text, patch text, task statement or absolute path. Every field is therefore kept as written, except the following:
+The publisher reads result files, panel keys and state, and selector outputs. It never reads task directories, patches or transcripts.
 
 | Field | Treatment | Why |
 |---|---|---|
@@ -176,13 +153,9 @@ The raw records were already written without content. They contain no message te
 | `runner.error`, `void`, `regraded`, model ids, `price_key`, arm names | kept: fixed short strings | Every string is checked for leaks, and strings over 200 characters are refused. |
 | everything else | kept: numbers, booleans, timestamps, hashes, enums | |
 
-The publisher reads nothing from per-run result directories (patches, transcripts, logs) and nothing from task directories. It reads only the result files listed in the manifests, plus the council keys and state files and the selector's `calls.jsonl` and outputs.
-
-Before anything is written, each published row is checked against its schema and against the leak check (`harness/lib/leaks.mjs`). The leak check looks for private names, home and absolute paths, e-mail addresses, UUIDs, credential shapes and over-long strings. If any row fails, nothing is written. `npm test` runs both checks over every published file again.
-
 ## Judging
 
-`judging/<council>.jsonl` holds one row per judgement: one blind set, in one order, scored by one judge. The council code is in `analysis/judging/`, and [analysis/judging/README.md](../analysis/judging/README.md) explains how the sets were blinded.
+Each [panel](../analysis/judging/README.md) writes one row per set, order and judge. The long panel has 54 unfinished judgements (20 Sol, 34 Neon) with `valid: false` and `scores: null`.
 
 | File | Sets | Orders | Judges | Reference fix shown | Rows (valid) |
 |---|---|---|---|---|---|
@@ -191,8 +164,6 @@ Before anything is written, each published row is checked against its schema and
 | `swe-rebench` | 18 | 2 | opus, neon | no | 72 (72) |
 | `swebench-pro-thinking-screen` | 15 | 2 | opus, neon | no | 60 (60) |
 | `long-vague-session` (rounds r1–r4) | 60 | 1 | opus, sol, neon | no | 138 (84) |
-
-In `long-vague-session`, 54 judgements never finished (`done: false`): 20 for sol and 34 for neon. These judgements are published with `valid: false` and `scores: null`. Opus finished all 60 of its judgements.
 
 Fields of `orchestrator-bench/judgement@1`:
 
@@ -208,25 +179,27 @@ Fields of `orchestrator-bench/judgement@1`:
 - `candidates[]`: `{label, arm, run_id, scores, rank, reason_chars, reason_sha256}`. `scores` are integers from 0 to 10 for `correctness`, `scope`, `fit`, `readability`, `tests`, `overall`, and `completeness` in the long council only.
 - `provenance`: the council key and state file, each with its sha256.
 
-The judges' replies and one-sentence reasons are not published. Only their sha256 and length are kept, because they quote upstream code.
-
 ## Counts the reports rely on
 
-- **Run ids with several rows.** In swebench-pro, 521 of 689 run ids have more than one row. Every one of them differs from its earlier rows in more than `graded_at`. 83 of them are reruns under the same id (a new agent session): 76 replace an infrastructure failure (the agent never ran: no output token, zero cost, empty patch) and 7 follow a real attempt (6 ended by a provider error, 1 by a removed sandbox container). The rest are regrades of the same session and patch. long has one regrade (`sbp-long-vuls-skill-t3-r2`), programbench has two (two duplicated ids), and swe-rebench and session have none. Under [SELECTION.md](SELECTION.md) rule 1 a regrade's last grade counts, an infrastructure failure is replaced, and of two real attempts the first counts; the 2026-12-07 report counted the last row in every case.
-- **Judge coverage of the runs the 2026-12-07 report counted** (last row, not void, resolved; the leaderboard's counted runs differ by the rules of [SELECTION.md](SELECTION.md)):
+Of 689 SWE-bench Pro run IDs, 521 have multiple rows. Of those, 83 represent new sessions and the rest are regrades. See the [retry audit](SELECTION.md#reruns-under-one-run-id).
 
-  | Suite | Runs that count | Judged |
-  |---|---|---|
-  | swebench-pro | 619 | 236 |
-  | swe-rebench | 94 | 54 |
-  | long | 126 | 108 |
-  | session | 102 | 102 |
-  | programbench | | none |
+The December 7 report used the last grade per ID. Its resolved runs had the following judge coverage.
 
-  Every judged run id appears in the run records.
+| Suite | Resolved | Judged |
+|---|---:|---:|
+| SWE-bench Pro | 619 | 236 |
+| SWE-rebench | 94 | 54 |
+| Long | 126 | 108 |
+| Session | 102 | 102 |
+| ProgramBench | 3 | 0 |
 
-## Known issues
+## Regenerate the records
 
-- **h2h arms are defined only by inference.** Their definitions come from `variant`, not from an arms file, so they have no entry in the leaderboard ([docs/leaderboard.md](../docs/leaderboard.md#not-in-the-leaderboard)).
-- **SWE-bench Pro pilot rows have no leaderboard entry.** The 69 rows (33 run ids) with `hard51: false` are the pilot-1 set (`tasks/sets/pilot-1.json`): 3 tasks, one run per arm, run to test the pipeline.
-- **Some dirty runs cannot be reproduced exactly.** Machine A's dirty runs have no preserved diff, and 15 swebench-pro rows have no `versions` at all.
+The maintainer runs the [publisher](../harness/scripts/publish-records.mjs) against the private archive. Replace `<archive>` with its path.
+
+```sh
+ORCHESTRATOR_BENCH_ARTIFACTS=<archive> node harness/scripts/publish-records.mjs --check
+ORCHESTRATOR_BENCH_ARTIFACTS=<archive> node harness/scripts/publish-records.mjs --write
+```
+
+`--check` exits with status 1 on differences. `--write` requires every row to pass schema and leak checks first. Each manifest lists source paths, hashes, sizes, row counts, transformations, script version and status totals.

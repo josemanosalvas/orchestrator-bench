@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        A configuration is a scaffold, a mode (single or pair), and a planner model and an executor model, each with its thinking level. Read [docs/guides/configurations.md](https://github.com/josemanosalvas/orchestrator-bench/blob/main/docs/guides/configurations.md) first. Records enter this repository through the publish script, so this issue is where the maintainer and you agree on how your result files get there.
+        Before running any tasks, read the [submission guide](https://github.com/josemanosalvas/orchestrator-bench/blob/main/docs/guides/configurations.md). Use this issue to agree on trial counts and how to share results with the maintainer.
   - type: input
     id: scaffold
     attributes:
@@ -37,7 +37,7 @@ body:
   - type: checkboxes
     id: suites
     attributes:
-      label: Suites you ran
+      label: Planned suites
       options:
         - label: swebench-pro-hard51
         - label: swe-rebench
@@ -49,27 +49,27 @@ body:
     id: trials
     attributes:
       label: Trials per task
-      description: The target for new entries is 5.
+      description: Aim for five trials on every task.
     validations:
       required: true
   - type: input
     id: commits
     attributes:
       label: Harness commit and extension commit
-      description: Both commits, and whether either working tree had uncommitted changes.
+      description: List the commits you plan to use and any uncommitted changes.
     validations:
       required: true
   - type: checkboxes
     id: checklist
     attributes:
       label: Checklist
-      description: The full list is in docs/guides/configurations.md.
+      description: Confirm the plan before running tasks. See docs/guides/configurations.md.
       options:
-        - label: Each run is one attempt (pass@1). No run was chosen after seeing the tests' result.
+        - label: I will count one attempt per run and choose trials before seeing results.
           required: true
-        - label: The agent had no access to the task's tests, its reference patch or hints beyond the task text.
+        - label: I will give the agent no access to the task's tests, its reference patch or hints beyond the task text.
           required: true
-        - label: Cost is reported for every run, with the price table used.
+        - label: I will report each cost and the price table for each run.
           required: true
-        - label: The records pass `node harness/scripts/check-leaks.mjs --records`.
+        - label: I will check published records with `node harness/scripts/check-leaks.mjs --records`.
           required: true

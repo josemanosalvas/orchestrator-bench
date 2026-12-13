@@ -1,24 +1,29 @@
 # Third-party notices
 
-This repository is released under the MIT licence ([LICENSE](LICENSE)). This file says what third-party material it contains, what it depends on only by reference, and under which licence each upstream is distributed. Where a licence could not be established, the entry says "not verified".
+Orchestrator-Bench uses the [MIT licence](LICENSE). The following review covers the files and upstream revisions checked on December 8, 2026.
 
-## 1. Third-party material in this repository
+## Material in this repository
 
-No file on the `main` branch was copied from a third-party project. The archive tags are different: see the paragraph after this list. Each statement below was checked on 2026-12-08.
+- Scale AI, Inc. (copyright 2026, MIT) supplied the [HARD-51 IDs](tasks/sets/hard-51.json) and [pilot IDs](tasks/sets/pilot-1.json) through SWE-bench Pro commit `66f9276`.
+- The fixtures and sample logs are synthetic. We wrote the long and session instructions and checks for this benchmark. We found no upstream licence headers in the checks but did not compare them line by line with upstream tests.
+- The ProgramBench runner reads mini-swe-agent's `programbench.yaml` from a local checkout. We wrote the `sbx` instructions and test prompt.
+- [Published records](records/README.md) omit upstream tasks, patches, transcripts, test output and judge replies.
 
-- **Pi.** The extension under test, `pi-orchestrator-mode`, keeps a notice for Pi (`@earendil-works/pi-coding-agent`, MIT, copyright 2026 Earendil Inc.): part of the program list in the extension's bash guard descends from a helper in Pi's plan-mode example. The notice is in `THIRD_PARTY_NOTICES.md` of the extension repository (the same notice is in the tree of three of the four archive tags; the fourth has none, see the next paragraph). On `main` the guard code is not present: the tree has no `extensions/` directory, and a search of the tracked files for the helper's name finds nothing. The archive tags are another matter (next paragraph). Pi itself is run, not included.
-- **mini-swe-agent.** The ProgramBench runner (`harness/programbench/`) builds its task text from the baseline prompt of mini-swe-agent (`programbench.yaml`), but reads it at run time from a local checkout. The text is not stored here. The one block of prose the runner adds (the note about `sbx`) is original, and the test of the runner uses an invented stand-in for the baseline file.
-- **Test data.** The four fixtures under `tasks/fixtures/` and the sample provider logs under `harness/test/samples/` are synthetic.
-- **Long, vague-request and scripted-session tasks** (`tasks/long/`, `tasks/session/`). The instructions, test scripts and hidden checks were written for this benchmark (each long task's `task.toml` says `source = "invented for the plan-execute study"`). They run inside SWE-bench Pro V2 task images against upstream repositories (see the table below); neither the images nor the repositories are included. The check scripts were not compared line by line against upstream test files, so that they contain no upstream text is not verified beyond the absence of any licence header or copyright notice.
-- **Task identifiers.** `tasks/sets/hard-51.json` repeats the 51 instance ids of the HARD-51 list in the SWE-bench Pro repository (`v2/hard51_ids.txt`, commit `66f9276`), and `tasks/sets/pilot-1.json` names three tasks of the same repository. Identifiers only. The source is MIT-licensed (copyright 2026 Scale AI, Inc), and is credited here.
-- **Published records.** `records/` holds numbers, hashes, model ids and run ids. It holds no task text, model patch, test output, transcript or judge reply (`records/README.md`, "How every raw field is treated").
-- **Layout and wording.** The repository layout and the README's section order follow SWE-bench and its `experiments` repository, and the statistics follow the conventions listed in section 3. No text, logo, file or template was copied from the `experiments` repository, which carries no licence, or from the SWE-bench website sources, which are under a non-commercial licence. The SWE-bench main repository is MIT-licensed, and nothing was copied from it either.
+## Archived extension code
 
-**The archive tags.** Four tags are kept under `archive/pi-orchestrator-mode/`: `t3/long-task-plan-execute-benchmark`, `t3/long-task-plan-execute-benchmark+untracked`, `t3/programbench-adapter` and `fixture-study-2026-11-29`. They point at commits that carry the full tree of the extension repository as it was at that point. In each of the first three trees, `extensions/plan-execute/guard.ts` contains the bash-guard program list that descends in part from Pi's plan-mode example (MIT, copyright 2026 Earendil Inc.), and the tree has its own `THIRD_PARTY_NOTICES.md` with Pi's licence text. That notice travels with the tag, and it is the notice for that code. The statement "this repository contains no third-party material" is therefore true of `main` and not of the tags. The extension's own files in those trees are under its licence, which is the extension repository's MIT licence (the `LICENSE` at the same tag, with the same holder as this repository's). The tag `fixture-study-2026-11-29` is older and differs. Its tree has the `LICENSE` (same holder) and `extensions/plan-execute/guard.ts`, whose header comment says the guard is adapted from the `isSafeCommand` helper in Pi's plan-mode example (MIT), but it has no `THIRD_PARTY_NOTICES.md`, so Pi's copyright and licence text are not in that tree. That text is in the tree of each of the other three tags and in the extension repository. All four tags were checked for `THIRD_PARTY_NOTICES.md` and for the guard file on 2026-12-08; the content of the other files in the trees was not reviewed for third-party material.
+The four `archive/pi-orchestrator-mode/` tags preserve the extension's MIT licence. Its `extensions/plan-execute/guard.ts` adapts the `isSafeCommand` helper from Pi's plan-mode example (`@earendil-works/pi-coding-agent`, MIT, copyright 2026 Earendil Inc.). The guard is absent from `main`.
 
-## 2. Upstreams the benchmark depends on by reference
+Three tags include Pi's copyright and MIT text in `THIRD_PARTY_NOTICES.md`.
 
-None of these is redistributed here.
+- `t3/long-task-plan-execute-benchmark`
+- `t3/long-task-plan-execute-benchmark+untracked`
+- `t3/programbench-adapter`
+
+The older `fixture-study-2026-11-29` tag credits the helper in the source header but lacks Pi's licence text. The archive review covered the guard and notices only.
+
+## External dependencies
+
+The benchmark accesses these projects through external checkouts or images. Claude Code, T3 Code and Antigravity also ran experiments externally.
 
 | Upstream | What the benchmark uses | Licence | How it was established |
 |---|---|---|---|
@@ -30,7 +35,9 @@ None of these is redistributed here.
 | [Harbor](https://github.com/harbor-framework/harbor) | The task-directory format the benchmark adopts for new tasks. Not used as a runner. | Apache-2.0. | `LICENSE` and the GitHub API, read in the earlier research (v0.28.0, 2026-12-08). |
 | Pi (`@earendil-works/pi-coding-agent`) | The scaffold the Pi configurations run in. Installed with the extension under test. | MIT, copyright 2026 Earendil Inc. | The notice in the extension repository; see section 1. |
 
-Licence of each repository at the base commits of the tasks that use it. The label is the top-level licence file in `/app` of the task's own image (51 images for HARD-51, one per task, and the six images the 15 long and session tasks use), with the checked-out commit named by `git rev-parse HEAD` there. The title of the file was read ("GNU General Public License Version 3", "Apache License Version 2.0", "GNU Affero General Public License"), and where the repository has a `package.json` its `license` field agreed.
+## Task repository licences
+
+We read the top-level licence at `/app` in each of 51 HARD-51 images and six long and session images. Each project's checked revisions agreed, including any `package.json` licence field. All three pilot images used GPL-3.0.
 
 | Repository | HARD-51 tasks | Long and session tasks | Licence at the base commits | Verified against |
 |---|---|---|---|---|
@@ -46,17 +53,13 @@ Licence of each repository at the base commits of the tasks that use it. The lab
 | qutebrowser | 4 | 0 | GPL-3.0 | `LICENSE` in the task images |
 | tutanota | 1 | 0 | GPL-3.0 | `LICENSE.txt` and `package.json` in the task image |
 
-Each repository's licence was the same at every one of its task commits that was checked, and no task image lacked a licence file. The three pilot tasks (navidrome, ansible, NodeBB) are GPL-3.0 in their images.
+The six local task commits matched their source checkouts. We did not compare HARD-51 image commits to dataset `base_commit` values or audit individual files. The table uses the task revisions of element-web and teleport, which predate later licence changes.
 
-What this does and does not establish. It reads the licence of the repository's top-level licence file, not of every file in the repository, and it takes the commit at `/app` in each image to be the task's base commit. For the six long and session images that is confirmed: the commit equals the one checked out in the long-task work repositories, which are the ones those tasks were built against. For the 51 HARD-51 images it was not compared with the dataset's `base_commit` field. An earlier version of this file labelled element-web and teleport AGPL-3.0, from the licence the GitHub API reports for the repository today, which is the state after a relicence and not the state at these commits. Task content, meaning the problem statements, the tests and the reference patches, is a derived work whose terms follow from these repository licences and from Scale AI's dataset card, and this repository holds none of it.
+Harbor's adapter labels the benchmark and dataset Apache 2.0. We follow Scale AI's distinction between MIT tooling and task content under upstream terms. The discrepancy remains unresolved.
 
-Harbor's adapter for SWE-bench Pro states "Apache 2.0 (benchmark and dataset)". That disagrees with Scale AI's statement above (MIT for tooling, upstream licences for task content). The disagreement was not resolved, and this benchmark relies on Scale AI's statement.
+## Design references
 
-Claude Code, T3 Code and Antigravity are run as products to produce some of the records. They are not included and no licence is claimed for them here.
-
-## 3. Sources of conventions
-
-These projects are credited for ideas, not for any copied material.
+We used these projects as references without copying text, logos or templates. Except where marked as checked locally, licence information comes from December 8 research notes based on licence files or GitHub metadata.
 
 | Project | What the benchmark borrows | Licence |
 |---|---|---|
@@ -65,5 +68,3 @@ These projects are credited for ideas, not for any copied material.
 | [Terminal-Bench](https://github.com/laude-institute/terminal-bench) | At least five trials per task, as the target for new entries. | The legacy harness repository is Apache-2.0. The licence of the Terminal-Bench 2 task repositories is **not verified**. |
 | [Aider](https://github.com/Aider-AI/aider) | Its leaderboard rows for an architect model paired with an editor model are the closest precedent for a pair as one entry, and it reports cost beside accuracy. | Apache-2.0 |
 | [Inspect](https://github.com/UKGovernmentBEIS/inspect_ai) | A reference, not a source: how a log records usage per model role, and clustered standard errors. No code is used. | MIT |
-
-Licences in sections 2 and 3 that carry a source other than a file read here (the repository table above is not one of them) come from the research notes of 2026-12-08, which read each repository's licence file or its GitHub API licence field. They were not re-checked when this file was written, except the three marked "read in the checkout".

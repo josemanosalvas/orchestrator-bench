@@ -1,38 +1,26 @@
-# Selection rule: which records the reports count
+# Which runs count
 
-This file describes the rule that turns the records in this directory into the leaderboard's numbers, and how the numbers in `docs/reports/2026-12-07-larger-tasks/README.md` were made. It is not applied to the files here: every published file still contains all of its rows. The report's rule was reconstructed from the analysis scripts kept in the private archive, and all 98 checked values reproduce with it. On 2026-12-08 two of its rules were replaced (rules 1 and 4 below), after an audit found that they let outcome-dependent runs count. The section "Per table" still says how the report computed each table; where the current rule gives a different number, that section and the report's errata say so.
-
-The rule is implemented once, in [`analysis/lib/selection.mjs`](../analysis/lib/selection.mjs), and the leaderboard ([`docs/leaderboard.md`](../docs/leaderboard.md)) uses it. `analysis/test/selection.test.mjs` pins the headline counts to what that code derives from these records, and marks each pin that the rule of 2026-12-08 moved away from the report. The fixture study of 2026-11-29 keeps its own rule (superseded skill, environment and prompt versions left out; a run that read evaluation internals is void), which the same module applies to `fixtures/2026-11-29/`.
-
-Archive paths are written `raw/<A>/...` and `raw/<B>/...`, where `<A>` and `<B>` stand for machines A and B (see README.md). `<W>` stands for the archived scratch directory of the T3 thread that wrote the report. Each cited file is also identified by the first 12 hex characters of its sha256.
+The [leaderboard](../docs/leaderboard.md) uses [selection.mjs](../analysis/lib/selection.mjs). All rows stay in the [records](README.md). Each experiment lists excluded IDs under `set_aside`.
 
 ## Rules shared by every table
 
-1. **One row per run id: the last grade of its first real attempt.** The rows of a run id are grouped into attempts, one per agent session; rows with the same `started_at` and `ended_at` come from the same session. Within an attempt:
-   - Later rows are **re-grades** of the same patch, and the attempt's last grade counts. The code refuses an attempt whose rows grade different patches (`patch.sha256`). A re-grade re-derives the transcript rules and the void reason with a revised classifier (`sbp.mjs rerule`, `pb.mjs rerule`), or replays the same patch again after a grading failure.
-   - An attempt in which no model produced an output token, at zero estimated cost and with no change (empty patch where the record has one), is an **infrastructure failure**: the agent never ran. It is not an attempt. It is set aside, and a later run under the same id may replace it.
-   - The **first real attempt** counts. A real attempt (model output, non-zero cost, a patch or a test result) made under the same run id after it is set aside as outcome-dependent (rule 4): letting the last one win would make the run id the better of two attempts.
-   - A run id with no real attempt is not counted (none in the published records).
+1. Count the latest grade of the first real attempt per run ID. Matching `started_at` and `ended_at` identify a session. Regrades must agree on `patch.sha256`. Skip infrastructure failures with no model output, cost or change. An ID with no real attempt contributes nothing.
+2. Exclude rows with a non-null `void`. On HARD-51 this removes `base-pi` on `openlibrary-53d376b1` r2 and r3 and `openlibrary-6e889f4a` r2, plus `ext-pi` on `navidrome-874b17b8` r2. ProgramBench excludes Sonnet → Opus on dupl r1.
+3. Count failures. Empty patches fail. Timeouts retain the grade of the final patch. All six HARD-51 timeouts passed, as did one SWE-rebench timeout. Fable high timed out and failed on `pygraphistry-1277` in the hard subset.
+4. Exclude runs selected using outcomes in the same statistic. The 44-task SWE-rebench suite counts the first run per task unless a public plan specified repeats in advance. Its [17-task subset](../tasks/sets/swe-rebench-hard17.json) counts only runs after selection and has no ranking.
+5. Keep runs regardless of Pi version, commit or working tree status. Fixtures exclude superseded skill, environment and prompt versions.
 
-   The report used "the last row per run id wins". The two rules differ on 7 run ids of HARD-51; see "Reruns under one run id" below.
-2. **Void runs are dropped.** A void run is one whose `void` is non-null. In swebench-pro, 4 run ids have a void counted row:
-   - base-pi `openlibrary-53d376b1` r2 and r3
-   - base-pi `openlibrary-6e889f4a` r2
-   - ext-pi `navidrome-874b17b8` r2
+### Planned trials
 
-   In programbench, the dupl Sonnet → Opus r1 run is void.
-3. **Failed attempts are kept and graded like any other run.** Timeouts (`runner.exit: "timeout"`) and empty patches (`replay.apply: "empty"`) from real attempts are counted. An empty patch from a real attempt (the model ran and changed nothing) never resolves. A row with an empty patch in which the model never ran is an infrastructure failure under rule 1, not a counted run. A timed-out run is graded on the patch it left. Counted: in HARD-51, 6 timeouts (all resolved) and 2 empty patches (Luna's `flipt-c1728053` r1, and the first attempt of ext-pi `tutanota-f373ac38` r3); in SWE-rebench, 1 timeout (resolved) and 1 empty patch; on its post-hoc subset, 1 timeout (Fable at high on `pygraphistry-1277`, unresolved). Forcing the resolved timeouts to unresolved would give Opus alone 144 of 150 on HARD-51 and 26 of 44 on SWE-rebench.
-4. **Outcome-dependent runs do not count.** A run may not count toward a statistic if the decision to make it, or the choice of the task set it is evaluated on, depended on outcomes that the same statistic includes. Applied:
-   - SWE-rebench's full-suite statistics (its 44 tasks: the ranked table and the pair-versus-single comparisons) use each configuration's first run on each task only, except planned runs (below).
-   - **Planned runs.** A run whose configurations, tasks and trials per task were posted in public before any of its runs started made no trial because of an outcome. In the suite it was planned for, every planned trial counts: first-runs-only does not drop them, and a post-hoc subset of the suite does not take them out of it. They count on the subset too, since they were made after it was chosen. A row is a planned trial when its configuration is one of the plan's, its rep is at most the planned number, and it started after the plan was posted. Each planned run is listed in `PLANNED_RUNS` (`analysis/lib/selection.mjs`). There is one: `swe-rebench-r2`, the 5-trial run of `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2` and `base-pi-r2` on all 44 SWE-rebench tasks, posted in [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) at 2026-12-08 17:39 UTC. When a pair's model alone matches two configurations of a suite, the pair is compared with the one from its own planned run, or, outside any planned run, with the one outside any; the comparison names the other.
-   - Statistics on a subset chosen from outcomes use only runs made after it was chosen: for the configurations whose runs chose it, their later runs only; for every other configuration, all its runs. A configuration with no run after the choice has no row there. SWE-rebench's 17-task subset is such a subset and is reported as its own section, `swe-rebench-hard17`, never ranked (`tasks/sets/swe-rebench-hard17.json`).
-   - A second real attempt under one run id (rule 1).
-   - Where the runs that chose a subset cannot be separated out, or a subset's rows stay in their suite, the rows carry the flag `post-hoc task set`. That is the case for the HARD-51 mix set (`tasks/sets/hard51-mix-6.json`): no configuration whose runs chose it ran on it afterwards, and no comparison in the leaderboard sets one of those configurations against a mix row (the generator refuses such a comparison).
+A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number falls within the plan and it started after publication. Count it in the full suite and any applicable subset selected earlier. For duplicate baselines, match the pair's plan. Unplanned pairs use unplanned baselines.
 
-   The generated output lists, per suite, how many runs each rule set aside and why, and each entry's `results/results.json` lists the run ids (`set_aside`). The set-aside rows stay in `records/` untouched.
-5. **Nothing else is filtered.** There is no filter on `base_dirty`, the harness commit or whether its checkout was dirty (`versions.repo`, or `versions.harness` in records written after the harness left the extension's repository), or the Pi version.
+[Issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) registered `swe-rebench-r2` on December 8, 2026 at 17:39 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2` and `base-pi-r2`.
 
 ## Per table
+
+The original [December study](../docs/reports/2026-12-07-larger-tasks/README.md) took the last row per ID. Its archived scripts reproduce all 98 values checked under that rule. The table documents those calculations. [Regression tests](../analysis/test/selection.test.mjs) track changes under the revised rules.
+
+Archive paths use [machine aliases](README.md#machines-a-and-b) and `<W>` for the report's T3 working directory. Hashes are the first 12 SHA-256 digits.
 
 | Table in the report | Rows | Aggregation | Where the rule is written | Confidence |
 |---|---|---|---|---|
@@ -52,16 +40,11 @@ Archive paths are written `raw/<A>/...` and `raw/<B>/...`, where `<A>` and `<B>`
 | Selector | swebench-pro and swe-rebench last rows | as in the study | `raw/<A>/workspaces/selector-study/analyze.py` (`c4aaee96ec40`); now `analysis/model-selector-routing/analyze.py` | high |
 | ProgramBench | programbench, the r1 cell of each (task, arm), except dupl Sonnet → Opus, which uses r2 because its r1 is void | per-run cells | `raw/<A>/workspaces/pb-study/tally.mjs` lines 4–13 (`6b511195bb81`) | high |
 
-Any implementation of the HARD-51 and Fable cost rule needs exactly this computation:
-
-```python
-per_rep = [round_half_up(mean(cost of valid last rows with this rep), 2) for each rep]
-cost = round_half_up(mean(per_rep), 2)
-```
+For HARD-51 and Fable, round each repetition's mean cost to cents, then average and round again. Both steps round halves up.
 
 ## Outcome-dependent runs: what was checked, suite by suite
 
-For every suite and configuration, the number of counted runs per task was set against the outcome of the configuration's first run on that task, and the queue scripts and task lists in the archive were read to find how repeats and task subsets were allocated. The archive paths below are under `raw/<A>/workspaces/` unless they say otherwise.
+We compared trial counts with first-attempt outcomes and checked queue scripts under `raw/<A>/workspaces/`.
 
 ### Reruns under one run id
 
@@ -73,11 +56,15 @@ For every suite and configuration, the number of counted runs per task was set a
 | programbench | 2 | 2 | 0 | 0 |
 | swe-rebench, session, fixtures | 0 | | 0 | 0 |
 
-- **The 82 reruns of 2026-12-06.** The 76 infrastructure failures and 6 of the 7 second attempts are exactly the 82 run ids of `sbp-coordination-backup-2026-12-06/provider-errored.txt` (`b51ee24dfa1a`), the list made by `provider-errored.sh` (`dba595319b74`) of HARD-51 runs whose newest Pi session ended on a provider error. They were run again from 07:36 UTC. The 76 infrastructure rows all last about 15 seconds, have no output token, zero cost, no tool call and an empty patch. All are rep 3 of the three main arms. The 6 real attempts had worked before the provider error ended them: 5 had resolved, and the sixth (ext-pi `tutanota-f373ac38` r3) had spent $0.028 on model calls and left an empty patch. Its rerun resolved.
-- **The seventh**, ref-agy-high `ansible-40ade1f8` r1, was run again because its sandbox container was removed by mistake mid-run (`sbp-coordination-backup-2026-12-06/redo.txt`, `f34435e21e3f`). The first attempt resolved at $4.09; the rerun resolved at $5.21.
-- **Effect of rule 1.** The first attempt counts in all 7. ext-pi on HARD-51 goes from 150 to 149 resolved of 152. Mean cost per run goes from $0.664 to $0.659 for base-pi, from $0.703 to $0.694 for ext-pi and from $4.716 to $4.557 for ref-agy-high. No judged run changes: none of the 7 run ids was judged.
-- **Even?** The provider errors hit base-pi and ext-pi alike (3 second attempts each, 26 and 25 infrastructure failures), and Sonnet alone 25 times. Only the ext-pi second attempt changed an outcome, so last-row-wins favoured the pair by one resolved run.
-- **Re-grades.** Every re-grade has the same session and patch as the counted grade. In HARD-51 no re-grade changed the replay: the changes come from re-deriving the transcript rules and void reason (`sbp.mjs rerule`, which re-derives every Pi run unless given run ids). Whether it was ever given run ids is not recorded. The void reversals hit pair and single alike. In programbench the two re-grades came from `pb.mjs rerule` and cleared a void verdict: Opus alone `ttyclock` r1 ("used the network on the host", now resolved) and Opus alone `dupl` r2 ("read evaluation internals", still unresolved). The reason the classifier was revised is not recorded (unknown). Opus alone's 2 of 3 on ProgramBench depends on the `ttyclock` reversal.
+On December 6, `provider-errored.sh` (`dba595319b74`) identified 82 HARD-51 runs in `sbp-coordination-backup-2026-12-06/provider-errored.txt` (`b51ee24dfa1a`). Retries began at 07:36 UTC.
+
+- 76 failures occurred before model output in repetition 3. Opus alone had 26, the pair 25 and Sonnet alone 25.
+- Six sessions produced output before a provider error. Five passed. The first `ext-pi` attempt on `tutanota-f373ac38` r3 spent $0.028 and left an empty patch. The retry passed.
+- A removed container prompted a separate retry of `ref-agy-high` on `ansible-40ade1f8` r1 (`redo.txt`, `f34435e21e3f`). Both passed at $4.09 and $5.21.
+
+Counting the first real attempt changed one outcome. Opus → Sonnet fell from 150 to 149 successes in 152 runs. Mean cost changed from $0.664 to $0.659 for Opus, $0.703 to $0.694 for the pair and $4.716 to $4.557 for Antigravity. None of these seven attempts had judge scores.
+
+HARD-51 regrades changed transcript classifications only. ProgramBench cleared two void verdicts for Opus alone. tty-clock r1 then counted as resolved and dupl r2 still failed. The classifier change explains one of the two ProgramBench successes.
 
 ### Allocation of repeats and task sets
 
@@ -102,16 +89,4 @@ For every suite and configuration, the number of counted runs per task was set a
 
 ## Where the report's wording and the rule disagree
 
-- **"Judged on tasks every compared arm resolved"** holds for HARD-51 and SWE-rebench. It does not hold for the following:
-  - **Thinking-level screen.** Opus medium was judged on 14 sets and Sonnet high on 13.
-  - **Long, vague and session councils.** These average every judgement, and judge coverage was uneven: r1 had 28 of 36 judgements finished, r3 had 26 of 54, and r4 was Opus only (6 of 12).
-- **"Three judges"** holds only for HARD-51. SWE-rebench and the screen had two judges, and the noref repeat also had two.
-- **Thinking-level cost.** The Opus-high costs average three HARD-51 runs, while the judged patches are from rep 1 only.
-- **The six mix tasks.** Sonnet failed them 1, 2, 2, 2, 2 and 3 times out of 3. Sonnet failed six HARD-51 tasks 3 times out of 3, and five of those six are not among the mix tasks. "Failed most" does not hold on the final records.
-- **The selector's 95% interval** reproduces as 14–38%, not 14–39%.
-- **Figures not traced to any rule:**
-  - the 25-of-51 contamination count
-  - "2 of 132"
-  - the $0.43 plan cost
-  - ProgramBench 82–91% and 20 of 32
-  - $3.50 / $5.52
+The [December 8 corrections](../docs/reports/2026-12-07-larger-tasks/README.md#errata-2026-12-08) cover judge participation, repetition counts, task selection, costs and claims the published data cannot verify.
