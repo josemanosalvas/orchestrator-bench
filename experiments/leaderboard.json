@@ -2736,7 +2736,7 @@
           "id": "swe-rebench",
           "title": null,
           "tasks": 44,
-          "basis": "the tasks that appear in the records",
+          "basis": "tasks/sets/swe-rebench.json",
           "ranked": [
             "20261206_pi_claude-opus-5-5-high",
             "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",

@@ -6,9 +6,11 @@
 // README is written by hand).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
+import { rankGroup, taskGroups } from '../lib/ranking.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
 import { round } from '../lib/stats.mjs';
 import { README_END, README_START, README_SUITE, buildModel, harnessVersions, pickBaseline, readmeBlock, renderAll, spliceReadme } from '../lib/leaderboard.mjs';
@@ -193,4 +195,27 @@ test('harness commits are read from both record layouts: versions.repo and versi
   assert.deepEqual(v.repoCommits, [{ commit: 'a', runs: 1, dirty_runs: 1 }, { commit: 'b', runs: 2, dirty_runs: 0 }]);
   assert.equal(v.split.length, 2);
   assert.deepEqual(v.extensionCommits, [{ commit: 'e', runs: 2, dirty_runs: 0 }]);
+});
+
+test('a task missing from every SWE-rebench record still counts toward coverage', () => {
+  const tasks = JSON.parse(readFileSync(join(BENCH_ROOT, 'tasks/sets/swe-rebench.json'), 'utf8')).tasks;
+  const perTask = tasks.slice(1).map((task) => ({ task }));
+  const entry = { id: 'partial', perTask, flags: [] };
+  const [group] = taskGroups({ id: 'swe-rebench' }, { tasks_in_suite: tasks.length }, perTask, [entry]);
+  rankGroup(group);
+  assert.equal(entry.coverage.text, '43/44');
+  assert.equal(entry.ranked, false);
+});
+
+test('cleanup only selects stale generated files, preserving handwritten files', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'leaderboard-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dir = model.suites[0].entries[0].dir;
+  mkdirSync(join(root, dir, 'results'), { recursive: true });
+  const generated = ['README.md', 'metadata.yaml', 'results/results.json'].map((name) => dir + '/' + name);
+  for (const path of generated) writeFileSync(join(root, path), files.get(path));
+  writeFileSync(join(root, dir, 'notes.md'), 'Keep my notes');
+  assert.deepEqual(compareTree(new Map(), root).stale, generated);
+  for (const path of generated) writeFileSync(join(root, path), 'Handwritten draft');
+  assert.deepEqual(compareTree(new Map(), root).stale, []);
 });

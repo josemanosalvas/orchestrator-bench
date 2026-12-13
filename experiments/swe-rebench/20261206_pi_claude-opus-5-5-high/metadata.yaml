@@ -16,7 +16,7 @@ suite:
   records_file: records/swe-rebench/results.jsonl
 leaderboard:
   task_set: swe-rebench
-  task_set_basis: "the tasks that appear in the records"
+  task_set_basis: tasks/sets/swe-rebench.json
   tasks_in_task_set: 44
   coverage: "44/44"
   ranked: true

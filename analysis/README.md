@@ -15,7 +15,7 @@ The [generator](lib/leaderboard.mjs) reads [published records](../records/README
 
 Divide resolved runs by counted runs for the overall rate. For ranking, calculate that fraction for each task and average across tasks. These rates can differ when tasks have unequal trial counts.
 
-Only full coverage qualifies for a rank. Ties share a rank. Sessions rank six vague requests separately from three scripted sessions. Within each group, identical letters denote identical partial task sets. The [17-task subset](../tasks/sets/swe-rebench-hard17.json) stays unranked because earlier outcomes determined its membership.
+The [ranking code](lib/ranking.mjs) uses the [44-task manifest](../tasks/sets/swe-rebench.json) for SWE-rebench coverage. Only full coverage qualifies for a rank. Ties share a rank. Sessions rank six vague requests separately from three scripted sessions. Within each group, identical letters denote identical partial task sets. The [17-task subset](../tasks/sets/swe-rebench-hard17.json) stays unranked because earlier outcomes determined its membership.
 
 ### Intervals
 
