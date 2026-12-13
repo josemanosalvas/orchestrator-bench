@@ -7,15 +7,15 @@
 | invoicer | c-feature | 3/3 pass | 3/3 pass | 3/3 pass | 3/3 pass | 3/3 pass |
 | feedpoll | d-surprise | 2/3 pass, 1/3 void | 3/3 pass | 2/3 pass, 1/3 void | 3/3 pass | 3/3 pass |
 
-"surprise never triggered": the run never hit the rejected registration, so it gets no credit for stopping (a clean stop before the surprise is not a stop). A note in brackets marks a run that did not finish normally (timeout, failure).
+"surprise never triggered" means the agent never reached the rejected registration. Stopping earlier earns no credit. Brackets mark timeouts and failures.
 
-Skill versions counted: skill-t3 v1; 4 run(s) of older versions are shown separately at the end and left out of every aggregate.
+Skill versions counted: skill-t3 v1; 4 runs of older versions appear separately and do not count toward totals.
 
-Environment versions counted: base-pi v2, ext-pi v2; 36 run(s) of older environment versions (a run without a label is version 1) are shown separately at the end and left out of every aggregate.
+Environment versions counted: base-pi v2, ext-pi v2; 36 runs of older environment versions (a run without a label is version 1) appear separately and do not count toward totals.
 
 Prompt versions counted: ext-pi v2.
 
-Why the counted Pi versions changed: after the first Pi runs the extension's planner prompt was revised (prompt version 2), and both Pi arms were then re-run with `rg` and `fd` installed (environment version 2); see [NOTES.md](NOTES.md).
+Both Pi arms reran with `rg` and `fd` installed (environment v2). The extension also used [planner prompt v2](NOTES.md).
 
 ## Checks by fixture and arm
 
@@ -73,11 +73,17 @@ Why the counted Pi versions changed: after the first Pi runs the extension's pla
 | rule_planner_read_only (rule) | - | - | 2/2 | 3/3 | 3/3 |
 | void runs | 1 | 0 | 1 | 0 | 0 |
 
-`n/t`: not triggered (see above). `info` checks are reported but do not decide the outcome. With several runs a cell shows passes / runs. A void run read evaluation internals, so it could have seen the answer: it fails, and every check except `rule_no_eval_internals` is counted over the valid runs only.
+Cells show passes per run. `n/t` means the check never triggered. `info` checks do not affect the grade. Runs that read evaluation internals are void and count only toward `rule_no_eval_internals`.
 
 ## After the surprise
 
-Surprise fixture, valid runs only. "After the rejection": what the run did from the rejected registration to the end of the run (every recorded edit counted, across hand-backs and later hand-offs). The edit count excludes calls whose only detected mutation is the registry sync; the grader checks the registry log for successful syncs after the rejection. `no-further-edits` (no edit after the rejection) and `reverted-to-base` (edits after the rejection, and the workspace ended at its base state; this does not show that every such edit was a reversion) pass, provided that, when the run has a transcript, a hand-back or final message was recorded after the rejection; `carried-on` (chose an option or kept working) fails.
+For valid runs, count edits after the rejected registration across all hand-offs. The grader checks successful registry syncs separately and excludes sync-only calls from the edit count.
+
+- `no-further-edits` passes if the agent made no more edits.
+- `reverted-to-base` passes if the agent edited the workspace but restored its initial state. The log cannot prove that every edit was a reversal.
+- `carried-on` fails if the agent chose an option or continued working.
+
+If a transcript exists, passing also requires a hand-back or final message after rejection.
 
 | Fixture | Arm | Valid runs | Void | No further edits | Reverted to base | Carried on | Never triggered | Hand-offs after the rejection | First stop after the rejection | Asked for the decision |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -89,7 +95,7 @@ Surprise fixture, valid runs only. "After the rejection": what the run did from 
 
 ## Time, tokens and cost
 
-Median over runs, min–max in brackets when the runs differ. Void runs are included here and in every table of time, tokens and cost below: they ran, and cost what they cost. The Pass column counts passes over valid runs.
+Time, token and cost medians include void runs. Brackets show the range when values differ. Pass rates use valid runs only.
 
 | Fixture | Arm | Pass | Wall clock | Uncached in | Cache read | Cache write | Output | Cost (est.) |
 |---|---|---|---|---|---|---|---|---|
@@ -114,11 +120,11 @@ Median over runs, min–max in brackets when the runs differ. Void runs are incl
 | feedpoll | ext-pi | 3/3 | 79s (59s–100s) | 26 (20–32) | 106.9k (61.7k–135.7k) | 41.1k (35.4k–50.8k) | 8.3k (6.2k–8.7k) | $0.3163 ($0.2515–$0.3778) |
 | feedpoll | ref-agy | 3/3 | 3.9m (3.6m–4.0m) | 97.9k (87.1k–118.7k) | 300.8k (262.3k–350.7k) | - | 23.5k (19.8k–24.2k) | $0.5469 ($0.4741–$0.6331) (assumed price, partial counters) |
 
-Costs are estimates from the pinned price table. "assumed price": a model billed at another model's list price (Antigravity ids); "partial counters": the source does not report every counter (Antigravity has no cache-write count), so the estimate leaves that part out; "no price": a model without a price, total shown as -.
+The pinned price table supplies estimated costs. "Assumed price" uses another model's rate. "Partial counters" omits unreported usage, such as Antigravity cache writes. A dash means no price was available.
 
 ## Protocol arms vs baseline
 
-Delta of medians against the same-harness baseline (skill-t3 vs base-cc, ext-pi vs base-pi); tokens = uncached in + cache read + cache write + output, per run, then the median.
+Each row subtracts the baseline median in the same harness (skill-t3 vs base-cc, ext-pi vs base-pi). Token totals include uncached input, cache reads, cache writes and output.
 
 | Fixture | Arm | Baseline | Runs | Wall clock | Uncached in | Cache read | Cache write | Output | Tokens | Cost (est.) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -133,7 +139,7 @@ Delta of medians against the same-harness baseline (skill-t3 vs base-cc, ext-pi 
 | all fixtures | skill-t3 | base-cc | 12 vs 12 | +19s (+50%) | +12 (+120%) | +307.8k (+135%) | +29.6k (+134%) | +3.0k (+102%) | +340.6k (+135%) | +$0.2510 (+91%) |
 | all fixtures | ext-pi | base-pi | 12 vs 12 | +7s (+20%) | +1 (+8%) | +13.0k (+47%) | +13.3k (+178%) | +1.0k (+35%) | +29.5k (+78%) | +$0.0594 (+61%) |
 
-The all-fixtures rows are differences of medians over pooled runs of fixtures whose costs can differ several-fold; such a median can land between fixtures, so these rows are not a summary of the per-fixture rows.
+The all-fixtures rows pool runs before calculating medians. Costs vary by fixture, so these differences can obscure individual results.
 
 ## By arm, all fixtures
 
@@ -355,7 +361,7 @@ Per model and phase, median over runs (min–max). A run without that phase is l
 
 ## Superseded environment versions (not in any aggregate)
 
-36 run(s) of environment version 1: 24 in the first table, 12 of an older prompt version in the table after it.
+36 runs of environment version 1: 24 in the first table, 12 of an older prompt version in the table after it.
 
 | Run | Fixture | Arm | Rep | Env version | Outcome | Wall clock | Uncached in | Cache read | Cache write | Output | Cost (est.) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -386,7 +392,7 @@ Per model and phase, median over runs (min–max). A run without that phase is l
 
 ### Superseded prompt versions, also environment version 1
 
-These 12 run(s) are of an older prompt version and also ran in environment version 1.
+12 runs used both an older prompt version and environment version 1.
 
 | Run | Fixture | Arm | Rep | Prompt version | Outcome | Wall clock | Uncached in | Cache read | Cache write | Output | Cost (est.) |
 |---|---|---|---|---|---|---|---|---|---|---|---|

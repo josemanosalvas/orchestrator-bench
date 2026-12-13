@@ -150,7 +150,7 @@ const signed = (n) => `${n >= 0 ? '+' : '−'}${Math.abs(n)}%`;
 
 /** [name, pattern, expected captures]: each match of the pattern in the report must capture exactly these. */
 const CLAIMS = [
-  ['counted and superseded records', /(\d+) counted runs\. The other (\d+) records are superseded/g, () => [counted.length, all.length - counted.length].map(String)],
+  ['counted and superseded records', /(\d+) runs and excluded (\d+) superseded runs/g, () => [counted.length, all.length - counted.length].map(String)],
   ['superseded skill-t3 runs', /(\d+) early `skill-t3` runs/g, () => [String(all.filter((r) => r.arm === 'skill-t3' && !counted.includes(r)).length)]],
   ['superseded version-1 ext-pi runs', /(\d+) `ext-pi` runs with planner prompt version 1/g, () => [String(piV1.length)]],
   ['superseded Pi runs without search tools', /(\d+) Pi runs from 2026-11-29: (\d+) `base-pi` and (\d+) `ext-pi`/g, () => {
@@ -182,12 +182,12 @@ const CLAIMS = [
   }],
   ['T3 executor cache writes against the solo run', /On `bytefmt` it wrote a mean of ([\d.]+k) tokens to cache, close to the ([\d.]+k) that the whole solo run wrote/g,
     () => [k1(mean(cnt((r) => r.fixture === 'bytefmt' && r.arm === 'skill-t3').map(execCw))), k1(baseMeanCw('bytefmt'))]],
-  ['Pi executor first call cache writes', /wrote to cache means of ([\d.]+k) tokens on `bytefmt`, ([\d.]+k) on `invoicer` and ([\d.]+k) on `feedpoll`/g,
+  ['Pi executor first call cache writes', /wrote an average of ([\d.]+k) tokens to cache on `bytefmt`, ([\d.]+k) on `invoicer` and ([\d.]+k) on `feedpoll`/g,
     () => ['bytefmt', 'invoicer', 'feedpoll'].map((fx) => k1(Number(bfx(b.tok, fx)['cache write'])))],
-  ['Pi executor first-call cache-write share', /That write was (\d+)%, (\d+)% and (\d+)% of `ext-pi`'s mean cost/g,
+  ['Pi executor first-call cache-write share', /Those writes accounted for (\d+)%, (\d+)% and (\d+)% of mean `ext-pi` cost/g,
     () => ['bytefmt', 'invoicer', 'feedpoll'].map((fx) => bfx(b.pi, fx)).map((v) => pct(usd(v['of which cache write']), usd(v['ext-pi'])))],
   ['Pi feedpoll review calls', /Each `feedpoll` review took (\w+) call/g, () => [word(Number(same(bfx(b.tok, 'feedpoll')['Review calls'].split(', '))))]],
-  ['Pi feedpoll review cost and share', /Reviews cost a mean of \$([\d.]+), (\d+)% of the mean extra cost; \$([\d.]+) of it was cache writes/g, () => {
+  ['Pi feedpoll review cost and share', /averaged \$([\d.]+), or (\d+)% of the extra cost\. Cache writes accounted for \$([\d.]+)\./g, () => {
     const m = /Means over the three runs: review \$([\d.]+), (\d+)% of the \$([\d.]+) extra/.exec(B0);
     return [m[1], m[2], bfx(b.tok, 'feedpoll')['Review: cache-write cost'].slice(1)];
   }],

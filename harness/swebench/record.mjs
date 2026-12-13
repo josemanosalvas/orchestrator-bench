@@ -5,6 +5,7 @@ import { commonRules, protocolRules } from '../lib/rules.mjs';
 import { fileURLToPath } from 'node:url';
 import { availability } from '../lib/telemetry/schema.mjs';
 import { aggregateWithCosts, loadPrices } from '../lib/telemetry/cost.mjs';
+import { BENCHMARK_NAMES } from './tasks.mjs';
 
 export const SBP_RESULT_SCHEMA = 'plan-execute-evals/sbp-result@1';
 
@@ -55,7 +56,8 @@ export function buildRecord({ manifest, task, sbpCommit, armDef, rep = 1, timing
   return {
     schema: SBP_RESULT_SCHEMA,
     run_id: manifest.runId,
-    benchmark: { name: 'swebench-pro-v2', commit: sbpCommit ?? null },
+    // The converted SWE-rebench tasks are a download, not a checkout: a commit found there would be that of whatever repository the directory sits in.
+    benchmark: { name: BENCHMARK_NAMES[task.source] ?? BENCHMARK_NAMES['swebench-pro'], commit: task.source === 'swe-rebench' ? null : sbpCommit ?? null },
     task: task.id,
     repo: task.repo,
     hard51: task.hard,

@@ -341,7 +341,7 @@
     "resolved_rate_runs": {
       "value": 0.2059,
       "ci95": [
-        0.0588,
+        0.0294,
         0.4118
       ],
       "method": "task-bootstrap"

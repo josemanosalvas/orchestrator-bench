@@ -41,7 +41,7 @@ function costSplit(rows) {
   // In the order the work happens: a scout before the model alone, a planner before its executor.
   const order = ['scout', 'solo', 'planner', 'executor'];
   const at = (k) => (order.indexOf(k) < 0 ? order.length : order.indexOf(k));
-  return Object.fromEntries(Object.entries(by).sort((a, b) => at(a[0]) - at(b[0]) || a[0].localeCompare(b[0])).map(([k, v]) => [k, round(v / total)]));
+  return Object.fromEntries(Object.entries(by).sort((a, b) => at(a[0]) - at(b[0]) || a[0].localeCompare(b[0], 'en')).map(([k, v]) => [k, round(v / total)]));
 }
 
 /** Whether a coverage text such as "17/17" names every task of its task set. */
@@ -182,7 +182,8 @@ const plain = (md) => md.replace(/ \(\[[^\]]+\]\([^)]*\)\)/g, '').replace(/\[([^
 
 /**
  * docs/limitations.md as data, so the page carries the caveats it says apply to every row:
- * the bullets of "How to read the tables", and each known limitation as its bold title and its text.
+ * "How to read the tables" as its bullets, or as the sentences of its paragraphs when it has none,
+ * and each known limitation as its bold title and its text.
  */
 export function limitations(text = read(LIMITATIONS_FILE)) {
   const section = (heading) => {
@@ -190,14 +191,18 @@ export function limitations(text = read(LIMITATIONS_FILE)) {
     if (at < 0) throw new Error(`${LIMITATIONS_FILE}: no section "${heading}"`);
     const rest = text.slice(at + heading.length + 5);
     const end = rest.indexOf('\n## ');
-    return (end < 0 ? rest : rest.slice(0, end)).split('\n').filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
+    return (end < 0 ? rest : rest.slice(0, end)).split('\n').filter((l) => l.trim());
   };
-  const known = section('Known limitations').map((l) => {
+  const bullets = (lines) => lines.filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
+  const known = bullets(section('Known limitations')).map((l) => {
     const m = /^\*\*(.+?)\.\*\* (.+)$/.exec(l);
     if (!m) throw new Error(`${LIMITATIONS_FILE}: a known limitation without a bold title: ${l.slice(0, 40)}`);
     return { title: plain(m[1]), text: plain(m[2]) };
   });
-  const howToRead = section('How to read the tables').map(plain);
+  const reading = section('How to read the tables');
+  const howToRead = bullets(reading).length
+    ? bullets(reading).map(plain)
+    : reading.flatMap((l) => plain(l).split(/(?<=[.?!]) (?=[A-Z])/));
   if (!known.length || !howToRead.length) throw new Error(`${LIMITATIONS_FILE}: an empty section`);
   return { source: LIMITATIONS_FILE, how_to_read: howToRead, known };
 }

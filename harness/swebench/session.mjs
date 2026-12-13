@@ -2,11 +2,12 @@
 // messages, each with the check or probe that reads the tree after it), the
 // scripted user, a snapshot of the work tree after every turn, and the record.
 // No message text, command text or absolute path goes into a record.
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { sh } from '../lib/util.mjs';
 import { recordRules, usageSummary, voidReason } from './record.mjs';
+import { writeTree } from './workspace.mjs';
 
 export const SESSION_RESULT_SCHEMA = 'plan-execute-evals/sbp-session@1';
 
@@ -70,21 +71,18 @@ export function nextUserMessage({ session, mode, turns, baseTree }) {
 }
 
 /**
- * The work tree as a git tree (tracked and untracked files, ignored ones
- * excluded) and its patch against the base tree, through an index file of its
- * own: the model's index and HEAD are not touched.
+ * The work tree as a git tree (workspace.mjs writeTree: files HEAD tracks, even
+ * ignored ones, and untracked files that are not ignored) and its patch against
+ * the base tree, through an index file of its own: the model's index and HEAD
+ * are not touched.
  */
 export function snapshotTree(manifest, name) {
-  const indexFile = join(manifest.toolDir, `${name}.index`);
-  const env = { ...process.env, GIT_INDEX_FILE: indexFile };
-  rmSync(indexFile, { force: true });
-  const git = (args, opts = {}) => {
-    const r = sh('git', ['-C', manifest.runDir, ...args], opts);
+  const git = (args) => {
+    const r = sh('git', ['-C', manifest.runDir, ...args]);
     if (r.code !== 0) throw new Error(`git ${args.slice(0, 2).join(' ')} failed in the run dir: ${r.stderr.trim()}`);
     return r.stdout;
   };
-  git(['add', '-A'], { env });
-  const tree = git(['write-tree'], { env }).trim();
+  const tree = writeTree(manifest.runDir, join(manifest.toolDir, `${name}.index`));
   const patch = git(['diff', '--binary', '--no-color', '--no-ext-diff', manifest.baseTree, tree]);
   const stat = git(['diff', '--numstat', manifest.baseTree, tree]).trim();
   let added = 0, removed = 0, files = 0;

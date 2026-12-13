@@ -81,7 +81,8 @@ export function bootstrap(clusters, stat, label, { B = BOOTSTRAP_B } = {}) {
  * task's resolved share), each with a 95% interval:
  *   - every task run once: Wilson over the runs (both rates are the same);
  *   - repeated trials: a percentile bootstrap that resamples tasks, so the
- *     trials of one task stay together;
+ *     trials of one task stay together (computed once for both rates when
+ *     every task has the same number of trials, since they are then equal);
  *   - repeated trials with every run resolved, or none: the bootstrap has no
  *     spread, so the interval is Wilson over tasks (each task one observation,
  *     a conservative count).
@@ -103,8 +104,10 @@ export function resolvedRate(perTask, label) {
     const ci = wilson(resolved === 0 ? 0 : n, n);
     return { runs, resolved, micro: { value: micro, ci, method: 'wilson-over-tasks' }, macro: { value: macro, ci, method: 'wilson-over-tasks' } };
   }
-  const microCi = bootstrap(perTask, (s) => sum(s.map((t) => t.resolved)) / sum(s.map((t) => t.trials)), `${label}/micro`);
   const macroCi = bootstrap(perTask, (s) => mean(s.map((t) => t.resolved / t.trials)), `${label}/macro`);
+  // With equal trials per task the two rates are one number; publish one interval for it (the task average's).
+  const equalTrials = perTask.every((t) => t.trials === perTask[0].trials);
+  const microCi = equalTrials ? macroCi : bootstrap(perTask, (s) => sum(s.map((t) => t.resolved)) / sum(s.map((t) => t.trials)), `${label}/micro`);
   return { runs, resolved, micro: { value: micro, ci: microCi, method: 'task-bootstrap' }, macro: { value: macro, ci: macroCi, method: 'task-bootstrap' } };
 }
 

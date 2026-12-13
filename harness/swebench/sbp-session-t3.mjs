@@ -3,7 +3,7 @@
 // docs/guides/t3-runs.md: `delegate_task` with the first message, `t3_thread_send`
 // to the same child thread with each later one.
 //
-//   node swebench/sbp-session-t3.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--rep <n>] [--force]
+//   node swebench/sbp-session-t3.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--rep <n>] [--arms-file <file>] [--force]
 //        workspace, container and sbx; prints the exact delegate_task arguments
 //   node swebench/sbp-session-t3.mjs turn --run-id <id> --thread <child thread id> [--force]
 //        after each finished turn: snapshots the tree and prints the next step,
@@ -14,9 +14,13 @@
 // A turn runs from the first root run a message started after the previous
 // turn's end to the latest completion in the thread tree when `turn` is called
 // (in skill-t3 the planner delegates and is woken to review within one turn).
-// Records go to <evals home>/sbp-session-results.jsonl unless --out names another file.
+// Records go to <evals home>/sbp-session-results.jsonl unless --out names another file; the
+// publisher takes the suite from the file's name, so write session runs with
+// --out <evals home>/session-results.jsonl (harness/scripts/publish-records.mjs, RUN_SOURCES).
 // Exit codes: 0 done, 2 not settled (or the session did not reach the end of the script),
-// 3 not runnable, 64 usage.
+// 3 not runnable, or the grading container did not start for a snapshot (`docker run` exit
+// 125-127 without a reward: not a grade, so no record is appended; the turns' patches and the
+// session state are saved, so run the same `collect` command again after fixing Docker), 64 usage.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
@@ -27,7 +31,7 @@ import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
 import { hashId } from '../lib/telemetry/schema.mjs';
 import { parseArgs } from '../lib/util.mjs';
-import { replayPatch } from './replay.mjs';
+import { graderDidNotRun, replayPatch } from './replay.mjs';
 import { LOCATION_SENTENCE, buildSessionRecord, loadSession, readChecks, snapshotTree } from './session.mjs';
 import { STATE_FILE, newState, nextAction, nextMessage, planTurn, readState, sbxOnPath, splitByTurns, t3Path, treeRuns, writeState } from './session-t3.mjs';
 import { loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
@@ -160,6 +164,8 @@ for (const [i, x] of turns.entries()) {
   if (!replays.has(x.snapshot.stats.sha256)) {
     log(`${runId}: replaying the tree after turn ${i + 1} (${x.id})`);
     const r = replayPatch({ task, patch: x.snapshot.patch, outDir: dir, name: `pe-grade-${p.key}-${i + 1}` });
+    // The container never ran the verifier: not a grade, so no record. Everything collect reads again is on disk (state, turns' patches, the thread's logs).
+    if (graderDidNotRun(r)) fail(`${runId}: the grading container did not start for the tree after turn ${i + 1} (docker run exited ${r.verifier_exit}, no reward written); no record was appended; after fixing Docker, run the same collect command again (it re-reads the saved turns and the thread, and grades them)`, 3);
     replays.set(x.snapshot.stats.sha256, { reward: r.reward, apply: r.apply, duration_ms: r.duration_ms, timed_out: r.timed_out, checks: readChecks(dir) });
   }
   x.replay = replays.get(x.snapshot.stats.sha256);

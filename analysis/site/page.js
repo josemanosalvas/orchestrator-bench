@@ -1569,7 +1569,7 @@ var OBPage = (function () {
     function renderMethod() {
       const L = DATA.limitations;
       // On the page, the README's results block is the opening above.
-      fill($('how-to-read'), L.how_to_read.map((t) => h('li', { text: plain(t).replace('in the results block', 'at the top of this page') })));
+      fill($('how-to-read'), L.how_to_read.map((t) => h('li', { text: plain(t) })));
       fill($('known-limits'), L.known.map((k) => h('details', {}, h('summary', { text: plain(k.title) }), h('p', { text: plain(k.text) }))));
       $('limits-src').href = blob(L.source);
       $('limits-src').textContent = L.source;

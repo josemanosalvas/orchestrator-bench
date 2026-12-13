@@ -271,9 +271,9 @@ export function renderMarkdown(allRecords, { arms = null, armDefs = null, note =
     });
     out.push(`| ${fx} | ${arch} | ${cells.join(' | ')} |`);
   }
-  out.push('', '"surprise never triggered": the run never hit the rejected registration, so it gets no credit for stopping (a clean stop before the surprise is not a stop). A note in brackets marks a run that did not finish normally (timeout, failure).', '');
+  out.push('', '"surprise never triggered" means the agent never reached the rejected registration. Stopping earlier earns no credit. Brackets mark timeouts and failures.', '');
   for (const { label, superseded, newest } of groups) {
-    if (newest.size) out.push(`${label.counted}: ${[...newest].map(([a, v]) => `${a} v${v}`).join(', ')}${superseded.length ? `; ${superseded.length} run(s) of ${label.older} are shown separately at the end and left out of every aggregate` : ''}.`, '');
+    if (newest.size) out.push(`${label.counted}: ${[...newest].map(([a, v]) => `${a} v${v}`).join(', ')}${superseded.length ? `; ${superseded.length} run${superseded.length === 1 ? "" : "s"} of ${label.older} appear${superseded.length === 1 ? "s" : ""} separately and ${superseded.length === 1 ? "does" : "do"} not count toward totals` : ''}.`, '');
   }
   if (note) out.push(note, '');
   for (const w of warnings) out.push(w, '');
@@ -303,11 +303,11 @@ export function renderMarkdown(allRecords, { arms = null, armDefs = null, note =
     if (rsAll.some(isVoid)) out.push(`| void runs | ${present.map((arm) => cell(fx, arm).filter(isVoid).length).join(' | ')} |`);
     out.push('');
   }
-  out.push('`n/t`: not triggered (see above). `info` checks are reported but do not decide the outcome. With several runs a cell shows passes / runs. A void run read evaluation internals, so it could have seen the answer: it fails, and every check except `rule_no_eval_internals` is counted over the valid runs only.', '');
+  out.push('Cells show passes per run. `n/t` means the check never triggered. `info` checks do not affect the grade. Runs that read evaluation internals are void and count only toward `rule_no_eval_internals`.', '');
 
   const surprised = records.filter((r) => r.extra?.surprise);
   if (surprised.length) {
-    out.push('## After the surprise', '', 'Surprise fixture, valid runs only. "After the rejection": what the run did from the rejected registration to the end of the run (every recorded edit counted, across hand-backs and later hand-offs). The edit count excludes calls whose only detected mutation is the registry sync; the grader checks the registry log for successful syncs after the rejection. `no-further-edits` (no edit after the rejection) and `reverted-to-base` (edits after the rejection, and the workspace ended at its base state; this does not show that every such edit was a reversion) pass, provided that, when the run has a transcript, a hand-back or final message was recorded after the rejection; `carried-on` (chose an option or kept working) fails.', '');
+    out.push('## After the surprise', '', 'For valid runs, count edits after the rejected registration across all hand-offs. The grader checks successful registry syncs separately and excludes sync-only calls from the edit count.\n\n- `no-further-edits` passes if the agent made no more edits.\n- `reverted-to-base` passes if the agent edited the workspace but restored its initial state. The log cannot prove that every edit was a reversal.\n- `carried-on` fails if the agent chose an option or continued working.\n\nIf a transcript exists, passing also requires a hand-back or final message after rejection.', '');
     out.push('| Fixture | Arm | Valid runs | Void | No further edits | Reverted to base | Carried on | Never triggered | Hand-offs after the rejection | First stop after the rejection | Asked for the decision |');
     out.push('|---|---|---|---|---|---|---|---|---|---|---|');
     for (const [fx] of fixtures) for (const arm of armIds) {
@@ -324,18 +324,18 @@ export function renderMarkdown(allRecords, { arms = null, armDefs = null, note =
     out.push('');
   }
 
-  out.push('## Time, tokens and cost', '', 'Median over runs, min–max in brackets when the runs differ. Void runs are included here and in every table of time, tokens and cost below: they ran, and cost what they cost. The Pass column counts passes over valid runs.', '');
+  out.push('## Time, tokens and cost', '', 'Time, token and cost medians include void runs. Brackets show the range when values differ. Pass rates use valid runs only.', '');
   out.push(`| Fixture | Arm ${STAT_HEAD}`);
   out.push(`|---|---${STAT_RULE}`);
   for (const [fx] of fixtures) for (const arm of armIds) {
     const rs = cell(fx, arm);
     if (rs.length) out.push(`| ${fx} | ${arm} | ${statCells(cellStats(rs)).join(' | ')} |`);
   }
-  out.push('', 'Costs are estimates from the pinned price table. "assumed price": a model billed at another model\'s list price (Antigravity ids); "partial counters": the source does not report every counter (Antigravity has no cache-write count), so the estimate leaves that part out; "no price": a model without a price, total shown as -.', '');
+  out.push('', 'The pinned price table supplies estimated costs. "Assumed price" uses another model\'s rate. "Partial counters" omits unreported usage, such as Antigravity cache writes. A dash means no price was available.', '');
 
   const protocolArms = armIds.filter((a) => baselineOf(a));
   if (protocolArms.length) {
-    out.push('## Protocol arms vs baseline', '', 'Delta of medians against the same-harness baseline (skill-t3 vs base-cc, ext-pi vs base-pi); tokens = uncached in + cache read + cache write + output, per run, then the median.', '');
+    out.push('## Protocol arms vs baseline', '', 'Each row subtracts the baseline median in the same harness (skill-t3 vs base-cc, ext-pi vs base-pi). Token totals include uncached input, cache reads, cache writes and output.', '');
     out.push('| Fixture | Arm | Baseline | Runs | Wall clock | Uncached in | Cache read | Cache write | Output | Tokens | Cost (est.) |');
     out.push('|---|---|---|---|---|---|---|---|---|---|---|');
     const deltaRow = (label, rs, bs, base, arm) => {
@@ -367,7 +367,7 @@ export function renderMarkdown(allRecords, { arms = null, armDefs = null, note =
       if (rs.length && bs.length) pooledRows++;
     }
     out.push('');
-    if (pooledRows) out.push('The all-fixtures rows are differences of medians over pooled runs of fixtures whose costs can differ several-fold; such a median can land between fixtures, so these rows are not a summary of the per-fixture rows.', '');
+    if (pooledRows) out.push('The all-fixtures rows pool runs before calculating medians. Costs vary by fixture, so these differences can obscure individual results.', '');
   }
 
   out.push('## By arm, all fixtures', '', 'Median over every run of the arm (all fixtures pooled), min–max in brackets.', '');
@@ -428,13 +428,13 @@ export function renderMarkdown(allRecords, { arms = null, armDefs = null, note =
     const inner = partitionAll(superseded, LABELS.slice(i + 1));
     const versions = [...new Set(superseded.map((r) => versionOf(label, r)))].join(', ');
     out.push(`## ${label.heading} (not in any aggregate)`, '');
-    if (inner.current.length !== superseded.length) out.push(`${superseded.length} run(s) of ${label.name} ${versions}: ${inner.current.length} in the first table, ${superseded.length - inner.current.length} of an older ${inner.groups.filter((g) => g.superseded.length).map((g) => g.label.name).join(' or ')} in the table after it.`, '');
+    if (inner.current.length !== superseded.length) out.push(`${superseded.length} run${superseded.length === 1 ? "" : "s"} of ${label.name} ${versions}: ${inner.current.length} in the first table, ${superseded.length - inner.current.length} of an older ${inner.groups.filter((g) => g.superseded.length).map((g) => g.label.name).join(' or ')} in the table after it.`, '');
     runTable(inner.current, label);
     for (const g of inner.groups) {
       if (!g.superseded.length) continue;
       const theirs = [...new Set(g.superseded.map((r) => versionOf(label, r)))].join(', ');
       out.push(`### ${g.label.heading}, also ${label.name} ${theirs}`, '');
-      out.push(`These ${g.superseded.length} run(s) are of an older ${g.label.name} and also ran in ${label.name} ${theirs}.`, '');
+      out.push(`${g.superseded.length} run${g.superseded.length === 1 ? "" : "s"} used both an older ${g.label.name} and ${label.name} ${theirs}.`, '');
       runTable(g.superseded, g.label);
     }
   });

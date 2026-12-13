@@ -32,12 +32,28 @@ export function testSummary(logsDir) {
   return { total: tests.length, passed: count('PASSED'), failed: count('FAILED'), skipped: count('SKIPPED'), error: count('ERROR') };
 }
 
+/** What `docker run` itself exits with when it could not start the container: 125 (the daemon or the command line), 126 (cannot invoke), 127 (not found). */
+export const DOCKER_RUN_FAILURES = [125, 126, 127];
+
+/**
+ * True when a replay is not a grade: the container never ran the verifier, so
+ * the patch was neither accepted nor rejected. No reward was written, the run
+ * did not time out, nothing of the container's script ran (it writes
+ * /logs/apply_rc first) and the exit status is one of Docker's own. A verifier
+ * that ran and itself exited 126 or 127 has an apply result and is a grade.
+ */
+export function graderDidNotRun(replay) {
+  return replay.reward == null && !replay.timed_out && replay.apply == null && DOCKER_RUN_FAILURES.includes(replay.verifier_exit);
+}
+
 /**
  * @param {object} p
  * @param {object} p.task      from loadTask
  * @param {string} p.patch     the model patch ('' grades the unchanged repository)
  * @param {string} p.outDir    where model.patch and the verifier's logs are kept
- * @returns {{ resolved: boolean, reward: number|null, apply: string|null, verifier_exit: number|null, duration_ms: number, timed_out: boolean, tests: object|null }}
+ * @returns {{ resolved: boolean, reward: number|null, apply: string|null, verifier_exit: number|null, duration_ms: number, timed_out: boolean, tests: object|null, infra_failure: boolean }}
+ *   `infra_failure` is graderDidNotRun(): the result is not a grade. It is not a field of a
+ *   record's `replay` block (the record builders pick the fields they publish).
  */
 export function replayPatch({ task, patch, outDir, name = null }) {
   const replay = join(outDir, 'replay');
@@ -63,7 +79,7 @@ export function replayPatch({ task, patch, outDir, name = null }) {
   const rewardText = read(join(logs, 'verifier', 'reward.txt'));
   const reward = rewardText == null ? null : Number(rewardText);
   rmSync(join(replay, 'tests'), { recursive: true, force: true });
-  return {
+  const result = {
     resolved: reward === 1,
     reward,
     apply: read(join(logs, 'apply_rc')),
@@ -72,4 +88,5 @@ export function replayPatch({ task, patch, outDir, name = null }) {
     timed_out: timedOut,
     tests: testSummary(logs),
   };
+  return { ...result, infra_failure: graderDidNotRun(result) };
 }

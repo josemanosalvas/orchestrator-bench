@@ -1,28 +1,13 @@
-# Model-selector routing
+# Choosing a model from the task description
 
-This study asks whether a model that reads only a task's text can tell which tasks need the strong model. Each selector model (`selector.py`) receives the task text exactly as the agents were sent it. It has no repository, no tools and no session. It answers with the probability that the cheap arm resolves the task, and with a pick: cheap or strong. `analyze.py` then scores the routed policy against the existing run records: resolved rate, cost and judged quality.
+On SWE-rebench, routing tasks to Opus or Sonnet kept 26 of Opus's 27 successes and cut estimated cost by 25% (95% interval 14–38%). Patch scores fell from 7.86 to 5.85. On HARD-51, selectors achieved an AUC of 0.43 to 0.55.
 
-The code was moved from the private archive. Only the path handling changed: hard-coded paths are now the environment variables listed in each file's header.
+[`selector.py`](selector.py) asks Pi for the cheaper model's chance of success and a model choice. Each call sees the prompt without tools or repository access. [Analysis](analyze.py) scores choices against existing runs.
 
-- `selector.py`: one call per (set, task, selector model, repeat) through Pi. The selector's prompts (`SYSTEM` and `SYSTEM_PLAN`) are in this file.
-- `build_prompts.mjs`: writes `prompts/<set>/<short>.txt`, the task text from `harness/swebench/tasks.mjs` `taskPrompt`. These text files are upstream task statements, so they are not committed. Rebuild them from the public task checkouts (`SWEBENCH_PRO_TASKS`, `SWE_REBENCH_TASKS`).
-- `prompts/<set>.tsv`: the task list of each set, as short name and instance id only. The sets are `reb` (44), `hard51` (51), `plan-reb` (44) and `plan-hard51` (50).
-- `analyze.py [reb|hard51]`: prints the policy table and writes `curve-<set>.csv`.
+## Reproduce the analysis
 
-## Results (`results/`)
+1. Point `SWEBENCH_PRO_TASKS` and `SWE_REBENCH_TASKS` at local task directories. Set `PLAN_EXECUTE_EVALS_HOME` to the directory containing `sbp-results.jsonl` and `reb-results.jsonl`.
+2. Use [build_prompts.mjs](build_prompts.mjs) to regenerate the text files needed for prompt lengths. Set `REB_TASKS_TSV` and `HARD51_ORDER` if the lists are outside the default paths. Keep task text out of Git.
+3. Set `SELECTOR_CALLS` to `results/calls.jsonl` and `SELECTOR_JUDGED` to `results/judged-reb.json`. Run `analyze.py` with `reb` or `hard51` to print the policy table and write the curve.
 
-All of these files are written by `harness/scripts/publish-records.mjs`. Each has a manifest.
-
-- `calls.jsonl`: 966 calls (`orchestrator-bench/selector-call@1`), covering the parsed `p_cheap`, `p_strong` and `pick`, plus usage, cost and timing. The selector's free-text answer is replaced by its sha256 and length, because it paraphrases the task text.
-- `curve-reb.csv`, `curve-hard51.csv`, `curve-plan-reb.csv`: the routing curves, copied unchanged.
-- `judged-reb.json`: the council scores that `analyze.py` reads for SWE-rebench, copied unchanged.
-
-To rerun the analysis on the published files, set:
-
-```sh
-SELECTOR_CALLS=results/calls.jsonl SELECTOR_JUDGED=results/judged-reb.json PLAN_EXECUTE_EVALS_HOME=<directory with sbp-/reb-results.jsonl>
-```
-
-`analyze.py` also reads the length of every task text from `prompts/<set>/<short>.txt`, so run `build_prompts.mjs` first. It uses only the parsed fields of each call (`p_cheap`, `pick`), not the answer text.
-
-On SWE-rebench, the routed policy kept 26 of 27 resolved tasks at a 25% saving, and judged quality fell from 7.86 to 5.85. On HARD-51, the AUC was 0.43–0.55. The saving's 95% interval reproduces as 14–38% (see `records/SELECTION.md`).
+The [published results](results/) contain 966 calls, scores and routing curves. Calls retain parsed probabilities, choices, usage, cost and timing. A hash and length replace each free-text answer. The [task lists](prompts/) cover 44 SWE-rebench and 51 HARD-51 prompts, plus 44 and 50 plan variants respectively.

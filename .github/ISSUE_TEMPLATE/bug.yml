@@ -1,5 +1,5 @@
 name: Bug
-description: Something in the harness, the analysis, the records or the documentation is wrong.
+description: Report a bug or an error in the data or documentation.
 labels: [bug]
 body:
   - type: textarea
@@ -13,7 +13,7 @@ body:
     id: command
     attributes:
       label: Command you ran
-      description: The exact command, and the output that shows the problem. Leave out paths that name your home directory, and never paste credentials.
+      description: Include the command and relevant output. Remove home paths and credentials.
       render: shell
   - type: input
     id: commit

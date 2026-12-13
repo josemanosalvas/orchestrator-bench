@@ -82,23 +82,26 @@ test('per-task outcomes add up to each entry\'s counted and resolved runs, and n
 test('the findings count what the README\'s results block counts', () => {
   const block = readmeBlock(model);
   const { summary: m } = data;
-  assert.ok(block.includes(`${m.comparisons} comparisons: ${m.planner_alone.comparisons} against the planner alone and ${m.executor_alone.comparisons} against the executor alone`), 'comparison counts');
-  const ex = (r) => r.resolved.higher + r.resolved.lower;
-  assert.ok(block.includes(`excludes zero in ${ex(m.planner_alone)} of ${m.planner_alone.comparisons} against the planner alone and ${ex(m.executor_alone)} of ${m.executor_alone.comparisons} against the executor alone`), 'resolved rate');
-  for (const [r, t] of [[m.planner_alone, 'the planner alone'], [m.executor_alone, 'the executor alone']]) {
-    assert.ok(block.includes(`of the ${r.judged.comparisons} against ${t} that have judged scores, the pair's score is lower in ${r.judged.lower}, higher in ${r.judged.higher}, and not distinguishable in ${r.judged.indistinguishable}`), `judged, ${t}`);
-    assert.ok(block.includes(`in ${r.cost.higher} of ${r.comparisons} against ${t} (the interval excludes zero in ${r.cost.higher_excluding_zero})`), `cost, ${t}`);
+  assert.ok(block.includes(`${m.comparisons} comparisons matched full-coverage pairs to single models`), 'comparison count');
+  assert.equal(m.planner_alone.comparisons + m.executor_alone.comparisons, m.comparisons);
+  for (const [r, t] of [[m.planner_alone, 'planner alone'], [m.executor_alone, 'executor alone']]) {
+    const row = [t, r.comparisons, `${r.resolved.higher} / ${r.resolved.lower}`, r.judged.comparisons, `${r.judged.higher} / ${r.judged.lower}`, r.cost.higher, r.cost.higher_excluding_zero];
+    assert.ok(block.includes(`| ${row.join(' | ')} |`), `the ${t} row`);
   }
   assert.equal(m.all_comparisons, data.suites.reduce((n, s) => n + s.comparisons.length, 0));
 });
 
-test('the page carries docs/limitations.md: every how-to-read bullet and every known limitation, as plain text', () => {
+test('the page carries docs/limitations.md: every how-to-read sentence and every known limitation, as plain text', () => {
   const md = readFileSync(join(BENCH_ROOT, 'docs/limitations.md'), 'utf8');
   const bullets = md.split('\n').filter((l) => l.startsWith('- '));
-  assert.equal(data.limitations.how_to_read.length + data.limitations.known.length, bullets.length);
+  assert.equal(data.limitations.known.length, bullets.filter((l) => l.startsWith('- **')).length);
+  assert.ok(data.limitations.how_to_read.length);
+  for (const t of data.limitations.how_to_read) assert.doesNotMatch(t, /[\[\]`*]|\(\)/);
   for (const k of data.limitations.known) { assert.ok(md.includes(`**${k.title}.**`), k.title); assert.doesNotMatch(k.title + k.text, /[\[\]`*]|\(\)/); }
   assert.deepEqual(limitations('\n## How to read the tables\n\n- A [link](x.md) and `code`.\n\n## Known limitations\n\n- **Few trials.** Five ([there](y.md#z)).\n'),
     { source: 'docs/limitations.md', how_to_read: ['A link and code.'], known: [{ title: 'Few trials', text: 'Five.' }] });
+  assert.deepEqual(limitations('\n## How to read the tables\n\nUse the [paired difference](x.md#y). A 95% interval says more.\n\n## Known limitations\n\n- **Cost.** List prices.\n').how_to_read,
+    ['Use the paired difference.', 'A 95% interval says more.']);
   assert.throws(() => limitations('\n## Known limitations\n\n- no title\n'), /no section|bold title/);
 });
 

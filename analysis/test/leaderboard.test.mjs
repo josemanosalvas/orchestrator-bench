@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
+import { round } from '../lib/stats.mjs';
 import { README_END, README_START, README_SUITE, buildModel, harnessVersions, pickBaseline, readmeBlock, renderAll, spliceReadme } from '../lib/leaderboard.mjs';
 
 const model = buildModel();
@@ -44,6 +45,20 @@ test('entries: one per configuration, unique names, and the suites and exclusion
   assert.ok(!model.suites.flatMap((s) => s.entries).some((e) => e.configuration.arm.startsWith('h2h-')), 'h2h arms have no definition and no entry');
   assert.deepEqual(model.excluded.map((x) => [x.id, x.rows]), [['swebench-pro-pilot', 69], ['fixtures-h2h', 36]]);
   for (const s of model.suites) assert.equal(s.entries.reduce((n, e) => n + e.stats.runs, 0), s.sel.counted.length, s.suite.id);
+});
+
+test('experiment pages show the task average only where it differs from the run rate; equal trials per task give one interval', () => {
+  for (const { entries } of model.suites) {
+    for (const { dir, stats } of entries) {
+      const format = (rate) => `${(100 * rate.value).toFixed(1)}% [${rate.ci95.map((x) => (100 * x).toFixed(1)).join(', ')}]`;
+      const runs = format(stats.resolved_rate_runs);
+      const tasks = format(stats.resolved_rate_tasks);
+      const page = files.get(`${dir}/README.md`);
+      if (stats.trials_per_task.min === stats.trials_per_task.max) assert.deepEqual({ ...stats.resolved_rate_runs, value: round(stats.resolved_rate_runs.value) }, { ...stats.resolved_rate_tasks, value: round(stats.resolved_rate_tasks.value) }, dir);
+      assert.ok(page.includes(runs), dir);
+      assert.equal(page.includes(`- Task average: ${tasks}.`), tasks !== runs, dir);
+    }
+  }
 });
 
 test('generated files name no YAML dependency and carry the generator line', () => {
@@ -110,7 +125,7 @@ test('splicing replaces only the block, is idempotent, and refuses a README with
   assert.throws(() => spliceReadme(`${doc}${doc}`, 'x'), /once each/);
   assert.throws(() => spliceReadme(`${README_END}\n${README_START}\n`, 'x'), /before the start/);
   // A hand edit inside the block is a difference compareTree reports.
-  const edited = readme.replace('| 1 |', '| 2 |');
+  const edited = readme.replace(README_START, README_START + '\nmanual edit');
   assert.notEqual(spliceReadme(edited, readmeBlock(model)), edited);
 });
 
@@ -121,14 +136,22 @@ test('the README block shows every ranked configuration of the main suite, and c
   for (const e of main.groups[0].partial) assert.ok(!block.includes(e.dir), `${e.id} is partial coverage and stays out of the README`);
   const rows = model.suites.flatMap((s) => s.comparisons).filter((c) => c.pair_ranked && c.baseline);
   const against = (r) => rows.filter((c) => c.baseline_role === r);
-  assert.match(block, new RegExp(`${rows.length} comparisons: ${against('planner alone').length} against the planner alone and ${against('executor alone').length} against the executor alone`));
-  const zero = (r) => against(r).filter((c) => c.resolved_rate.excludes_zero).length;
-  assert.ok(block.includes(`excludes zero in ${zero('planner alone')} of ${against('planner alone').length} against the planner alone and ${zero('executor alone')} of ${against('executor alone').length} against the executor alone`));
+  assert.ok(block.includes(`${rows.length} comparisons matched full-coverage pairs to single models`));
+  for (const role of ['planner alone', 'executor alone']) {
+    const comparisons = against(role);
+    const judged = comparisons.map((c) => c.judged[0]).filter(Boolean);
+    const counts = (metrics) => [1, -1].map((sign) =>
+      metrics.filter((m) => m.excludes_zero && Math.sign(m.diff) === sign).length).join(' / ');
+    const higher = comparisons.filter((c) => c.cost_usd.diff > 0);
+    const expected = [role, comparisons.length, counts(comparisons.map((c) => c.resolved_rate)),
+      judged.length, counts(judged), higher.length, higher.filter((c) => c.cost_usd.excludes_zero).length];
+    assert.ok(block.includes(`| ${expected.join(' | ')} |`));
+  }
   // The block holds the ranked table and the counts, not the comparison table, and points at docs/leaderboard.md for the rest.
   assert.equal(block.split('\n').filter((l) => /^\| [a-z0-9-]+ \| [a-z0-9-]+: \[/.test(l)).length, 0);
   assert.ok(!block.includes('Not in the table'));
-  assert.match(block, /\*\*Pair versus each model alone, for the pairs that completed every task of their suite\.\*\* /);
-  assert.match(block, /\[docs\/leaderboard\.md\]\(docs\/leaderboard\.md#pair-versus-each-model-alone\)\.\n$/);
+  assert.ok(block.includes('### Pairs versus single models'));
+  assert.match(block, /\[all comparisons and partial results\]\(docs\/leaderboard\.md#pair-versus-each-model-alone\)\.\n$/);
   assert.ok(block.trimEnd().split('\n').length < 25, 'the README block stays short');
 });
 
@@ -136,7 +159,9 @@ test('docs/leaderboard.md carries every comparison and the counts of the ones th
   const doc = renderAll(model).get('docs/leaderboard.md');
   const all = model.suites.flatMap((s) => s.comparisons);
   const partial = all.filter((c) => !c.pair_ranked).length;
-  assert.ok(doc.includes(`**Pairs that did not complete every task, counted.** ${partial - model.suites.filter((s) => s.suite.posthoc).flatMap((s) => s.comparisons).length} comparisons where the pair completed only part of its suite`));
+  const posthoc = model.suites.filter((s) => s.suite.posthoc).flatMap((s) => s.comparisons).length;
+  assert.ok(doc.includes(`| Partial | ${partial - posthoc} |`));
+  assert.ok(doc.includes(`| Post-hoc subsets | ${posthoc} |`));
   const section = doc.slice(doc.indexOf('## Pair versus each model alone'), doc.indexOf('## Not in the leaderboard'));
   assert.equal(section.split('\n').filter((l) => /^\| [a-z0-9-]+ \| [a-z0-9-]+: \[/.test(l)).length, all.length);
 });
