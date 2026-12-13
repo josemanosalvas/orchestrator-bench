@@ -40,7 +40,21 @@ node swebench/rebench.mjs --src ~/.cache/sbp/harbor/swe-rebench-leaderboard --ou
 PLAN_EXECUTE_SBP_ROOT=~/.cache/sbp/swe-rebench node swebench/sbp.mjs gate --set swe-rebench
 ```
 
-Use the same `PLAN_EXECUTE_SBP_ROOT` for runs. Prefix IDs with `sbp-reb-` so the publisher assigns the `swe-rebench` suite.
+Use the same `PLAN_EXECUTE_SBP_ROOT` for runs and write the records to `reb-results.jsonl`. The publisher assigns the suite by results file name, and `sbp.mjs` writes `sbp-results.jsonl` unless `--out` names another file.
+
+```sh
+PLAN_EXECUTE_SBP_ROOT=~/.cache/sbp/swe-rebench node swebench/sbp.mjs run-pi --arm <pi arm> --task <id> --run-id sbp-reb-<name> --out "$PLAN_EXECUTE_EVALS_HOME/reb-results.jsonl"
+```
+
+Runs record `benchmark.name` from the task directory: `swe-rebench` when it holds `task.harbor.toml`, `orchestrator-bench-long` for `tasks/long` and `swebench-pro-v2` otherwise. Name SWE-rebench run IDs `sbp-reb-*` by convention. Only the publisher's relabelling of older rows, which the runner had labelled `swebench-pro-v2`, keys on the prefix.
+
+| Suite | Results file | Runner and `--out` |
+|---|---|---|
+| SWE-bench Pro | `sbp-results.jsonl` | `sbp.mjs`, the default |
+| SWE-rebench | `reb-results.jsonl` | `sbp.mjs --out "$PLAN_EXECUTE_EVALS_HOME/reb-results.jsonl"` |
+| Long | `long-results.jsonl` | `sbp.mjs --out "$PLAN_EXECUTE_EVALS_HOME/long-results.jsonl"` with `PLAN_EXECUTE_SBP_ROOT` at `tasks/long` |
+| Session | `session-results.jsonl` | `sbp-session.mjs` or `sbp-session-t3.mjs collect`, each with `--out "$PLAN_EXECUTE_EVALS_HOME/session-results.jsonl"`; the default is `sbp-session-results.jsonl` |
+| ProgramBench | `pb-results.jsonl` | `pb.mjs`, the default |
 
 The [converter](../../harness/swebench/rebench.mjs) prefixes directories with `instance_`, converts memory limits, extracts the patch from `solution/solve.sh` and puts `/opt/conda/envs/testbed/bin` first on `PATH`. It preserves `task.harbor.toml` and `instruction.harbor.md`.
 

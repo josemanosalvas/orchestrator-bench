@@ -93,6 +93,30 @@ function archive({ extraSbp = [] } = {}) {
 
 const parse = (files, rel) => files.get(rel).split('\n').filter(Boolean).map((l) => JSON.parse(l));
 
+test('rows the runner already labelled by task source publish unchanged: the relabel transformations are a no-op', () => {
+  const root = archive();
+  try {
+    // What the runner writes now: the label of the task source, so there is nothing to relabel.
+    const a = join(root, 'raw', 'm1', 'workspaces');
+    const w = (f, recs) => writeFileSync(join(a, f), recs.map((x) => JSON.stringify(x)).join('\n') + '\n');
+    w('reb-results.jsonl', [first('records/swe-rebench/results.jsonl')]);
+    w('long-results.jsonl', [first('records/long/results.jsonl')]);
+    const { files, problems } = buildAll(root, { names: NO_NAMES });
+    assert.deepEqual(problems, []);
+    const [reb] = parse(files, 'records/swe-rebench/results.jsonl');
+    const [long] = parse(files, 'records/long/results.jsonl');
+    assert.deepEqual(reb.benchmark, { name: 'swe-rebench', commit: null });
+    assert.equal(long.benchmark.name, 'orchestrator-bench-long');
+    for (const r of [reb, long]) {
+      assert.ok(!r.provenance.transformations.some((t) => t.startsWith('relabel-')), 'no relabelling is recorded');
+      assert.equal(r.provenance.original, undefined, 'no original value was changed');
+    }
+    for (const [out, name] of [['records/swe-rebench/results.manifest.json', 'relabel-swe-rebench'], ['records/long/results.manifest.json', 'relabel-long']]) {
+      assert.equal(JSON.parse(files.get(out)).transformations.find((t) => t.name === name).rows, 0);
+    }
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 test('machines are told apart by content: A holds the five result files, B the h2h file', () => {
   const root = archive();
   try {

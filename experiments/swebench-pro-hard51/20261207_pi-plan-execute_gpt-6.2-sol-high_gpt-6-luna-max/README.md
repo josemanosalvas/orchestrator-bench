@@ -40,7 +40,7 @@ No shared judged sets.
 |---|---:|---:|---:|
 | Trials | 6 | 6 | — |
 | Resolved | 66.7% | 100.0% | −33.3 pts [-66.7, 0.0] |
-| Mean cost per task | $0.361 | $0.043 | +$0.319 [0.201, 0.436] |
+| Mean cost per task | $0.361 | $0.042 | +$0.319 [0.201, 0.436] |
 
 No shared judged sets.
 

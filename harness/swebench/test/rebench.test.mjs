@@ -93,6 +93,7 @@ test('convertTask: writes a task tasks.mjs loads, and builds the environment whe
     assert.equal(readFileSync(join(src, 'acme__widget-12', 'environment', 'Dockerfile'), 'utf8'), 'FROM example/base:latest\nRUN mkdir -p /logs\n\n');
 
     const task = loadTask('instance_acme__widget-12', { root: out });
+    assert.equal(task.source, 'swe-rebench', 'task.harbor.toml marks a converted task');
     assert.equal(task.image, 'orchbench-reb/acme__widget-12:local');
     assert.equal(task.cpus, 2);
     assert.equal(task.memoryMb, 16384);

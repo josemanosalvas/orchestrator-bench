@@ -63,19 +63,30 @@ The [record schemas](../harness/lib/record-schemas.mjs) and [fixture schema](../
 | `void` | `null`, or the reason the run does not count (see above). |
 | `replay` | The grade: `reward` (1/0/null), `apply` (`clean`, `empty`, etc.), `verifier_exit`, `duration_ms`, `timed_out`, and `tests` counts. |
 | `patch` | The model's patch as numbers only: files, lines added and removed, bytes, sha256, commits added. The patch text is not published. |
-| `base_dirty` | The task image's working tree already differed from its HEAD commit before the agent started: the image ships uncommitted changes. Patches are diffed against that working tree. This describes the task image, not the harness. |
+| `base_dirty` | The task image's working tree already differed from its HEAD commit before the agent started: the image ships uncommitted changes. Patches are diffed against that working tree. This describes the task image, not the harness. Every row published so far can also read `true` for a clean image that tracks files matched by its own `.gitignore`: the runner left those files out of the base tree and of the patch until the fix noted in the [changelog](../CHANGELOG.md#unreleased). |
 | `rules` | Transcript rule counts: tool calls, blocked calls, edits, handoffs, accesses to evaluation internals by phase, reads outside the run directory, web calls. `protocol` is present for arms that run the plan-execute protocol, with `pass`. |
 | `usage` | Token counts and cost estimate per (provider, model, phase), with `price_table`. `price_assumed: true` with `cost_basis_missing: ["cache_write"]` marks the Antigravity arms (`ref-agy*`), whose logs do not report cache writes. |
 | `inputs` | Whether the final message, the event log and the usage log were available to the grader. |
 | `runner` | `harness: "pi"`: the exit reason, the error if any, model ids, search tools, the prompt's section hashes and tool list, and the loop summary (segments, transitions, plan fingerprints). `harness: "t3"`: thread and run counts, log coverage, models seen, and mismatches. |
 | `variant` (optional) | `{arm, bash_guard, planner_prompt, executor_prompt, prompt_version, env_version, reported}`. Prompts appear only as `custom` plus sha256. |
-| `versions` (optional) | `repo: {commit, dirty}` and the `pi` / `t3` / `antigravity` program versions. See below. |
+| `versions` (optional) | Two layouts, never mixed. Combined (every record published so far): `repo: {commit, dirty}` and the `pi` / `t3` / `antigravity` program versions. Split (what the runner writes now): `harness` and `extension` (below) and the program versions, `null` for a program that is not installed. See below. |
 | `regraded` (optional) | A short note on a manual regrade (one row in `long/`). |
 | `provenance` | Added on publication; see below. |
 
+#### The split `versions` layout
+
+| Field | Meaning |
+|---|---|
+| `harness` | `null` outside git, else `{repo: "orchestrator-bench", commit, dirty}`: this repository's commit, and whether `harness/`, `tasks/` or `package.json` differ from it (`null` if git could not tell). |
+| `extension` | `null` for a T3 run without the extension checkout, else `{repo: "pi-orchestrator-mode", commit, dirty, prompts, skill}`: the checkout's commit (`null` outside git) and dirty state. |
+| `extension.prompts` | `files`: sha256 of each prompt file by its path under `prompts/` (`bash-guard/off.md`, never an absolute path); `planner`: sha256 of the built planner prompt per bash guard, or `null`; `executor`: sha256 of the built executor prompt, or `null`. |
+| `extension.skill` | sha256 of the skill's `SKILL.md` and `brief-template.md` that exist, or `null` without a skill directory. |
+
+Only hashes, commits, booleans, the two repository names, relative paths and version strings appear. The schema (`harness/lib/record-schemas.mjs`) refuses any other field or value shape.
+
 #### What `versions.repo.dirty: true` means
 
-Before the repository split, `versions.repo` identified the combined harness and extension checkout. The archive tags preserve its commits. Uncommitted changes prevent exact reproduction from a commit alone. `base_dirty` describes the task image. Neither flag excludes a run.
+Before the repository split, `versions.repo` identified the combined harness and extension checkout. The archive tags preserve its commits. Uncommitted changes prevent exact reproduction from a commit alone. In the split layout the same flag is `versions.harness.dirty` and `versions.extension.dirty`, one per repository. `base_dirty` describes the task image. Neither flag excludes a run.
 
 | Suite | Dirty | Clean | No `versions` |
 |---|---|---|---|

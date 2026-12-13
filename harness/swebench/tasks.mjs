@@ -17,6 +17,12 @@ export const SETS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..'
 
 const ID = /^instance_[A-Za-z0-9_.-]+$/;
 
+/**
+ * benchmark.name of a record, by the task source: SWE-bench Pro V2 itself, SWE-rebench tasks
+ * converted by rebench.mjs, and this repository's own long tasks (tasks/long).
+ */
+export const BENCHMARK_NAMES = Object.freeze({ 'swebench-pro': 'swebench-pro-v2', 'swe-rebench': 'swe-rebench', long: 'orchestrator-bench-long' });
+
 export function sbpRoot(env = process.env) {
   return resolve(env[SBP_ROOT_ENV] || DEFAULT_SBP_ROOT);
 }
@@ -45,10 +51,24 @@ export function parseTaskToml(text) {
   return out;
 }
 
+/**
+ * Where a task directory came from, read from the directory itself so tasks converted or
+ * written earlier are told apart too: `task.harbor.toml` beside the converted files is the
+ * mark rebench.mjs leaves (the Harbor original, kept); an in-repository long task names itself
+ * `sbp-long/<id>` in task.toml. The nested v2/tasks layout, or neither mark, is SWE-bench Pro.
+ */
+export function taskSource({ dir, nested, toml }) {
+  if (nested) return 'swebench-pro';
+  if (existsSync(join(dir, 'task.harbor.toml'))) return 'swe-rebench';
+  if (typeof toml['task.name'] === 'string' && toml['task.name'].startsWith('sbp-long/')) return 'long';
+  return 'swebench-pro';
+}
+
 export function loadTask(id, { root = sbpRoot() } = {}) {
   if (!ID.test(id)) throw new Error(`invalid task id: ${id}`);
   const nested = join(root, 'v2', 'tasks', id);
-  const dir = existsSync(join(nested, 'task.toml')) || !existsSync(join(root, id, 'task.toml')) ? nested : join(root, id);
+  const isNested = existsSync(join(nested, 'task.toml')) || !existsSync(join(root, id, 'task.toml'));
+  const dir = isNested ? nested : join(root, id);
   if (!existsSync(join(dir, 'task.toml'))) throw new Error(`task ${id} not found under ${join(root, 'v2', 'tasks')} or ${root} (set ${SBP_ROOT_ENV} to the SWE-bench Pro checkout, or to tasks/long or tasks/session of this repository)`);
   const toml = parseTaskToml(readFileSync(join(dir, 'task.toml'), 'utf8'));
   const image = toml['environment.docker_image'];
@@ -57,6 +77,7 @@ export function loadTask(id, { root = sbpRoot() } = {}) {
     && readFileSync(join(root, 'v2', 'hard51_ids.txt'), 'utf8').split('\n').map((s) => s.trim()).includes(id);
   return {
     id,
+    source: taskSource({ dir, nested: isNested, toml }),
     repo: id.replace(/^instance_/, '').split('__')[0],
     dir,
     image,

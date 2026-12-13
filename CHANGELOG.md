@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Fixed last-digit rounding on the leaderboard and experiment pages: Markdown now rounds each number once. In the README, Sonnet medium costs $0.106 (was $0.105) and Opus alone has an upper bound of 99.3 (was 99.4). JSON and YAML values are unchanged.
+- The run rate and the task average share one interval when every task has the same number of trials. This changes the run-rate interval of two entries. Generated files no longer depend on the machine's locale.
+- The publish schema accepts the split `versions` layout the runner writes ([fields](records/README.md#the-split-versions-layout)).
+- A grading container that fails to start is no longer recorded as a grade. The runner exits 3, keeps the workspace and `sbp.mjs grade-saved` finishes the run ([SWE runner](harness/swebench/README.md)).
+- Patches include edits to tracked files that match `.gitignore`, and `base_dirty` is false for a clean image that ships such files.
+- `sbp.mjs gate --task` and `rerule --run-id` accept repeats. Other commands reject them.
+- Records take `benchmark.name` from the task source. The guides name the [results file each suite needs](docs/guides/tasks.md#swe-rebench-tasks).
 - Added [SWE-rebench conversion](docs/guides/tasks.md#swe-rebench-tasks) and the 44 task IDs.
 - Count all [preregistered trials](records/SELECTION.md#planned-trials) and match baselines within each plan. [Issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) specifies five trials per task.
 - Read harness commits from both record formats and report extension commits separately.

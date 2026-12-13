@@ -29,7 +29,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 |---|---:|---:|---:|
 | Trials | 11 | 11 | — |
 | Resolved | 100.0% | 100.0% | +0.0 pts [0.0, 0.0] |
-| Mean cost per task | $0.519 | $0.330 | +$0.189 [0.079, 0.268] |
+| Mean cost per task | $0.519 | $0.329 | +$0.189 [0.079, 0.268] |
 
 No shared judged sets.
 

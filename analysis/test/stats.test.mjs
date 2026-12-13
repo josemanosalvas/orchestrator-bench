@@ -33,6 +33,22 @@ test('resolvedRate: Wilson for one trial per task, task bootstrap for repeats, W
   assert.deepEqual(all.micro.ci, wilson(2, 2));
 });
 
+test('resolvedRate: with equal trials per task the run rate and the task average share one interval; with unequal trials each has its own', () => {
+  const equal = [1, 1, 0, 1, 0, 1, 0, 1].map((r, i) => ({ task: `t${i}`, trials: 2, resolved: i % 3 === 0 ? 2 : r }));
+  const e = resolvedRate(equal, 'eq');
+  assert.equal(e.micro.method, 'task-bootstrap');
+  assert.equal(round(e.micro.value, 9), round(e.macro.value, 9));
+  assert.deepEqual(e.micro.ci, e.macro.ci);
+  assert.deepEqual(e.macro.ci, bootstrap(equal, (s) => s.reduce((a, t) => a + t.resolved / t.trials, 0) / s.length, 'eq/macro'));
+  const unequal = equal.map((t, i) => (i < 3 ? { ...t, trials: 3, resolved: Math.min(t.resolved + 1, 3) } : t));
+  const u = resolvedRate(unequal, 'ne');
+  assert.notEqual(u.micro.value, u.macro.value);
+  const microStat = (s) => s.reduce((a, t) => a + t.resolved, 0) / s.reduce((a, t) => a + t.trials, 0);
+  assert.deepEqual(u.micro.ci, bootstrap(unequal, microStat, 'ne/micro'));
+  assert.deepEqual(u.macro.ci, bootstrap(unequal, (s) => s.reduce((a, t) => a + t.resolved / t.trials, 0) / s.length, 'ne/macro'));
+  assert.notDeepEqual(u.micro.ci, u.macro.ci);
+});
+
 test('pairedDiff: mean of differences and whether the interval excludes zero', () => {
   const d = pairedDiff([{ a: 1, b: 0 }, { a: 1, b: 0 }, { a: 1, b: 0.5 }, { a: 0.5, b: 0 }], 'p');
   assert.equal(d.n, 4);
