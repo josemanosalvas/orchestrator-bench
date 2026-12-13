@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { taskOf } from './selection.mjs';
+import { round } from './stats.mjs';
 
 export const setFileAt = (rel) => JSON.parse(readFileSync(join(BENCH_ROOT, rel), 'utf8'));
 const manifests = {
@@ -14,7 +15,7 @@ export const manifestFor = (id) => setFileAt(manifests[id]);
 const SESSION_KIND_TITLES = { vague: 'Vague requests', session: 'Scripted sessions' };
 export function taskGroups(suite, info, rows, entries) {
   if (suite.id === 'session') {
-    const kinds = [...new Set(entries.map((e) => e.configuration.session.kind))].sort((a, b) => b.localeCompare(a));
+    const kinds = [...new Set(entries.map((e) => e.configuration.session.kind))].sort((a, b) => b.localeCompare(a, 'en'));
     const groups = kinds.map((k) => ({
       id: `${suite.id}/${k}`, title: SESSION_KIND_TITLES[k] ?? k, kind: k,
       tasks: new Set(entries.filter((e) => e.configuration.session.kind === k).flatMap((e) => e.allRows.map(taskOf))),
@@ -56,10 +57,10 @@ export function rankGroup(g) {
     e.rank = null;
     e.taskSet = null;
   }
-  const rate = (e) => e.stats.resolved_rate_tasks.value;
-  const ranked = g.members.filter((e) => e.ranked).sort((a, b) => rate(b) - rate(a) || a.id.localeCompare(b.id));
+  const rate = (e) => round(e.stats.resolved_rate_tasks.value); // ties are ties at the published precision
+  const ranked = g.members.filter((e) => e.ranked).sort((a, b) => rate(b) - rate(a) || a.id.localeCompare(b.id, 'en'));
   ranked.forEach((e, i) => { e.rank = i > 0 && rate(e) === rate(ranked[i - 1]) ? ranked[i - 1].rank : i + 1; });
-  const partial = g.members.filter((e) => !e.ranked).sort((a, b) => b.coverage.tasks_run - a.coverage.tasks_run || a.id.localeCompare(b.id));
+  const partial = g.members.filter((e) => !e.ranked).sort((a, b) => b.coverage.tasks_run - a.coverage.tasks_run || a.id.localeCompare(b.id, 'en'));
   // Task sets of the partial rows, A, B, ... in table order; equal sets share a label.
   const sets = [];
   for (const e of partial) {

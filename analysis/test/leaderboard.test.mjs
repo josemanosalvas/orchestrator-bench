@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { rankGroup, taskGroups } from '../lib/ranking.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
+import { round } from '../lib/stats.mjs';
 import { README_END, README_START, README_SUITE, buildModel, harnessVersions, pickBaseline, readmeBlock, renderAll, spliceReadme } from '../lib/leaderboard.mjs';
 
 const model = buildModel();
@@ -48,13 +49,14 @@ test('entries: one per configuration, unique names, and the suites and exclusion
   for (const s of model.suites) assert.equal(s.entries.reduce((n, e) => n + e.stats.runs, 0), s.sel.counted.length, s.suite.id);
 });
 
-test('experiment pages retain distinct task intervals even when the two rates agree', () => {
+test('experiment pages show the task average only where it differs from the run rate; equal trials per task give one interval', () => {
   for (const { entries } of model.suites) {
     for (const { dir, stats } of entries) {
       const format = (rate) => `${(100 * rate.value).toFixed(1)}% [${rate.ci95.map((x) => (100 * x).toFixed(1)).join(', ')}]`;
       const runs = format(stats.resolved_rate_runs);
       const tasks = format(stats.resolved_rate_tasks);
       const page = files.get(`${dir}/README.md`);
+      if (stats.trials_per_task.min === stats.trials_per_task.max) assert.deepEqual({ ...stats.resolved_rate_runs, value: round(stats.resolved_rate_runs.value) }, { ...stats.resolved_rate_tasks, value: round(stats.resolved_rate_tasks.value) }, dir);
       assert.ok(page.includes(runs), dir);
       assert.equal(page.includes(`- Task average: ${tasks}.`), tasks !== runs, dir);
     }

@@ -8,7 +8,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-sonnet-high`](../../../ha
 
 - Coverage: 15/51 tasks, 1 trial per task.
 - Resolved: 15 of 15 runs, 100.0% [79.6, 100.0] (95% interval).
-- Mean cost per run: $0.810.
+- Mean cost per run: $0.811.
 - Time per run: median 388.4 s, mean 539 s.
 - Patch scores: 6.70 (15 sets, swebench-pro-thinking-screen).
 - Leaderboard: unranked (task set A). Compare only within this task set.
@@ -27,7 +27,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 |---|---:|---:|---:|
 | Trials | 15 | 45 | — |
 | Resolved | 100.0% | 100.0% | +0.0 pts [0.0, 0.0] |
-| Mean cost per task | $0.810 | $0.718 | +$0.093 [0.001, 0.207] |
+| Mean cost per task | $0.811 | $0.718 | +$0.093 [0.001, 0.207] |
 | Judged | 6.70 | 8.13 | −1.43 [-2.33, -0.53] (15, swebench-pro-thinking-screen) |
 
 - harness checkout with uncommitted changes: pair 47% of runs, single 100%
@@ -38,7 +38,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 |---|---:|---:|---:|
 | Trials | 15 | 15 | — |
 | Resolved | 100.0% | 86.7% | +13.3 pts [0.0, 33.3] |
-| Mean cost per task | $0.810 | $0.197 | +$0.614 [0.457, 0.789] |
+| Mean cost per task | $0.811 | $0.197 | +$0.614 [0.457, 0.789] |
 | Judged | 6.54 | 4.92 | +1.62 [0.58, 2.58] (13, swebench-pro-thinking-screen) |
 
 - harness checkout with uncommitted changes: pair 47% of runs, single 53%

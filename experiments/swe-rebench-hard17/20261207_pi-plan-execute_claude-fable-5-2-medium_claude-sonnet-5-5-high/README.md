@@ -7,8 +7,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-medium-sonnet-high`](../
 ## Results
 
 - Coverage: 17/17 tasks, 2 trials per task.
-- Resolved: 7 of 34 runs, 20.6% [5.9, 41.2] (95% interval).
-- Task average: 20.6% [2.9, 41.2].
+- Resolved: 7 of 34 runs, 20.6% [2.9, 41.2] (95% interval).
 - Mean cost per run: $0.609.
 - Time per run: median 101.6 s, mean 183 s.
 - Leaderboard: unranked (task set A). Compare only within this task set.

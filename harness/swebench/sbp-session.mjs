@@ -2,7 +2,7 @@
 // Scripted multi-message sessions on tasks that carry a session.json (see session.mjs).
 //
 //   node swebench/sbp-session.mjs run --arm <pi arm> --task <id> --run-id <id> [--user direct|plan-first]
-//        [--rep <n>] [--faux <script.json>] [--turn-timeout <sec>] [--pi <path>] [--out <file>] [--keep] [--force]
+//        [--rep <n>] [--faux <script.json>] [--turn-timeout <sec>] [--pi <path>] [--arms-file <file>] [--out <file>] [--keep] [--force]
 //
 // One Pi session gets the script's messages one after another from a scripted
 // user; the work tree is snapshotted after every turn, and after the session
@@ -10,8 +10,12 @@
 // Records go to <evals home>/sbp-session-results.jsonl unless --out names
 // another file; each turn's patch and verifier logs stay in the results directory.
 //
+// The publisher takes the suite from the file's name, so write session runs with
+// --out <evals home>/session-results.jsonl (harness/scripts/publish-records.mjs, RUN_SOURCES).
 // Exit codes: 0 the session ran to the end of the script, 2 it did not,
-// 3 not runnable, 64 usage.
+// 3 not runnable, or the grading container did not start for a snapshot (`docker run` exit
+// 125-127 without a reward: not a grade, so no record is appended; the work tree is already
+// torn down and nothing re-grades the saved turns/*/model.patch files), 64 usage.
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
@@ -21,7 +25,7 @@ import { NotRunnable, piPromptTexts, preparePiAgent, requireSearchTools } from '
 import { runPiTurnSession } from '../lib/pi-turns.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
 import { parseArgs } from '../lib/util.mjs';
-import { replayPatch } from './replay.mjs';
+import { graderDidNotRun, replayPatch } from './replay.mjs';
 import { LOCATION_SENTENCE, USER_MODES, buildSessionRecord, loadSession, nextUserMessage, readChecks, snapshotTree } from './session.mjs';
 import { loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
 import { runVersions } from './versions.mjs';
@@ -93,16 +97,23 @@ const turns = s.run.turns.map((t, i) => ({ ...t, ...said[i] }));
 for (const [i, t] of turns.entries()) if (!t.snapshot) t.snapshot = snapshotTree(manifest, `turn-${i + 1}`);
 teardownTask({ manifest, keepRunDir: a.keep });
 
+// Every turn's patch is saved before any replay, so a replay that cannot run loses none of them.
+const turnDir = (i, t) => join(p.outDir, 'turns', `${String(i + 1).padStart(2, '0')}-${t.id}`);
+for (const [i, t] of turns.entries()) {
+  mkdirSync(turnDir(i, t), { recursive: true });
+  writeFileSync(join(turnDir(i, t), 'model.patch'), t.snapshot.patch);
+}
+
 // Replay each distinct non-empty snapshot once.
 const replays = new Map();
 for (const [i, t] of turns.entries()) {
-  const dir = join(p.outDir, 'turns', `${String(i + 1).padStart(2, '0')}-${t.id}`);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'model.patch'), t.snapshot.patch);
+  const dir = turnDir(i, t);
   if (!t.snapshot.patch) { t.replay = null; continue; }
   if (!replays.has(t.snapshot.stats.sha256)) {
     log(`${runId}: replaying the tree after turn ${i + 1} (${t.id})`);
     const r = replayPatch({ task, patch: t.snapshot.patch, outDir: dir, name: `pe-grade-${p.key}-${i + 1}` });
+    // The container never ran the verifier: not a grade, so no record. The work tree is already gone (teardown precedes the replays).
+    if (graderDidNotRun(r)) fail(`${runId}: the grading container did not start for the tree after turn ${i + 1} (docker run exited ${r.verifier_exit}, no reward written); no record was appended; the turns' patches are kept under ${join(p.outDir, 'turns')}, but no command grades them again, so the session has to be run again after fixing Docker (--force)`, 3);
     replays.set(t.snapshot.stats.sha256, { reward: r.reward, apply: r.apply, duration_ms: r.duration_ms, timed_out: r.timed_out, checks: readChecks(dir) });
   }
   t.replay = replays.get(t.snapshot.stats.sha256);

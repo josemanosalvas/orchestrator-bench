@@ -23,16 +23,27 @@ function docker(args, opts = {}) {
 const containerName = (key) => `pe-sbx-${key}`;
 const localImage = (key) => `pe-sbx:${key}`;
 
-/** Write the tree of the work tree (tracked and untracked, ignored files excluded) through its own index file. */
-function writeTree(runDir, indexFile) {
+/**
+ * Write the tree of the work tree through its own index file, seeded from HEAD:
+ * every file HEAD tracks as it is in the work tree (a tracked file matching
+ * .gitignore, such as a committed dist/bundle.js, included; one deleted from the
+ * work tree dropped), plus the untracked files .gitignore does not match.
+ * Untracked files it matches are left out. A repository without a commit has no
+ * tracked files, so only the second rule applies. The model's index and HEAD
+ * are not touched.
+ */
+export function writeTree(runDir, indexFile) {
   const env = { ...process.env, GIT_INDEX_FILE: indexFile };
-  rmSync(indexFile, { force: true });
-  for (const args of [['add', '-A'], ['write-tree']]) {
+  const git = (args) => {
     const r = sh('git', ['-C', runDir, ...args], { env });
     if (r.code !== 0) throw new Error(`git ${args.join(' ')} failed in the run dir: ${r.stderr.trim()}`);
-    if (args[0] === 'write-tree') return r.stdout.trim();
-  }
-  return null;
+    return r.stdout.trim();
+  };
+  rmSync(indexFile, { force: true });
+  // `add -A` alone, from an empty index, skips every ignored path, tracked ones included.
+  if (sh('git', ['-C', runDir, 'rev-parse', '--verify', '--quiet', 'HEAD^{commit}']).code === 0) git(['read-tree', 'HEAD']);
+  git(['add', '-A']);
+  return git(['write-tree']);
 }
 
 /** Where `sbx` finds its project's container: `<project>/.git/pe-sbx` (container name, then workdir). */

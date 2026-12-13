@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { roleLabel } from './configurations.mjs';
 import { PLANNED_RUNS, configKeyOf, isEmptyPatch, isError, isTimeout, isResolved, sessionOf, taskOf } from './selection.mjs';
-import { BOOTSTRAP_B, BOOTSTRAP_SEED } from './stats.mjs';
+import { BOOTSTRAP_B, BOOTSTRAP_SEED, round } from './stats.mjs';
 import { buildModel, FEW_JUDGED_SETS, MIN_TRIALS, SMALL_TASKS, pct, signed } from './model.mjs';
 export { buildModel, FEW_JUDGED_SETS, MIN_TRIALS, SMALL_TASKS, harnessVersions, pickBaseline } from './model.mjs';
 import { toYaml } from './yaml.mjs';
@@ -23,6 +23,35 @@ export const LEADERBOARD_SCHEMA = 'orchestrator-bench/leaderboard@1';
 const ciPct = (ci) => (ci ? `[${(ci[0] * 100).toFixed(1)}, ${(ci[1] * 100).toFixed(1)}]` : '[no interval]');
 const usd = (x) => (x == null ? '—' : `$${x.toFixed(3)}`);
 const ppts = (x) => `${(x * 100).toFixed(1)} pts`;
+
+// The model keeps rates, costs, scores and differences at full precision, so the
+// Markdown formatters above round each number once. JSON and YAML publish them
+// rounded to 4 decimals (2 for scores, patch-score differences and the cost
+// total), by the two functions below.
+const roundCi = (ci, dp) => ci?.map((x) => round(x, dp)) ?? null;
+const publishRate = (r) => ({ ...r, value: round(r.value), ci95: roundCi(r.ci95) });
+/** The statistics of an entry as published in JSON and YAML. */
+function publishStats(st) {
+  return {
+    ...st,
+    resolved_rate_runs: publishRate(st.resolved_rate_runs),
+    resolved_rate_tasks: publishRate(st.resolved_rate_tasks),
+    cost_usd: { ...st.cost_usd, mean_per_run: round(st.cost_usd.mean_per_run, 4) },
+    ...(st.score ? { score: { ...st.score, mean: round(st.score.mean, 4) } } : {}),
+    judged: st.judged ? { ...st.judged, mean: round(st.judged.mean, 2), units: st.judged.units.map((u) => ({ ...u, mean: round(u.mean, 2) })) } : null,
+  };
+}
+/** A paired comparison as published in JSON. */
+function publishComparison(c) {
+  if (!c.baseline) return c;
+  const pair = (m, dp) => ({ ...m, pair: round(m.pair, dp), baseline: round(m.baseline, dp), diff: round(m.diff, dp), ci95: roundCi(m.ci95, dp) });
+  return {
+    ...c,
+    resolved_rate: pair(c.resolved_rate, 4),
+    cost_usd: pair(c.cost_usd, 4),
+    judged: c.judged.map((u) => pair(u, 2)),
+  };
+}
 
 // --- rendering -----------------------------------------------------------------
 
@@ -151,9 +180,9 @@ function entryResults(s, e) {
     error_ids: ids(counted.filter(isError)),
     set_aside: setAsideOfEntry(e),
     per_task: Object.fromEntries(e.perTask.map((t) => [t.task, { trials: t.trials, resolved: t.resolved, run_ids: [...t.run_ids].sort() }])),
-    statistics: e.stats,
+    statistics: publishStats(e.stats),
     flags: e.flags.map((f) => ({ code: f.code, text: f.text })),
-    ...(e.configuration.mode === 'pair' ? { paired_comparisons: e.comparisons } : {}),
+    ...(e.configuration.mode === 'pair' ? { paired_comparisons: e.comparisons.map(publishComparison) } : {}),
   };
 }
 
@@ -245,18 +274,18 @@ function leaderboardJson(model) {
         id: g.id, title: g.title, tasks: g.tasks.size, basis: g.basis,
         ranked: g.ranked.map((e) => e.id), partial: g.partial.map((e) => e.id), partial_task_sets: g.taskSets,
       })),
-      entries: s.entries.map((e) => ({
+      entries: s.entries.map((e) => [e, publishStats(e.stats)]).map(([e, published]) => ({
         ranked: e.ranked, rank: e.rank, coverage: e.coverage.text, task_set: e.group.id, ...(e.ranked ? {} : { partial_task_set: e.taskSet }),
         entry: e.id, path: e.dir, arm: e.configuration.arm, scaffold: e.configuration.scaffold, mode: e.configuration.mode,
         planner: roleLabel(e.configuration.planner), executor: roleLabel(e.configuration.executor),
         ...(e.configuration.session ? { session: e.configuration.session } : {}),
         tasks: e.stats.tasks, runs: e.stats.runs, trials_per_task: e.stats.trials_per_task,
-        resolved_runs: e.stats.resolved_runs, resolved_rate_runs: e.stats.resolved_rate_runs, resolved_rate_tasks: e.stats.resolved_rate_tasks,
-        mean_cost_usd: e.stats.cost_usd.mean_per_run, price_tables: e.stats.cost_usd.price_tables.map((t) => t.version), price_assumed: e.price.assumedRuns > 0,
-        judged: e.stats.judged ? { mean: e.stats.judged.mean, sets: e.stats.judged.sets, unit: e.stats.judged.primary } : null,
+        resolved_runs: e.stats.resolved_runs, resolved_rate_runs: published.resolved_rate_runs, resolved_rate_tasks: published.resolved_rate_tasks,
+        mean_cost_usd: published.cost_usd.mean_per_run, price_tables: e.stats.cost_usd.price_tables.map((t) => t.version), price_assumed: e.price.assumedRuns > 0,
+        judged: e.stats.judged ? { mean: published.judged.mean, sets: e.stats.judged.sets, unit: e.stats.judged.primary } : null,
         date: e.date, flags: e.flags.map((f) => f.code),
       })),
-      comparisons: s.comparisons,
+      comparisons: s.comparisons.map(publishComparison),
     })),
     excluded: model.excluded,
   };

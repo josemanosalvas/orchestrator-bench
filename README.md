@@ -15,9 +15,9 @@ Ranked configurations completed all 51 tasks. Each task has equal weight. Bracke
 | Configuration | Runs | Resolved | USD per run | Patch score / 10 |
 |---|---:|---:|---:|---:|
 | [pi-plan-execute: claude-opus-5-5 high → claude-sonnet-5-5 medium](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | 152 | 98.0% [95.4, 100.0] | $0.694 | 6.93 (44 sets) |
-| [pi: claude-opus-5-5 high](experiments/swebench-pro-hard51/20261206_pi_claude-opus-5-5-high/README.md) | 150 | 96.7% [92.8, 99.4] | $0.659 | 7.88 (44 sets) |
+| [pi: claude-opus-5-5 high](experiments/swebench-pro-hard51/20261206_pi_claude-opus-5-5-high/README.md) | 150 | 96.7% [92.8, 99.3] | $0.659 | 7.88 (44 sets) |
 | [pi-plan-execute: claude-opus-5-5 high → gpt-6-luna max](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_gpt-6-luna-max/README.md) | 51 | 94.1% [84.1, 98.0] | $0.734 | 7.49 (35 sets) |
-| [pi: claude-sonnet-5-5 medium](experiments/swebench-pro-hard51/20261206_pi_claude-sonnet-5-5-medium/README.md) | 153 | 73.9% [63.4, 83.7] | $0.105 | 4.47 (44 sets) |
+| [pi: claude-sonnet-5-5 medium](experiments/swebench-pro-hard51/20261206_pi_claude-sonnet-5-5-medium/README.md) | 153 | 73.9% [63.4, 83.7] | $0.106 | 4.47 (44 sets) |
 
 ### Pairs versus single models
 

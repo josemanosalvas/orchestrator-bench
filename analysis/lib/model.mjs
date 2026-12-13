@@ -93,7 +93,7 @@ const ymd = (iso) => iso.slice(0, 10);
 const counts = (xs) => {
   const m = new Map();
   for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1);
-  return [...m].sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  return [...m].sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'en'));
 };
 export const pct = (x, dp = 1) => (x == null ? '—' : `${(x * 100).toFixed(dp)}%`);
 export const signed = (x, f) => (x == null ? '—' : `${x >= 0 ? '+' : '−'}${f(Math.abs(x))}`);
@@ -134,7 +134,7 @@ function entryOf(suite, key, sel, ctx) {
     if (!tasks.has(t)) tasks.set(t, { task: t, trials: 0, resolved: 0, run_ids: [] });
     const o = tasks.get(t); o.trials++; o.run_ids.push(r.run_id); if (isResolved(suite, r)) o.resolved++;
   }
-  const perTask = [...tasks.values()].sort((a, b) => a.task.localeCompare(b.task));
+  const perTask = [...tasks.values()].sort((a, b) => a.task.localeCompare(b.task, 'en'));
   const trials = perTask.map((t) => t.trials);
   const rate = resolvedRate(perTask, `${suite.id}/${key}/resolved`);
   const costs = rows.map((r) => r.usage?.cost_usd_est).filter((x) => x != null);
@@ -179,19 +179,19 @@ function entryOf(suite, key, sel, ctx) {
     tasks: perTask.length, runs: rows.length,
     trials_per_task: { min: Math.min(...trials), median: median(trials), max: Math.max(...trials) },
     resolved_runs: rate.resolved,
-    resolved_rate_runs: { value: round(rate.micro.value), ci95: rate.micro.ci?.map((x) => round(x)) ?? null, method: rate.micro.method },
-    resolved_rate_tasks: { value: round(rate.macro.value), ci95: rate.macro.ci?.map((x) => round(x)) ?? null, method: rate.macro.method },
+    resolved_rate_runs: { value: rate.micro.value, ci95: rate.micro.ci ?? null, method: rate.micro.method },
+    resolved_rate_tasks: { value: rate.macro.value, ci95: rate.macro.ci ?? null, method: rate.macro.method },
     cost_usd: {
-      mean_per_run: round(mean(costs), 4), median_per_run: round(median(costs), 4), total: round(sum(costs), 2), runs_with_cost: costs.length,
+      mean_per_run: mean(costs), median_per_run: round(median(costs), 4), total: round(sum(costs), 2), runs_with_cost: costs.length,
       price_tables: tables.map(([v, n]) => ({ version: v, file: ctx.prices.get(v) ?? null, runs: n })),
       price_assumed_runs: assumedRuns.length,
     },
     wall_clock_s: { median: round(median(rows.map((r) => r.wall_clock_ms / 1000)), 1), mean: round(mean(rows.map((r) => r.wall_clock_ms / 1000)), 1) },
-    ...(suite.id === 'programbench' ? { score: { mean: round(mean(rows.map((r) => r.score)), 4), definition: 'share of hidden tests passed, mean over counted runs' } } : {}),
+    ...(suite.id === 'programbench' ? { score: { mean: mean(rows.map((r) => r.score)), definition: 'share of hidden tests passed, mean over counted runs' } } : {}),
     judged: judged ? {
       rule: 'median overall score across the valid judgements of each set, then the mean over sets',
-      primary: judged.primary, sets: primary.sets, mean: round(primary.mean, 2),
-      units: judged.units.map((u) => ({ unit: u.unit, file: u.file, sets: u.sets, mean: round(u.mean, 2), judges: u.judges, reference_fix_shown: u.reference_fix_shown })),
+      primary: judged.primary, sets: primary.sets, mean: primary.mean,
+      units: judged.units.map((u) => ({ unit: u.unit, file: u.file, sets: u.sets, mean: u.mean, judges: u.judges, reference_fix_shown: u.reference_fix_shown })),
     } : null,
   };
   return {
@@ -288,7 +288,7 @@ function compare(suite, entries, pair, role, judging) {
     const sets = [...ma.keys()].filter((s) => mb.has(s)).sort();
     if (!sets.length) continue;
     const d = pairedDiff(sets.map((s) => ({ a: ma.get(s), b: mb.get(s) })), `${id}/judged/${unit}`);
-    units.push({ unit, sets: d.n, pair: round(d.a, 2), baseline: round(d.b, 2), diff: round(d.diff, 2), ci95: d.ci?.map((x) => round(x, 2)) ?? null, excludes_zero: d.excludes_zero });
+    units.push({ unit, sets: d.n, pair: d.a, baseline: d.b, diff: d.diff, ci95: d.ci ?? null, excludes_zero: d.excludes_zero });
   }
   const primary = primaryUnit(new Map(units.map((u) => [u.unit, u.sets])));
   units.sort((x, y) => (x.unit === primary ? -1 : y.unit === primary ? 1 : 0));
@@ -311,8 +311,8 @@ function compare(suite, entries, pair, role, judging) {
     common_tasks: common.length,
     runs_pair: pair.rows.filter((r) => common.includes(taskOf(r))).length,
     runs_baseline: b.rows.filter((r) => common.includes(taskOf(r))).length,
-    resolved_rate: { pair: round(res.a), baseline: round(res.b), diff: round(res.diff), ci95: res.ci?.map((x) => round(x)) ?? null, excludes_zero: res.excludes_zero },
-    cost_usd: { pair: round(cost.a), baseline: round(cost.b), diff: round(cost.diff), ci95: cost.ci?.map((x) => round(x)) ?? null, excludes_zero: cost.excludes_zero, tasks: cost.n },
+    resolved_rate: { pair: res.a, baseline: res.b, diff: res.diff, ci95: res.ci ?? null, excludes_zero: res.excludes_zero },
+    cost_usd: { pair: cost.a, baseline: cost.b, diff: cost.diff, ci95: cost.ci ?? null, excludes_zero: cost.excludes_zero, tasks: cost.n },
     judged: units,
     notes,
   };

@@ -97,6 +97,34 @@ test('snapshotTree: the tree and patch after a turn, without touching the index 
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('snapshotTree: edits to a tracked file that .gitignore matches are in the snapshot; new ignored files are not', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sess-'));
+  const run = join(root, 'run');
+  const git = (...args) => {
+    const r = spawnSync('git', args, { cwd: run, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@localhost', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@localhost' } });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  try {
+    mkdirSync(join(run, 'src'), { recursive: true }); mkdirSync(join(run, 'dist')); mkdirSync(join(root, 'tools'));
+    git('init', '-q');
+    writeFileSync(join(run, '.gitignore'), 'dist/\n');
+    writeFileSync(join(run, 'src', 'a.js'), 'a1\n');
+    writeFileSync(join(run, 'dist', 'b.js'), 'b1\n');
+    git('add', '-A'); git('add', '-f', 'dist/b.js'); git('commit', '-q', '-m', 'base');
+    const manifest = { runDir: run, toolDir: join(root, 'tools'), baseTree: git('rev-parse', 'HEAD^{tree}') };
+    assert.equal(snapshotTree(manifest, 'turn-0').tree, manifest.baseTree, 'a clean checkout snapshots to the base tree');
+    writeFileSync(join(run, 'dist', 'b.js'), 'b2\n');
+    writeFileSync(join(run, 'src', 'a.js'), 'a2\n');
+    writeFileSync(join(run, 'dist', 'new.js'), 'ignored and untracked\n');
+    const s = snapshotTree(manifest, 'turn-1');
+    assert.equal(s.stats.files, 2);
+    assert.match(s.patch, /^diff --git a\/dist\/b.js/m);
+    assert.match(s.patch, /^diff --git a\/src\/a.js/m);
+    assert.ok(!s.patch.includes('new.js'));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 // A stand-in for `pi --mode rpc`: every prompt is one turn that writes workflow_done to the
 // telemetry file and settles; a message containing "handoff" settles once without it first,
 // as a planner-to-executor hand-off does; one containing "hang" never finishes.
