@@ -9,9 +9,12 @@ Code that turns the published records into numbers.
 | [`lib/stats.mjs`](lib/stats.mjs) | The statistics defined below. |
 | [`lib/judged.mjs`](lib/judged.mjs) | Judged quality from `records/judging/`. |
 | [`lib/leaderboard.mjs`](lib/leaderboard.mjs), [`scripts/build-leaderboard.mjs`](scripts/build-leaderboard.mjs) | Build `experiments/`, [docs/leaderboard.md](../docs/leaderboard.md) and the results block of the [root README](../README.md) (the text between its two `leaderboard` comments; the rest of the README is written by hand). |
+| [`lib/site.mjs`](lib/site.mjs), [`scripts/build-site.mjs`](scripts/build-site.mjs), [`site/`](site/) | Build the results page, [`site/index.html`](../site/index.html): the leaderboard's numbers as tables and charts, in one self-contained file. |
 | [`judging/`](judging/README.md) | The blind-judge councils that produced `records/judging/`. |
 
 `npm run build:leaderboard` regenerates every entry under `experiments/`, `experiments/leaderboard.json`, `docs/leaderboard.md` and the results block of `README.md` from `records/`; `npm run check:leaderboard` writes nothing and fails on any difference. `analysis/test/leaderboard.test.mjs` runs the same comparison in `npm test`, and `analysis/test/selection.test.mjs` pins the 2026-12-07 report's headline counts to what the selection code derives.
+
+`npm run build:site` writes `site/index.html` from the same model and the three sources in `analysis/site/` (`page.html`, `page.css`, `page.js`); `npm run check:site` writes nothing and fails on any difference, and `analysis/test/site.test.mjs` runs the same comparison in `npm test`. `analysis/test/site-page.test.mjs` loads the page's script in `node:vm` and checks the part of it that touches no DOM: the scales, the coordinates of every figure for every suite and selection, and the sentences of the findings. The page computes no statistic: its data is `experiments/leaderboard.json` plus, for each configuration, the counted and resolved trials of each task, the share of estimated cost by role, the wall clock and the text of each flag. It loads nothing from the network, so it can be opened from disk or served as a static file.
 
 ## Statistics
 

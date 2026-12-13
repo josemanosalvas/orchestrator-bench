@@ -30,6 +30,8 @@ jobs:
         run: npm test
       - name: The generated leaderboard and README block match the records
         run: npm run check:leaderboard
+      - name: The generated results page matches the records and its sources
+        run: npm run check:site
       - name: Leak check over the published records and every tracked file
         run: node harness/scripts/check-leaks.mjs --all
 

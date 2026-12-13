@@ -8,6 +8,7 @@
 
 <p align="center">
   <strong>[&nbsp;<a href="docs/leaderboard.md">Leaderboard</a>&nbsp;]</strong>
+  <strong>[&nbsp;<a href="site/index.html">Results&nbsp;page</a>&nbsp;]</strong>
   <strong>[&nbsp;<a href="docs/README.md">Docs</a>&nbsp;]</strong>
   <strong>[&nbsp;<a href="docs/reports/2026-12-07-larger-tasks/README.md">Report</a>&nbsp;]</strong>
 </p>
@@ -91,6 +92,12 @@ Rebuild the leaderboard, the experiment entries and the results block of this RE
 ```sh
 npm run build:leaderboard
 npm run check:leaderboard
+```
+
+Rebuild the results page, [`site/index.html`](site/index.html), from the same records, or check it. The page is one self-contained file with the tables and charts of every suite; open it in a browser:
+```sh
+npm run build:site
+npm run check:site
 ```
 
 Check every record and every tracked file for absolute paths, e-mail addresses, UUIDs, credentials and private names. The maintainer also checks that the records are what the private archive produces ([records guide](docs/guides/records.md)):

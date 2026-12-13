@@ -50,6 +50,13 @@ npm run check:leaderboard
 
 The first command rewrites `experiments/`, `docs/leaderboard.md` and the results block of the root README from `records/`. The second writes nothing and fails if any of them is out of date.
 
+The results page, `site/index.html`, is built from the same records. Rebuild it after the leaderboard, then open the file in a browser:
+
+```sh
+npm run build:site
+npm run check:site
+```
+
 ## 4. Grade a hand-made solution
 
 Every fixture ships solutions, one that passes and some that fail on purpose. `simulate.mjs` sets up a run, applies a solution and grades it:

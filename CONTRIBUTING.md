@@ -13,6 +13,7 @@ git -C ../pi-orchestrator-mode checkout e246eb328fb49e5b6a845633e5ff669b568549e6
 npm ci --prefix ../pi-orchestrator-mode
 PI_ORCHESTRATOR_MODE_DIR=../pi-orchestrator-mode npm test
 npm run check:leaderboard
+npm run check:site
 node harness/scripts/check-leaks.mjs --all
 ```
 
@@ -25,6 +26,7 @@ Do not edit these by hand. Each is written by a script, and a test fails when th
 | Files | Script | After a change, run |
 |---|---|---|
 | `experiments/**`, `docs/leaderboard.md`, and the block between the two `leaderboard` comments in `README.md` | `analysis/scripts/build-leaderboard.mjs` | `npm run build:leaderboard` |
+| `site/index.html` (the results page; edit its sources in `analysis/site/`) | `analysis/scripts/build-site.mjs` | `npm run build:site` |
 | `records/**`, `analysis/model-selector-routing/results/**` | `harness/scripts/publish-records.mjs`, from a private archive | Not run by contributors. See [docs/guides/records.md](docs/guides/records.md). |
 
 ## Propose a configuration or a task source

@@ -19,6 +19,7 @@ The [root README](../README.md) says what the benchmark asks and shows the main 
 | Page | What it holds |
 |---|---|
 | [Leaderboard](leaderboard.md) | The generated leaderboard: ranked and partial-coverage tables for every suite, pair-versus-single comparisons, flags. |
+| [Results page](../site/index.html) | The same numbers as one self-contained HTML page with charts: the leaderboard of each suite, every pair-versus-single difference with its interval, cost against resolved rate, and each trial of each task. Open the file in a browser. |
 | [Limitations](limitations.md) | How to read the tables, and the limitations that apply to every row. |
 | [Report of 2026-11-29](reports/2026-11-29-fixture-study/README.md) | The first study, on four small fixtures. |
 | [Report of 2026-12-07](reports/2026-12-07-larger-tasks/README.md) | The study on SWE-bench Pro, SWE-rebench and ProgramBench tasks, with errata of 2026-12-08. |
