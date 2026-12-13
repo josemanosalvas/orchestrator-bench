@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import {
-  HARD51_MIX, PLANNED_RUNS, REBENCH_HARD17, chooseRow, configKeyOf, isEmptyPatch, isInfrastructureFailure, isPlanned, isResolved, isTimeout, planOf, selectSuite, suiteById, taskOf,
+  HARD51_MIX, PLANNED_RUNS, REBENCH_HARD17, chooseRow, configKeyOf, isEmptyPatch, isInfrastructureFailure, isPlanned, isResolved, isTimeout, planOf, posthocSubset, ownedBySubset, selectSuite, suiteById, taskOf,
 } from '../lib/selection.mjs';
 import { loadJudging, judgedSummary } from '../lib/judged.mjs';
 import { reportRoundedCost } from '../lib/stats.mjs';
@@ -195,9 +195,7 @@ test('planned runs on synthetic rows: every planned trial counts in the full sui
   const root = mkdtempSync(join(tmpdir(), 'planned-'));
   mkdirSync(join(root, 'records'));
   writeFileSync(join(root, 'records', 'reb.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n'));
-  // The subset's spec with another spelling of its file, so this test does not share the cached choice time of the real records.
-  const spec = { ...REBENCH_HARD17, tasksFile: `tasks/sets/./${REBENCH_HARD17.tasksFile.split('/').pop()}` };
-  const suite = { ...suiteById('swe-rebench'), records: 'records/reb.jsonl', subsets: [spec] };
+  const suite = { ...suiteById('swe-rebench'), records: 'records/reb.jsonl' };
   const sel = selectSuite(suite, { root });
   assert.deepEqual(sel.counted.map((r) => r.run_id), [
     `base-pi-${hard}-r1`, `base-pi-${other}-r1`,
@@ -211,4 +209,23 @@ test('planned runs on synthetic rows: every planned trial counts in the full sui
   // A row of a planned arm counts as planned only from the time the plan was fixed, and only in its suite.
   assert.equal(isPlanned(suite, row('base-pi-r2', other, 1, p.fixedAt)), false);
   assert.equal(isPlanned(suiteById('swe-rebench-hard17'), row('base-pi-r2', hard, 1, '2026-12-09T00:00:00Z')), false);
+});
+
+test('subset cutoff follows the supplied rows and compares instants across time zones', () => {
+  const subset = (...ends) => posthocSubset(REBENCH_HARD17, ends.map((ended_at) => ({ arm: 'base-pi', rep: 1, ended_at })));
+  const early = subset('2026-12-01T00:00:00Z');
+  const late = subset('2026-12-02T00:00:00Z', '2026-12-02T01:00:00+02:00');
+  const row = { task: [...early.tasks][0], started_at: '2026-12-01T00:00:00.500Z', arm: 'other' };
+  assert.equal(ownedBySubset(REBENCH_HARD17, early, row), true);
+  assert.equal(late.chosenAt, '2026-12-02T00:00:00Z');
+  assert.equal(ownedBySubset(REBENCH_HARD17, late, row), false);
+});
+
+test('planned trials use a strict cutoff even with fractional seconds', () => {
+  const [plan] = PLANNED_RUNS;
+  const planned = (ms) => isPlanned(suiteById(plan.suite), {
+    arm: plan.arms[0], rep: 1, started_at: new Date(Date.parse(plan.fixedAt) + ms).toISOString(),
+  });
+  assert.equal(planned(0), false);
+  assert.equal(planned(1), true);
 });

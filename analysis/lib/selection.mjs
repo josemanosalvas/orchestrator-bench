@@ -87,7 +87,7 @@ export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ??
 /** Whether a row is a planned trial of a planned run of this suite. */
 export function isPlanned(suite, r) {
   const p = planOf(configKeyOf(r));
-  return Boolean(p && p.suite === suite.id && Number.isInteger(r.rep) && r.rep >= 1 && r.rep <= p.trials && r.started_at > p.fixedAt);
+  return Boolean(p && p.suite === suite.id && Number.isInteger(r.rep) && r.rep >= 1 && r.rep <= p.trials && Date.parse(r.started_at) > Date.parse(p.fixedAt));
 }
 
 /**
@@ -220,7 +220,7 @@ export const isVoid = (suite, r) => (suite.fixtureRule ? fixtureVoid(r) : r.void
 
 // --- outcome-dependent runs ----------------------------------------------------
 
-const firstRunKey = (r) => [r.rep ?? 0, r.started_at ?? ''];
+const firstRunKey = (r) => [r.rep ?? 0, Date.parse(r.started_at) || 0];
 /** The first run of each (configuration, task), by rep and then start time; the rest are later runs. */
 export function firstRuns(rows) {
   const first = new Map();
@@ -233,21 +233,15 @@ export function firstRuns(rows) {
   return { first: rows.filter((r) => keep.has(r)), later: rows.filter((r) => !keep.has(r)) };
 }
 
-const subsetCache = new Map();
-/** A post-hoc subset: its task set file, and when the runs that chose it had all ended. */
+/** The task list is fixed, but the cutoff belongs to the supplied records. */
 export function posthocSubset(spec, rows) {
-  const key = spec.tasksFile;
-  if (!subsetCache.has(key)) {
-    const file = JSON.parse(readFileSync(join(BENCH_ROOT, spec.tasksFile), 'utf8'));
-    const tasks = new Set(file.tasks);
-    const defining = rows.filter((r) => spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep);
-    const chosenAt = defining.map((r) => r.ended_at).sort().at(-1);
-    subsetCache.set(key, { file, tasks, chosenAt });
-  }
-  return subsetCache.get(key);
+  const file = JSON.parse(readFileSync(join(BENCH_ROOT, spec.tasksFile), 'utf8'));
+  const defining = rows.filter((r) => spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep);
+  const chosenAt = defining.map((r) => r.ended_at).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1);
+  return { file, tasks: new Set(file.tasks), chosenAt };
 }
 /** Whether a run belongs to a post-hoc subset: on one of its tasks, started after the choosing runs ended, and not one of them. */
-export const ownedBySubset = (spec, sub, r) => sub.tasks.has(taskOf(r)) && r.started_at > sub.chosenAt
+export const ownedBySubset = (spec, sub, r) => sub.tasks.has(taskOf(r)) && Date.parse(r.started_at) > Date.parse(sub.chosenAt)
   && !(spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep);
 
 /**
