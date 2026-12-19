@@ -387,6 +387,16 @@ test('a table whose judge scores come from several judging rounds names the roun
   const e = (unit) => ({ judged: { unit } });
   assert.deepEqual([...P.roundLabels([e('long/r1'), e('long/r2'), {}]).values()], ['R1', 'R2']);
   assert.deepEqual([...P.roundLabels([e('a-screen'), e('a-noref')]).values()], ['noref', 'screen']);
+  assert.deepEqual([...P.roundLabels([e('s-hard51'), e('s-thinking-screen')]).values()], ['hard51', 'screen'], 'a long name keeps its last word');
+  assert.deepEqual([...P.roundLabels([e('s-first-screening'), e('s-other-screening')]).values()], ['first-screening', 'other-screening'], 'unless that would merge two rounds');
+  // The tables of a task set are told apart together: a round that differs only between them is still named.
+  for (const x of data.suites) {
+    for (const g of x.task_sets) {
+      const all = [...P.mainRows(x, g), ...P.otherRows(x, g)];
+      const units = new Set(all.map((r) => r.judged?.unit).filter(Boolean));
+      assert.equal(P.roundLabels(all).size, units.size > 1 ? units.size : 0, `${x.id}/${g.id}: both tables`);
+    }
+  }
   assert.equal(P.roundLabels([e('x/r1'), e('x/r1')]).size, 0);
 });
 

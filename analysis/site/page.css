@@ -204,6 +204,10 @@ h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; font-weight: 7
 
 .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--ink-2); }
 .legend .k { display: inline-flex; align-items: center; gap: 6px; }
+/* Keys in groups: a group wraps whole, and stands a little apart from the one before it. */
+.legend .kg { display: inline-flex; flex-wrap: wrap; gap: 6px 20px; }
+.tl-legend .kg { gap: 4px 18px; }
+.tl-legend, #forest-legend { column-gap: 34px; }
 .dot { flex: none; }
 .m-fav { fill: var(--fav); stroke: var(--fav); }
 .m-unfav { fill: var(--unfav); stroke: var(--unfav); }
