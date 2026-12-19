@@ -299,14 +299,16 @@ var OBPage = (function () {
   function suiteScale(key, rows, w, pad) {
     const counted = rows.filter(({ c }) => c.baseline && c.pair_ranked);
     const reach = Math.max(0, ...(counted.length ? counted : rows).flatMap(({ c }) => { const e = effect(key, c); return e ? [e.v, e.lo, e.hi].filter((v) => v != null && Number.isFinite(v)).map(Math.abs) : []; }));
-    return symScale(HALVES[key].find((h) => h >= reach) ?? HALVES[key].at(-1), w, pad);
+    const sc = symScale(HALVES[key].find((h) => h >= reach) ?? HALVES[key].at(-1), w, pad);
+    // A scale that changes from suite to suite is read off its labels: it keeps only its two ends and zero.
+    return { ...sc, ticks: [sc.domain[0], sc.zero, sc.domain[1]] };
   }
   /**
    * Which ticks of an axis carry a label: the reference first, then the two ends, then the rest from the reference
    * outwards, each kept only when it clears the labels already kept by `gap` pixels.
    */
-  function labelledTicks(sc, gap = 30, endsOnly = false) {
-    const order = [sc.zero, sc.ticks[0], sc.ticks.at(-1), ...(endsOnly ? [] : [...sc.ticks].sort((a, b) => Math.abs(a) - Math.abs(b)))];
+  function labelledTicks(sc, gap = 30) {
+    const order = [sc.zero, sc.ticks[0], sc.ticks.at(-1), ...[...sc.ticks].sort((a, b) => Math.abs(a) - Math.abs(b))];
     const kept = [];
     for (const t of order) if (!kept.some((k) => Math.abs(sc.x(k) - sc.x(t)) < gap)) kept.push(t);
     return kept.sort((a, b) => a - b);
@@ -487,6 +489,10 @@ var OBPage = (function () {
       : s('svg', { class: 'dot', viewBox: '0 0 10 10', width: size, height: size, 'aria-hidden': 'true' },
         s('circle', { class: `m-${markClass(status, counted)}`, cx: 5, cy: 5, r: differs(status) ? 4.5 : 3.75 })));
 
+    /** The key for mark size, the same in the answer and in the chart: size is keyed apart from outcome. */
+    const sizeKey = () => h('span', { class: 'k' }, s('svg', { class: 'dot', viewBox: '0 0 22 12', width: 22, height: 12, 'aria-hidden': 'true' },
+      s('circle', { class: 'm-size', cx: 6, cy: 6, r: 5.5 }), s('circle', { class: 'm-size', cx: 18, cy: 6, r: 3.25 })), `smaller: fewer than ${SMALL} tasks`);
+
     // -------------------------------------------------------------- tooltip
 
     const tip = $('tip');
@@ -613,7 +619,7 @@ var OBPage = (function () {
         h('p', { class: 'legend tl-legend', 'aria-hidden': 'true' },
           h('span', { class: 'k' }, statusDot('fav'), 'favours the pair'), h('span', { class: 'k' }, statusDot('unfav'), 'against the pair'), h('span', { class: 'k' }, statusDot('nd'), 'not distinguishable'),
           TL.some((r) => r.cells.some((c) => c.tie)) ? h('span', { class: 'k' }, statusDot('tie'), 'identical on every task') : null,
-          TL.some((r) => r.cells.some((c) => c.small.some(Boolean))) ? h('span', { class: 'k' }, s('svg', { class: 'dot', viewBox: '0 0 22 12', width: 22, height: 12, 'aria-hidden': 'true' }, s('circle', { class: 'm-size', cx: 6, cy: 6, r: 5.5 }), s('circle', { class: 'm-size', cx: 18, cy: 6, r: 3.25 })), `smaller: fewer than ${SMALL} tasks`) : null));
+          TL.some((r) => r.cells.some((c) => c.small.some(Boolean))) ? sizeKey() : null));
       fill($('answer-note'), A.note, ' ', h('a', { href: '#known-limitations', text: 'Limitations' }));
 
       // The worked example: the levels of one pair and of each of its models alone, and under each single model the
@@ -643,8 +649,8 @@ var OBPage = (function () {
           h('tbody', {}, row('Pair', ex.pair, cp, 'pair'), row('Its planner alone', ex.planner, cp, 'baseline'), row('Its executor alone', ex.executor, ce, 'baseline'))));
       }
 
-      fill($('stats'), [[T.counted_runs, 'runs'], [T.distinct_configurations, 'configurations'], [T.suites - T.posthoc_subsets, 'suites'], [T.tasks, 'tasks'], [T.judgements, 'blind judgements']]
-        .map(([n, label]) => `${n.toLocaleString('en')} ${label}`).join(' · '));
+      fill($('stats'), [[T.counted_runs, 'runs'], [T.distinct_configurations, 'configurations'], [T.suites - T.posthoc_subsets, 'suites'], T.posthoc_subsets ? [T.posthoc_subsets, T.posthoc_subsets === 1 ? 'post-hoc subset' : 'post-hoc subsets'] : null, [T.tasks, 'tasks'], [T.judgements, 'blind judgements']]
+        .filter(Boolean).map(([n, label]) => `${n.toLocaleString('en')} ${label}`).join(' · '));
       $('gh-link').href = REPO;
       $('licence-link').href = blob('LICENSE');
       $('cite-link').href = blob('CITATION.cff');
@@ -702,14 +708,14 @@ var OBPage = (function () {
       const scales = forestScales(forestRows(DATA, { role: state.role, scope: 'counted' }), pw, pad, SMALL);
       // Dollars per task differ tenfold between suites, so each suite has its own cost scale, printed on its heading row.
       const scaleOf = (m, list) => (m.perSuite ? suiteScale(m.key, list, pw, pad) : scales[m.key]);
-      let anyCut = false, anyTie = false, anyGrey = false, anyOne = false;
+      let anyCut = false, anyTie = false, anyGrey = false, anyOne = false, anySmall = false;
       const drawn = new Set();
 
       /** One cell of a panel: its gridlines, and a mark when the row has a value there. */
-      const cell = (m, sc, e, height, { ticks = false, counted = true } = {}) => {
+      const cell = (m, sc, e, height, { ticks = false, counted = true, small = false } = {}) => {
         const svg = s('svg', { class: 'f-cell', viewBox: `0 0 ${pw} ${height}`, width: pw, height, 'aria-hidden': 'true' });
         const box = h('span', { class: 'f-c', style: { width: `${pw}px` } }, ticks ? null : lines(sc), svg);
-        if (ticks) for (const t of labelledTicks(sc, m.gap, Boolean(m.perSuite))) svg.append(s('text', { class: 'f-tick', x: px(sc.x(t)), y: height - 5, 'text-anchor': 'middle' }, m.tick(t)));
+        if (ticks) for (const t of labelledTicks(sc, m.gap)) svg.append(s('text', { class: 'f-tick', x: px(sc.x(t)), y: height - 5, 'text-anchor': 'middle' }, m.tick(t)));
         if (!e) return box;
         const g = markGeom(e, sc), y = height / 2;
         if (e.status === 'tie') {
@@ -719,12 +725,15 @@ var OBPage = (function () {
           return box;
         }
         const cls = markClass(e.status, counted);
+        // As in the answer: a comparison on fewer than `SMALL` tasks wears a smaller mark and a thinner interval.
+        if (small && e.status !== 'none') anySmall = true;
+        const thin = small ? ' sm' : '';
         if (cls === 'nc') anyGrey = true;
         else if (e.status !== 'none') drawn.add(cls);
         if (g.ci && g.ci[1] > g.ci[0]) {
           // A cut interval runs on past the axis to its arrow. Every arrow sits at one distance from the axis, far
           // enough to stand clear of a mark at the very edge.
-          svg.append(s('path', { class: `f-ci m-${cls}`, d: `M${px(g.ci[0] - (g.cutL ? ARROW - 7 : 0))} ${y}H${px(g.ci[1] + (g.cutR ? ARROW - 7 : 0))}` }));
+          svg.append(s('path', { class: `f-ci m-${cls}${thin}`, d: `M${px(g.ci[0] - (g.cutL ? ARROW - 7 : 0))} ${y}H${px(g.ci[1] + (g.cutR ? ARROW - 7 : 0))}` }));
           if (g.cutL) { anyCut = true; svg.append(s('path', { class: `f-arrow m-${cls}`, d: `M${px(g.ci[0] - ARROW)} ${y}l7 -4.5v9z` })); }
           if (g.cutR) { anyCut = true; svg.append(s('path', { class: `f-arrow m-${cls}`, d: `M${px(g.ci[1] + ARROW)} ${y}l-7 -4.5v9z` })); }
         }
@@ -736,8 +745,8 @@ var OBPage = (function () {
           svg.append(s('text', { class: 'f-off', x: g.off === 'l' ? px(g.x) + 12 : px(g.x) - 12, y: y - 7, 'text-anchor': g.off === 'l' ? 'start' : 'end' }, m.fmt(e.v)));
         } else {
           // One common task gives an estimate and no interval: a small point, not the ring of "not distinguishable".
-          if (e.status === 'none') { anyOne = true; svg.append(s('circle', { class: 'm-one', cx: px(g.x), cy: y, r: 2.75 })); }
-          else svg.append(s('circle', { class: `f-dot m-${cls}`, cx: px(g.x), cy: y, r: cls === 'nd' ? 4.25 : 5 }));
+          if (e.status === 'none') { anyOne = true; svg.append(s('circle', { class: 'm-one', cx: px(g.x), cy: y, r: 2.25 })); }
+          else svg.append(s('circle', { class: `f-dot m-${cls}${thin}`, cx: px(g.x), cy: y, r: small ? (cls === 'nd' ? 3.25 : 4) : cls === 'nd' ? 4.25 : 5 }));
         }
         return box;
       };
@@ -770,7 +779,7 @@ var OBPage = (function () {
               + forestTipRows(r).map((t) => `${t.title} ${t.value}${t.word ? `, ${t.word}` : ''}`).join('; ');
             const row = h('div', { class: 'f-row', style: cols, tabindex: '0', role: 'group', 'aria-label': aria },
               h('div', { class: 'f-label' }, cfgName(r.pair, { tail: false }), sub.length ? h('span', { class: 'f-sub', text: sub.join(' · ') }) : null),
-              panels.map((m) => { const e = effects[MEASURES.indexOf(m)]; return e ? cell(m, sc.get(m), e, ROW, { counted: isCounted(r.c) }) : noneCell(m, sc.get(m), ROW); }));
+              panels.map((m) => { const e = effects[MEASURES.indexOf(m)]; return e ? cell(m, sc.get(m), e, ROW, { counted: isCounted(r.c), small: r.c.common_tasks < SMALL }) : noneCell(m, sc.get(m), ROW); }));
             return withTip(row, () => forestTip(r, title, tags));
           }),
         ];
@@ -783,6 +792,7 @@ var OBPage = (function () {
       fill($('forest-legend'), drawn.has('fav') ? k('fav', 'favours the pair') : null, drawn.has('unfav') ? k('unfav', 'against the pair') : null, drawn.has('nd') ? k('nd', 'not distinguishable') : null,
         anyTie ? k('tie', 'identical on every task') : null,
         anyGrey ? k('fav', 'differs, not counted', false) : null,
+        anySmall ? sizeKey() : null,
         anyOne ? k('none', 'one task, no interval') : null,
         anyCut ? h('span', { class: 'k' }, s('svg', { class: 'dot', viewBox: '0 0 14 10', width: 14, height: 10, 'aria-hidden': 'true' }, s('path', { class: 'f-ci m-nd', d: 'M5 5H14' }), s('path', { class: 'f-arrow m-nd', d: 'M0 5l7 -4.5v9z' })), 'continues past the axis') : null);
     }

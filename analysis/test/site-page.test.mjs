@@ -255,6 +255,9 @@ test('cost has one dollar scale per suite, fitted to its counted comparisons', (
     for (const g of P.forestGroups(data, { role, scope: 'counted' })) {
       const sc = P.suiteScale('cost', g.rows, W, PAD);
       allFinite([...sc.ticks.map(sc.x), ...sc.domain], `${role} ${g.title}`);
+      // A scale that changes from suite to suite has only the gridlines it labels: its two ends and zero.
+      assert.deepEqual([...sc.ticks], [sc.domain[0], 0, sc.domain[1]], `${role} ${g.title}`);
+      assert.deepEqual([...P.labelledTicks(sc, 46)], [...sc.ticks], `${role} ${g.title}: each is labelled`);
       // Every counted interval of the suite is drawn whole.
       for (const { c } of g.rows) {
         const m = P.markGeom(P.effect('cost', c), sc);
