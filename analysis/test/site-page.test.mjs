@@ -29,8 +29,8 @@ const SELECTIONS = P.ROLES.flatMap((role) => ['counted', 'all'].map((scope) => (
 
 test('the script loads without a document and exposes its pure layer', () => {
   assert.equal(typeof P, 'object');
-  for (const name of ['modelName', 'cfgText', 'harnessNotes', 'answerParts', 'answerText', 'exemplar', 'symScale', 'ratioScale', 'effect', 'forestGroups',
-    'forestScales', 'labelledTicks', 'isCounted', 'tally', 'markGeom', 'forestTipRows', 'caveats', 'sharedFlags', 'rowFlags', 'mainRows', 'otherRows', 'costSegments', 'taskOrder', 'cellState', 'init']) {
+  for (const name of ['modelName', 'cfgText', 'harnessNotes', 'answerParts', 'answerText', 'exemplar', 'symScale', 'suiteScale', 'effect', 'forestGroups',
+    'forestScales', 'labelledTicks', 'isCounted', 'tally', 'markGeom', 'forestTipRows', 'caveats', 'sharedFlags', 'rowFlags', 'mainRows', 'otherRows', 'costScaleMax', 'costBar', 'costSegments', 'taskOrder', 'cellState', 'init']) {
     assert.equal(typeof P[name], 'function', name);
   }
 });
@@ -111,6 +111,13 @@ test('the answer as marks has one mark per counted comparison, in the order of e
     assert.deepEqual([resolved.fav, resolved.unfav], [sm.resolved.higher, sm.resolved.lower]);
     assert.deepEqual([judged.fav, judged.unfav], [sm.judged.higher, sm.judged.lower]);
     assert.deepEqual([cost.fav, cost.unfav], [sm.cost.lower_excluding_zero, sm.cost.higher_excluding_zero]);
+    // A comparison on fewer tasks than the data's threshold wears a smaller mark, and within one outcome the larger come first.
+    const rows = [...P.forestRows(data, { role: r.role, scope: 'counted' })];
+    for (const c of r.cells) assert.equal(c.small.length, c.marks.length);
+    assert.equal([...resolved.small].filter(Boolean).length, rows.filter(({ c }) => c.common_tasks < data.thresholds.small_task_count).length, r.role);
+    for (const c of r.cells) {
+      for (let i = 1; i < c.marks.length; i++) if (c.marks[i] === c.marks[i - 1]) assert.ok(!(c.small[i - 1] && !c.small[i]), `${r.role} ${c.key}: larger suites first`);
+    }
     // A comparison identical on every task wears the chart's own mark for it.
     assert.equal(resolved.tie, sm.resolved.identical_on_every_task);
     assert.equal([...resolved.marks].filter((m) => m === 'tie').length, sm.resolved.identical_on_every_task);
@@ -149,19 +156,20 @@ test('a zero-width, empty or infinite domain still gives a finite scale', () => 
     assert.ok(sc.domain[1] > sc.domain[0]);
     assert.equal(sc.x(0), 120, 'zero sits in the middle');
   }
-  for (const [lo, hi] of [[Infinity, -Infinity], [NaN, NaN], [0, 0], [1, 1], [0.03, 40], [1.2, 1.4]]) {
-    const sc = P.ratioScale(lo, hi, 240, 16);
-    allFinite([...sc.ticks, ...sc.domain, ...sc.ticks.map(sc.x), sc.x(1)], `ratioScale(${lo}, ${hi})`);
-    assert.ok(sc.domain[0] <= 0.5 && sc.domain[1] >= 2, 'a ratio axis always shows a halving and a doubling');
-    assert.ok(sc.ticks.includes(1));
+  // Ticks are whole multiples of the step: no 0.30000000000000004 reaches a label.
+  for (const half of [0.1, 0.2, 0.5, 1, 2, 5, 30]) {
+    const sc = P.symScale(half, 240, 16);
+    assert.ok(sc.ticks.includes(0));
+    for (const tk of sc.ticks) assert.equal(tk, Number(tk.toPrecision(12)), `symScale(${half}): tick ${tk}`);
+    assert.deepEqual([...sc.ticks].map((tk) => -tk).reverse().map((v) => v + 0), [...sc.ticks].map((v) => v + 0), 'ticks mirror about zero');
   }
   // Tick labels never sit closer than the gap asked for, at any panel width; the reference is always labelled.
   for (const w of [96, 150, 240, 420]) {
-    for (const sc of [P.symScale(40, w, 16), P.symScale(100, w, 16), P.ratioScale(0.1, 50, w, 16), P.ratioScale(0.5, 2, w, 16)]) {
-      const labels = [...P.labelledTicks(sc, 30)];
+    for (const [sc, gap] of [[P.symScale(40, w, 16), 30], [P.symScale(100, w, 16), 30], [P.symScale(0.2, w, 20), 46], [P.symScale(5, w, 20), 46]]) {
+      const labels = [...P.labelledTicks(sc, gap)];
       assert.ok(labels.includes(sc.zero), `the reference ${sc.zero} is labelled`);
       assert.ok(labels.every((t) => sc.ticks.includes(t)));
-      for (let i = 1; i < labels.length; i++) assert.ok(sc.x(labels[i]) - sc.x(labels[i - 1]) >= 30, `${w}px: ${labels[i - 1]} and ${labels[i]} collide`);
+      for (let i = 1; i < labels.length; i++) assert.ok(sc.x(labels[i]) - sc.x(labels[i - 1]) >= gap, `${w}px: ${labels[i - 1]} and ${labels[i]} collide`);
     }
   }
   // No rows at all, as Math.min(...[]) and Math.max(...[]) give them.
@@ -216,7 +224,7 @@ test('only comparisons the answer counts are drawn in colour', () => {
   assert.equal(all.filter(({ c }) => P.isCounted(c)).length, data.summary.comparisons);
 });
 
-test('a cost ratio carries no interval of its own: its outcome and its text come from the dollar difference', () => {
+test('cost is the dollar difference per task with the interval the records hold for it', () => {
   const cost = P.MEASURES.find((m) => m.key === 'cost');
   let seen = 0;
   for (const sel of SELECTIONS) {
@@ -224,22 +232,42 @@ test('a cost ratio carries no interval of its own: its outcome and its text come
       const e = P.effect('cost', c);
       if (!e) continue;
       seen++;
-      assert.ok(Math.abs(e.v - c.cost_usd.pair / c.cost_usd.baseline) < 1e-12);
-      // The records hold an interval for the dollar difference only, so no ratio interval is drawn or printed.
-      assert.equal(e.lo, null);
-      assert.equal(e.hi, null);
+      assert.equal(e.v, c.cost_usd.diff);
+      assert.deepEqual([e.lo, e.hi], c.cost_usd.ci95 ? [...c.cost_usd.ci95] : [null, null]);
       assert.equal(e.status === 'fav' || e.status === 'unfav', Boolean(c.cost_usd.excludes_zero), `${c.pair} vs ${c.baseline}`);
       // The pair's outcome on cost is never favourable when it costs more.
-      if (e.status === 'fav') assert.ok(e.v < 1);
-      if (e.status === 'unfav') assert.ok(e.v > 1);
+      if (e.status === 'fav') assert.ok(e.v < 0);
+      if (e.status === 'unfav') assert.ok(e.v > 0);
       const text = P.effectText(cost, e);
-      assert.ok(text.startsWith(P.times(e.v)) && text.includes(P.usdSigned(c.cost_usd.diff)), text);
+      assert.ok(text.startsWith(P.usdSigned(c.cost_usd.diff)), text);
       if (c.cost_usd.ci95) assert.ok(text.includes(`[${P.usdSigned(c.cost_usd.ci95[0])}, ${P.usdSigned(c.cost_usd.ci95[1])}]`), text);
-      assert.equal(/\[×/.test(text), false, 'no interval in ratio units');
     }
   }
   assert.ok(seen > 0);
   assert.equal(P.usdSigned(0), '$0.000');
+});
+
+test('cost has one dollar scale per suite, fitted to its counted comparisons', () => {
+  assert.equal(P.MEASURES.filter((m) => m.perSuite).map((m) => m.key).join(), 'cost');
+  const W = 240, PAD = 20;
+  for (const role of P.ROLES) {
+    const shown = new Map(P.forestGroups(data, { role, scope: 'all' }).map((g) => [g.title, g.rows]));
+    for (const g of P.forestGroups(data, { role, scope: 'counted' })) {
+      const sc = P.suiteScale('cost', g.rows, W, PAD);
+      allFinite([...sc.ticks.map(sc.x), ...sc.domain], `${role} ${g.title}`);
+      // Every counted interval of the suite is drawn whole.
+      for (const { c } of g.rows) {
+        const m = P.markGeom(P.effect('cost', c), sc);
+        assert.equal(m.off, null, `${role} ${g.title}: ${c.pair}`);
+        assert.ok(!m.cutL && !m.cutR, `${role} ${g.title}: ${c.pair} keeps its interval`);
+      }
+      // Showing the comparisons that are not counted moves no mark.
+      assert.deepEqual([...P.suiteScale('cost', shown.get(g.title), W, PAD).domain], [...sc.domain], `${role} ${g.title}`);
+    }
+    // A suite with no counted comparison is fitted to the ones it has.
+    for (const [title, rows] of shown) allFinite(P.suiteScale('cost', rows, W, PAD).domain, `${role} ${title}`);
+  }
+  allFinite(P.suiteScale('cost', [], W, PAD).domain, 'no rows');
 });
 
 test('forest groups follow the page order, one per task set, and lose no comparison', () => {
@@ -313,6 +341,21 @@ test('tables lead with the rows that ran every task and never repeat a note ever
     }
   }
   assert.deepEqual([...P.sharedFlags([{ flags: [{ code: 'dirty' }] }])], [], 'one row shares nothing');
+});
+
+test('a task set has one cost scale, set by its leading table, and a longer bar is cut at its end', () => {
+  for (const x of data.suites) {
+    for (const g of x.task_sets) {
+      const main = P.mainRows(x, g), rest = P.otherRows(x, g);
+      const max = P.costScaleMax(main);
+      assert.ok(max > 0, `${x.id}/${g.id}`);
+      for (const e of main) { const b = P.costBar(e.mean_cost_usd, max); assert.equal(b.cut, false, e.entry); assert.ok(b.share > 0 && b.share <= 1); }
+      for (const e of rest) { const b = P.costBar(e.mean_cost_usd, max); assert.equal(b.cut, e.mean_cost_usd > max, e.entry); assert.ok(b.share <= 1); }
+    }
+  }
+  assert.deepEqual({ ...P.costBar(3, 2) }, { share: 1, cut: true });
+  assert.deepEqual({ ...P.costBar(1, 0) }, { share: 0, cut: false });
+  assert.equal(P.costScaleMax([]), 0);
 });
 
 test('cost-split segments are as wide as their shares, in the order the work happens', () => {

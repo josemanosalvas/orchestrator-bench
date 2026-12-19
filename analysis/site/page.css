@@ -96,7 +96,7 @@ h1 { font-size: 42px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 
 .tl-pre { display: none; }
 .tl-role ~ .tl-role, .tl-role ~ .tl-role ~ .tl-cell { border-top: 1px solid var(--rule); }
 .tl-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.tl-marks { display: flex; flex-wrap: wrap; gap: 4px; }
+.tl-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .tl-said { font-size: 13.5px; color: var(--ink-3); white-space: nowrap; }
 .tl-said b { color: var(--ink); font-weight: 650; }
 .tl-legend { margin-top: 14px; font-size: 12.5px; gap: 4px 18px; color: var(--ink-3); }
@@ -117,7 +117,7 @@ h1 { font-size: 42px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 
 .ex .cfg-name { font-size: 13.5px; color: var(--ink-2); }
 .ex-num { display: block; font-size: 17px; font-weight: 650; letter-spacing: -0.005em; line-height: 1.3; }
 .ex-diff { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; font-size: 12.5px; color: var(--ink-2); line-height: 1.4; }
-.ex-diff .dot { flex: none; align-self: center; }
+.ex-diff .dot { flex: none; align-self: flex-start; margin-top: 4px; }
 
 /* The three measures of a configuration: a number, then a mark on a track whose scale the column header carries. */
 .levels { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
@@ -145,6 +145,9 @@ h1 { font-size: 42px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 
 .t-dot.pair { fill: var(--pair); }
 .bar-rail { flex: none; height: 8px; display: block; margin: 0 6px; }
 .bar-fill { display: flex; height: 100%; gap: 2px; min-width: 3px; }
+/* A bar longer than its scale stops at the end of it, with a break. */
+.bar-fill.cut { --brk: linear-gradient(115deg, #000 calc(100% - 13px), transparent calc(100% - 13px), transparent calc(100% - 10px), #000 calc(100% - 10px)); -webkit-mask-image: var(--brk); mask-image: var(--brk); }
+.key.key-cut { width: 26px; margin-right: 6px; background: none; }
 .seg { display: block; height: 100%; border-radius: 2px; }
 .seg-solo { background: var(--single); }
 .seg-planner { background: var(--pair); }
@@ -227,6 +230,7 @@ circle.m-nd { fill: var(--bg); stroke: var(--nd); stroke-width: 1.5; }
 .f-grid { stroke: var(--grid); stroke-width: 1; }
 .f-zero { stroke: var(--rule-2); stroke-width: 1; }
 .f-tick, .f-off { font-size: 11px; fill: var(--ink-3); }
+.f-own { font-size: 11px; color: var(--ink-3); justify-items: center; align-items: end; padding-bottom: 3px; }
 .f-off { fill: var(--ink-2); font-weight: 600; }
 .f-ci { stroke-width: 2; fill: none; }
 .f-ci.m-nd { stroke: var(--nd); }
@@ -256,6 +260,7 @@ circle.m-nd { fill: var(--bg); stroke: var(--nd); stroke-width: 1.5; }
 .more > summary:hover { color: var(--ink); }
 .more[open] > summary { margin-bottom: 12px; }
 .more.inline { margin-top: 0; }
+.more.inline[open] { flex-basis: 100%; }
 .table-scroll { overflow-x: auto; position: relative; }
 .data { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; width: 100%; }
 .data th, .data td { text-align: left; padding: 7px 14px 7px 0; border-top: 1px solid var(--rule); vertical-align: top; font-weight: 400; }
@@ -398,6 +403,7 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
   .tl-cell { grid-template-columns: 104px minmax(0, 1fr); }
   .tl-marks { gap: 2px; }
   .tl-marks .dot { width: 11px; height: 11px; }
+  .tl-marks .dot.sm { width: 7px; height: 7px; }
 }
 /* Narrow: a table row becomes a card (the configuration, then one line per measure), and grid labels sit above their squares. */
 @media (max-width: 1080px) {
