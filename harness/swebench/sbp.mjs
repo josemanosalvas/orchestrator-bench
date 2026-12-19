@@ -24,8 +24,9 @@
 //        and fill missing per-test counts from its saved verifier logs
 //        (not while a run is appending to the same file)
 //   node swebench/sbp.mjs rerule [--run-id <id> ...] [--out <file>]
-//        re-derive the rules and void reason of Pi runs from their saved Pi sessions with the
-//        current classifier; appends a superseding record for each run whose rules change
+//        re-derive the rules, the way the session ended and the void reason of Pi runs from their
+//        saved Pi sessions with the current classifier; appends a superseding record for each run
+//        whose rules or ending change
 //        (needs the run's manifest, so run it on the machine that ran the cell)
 //
 // The SWE-bench Pro checkout is $PLAN_EXECUTE_SBP_ROOT (default ~/.cache/sbp/SWE-bench_Pro-os).
@@ -33,7 +34,8 @@
 // takes the suite from the file's name (harness/scripts/publish-records.mjs, RUN_SOURCES), so runs
 // of other task sources are written with --out <evals home>/reb-results.jsonl (SWE-rebench) or
 // long-results.jsonl (tasks/long).
-// Exit codes: 0 graded, 2 graded but the run did not finish cleanly (or a gate failed),
+// Exit codes: 0 graded, 2 graded but the run did not finish cleanly (a timeout, a failure, or a
+// session that ended on a provider error; or a gate failed),
 // 3 not runnable, or the grading container did not start (`docker run` exit 125-127 without a
 // reward: not a grade, so nothing is appended, the workspace is kept and the call's inputs are
 // saved; after fixing Docker, `grade-saved --run-id <id>` finishes the job), 64 usage.
@@ -46,7 +48,7 @@ import { evalsHome, runPaths } from '../lib/paths.mjs';
 import { NotRunnable, piPromptTexts, preparePiAgent, requireSearchTools, runPiSession } from '../lib/pi-cell.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
 import { pathOptsFor } from '../lib/telemetry/internals.mjs';
-import { normalisePiSession } from '../lib/telemetry/pi.mjs';
+import { normalisePiSession, piEndedOn } from '../lib/telemetry/pi.mjs';
 import { delegateArgs } from '../lib/t3-cell.mjs';
 import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
@@ -182,7 +184,7 @@ if (cmd === 'run-pi') {
   });
   const variant = piVariant({ arm, settings: agent.extension, telemetryText: s.telemetryText, envVersion: faux ? null : (cfg.pi?.env_version ?? null) });
   grade({ manifest, task, armDef: arm, timing: { started_at: s.run.started_at, ended_at: s.run.ended_at }, events: s.events, usage: s.usage, finalText: s.finalText, runner: s.runner, extra: { variant, versions: runVersions({ harness: 'pi', pi }) } });
-  process.exit(s.run.exit === 'done' ? 0 : 2);
+  process.exit(s.run.exit === 'done' && !s.runner.ended_on ? 0 : 2);
 }
 
 if (cmd === 'prepare') {
@@ -252,6 +254,19 @@ if (cmd === 'reprice') {
   process.exit(0);
 }
 
+/**
+ * The text of the saved Pi session a record was graded from: the only session
+ * file, or with several the one that started with the record (its header
+ * timestamp within ten seconds of `started_at`); null when none does.
+ */
+function sessionOfRecord(sessionDir, r) {
+  const texts = readdirSync(sessionDir).filter((f) => f.endsWith('.jsonl')).sort().map((f) => readFileSync(join(sessionDir, f), 'utf8'));
+  if (texts.length <= 1) return texts[0] ?? null;
+  const started = Date.parse(r.started_at);
+  const startOf = (text) => { try { return Date.parse(JSON.parse(text.split('\n')[0]).timestamp); } catch { return NaN; } };
+  return texts.find((text) => Math.abs(startOf(text) - started) <= 10_000) ?? null;
+}
+
 if (cmd === 'rerule') {
   const out = outFile();
   const only = repeats['run-id'] ?? null;
@@ -266,17 +281,20 @@ if (cmd === 'rerule') {
     const sessionDir = join(p.outDir, 'pi-session');
     if (!existsSync(p.manifest) || !existsSync(sessionDir)) { log(`${r.run_id}: no manifest or saved session here; skipped`); continue; }
     const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
-    const file = readdirSync(sessionDir).find((f) => f.endsWith('.jsonl'));
-    if (!file) { log(`${r.run_id}: no saved session; skipped`); continue; }
-    const sessionText = readFileSync(join(sessionDir, file), 'utf8');
+    // A directory from before each run cleared it can hold the session of an earlier attempt too: take the record's own.
+    const sessionText = sessionOfRecord(sessionDir, r);
+    if (sessionText == null) { log(`${r.run_id}: no saved session of this attempt; skipped`); continue; }
     // A manifest left by a cell that then ran on another machine names another run directory.
     const cwd = JSON.parse(sessionText.split('\n')[0]).cwd;
     if (cwd && basename(cwd) !== basename(manifest.runDir)) { log(`${r.run_id}: the manifest here is for another run directory; skipped`); continue; }
     const events = normalisePiSession(sessionText, pathOptsFor(manifest)).events;
     const rules = recordRules(events, cfg.arms.find((x) => x.id === r.arm));
-    if (JSON.stringify(rules) === JSON.stringify(r.rules)) continue;
-    const why = voidReason(rules);
-    const next = { ...r, graded_at: new Date().toISOString(), rules, void: why, resolved: r.replay?.reward === 1 && !why };
+    // Runs from before `runner.ended_on` was recorded get it here; one that ended normally keeps its runner block as it is.
+    const endedOn = piEndedOn(sessionText);
+    const runner = (r.runner.ended_on ?? null) === endedOn ? r.runner : { ...r.runner, ended_on: endedOn };
+    if (JSON.stringify(rules) === JSON.stringify(r.rules) && runner === r.runner) continue;
+    const why = voidReason(rules, runner);
+    const next = { ...r, graded_at: new Date().toISOString(), rules, runner, void: why, resolved: r.replay?.reward === 1 && !why };
     appendFileSync(out, JSON.stringify(next) + '\n');
     changed++;
     log(`${r.run_id}: void ${r.void ?? 'none'} -> ${why ?? 'none'}; resolved ${r.resolved} -> ${next.resolved}`);
@@ -303,7 +321,7 @@ if (cmd === 'grade-saved') {
     manifest, task: loadTask(manifest.task), armDef, timing: saved.timing, events: saved.events, usage: saved.usage, finalText: saved.finalText,
     runner: saved.runner, extra: saved.extra, rep: saved.rep, out: a.out ? resolve(a.out) : saved.out, keep: a.keep || saved.keep,
   });
-  process.exit(record.runner?.harness === 'pi' && record.runner.exit !== 'done' ? 2 : 0);
+  process.exit(record.runner?.harness === 'pi' && (record.runner.exit !== 'done' || record.runner.ended_on) ? 2 : 0);
 }
 
 if (cmd === 'regrade') {

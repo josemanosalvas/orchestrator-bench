@@ -26,8 +26,8 @@ export const PB_RESULT = 'plan-execute-evals/pb-result@1';
 export const JUDGEMENT = 'orchestrator-bench/judgement@1';
 export const SELECTOR_CALL = 'orchestrator-bench/selector-call@1';
 
-/** Void reasons the harness writes (lib/rules.mjs, programbench/grade.mjs). */
-export const VOID_REASONS = ['read evaluation internals', 'used the network on the host'];
+/** Void reasons the harness writes (lib/rules.mjs, swebench/record.mjs, programbench/grade.mjs). */
+export const VOID_REASONS = ['read evaluation internals', 'used the network on the host', 'ended on a provider limit'];
 
 const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
 const KEY = /^[A-Za-z0-9_.-]{1,64}$/;
@@ -166,6 +166,8 @@ const RUNNER_PI = {
     tool_calls: C, search_tools: { obj: { rg: 'bool', fd: 'bool' } }, prompt: PROMPT, loop: LOOP,
     models: { obj: { planner: 'str', executor: ['str', 'null'] } },
   },
+  // Absent from runs before it was recorded (lib/telemetry/pi.mjs piEndedOn).
+  opt: { ended_on: ['null', { enum: ['provider-limit', 'provider-error'] }] },
 };
 // `runner.thread` (a hash prefix of the T3 thread id) is dropped on publication.
 const RUNNER_T3 = {

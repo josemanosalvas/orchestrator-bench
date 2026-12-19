@@ -7,7 +7,7 @@ import { ExtensionNotFound, extensionPaths } from './extension.mjs';
 import { armExtensionSettings, armPromptTexts, authReady, piArgs, piEnv, prepareAgentDir, redactPiSession, redactText, runPiRpc, searchToolsOnPath } from './pi-runner.mjs';
 import { pathOptsFor } from './telemetry/internals.mjs';
 import { estimateCost, loadPrices } from './telemetry/cost.mjs';
-import { normalisePi, normalisePiSession, piLoopSummary, piPromptFingerprint } from './telemetry/pi.mjs';
+import { normalisePi, normalisePiSession, piEndedOn, piLoopSummary, piPromptFingerprint } from './telemetry/pi.mjs';
 import { cleanEnv } from './util.mjs';
 
 export class NotRunnable extends Error {}
@@ -104,6 +104,8 @@ export async function runPiSession({ cfg, arm, agent, manifest, message, pathPre
     harness: 'pi',
     exit: run.exit,
     error: run.error,
+    // The session's last reply was a provider error (lib/telemetry/pi.mjs piEndedOn): Pi settles and the extension reports `completed` all the same.
+    ended_on: piEndedOn(sessionText),
     faux: !!faux,
     workflow_done_reason: run.done_reason,
     activation: activation ? (run.activation_ok ? 'ok' : 'failed') : null,
