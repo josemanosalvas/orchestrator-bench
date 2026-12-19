@@ -111,9 +111,12 @@ test('the answer as marks has one mark per counted comparison, in the order of e
     assert.deepEqual([resolved.fav, resolved.unfav], [sm.resolved.higher, sm.resolved.lower]);
     assert.deepEqual([judged.fav, judged.unfav], [sm.judged.higher, sm.judged.lower]);
     assert.deepEqual([cost.fav, cost.unfav], [sm.cost.lower_excluding_zero, sm.cost.higher_excluding_zero]);
+    // A comparison identical on every task wears the chart's own mark for it.
+    assert.equal(resolved.tie, sm.resolved.identical_on_every_task);
+    assert.equal([...resolved.marks].filter((m) => m === 'tie').length, sm.resolved.identical_on_every_task);
     for (const c of r.cells) {
       // Left to right as on the chart below: pair lower or cheaper first.
-      const order = c.key === 'cost' ? ['fav', 'nd', 'unfav'] : ['unfav', 'nd', 'fav'];
+      const order = c.key === 'cost' ? ['fav', 'nd', 'tie', 'unfav'] : ['unfav', 'nd', 'tie', 'fav'];
       const ranks = [...c.marks].map((m) => order.indexOf(m));
       assert.ok(ranks.every((v, i) => v >= 0 && (i === 0 || ranks[i - 1] <= v)), `${r.role} ${c.key}: ${[...c.marks].join(' ')}`);
       // The words under the marks name only directions that occur, with their counts.
@@ -189,15 +192,17 @@ test('every mark the forest draws lies on its axis, for every baseline and scope
 });
 
 test('the axes are fitted to the larger suites, so a suite of a few tasks cannot flatten them', () => {
-  // As the page fits them: once, to the counted comparisons with either baseline.
-  const rows = [...P.ROLES].flatMap((role) => [...P.forestRows(data, { role, scope: 'counted' })]);
+  // As the page fits them: once per baseline, to its counted comparisons.
   const small = data.thresholds.small_task_count;
-  const big = rows.filter(({ c }) => c.common_tasks >= small);
-  if (!big.length) return;
-  const half = P.forestScales(rows, 240, 16, small).resolved.domain[1];
-  const reach = Math.max(...big.flatMap(({ c }) => { const e = P.effect('resolved', c); return [e.v, e.lo, e.hi].filter((v) => v != null).map(Math.abs); }));
-  assert.ok(half >= reach, 'every larger suite fits');
-  assert.ok(half <= Math.max(10, reach * 2.5), `the axis is no wider than the larger suites need (±${half} for ${reach.toFixed(1)})`);
+  for (const role of P.ROLES) {
+    const rows = [...P.forestRows(data, { role, scope: 'counted' })];
+    const big = rows.filter(({ c }) => c.common_tasks >= small);
+    if (!big.length) continue;
+    const half = P.forestScales(rows, 240, 16, small).resolved.domain[1];
+    const reach = Math.max(...big.flatMap(({ c }) => { const e = P.effect('resolved', c); return [e.v, e.lo, e.hi].filter((v) => v != null).map(Math.abs); }));
+    assert.ok(half >= reach, `${role}: every larger suite fits`);
+    assert.ok(half <= Math.max(10, reach * 2.5), `${role}: the axis is no wider than the larger suites need (±${half} for ${reach.toFixed(1)})`);
+  }
 });
 
 test('only comparisons the answer counts are drawn in colour', () => {

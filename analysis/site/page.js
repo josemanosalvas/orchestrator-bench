@@ -252,20 +252,20 @@ var OBPage = (function () {
   /**
    * The answer as marks: for each baseline and measure, one mark per counted comparison, in the order of the
    * measure's axis (pair lower or cheaper on the left), and the count of each direction whose 95% interval
-   * excludes zero. A tie is not distinguishable.
+   * excludes zero. A comparison identical on every task is marked as one ('tie'), as on the chart.
    */
   function tally(data) {
     return ROLES.map((role) => {
       const rows = forestRows(data, { role, scope: 'counted' });
       const cells = MEASURES.map((m) => {
-        const st = rows.map(({ c }) => effect(m.key, c)).filter(Boolean).map((e) => (e.status === 'fav' || e.status === 'unfav' ? e.status : 'nd'));
+        const st = rows.map(({ c }) => effect(m.key, c)).filter(Boolean).map((e) => (e.status === 'fav' || e.status === 'unfav' || e.status === 'tie' ? e.status : 'nd'));
         const n = (k) => st.filter((x) => x === k).length;
         const [left, right] = m.higherIsBetter ? ['unfav', 'fav'] : ['fav', 'unfav'];
         const [against, forIt] = TALLY_WORDS[m.key];
         const said = [[n('fav'), forIt], [n('unfav'), against]].filter(([k]) => k);
         return {
-          key: m.key, title: m.title, n: st.length, fav: n('fav'), unfav: n('unfav'),
-          marks: [...Array(n(left)).fill(left), ...Array(n('nd')).fill('nd'), ...Array(n(right)).fill(right)],
+          key: m.key, title: m.title, n: st.length, fav: n('fav'), unfav: n('unfav'), tie: n('tie'),
+          marks: [...Array(n(left)).fill(left), ...Array(n('nd')).fill('nd'), ...Array(n('tie')).fill('tie'), ...Array(n(right)).fill(right)],
           said: said.length ? said.map(([k, w]) => ({ k, w })) : [],
         };
       });
@@ -277,8 +277,8 @@ var OBPage = (function () {
   /**
    * One scale per measure, fitted to the comparisons on at least `small` common tasks (to all of them when there
    * are none), so that a suite of three tasks cannot flatten the others: an interval that runs past the axis is cut
-   * there and drawn with an arrow. The page fits them once, to the counted comparisons with either baseline, so no
-   * control moves a mark.
+   * there and drawn with an arrow. The page fits them once per baseline, to its counted comparisons, so showing the
+   * uncounted ones moves no mark.
    */
   function forestScales(rows, w, pad, small = 20) {
     const ends = (key, list) => list.flatMap(({ c }) => { const e = effect(key, c); return e ? [e.v, e.lo, e.hi].filter((v) => v != null && Number.isFinite(v)) : []; });
@@ -418,8 +418,8 @@ var OBPage = (function () {
     const SUITES = DATA.suites;
     const PHONE = window.matchMedia('(max-width: 720px)');
     /** Narrow: tables are cards and names sit above their marks. */
-    const NARROW = window.matchMedia('(max-width: 1000px)');
-    const COMPACT = window.matchMedia('(max-width: 1120px)');
+    const NARROW = window.matchMedia('(max-width: 1080px)');
+    const COMPACT = window.matchMedia('(max-width: 1200px)');
 
     // -------------------------------------------------------------- helpers
 
@@ -579,20 +579,22 @@ var OBPage = (function () {
       fill($('meta-line'), `Orchestrator-Bench v${DATA.version} · runs through ${DATA.latest_run_date}`);
       const A = answerParts(DATA);
       // The answer: a line of words, then the counts as marks. The sentences behind the marks are read out in their place.
-      const mark = (st) => s('svg', { class: 'dot', viewBox: '0 0 10 10', width: 13, height: 13, 'aria-hidden': 'true' }, s('circle', { class: `m-${st}`, cx: 5, cy: 5, r: st === 'nd' ? 3.75 : 4.5 }));
+      const mark = (st) => statusDot(st, true, 13);
+      const TL = tally(DATA);
       fill($('answer'), A.lead ? h('strong', { class: 'lead', text: A.lead }) : null);
       fill($('tally'),
         h('p', { class: 'sr', text: A.sentences.map((sn) => sn.map((x) => (typeof x === 'string' ? x : x.b)).join('')).join(' ') }),
         h('div', { class: 'tl', 'aria-hidden': 'true' },
           h('span', { class: 'tl-h tl-lead', text: 'A pair against' }), MEASURES.map((m) => h('span', { class: 'tl-h' }, h('b', { text: m.title }), h('small', { text: m.what }))),
-          tally(DATA).map((r) => [
-            h('span', { class: 'tl-role', text: `its ${r.role}` }),
+          TL.map((r) => [
+            h('span', { class: 'tl-role' }, h('span', { class: 'tl-pre', text: 'A pair against ' }), `its ${r.role}`),
             r.cells.map((c) => h('span', { class: 'tl-cell', 'data-label': MEASURES.find((m) => m.key === c.key).title },
               c.n ? h('span', { class: 'tl-marks' }, c.marks.map(mark)) : null,
               h('span', { class: 'tl-said' }, !c.n ? MEASURES.find((m) => m.key === c.key).none : c.said.length ? c.said.map((x, i) => [i ? ' · ' : null, h('b', { text: String(x.k) }), ` ${x.w}`]) : 'none differ'))),
           ])),
         h('p', { class: 'legend tl-legend', 'aria-hidden': 'true' },
-          h('span', { class: 'k' }, statusDot('fav'), 'favours the pair'), h('span', { class: 'k' }, statusDot('unfav'), 'against the pair'), h('span', { class: 'k' }, statusDot('nd'), 'not distinguishable')));
+          h('span', { class: 'k' }, statusDot('fav'), 'favours the pair'), h('span', { class: 'k' }, statusDot('unfav'), 'against the pair'), h('span', { class: 'k' }, statusDot('nd'), 'not distinguishable'),
+          TL.some((r) => r.cells.some((c) => c.tie)) ? h('span', { class: 'k' }, statusDot('tie'), 'identical on every task') : null));
       fill($('answer-note'), A.note, ' ', h('a', { href: '#known-limitations', text: 'Limitations' }));
 
       // The worked example: the levels of one pair and of each of its models alone, and under each single model the
@@ -678,8 +680,8 @@ var OBPage = (function () {
       const pad = 16, ROW = 34;
       const lines = (m) => { const sc = scales[m.key]; return s('svg', { class: 'f-lines', viewBox: `0 0 ${pw} 10`, preserveAspectRatio: 'none', 'aria-hidden': 'true' },
         sc.ticks.map((t) => s('path', { class: t === sc.zero ? 'f-zero' : 'f-grid', d: `M${px(sc.x(t))} 0V10` }))); };
-      // Fitted once to the counted comparisons with either baseline: switching a control never moves a mark.
-      const scales = forestScales(ROLES.flatMap((role) => forestRows(DATA, { role, scope: 'counted' })), pw, pad, SMALL);
+      // Fitted to the counted comparisons with this baseline: showing the uncounted ones moves no mark.
+      const scales = forestScales(forestRows(DATA, { role: state.role, scope: 'counted' }), pw, pad, SMALL);
       let anyCut = false, anyTie = false, anyGrey = false, anyOne = false;
       const drawn = new Set();
 
@@ -725,7 +727,8 @@ var OBPage = (function () {
         panels.map((m) => h('div', { class: 'f-ph' },
           h('div', { class: 'f-title', text: m.title }), h('div', { class: 'f-unit', text: m.unit }),
           h('div', { class: 'f-dir' }, h('span', { text: `← ${m.dir[0]}` }), h('span', { text: `${m.dir[1]} →` })),
-          cell(m, null, 20, { ticks: true }))));
+          // Stacked, every group carries its own ticks.
+          stacked ? null : cell(m, null, 20, { ticks: true }))));
 
       const body = groups.map(({ x, g, title, rows: list }) => {
         const mixed = mixedHarness(list.map((r) => r.pair));
@@ -858,7 +861,9 @@ var OBPage = (function () {
     }
 
     /** One table: a header that names each column once, with the scale of its track, and a row per configuration. */
-    function levelTable(x, rows, { lead, caption, max, judge = true }) {
+    function levelTable(x, rows, { lead, caption, judge = true }) {
+      // One cost scale per table, named in its header: a row of another table never sets the length of a bar here.
+      const max = Math.max(...rows.map((e) => e.mean_cost_usd));
       const span = String(judge ? 6 : 5);
       setTrack(100);
       const hn = harnessNotes(rows);
@@ -945,10 +950,8 @@ var OBPage = (function () {
 
     function renderSuiteTables(x) {
       const posthoc = isPosthocSuite(x);
-      // One cost scale for every table of the suite, so a bar's length means the same in each.
       const shows = (g) => { const main = mainRows(x, g), rest = otherRows(x, g); return [main, rest.length && (state.partial || posthoc || !main.some((e) => e.ranked)) ? rest : []]; };
       const shown = x.task_sets.flatMap((g) => shows(g).flat());
-      const max = Math.max(...shown.map((e) => e.mean_cost_usd));
       // A suite no judge scored has no judge column.
       const judge = shown.some((e) => e.judged);
       setTrack(100);
@@ -959,10 +962,10 @@ var OBPage = (function () {
         const name = g.title ? `${g.title}: ` : '';
         const set = !ranked && rest.length && main[0]?.partial_task_set ? ` (set ${main[0].partial_task_set})` : '';
         const blocks = [levelTable(x, main, {
-          max, judge, lead: ranked ? 'rank' : 'set',
+          judge, lead: ranked ? 'rank' : 'set',
           caption: ranked ? `${name}${plural(main.length, 'configuration')} ran all ${plural(g.tasks, 'task')}` : `${name}${plural(main.length, 'configuration')} on the same ${plural(main[0]?.tasks ?? g.tasks, 'task')}${set}`,
         })];
-        if (rest.length) blocks.push(levelTable(x, rest, { max, judge, lead: 'set', caption: `${name}${plural(rest.length, 'configuration')} on fewer tasks` }));
+        if (rest.length) blocks.push(levelTable(x, rest, { judge, lead: 'set', caption: `${name}${plural(rest.length, 'configuration')} on fewer tasks` }));
         return blocks;
       }));
       $('suite-tables').prepend(legend);
@@ -1060,7 +1063,8 @@ var OBPage = (function () {
           h('li', { text: 'Tasks resolved: the mean over tasks of each task’s resolved share.' }),
           h('li', { text: `95% intervals: a bootstrap over tasks (${b.resamples.toLocaleString('en')} resamples), or Wilson when every task has one run or all runs agree.` }),
           h('li', { text: 'Pair against single: the mean per-task difference on the tasks both ran, with a paired bootstrap. Only an exact single-model match is compared.' }),
-          h('li', { text: 'Cost: the ratio of the two mean costs per task. Its mark is filled when the 95% interval of the dollar difference excludes zero.' }),
+          h('li', { text: 'Cost of a configuration: the mean over its runs. Cost in a comparison: the mean over tasks, each task counted once, so the two can differ by a fraction of a cent.' }),
+          h('li', { text: 'Cost ratio: the two mean costs per task, divided. Its mark is filled when the 95% interval of the dollar difference excludes zero.' }),
           h('li', { text: 'Judge scores (0–10, model judges) do not compare across judging rounds.' }))),
         item('Row notes', h('dl', { class: 'limits' }, [...seen].map(([code, short]) => [h('dt', { text: short }), h('dd', { text: cap(flagLabel(code)) })]))),
         item('Records set aside', h('ul', { class: 'plain' }, DATA.excluded.map((x) => h('li', { text: `${x.records}: ${plural(x.rows, 'row')}, ${plural(x.tasks, 'task')}. ${plain(x.reason)}` })))),
