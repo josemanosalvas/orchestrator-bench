@@ -534,7 +534,7 @@ var OBPage = (function () {
     // The width of a track: wider in the opening example than in the tables, narrower on a phone.
     let trackW = 120;
     const TRACK_W = () => trackW;
-    const setTrack = (w) => { trackW = PHONE.matches ? 96 : NARROW.matches ? Math.max(180, Math.min(520, window.innerWidth - 420)) : COMPACT.matches ? 68 : w; };
+    const setTrack = (w) => { trackW = PHONE.matches ? Math.min(96, window.innerWidth - 232) : NARROW.matches ? Math.max(180, Math.min(520, window.innerWidth - 420)) : COMPACT.matches ? 68 : w; };
     /** Tick labels over a track: "0 50 100". */
     const trackTicks = (labels) => h('span', { class: 'ticks', 'aria-hidden': 'true', style: { width: `${TRACK_W()}px` } }, labels.map((t) => h('span', { text: t })));
     /** A dot on a 0-to-`max` track, with its 95% interval when there is one. */
@@ -652,13 +652,15 @@ var OBPage = (function () {
 
     function renderForestControls() {
       const n = (role, scope) => forestRows(DATA, { role, scope }).length;
-      const all = ROLES.reduce((k, r) => k + n(r, 'all'), 0), counted = ROLES.reduce((k, r) => k + n(r, 'counted'), 0);
+      // The checkbox counts what it adds to the baseline shown.
+      const all = n(state.role, 'all'), counted = n(state.role, 'counted');
+      const any = ROLES.some((r) => n(r, 'all') > n(r, 'counted'));
       fill($('forest-controls'),
         h('div', { class: 'ctl' }, h('span', { class: 'label', text: 'Pair compared with' }),
           segmented('Pair compared with', ROLES.map((r) => [r, `its ${r} · ${n(r, state.scope)}`]), state.role, (v) => rerender(() => { state.role = v; renderForestAll(); }))),
         PHONE.matches ? h('div', { class: 'ctl' }, h('span', { class: 'label', text: 'Measure' }),
           segmented('Measure', MEASURES.map((m) => [m.key, m.title]), state.measure, (v) => rerender(() => { state.measure = v; renderForestAll(); }))) : null,
-        all > counted ? h('label', { class: 'check' },
+        any ? h('label', { class: 'check' },
           h('input', { type: 'checkbox', checked: state.scope === 'all', dataset: { fk: 'scope' }, onchange: (ev) => rerender(() => { state.scope = ev.target.checked ? 'all' : 'counted'; renderForestAll(); }) }),
           `Also show ${all - counted} not counted: partial or post-hoc`) : null);
     }
@@ -712,6 +714,7 @@ var OBPage = (function () {
         if (g.off) {
           // The estimate lies beyond the axis: its value is written at the edge it left by.
           anyCut = true;
+          if (e.status === 'none') anyOne = true;
           if (!g.ci) svg.append(s('path', { class: `f-arrow m-${cls}`, d: g.off === 'l' ? `M${px(g.x) - 2} ${y}l7 -4.5v9z` : `M${px(g.x) + 2} ${y}l-7 -4.5v9z` }));
           svg.append(s('text', { class: 'f-off', x: g.off === 'l' ? px(g.x) + 12 : px(g.x) - 12, y: y - 7, 'text-anchor': g.off === 'l' ? 'start' : 'end' }, m.fmt(e.v)));
         } else {
@@ -761,7 +764,7 @@ var OBPage = (function () {
         anyTie ? k('tie', 'identical on every task') : null,
         anyGrey ? k('fav', 'differs, not counted', false) : null,
         anyOne ? k('none', 'one task, no interval') : null,
-        anyCut ? h('span', { class: 'k' }, s('svg', { class: 'dot', viewBox: '0 0 14 10', width: 14, height: 10, 'aria-hidden': 'true' }, s('path', { class: 'f-ci m-nd', d: 'M5 5H14' }), s('path', { class: 'f-arrow m-nd', d: 'M0 5l7 -4.5v9z' })), 'interval continues past the axis') : null);
+        anyCut ? h('span', { class: 'k' }, s('svg', { class: 'dot', viewBox: '0 0 14 10', width: 14, height: 10, 'aria-hidden': 'true' }, s('path', { class: 'f-ci m-nd', d: 'M5 5H14' }), s('path', { class: 'f-arrow m-nd', d: 'M0 5l7 -4.5v9z' })), 'continues past the axis') : null);
     }
 
     function forestTip(r, title, tags) {
