@@ -20,7 +20,9 @@
 
 ## Studies
 
+- [Astra 6.3 with Luna on 12 SWE-rebench tasks and Terra on four](reports/2026-12-19-astra-executors/README.md)
 - [Astra 6.3 on 12 SWE-rebench tasks](reports/2026-12-13-astra-pilot/README.md)
 - [Single models and pairs on larger tasks](reports/2026-12-07-larger-tasks/README.md)
+- [Where the planner's cost goes](../analysis/planner-cost/README.md)
 - [Choosing a model from the task description](../analysis/model-selector-routing/README.md)
 - [Four small fixtures](reports/2026-11-29-fixture-study/README.md)
