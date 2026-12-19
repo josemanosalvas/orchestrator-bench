@@ -103,7 +103,20 @@ h1 { font-size: 42px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 
 
 .fig-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 14px; }
 .fig-title { font-weight: 650; font-size: 15px; }
-.exhibit { margin-top: 40px; background: var(--panel); border-radius: 14px; padding: 22px 28px 14px; }
+.exhibit { margin-top: 40px; background: var(--panel); border-radius: 14px; padding: 22px 28px 12px; }
+.exhibit .fig-head { margin-bottom: 8px; }
+/* The worked example: a level per cell and, under a single model's, the pair's difference from it. */
+.ex { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.ex th, .ex td { text-align: left; vertical-align: top; font-weight: 400; padding: 12px 16px 12px 0; }
+.ex thead th { padding: 0 16px 7px 0; font-size: 12.5px; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--rule-2); }
+.ex tbody tr + tr > * { border-top: 1px solid var(--rule); }
+.ex th[scope="row"] { width: 31%; }
+.ex td { width: 23%; }
+.nw { white-space: nowrap; }
+.ex .cfg-name { font-size: 13.5px; color: var(--ink-2); }
+.ex-num { display: block; font-size: 17px; font-weight: 650; letter-spacing: -0.005em; line-height: 1.3; }
+.ex-diff { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; font-size: 12.5px; color: var(--ink-2); line-height: 1.4; }
+.ex-diff .dot { flex: none; align-self: center; }
 
 /* The three measures of a configuration: a number, then a mark on a track whose scale the column header carries. */
 .levels { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
@@ -127,7 +140,6 @@ h1 { font-size: 42px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 
 .t-ci.single { stroke: var(--single); }
 .t-ci.pair { stroke: var(--pair); }
 .t-dot { stroke: var(--bg); stroke-width: 1.5; }
-.exhibit .t-dot { stroke: var(--panel); }
 .t-dot.single { fill: var(--single); }
 .t-dot.pair { fill: var(--pair); }
 .bar-rail { flex: none; height: 8px; display: block; }
@@ -145,7 +157,6 @@ h1 { font-size: 42px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 
 .cfg-name .lvl, .cfg-name .sep { color: var(--ink-3); }
 .cfg-name .harness { margin-left: 8px; font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
 .role { display: block; font-size: 14.5px; }
-.exhibit .cfg-name { font-size: 13.5px; color: var(--ink-2); white-space: nowrap; }
 .notes { display: flex; flex-wrap: wrap; gap: 0 5px; font-size: 12px; color: var(--ink-3); }
 .notes > span:not(:last-child)::after { content: " ·"; }
 .lv-legend { margin-top: 22px; font-size: 12.5px; color: var(--ink-3); justify-content: flex-end; }
@@ -244,7 +255,7 @@ circle.m-nd { fill: var(--bg); stroke: var(--nd); stroke-width: 1.5; }
 .more > summary:hover { color: var(--ink); }
 .more[open] > summary { margin-bottom: 12px; }
 .more.inline { margin-top: 0; }
-.table-scroll { overflow-x: auto; }
+.table-scroll { overflow-x: auto; position: relative; }
 .data { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; width: 100%; }
 .data th, .data td { text-align: left; padding: 7px 14px 7px 0; border-top: 1px solid var(--rule); vertical-align: top; font-weight: 400; }
 .data thead th { border-top: 0; color: var(--ink-3); font-size: 12.5px; }
@@ -354,22 +365,20 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
 @media (max-width: 1000px) {
   .hero-grid { grid-template-columns: 1fr; gap: 8px; }
   .detail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .role { min-width: 0; display: block; }
 }
 /* Narrow: a table row becomes a card (the configuration, then one line per measure), and grid labels sit above their squares. */
-@media (max-width: 900px) {
-  .exhibit .levels, .exhibit .levels tbody, .exhibit .levels tr, .exhibit .levels th, .exhibit .levels td { display: block; }
-  .exhibit .levels thead { display: none; }
+@media (max-width: 1000px) {
+  .ex, .ex tbody, .ex tr, .ex th, .ex td { display: block; width: auto; }
+  .ex thead { display: none; }
+  .ex tbody tr { padding: 12px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; }
+  .ex tbody tr + tr { border-top: 1px solid var(--rule); }
+  .ex tbody tr + tr > * { border-top: 0; }
+  .ex th[scope="row"] { grid-column: 1 / -1; width: auto; }
+  .ex th, .ex td { padding: 0; }
+  .ex td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--ink-3); }
   .levels > tbody > tr > td:not([colspan]), .levels th[scope="row"] { width: auto; }
   .cell::before { white-space: nowrap; }
   .cell .track, .cell .bar-rail { margin-left: 4px; }
-  .exhibit .levels tbody tr { padding: 10px 0; }
-  .exhibit .levels tbody tr + tr { border-top: 1px solid var(--rule); }
-  .exhibit .levels tbody tr + tr > * { border-top: 0; }
-  .exhibit .levels th[scope="row"] { padding: 0 0 6px; }
-  .exhibit .levels td { padding: 3px 0; }
-  .exhibit .cell { justify-content: space-between; padding-left: 32px; }
-  .exhibit .cell::before { content: attr(data-label); font-size: 13px; color: var(--ink-3); margin-right: auto; }
   .g-label { grid-column: 1 / -1; padding: 8px 0 3px; }
   .g-cells { flex-wrap: wrap; }
   .g-tail { align-self: start; }
@@ -399,7 +408,7 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
   .lb .c-more .expander { position: absolute; right: 0; top: 8px; }
   .set-row th { padding: 18px 0 8px; }
   .detail-row > td { padding: 0 0 14px; }
-  .lb .cell, .exhibit .cell { max-width: 460px; }
+  .lb .cell { max-width: 460px; }
 }
 
 @media (max-width: 720px) {
@@ -415,20 +424,28 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
   .answer { font-size: 16.5px; }
   h2 { font-size: 22px; }
   .sec { padding: 40px 0 32px; }
-  .exhibit { padding: 16px 14px 8px; margin-top: 32px; }
+  .exhibit { padding: 16px 14px 6px; margin-top: 32px; }
+  .ex tbody tr { grid-template-columns: 1fr; gap: 8px; }
+  .ex td { display: grid; grid-template-columns: 104px 1fr; align-items: baseline; }
+  .ex td::before { grid-row: span 2; font-size: 13px; }
+  .ex-diff { grid-column: 2; }
   .how { padding-top: 24px; }
-  .tl { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px; }
-  .tl-lead { display: none; }
-  .tl-h small { display: none; }
-  .tl-role { grid-column: 1 / -1; padding: 12px 0 0; border-top: 0 !important; height: auto; }
+  .tl { grid-template-columns: minmax(0, 1fr); }
+  .tl-h { display: none; }
+  .tl-role { padding: 14px 0 4px; height: auto; }
+  .tl-role ~ .tl-role { margin-top: 10px; }
   .tl-role ~ .tl-role ~ .tl-cell { border-top: 0; }
-  .tl-cell { padding: 8px 0 10px; }
-  .tl-marks { gap: 1.5px; flex-wrap: nowrap; }
-  .tl-marks .dot { width: 8px; height: 8px; }
-  .lane { grid-template-columns: 76px minmax(0, 1fr); gap: 6px; font-size: 13px; }
-  .box { padding: 6px 8px; }
+  .tl-cell { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 0; padding: 7px 0; height: auto; align-items: center; }
+  .tl-cell::before { content: attr(data-label); grid-row: span 2; align-self: start; font-size: 13.5px; color: var(--ink-2); }
+  .tl-marks, .tl-said { grid-column: 2; }
+  .seg-ctl { display: flex; max-width: 100%; }
+  .seg-ctl button { white-space: normal; }
+  .check { display: flex; }
+  .lane { grid-template-columns: 70px minmax(0, 1fr); gap: 6px; font-size: 13px; }
+  .box { padding: 6px 5px; }
   .lane > .end, .lane > .arrow { display: none; }
-  .mid { gap: 6px; }
+  .box.pair { white-space: normal; text-align: center; line-height: 1.25; }
+  .mid { gap: 4px; }
       .sec-head { align-items: flex-start; }
   .controls { gap: 12px; }
   .ctl { flex-direction: column; align-items: flex-start; gap: 5px; }

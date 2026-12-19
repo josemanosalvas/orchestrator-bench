@@ -152,11 +152,14 @@ test('a zero-width, empty or infinite domain still gives a finite scale', () => 
     assert.ok(sc.domain[0] <= 0.5 && sc.domain[1] >= 2, 'a ratio axis always shows a halving and a doubling');
     assert.ok(sc.ticks.includes(1));
   }
-  // A crowded axis labels every other tick, or the powers of ten of a ratio; the reference is always labelled.
-  for (const sc of [P.symScale(40, 240, 16), P.symScale(100, 240, 16), P.ratioScale(0.1, 50, 240, 16), P.ratioScale(0.5, 2, 240, 16)]) {
-    const labels = [...P.labelledTicks(sc)];
-    assert.ok(labels.includes(sc.zero), `the reference ${sc.zero} is labelled`);
-    assert.ok(labels.length <= 6 && labels.every((t) => sc.ticks.includes(t)), `${labels.length} labels`);
+  // Tick labels never sit closer than the gap asked for, at any panel width; the reference is always labelled.
+  for (const w of [96, 150, 240, 420]) {
+    for (const sc of [P.symScale(40, w, 16), P.symScale(100, w, 16), P.ratioScale(0.1, 50, w, 16), P.ratioScale(0.5, 2, w, 16)]) {
+      const labels = [...P.labelledTicks(sc, 30)];
+      assert.ok(labels.includes(sc.zero), `the reference ${sc.zero} is labelled`);
+      assert.ok(labels.every((t) => sc.ticks.includes(t)));
+      for (let i = 1; i < labels.length; i++) assert.ok(sc.x(labels[i]) - sc.x(labels[i - 1]) >= 30, `${w}px: ${labels[i - 1]} and ${labels[i]} collide`);
+    }
   }
   // No rows at all, as Math.min(...[]) and Math.max(...[]) give them.
   const empty = P.forestScales([], 240, 16);
@@ -208,19 +211,30 @@ test('only comparisons the answer counts are drawn in colour', () => {
   assert.equal(all.filter(({ c }) => P.isCounted(c)).length, data.summary.comparisons);
 });
 
-test('a cost ratio excludes ×1 exactly when its dollar difference excludes zero', () => {
+test('a cost ratio carries no interval of its own: its outcome and its text come from the dollar difference', () => {
+  const cost = P.MEASURES.find((m) => m.key === 'cost');
+  let seen = 0;
   for (const sel of SELECTIONS) {
     for (const { c } of P.forestRows(data, sel)) {
       const e = P.effect('cost', c);
-      if (!e || e.lo == null) continue;
-      assert.equal(e.lo > 1 || e.hi < 1, Boolean(c.cost_usd.excludes_zero), `${c.pair} vs ${c.baseline}`);
+      if (!e) continue;
+      seen++;
       assert.ok(Math.abs(e.v - c.cost_usd.pair / c.cost_usd.baseline) < 1e-12);
-      assert.ok(e.lo >= 0, 'a cost ratio is never drawn or printed below zero');
+      // The records hold an interval for the dollar difference only, so no ratio interval is drawn or printed.
+      assert.equal(e.lo, null);
+      assert.equal(e.hi, null);
+      assert.equal(e.status === 'fav' || e.status === 'unfav', Boolean(c.cost_usd.excludes_zero), `${c.pair} vs ${c.baseline}`);
       // The pair's outcome on cost is never favourable when it costs more.
       if (e.status === 'fav') assert.ok(e.v < 1);
       if (e.status === 'unfav') assert.ok(e.v > 1);
+      const text = P.effectText(cost, e);
+      assert.ok(text.startsWith(P.times(e.v)) && text.includes(P.usdSigned(c.cost_usd.diff)), text);
+      if (c.cost_usd.ci95) assert.ok(text.includes(`[${P.usdSigned(c.cost_usd.ci95[0])}, ${P.usdSigned(c.cost_usd.ci95[1])}]`), text);
+      assert.equal(/\[×/.test(text), false, 'no interval in ratio units');
     }
   }
+  assert.ok(seen > 0);
+  assert.equal(P.usdSigned(0), '$0.000');
 });
 
 test('forest groups follow the page order, one per task set, and lose no comparison', () => {
