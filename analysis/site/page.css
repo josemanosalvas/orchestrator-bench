@@ -97,6 +97,8 @@ h1 { font-size: 42px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 
 .tl-role ~ .tl-role, .tl-role ~ .tl-role ~ .tl-cell { border-top: 1px solid var(--rule); }
 .tl-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .tl-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+/* Between the comparisons on 20 tasks or more and the smaller ones. */
+.tl-gap { width: 7px; }
 .tl-said { font-size: 13.5px; color: var(--ink-3); white-space: nowrap; }
 .tl-said b { color: var(--ink); font-weight: 650; }
 .tl-legend { margin-top: 14px; font-size: 12.5px; gap: 4px 18px; color: var(--ink-3); }
@@ -240,7 +242,6 @@ circle.m-nd { fill: var(--bg); stroke: var(--nd); stroke-width: 1.5; }
 .f-arrow { stroke: none; }
 .f-dot { stroke-width: 1.5; }
 .f-dot.sm.m-nd { stroke-width: 1.25; }
-.stacked .f-own { margin-top: 3px; }
 .f-dot.m-fav, .f-dot.m-unfav, .f-dot.m-nc { stroke: var(--bg); }
 .f-group { border-top: 1px solid var(--rule); }
 .f-group .f-label { padding: 6px 0 0; font-size: 13px; align-self: center; }
@@ -300,6 +301,7 @@ h3 { font-size: 18px; font-weight: 650; }
 .tbl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin-bottom: 10px; }
 h4 { font-size: 15px; font-weight: 650; }
 .tbl-head p { font-size: 13px; }
+.tbl-head p b { color: var(--ink); font-weight: 600; }
 .tbl-scale { display: none; }
 .lb { min-width: 820px; }
 .lb th, .lb td { padding: 10px 0; }

@@ -30,7 +30,7 @@ const SELECTIONS = P.ROLES.flatMap((role) => ['counted', 'all'].map((scope) => (
 test('the script loads without a document and exposes its pure layer', () => {
   assert.equal(typeof P, 'object');
   for (const name of ['modelName', 'cfgText', 'harnessNotes', 'answerParts', 'answerText', 'exemplar', 'symScale', 'suiteScale', 'effect', 'forestGroups',
-    'forestScales', 'labelledTicks', 'isCounted', 'tally', 'markGeom', 'forestTipRows', 'caveats', 'sharedFlags', 'rowFlags', 'mainRows', 'otherRows', 'roundLabels', 'costScaleMax', 'costBar', 'costSegments', 'taskOrder', 'cellState', 'init']) {
+    'forestScales', 'labelledTicks', 'isCounted', 'tally', 'markGeom', 'forestTipRows', 'caveats', 'sharedFlags', 'rowFlags', 'mainRows', 'otherRows', 'sharedResolved', 'roundLabels', 'costScaleMax', 'costBar', 'costSegments', 'taskOrder', 'cellState', 'init']) {
     assert.equal(typeof P[name], 'function', name);
   }
 });
@@ -115,8 +115,9 @@ test('the answer as marks has one mark per counted comparison, in the order of e
     const rows = [...P.forestRows(data, { role: r.role, scope: 'counted' })];
     for (const c of r.cells) assert.equal(c.small.length, c.marks.length);
     assert.equal([...resolved.small].filter(Boolean).length, rows.filter(({ c }) => c.common_tasks < data.thresholds.small_task_count).length, r.role);
+    // The larger comparisons form one cluster and the smaller follow: no large mark comes after a small one.
     for (const c of r.cells) {
-      for (let i = 1; i < c.marks.length; i++) if (c.marks[i] === c.marks[i - 1]) assert.ok(!(c.small[i - 1] && !c.small[i]), `${r.role} ${c.key}: larger suites first`);
+      for (let i = 1; i < c.marks.length; i++) assert.ok(!(c.small[i - 1] && !c.small[i]), `${r.role} ${c.key}: larger suites first`);
     }
     // A comparison identical on every task wears the chart's own mark for it.
     assert.equal(resolved.tie, sm.resolved.identical_on_every_task);
@@ -124,8 +125,9 @@ test('the answer as marks has one mark per counted comparison, in the order of e
     for (const c of r.cells) {
       // Left to right as on the chart below: pair lower or cheaper first.
       const order = c.key === 'cost' ? ['fav', 'nd', 'tie', 'unfav'] : ['unfav', 'nd', 'tie', 'fav'];
+      // Within each cluster, that is.
       const ranks = [...c.marks].map((m) => order.indexOf(m));
-      assert.ok(ranks.every((v, i) => v >= 0 && (i === 0 || ranks[i - 1] <= v)), `${r.role} ${c.key}: ${[...c.marks].join(' ')}`);
+      assert.ok(ranks.every((v, i) => v >= 0 && (i === 0 || c.small[i - 1] !== c.small[i] || ranks[i - 1] <= v)), `${r.role} ${c.key}: ${[...c.marks].join(' ')}`);
       // The words under the marks name only directions that occur, with their counts.
       const said = [...c.said].map((x) => `${x.k} ${x.w}`).join(', ');
       assert.equal(c.said.length, (c.fav ? 1 : 0) + (c.unfav ? 1 : 0), said);
@@ -344,6 +346,25 @@ test('tables lead with the rows that ran every task and never repeat a note ever
     }
   }
   assert.deepEqual([...P.sharedFlags([{ flags: [{ code: 'dirty' }] }])], [], 'one row shares nothing');
+});
+
+test('a tasks-resolved figure every row of a table shares is stated once', () => {
+  let shared = 0;
+  for (const x of data.suites) {
+    for (const g of x.task_sets) {
+      for (const rows of [P.mainRows(x, g), P.otherRows(x, g)]) {
+        const texts = new Set(rows.map((e) => `${P.pct(e.resolved_rate_tasks.value)} ${P.pctRange(e.resolved_rate_tasks.ci95)}`));
+        const same = P.sharedResolved(rows);
+        assert.equal(same !== null, rows.length > 1 && texts.size === 1, `${x.id}/${g.id}`);
+        if (same) { shared++; assert.equal(`${same.value} ${same.range}`, [...texts][0]); }
+      }
+    }
+  }
+  assert.ok(shared > 0, 'the data has such a table');
+  const row = (value, ci95) => ({ resolved_rate_tasks: { value, ci95 } });
+  assert.equal(P.sharedResolved([row(1, [0.6, 1])]), null, 'one row shares nothing');
+  assert.equal(P.sharedResolved([row(1, [0.6, 1]), row(1, [0.5, 1])]), null, 'the intervals differ');
+  assert.ok(P.sharedResolved([row(1, [0.6, 1]), row(1, [0.6, 1])]));
 });
 
 test('a table whose judge scores come from several judging rounds names the round of each', () => {

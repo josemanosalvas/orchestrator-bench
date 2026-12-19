@@ -259,10 +259,11 @@ var OBPage = (function () {
       const cells = MEASURES.map((m) => {
         const [left, right] = m.higherIsBetter ? ['unfav', 'fav'] : ['fav', 'unfav'];
         const order = [left, 'nd', 'tie', right];
-        // Within one outcome the comparisons on more tasks come first; one on fewer than `small` wears a smaller mark.
+        // A comparison on fewer than `small` tasks wears a smaller mark. The larger ones come first as one cluster and
+        // the smaller follow as another, each in the order of the chart's axis, so the count is read by weight.
         const each = rows.map(({ c }) => ({ e: effect(m.key, c), tasks: c.common_tasks })).filter((x) => x.e)
           .map(({ e, tasks }) => ({ st: e.status === 'fav' || e.status === 'unfav' || e.status === 'tie' ? e.status : 'nd', tasks }))
-          .sort((a, b) => order.indexOf(a.st) - order.indexOf(b.st) || b.tasks - a.tasks);
+          .sort((a, b) => (a.tasks < small) - (b.tasks < small) || order.indexOf(a.st) - order.indexOf(b.st) || b.tasks - a.tasks);
         const st = each.map((x) => x.st);
         const n = (k) => st.filter((x) => x === k).length;
         const [against, forIt] = TALLY_WORDS[m.key];
@@ -360,6 +361,16 @@ var OBPage = (function () {
   // ---------------------------------------------------------------- tables
 
   /** Flag codes carried by every row of a table of two rows or more: said once for the table, not on each row. */
+  /**
+   * The tasks-resolved figure of a table whose rows all share it, as { value, range }, or null when they differ or
+   * there is one row: a ceiling is one fact, stated once above the table and not on every row.
+   */
+  function sharedResolved(rows) {
+    if (rows.length < 2) return null;
+    const of = (e) => ({ value: pct(e.resolved_rate_tasks.value), range: pctRange(e.resolved_rate_tasks.ci95) });
+    const first = of(rows[0]);
+    return rows.every((e) => { const o = of(e); return o.value === first.value && o.range === first.range; }) ? first : null;
+  }
   function sharedFlags(entries) {
     if (entries.length < 2) return [];
     const [first, ...rest] = entries.map((e) => e.flags.map((f) => f.code));
@@ -613,7 +624,7 @@ var OBPage = (function () {
           TL.map((r) => [
             h('span', { class: 'tl-role' }, h('span', { class: 'tl-pre', text: 'A pair against ' }), `its ${r.role}`),
             r.cells.map((c) => h('span', { class: 'tl-cell', 'data-label': MEASURES.find((m) => m.key === c.key).title },
-              c.n ? h('span', { class: 'tl-marks' }, c.marks.map((st, i) => mark(st, c.small[i]))) : null,
+              c.n ? h('span', { class: 'tl-marks' }, c.marks.map((st, i) => [i && c.small[i] && !c.small[i - 1] ? h('span', { class: 'tl-gap' }) : null, mark(st, c.small[i])])) : null,
               h('span', { class: 'tl-said' }, !c.n ? MEASURES.find((m) => m.key === c.key).none : c.said.length ? c.said.map((x, i) => [i ? ' · ' : null, h('b', { text: String(x.k) }), ` of ${c.n} ${x.w}`]) : `none of ${c.n} differ`))),
           ])),
         h('p', { class: 'legend tl-legend', 'aria-hidden': 'true' },
@@ -650,7 +661,7 @@ var OBPage = (function () {
       }
 
       fill($('stats'), [[T.counted_runs, 'runs'], [T.distinct_configurations, 'configurations'], [T.suites - T.posthoc_subsets, 'suites'], T.posthoc_subsets ? [T.posthoc_subsets, T.posthoc_subsets === 1 ? 'post-hoc subset' : 'post-hoc subsets'] : null, [T.tasks, 'tasks'], [T.judgements, 'blind judgements']]
-        .filter(Boolean).map(([n, label]) => `${n.toLocaleString('en')} ${label}`).join(' · '));
+        .filter(Boolean).map(([n, label], i) => [i ? ' · ' : null, h('span', { class: 'nw', text: `${n.toLocaleString('en')} ${label}` })]));
       $('gh-link').href = REPO;
       $('licence-link').href = blob('LICENSE');
       $('cite-link').href = blob('CITATION.cff');
@@ -682,7 +693,7 @@ var OBPage = (function () {
           segmented('Measure', MEASURES.map((m) => [m.key, m.title]), state.measure, (v) => rerender(() => { state.measure = v; renderForestAll(); }))) : null,
         any ? h('label', { class: 'check' },
           h('input', { type: 'checkbox', checked: state.scope === 'all', dataset: { fk: 'scope' }, onchange: (ev) => rerender(() => { state.scope = ev.target.checked ? 'all' : 'counted'; renderForestAll(); }) }),
-          `Also show ${all - counted} not counted: partial or post-hoc`) : null);
+          `Also show ${all - counted} not counted`) : null);
     }
 
     function renderForestAll() { renderForestControls(); renderForest(); renderForestTable(); }
@@ -760,8 +771,8 @@ var OBPage = (function () {
           h('div', { class: 'f-title', text: m.title }), h('div', { class: 'f-unit', text: m.unit }),
           h('div', { class: 'f-dir' }, h('span', { text: `← ${m.dir[0]}` }), h('span', { text: `${m.dir[1]} →` })),
           // Stacked, every group carries its own ticks; so does a measure scaled per suite, at any width.
-          m.perSuite ? h('span', { class: 'f-c f-own', style: { width: `${pw}px`, 'min-height': '20px' }, text: 'one scale per group' })
-            : stacked ? (panels.some((o) => o.perSuite) ? blank(20) : null) : cell(m, scales[m.key], null, 20, { ticks: true }))));
+          m.perSuite ? h('span', { class: 'f-c f-own', style: { width: `${pw}px`, 'min-height': `${stacked ? 23 : 20}px` }, text: 'one scale per group' })
+            : stacked ? (panels.some((o) => o.perSuite) ? blank(23) : null) : cell(m, scales[m.key], null, 20, { ticks: true }))));
 
       const body = groups.map(({ x, g, title, rows: list }) => {
         const mixed = mixedHarness(list.map((r) => r.pair));
@@ -897,7 +908,8 @@ var OBPage = (function () {
 
     /** One table: a header that names each column once, with the scale of its track, and a row per configuration. */
     function levelTable(x, rows, { lead, caption, max, judge = true }) {
-      const span = String(judge ? 6 : 5);
+      const same = sharedResolved(rows);
+      const span = String(4 + (judge ? 1 : 0) + (same ? 0 : 1));
       const rounds = roundLabels(rows);
       setTrack(100);
       const hn = harnessNotes(rows);
@@ -923,7 +935,7 @@ var OBPage = (function () {
         out.push(h('tr', { class: `row ${e.mode}${open ? ' open' : ''}`, onclick: (ev) => { if (!ev.target.closest('a, button')) toggle(); } },
           h('th', { scope: 'row', class: 'c-cfg' }, h('span', { class: 'cfg' }, modeGlyph(e.mode), h('span', {}, cfgName(e, { tail: false }),
             notes.length ? h('span', { class: 'notes' }, notes) : null))),
-          h('td', {}, resolvedCell(e)), judge ? h('td', {}, judgeCell(e, rounds)) : null, h('td', {}, costCell(e, max)),
+          same ? null : h('td', {}, resolvedCell(e)), judge ? h('td', {}, judgeCell(e, rounds)) : null, h('td', {}, costCell(e, max)),
           h('td', { class: 'c-runs' }, h('b', { text: String(e.runs) }), h('small', { text: `${e.trials_per_task.min === e.trials_per_task.max ? e.trials_per_task.min : `${e.trials_per_task.min}–${e.trials_per_task.max}`} per task` })),
           h('td', { class: 'c-more' },
             h('button', { type: 'button', class: 'expander', 'aria-expanded': String(open), 'aria-controls': id, 'aria-label': `${cfgText(e)}: ${open ? 'hide' : 'show'} the detail`, dataset: { fk: `row:${e.entry}` }, onclick: toggle },
@@ -933,12 +945,14 @@ var OBPage = (function () {
       });
       return h('div', { class: 'tbl' },
         h('div', { class: 'tbl-head' }, h('h4', { text: caption }),
-          h('p', { class: 'muted tbl-scale', 'aria-hidden': 'true', text: `Scales: 0–100%${judge ? ' · 0–10' : ''} · $0–${usd(max)}` }),
-          said.length || hn.common ? h('p', { class: 'muted' }, said.length ? ['Every row: ', said.map(flagLabel).join(' · '), '. '] : null, hn.common ? `Run in ${hn.common} unless noted.` : null) : null),
+          h('p', { class: 'muted tbl-scale', 'aria-hidden': 'true', text: `Scales: ${[same ? null : '0–100%', judge ? '0–10' : null, `$0–${usd(max)}`].filter(Boolean).join(' · ')}` }),
+          same || said.length || hn.common ? h('p', { class: 'muted' },
+            same || said.length ? ['Every row: ', same ? [h('b', { text: same.value }), ` of tasks resolved (${same.range})`] : null, same && said.length ? ' · ' : null, said.map(flagLabel).join(' · '), '. '] : null,
+            hn.common ? `Run in ${hn.common} unless noted.` : null) : null),
         h('div', { class: 'table-scroll' }, h('table', { class: 'levels lb' },
           h('thead', {}, h('tr', {},
             h('th', { scope: 'col', class: 'c-cfg', text: 'Configuration' }),
-            h('th', { scope: 'col' }, levelHead('Tasks resolved', ['0', '50', '100%'])),
+            same ? null : h('th', { scope: 'col' }, levelHead('Tasks resolved', ['0', '50', '100%'])),
             judge ? h('th', { scope: 'col' }, levelHead('Judge score', ['0', '5', '10'])) : null,
             h('th', { scope: 'col' }, levelHead('Cost per run', ['$0', usd(max)])),
             h('th', { scope: 'col', class: 'c-runs', text: 'Runs' }),
@@ -1165,7 +1179,7 @@ var OBPage = (function () {
     modelName, cfgParts, cfgText, harness, mixedHarness, harnessNotes, labelText, isPosthocSuite, shortName, unitShort, roundLabels,
     isTie, statusOf, STATUS_WORD, headline, answerParts, answerText, exemplar,
     niceStep, symScale, MEASURES, ROLES, effect, forestGroups, forestRows, tally, forestScales, suiteScale, labelledTicks, isCounted, markGeom, effectText, forestTipRows, caveats,
-    sharedFlags, rowFlags, mainRows, otherRows, costScaleMax, costBar, costSegments, taskOrder, cellState,
+    sharedResolved, sharedFlags, rowFlags, mainRows, otherRows, costScaleMax, costBar, costSegments, taskOrder, cellState,
     init,
   };
 })();
