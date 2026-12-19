@@ -695,7 +695,7 @@ var OBPage = (function () {
       const labelW = stacked ? 0 : Math.round(Math.min(340, Math.max(270, W * 0.3)));
       const gap = phone ? 0 : 20;
       const pw = Math.floor((W - labelW) / panels.length) - gap;
-      const pad = 20, ROW = 34;
+      const pad = 24, ROW = 34;
       const lines = (sc) => s('svg', { class: 'f-lines', viewBox: `0 0 ${pw} 10`, preserveAspectRatio: 'none', 'aria-hidden': 'true' },
         sc.ticks.map((t) => s('path', { class: t === sc.zero ? 'f-zero' : 'f-grid', d: `M${px(sc.x(t))} 0V10` })));
       // Fitted to the counted comparisons with this baseline: showing the uncounted ones moves no mark.
@@ -731,9 +731,8 @@ var OBPage = (function () {
         if (g.off) {
           // The estimate lies beyond the axis: its value is written at the edge it left by.
           anyCut = true;
-          if (e.status === 'none') anyOne = true;
           // With no interval to carry one, or an interval that lies wholly past the edge, the arrow is drawn here.
-          if (!g.ci || g.ci[1] <= g.ci[0]) svg.append(s('path', { class: `f-arrow m-${cls}`, d: g.off === 'l' ? `M${px(g.x) - 2} ${y}l7 -4.5v9z` : `M${px(g.x) + 2} ${y}l-7 -4.5v9z` }));
+          if (!g.ci || g.ci[1] <= g.ci[0]) svg.append(s('path', { class: `f-arrow m-${cls}`, d: g.off === 'l' ? `M${px(g.x) - 9} ${y}l7 -4.5v9z` : `M${px(g.x) + 9} ${y}l-7 -4.5v9z` }));
           svg.append(s('text', { class: 'f-off', x: g.off === 'l' ? px(g.x) + 12 : px(g.x) - 12, y: y - 7, 'text-anchor': g.off === 'l' ? 'start' : 'end' }, m.fmt(e.v)));
         } else {
           // One common task gives an estimate and no interval: a small point, not the ring of "not distinguishable".
@@ -752,7 +751,8 @@ var OBPage = (function () {
           h('div', { class: 'f-title', text: m.title }), h('div', { class: 'f-unit', text: m.unit }),
           h('div', { class: 'f-dir' }, h('span', { text: `← ${m.dir[0]}` }), h('span', { text: `${m.dir[1]} →` })),
           // Stacked, every group carries its own ticks; so does a measure scaled per suite, at any width.
-          stacked ? null : m.perSuite ? h('span', { class: 'f-c f-own', style: { width: `${pw}px`, 'min-height': '20px' }, text: 'one scale per suite' }) : cell(m, scales[m.key], null, 20, { ticks: true }))));
+          m.perSuite ? h('span', { class: 'f-c f-own', style: { width: `${pw}px`, 'min-height': '20px' }, text: 'one scale per suite' })
+            : stacked ? (panels.some((o) => o.perSuite) ? blank(20) : null) : cell(m, scales[m.key], null, 20, { ticks: true }))));
 
       const body = groups.map(({ x, g, title, rows: list }) => {
         const mixed = mixedHarness(list.map((r) => r.pair));
