@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Redesigned the [results page](site/index.html): it opens with the answer and one worked example, then every pair-versus-single comparison on one chart, then one table and task grid per suite. The scatter chart, filters and sorting are gone.
 - Split [planner cost by phase and token type](analysis/planner-cost/README.md) for 521 pair runs. Reading before the first handoff takes most of it.
 - Tested [Astra 6.3 with Luna and Terra](docs/reports/2026-12-19-astra-executors/README.md) on 12 and four SWE-rebench tasks respectively.
 - Added a [results page](site/index.html): the leaderboard as one self-contained HTML file with charts, built by `npm run build:site` and checked by `npm run check:site` and CI. A workflow publishes it to [GitHub Pages](https://josemanosalvas.github.io/orchestrator-bench/) on each push to `main`.

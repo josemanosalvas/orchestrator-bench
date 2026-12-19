@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orchestrator-Bench results</title>
-<meta name="description" content="Results of Orchestrator-Bench: can a planner model paired with a smaller executor model beat one model working alone on agentic coding tasks? Every rate with its 95% interval, every configuration with its flags.">
+<meta name="description" content="Results of Orchestrator-Bench: can a large planner model paired with a smaller executor model outperform a single large model on agentic coding tasks? Every difference with its 95% interval, suite by suite.">
 <script>
   // Apply a stored theme before the first paint. The toggle in page.js writes it.
   try { var t = localStorage.getItem('ob-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
@@ -14,164 +14,111 @@
 </style>
 </head>
 <body>
-<a class="skip" href="#leaderboard">Skip to the leaderboard</a>
+<a class="skip" href="#comparisons">Skip to the results</a>
 
 <header class="bar">
   <div class="bar-in">
     <a class="brand" href="#top" aria-label="Orchestrator-Bench, top of the page">
-      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#db2777"/><text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">OB</text></svg>
-      <span>Orchestrator-Bench</span>
+      <svg class="mark" viewBox="0 0 28 16" width="28" height="16" aria-hidden="true"><path d="M13 8h7"/><circle cx="7.5" cy="8" r="6"/><circle cx="22.5" cy="8" r="3.5"/></svg>
+      <span class="brand-name">Orchestrator-Bench</span>
     </a>
-    <nav class="nav cue" aria-label="Sections" data-sk="nav">
-      <a href="#leaderboard">Leaderboard</a>
-      <a href="#pair-vs-single">Pair vs single</a>
-      <a href="#cost">Cost</a>
-      <a href="#tasks">Tasks</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#top">Answer</a>
+      <a href="#comparisons">Comparisons</a>
+      <a href="#suites">Suites</a>
       <a href="#method">Method</a>
     </nav>
     <div class="bar-end">
       <a class="gh" id="gh-link" href="#">GitHub</a>
       <button type="button" class="theme" id="theme-toggle" aria-label="Switch colour theme">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
-        <span id="theme-label">Theme</span>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
       </button>
     </div>
   </div>
 </header>
 
 <main id="top">
-  <section class="opening" aria-labelledby="title">
-    <div class="open-text">
-      <h1 id="title">Can a large–small pair outperform a single large model?</h1>
-      <p class="meta" id="meta-line"></p>
-      <p class="verdict" id="verdict"></p>
-      <div class="answer" role="region" aria-labelledby="answer-h">
-        <h2 class="answer-h" id="answer-h">Pair against each of its models alone</h2>
-        <ul class="answer-lines" id="answer-lines"></ul>
-        <p class="answer-scope" id="answer-scope"></p>
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow" id="meta-line"></p>
+        <h1 id="title">Can a large–small pair outperform a single large model?</h1>
+        <p class="answer" id="answer"></p>
       </div>
-      <p class="provenance" id="provenance"></p>
-      <p class="warn-link"><a id="limitations-link" href="#known-limitations">Limitations to read before quoting a number</a></p>
+
+      <!-- How a run works, in the glyphs and the three measure names the rest of the page uses. -->
+      <figure class="how" aria-labelledby="how-cap">
+        <figcaption class="label" id="how-cap">What is compared</figcaption>
+        <div class="lane">
+          <span class="lane-name"><svg class="glyph" viewBox="0 0 26 12" width="26" height="12" aria-hidden="true"><circle class="g-single" cx="6" cy="6" r="4.5"/></svg>Single</span>
+          <span class="end">task</span><span class="arrow" aria-hidden="true"></span>
+          <span class="box grow">one model plans and edits</span><span class="arrow" aria-hidden="true"></span>
+          <span class="end">patch</span>
+        </div>
+        <div class="lane">
+          <span class="lane-name"><svg class="glyph" viewBox="0 0 26 12" width="26" height="12" aria-hidden="true"><path class="g-link" d="M10 6h8"/><circle class="g-pair" cx="6" cy="6" r="4.5"/><circle class="g-pair" cx="21" cy="6" r="3"/></svg>Pair</span>
+          <span class="end">task</span><span class="arrow" aria-hidden="true"></span>
+          <span class="mid"><span class="box grow pair"><b>planner</b> plans</span><span class="arrow" aria-hidden="true"></span><span class="box grow pair"><b>executor</b> edits</span></span><span class="arrow" aria-hidden="true"></span>
+          <span class="end">patch</span>
+        </div>
+      </figure>
     </div>
-    <figure class="schematic">
-      <figcaption id="sch-cap">What is compared</figcaption>
-      <!-- The two modes, drawn with the glyphs and colours the tables and charts use. -->
-      <svg viewBox="0 0 360 226" role="img" aria-labelledby="sch-cap sch-desc">
-        <desc id="sch-desc">Single model: a task goes to one model, which reads, plans and edits, and produces a patch. Pair: a task goes to a planner model, which reads and writes a plan; an executor model edits and produces a patch. Every patch is graded by the task's own tests and costed from token usage; where judged, it is also scored by blind model judges.</desc>
-        <circle class="g-single" cx="5" cy="7" r="4"/>
-        <text class="sch-mode" x="16" y="11">Single model</text>
-        <rect class="sch-box" x="0.5" y="18.5" width="38" height="26" rx="4"/><text class="sch-t" x="19.5" y="35" text-anchor="middle">task</text>
-        <path class="sch-arrow" d="M38.5 31.5H46"/><path class="sch-head" d="M50 31.5l-5 -3v6z"/>
-        <rect class="sch-box" x="50.5" y="18.5" width="236" height="26" rx="4"/>
-        <circle class="g-single" cx="63" cy="31.5" r="4"/>
-        <text class="sch-t" x="74" y="35">one model reads, plans and edits</text>
-        <path class="sch-arrow" d="M286.5 31.5H294"/><path class="sch-head" d="M298 31.5l-5 -3v6z"/>
-        <rect class="sch-box" x="298.5" y="18.5" width="44" height="26" rx="4"/><text class="sch-t" x="320.5" y="35" text-anchor="middle">patch</text>
 
-        <line class="g-link" x1="8" y1="64" x2="16" y2="64"/><rect class="g-pair" x="1" y="60" width="8" height="8" rx="1"/><rect class="g-pair" x="15" y="61.5" width="5" height="5" rx="0.75"/>
-        <text class="sch-mode" x="28" y="68">Pair</text>
-        <rect class="sch-box" x="0.5" y="76.5" width="38" height="36" rx="4"/><text class="sch-t" x="19.5" y="98" text-anchor="middle">task</text>
-        <path class="sch-arrow" d="M38.5 94.5H46"/><path class="sch-head" d="M50 94.5l-5 -3v6z"/>
-        <rect class="sch-box" x="50.5" y="76.5" width="128" height="36" rx="4"/>
-        <rect class="g-pair" x="59" y="90.5" width="8" height="8" rx="1"/>
-        <text class="sch-t" x="74" y="91">planner reads,</text><text class="sch-t" x="74" y="105">writes a plan</text>
-        <path class="sch-arrow" d="M178.5 94.5H186"/><path class="sch-head" d="M190 94.5l-5 -3v6z"/>
-        <rect class="sch-box" x="190.5" y="76.5" width="96" height="36" rx="4"/>
-        <rect class="g-pair" x="199.5" y="92" width="5" height="5" rx="0.75"/>
-        <text class="sch-t" x="211" y="91">executor</text><text class="sch-t" x="211" y="105">edits</text>
-        <path class="sch-arrow" d="M286.5 94.5H294"/><path class="sch-head" d="M298 94.5l-5 -3v6z"/>
-        <rect class="sch-box" x="298.5" y="76.5" width="44" height="36" rx="4"/><text class="sch-t" x="320.5" y="98" text-anchor="middle">patch</text>
+    <div class="tally" id="tally"></div>
+    <p class="answer-note" id="answer-note"></p>
 
-        <path class="sch-arrow" d="M342.5 31.5H352.5V130M342.5 94.5H352.5"/><path class="sch-head" d="M352.5 135l-3 -5h6z"/>
-        <rect class="sch-shared" x="0.5" y="135.5" width="359" height="88" rx="4"/>
-        <text class="sch-t sch-muted" x="12" y="152">Every patch, from either mode, is</text>
-        <rect class="sch-bullet" x="12" y="164" width="4" height="4"/><text class="sch-t" x="22" y="168">graded by the task’s own tests: resolved or not</text>
-        <rect class="sch-bullet" x="12" y="180" width="4" height="4"/><text class="sch-t" x="22" y="184">costed from token usage at list prices</text>
-        <rect class="sch-bullet" x="12" y="196" width="4" height="4"/><text class="sch-t" x="22" y="200">scored 0–10 by blind model judges,</text>
-        <text class="sch-t sch-muted" x="22" y="214" id="sch-judged">where judged</text>
-      </svg>
+    <figure class="exhibit" id="exhibit" aria-labelledby="exhibit-cap">
+      <figcaption class="fig-head"><span class="fig-title" id="exhibit-cap"></span></figcaption>
+      <div id="exhibit-body"></div>
+    </figure>
+
+    <p class="stats" id="stats"></p>
+  </section>
+
+  <section id="comparisons" class="sec" aria-labelledby="cmp-h">
+    <div class="sec-head">
+      <div>
+        <h2 id="cmp-h">Every comparison</h2>
+        <p class="sec-sub" id="cmp-sub"></p>
+      </div>
+      <div class="controls" id="forest-controls"></div>
+    </div>
+    <figure class="fig" id="forest-fig" aria-labelledby="cmp-h">
+      <div class="legend" id="forest-legend"></div>
+      <div id="forest"></div>
+      <details class="more" id="forest-table-wrap"><summary>Show as a table</summary><div class="table-scroll" id="forest-table"></div></details>
+      <details class="more" id="forest-missing"><summary id="forest-missing-sum"></summary><ul class="plain" id="forest-missing-list"></ul></details>
     </figure>
   </section>
 
-  <section id="leaderboard" class="sec" aria-labelledby="leaderboard-h">
+  <section id="suites" class="sec" aria-labelledby="suites-h">
     <div class="sec-head">
-      <h2 id="leaderboard-h">Leaderboard</h2>
-      <p class="sec-sub">Each suite is ranked separately. Suites are never pooled.</p>
+      <div>
+        <h2 id="suites-h">Results by suite</h2>
+        <p class="sec-sub">Each suite stands on its own. Suites are never pooled.</p>
+      </div>
     </div>
-    <div class="suite-bar cue" id="suite-bar" data-sk="suite-bar"></div>
-    <div class="suite-info" id="suite-info"></div>
-    <div class="controls" id="lb-controls"></div>
-    <p class="sr" id="lb-live" aria-live="polite"></p>
-    <div id="lb-tables"></div>
-  </section>
-
-  <section id="pair-vs-single" class="sec" aria-labelledby="pvs-h">
-    <div class="sec-head">
-      <h2 id="pvs-h">Pair versus each model alone</h2>
-      <p class="sec-sub">Each pair minus its planner alone and its executor alone, on the tasks both ran.</p>
+    <div class="suite-bar" id="suite-bar" role="tablist" aria-label="Suite"></div>
+    <div id="suite-panel" role="tabpanel" tabindex="-1">
+      <div class="suite-head" id="suite-head"></div>
+      <p class="sr" id="suite-live" aria-live="polite"></p>
+      <div id="suite-tables"></div>
+      <div id="suite-grid"></div>
     </div>
-    <div class="controls" id="forest-controls"></div>
-    <figure class="fig" id="forest-fig">
-      <figcaption class="fig-top"><span class="fig-no">Figure 1</span> <span id="forest-title">Pair minus single, with 95% intervals</span></figcaption>
-      <div class="forest-legend legend" id="forest-legend"></div>
-      <div class="forest-scroll cue" id="forest" data-sk="forest"></div>
-      <details class="read"><summary>How to read</summary><ul class="bullets" id="forest-read"></ul></details>
-    </figure>
-    <details class="disclosure" id="forest-table-wrap"><summary>Figure 1 as a table</summary><div class="table-scroll cue" id="forest-table" data-sk="forest-table"></div></details>
-    <details class="disclosure" id="no-baseline"><summary id="no-baseline-sum">Comparisons without a baseline</summary><ul class="plain" id="no-baseline-list"></ul></details>
-  </section>
-
-  <section id="cost" class="sec" aria-labelledby="cost-h">
-    <div class="sec-head">
-      <h2 id="cost-h">Cost and resolved rate</h2>
-      <p class="sec-sub">Costs are estimated at list prices.</p>
-    </div>
-    <div class="controls" id="scatter-controls"></div>
-    <figure class="fig" id="scatter-fig">
-      <figcaption class="fig-top"><span class="fig-no">Figure 2</span> <span id="scatter-title"></span></figcaption>
-      <div class="legend" id="scatter-legend"></div>
-      <div class="scatter" id="scatter"></div>
-      <p class="fig-note" id="scatter-note"></p>
-      <details class="read"><summary>How to read</summary><p>Each mark is a configuration, and the whisker is its 95% interval. Numbers are leaderboard ranks, keyed beside the chart. A line joins a pair to its planner alone (solid) or its executor alone (dashed). Hollow marks are unranked: compare only matching letters.</p></details>
-    </figure>
-  </section>
-
-  <section id="tasks" class="sec" aria-labelledby="tasks-h">
-    <div class="sec-head">
-      <h2 id="tasks-h">Tasks</h2>
-    </div>
-    <div class="controls" id="grid-controls"></div>
-    <figure class="fig">
-      <figcaption class="fig-top"><span class="fig-no">Figure 3</span> <span id="grid-title"></span></figcaption>
-      <div class="legend" id="grid-legend"></div>
-      <div id="grid"></div>
-      <details class="read"><summary>How to read</summary><p>One cell per task and configuration, one mark per trial. Columns are grouped by the task’s upstream owner. Arrow keys move between cells.</p></details>
-    </figure>
   </section>
 
   <section id="method" class="sec" aria-labelledby="method-h">
     <div class="sec-head">
-      <h2 id="method-h">Method</h2>
+      <div><h2 id="method-h">Method and limitations</h2></div>
     </div>
-    <ul class="bullets" id="how-to-read"></ul>
-    <div class="method">
-      <details class="disclosure"><summary>Statistics</summary><ul class="bullets" id="stats-brief"></ul></details>
-      <details class="disclosure"><summary>Flags</summary><dl class="flag-legend" id="flag-legend"></dl></details>
-      <details class="disclosure"><summary>Not in the leaderboard</summary><ul class="bullets" id="excluded"></ul></details>
-      <details class="disclosure"><summary>Sources in the repository</summary><ul class="bullets" id="repo-links"></ul></details>
-    </div>
-    <div class="limits-block" id="known-limitations" tabindex="-1">
-      <h3>Known limitations</h3>
-      <p class="sec-sub">They apply to every row. From <a id="limits-src" href="#">docs/limitations.md</a>.</p>
-      <div class="limits" id="known-limits"></div>
-    </div>
+    <div class="method" id="method-list"></div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="foot-in">
-    <p>Code and records under the <a id="licence-link" href="#">MIT licence</a>. To cite the benchmark, use <a id="cite-link" href="#">CITATION.cff</a> and the version number.</p>
-    <p class="mono" id="generated"></p>
+    <p>Code and records on <a id="repo-link" href="#">GitHub</a> under the <a id="licence-link" href="#">MIT licence</a>. Cite with <a id="cite-link" href="#">CITATION.cff</a> and the version number.</p>
+    <p class="muted" id="generated"></p>
   </div>
 </footer>
 
