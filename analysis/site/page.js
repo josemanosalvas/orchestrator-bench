@@ -464,6 +464,8 @@ var OBPage = (function () {
     }
     /** The dot of an outcome: filled in its colour when the interval excludes zero, a ring when it does not. */
     const differs = (status) => status === 'fav' || status === 'unfav';
+    /** A value as nodes: its bracketed interval never breaks across lines. */
+    const valueNodes = (text) => { const i = text.indexOf(' ['), j = text.indexOf(']', i); return i < 0 || j < 0 ? text : [text.slice(0, i), ' ', h('span', { class: 'nw', text: text.slice(i + 1, j + 1) }), text.slice(j + 1)]; };
     /** The class of a mark: the outcome's colour for a counted comparison, grey (filled when the interval excludes zero) for the others. */
     const markClass = (status, counted = true) => (!differs(status) ? 'nd' : counted ? status : 'nc');
     const statusDot = (status, counted = true, size = 10) => (status === 'tie'
@@ -532,7 +534,7 @@ var OBPage = (function () {
     // The width of a track: wider in the opening example than in the tables, narrower on a phone.
     let trackW = 120;
     const TRACK_W = () => trackW;
-    const setTrack = (w) => { trackW = PHONE.matches ? 96 : NARROW.matches ? 180 : COMPACT.matches ? 68 : w; };
+    const setTrack = (w) => { trackW = PHONE.matches ? 96 : NARROW.matches ? Math.max(180, Math.min(520, window.innerWidth - 420)) : COMPACT.matches ? 68 : w; };
     /** Tick labels over a track: "0 50 100". */
     const trackTicks = (labels) => h('span', { class: 'ticks', 'aria-hidden': 'true', style: { width: `${TRACK_W()}px` } }, labels.map((t) => h('span', { text: t })));
     /** A dot on a 0-to-`max` track, with its 95% interval when there is one. */
@@ -561,7 +563,7 @@ var OBPage = (function () {
       const w = max > 0 ? Math.max(2, (e.mean_cost_usd / max) * 100) : 0;
       return h('span', { class: 'cell', 'data-label': 'Cost per run' },
         h('span', { class: 'num' }, h('b', { text: usd(e.mean_cost_usd) })),
-        h('span', { class: 'bar-rail', style: { width: `${TRACK_W()}px` }, 'aria-hidden': 'true' },
+        h('span', { class: 'bar-rail', style: { width: `${TRACK_W() - 12}px` }, 'aria-hidden': 'true' },
           h('span', { class: 'bar-fill', style: { width: `${w.toFixed(1)}%` } },
             (segs.length ? segs : [{ key: 'solo', share: 1 }]).map((p) => h('span', { class: `seg seg-${p.key}`, style: { 'flex-grow': String(p.share) } })))));
     }
@@ -590,7 +592,7 @@ var OBPage = (function () {
             h('span', { class: 'tl-role' }, h('span', { class: 'tl-pre', text: 'A pair against ' }), `its ${r.role}`),
             r.cells.map((c) => h('span', { class: 'tl-cell', 'data-label': MEASURES.find((m) => m.key === c.key).title },
               c.n ? h('span', { class: 'tl-marks' }, c.marks.map(mark)) : null,
-              h('span', { class: 'tl-said' }, !c.n ? MEASURES.find((m) => m.key === c.key).none : c.said.length ? c.said.map((x, i) => [i ? ' · ' : null, h('b', { text: String(x.k) }), ` ${x.w}`]) : 'none differ'))),
+              h('span', { class: 'tl-said' }, !c.n ? MEASURES.find((m) => m.key === c.key).none : c.said.length ? c.said.map((x, i) => [i ? ' · ' : null, h('b', { text: String(x.k) }), ` of ${c.n} ${x.w}`]) : `none of ${c.n} differ`))),
           ])),
         h('p', { class: 'legend tl-legend', 'aria-hidden': 'true' },
           h('span', { class: 'k' }, statusDot('fav'), 'favours the pair'), h('span', { class: 'k' }, statusDot('unfav'), 'against the pair'), h('span', { class: 'k' }, statusDot('nd'), 'not distinguishable'),
@@ -768,7 +770,7 @@ var OBPage = (function () {
         h('div', { class: 'tip-s' }, `against ${cfgText(r.base)} alone · ${title} · ${plural(r.c.common_tasks, 'common task')}`),
         h('table', { class: 'tip-t' }, forestTipRows(r).map((t) => h('tr', {},
           h('th', { scope: 'row' }, t.status ? statusDot(t.status, isCounted(r.c)) : null, t.title),
-          h('td', {}, h('b', { text: t.value }), t.levels ? h('small', { text: t.levels }) : null)))),
+          h('td', {}, h('b', {}, valueNodes(t.value)), t.levels ? h('small', { text: t.levels }) : null)))),
         tags.length ? h('div', { class: 'tip-s', text: cap(tags.map((t) => t.text).join('; ')) }) : null,
       ];
     }
@@ -778,7 +780,7 @@ var OBPage = (function () {
       const val = (m, r) => {
         const e = effect(m.key, r.c);
         if (!e) return h('td', { class: 'muted', text: m.none });
-        return h('td', {}, h('span', { class: 'v' }, statusDot(e.status, isCounted(r.c)), effectText(m, e)), h('small', { text: STATUS_WORD[e.status] }));
+        return h('td', {}, h('span', { class: 'v' }, statusDot(e.status, isCounted(r.c)), h('span', {}, valueNodes(effectText(m, e)))), h('small', { text: STATUS_WORD[e.status] }));
       };
       fill($('forest-table'), h('table', { class: 'data' },
         h('thead', {}, h('tr', {}, ['Suite', 'Pair', 'Single model', 'Tasks', ...MEASURES.map((m) => `${m.title}, ${m.unit}`)].map((t) => h('th', { scope: 'col', text: t })))),
@@ -788,9 +790,9 @@ var OBPage = (function () {
           h('td', { class: 'n', text: String(r.c.common_tasks) }),
           MEASURES.map((m) => val(m, r)))))));
 
-      const missing = SUITES.flatMap((x) => x.comparisons.filter((c) => !c.baseline && (state.scope === 'all' || c.pair_ranked)).map((c) => ({ x, c, pair: x.entries.find((e) => e.entry === c.pair) })));
+      const missing = SUITES.flatMap((x) => x.comparisons.filter((c) => !c.baseline && c.baseline_role === state.role && (state.scope === 'all' || c.pair_ranked)).map((c) => ({ x, c, pair: x.entries.find((e) => e.entry === c.pair) })));
       $('forest-missing').hidden = !missing.length;
-      fill($('forest-missing-sum'), `${plural(missing.length, 'pair')} without a matching single-model run`);
+      fill($('forest-missing-sum'), `${plural(missing.length, 'pair')} with no run of ${missing.length === 1 ? 'its' : 'their'} ${state.role}`);
       fill($('forest-missing-list'), missing.map(({ x, c, pair }) => h('li', {}, h('b', { text: shortName(x) }), ` · ${pair ? cfgText(pair) : c.pair} · needs ${c.wanted}`)));
     }
 
@@ -899,6 +901,7 @@ var OBPage = (function () {
       });
       return h('div', { class: 'tbl' },
         h('div', { class: 'tbl-head' }, h('h4', { text: caption }),
+          h('p', { class: 'muted tbl-scale', 'aria-hidden': 'true', text: `Scales: 0–100%${judge ? ' · 0–10' : ''} · $0–${usd(max)}` }),
           said.length || hn.common ? h('p', { class: 'muted' }, said.length ? ['Every row: ', said.map(flagLabel).join(' · '), '. '] : null, hn.common ? `Run in ${hn.common} unless noted.` : null) : null),
         h('div', { class: 'table-scroll' }, h('table', { class: 'levels lb' },
           h('thead', {}, h('tr', {},
@@ -919,8 +922,8 @@ var OBPage = (function () {
       const cmps = x.comparisons.filter((c) => c.pair === e.entry && c.baseline).map((c) => ({ x, c, pair: e, base: x.entries.find((b) => b.entry === c.baseline) }));
       return h('div', { class: 'detail' },
         dl('Tasks resolved', [
-          ['Average over tasks', `${pct(r.value)} [${pctRange(r.ci95)}]`],
-          pct(rr.value) !== pct(r.value) || pctRange(rr.ci95) !== pctRange(r.ci95) ? ['Share of runs', `${pct(rr.value)} [${pctRange(rr.ci95)}]`] : null,
+          ['Average over tasks', valueNodes(`${pct(r.value)} [${pctRange(r.ci95)}]`)],
+          pct(rr.value) !== pct(r.value) || pctRange(rr.ci95) !== pctRange(r.ci95) ? ['Share of runs', valueNodes(`${pct(rr.value)} [${pctRange(rr.ci95)}]`)] : null,
           ['Resolved runs', `${e.resolved_runs} of ${e.runs}`],
           ['Tasks', e.coverage],
           e.score != null ? ['Mean test score', e.score.toFixed(3)] : null,
@@ -945,7 +948,7 @@ var OBPage = (function () {
             h('thead', {}, h('tr', {}, ['', ...MEASURES.map((m) => m.title)].map((t) => h('th', { scope: 'col', text: t })))),
             h('tbody', {}, cmps.map((cm) => h('tr', {},
               h('th', { scope: 'row' }, `${cap(cm.c.baseline_role)}: ${cfgText(cm.base)}`, h('small', { text: plural(cm.c.common_tasks, 'common task') })),
-              forestTipRows(cm).map((t) => h('td', { 'data-label': t.title }, h('span', { class: 'v' }, t.status ? statusDot(t.status, isCounted(cm.c)) : null, t.value), h('small', { text: t.levels })))))))) : null);
+              forestTipRows(cm).map((t) => h('td', { 'data-label': t.title }, h('span', { class: 'v' }, t.status ? statusDot(t.status, isCounted(cm.c)) : null, h('span', {}, valueNodes(t.value))), h('small', { text: t.levels })))))))) : null);
     }
 
     function renderSuiteTables(x) {
@@ -1013,14 +1016,16 @@ var OBPage = (function () {
                 c.state === 'some' ? s('path', { class: 'g-miss', d: `M1.5 ${1.5 + size}L${1.5 + size} 1.5V${1.5 + size}z` }) : null]);
           return withTip(svg, tipFor(e, k, t));
         };
+        const seen = new Set(rows.flatMap((e) => order.map((k) => cellState(e.per_task.find((p) => p[0] === k)).state)));
+        const repeats = seen.has('some');
         return h('figure', { class: 'fig grid-fig' },
           h('figcaption', { class: 'fig-head' },
             h('span', { class: 'fig-title' }, title, h('span', { class: 'fig-sub', text: ` · ${plural(order.length, 'task')}, hardest first` })),
             h('span', { class: 'legend' },
-              h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('rect', { class: 'g-ok', x: 1.5, y: 1.5, width: 11, height: 11, rx: 2 })), 'resolved in every trial'),
-              h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('rect', { class: 'g-ok', x: 1.5, y: 1.5, width: 11, height: 11, rx: 2 }), s('path', { class: 'g-miss', d: 'M1.5 12.5L12.5 1.5V12.5z' })), 'in some'),
-              h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('rect', { class: 'g-miss', x: 1.5, y: 1.5, width: 11, height: 11, rx: 2 })), 'in none'),
-              rows.some((e) => e.per_task.length < order.length) ? h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('circle', { class: 'g-unrun', cx: 7, cy: 7, r: 1 })), 'not run') : null)),
+              seen.has('all') ? h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('rect', { class: 'g-ok', x: 1.5, y: 1.5, width: 11, height: 11, rx: 2 })), repeats ? 'resolved in every trial' : 'resolved') : null,
+              repeats ? h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('rect', { class: 'g-ok', x: 1.5, y: 1.5, width: 11, height: 11, rx: 2 }), s('path', { class: 'g-miss', d: 'M1.5 12.5L12.5 1.5V12.5z' })), 'in some') : null,
+              seen.has('none') ? h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('rect', { class: 'g-miss', x: 1.5, y: 1.5, width: 11, height: 11, rx: 2 })), repeats ? 'in none' : 'not resolved') : null,
+              seen.has('unrun') ? h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('circle', { class: 'g-unrun', cx: 7, cy: 7, r: 1 })), 'not run') : null)),
           h('div', { class: 'table-scroll' },
             h('div', { class: 'grid', role: 'table', 'aria-label': `${shortName(x)}: outcome of each task for each configuration`, style: { 'grid-template-columns': `${phone ? '' : `${labelW}px `}${cellsW}px ${tailW}px` } },
               rows.map((e, i) => [

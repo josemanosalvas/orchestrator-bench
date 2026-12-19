@@ -143,7 +143,7 @@ h1 { font-size: 42px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 
 .t-dot { stroke: var(--bg); stroke-width: 1.5; }
 .t-dot.single { fill: var(--single); }
 .t-dot.pair { fill: var(--pair); }
-.bar-rail { flex: none; height: 8px; display: block; }
+.bar-rail { flex: none; height: 8px; display: block; margin: 0 6px; }
 .bar-fill { display: flex; height: 100%; gap: 2px; min-width: 3px; }
 .seg { display: block; height: 100%; border-radius: 2px; }
 .seg-solo { background: var(--single); }
@@ -270,6 +270,9 @@ circle.m-nd { fill: var(--bg); stroke: var(--nd); stroke-width: 1.5; }
 
 .suite-bar { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--rule); position: sticky; top: 52px; z-index: 10; background: var(--bg); scrollbar-width: none; }
 .suite-bar::-webkit-scrollbar { display: none; }
+/* Tabs that run past the edge fade into it; the bar itself stays opaque over what scrolls beneath. */
+.suite-bar button:last-child { margin-right: 40px; }
+.suite-bar::after { content: ""; flex: none; position: sticky; right: 0; width: 40px; margin-left: -40px; background: linear-gradient(to right, transparent, var(--bg)); pointer-events: none; }
 .suite-bar button { border: 0; background: transparent; padding: 10px 14px 9px; cursor: pointer; text-align: left; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; color: var(--ink-2); }
 .suite-bar button:hover { color: var(--ink); }
 .suite-bar button.on { color: var(--ink); border-bottom-color: var(--ink); }
@@ -288,11 +291,14 @@ h3 { font-size: 18px; font-weight: 650; }
 .tbl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin-bottom: 10px; }
 h4 { font-size: 15px; font-weight: 650; }
 .tbl-head p { font-size: 13px; }
+.tbl-scale { display: none; }
 .lb { min-width: 820px; }
 .lb th, .lb td { padding: 10px 0; }
 .lb .c-cfg { min-width: 240px; width: 99%; }
 .cfg-name .r { white-space: nowrap; }
 .lb .cfg-name { font-weight: 500; }
+/* Room between the three measures where the page has it, so each number reads with its own track. */
+@media (min-width: 1281px) { .lb .cell { padding-left: 24px; } }
 .lb .c-runs { text-align: right; padding-left: 22px; white-space: nowrap; line-height: 1.2; }
 .lb .c-runs b { display: block; min-width: 82px; font-weight: 600; font-size: 14.5px; }
 .lb .c-more { text-align: right; padding-left: 8px; width: 34px; }
@@ -358,7 +364,7 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
 .tip-t th, .tip-t td { text-align: left; padding: 5px 0; border-top: 1px solid var(--rule); vertical-align: top; font-weight: 400; }
 .tip-t th { padding-right: 16px; color: var(--ink-2); white-space: nowrap; }
 .tip-t th .dot { margin-right: 6px; vertical-align: -1px; }
-.tip-t td b { display: block; font-weight: 600; white-space: nowrap; }
+.tip-t td b { display: block; font-weight: 600; }
 .tip-t td small { display: block; }
 
 /* ------------------------------------------------------------------ narrower */
@@ -366,6 +372,27 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
 @media (max-width: 1000px) {
   .hero-grid { grid-template-columns: 1fr; gap: 8px; }
   .detail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* The answer's marks: tighter while three columns still fit, then one labelled line per measure. */
+@media (max-width: 1080px) {
+  .tl { grid-template-columns: 160px repeat(3, minmax(0, 1fr)); column-gap: 24px; }
+  .tl-marks { gap: 3px; }
+}
+@media (max-width: 900px) {
+  .tl { grid-template-columns: minmax(0, 1fr); }
+  .tl-h { display: none; }
+  .tl-role { padding: 14px 0 4px; height: auto; }
+  .tl-pre { display: inline; font-weight: 400; color: var(--ink-2); }
+  .tl-role ~ .tl-role { margin-top: 10px; }
+  .tl-role ~ .tl-role ~ .tl-cell { border-top: 0; }
+  .tl-cell { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 0; padding: 7px 0; height: auto; align-items: center; }
+  .tl-cell::before { content: attr(data-label); grid-row: span 2; align-self: start; font-size: 13.5px; color: var(--ink-2); }
+  .tl-marks, .tl-said { grid-column: 2; }
+}
+@media (max-width: 350px) {
+  .tl-cell { grid-template-columns: 104px minmax(0, 1fr); }
+  .tl-marks { gap: 2px; }
+  .tl-marks .dot { width: 11px; height: 11px; }
 }
 /* Narrow: a table row becomes a card (the configuration, then one line per measure), and grid labels sit above their squares. */
 @media (max-width: 1080px) {
@@ -379,11 +406,13 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
   .ex td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--ink-3); }
   .levels > tbody > tr > td:not([colspan]), .levels th[scope="row"] { width: auto; }
   .cell::before { white-space: nowrap; }
-  .cell .track, .cell .bar-rail { margin-left: 4px; }
+  .cell .track { margin-left: 4px; }
+  .cell .bar-rail { margin-left: 10px; }
   .g-label { grid-column: 1 / -1; padding: 8px 0 3px; }
   .g-cells { flex-wrap: wrap; }
   .g-tail { align-self: start; }
   .tbl-head { flex-direction: column; }
+  .tbl-scale { display: block; }
   .lb { min-width: 0; }
   .lb, .lb > tbody, .lb > tbody > tr, .lb > tbody > tr > th, .lb > tbody > tr > td { display: block; }
   .lb > thead { display: none; }
@@ -396,8 +425,6 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
   .detail .data th, .detail .data td { border-top: 0; padding: 3px 0; }
   .detail .data td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--ink-3); }
   .lv-legend { justify-content: flex-start; }
-  .suite-bar { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
-  .suite-bar::after { content: ""; flex: none; width: 36px; }
   .lb .c-cfg { min-width: 0; padding: 0 40px 6px 0; }
   .lb .cell { justify-content: space-between; padding-left: 32px; }
   .lb .cell::before { content: attr(data-label); font-size: 13px; color: var(--ink-3); margin-right: auto; }
@@ -409,7 +436,10 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
   .lb .c-more .expander { position: absolute; right: 0; top: 8px; }
   .set-row th { padding: 18px 0 8px; }
   .detail-row > td { padding: 0 0 14px; }
-  .lb .cell { max-width: 460px; }
+}
+@media (min-width: 721px) and (max-width: 1080px) {
+  .lb .cell { justify-content: flex-start; }
+  .lb .cell::before { width: 110px; margin-right: 0; flex: none; }
 }
 
 @media (max-width: 720px) {
@@ -431,15 +461,6 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
   .ex td::before { grid-row: span 2; font-size: 13px; }
   .ex-diff { grid-column: 2; }
   .how { padding-top: 24px; }
-  .tl { grid-template-columns: minmax(0, 1fr); }
-  .tl-h { display: none; }
-  .tl-role { padding: 14px 0 4px; height: auto; }
-  .tl-pre { display: inline; font-weight: 400; color: var(--ink-2); }
-  .tl-role ~ .tl-role { margin-top: 10px; }
-  .tl-role ~ .tl-role ~ .tl-cell { border-top: 0; }
-  .tl-cell { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 0; padding: 7px 0; height: auto; align-items: center; }
-  .tl-cell::before { content: attr(data-label); grid-row: span 2; align-self: start; font-size: 13.5px; color: var(--ink-2); }
-  .tl-marks, .tl-said { grid-column: 2; }
   .seg-ctl { display: flex; max-width: 100%; }
   .seg-ctl button { white-space: normal; }
   .check { display: flex; }
