@@ -114,7 +114,7 @@ h1 { font-size: 42px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 
 .tl-said { font-size: 13.5px; color: var(--ink-3); white-space: nowrap; }
 .tl-said b { color: var(--ink); font-weight: 650; }
 .tl-legend { margin-top: 14px; font-size: 12.5px; gap: 4px 18px; color: var(--ink-3); }
-.m-size { fill: var(--ink-3); }
+.m-size { fill: var(--ink-2); }
 .answer-note { margin-top: 6px; font-size: 12.5px; color: var(--ink-3); }
 
 .fig-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 14px; }
@@ -510,7 +510,8 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
   .controls { gap: 12px; }
   .ctl { flex-direction: column; align-items: flex-start; gap: 5px; }
   .seg-ctl button { padding: 5px 10px; font-size: 13px; }
-  .suite-bar { top: 52px; margin: 0 calc(-1 * var(--gutter)); padding: 0 calc(var(--gutter) - 10px); }
+  /* No padding on the right: the fade sticks to the padding box, and must reach the edge of the screen. */
+  .suite-bar { top: 52px; margin: 0 calc(-1 * var(--gutter)); padding: 0 0 0 calc(var(--gutter) - 10px); }
   .detail { grid-template-columns: 1fr; padding: 14px; }
 
   .limits, .about { grid-template-columns: 1fr; gap: 2px; }
@@ -639,7 +640,7 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
 
 <footer class="foot">
   <div class="foot-in">
-    <p>Code and records under the <a id="licence-link" href="#">MIT licence</a>. Cite with <a id="cite-link" href="#">CITATION.cff</a> and the version number.</p>
+    <p>Code and records on <a id="repo-link" href="#">GitHub</a> under the <a id="licence-link" href="#">MIT licence</a>. Cite with <a id="cite-link" href="#">CITATION.cff</a> and the version number.</p>
     <p class="muted" id="generated"></p>
   </div>
 </footer>
@@ -741,22 +742,23 @@ var OBPage = (function () {
   const unitShort = (u) => u.replace(/^swebench-pro-/, '').replace(/^long-vague-session\//, 'lvs/');
 
   /**
-   * Short names for the judging rounds behind the scores of the rows shown together (the tables of one task set), by
-   * unit: empty when the judged rows share one round, since then nothing needs telling apart. Scores of different
-   * rounds do not compare.
+   * Names for the judging rounds behind the scores of the rows shown together (the tables of one task set), by unit:
+   * empty when the judged rows share one round, since then nothing needs telling apart. A name is the part of the
+   * unit that differs, as the row's detail prints it. Where the `lead` rows (the first table) share one round, that
+   * round stays unnamed and only the others are named, so showing a second table changes no caption in the first.
+   * Scores of different rounds do not compare.
    */
-  function roundLabels(rows) {
-    const units = [...new Set(rows.map((e) => e.judged?.unit).filter(Boolean))].sort();
+  function roundLabels(rows, lead = []) {
+    const unitsOf = (list) => [...new Set(list.map((e) => e.judged?.unit).filter(Boolean))].sort();
+    const units = unitsOf(rows);
     if (units.length < 2) return new Map();
+    const base = unitsOf(lead);
     let k = 0;
     while (units.every((u) => u[k] !== undefined && u[k] === units[0][k])) k++;
     // Cut at a separator, so "…/r1" and "…/r2" become "R1" and "R2", not "1" and "2".
     while (k > 0 && !/[/\-_ ]/.test(units[0][k - 1])) k--;
-    const rest = units.map((u) => u.slice(k) || u);
-    // A long name keeps its last word ("thinking-screen" is "screen") where the names stay distinct.
-    const last = rest.map((r) => (r.length > 8 ? r.split('-').at(-1) : r));
-    const names = new Set(last).size === rest.length ? last : rest;
-    return new Map(units.map((u, i) => [u, /^r\d+$/.test(names[i]) ? names[i].toUpperCase() : names[i]]));
+    const names = units.map((u) => u.slice(k) || u);
+    return new Map(units.map((u, i) => [u, /^r\d+$/.test(names[i]) ? names[i].toUpperCase() : names[i]]).filter(([u]) => base.length !== 1 || u !== base[0]));
   }
 
   // ---------------------------------------------------------------- outcome of a difference
@@ -777,7 +779,7 @@ var OBPage = (function () {
     fav: 'favours the pair',
     unfav: 'against the pair',
     nd: 'not distinguishable',
-    tie: 'identical on every common task',
+    tie: 'identical on every task',
     none: 'no interval (one common task)',
   };
 
@@ -1221,7 +1223,7 @@ var OBPage = (function () {
     // The width of a track: wider in the opening example than in the tables, narrower on a phone.
     let trackW = 120;
     const TRACK_W = () => trackW;
-    const setTrack = (w) => { trackW = PHONE.matches ? Math.min(96, window.innerWidth - 232) : NARROW.matches ? Math.max(180, Math.min(520, window.innerWidth - 420)) : COMPACT.matches ? 68 : w; };
+    const setTrack = (w) => { trackW = PHONE.matches ? Math.min(96, window.innerWidth - 232) : NARROW.matches ? Math.max(180, Math.min(520, window.innerWidth - 420)) : COMPACT.matches ? Math.round(w * 0.68) : w; };
     /** Tick labels over a track: "0 50 100". */
     const trackTicks = (labels) => h('span', { class: 'ticks', 'aria-hidden': 'true', style: { width: `${TRACK_W()}px` } }, labels.map((t) => h('span', { text: t })));
     /** A dot on a 0-to-`max` track, with its 95% interval when there is one. */
@@ -1259,11 +1261,11 @@ var OBPage = (function () {
             (segs.length ? segs : [{ key: 'solo', share: 1 }]).map((p) => h('span', { class: `seg seg-${p.key}`, style: { 'flex-grow': String(p.share) } })))));
     }
     /** What the marks of a level table mean; the cost split only where a pair is shown. */
-    const levelLegend = ({ pair, scout, cut, rounds }) => [
-      h('span', { class: 'k' }, s('svg', { viewBox: '0 0 30 10', width: 30, height: 10, 'aria-hidden': 'true' }, s('path', { class: 't-ci single', d: 'M3 5H27' }), s('circle', { class: 't-dot single', cx: 15, cy: 5, r: 4 })), '95% interval'),
+    const levelLegend = ({ ci, pair, scout, cut, rounds }) => [
+      !ci ? null : h('span', { class: 'k' }, s('svg', { viewBox: '0 0 30 10', width: 30, height: 10, 'aria-hidden': 'true' }, s('path', { class: 't-ci single', d: 'M3 5H27' }), s('circle', { class: 't-dot single', cx: 15, cy: 5, r: 4 })), '95% interval'),
       pair ? h('span', { class: 'k' }, 'cost per run:', scout ? [h('span', { class: 'key seg-scout' }), 'scout'] : null, h('span', { class: 'key seg-planner' }), 'planner', h('span', { class: 'key seg-executor' }), 'executor') : null,
       cut ? h('span', { class: 'k' }, h('span', { class: 'key key-cut bar-fill cut' }, h('span', { class: 'seg seg-solo', style: { 'flex-grow': '1' } })), 'longer than the scale') : null,
-      rounds.length ? h('span', { class: 'k', text: `${rounds.join(', ')}: separate judging rounds` }) : null,
+      rounds.length ? h('span', { class: 'k', text: rounds.length > 1 ? `${rounds.join(', ')}: separate judging rounds` : `${rounds[0]}: a separate judging round` }) : null,
     ];
     const levelHead = (title, ticks) => h('span', { class: 'cell head' }, h('span', { class: 'num', text: title }), ticks ? trackTicks(ticks) : h('span', { class: 'ticks', style: { width: `${TRACK_W()}px` } }));
 
@@ -1324,6 +1326,7 @@ var OBPage = (function () {
       fill($('stats'), [[T.counted_runs, 'runs'], [T.distinct_configurations, 'configurations'], [T.suites - T.posthoc_subsets, 'suites'], T.posthoc_subsets ? [T.posthoc_subsets, T.posthoc_subsets === 1 ? 'post-hoc subset' : 'post-hoc subsets'] : null, [T.tasks, 'tasks'], [T.judgements, 'blind judgements']]
         .filter(Boolean).map(([n, label], i) => [i ? ' · ' : null, h('span', { class: 'nw', text: `${n.toLocaleString('en')} ${label}` })]));
       $('gh-link').href = REPO;
+      $('repo-link').href = REPO;
       $('licence-link').href = blob('LICENSE');
       $('cite-link').href = blob('CITATION.cff');
       fill($('generated'), `Generated by ${DATA.generated_by} from the records. No request leaves this page.`);
@@ -1576,20 +1579,29 @@ var OBPage = (function () {
     function levelTable(x, rows, { lead, caption, max, rounds, judge = true }) {
       const same = sharedResolved(rows);
       const span = String(4 + (judge ? 1 : 0) + (same ? 0 : 1));
-      setTrack(100);
+      // A table with a measure fewer gives that room to the tracks it has, not to a gap after the names.
+      setTrack(judge && !same ? 100 : 200);
       const hn = harnessNotes(rows);
       const shared = sharedFlags(rows);
       const sets = new Map((x.task_sets.find((g) => g.id === rows[0]?.task_set)?.partial_task_sets ?? []).map((p) => [p.label, p]));
       let lastSet = null;
       const oneSet = new Set(rows.map((e) => e.partial_task_set)).size === 1;
       const said = shared.filter((code) => !STATED_FLAGS.has(code) && !(code === 'posthoc' && isPosthocSuite(x)));
+      const headed = (label) => lead === 'set' && sets.size > 0 && !(oneSet && !sets.get(label)?.posthoc);
+      // A round with a long name is said once, on the heading of a set whose judged rows all come from it.
+      const headRound = new Map();
+      for (const label of new Set(rows.map((e) => e.partial_task_set))) {
+        const names = new Set(rows.filter((e) => e.partial_task_set === label && e.judged).map((e) => rounds?.get(e.judged.unit)));
+        const [name] = names;
+        if (headed(label) && names.size === 1 && name?.length > 3) headRound.set(label, name);
+      }
       const body = rows.flatMap((e) => {
         const out = [];
-        if (lead === 'set' && sets.size && e.partial_task_set !== lastSet && !(oneSet && !sets.get(e.partial_task_set)?.posthoc)) {
+        if (e.partial_task_set !== lastSet && headed(e.partial_task_set)) {
           lastSet = e.partial_task_set;
           const p = sets.get(lastSet);
           const [short] = p ? plain(p.description).split('; post-hoc') : [''];
-          out.push(h('tr', { class: 'set-row' }, h('th', { colspan: span, scope: 'colgroup' }, h('b', { text: `Set ${lastSet}` }), short ? ` · ${short}` : null,
+          out.push(h('tr', { class: 'set-row' }, h('th', { colspan: span, scope: 'colgroup' }, h('b', { text: `Set ${lastSet}` }), short ? ` · ${short}` : null, headRound.has(lastSet) ? ` · judging round ${headRound.get(lastSet)}` : null,
             p?.posthoc ? withTip(h('span', { class: 'tag', tabindex: '0', text: 'post-hoc' }), () => [h('div', { class: 'tip-s', text: cap(plain(p.description)) })]) : null)));
         }
         const open = state.open.has(e.entry);
@@ -1600,7 +1612,7 @@ var OBPage = (function () {
         out.push(h('tr', { class: `row ${e.mode}${open ? ' open' : ''}`, onclick: (ev) => { if (!ev.target.closest('a, button')) toggle(); } },
           h('th', { scope: 'row', class: 'c-cfg' }, h('span', { class: 'cfg' }, modeGlyph(e.mode), h('span', {}, cfgName(e, { tail: false }),
             notes.length ? h('span', { class: 'notes' }, notes) : null))),
-          same ? null : h('td', {}, resolvedCell(e)), judge ? h('td', {}, judgeCell(e, rounds)) : null, h('td', {}, costCell(e, max)),
+          same ? null : h('td', {}, resolvedCell(e)), judge ? h('td', {}, judgeCell(e, headRound.has(e.partial_task_set) ? null : rounds)) : null, h('td', {}, costCell(e, max)),
           h('td', { class: 'c-runs' }, h('b', { text: String(e.runs) }), h('small', { text: `${e.trials_per_task.min === e.trials_per_task.max ? e.trials_per_task.min : `${e.trials_per_task.min}–${e.trials_per_task.max}`} per task` })),
           h('td', { class: 'c-more' },
             h('button', { type: 'button', class: 'expander', 'aria-expanded': String(open), 'aria-controls': id, 'aria-label': `${cfgText(e)}: ${open ? 'hide' : 'show'} the detail`, dataset: { fk: `row:${e.entry}` }, onclick: toggle },
@@ -1611,8 +1623,9 @@ var OBPage = (function () {
       return h('div', { class: 'tbl' },
         h('div', { class: 'tbl-head' }, h('h4', { text: caption }),
           h('p', { class: 'muted tbl-scale', 'aria-hidden': 'true', text: `Scales: ${[same ? null : '0–100%', judge ? '0–10' : null, `$0–${usd(max)}`].filter(Boolean).join(' · ')}` }),
-          same || said.length || hn.common ? h('p', { class: 'muted' },
-            same || said.length ? ['Every row: ', same ? [h('b', { text: same.value }), ` of tasks resolved (${same.range})`] : null, same && said.length ? ' · ' : null, said.map(flagLabel).join(' · '), '. '] : null,
+          same ? h('p', { class: 'muted tbl-same' }, 'Each resolved ', h('b', { text: same.value }), ' of tasks, ', h('span', { class: 'nw', text: `95% interval ${same.range}` })) : null,
+          said.length || hn.common ? h('p', { class: 'muted' },
+            said.length ? `Every row: ${said.map(flagLabel).join(' · ')}. ` : null,
             hn.common ? `Run in ${hn.common} unless noted.` : null) : null),
         h('div', { class: 'table-scroll' }, h('table', { class: 'levels lb' },
           h('thead', {}, h('tr', {},
@@ -1673,8 +1686,10 @@ var OBPage = (function () {
       // tables, and showing the configurations on fewer tasks changes no bar above them.
       const scaleOf = (g) => costScaleMax(shows(g)[0]);
       // The tables of a task set sit under one legend with their tracks in line: their judging rounds are told apart together.
-      const roundsOf = (g) => roundLabels(shows(g).flat());
+      const roundsOf = (g) => roundLabels(shows(g).flat(), shows(g)[0]);
       const legend = h('p', { class: 'legend lv-legend' }, levelLegend({
+        // The interval is drawn on the Tasks resolved track: keyed only where a table shows that column.
+        ci: x.task_sets.some((g) => shows(g).some((rows) => rows.length && !sharedResolved(rows))),
         pair: shown.some((e) => e.mode === 'pair'),
         scout: shown.some((e) => costSegments(e.cost_split).some((p) => p.key === 'scout')),
         cut: x.task_sets.some((g) => shows(g)[1].some((e) => costBar(e.mean_cost_usd, scaleOf(g)).cut)),
@@ -1693,7 +1708,7 @@ var OBPage = (function () {
         if (rest.length) blocks.push(levelTable(x, rest, { judge, max, rounds, lead: 'set', caption: `${name}${plural(rest.length, 'configuration')} on fewer tasks` }));
         return blocks;
       }));
-      $('suite-tables').prepend(legend);
+      if (legend.childElementCount) $('suite-tables').prepend(legend);
     }
 
     // -------------------------------------------------------------- task grid
