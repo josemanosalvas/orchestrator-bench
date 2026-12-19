@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Split [planner cost by phase and token type](analysis/planner-cost/README.md) for 521 pair runs. Reading before the first handoff takes most of it.
+- Tested [Astra 6.3 with Luna and Terra](docs/reports/2026-12-19-astra-executors/README.md) on 12 and four SWE-rebench tasks respectively.
 - Added a [results page](site/index.html): the leaderboard as one self-contained HTML file with charts, built by `npm run build:site` and checked by `npm run check:site` and CI. A workflow publishes it to [GitHub Pages](https://josemanosalvas.github.io/orchestrator-bench/) on each push to `main`.
 - Fixed last-digit rounding on the leaderboard and experiment pages: Markdown now rounds each number once. In the README, Sonnet medium costs $0.106 (was $0.105) and Opus alone has an upper bound of 99.3 (was 99.4). JSON and YAML values are unchanged.
 - The run rate and the task average share one interval when every task has the same number of trials. This changes the run-rate interval of two entries. Generated files no longer depend on the machine's locale.
