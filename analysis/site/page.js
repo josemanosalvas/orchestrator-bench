@@ -305,8 +305,8 @@ var OBPage = (function () {
    * Which ticks of an axis carry a label: the reference first, then the two ends, then the rest from the reference
    * outwards, each kept only when it clears the labels already kept by `gap` pixels.
    */
-  function labelledTicks(sc, gap = 30) {
-    const order = [sc.zero, sc.ticks[0], sc.ticks.at(-1), ...[...sc.ticks].sort((a, b) => Math.abs(a) - Math.abs(b))];
+  function labelledTicks(sc, gap = 30, endsOnly = false) {
+    const order = [sc.zero, sc.ticks[0], sc.ticks.at(-1), ...(endsOnly ? [] : [...sc.ticks].sort((a, b) => Math.abs(a) - Math.abs(b)))];
     const kept = [];
     for (const t of order) if (!kept.some((k) => Math.abs(sc.x(k) - sc.x(t)) < gap)) kept.push(t);
     return kept.sort((a, b) => a - b);
@@ -613,7 +613,7 @@ var OBPage = (function () {
         h('p', { class: 'legend tl-legend', 'aria-hidden': 'true' },
           h('span', { class: 'k' }, statusDot('fav'), 'favours the pair'), h('span', { class: 'k' }, statusDot('unfav'), 'against the pair'), h('span', { class: 'k' }, statusDot('nd'), 'not distinguishable'),
           TL.some((r) => r.cells.some((c) => c.tie)) ? h('span', { class: 'k' }, statusDot('tie'), 'identical on every task') : null,
-          TL.some((r) => r.cells.some((c) => c.small.some(Boolean))) ? h('span', { class: 'k' }, statusDot('nd', true, 8), `small: fewer than ${SMALL} tasks`) : null));
+          TL.some((r) => r.cells.some((c) => c.small.some(Boolean))) ? h('span', { class: 'k' }, s('svg', { class: 'dot', viewBox: '0 0 22 12', width: 22, height: 12, 'aria-hidden': 'true' }, s('circle', { class: 'm-size', cx: 6, cy: 6, r: 5.5 }), s('circle', { class: 'm-size', cx: 18, cy: 6, r: 3.25 })), `smaller: fewer than ${SMALL} tasks`) : null));
       fill($('answer-note'), A.note, ' ', h('a', { href: '#known-limitations', text: 'Limitations' }));
 
       // The worked example: the levels of one pair and of each of its models alone, and under each single model the
@@ -709,7 +709,7 @@ var OBPage = (function () {
       const cell = (m, sc, e, height, { ticks = false, counted = true } = {}) => {
         const svg = s('svg', { class: 'f-cell', viewBox: `0 0 ${pw} ${height}`, width: pw, height, 'aria-hidden': 'true' });
         const box = h('span', { class: 'f-c', style: { width: `${pw}px` } }, ticks ? null : lines(sc), svg);
-        if (ticks) for (const t of labelledTicks(sc, m.gap)) svg.append(s('text', { class: 'f-tick', x: px(sc.x(t)), y: height - 5, 'text-anchor': 'middle' }, m.tick(t)));
+        if (ticks) for (const t of labelledTicks(sc, m.gap, Boolean(m.perSuite))) svg.append(s('text', { class: 'f-tick', x: px(sc.x(t)), y: height - 5, 'text-anchor': 'middle' }, m.tick(t)));
         if (!e) return box;
         const g = markGeom(e, sc), y = height / 2;
         if (e.status === 'tie') {

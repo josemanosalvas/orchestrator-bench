@@ -100,6 +100,7 @@ h1 { font-size: 42px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 
 .tl-said { font-size: 13.5px; color: var(--ink-3); white-space: nowrap; }
 .tl-said b { color: var(--ink); font-weight: 650; }
 .tl-legend { margin-top: 14px; font-size: 12.5px; gap: 4px 18px; color: var(--ink-3); }
+.m-size { fill: var(--ink-3); }
 .answer-note { margin-top: 6px; font-size: 12.5px; color: var(--ink-3); }
 
 .fig-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 14px; }
@@ -384,6 +385,9 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
   .tl-marks { gap: 3px; }
 }
 @media (max-width: 900px) {
+  /* Stacked, the key comes before the marks it explains. */
+  .tally { display: flex; flex-direction: column; }
+  .tl-legend { order: -1; margin: 0 0 6px; }
   .tl { grid-template-columns: minmax(0, 1fr); }
   .tl-h { display: none; }
   .tl-role { padding: 14px 0 4px; height: auto; }
