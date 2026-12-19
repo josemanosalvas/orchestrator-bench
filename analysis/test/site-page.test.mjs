@@ -30,7 +30,7 @@ const SELECTIONS = P.ROLES.flatMap((role) => ['counted', 'all'].map((scope) => (
 test('the script loads without a document and exposes its pure layer', () => {
   assert.equal(typeof P, 'object');
   for (const name of ['modelName', 'cfgText', 'harnessNotes', 'answerParts', 'answerText', 'exemplar', 'symScale', 'ratioScale', 'effect', 'forestGroups',
-    'forestScales', 'markGeom', 'forestTipRows', 'caveats', 'rankLabels', 'sharedFlags', 'rowFlags', 'mainRows', 'otherRows', 'costSegments', 'taskOrder', 'cellState', 'init']) {
+    'forestScales', 'labelledTicks', 'isCounted', 'tally', 'markGeom', 'forestTipRows', 'caveats', 'sharedFlags', 'rowFlags', 'mainRows', 'otherRows', 'costSegments', 'taskOrder', 'cellState', 'init']) {
     assert.equal(typeof P[name], 'function', name);
   }
 });
@@ -66,7 +66,11 @@ test('the answer states the counts in data.summary and nothing stronger', () => 
     `it cost more in ${ex.cost.higher_excluding_zero} of ${ex.comparisons}`,
   ];
   for (const phrase of expected) assert.ok(text.includes(phrase), `${phrase} — in: ${text}`);
-  assert.ok(A.note.includes(`${data.summary.comparisons} comparisons`), A.note);
+  assert.ok(A.note.includes(`One mark per comparison: ${data.summary.comparisons} in `), A.note);
+  // A counted comparison whose single-model side ran part of its suite is owned up to, by number.
+  const partial = data.summary.posthoc_or_partial_baseline;
+  assert.equal(A.note.includes('against a single model that ran part of its suite'), partial > 0, A.note);
+  if (partial) assert.ok(A.note.includes(`, ${partial} of them against`), A.note);
   assert.doesNotMatch(`${text} ${A.note}`, OVERCLAIM);
   assert.ok(text.split(/\s+/).length <= 70, 'the answer stays short');
   // Every count is set in bold as "k of n", and nothing else is.
@@ -92,6 +96,32 @@ test('the counts the answer states are the outcomes the forest draws', () => {
   const all = P.ROLES.reduce((a, role) => a + P.forestRows(data, { role, scope: 'all' }).length, 0);
   assert.equal(counted, data.summary.comparisons);
   assert.equal(all, data.suites.flatMap((x) => x.comparisons).filter((c) => c.baseline).length);
+});
+
+test('the answer as marks has one mark per counted comparison, in the order of each axis', () => {
+  const T = [...P.tally(data)];
+  assert.deepEqual(T.map((r) => r.role), [...P.ROLES]);
+  for (const r of T) {
+    const sm = data.summary[r.role.replace(' ', '_')];
+    assert.equal(r.comparisons, sm.comparisons, r.role);
+    const [resolved, judged, cost] = r.cells;
+    assert.equal(resolved.marks.length, sm.comparisons);
+    assert.equal(judged.marks.length, sm.judged.comparisons);
+    assert.equal(cost.marks.length, sm.comparisons);
+    assert.deepEqual([resolved.fav, resolved.unfav], [sm.resolved.higher, sm.resolved.lower]);
+    assert.deepEqual([judged.fav, judged.unfav], [sm.judged.higher, sm.judged.lower]);
+    assert.deepEqual([cost.fav, cost.unfav], [sm.cost.lower_excluding_zero, sm.cost.higher_excluding_zero]);
+    for (const c of r.cells) {
+      // Left to right as on the chart below: pair lower or cheaper first.
+      const order = c.key === 'cost' ? ['fav', 'nd', 'unfav'] : ['unfav', 'nd', 'fav'];
+      const ranks = [...c.marks].map((m) => order.indexOf(m));
+      assert.ok(ranks.every((v, i) => v >= 0 && (i === 0 || ranks[i - 1] <= v)), `${r.role} ${c.key}: ${[...c.marks].join(' ')}`);
+      // The words under the marks name only directions that occur, with their counts.
+      const said = [...c.said].map((x) => `${x.k} ${x.w}`).join(', ');
+      assert.equal(c.said.length, (c.fav ? 1 : 0) + (c.unfav ? 1 : 0), said);
+      assert.doesNotMatch(said, OVERCLAIM);
+    }
+  }
 });
 
 test('the opening example is a ranked pair of the largest suite with both of its single models', () => {
@@ -122,6 +152,12 @@ test('a zero-width, empty or infinite domain still gives a finite scale', () => 
     assert.ok(sc.domain[0] <= 0.5 && sc.domain[1] >= 2, 'a ratio axis always shows a halving and a doubling');
     assert.ok(sc.ticks.includes(1));
   }
+  // A crowded axis labels every other tick, or the powers of ten of a ratio; the reference is always labelled.
+  for (const sc of [P.symScale(40, 240, 16), P.symScale(100, 240, 16), P.ratioScale(0.1, 50, 240, 16), P.ratioScale(0.5, 2, 240, 16)]) {
+    const labels = [...P.labelledTicks(sc)];
+    assert.ok(labels.includes(sc.zero), `the reference ${sc.zero} is labelled`);
+    assert.ok(labels.length <= 6 && labels.every((t) => sc.ticks.includes(t)), `${labels.length} labels`);
+  }
   // No rows at all, as Math.min(...[]) and Math.max(...[]) give them.
   const empty = P.forestScales([], 240, 16);
   for (const sc of Object.values(empty)) allFinite([...sc.ticks.map(sc.x), ...sc.domain], 'empty forest');
@@ -149,8 +185,9 @@ test('every mark the forest draws lies on its axis, for every baseline and scope
   }
 });
 
-test('the resolved axis is fitted to the larger suites, so a suite of a few tasks cannot flatten it', () => {
-  const rows = P.forestRows(data, { role: 'planner alone', scope: 'counted' });
+test('the axes are fitted to the larger suites, so a suite of a few tasks cannot flatten them', () => {
+  // As the page fits them: once, to the counted comparisons with either baseline.
+  const rows = [...P.ROLES].flatMap((role) => [...P.forestRows(data, { role, scope: 'counted' })]);
   const small = data.thresholds.small_task_count;
   const big = rows.filter(({ c }) => c.common_tasks >= small);
   if (!big.length) return;
@@ -160,6 +197,17 @@ test('the resolved axis is fitted to the larger suites, so a suite of a few task
   assert.ok(half <= Math.max(10, reach * 2.5), `the axis is no wider than the larger suites need (±${half} for ${reach.toFixed(1)})`);
 });
 
+test('only comparisons the answer counts are drawn in colour', () => {
+  for (const sel of SELECTIONS) {
+    for (const { c } of P.forestRows(data, sel)) {
+      assert.equal(P.isCounted(c), Boolean(c.baseline && c.pair_ranked));
+      if (sel.scope === 'counted') assert.equal(P.isCounted(c), true);
+    }
+  }
+  const all = [...P.ROLES].flatMap((role) => [...P.forestRows(data, { role, scope: 'all' })]);
+  assert.equal(all.filter(({ c }) => P.isCounted(c)).length, data.summary.comparisons);
+});
+
 test('a cost ratio excludes ×1 exactly when its dollar difference excludes zero', () => {
   for (const sel of SELECTIONS) {
     for (const { c } of P.forestRows(data, sel)) {
@@ -167,6 +215,7 @@ test('a cost ratio excludes ×1 exactly when its dollar difference excludes zero
       if (!e || e.lo == null) continue;
       assert.equal(e.lo > 1 || e.hi < 1, Boolean(c.cost_usd.excludes_zero), `${c.pair} vs ${c.baseline}`);
       assert.ok(Math.abs(e.v - c.cost_usd.pair / c.cost_usd.baseline) < 1e-12);
+      assert.ok(e.lo >= 0, 'a cost ratio is never drawn or printed below zero');
       // The pair's outcome on cost is never favourable when it costs more.
       if (e.status === 'fav') assert.ok(e.v < 1);
       if (e.status === 'unfav') assert.ok(e.v > 1);
@@ -225,7 +274,7 @@ test('a list names a harness only where its rows differ, and states the common o
   assert.equal(many.of(row('antigravity')), 'in Antigravity');
 });
 
-test('tables lead with the ranked rows, tie ranks openly and never repeat a note every row shares', () => {
+test('tables lead with the rows that ran every task and never repeat a note every row shares', () => {
   for (const x of data.suites) {
     for (const g of x.task_sets) {
       const main = P.mainRows(x, g), rest = P.otherRows(x, g);
@@ -234,11 +283,6 @@ test('tables lead with the ranked rows, tie ranks openly and never repeat a note
       assert.ok(main.length > 0, `${x.id}/${g.id} has a leading table`);
       if (all.some((e) => e.ranked)) {
         assert.ok(main.every((e) => e.ranked) && rest.every((e) => !e.ranked), `${x.id}/${g.id}: ranked rows lead`);
-      }
-      const ranks = P.rankLabels(main);
-      for (const e of main.filter((r) => r.ranked)) {
-        const tied = main.filter((o) => o.ranked && o.rank === e.rank).length > 1;
-        assert.equal(ranks.get(e.entry), `${tied ? '=' : ''}${e.rank}`);
       }
       const shared = P.sharedFlags(main);
       for (const e of main) {

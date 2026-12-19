@@ -44,7 +44,6 @@
         <p class="eyebrow" id="meta-line"></p>
         <h1 id="title">Can a large–small pair outperform a single large model?</h1>
         <p class="answer" id="answer"></p>
-        <p class="answer-note" id="answer-note"></p>
       </div>
 
       <!-- How a run works, in the glyphs and the three measure names the rest of the page uses. -->
@@ -62,21 +61,18 @@
           <span class="mid"><span class="box grow pair"><b>planner</b> plans</span><span class="arrow" aria-hidden="true"></span><span class="box grow pair"><b>executor</b> edits</span></span><span class="arrow" aria-hidden="true"></span>
           <span class="end">patch</span>
         </div>
-        <p class="label measured">Every patch is measured three ways</p>
-        <dl class="measures">
-          <div><dt>Tasks resolved</dt><dd>the task’s own tests pass</dd></div>
-          <div><dt>Judge score</dt><dd>blind model judges, 0–10</dd></div>
-          <div><dt>Cost</dt><dd>tokens at list prices</dd></div>
-        </dl>
       </figure>
     </div>
+
+    <div class="tally" id="tally"></div>
+    <p class="answer-note" id="answer-note"></p>
 
     <figure class="exhibit" id="exhibit" aria-labelledby="exhibit-cap">
       <figcaption class="fig-head"><span class="fig-title" id="exhibit-cap"></span><span class="legend" id="exhibit-legend"></span></figcaption>
       <div id="exhibit-body"></div>
     </figure>
 
-    <dl class="stats" id="stats"></dl>
+    <p class="stats" id="stats"></p>
   </section>
 
   <section id="comparisons" class="sec" aria-labelledby="cmp-h">
@@ -99,7 +95,7 @@
     <div class="sec-head">
       <div>
         <h2 id="suites-h">Results by suite</h2>
-        <p class="sec-sub">Each suite is ranked on its own. Suites are never pooled.</p>
+        <p class="sec-sub">Each suite stands on its own. Suites are never pooled.</p>
       </div>
     </div>
     <div class="suite-bar" id="suite-bar" role="tablist" aria-label="Suite"></div>

@@ -25,7 +25,7 @@ var OBPage = (function () {
   /** Dollars: three decimals under a dollar, two above. */
   const usd = (v) => `$${v.toFixed(v < 1 ? 3 : 2)}`;
   /** A cost ratio: "×1.06", "×15.6". */
-  const times = (v) => `×${v.toFixed(v < 10 ? 2 : 1)}`;
+  const times = (v) => (v === 0 ? '×0' : `×${v.toFixed(v < 10 ? 2 : 1)}`);
   const bracket = (lo, hi, f) => `[${f(lo)}, ${f(hi)}]`;
   const minutes = (sec) => (sec >= 90 ? `${(sec / 60).toFixed(1)} min` : `${Math.round(sec)} s`);
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -137,7 +137,9 @@ var OBPage = (function () {
     return {
       lead: P.comparisons && P.resolved.higher === 0 ? 'Not in these runs.' : null,
       sentences: [planner, executor].filter((s) => s.length),
-      note: `Counts are differences whose 95% interval excludes zero, over ${plural(data.summary.comparisons, 'comparison')} in ${plural(suites, 'suite')}.`,
+      note: `One mark per comparison: ${data.summary.comparisons} in ${plural(suites, 'suite')}`
+        + `${data.summary.posthoc_or_partial_baseline ? `, ${data.summary.posthoc_or_partial_baseline} of them against a single model that ran part of its suite` : ''}.`
+        + ' A filled mark is a difference whose 95% interval excludes zero.',
     };
   }
   const answerText = (parts) => [parts.lead, ...parts.sentences.map((s) => s.map((x) => (typeof x === 'string' ? x : x.b)).join(''))].filter(Boolean).join(' ');
@@ -199,11 +201,11 @@ var OBPage = (function () {
    * Tasks resolved and judge score are differences (pair minus single); cost is a ratio (pair ÷ single).
    */
   const MEASURES = [
-    { key: 'resolved', title: 'Tasks resolved', unit: 'pair − single, percentage points', higherIsBetter: true, dir: ['pair lower', 'pair higher'],
+    { key: 'resolved', title: 'Tasks resolved', what: 'the task’s own tests pass', unit: 'pair − single, percentage points', higherIsBetter: true, dir: ['pair lower', 'pair higher'],
       tick: (t) => (t > 0 ? '+' : '') + neg(String(t)), fmt: (v) => signed(v, 1), none: 'no value' },
-    { key: 'judged', title: 'Judge score', unit: 'pair − single, points on 0–10', higherIsBetter: true, dir: ['pair lower', 'pair higher'],
+    { key: 'judged', title: 'Judge score', what: 'blind model judges, 0–10', unit: 'pair − single, points on 0–10', higherIsBetter: true, dir: ['pair lower', 'pair higher'],
       tick: (t) => (t > 0 ? '+' : '') + neg(String(t)), fmt: (v) => signed(v, 2), none: 'not judged' },
-    { key: 'cost', title: 'Cost', unit: 'pair ÷ single', higherIsBetter: false, dir: ['pair cheaper', 'pair costs more'],
+    { key: 'cost', title: 'Cost', what: 'tokens at list prices', unit: 'pair ÷ single', higherIsBetter: false, dir: ['pair cheaper', 'pair costs more'],
       tick: (t) => `×${t}`, fmt: times, none: 'no value' },
   ];
   /**
@@ -219,7 +221,8 @@ var OBPage = (function () {
     const status = statusOf(d, m.higherIsBetter);
     if (key === 'cost') {
       if (!(d.baseline > 0)) return null;
-      return { v: d.pair / d.baseline, lo: d.ci95 ? 1 + d.ci95[0] / d.baseline : null, hi: d.ci95 ? 1 + d.ci95[1] / d.baseline : null, status, d };
+      // A cost cannot be negative: an interval that reaches below nothing is floored at ×0.
+      return { v: d.pair / d.baseline, lo: d.ci95 ? Math.max(0, 1 + d.ci95[0] / d.baseline) : null, hi: d.ci95 ? 1 + d.ci95[1] / d.baseline : null, status, d };
     }
     const k = key === 'resolved' ? 100 : 1;
     return { v: d.diff * k, lo: d.ci95 ? d.ci95[0] * k : null, hi: d.ci95 ? d.ci95[1] * k : null, status, d };
@@ -244,23 +247,56 @@ var OBPage = (function () {
   }
   const forestRows = (data, sel) => forestGroups(data, sel).flatMap((g) => g.rows);
 
+  /** The two directions of a measure in a word each: [against the pair, for it]. */
+  const TALLY_WORDS = { resolved: ['lower', 'higher'], judged: ['lower', 'higher'], cost: ['cost more', 'cheaper'] };
+  /**
+   * The answer as marks: for each baseline and measure, one mark per counted comparison, in the order of the
+   * measure's axis (pair lower or cheaper on the left), and the count of each direction whose 95% interval
+   * excludes zero. A tie is not distinguishable.
+   */
+  function tally(data) {
+    return ROLES.map((role) => {
+      const rows = forestRows(data, { role, scope: 'counted' });
+      const cells = MEASURES.map((m) => {
+        const st = rows.map(({ c }) => effect(m.key, c)).filter(Boolean).map((e) => (e.status === 'fav' || e.status === 'unfav' ? e.status : 'nd'));
+        const n = (k) => st.filter((x) => x === k).length;
+        const [left, right] = m.higherIsBetter ? ['unfav', 'fav'] : ['fav', 'unfav'];
+        const [against, forIt] = TALLY_WORDS[m.key];
+        const said = [[n('fav'), forIt], [n('unfav'), against]].filter(([k]) => k);
+        return {
+          key: m.key, title: m.title, n: st.length, fav: n('fav'), unfav: n('unfav'),
+          marks: [...Array(n(left)).fill(left), ...Array(n('nd')).fill('nd'), ...Array(n(right)).fill(right)],
+          said: said.length ? said.map(([k, w]) => ({ k, w })) : [],
+        };
+      });
+      return { role, comparisons: rows.length, cells };
+    }).filter((r) => r.comparisons);
+  }
+
   const HALVES = { resolved: [10, 20, 30, 40, 50, 100], judged: [1, 2, 3, 4, 5, 10] };
   /**
-   * One scale per measure. Tasks resolved is fitted to the comparisons on at least `small` common tasks (all of
-   * them when there are none), so that a suite of three tasks cannot flatten the others: an interval that runs
-   * past the axis is cut there and drawn with an arrow. Judge score and cost are fitted to every row.
+   * One scale per measure, fitted to the comparisons on at least `small` common tasks (to all of them when there
+   * are none), so that a suite of three tasks cannot flatten the others: an interval that runs past the axis is cut
+   * there and drawn with an arrow. The page fits them once, to the counted comparisons with either baseline, so no
+   * control moves a mark.
    */
   function forestScales(rows, w, pad, small = 20) {
     const ends = (key, list) => list.flatMap(({ c }) => { const e = effect(key, c); return e ? [e.v, e.lo, e.hi].filter((v) => v != null && Number.isFinite(v)) : []; });
     const big = rows.filter(({ c }) => c.common_tasks >= small);
-    const half = (key, list) => { const m = Math.max(0, ...ends(key, list).map(Math.abs)); return HALVES[key].find((h) => h >= m) ?? HALVES[key].at(-1); };
-    const cost = ends('cost', rows).filter((v) => v > 0);
-    return {
-      resolved: symScale(half('resolved', big.length ? big : rows), w, pad),
-      judged: symScale(half('judged', rows), w, pad),
-      cost: ratioScale(Math.min(...cost), Math.max(...cost), w, pad),
-    };
+    const fit = big.length ? big : rows;
+    const half = (key) => { const m = Math.max(0, ...ends(key, fit).map(Math.abs)); return HALVES[key].find((h) => h >= m) ?? HALVES[key].at(-1); };
+    const cost = ends('cost', fit).filter((v) => v > 0);
+    return { resolved: symScale(half('resolved'), w, pad), judged: symScale(half('judged'), w, pad), cost: ratioScale(Math.min(...cost), Math.max(...cost), w, pad) };
   }
+  /** Which ticks of an axis carry a label: all of them when few; otherwise every other one, or the powers of ten of a ratio axis. */
+  function labelledTicks(sc) {
+    if (sc.ticks.length <= 6) return sc.ticks;
+    if (sc.zero === 1) return sc.ticks.filter((t) => { const l = Math.log10(t); return Math.abs(l - Math.round(l)) < 1e-9; });
+    const i0 = sc.ticks.indexOf(0);
+    return sc.ticks.filter((t, i) => (i - i0) % 2 === 0);
+  }
+  /** A comparison the answer counts: its pair completed every task of its suite. The others are drawn without colour. */
+  const isCounted = (c) => Boolean(c.baseline && c.pair_ranked);
   /**
    * Where an effect is drawn on a scale: x of the estimate, [x0, x1] of the interval (null without one), whether
    * each end is cut at the axis (cutL, cutR), and `off` ('l' or 'r') when the estimate itself lies beyond the axis.
@@ -305,12 +341,6 @@ var OBPage = (function () {
 
   // ---------------------------------------------------------------- tables
 
-  /** Rank as text; rows that share a rank are marked as tied: "=1". */
-  function rankLabels(entries) {
-    const n = new Map();
-    for (const e of entries) if (e.ranked) n.set(e.rank, (n.get(e.rank) ?? 0) + 1);
-    return new Map(entries.filter((e) => e.ranked).map((e) => [e.entry, `${n.get(e.rank) > 1 ? '=' : ''}${e.rank}`]));
-  }
   /** Flag codes carried by every row of a table of two rows or more: said once for the table, not on each row. */
   function sharedFlags(entries) {
     if (entries.length < 2) return [];
@@ -425,8 +455,14 @@ var OBPage = (function () {
         mixed ? h('span', { class: 'harness', text: `in ${harness(e)}` }) : null);
     }
     /** The dot of an outcome: filled in its colour when the interval excludes zero, a ring when it does not. */
-    const statusDot = (status, size = 10) => s('svg', { class: 'dot', viewBox: '0 0 10 10', width: size, height: size, 'aria-hidden': 'true' },
-      s('circle', { class: `m-${status === 'fav' || status === 'unfav' ? status : 'nd'}`, cx: 5, cy: 5, r: status === 'fav' || status === 'unfav' ? 4.5 : 3.75 }));
+    const differs = (status) => status === 'fav' || status === 'unfav';
+    /** The class of a mark: the outcome's colour for a counted comparison, grey (filled when the interval excludes zero) for the others. */
+    const markClass = (status, counted = true) => (!differs(status) ? 'nd' : counted ? status : 'nc');
+    const statusDot = (status, counted = true, size = 10) => (status === 'tie'
+      ? s('svg', { class: 'dot', viewBox: '0 0 10 10', width: size, height: size, 'aria-hidden': 'true' }, s('path', { class: 'm-tie', d: 'M1.5 3.5H8.5M1.5 6.5H8.5' }))
+      : status === 'none' ? s('svg', { class: 'dot', viewBox: '0 0 10 10', width: size, height: size, 'aria-hidden': 'true' }, s('circle', { class: 'm-one', cx: 5, cy: 5, r: 2.5 }))
+      : s('svg', { class: 'dot', viewBox: '0 0 10 10', width: size, height: size, 'aria-hidden': 'true' },
+        s('circle', { class: `m-${markClass(status, counted)}`, cx: 5, cy: 5, r: differs(status) ? 4.5 : 3.75 })));
 
     // -------------------------------------------------------------- tooltip
 
@@ -497,7 +533,7 @@ var OBPage = (function () {
         s('path', { class: 't-rail', d: `M${pad} ${y}H${W - pad}` }),
         [0, 0.5, 1].map((q) => s('path', { class: 't-tick', d: `M${X(q * max)} ${y - 3}V${y + 3}` })),
         ci ? s('path', { class: `t-ci ${cls}`, d: `M${X(ci[0])} ${y}H${X(ci[1])}` }) : null,
-        s('circle', { class: `t-dot ${cls}`, cx: X(value), cy: y, r: 5 }));
+        s('circle', { class: `t-dot ${cls}`, cx: X(value), cy: y, r: 4.25 }));
     }
     function resolvedCell(e) {
       const r = e.resolved_rate_tasks;
@@ -509,7 +545,7 @@ var OBPage = (function () {
       if (!e.judged) return h('span', { class: 'cell', 'data-label': 'Judge score' }, h('span', { class: 'num none', text: '—' }), h('span', { class: 'sr', text: 'not judged' }), h('span', { class: 'ticks', style: { width: `${TRACK_W()}px` } }));
       return h('span', { class: 'cell', 'data-label': 'Judge score' }, h('span', { class: 'num' }, h('b', { text: e.judged.mean.toFixed(2) }), h('small', { text: plural(e.judged.sets, 'set') })), track(e.judged.mean, null, 10, e.mode));
     }
-    /** Cost as a bar against the dearest row of its table, split by who spent it. */
+    /** Cost as a bar against `max`, the dearest row on show in its suite, split by who spent it. */
     function costCell(e, max) {
       const segs = costSegments(e.cost_split);
       const w = max > 0 ? Math.max(2, (e.mean_cost_usd / max) * 100) : 0;
@@ -532,8 +568,21 @@ var OBPage = (function () {
       const T = DATA.totals;
       fill($('meta-line'), `Orchestrator-Bench v${DATA.version} · runs through ${DATA.latest_run_date}`);
       const A = answerParts(DATA);
-      fill($('answer'), A.lead ? h('strong', { class: 'lead', text: A.lead }) : null,
-        A.sentences.map((sn) => h('span', { class: 'line' }, sn.map((x) => (typeof x === 'string' ? x : h('b', { class: 'count', text: x.b }))))));
+      // The answer: a line of words, then the counts as marks. The sentences behind the marks are read out in their place.
+      const mark = (st) => s('svg', { class: 'dot', viewBox: '0 0 10 10', width: 13, height: 13, 'aria-hidden': 'true' }, s('circle', { class: `m-${st}`, cx: 5, cy: 5, r: st === 'nd' ? 3.75 : 4.5 }));
+      fill($('answer'), A.lead ? h('strong', { class: 'lead', text: A.lead }) : null);
+      fill($('tally'),
+        h('p', { class: 'sr', text: A.sentences.map((sn) => sn.map((x) => (typeof x === 'string' ? x : x.b)).join('')).join(' ') }),
+        h('div', { class: 'tl', 'aria-hidden': 'true' },
+          h('span', { class: 'tl-h tl-lead', text: 'A pair against' }), MEASURES.map((m) => h('span', { class: 'tl-h' }, h('b', { text: m.title }), h('small', { text: m.what }))),
+          tally(DATA).map((r) => [
+            h('span', { class: 'tl-role', text: `its ${r.role}` }),
+            r.cells.map((c) => h('span', { class: 'tl-cell' },
+              c.n ? h('span', { class: 'tl-marks' }, c.marks.map(mark)) : null,
+              h('span', { class: 'tl-said' }, !c.n ? MEASURES.find((m) => m.key === c.key).none : c.said.length ? c.said.map((x, i) => [i ? ' · ' : null, h('b', { text: String(x.k) }), ` ${x.w}`]) : 'none differ'))),
+          ])),
+        h('p', { class: 'legend tl-legend', 'aria-hidden': 'true' },
+          h('span', { class: 'k' }, statusDot('fav'), 'favours the pair'), h('span', { class: 'k' }, statusDot('unfav'), 'against the pair'), h('span', { class: 'k' }, statusDot('nd'), 'not distinguishable')));
       fill($('answer-note'), A.note, ' ', h('a', { href: '#known-limitations', text: 'Limitations' }));
 
       const ex = exemplar(DATA);
@@ -548,15 +597,15 @@ var OBPage = (function () {
             h('th', { scope: 'col' }, h('span', { class: 'sr', text: 'Configuration' })),
             h('th', { scope: 'col' }, levelHead('Tasks resolved', ['0', '50', '100%'])),
             h('th', { scope: 'col' }, levelHead('Judge score', ['0', '5', '10'])),
-            h('th', { scope: 'col' }, levelHead('Cost per run', null)))),
+            h('th', { scope: 'col' }, levelHead('Cost per run', ['$0', usd(max)])))),
           h('tbody', {}, rows.map(([role, e]) => h('tr', { class: e.mode },
             h('th', { scope: 'row' }, h('span', { class: 'cfg' }, modeGlyph(e.mode), h('span', {}, h('b', { class: 'role', text: role }), cfgName(e)))),
             h('td', {}, resolvedCell(e)), h('td', {}, judgeCell(e)), h('td', {}, costCell(e, max)))))));
         fill($('exhibit-legend'), levelLegend(true));
       }
 
-      const stat = (n, label) => h('div', {}, h('dt', { text: label }), h('dd', { text: n.toLocaleString('en') }));
-      fill($('stats'), stat(T.counted_runs, 'runs'), stat(T.distinct_configurations, 'configurations'), stat(T.suites - T.posthoc_subsets, 'suites'), stat(T.tasks, 'tasks'), stat(T.judgements, 'blind judgements'));
+      fill($('stats'), [[T.counted_runs, 'runs'], [T.distinct_configurations, 'configurations'], [T.suites - T.posthoc_subsets, 'suites'], [T.tasks, 'tasks'], [T.judgements, 'blind judgements']]
+        .map(([n, label]) => `${n.toLocaleString('en')} ${label}`).join(' · '));
       $('gh-link').href = REPO;
       $('licence-link').href = blob('LICENSE');
       $('cite-link').href = blob('CITATION.cff');
@@ -586,7 +635,7 @@ var OBPage = (function () {
           segmented('Measure', MEASURES.map((m) => [m.key, m.title]), state.measure, (v) => rerender(() => { state.measure = v; renderForestAll(); }))) : null,
         all > counted ? h('label', { class: 'check' },
           h('input', { type: 'checkbox', checked: state.scope === 'all', dataset: { fk: 'scope' }, onchange: (ev) => rerender(() => { state.scope = ev.target.checked ? 'all' : 'counted'; renderForestAll(); }) }),
-          `Include partial and post-hoc runs (${all - counted})`) : null);
+          `Also show ${all - counted} not counted: partial or post-hoc`) : null);
     }
 
     function renderForestAll() { renderForestControls(); renderForest(); renderForestTable(); }
@@ -608,18 +657,26 @@ var OBPage = (function () {
       const pad = 16, ROW = 34;
       const lines = (m) => { const sc = scales[m.key]; return s('svg', { class: 'f-lines', viewBox: `0 0 ${pw} 10`, preserveAspectRatio: 'none', 'aria-hidden': 'true' },
         sc.ticks.map((t) => s('path', { class: t === sc.zero ? 'f-zero' : 'f-grid', d: `M${px(sc.x(t))} 0V10` }))); };
-      const scales = forestScales(rows, pw, pad, SMALL);
-      let anyCut = false;
+      // Fitted once to the counted comparisons with either baseline: switching a control never moves a mark.
+      const scales = forestScales(ROLES.flatMap((role) => forestRows(DATA, { role, scope: 'counted' })), pw, pad, SMALL);
+      let anyCut = false, anyTie = false, anyGrey = false, anyOne = false;
 
       /** One cell of a panel: its gridlines, and a mark when the row has a value there. */
-      const cell = (m, e, height, { ticks = false } = {}) => {
+      const cell = (m, e, height, { ticks = false, counted = true } = {}) => {
         const sc = scales[m.key];
         const svg = s('svg', { class: 'f-cell', viewBox: `0 0 ${pw} ${height}`, width: pw, height, 'aria-hidden': 'true' });
         const box = h('span', { class: 'f-c', style: { width: `${pw}px` } }, ticks ? null : lines(m), svg);
-        if (ticks) for (const t of sc.ticks) svg.append(s('text', { class: 'f-tick', x: px(sc.x(t)), y: height - 5, 'text-anchor': 'middle' }, m.tick(t)));
+        if (ticks) for (const t of labelledTicks(sc)) svg.append(s('text', { class: 'f-tick', x: px(sc.x(t)), y: height - 5, 'text-anchor': 'middle' }, m.tick(t)));
         if (!e) return box;
         const g = markGeom(e, sc), y = height / 2;
-        const cls = e.status === 'fav' || e.status === 'unfav' ? e.status : 'nd';
+        if (e.status === 'tie') {
+          // Identical on every common task: there is no spread to draw, so an equals sign stands on the reference line.
+          anyTie = true;
+          svg.append(s('rect', { class: 'f-tie-bg', x: px(g.zero) - 8, y: y - 6, width: 16, height: 12 }), s('path', { class: 'f-tie', d: `M${px(g.zero) - 5} ${y - 2.5}h10M${px(g.zero) - 5} ${y + 2.5}h10` }));
+          return box;
+        }
+        const cls = markClass(e.status, counted);
+        if (cls === 'nc') anyGrey = true;
         if (g.ci && g.ci[1] > g.ci[0]) {
           svg.append(s('path', { class: `f-ci m-${cls}`, d: `M${px(g.ci[0])} ${y}H${px(g.ci[1])}` }));
           if (g.cutL) { anyCut = true; svg.append(s('path', { class: `f-arrow m-${cls}`, d: `M${px(g.ci[0]) - 9} ${y}l7 -4.5v9z` })); }
@@ -630,7 +687,9 @@ var OBPage = (function () {
           anyCut = true;
           svg.append(s('text', { class: 'f-off', x: g.off === 'l' ? px(g.x) + 12 : px(g.x) - 12, y: y - 7, 'text-anchor': g.off === 'l' ? 'start' : 'end' }, m.fmt(e.v)));
         } else {
-          svg.append(s('circle', { class: `f-dot m-${cls}`, cx: px(g.x), cy: y, r: cls === 'nd' ? 4.25 : 5 }));
+          // One common task gives an estimate and no interval: a small point, not the ring of "not distinguishable".
+          if (e.status === 'none') { anyOne = true; svg.append(s('circle', { class: 'm-one', cx: px(g.x), cy: y, r: 2.75 })); }
+          else svg.append(s('circle', { class: `f-dot m-${cls}`, cx: px(g.x), cy: y, r: cls === 'nd' ? 4.25 : 5 }));
         }
         return box;
       };
@@ -649,7 +708,8 @@ var OBPage = (function () {
         return [
           h('div', { class: 'f-group', style: cols },
             h('div', { class: 'f-label' }, h('b', { text: title }), h('span', { class: 'muted', text: ` · ${plural(g.tasks, 'task')}` })),
-            stacked ? null : panels.map((m) => cell(m, null, 30))),
+            // Stacked, the axis is far above: each group repeats its ticks.
+            stacked ? panels.map((m) => cell(m, null, 18, { ticks: true })) : panels.map((m) => cell(m, null, 30))),
           list.map((r) => {
             const tags = caveats(r.c, g.tasks);
             const sub = [cfgParts(r.pair).tail, mixed ? `in ${harness(r.pair)}` : '', ...tags.map((t) => t.tag)].filter(Boolean);
@@ -658,7 +718,7 @@ var OBPage = (function () {
               + forestTipRows(r).map((t) => `${t.title} ${t.value}${t.word ? `, ${t.word}` : ''}`).join('; ');
             const row = h('div', { class: 'f-row', style: cols, tabindex: '0', role: 'group', 'aria-label': aria },
               h('div', { class: 'f-label' }, cfgName(r.pair, { tail: false }), sub.length ? h('span', { class: 'f-sub', text: sub.join(' · ') }) : null),
-              panels.map((m) => { const e = effects[MEASURES.indexOf(m)]; return e ? cell(m, e, ROW) : noneCell(m, ROW); }));
+              panels.map((m) => { const e = effects[MEASURES.indexOf(m)]; return e ? cell(m, e, ROW, { counted: isCounted(r.c) }) : noneCell(m, ROW); }));
             return withTip(row, () => forestTip(r, title, tags));
           }),
         ];
@@ -667,8 +727,11 @@ var OBPage = (function () {
       const foot = stacked ? null : h('div', { class: 'f-foot', style: cols }, h('div', { class: 'f-label' }), panels.map((m) => cell(m, null, 22, { ticks: true })));
       fill(host, h('div', { class: `forest${stacked ? ' stacked' : ''}` }, head, body, foot));
 
-      const k = (status, text) => h('span', { class: 'k' }, statusDot(status), text);
-      fill($('forest-legend'), k('fav', 'favours the pair'), k('unfav', 'against the pair'), k('nd', 'not distinguishable: the 95% interval includes no difference'),
+      const k = (status, text, counted = true) => h('span', { class: 'k' }, statusDot(status, counted), text);
+      fill($('forest-legend'), k('fav', 'favours the pair'), k('unfav', 'against the pair'), k('nd', 'not distinguishable'),
+        anyTie ? k('tie', 'identical on every task') : null,
+        anyGrey ? k('fav', 'differs, not counted', false) : null,
+        anyOne ? k('none', 'one task, no interval') : null,
         anyCut ? h('span', { class: 'k' }, s('svg', { class: 'dot', viewBox: '0 0 14 10', width: 14, height: 10, 'aria-hidden': 'true' }, s('path', { class: 'f-ci m-nd', d: 'M5 5H14' }), s('path', { class: 'f-arrow m-nd', d: 'M0 5l7 -4.5v9z' })), 'interval continues past the axis') : null);
     }
 
@@ -677,18 +740,18 @@ var OBPage = (function () {
         h('div', { class: 'tip-h' }, cfgText(r.pair)),
         h('div', { class: 'tip-s' }, `against ${cfgText(r.base)} alone · ${title} · ${plural(r.c.common_tasks, 'common task')}`),
         h('table', { class: 'tip-t' }, forestTipRows(r).map((t) => h('tr', {},
-          h('th', { scope: 'row' }, t.status ? statusDot(t.status) : null, t.title),
+          h('th', { scope: 'row' }, t.status ? statusDot(t.status, isCounted(r.c)) : null, t.title),
           h('td', {}, h('b', { text: t.value }), t.levels ? h('small', { text: t.levels }) : null)))),
         tags.length ? h('div', { class: 'tip-s', text: cap(tags.map((t) => t.text).join('; ')) }) : null,
       ];
     }
 
     function renderForestTable() {
-      const rows = ROLES.flatMap((role) => forestGroups(DATA, { role, scope: state.scope })).flatMap((g) => g.rows.map((r) => ({ ...r, g, title: g.title })));
+      const rows = forestGroups(DATA, state).flatMap((g) => g.rows.map((r) => ({ ...r, g, title: g.title })));
       const val = (m, r) => {
         const e = effect(m.key, r.c);
         if (!e) return h('td', { class: 'muted', text: m.none });
-        return h('td', {}, h('span', { class: 'v' }, statusDot(e.status), effectText(m, e)), h('small', { text: STATUS_WORD[e.status] }));
+        return h('td', {}, h('span', { class: 'v' }, statusDot(e.status, isCounted(r.c)), effectText(m, e)), h('small', { text: STATUS_WORD[e.status] }));
       };
       fill($('forest-table'), h('table', { class: 'data' },
         h('thead', {}, h('tr', {}, ['Suite', 'Pair', 'Single model', 'Tasks', ...MEASURES.map((m) => `${m.title}, ${m.unit}`)].map((t) => h('th', { scope: 'col', text: t })))),
@@ -698,9 +761,9 @@ var OBPage = (function () {
           h('td', { class: 'n', text: String(r.c.common_tasks) }),
           MEASURES.map((m) => val(m, r)))))));
 
-      const missing = SUITES.flatMap((x) => x.comparisons.filter((c) => !c.baseline).map((c) => ({ x, c, pair: x.entries.find((e) => e.entry === c.pair) })));
+      const missing = SUITES.flatMap((x) => x.comparisons.filter((c) => !c.baseline && (state.scope === 'all' || c.pair_ranked)).map((c) => ({ x, c, pair: x.entries.find((e) => e.entry === c.pair) })));
       $('forest-missing').hidden = !missing.length;
-      fill($('forest-missing-sum'), `${plural(missing.length, 'comparison')} not shown: no single-model run matches`);
+      fill($('forest-missing-sum'), `${plural(missing.length, 'pair')} without a matching single-model run`);
       fill($('forest-missing-list'), missing.map(({ x, c, pair }) => h('li', {}, h('b', { text: shortName(x) }), ` · ${pair ? cfgText(pair) : c.pair} · needs ${c.wanted}`)));
     }
 
@@ -726,7 +789,11 @@ var OBPage = (function () {
     function setSuite(id, { hash = true } = {}) {
       if (!suiteById(id)) return;
       rerender(() => { state.suite = id; state.open.clear(); renderSuite(); });
-      $('suite-bar').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const bar = $('suite-bar'), on = bar.querySelector('.on');
+      if (on) bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2 });
+      // Picked from the pinned bar, far down a long suite: the new suite starts at its top.
+      const top = $('suite-panel').getBoundingClientRect().top, under = bar.getBoundingClientRect().bottom;
+      if (top < under - 1) window.scrollBy(0, top - under);
       if (hash) history.replaceState(null, '', `#suite-${id}`);
       $('suite-live').textContent = `${shortName(suiteById(id))} shown`;
     }
@@ -752,11 +819,11 @@ var OBPage = (function () {
         h('div', { class: 'suite-title' },
           h('h3', { text: x.title }),
           h('p', { class: 'muted' }, `${plural(x.tasks_in_suite, 'task')} · ${plural(x.counted_runs, 'counted run')} · ${plural(x.entries.length, 'configuration')}`)),
-        isPosthocSuite(x) ? h('p', { class: 'callout' }, h('b', { text: 'Post-hoc subset, not ranked. ' }), `${cap(x.selection)}. Rates describe these tasks, not ${shortName(suiteById(x.posthoc_subset_of))}.`) : null,
+        isPosthocSuite(x) ? h('p', { class: 'callout' }, h('b', { text: 'Post-hoc subset. ' }), `${cap(x.selection)}. Rates describe these tasks, not ${shortName(suiteById(x.posthoc_subset_of))}.`) : null,
         h('div', { class: 'suite-tools' },
           partial ? h('label', { class: 'check' },
             h('input', { type: 'checkbox', checked: state.partial, dataset: { fk: 'partial' }, onchange: (ev) => rerender(() => { state.partial = ev.target.checked; renderSuite(); }) }),
-            `Show ${plural(partial, 'configuration')} that ran part of the suite (not ranked)`) : null,
+            `Show ${plural(partial, 'configuration')} that ran part of the suite`) : null,
           h('details', { class: 'more inline' }, h('summary', { text: 'About this suite' }),
             h('dl', { class: 'about' },
               h('dt', { text: 'Tasks' }), h('dd', { text: [src.benchmark, src.subset, src.version ? `version ${src.version.slice(0, 7)}` : src.version_note].filter(Boolean).map(plain).join(' · ') }),
@@ -767,12 +834,11 @@ var OBPage = (function () {
     }
 
     /** One table: a header that names each column once, with the scale of its track, and a row per configuration. */
-    function levelTable(x, rows, { lead, caption }) {
+    function levelTable(x, rows, { lead, caption, max, judge = true }) {
+      const span = String(judge ? 6 : 5);
       setTrack(100);
       const hn = harnessNotes(rows);
       const shared = sharedFlags(rows);
-      const ranks = rankLabels(rows);
-      const max = Math.max(...rows.map((e) => e.mean_cost_usd));
       const sets = new Map((x.task_sets.find((g) => g.id === rows[0]?.task_set)?.partial_task_sets ?? []).map((p) => [p.label, p]));
       let lastSet = null;
       const oneSet = new Set(rows.map((e) => e.partial_task_set)).size === 1;
@@ -783,7 +849,7 @@ var OBPage = (function () {
           lastSet = e.partial_task_set;
           const p = sets.get(lastSet);
           const [short] = p ? plain(p.description).split('; post-hoc') : [''];
-          out.push(h('tr', { class: 'set-row' }, h('th', { colspan: '7', scope: 'colgroup' }, h('b', { text: `Set ${lastSet}` }), short ? ` · ${short}` : null,
+          out.push(h('tr', { class: 'set-row' }, h('th', { colspan: span, scope: 'colgroup' }, h('b', { text: `Set ${lastSet}` }), short ? ` · ${short}` : null,
             p?.posthoc ? withTip(h('span', { class: 'tag', tabindex: '0', text: 'post-hoc' }), () => [h('div', { class: 'tip-s', text: cap(plain(p.description)) })]) : null)));
         }
         const open = state.open.has(e.entry);
@@ -792,15 +858,14 @@ var OBPage = (function () {
         const id = `detail-${e.entry}`;
         const toggle = () => rerender(() => { if (open) state.open.delete(e.entry); else state.open.add(e.entry); renderSuite(); });
         out.push(h('tr', { class: `row ${e.mode}${open ? ' open' : ''}`, onclick: (ev) => { if (!ev.target.closest('a, button')) toggle(); } },
-          h('td', { class: 'c-lead', text: lead === 'rank' ? ranks.get(e.entry) ?? '' : '' }),
           h('th', { scope: 'row', class: 'c-cfg' }, h('span', { class: 'cfg' }, modeGlyph(e.mode), h('span', {}, cfgName(e, { tail: false }),
             notes.length ? h('span', { class: 'notes' }, notes) : null))),
-          h('td', {}, resolvedCell(e)), h('td', {}, judgeCell(e)), h('td', {}, costCell(e, max)),
+          h('td', {}, resolvedCell(e)), judge ? h('td', {}, judgeCell(e)) : null, h('td', {}, costCell(e, max)),
           h('td', { class: 'c-runs' }, h('b', { text: String(e.runs) }), h('small', { text: `${e.trials_per_task.min === e.trials_per_task.max ? e.trials_per_task.min : `${e.trials_per_task.min}–${e.trials_per_task.max}`} per task` })),
           h('td', { class: 'c-more' },
             h('button', { type: 'button', class: 'expander', 'aria-expanded': String(open), 'aria-controls': id, 'aria-label': `${cfgText(e)}: ${open ? 'hide' : 'show'} the detail`, dataset: { fk: `row:${e.entry}` }, onclick: toggle },
               s('svg', { viewBox: '0 0 12 12', width: 12, height: 12, 'aria-hidden': 'true' }, s('path', { d: 'M3 4.5l3 3 3-3' }))))));
-        if (open) out.push(h('tr', { class: 'detail-row', id }, h('td', { colspan: '7' }, detail(x, e))));
+        if (open) out.push(h('tr', { class: 'detail-row', id }, h('td', { colspan: span }, detail(x, e))));
         return out;
       });
       return h('div', { class: 'tbl' },
@@ -808,11 +873,10 @@ var OBPage = (function () {
           said.length || hn.common ? h('p', { class: 'muted' }, said.length ? ['Every row: ', said.map(flagLabel).join(' · '), '. '] : null, hn.common ? `Run in ${hn.common} unless noted.` : null) : null),
         h('div', { class: 'table-scroll' }, h('table', { class: 'levels lb' },
           h('thead', {}, h('tr', {},
-            lead === 'rank' ? h('th', { scope: 'col', class: 'c-lead', text: '#' }) : h('td', { class: 'c-lead' }),
             h('th', { scope: 'col', class: 'c-cfg', text: 'Configuration' }),
             h('th', { scope: 'col' }, levelHead('Tasks resolved', ['0', '50', '100%'])),
-            h('th', { scope: 'col' }, levelHead('Judge score', ['0', '5', '10'])),
-            h('th', { scope: 'col' }, levelHead('Cost per run', null)),
+            judge ? h('th', { scope: 'col' }, levelHead('Judge score', ['0', '5', '10'])) : null,
+            h('th', { scope: 'col' }, levelHead('Cost per run', ['$0', usd(max)])),
             h('th', { scope: 'col', class: 'c-runs', text: 'Runs' }),
             h('th', { scope: 'col', class: 'c-more' }, h('span', { class: 'sr', text: 'Detail' })))),
           h('tbody', {}, body))));
@@ -827,7 +891,7 @@ var OBPage = (function () {
       return h('div', { class: 'detail' },
         dl('Tasks resolved', [
           ['Average over tasks', `${pct(r.value)} [${pctRange(r.ci95)}]`],
-          rr.value !== r.value ? ['Share of runs', `${pct(rr.value)} [${pctRange(rr.ci95)}]`] : null,
+          pct(rr.value) !== pct(r.value) || pctRange(rr.ci95) !== pctRange(r.ci95) ? ['Share of runs', `${pct(rr.value)} [${pctRange(rr.ci95)}]`] : null,
           ['Resolved runs', `${e.resolved_runs} of ${e.runs}`],
           ['Tasks', e.coverage],
           e.score != null ? ['Mean test score', e.score.toFixed(3)] : null,
@@ -852,24 +916,32 @@ var OBPage = (function () {
             h('thead', {}, h('tr', {}, ['', ...MEASURES.map((m) => m.title)].map((t) => h('th', { scope: 'col', text: t })))),
             h('tbody', {}, cmps.map((cm) => h('tr', {},
               h('th', { scope: 'row' }, `${cap(cm.c.baseline_role)}: ${cfgText(cm.base)}`, h('small', { text: plural(cm.c.common_tasks, 'common task') })),
-              forestTipRows(cm).map((t) => h('td', {}, h('span', { class: 'v' }, t.status ? statusDot(t.status) : null, t.value), h('small', { text: t.levels })))))))) : null);
+              forestTipRows(cm).map((t) => h('td', { 'data-label': t.title }, h('span', { class: 'v' }, t.status ? statusDot(t.status, isCounted(cm.c)) : null, t.value), h('small', { text: t.levels })))))))) : null);
     }
 
     function renderSuiteTables(x) {
       const posthoc = isPosthocSuite(x);
+      // One cost scale for every table of the suite, so a bar's length means the same in each.
+      const shows = (g) => { const main = mainRows(x, g), rest = otherRows(x, g); return [main, rest.length && (state.partial || posthoc || !main.some((e) => e.ranked)) ? rest : []]; };
+      const shown = x.task_sets.flatMap((g) => shows(g).flat());
+      const max = Math.max(...shown.map((e) => e.mean_cost_usd));
+      // A suite no judge scored has no judge column.
+      const judge = shown.some((e) => e.judged);
+      setTrack(100);
+      const legend = h('p', { class: 'legend lv-legend' }, levelLegend(shown.some((e) => e.mode === 'pair')));
       fill($('suite-tables'), x.task_sets.map((g) => {
-        const main = mainRows(x, g), rest = otherRows(x, g);
+        const [main, rest] = shows(g);
         const ranked = main.some((e) => e.ranked);
         const name = g.title ? `${g.title}: ` : '';
+        const set = !ranked && rest.length && main[0]?.partial_task_set ? ` (set ${main[0].partial_task_set})` : '';
         const blocks = [levelTable(x, main, {
-          lead: ranked ? 'rank' : 'set',
-          caption: ranked ? `${name}${plural(main.length, 'configuration')} ran all ${plural(g.tasks, 'task')}` : `${name}${plural(main.length, 'configuration')} on the same ${plural(main[0]?.tasks ?? g.tasks, 'task')}`,
+          max, judge, lead: ranked ? 'rank' : 'set',
+          caption: ranked ? `${name}${plural(main.length, 'configuration')} ran all ${plural(g.tasks, 'task')}` : `${name}${plural(main.length, 'configuration')} on the same ${plural(main[0]?.tasks ?? g.tasks, 'task')}${set}`,
         })];
-        if (rest.length && (state.partial || posthoc || !ranked)) {
-          blocks.push(levelTable(x, rest, { lead: 'set', caption: `${name}${plural(rest.length, 'configuration')} on fewer tasks, not ranked` }));
-        }
+        if (rest.length) blocks.push(levelTable(x, rest, { max, judge, lead: 'set', caption: `${name}${plural(rest.length, 'configuration')} on fewer tasks` }));
         return blocks;
       }));
+      $('suite-tables').prepend(legend);
     }
 
     // -------------------------------------------------------------- task grid
@@ -883,7 +955,6 @@ var OBPage = (function () {
         const rows = [...main, ...(state.partial || !main.some((e) => e.ranked) ? otherRows(x, g) : [])];
         if (!rows.length) return null;
         const order = taskOrder(g, main);
-        const ranks = rankLabels(rows);
         const hn = harnessNotes(rows);
         const title = g.title ? `${g.title}, task by task` : 'Task by task';
         if (rows.every((e) => e.per_task.length === order.length && e.per_task.every((t) => t[2] === t[1]))) {
@@ -891,9 +962,11 @@ var OBPage = (function () {
         }
         const labelW = phone ? 132 : Math.round(Math.min(order.length > 12 ? 330 : 440, Math.max(220, W * 0.3)));
         const tailW = 52;
-        // On a phone the label sits above its squares, and the squares wrap onto as many lines as they need.
-        const cw = phone ? 12 : Math.max(12, Math.min(22, Math.floor((W - labelW - tailW) / order.length)));
-        const cellsW = phone ? Math.min(order.length, Math.floor((W - tailW) / cw)) * cw : order.length * cw;
+        // Narrow: the label sits above its squares, which wrap onto lines of equal length so that no square is left alone.
+        const fit = Math.max(1, Math.floor((W - tailW) / 12));
+        const perLine = phone ? Math.ceil(order.length / Math.ceil(order.length / fit)) : order.length;
+        const cw = phone ? Math.min(22, Math.floor((W - tailW) / perLine)) : Math.max(12, Math.min(22, Math.floor((W - labelW - tailW) / order.length)));
+        const cellsW = perLine * cw;
         const size = cw - 3;
         const tipFor = (e, k, t) => () => {
           const task = x.tasks[k];
@@ -904,12 +977,13 @@ var OBPage = (function () {
         const cellOf = (e, k) => {
           const t = e.per_task.find((p) => p[0] === k);
           const c = cellState(t);
-          const fillH = Math.round(size * c.miss);
           const svg = s('svg', { class: `g-cell ${c.state}`, viewBox: `0 0 ${cw} ${cw}`, width: cw, height: cw, tabindex: '-1', role: 'img',
             'aria-label': `${x.tasks[k].label}: ${t ? `${t[2]} of ${t[1]} resolved` : 'not run'}` },
           c.state === 'unrun' ? s('circle', { class: 'g-unrun', cx: cw / 2, cy: cw / 2, r: 1 })
-            : [s('rect', { class: 'g-ok', x: 1.5, y: 1.5, width: size, height: size, rx: 2 }),
-              fillH ? s('rect', { class: 'g-miss', x: 1.5, y: 1.5 + size - fillH, width: size, height: fillH, rx: fillH === size ? 2 : 0 }) : null]);
+            : c.state === 'none' ? s('rect', { class: 'g-miss', x: 1.5, y: 1.5, width: size, height: size, rx: 2 })
+              : [s('rect', { class: 'g-ok', x: 1.5, y: 1.5, width: size, height: size, rx: 2 }),
+                // Resolved in some trials: half the square, cut on the diagonal.
+                c.state === 'some' ? s('path', { class: 'g-miss', d: `M1.5 ${1.5 + size}L${1.5 + size} 1.5V${1.5 + size}z` }) : null]);
           return withTip(svg, tipFor(e, k, t));
         };
         return h('figure', { class: 'fig grid-fig' },
@@ -917,14 +991,14 @@ var OBPage = (function () {
             h('span', { class: 'fig-title' }, title, h('span', { class: 'fig-sub', text: ` · ${plural(order.length, 'task')}, hardest first` })),
             h('span', { class: 'legend' },
               h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('rect', { class: 'g-ok', x: 1.5, y: 1.5, width: 11, height: 11, rx: 2 })), 'resolved in every trial'),
-              h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('rect', { class: 'g-ok', x: 1.5, y: 1.5, width: 11, height: 11, rx: 2 }), s('rect', { class: 'g-miss', x: 1.5, y: 7, width: 11, height: 5.5 })), 'in some'),
+              h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('rect', { class: 'g-ok', x: 1.5, y: 1.5, width: 11, height: 11, rx: 2 }), s('path', { class: 'g-miss', d: 'M1.5 12.5L12.5 1.5V12.5z' })), 'in some'),
               h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('rect', { class: 'g-miss', x: 1.5, y: 1.5, width: 11, height: 11, rx: 2 })), 'in none'),
               rows.some((e) => e.per_task.length < order.length) ? h('span', { class: 'k' }, s('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, s('circle', { class: 'g-unrun', cx: 7, cy: 7, r: 1 })), 'not run') : null)),
           h('div', { class: 'table-scroll' },
             h('div', { class: 'grid', role: 'table', 'aria-label': `${shortName(x)}: outcome of each task for each configuration`, style: { 'grid-template-columns': `${phone ? '' : `${labelW}px `}${cellsW}px ${tailW}px` } },
               rows.map((e, i) => [
                 i && e.ranked !== rows[i - 1].ranked ? h('div', { class: 'g-gap' }) : null,
-                h('div', { class: `g-label ${e.mode}`, role: 'rowheader' }, h('span', { class: 'g-rank', text: ranks.get(e.entry) ?? '' }), modeGlyph(e.mode),
+                h('div', { class: `g-label ${e.mode}`, role: 'rowheader' }, modeGlyph(e.mode),
                   h('span', { class: 'g-name' }, cfgName(e, { tail: false }), h('span', { class: 'g-sub', text: [cfgParts(e).tail, hn.of(e)].filter(Boolean).join(' · ') }))),
                 h('div', { class: 'g-cells', role: 'row' }, order.map((k) => cellOf(e, k))),
                 h('div', { class: 'g-tail', text: pct(e.resolved_rate_tasks.value) }),
@@ -947,7 +1021,7 @@ var OBPage = (function () {
       const L = DATA.limitations, b = DATA.bootstrap;
       const item = (title, body, attrs = {}) => h('details', { class: 'm-item', ...attrs }, h('summary', {}, h('span', { text: title })), h('div', { class: 'm-body' }, body));
       const seen = new Map();
-      for (const x of SUITES) for (const e of x.entries) for (const f of e.flags) if (!seen.has(f.code)) seen.set(f.code, f.short);
+      for (const x of SUITES) for (const e of x.entries) for (const f of e.flags) if (!seen.has(f.code) && !STATED_FLAGS.has(f.code)) seen.set(f.code, noteText(f).replace(/\d+%/, 'N%').replace(/^\d+ runs/, 'N runs'));
       const links = [
         ['docs/leaderboard.md', 'The leaderboard as Markdown, with every comparison'],
         ['analysis/README.md', 'Statistics, defined'],
@@ -965,7 +1039,7 @@ var OBPage = (function () {
           h('li', { text: 'Cost ratio: the dollar difference and its interval, divided by the single model’s mean cost per task.' }),
           h('li', { text: 'Judge scores (0–10, model judges) do not compare across judging rounds.' }))),
         item('Row notes', h('dl', { class: 'limits' }, [...seen].map(([code, short]) => [h('dt', { text: short }), h('dd', { text: cap(flagLabel(code)) })]))),
-        item('Not on the leaderboard', h('ul', { class: 'plain' }, DATA.excluded.map((x) => h('li', { text: `${x.records}: ${plural(x.rows, 'row')}, ${plural(x.tasks, 'task')}. ${plain(x.reason)}` })))),
+        item('Records set aside', h('ul', { class: 'plain' }, DATA.excluded.map((x) => h('li', { text: `${x.records}: ${plural(x.rows, 'row')}, ${plural(x.tasks, 'task')}. ${plain(x.reason)}` })))),
         item('Sources', h('ul', { class: 'plain' }, links.map(([path, text]) => h('li', {}, h('a', { href: blob(path), text }))))));
     }
     /** A link to #known-limitations opens that item. */
@@ -1016,8 +1090,8 @@ var OBPage = (function () {
     plural, neg, pct, pctRange, signed, usd, times, bracket, plain,
     modelName, cfgParts, cfgText, harness, mixedHarness, harnessNotes, labelText, isPosthocSuite, shortName, unitShort,
     isTie, statusOf, STATUS_WORD, headline, answerParts, answerText, exemplar,
-    niceStep, symScale, ratioScale, RATIO_TICKS, MEASURES, ROLES, effect, forestGroups, forestRows, forestScales, markGeom, effectText, forestTipRows, caveats,
-    rankLabels, sharedFlags, rowFlags, mainRows, otherRows, costSegments, taskOrder, cellState,
+    niceStep, symScale, ratioScale, RATIO_TICKS, MEASURES, ROLES, effect, forestGroups, forestRows, tally, forestScales, labelledTicks, isCounted, markGeom, effectText, forestTipRows, caveats,
+    sharedFlags, rowFlags, mainRows, otherRows, costSegments, taskOrder, cellState,
     init,
   };
 })();
