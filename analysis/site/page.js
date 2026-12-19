@@ -90,6 +90,20 @@ var OBPage = (function () {
   /** A judging unit in a few characters; the detail gives the full name. */
   const unitShort = (u) => u.replace(/^swebench-pro-/, '').replace(/^long-vague-session\//, 'lvs/');
 
+  /**
+   * Short names for the judging rounds behind the scores of one table, by unit: empty when its judged rows share one
+   * round, since then nothing needs telling apart. Scores of different rounds do not compare.
+   */
+  function roundLabels(rows) {
+    const units = [...new Set(rows.map((e) => e.judged?.unit).filter(Boolean))].sort();
+    if (units.length < 2) return new Map();
+    let k = 0;
+    while (units.every((u) => u[k] !== undefined && u[k] === units[0][k])) k++;
+    // Cut at a separator, so "…/r1" and "…/r2" become "R1" and "R2", not "1" and "2".
+    while (k > 0 && !/[/\-_ ]/.test(units[0][k - 1])) k--;
+    return new Map(units.map((u) => { const rest = u.slice(k) || u; return [u, /^r\d+$/.test(rest) ? rest.toUpperCase() : rest]; }));
+  }
+
   // ---------------------------------------------------------------- outcome of a difference
 
   /** An interval of [0, 0]: the two sides were equal on every common task, so there is no spread to resample. */
@@ -552,9 +566,9 @@ var OBPage = (function () {
         h('span', { class: 'num' }, h('b', { text: pct(r.value) }), h('small', { text: pctRange(r.ci95) })),
         track(r.value, r.ci95, 1, e.mode));
     }
-    function judgeCell(e) {
+    function judgeCell(e, rounds) {
       if (!e.judged) return h('span', { class: 'cell', 'data-label': 'Judge score' }, h('span', { class: 'num none', text: '—' }), h('span', { class: 'sr', text: 'not judged' }), h('span', { class: 'ticks', style: { width: `${TRACK_W()}px` } }));
-      return h('span', { class: 'cell', 'data-label': 'Judge score' }, h('span', { class: 'num' }, h('b', { text: e.judged.mean.toFixed(2) }), h('small', { text: plural(e.judged.sets, 'set') })), track(e.judged.mean, null, 10, e.mode));
+      return h('span', { class: 'cell', 'data-label': 'Judge score' }, h('span', { class: 'num' }, h('b', { text: e.judged.mean.toFixed(2) }), h('small', { text: `${rounds?.has(e.judged.unit) ? `${rounds.get(e.judged.unit)} · ` : ''}${plural(e.judged.sets, 'set')}` })), track(e.judged.mean, null, 10, e.mode));
     }
     /** Cost as a bar against `max`, the end of its suite's cost scale, split by who spent it; cut there when longer. */
     function costCell(e, max) {
@@ -568,10 +582,11 @@ var OBPage = (function () {
             (segs.length ? segs : [{ key: 'solo', share: 1 }]).map((p) => h('span', { class: `seg seg-${p.key}`, style: { 'flex-grow': String(p.share) } })))));
     }
     /** What the marks of a level table mean; the cost split only where a pair is shown. */
-    const levelLegend = ({ pair, scout, cut }) => [
+    const levelLegend = ({ pair, scout, cut, rounds }) => [
       h('span', { class: 'k' }, s('svg', { viewBox: '0 0 30 10', width: 30, height: 10, 'aria-hidden': 'true' }, s('path', { class: 't-ci single', d: 'M3 5H27' }), s('circle', { class: 't-dot single', cx: 15, cy: 5, r: 4 })), '95% interval'),
       pair ? h('span', { class: 'k' }, 'cost per run:', scout ? [h('span', { class: 'key seg-scout' }), 'scout'] : null, h('span', { class: 'key seg-planner' }), 'planner', h('span', { class: 'key seg-executor' }), 'executor') : null,
       cut ? h('span', { class: 'k' }, h('span', { class: 'key key-cut bar-fill cut' }, h('span', { class: 'seg seg-solo', style: { 'flex-grow': '1' } })), 'longer than the scale') : null,
+      rounds.length ? h('span', { class: 'k', text: `${rounds.join(', ')}: separate judging rounds` }) : null,
     ];
     const levelHead = (title, ticks) => h('span', { class: 'cell head' }, h('span', { class: 'num', text: title }), ticks ? trackTicks(ticks) : h('span', { class: 'ticks', style: { width: `${TRACK_W()}px` } }));
 
@@ -717,7 +732,8 @@ var OBPage = (function () {
           // The estimate lies beyond the axis: its value is written at the edge it left by.
           anyCut = true;
           if (e.status === 'none') anyOne = true;
-          if (!g.ci) svg.append(s('path', { class: `f-arrow m-${cls}`, d: g.off === 'l' ? `M${px(g.x) - 2} ${y}l7 -4.5v9z` : `M${px(g.x) + 2} ${y}l-7 -4.5v9z` }));
+          // With no interval to carry one, or an interval that lies wholly past the edge, the arrow is drawn here.
+          if (!g.ci || g.ci[1] <= g.ci[0]) svg.append(s('path', { class: `f-arrow m-${cls}`, d: g.off === 'l' ? `M${px(g.x) - 2} ${y}l7 -4.5v9z` : `M${px(g.x) + 2} ${y}l-7 -4.5v9z` }));
           svg.append(s('text', { class: 'f-off', x: g.off === 'l' ? px(g.x) + 12 : px(g.x) - 12, y: y - 7, 'text-anchor': g.off === 'l' ? 'start' : 'end' }, m.fmt(e.v)));
         } else {
           // One common task gives an estimate and no interval: a small point, not the ring of "not distinguishable".
@@ -854,7 +870,7 @@ var OBPage = (function () {
       fill($('suite-head'),
         h('div', { class: 'suite-title' },
           h('h3', { text: x.title }),
-          h('p', { class: 'muted' }, `${plural(x.tasks_in_suite, 'task')} · ${plural(x.counted_runs, 'counted run')} · ${plural(x.entries.length, 'configuration')}`)),
+          h('p', { class: 'muted' }, [x.title.includes(plural(x.tasks_in_suite, 'task')) ? null : plural(x.tasks_in_suite, 'task'), plural(x.counted_runs, 'counted run'), plural(x.entries.length, 'configuration')].filter(Boolean).join(' · '))),
         isPosthocSuite(x) ? h('p', { class: 'callout' }, h('b', { text: 'Post-hoc subset. ' }), `${cap(x.selection)}. Rates describe these tasks, not ${shortName(suiteById(x.posthoc_subset_of))}.`) : null,
         h('div', { class: 'suite-tools' },
           partial ? h('label', { class: 'check' },
@@ -872,6 +888,7 @@ var OBPage = (function () {
     /** One table: a header that names each column once, with the scale of its track, and a row per configuration. */
     function levelTable(x, rows, { lead, caption, max, judge = true }) {
       const span = String(judge ? 6 : 5);
+      const rounds = roundLabels(rows);
       setTrack(100);
       const hn = harnessNotes(rows);
       const shared = sharedFlags(rows);
@@ -896,7 +913,7 @@ var OBPage = (function () {
         out.push(h('tr', { class: `row ${e.mode}${open ? ' open' : ''}`, onclick: (ev) => { if (!ev.target.closest('a, button')) toggle(); } },
           h('th', { scope: 'row', class: 'c-cfg' }, h('span', { class: 'cfg' }, modeGlyph(e.mode), h('span', {}, cfgName(e, { tail: false }),
             notes.length ? h('span', { class: 'notes' }, notes) : null))),
-          h('td', {}, resolvedCell(e)), judge ? h('td', {}, judgeCell(e)) : null, h('td', {}, costCell(e, max)),
+          h('td', {}, resolvedCell(e)), judge ? h('td', {}, judgeCell(e, rounds)) : null, h('td', {}, costCell(e, max)),
           h('td', { class: 'c-runs' }, h('b', { text: String(e.runs) }), h('small', { text: `${e.trials_per_task.min === e.trials_per_task.max ? e.trials_per_task.min : `${e.trials_per_task.min}–${e.trials_per_task.max}`} per task` })),
           h('td', { class: 'c-more' },
             h('button', { type: 'button', class: 'expander', 'aria-expanded': String(open), 'aria-controls': id, 'aria-label': `${cfgText(e)}: ${open ? 'hide' : 'show'} the detail`, dataset: { fk: `row:${e.entry}` }, onclick: toggle },
@@ -970,6 +987,7 @@ var OBPage = (function () {
         pair: shown.some((e) => e.mode === 'pair'),
         scout: shown.some((e) => costSegments(e.cost_split).some((p) => p.key === 'scout')),
         cut: x.task_sets.some((g) => shows(g)[1].some((e) => costBar(e.mean_cost_usd, scaleOf(g)).cut)),
+        rounds: [...new Set(x.task_sets.flatMap((g) => shows(g).flatMap((rows) => [...roundLabels(rows).values()])))].sort(),
       }));
       fill($('suite-tables'), x.task_sets.map((g) => {
         const [main, rest] = shows(g);
@@ -1081,7 +1099,7 @@ var OBPage = (function () {
           h('li', { text: 'Tasks resolved: the mean over tasks of each task’s resolved share.' }),
           h('li', { text: `95% intervals: a bootstrap over tasks (${b.resamples.toLocaleString('en')} resamples), or Wilson when every task has one run or all runs agree.` }),
           h('li', { text: 'Pair against single: the mean per-task difference on the tasks both ran, with a paired bootstrap. Only an exact single-model match is compared.' }),
-          h('li', { text: 'Cost of a configuration: the mean over its runs. Cost in a comparison: the mean over tasks, each task counted once, so the two can differ by a fraction of a cent.' }),
+          h('li', { text: 'Cost of a configuration: the mean over its runs. Cost in a comparison: the mean over tasks, each task counted once. Unequal trial counts make the two differ.' }),
           h('li', { text: 'With very few tasks a bootstrap interval is too narrow: over three tasks it excludes zero whenever all three differ in the same direction.' }),
           h('li', { text: 'Judge scores (0–10, model judges) do not compare across judging rounds.' }))),
         item('Row notes', h('dl', { class: 'limits' }, [...seen].map(([code, short]) => [h('dt', { text: short }), h('dd', { text: cap(flagLabel(code)) })]))),
@@ -1134,7 +1152,7 @@ var OBPage = (function () {
 
   return {
     plural, neg, pct, pctRange, signed, usd, usdSigned, times, bracket, plain,
-    modelName, cfgParts, cfgText, harness, mixedHarness, harnessNotes, labelText, isPosthocSuite, shortName, unitShort,
+    modelName, cfgParts, cfgText, harness, mixedHarness, harnessNotes, labelText, isPosthocSuite, shortName, unitShort, roundLabels,
     isTie, statusOf, STATUS_WORD, headline, answerParts, answerText, exemplar,
     niceStep, symScale, MEASURES, ROLES, effect, forestGroups, forestRows, tally, forestScales, suiteScale, labelledTicks, isCounted, markGeom, effectText, forestTipRows, caveats,
     sharedFlags, rowFlags, mainRows, otherRows, costScaleMax, costBar, costSegments, taskOrder, cellState,

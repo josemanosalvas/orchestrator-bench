@@ -397,7 +397,7 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
 /* Two baselines side by side while each has room for its label and a full row of marks. */
 @media (min-width: 721px) and (max-width: 900px) {
   .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 32px; }
-  .tl-role ~ .tl-role { margin-top: 0; }
+  .tl-role ~ .tl-role { margin-top: 0; border-top: 0; }
 }
 @media (max-width: 350px) {
   .tl-cell { grid-template-columns: 104px minmax(0, 1fr); }

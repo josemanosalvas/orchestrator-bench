@@ -30,7 +30,7 @@ const SELECTIONS = P.ROLES.flatMap((role) => ['counted', 'all'].map((scope) => (
 test('the script loads without a document and exposes its pure layer', () => {
   assert.equal(typeof P, 'object');
   for (const name of ['modelName', 'cfgText', 'harnessNotes', 'answerParts', 'answerText', 'exemplar', 'symScale', 'suiteScale', 'effect', 'forestGroups',
-    'forestScales', 'labelledTicks', 'isCounted', 'tally', 'markGeom', 'forestTipRows', 'caveats', 'sharedFlags', 'rowFlags', 'mainRows', 'otherRows', 'costScaleMax', 'costBar', 'costSegments', 'taskOrder', 'cellState', 'init']) {
+    'forestScales', 'labelledTicks', 'isCounted', 'tally', 'markGeom', 'forestTipRows', 'caveats', 'sharedFlags', 'rowFlags', 'mainRows', 'otherRows', 'roundLabels', 'costScaleMax', 'costBar', 'costSegments', 'taskOrder', 'cellState', 'init']) {
     assert.equal(typeof P[name], 'function', name);
   }
 });
@@ -341,6 +341,29 @@ test('tables lead with the rows that ran every task and never repeat a note ever
     }
   }
   assert.deepEqual([...P.sharedFlags([{ flags: [{ code: 'dirty' }] }])], [], 'one row shares nothing');
+});
+
+test('a table whose judge scores come from several judging rounds names the round of each', () => {
+  let mixed = 0;
+  for (const x of data.suites) {
+    for (const g of x.task_sets) {
+      for (const rows of [P.mainRows(x, g), P.otherRows(x, g)]) {
+        const units = new Set(rows.map((e) => e.judged?.unit).filter(Boolean));
+        const labels = P.roundLabels(rows);
+        assert.equal(labels.size, units.size > 1 ? units.size : 0, `${x.id}/${g.id}`);
+        if (!labels.size) continue;
+        mixed++;
+        assert.deepEqual([...labels.keys()].sort(), [...units].sort());
+        assert.equal(new Set(labels.values()).size, labels.size, 'labels are distinct');
+        for (const l of labels.values()) assert.ok(l.length > 0 && l.length <= 12, l);
+      }
+    }
+  }
+  assert.ok(mixed > 0, 'the data has such a table');
+  const e = (unit) => ({ judged: { unit } });
+  assert.deepEqual([...P.roundLabels([e('long/r1'), e('long/r2'), {}]).values()], ['R1', 'R2']);
+  assert.deepEqual([...P.roundLabels([e('a-screen'), e('a-noref')]).values()], ['noref', 'screen']);
+  assert.equal(P.roundLabels([e('x/r1'), e('x/r1')]).size, 0);
 });
 
 test('a task set has one cost scale, set by its leading table, and a longer bar is cut at its end', () => {
