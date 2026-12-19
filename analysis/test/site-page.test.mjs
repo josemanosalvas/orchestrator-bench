@@ -115,6 +115,12 @@ test('the answer as marks has one mark per counted comparison, in the order of e
     const rows = [...P.forestRows(data, { role: r.role, scope: 'counted' })];
     for (const c of r.cells) assert.equal(c.small.length, c.marks.length);
     assert.equal([...resolved.small].filter(Boolean).length, rows.filter(({ c }) => c.common_tasks < data.thresholds.small_task_count).length, r.role);
+    // A judge score's mark is sized by what was judged: no more than the sets both sides were scored in.
+    assert.equal([...judged.small].filter(Boolean).length, rows.filter(({ c }) => c.judged?.[0] && P.evidence('judged', c) < data.thresholds.small_task_count).length, r.role);
+    for (const { c } of rows) {
+      assert.equal(P.evidence('resolved', c), c.common_tasks);
+      if (c.judged?.[0]) assert.equal(P.evidence('judged', c), Math.min(c.common_tasks, c.judged[0].sets));
+    }
     // The larger comparisons form one cluster and the smaller follow: no large mark comes after a small one.
     for (const c of r.cells) {
       for (let i = 1; i < c.marks.length; i++) assert.ok(!(c.small[i - 1] && !c.small[i]), `${r.role} ${c.key}: larger suites first`);
@@ -462,4 +468,33 @@ test('the page types no result and uses no word that overclaims', () => {
   // The static page states no figure of its own: its numbers come from the data at load.
   const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ');
   assert.doesNotMatch(text, /\d+(\.\d+)?\s?%|\$\d|\b\d+ of \d+\b/);
+});
+
+test('rows that share a rank put each pair under the single model that plans for it, and a baseline is named with its harness where it must be', () => {
+  let under = 0, named = 0;
+  for (const x of data.suites) {
+    const planner = new Map(x.comparisons.filter((c) => c.baseline && c.baseline_role === 'planner alone').map((c) => [c.pair, c.baseline]));
+    for (const g of x.task_sets) {
+      const rows = [...P.mainRows(x, g)];
+      const ranked = x.entries.filter((e) => e.task_set === g.id && e.ranked);
+      if (!ranked.length) continue;
+      assert.deepEqual(rows.map((e) => e.entry).sort(), ranked.map((e) => e.entry).sort(), `${x.id}/${g.id}: the same rows`);
+      for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].rank <= rows[i].rank, `${x.id}/${g.id}: in rank order`);
+      rows.forEach((e, i) => {
+        const base = rows.find((b) => b.entry === planner.get(e.entry));
+        if (e.mode !== 'pair' || !base || base.rank !== e.rank) return;
+        under++;
+        // Between a pair and its planner there are only other pairs of that planner.
+        const j = rows.indexOf(base);
+        assert.ok(j < i && rows.slice(j + 1, i).every((o) => planner.get(o.entry) === base.entry), `${x.id}/${g.id}: ${e.entry}`);
+      });
+    }
+    for (const c of x.comparisons.filter((k) => k.baseline)) {
+      const b = x.entries.find((e) => e.entry === c.baseline);
+      const twin = x.entries.some((e) => e !== b && e.task_set === b.task_set && P.cfgText(e) === P.cfgText(b) && P.harness(e) !== P.harness(b));
+      assert.equal(P.baseText(x, b), twin ? `${P.cfgText(b)} (in ${P.harness(b)})` : P.cfgText(b));
+      if (twin) named++;
+    }
+  }
+  assert.ok(under > 0 && named > 0, 'the data has both cases');
 });

@@ -84,6 +84,8 @@ var OBPage = (function () {
   }
   /** A row's label in a list: its configuration, with its harness where the list mixes harnesses. */
   const labelText = (e, mixed) => (mixed ? `${cfgText(e)} (in ${harness(e)})` : cfgText(e));
+  /** A single model named as a baseline: with its harness where its task set has the same configuration in another. */
+  const baseText = (x, b) => labelText(b, x.entries.some((e) => e !== b && e.task_set === b.task_set && cfgText(e) === cfgText(b) && harness(e) !== harness(b)));
 
   const isPosthocSuite = (suite) => Boolean(suite.posthoc_subset_of);
   const shortName = (suite) => suite.short ?? suite.title;
@@ -232,6 +234,12 @@ var OBPage = (function () {
     return { v: d.diff * k, lo: d.ci95 ? d.ci95[0] * k : null, hi: d.ci95 ? d.ci95[1] * k : null, status: statusOf(d, m.higherIsBetter), d };
   }
 
+  /**
+   * How much stands behind a comparison on one measure, for the size of its mark: the tasks both sides ran, and
+   * for a judge score no more than the sets both were judged in (a judge may have scored a part of the suite).
+   */
+  const evidence = (key, c) => (key === 'judged' && c.judged?.[0] ? Math.min(c.common_tasks, c.judged[0].sets) : c.common_tasks);
+
   const ROLES = ['planner alone', 'executor alone'];
   /** A task set's name in a list of suites: the suite's, with the set's own title where the suite has several. */
   const groupTitle = (x, g) => (x.task_sets.length > 1 && g.title ? `${shortName(x)}: ${g.title.toLowerCase()}` : shortName(x));
@@ -267,7 +275,7 @@ var OBPage = (function () {
         const order = [left, 'nd', 'tie', right];
         // A comparison on fewer than `small` tasks wears a smaller mark. The larger ones come first as one cluster and
         // the smaller follow as another, each in the order of the chart's axis, so the count is read by weight.
-        const each = rows.map(({ c }) => ({ e: effect(m.key, c), tasks: c.common_tasks })).filter((x) => x.e)
+        const each = rows.map(({ c }) => ({ e: effect(m.key, c), tasks: evidence(m.key, c) })).filter((x) => x.e)
           .map(({ e, tasks }) => ({ st: e.status === 'fav' || e.status === 'unfav' || e.status === 'tie' ? e.status : 'nd', tasks }))
           .sort((a, b) => (a.tasks < small) - (b.tasks < small) || order.indexOf(a.st) - order.indexOf(b.st) || b.tasks - a.tasks);
         const st = each.map((x) => x.st);
@@ -389,12 +397,22 @@ var OBPage = (function () {
 
   /**
    * The rows a suite's task set leads with: its ranked rows, or, where nothing is ranked (a post-hoc subset),
-   * the rows of the partial set that most configurations ran.
+   * the rows of the partial set that most configurations ran. Rows that share a rank have no order of their own:
+   * there, each single model is followed by the pairs it plans for, so a pair sits under the model it is compared with.
    */
   function mainRows(x, g) {
     const rows = x.entries.filter((e) => e.task_set === g.id);
     const ranked = rows.filter((e) => e.ranked);
-    if (ranked.length) return ranked;
+    if (ranked.length) {
+      const planner = new Map(x.comparisons.filter((c) => c.baseline && c.baseline_role === 'planner alone').map((c) => [c.pair, c.baseline]));
+      return [...new Set(ranked.map((e) => e.rank))].flatMap((rank) => {
+        const tied = ranked.filter((e) => e.rank === rank);
+        const singles = tied.filter((e) => e.mode !== 'pair');
+        const under = (s) => tied.filter((e) => e.mode === 'pair' && planner.get(e.entry) === s.entry);
+        const placed = new Set(singles.flatMap((s) => [s, ...under(s)]));
+        return [...singles.flatMap((s) => [s, ...under(s)]), ...tied.filter((e) => !placed.has(e))];
+      });
+    }
     const sets = [...(g.partial_task_sets ?? [])].sort((a, b) => b.entries.length - a.entries.length || b.tasks - a.tasks);
     return sets.length ? rows.filter((e) => e.partial_task_set === sets[0].label) : rows;
   }
@@ -501,7 +519,7 @@ var OBPage = (function () {
     /** The class of a mark: the outcome's colour for a counted comparison, grey (filled when the interval excludes zero) for the others. */
     const markClass = (status, counted = true) => (!differs(status) ? 'nd' : counted ? status : 'nc');
     const statusDot = (status, counted = true, size = 10) => (status === 'tie'
-      ? s('svg', { class: 'dot', viewBox: '0 0 10 10', width: size, height: size, 'aria-hidden': 'true' }, s('path', { class: 'm-tie', d: 'M1.5 3.5H8.5M1.5 6.5H8.5' }))
+      ? s('svg', { class: 'dot', viewBox: '0 0 10 10', width: size, height: size, 'aria-hidden': 'true' }, s('path', { class: 'm-tie', d: 'M2.5 3.5H7.5M2.5 6.5H7.5' }))
       : status === 'none' ? s('svg', { class: 'dot', viewBox: '0 0 10 10', width: size, height: size, 'aria-hidden': 'true' }, s('circle', { class: 'm-one', cx: 5, cy: 5, r: 2.5 }))
       : s('svg', { class: 'dot', viewBox: '0 0 10 10', width: size, height: size, 'aria-hidden': 'true' },
         s('circle', { class: `m-${markClass(status, counted)}`, cx: 5, cy: 5, r: differs(status) ? 4.5 : 3.75 })));
@@ -801,11 +819,11 @@ var OBPage = (function () {
             const tags = caveats(r.c, g.tasks);
             const sub = [cfgParts(r.pair).tail, mixed ? `in ${harness(r.pair)}` : '', ...tags.map((t) => t.tag)].filter(Boolean);
             const effects = MEASURES.map((m) => effect(m.key, r.c));
-            const aria = `${cfgText(r.pair)} against ${cfgText(r.base)} alone, ${title}, ${plural(r.c.common_tasks, 'common task')}: `
+            const aria = `${cfgText(r.pair)} against ${baseText(r.x, r.base)} alone, ${title}, ${plural(r.c.common_tasks, 'common task')}: `
               + forestTipRows(r).map((t) => `${t.title} ${t.value}${t.word ? `, ${t.word}` : ''}`).join('; ');
             const row = h('div', { class: 'f-row', style: cols, tabindex: '0', role: 'group', 'aria-label': aria },
               h('div', { class: 'f-label' }, cfgName(r.pair, { tail: false }), sub.length ? h('span', { class: 'f-sub', text: sub.join(' · ') }) : null),
-              panels.map((m) => { const e = effects[MEASURES.indexOf(m)]; return e ? cell(m, sc.get(m), e, ROW, { counted: isCounted(r.c), small: r.c.common_tasks < SMALL }) : noneCell(m, sc.get(m), ROW); }));
+              panels.map((m) => { const e = effects[MEASURES.indexOf(m)]; return e ? cell(m, sc.get(m), e, ROW, { counted: isCounted(r.c), small: evidence(m.key, r.c) < SMALL }) : noneCell(m, sc.get(m), ROW); }));
             return withTip(row, () => forestTip(r, title, tags));
           }),
         ];
@@ -829,7 +847,7 @@ var OBPage = (function () {
     function forestTip(r, title, tags) {
       return [
         h('div', { class: 'tip-h' }, cfgText(r.pair)),
-        h('div', { class: 'tip-s' }, `against ${cfgText(r.base)} alone · ${title} · ${plural(r.c.common_tasks, 'common task')}`),
+        h('div', { class: 'tip-s' }, `against ${baseText(r.x, r.base)} alone · ${title} · ${plural(r.c.common_tasks, 'common task')}`),
         h('table', { class: 'tip-t' }, forestTipRows(r).map((t) => h('tr', {},
           h('th', { scope: 'row' }, t.status ? statusDot(t.status, isCounted(r.c)) : null, t.title),
           h('td', {}, h('b', {}, valueNodes(t.value)), t.levels ? h('small', { text: t.levels }) : null)))),
@@ -848,7 +866,7 @@ var OBPage = (function () {
         h('thead', {}, h('tr', {}, ['Suite', 'Pair', 'Single model', 'Tasks', ...MEASURES.map((m) => `${m.title}, ${m.unit}`)].map((t) => h('th', { scope: 'col', text: t })))),
         h('tbody', {}, rows.map((r) => h('tr', {},
           h('td', { text: r.title }), h('th', { scope: 'row', text: labelText(r.pair, true) }),
-          h('td', {}, `${cap(r.c.baseline_role)}: ${cfgText(r.base)}`, r.c.posthoc ? h('span', { class: 'tag', text: 'post-hoc' }) : null),
+          h('td', {}, `${cap(r.c.baseline_role)}: ${baseText(r.x, r.base)}`, r.c.posthoc ? h('span', { class: 'tag', text: 'post-hoc' }) : null),
           h('td', { class: 'n', text: String(r.c.common_tasks) }),
           MEASURES.map((m) => val(m, r)))))));
 
@@ -929,7 +947,7 @@ var OBPage = (function () {
       const same = sharedResolved(rows);
       const span = String(4 + (judge ? 1 : 0) + (same ? 0 : 1));
       // A table with a measure fewer gives that room to the tracks it has, not to a gap after the names.
-      setTrack(judge && !same ? 100 : 150);
+      setTrack(judge && !same ? 100 : 140);
       const hn = harnessNotes(rows);
       const shared = sharedFlags(rows);
       const sets = new Map((x.task_sets.find((g) => g.id === rows[0]?.task_set)?.partial_task_sets ?? []).map((p) => [p.label, p]));
@@ -1020,7 +1038,7 @@ var OBPage = (function () {
           h('table', { class: 'data' },
             h('thead', {}, h('tr', {}, ['', ...MEASURES.map((m) => m.title)].map((t) => h('th', { scope: 'col', text: t })))),
             h('tbody', {}, cmps.map((cm) => h('tr', {},
-              h('th', { scope: 'row' }, `${cap(cm.c.baseline_role)}: ${cfgText(cm.base)}`, h('small', { text: plural(cm.c.common_tasks, 'common task') })),
+              h('th', { scope: 'row' }, `${cap(cm.c.baseline_role)}: ${baseText(cm.x, cm.base)}`, h('small', { text: plural(cm.c.common_tasks, 'common task') })),
               forestTipRows(cm).map((t) => h('td', { 'data-label': t.title }, h('span', { class: 'v' }, t.status ? statusDot(t.status, isCounted(cm.c)) : null, h('span', {}, valueNodes(t.value))), h('small', { text: t.levels })))))))) : null);
     }
 
@@ -1153,7 +1171,7 @@ var OBPage = (function () {
           h('li', { text: 'Every run is one attempt (pass@1). Repeats are trials, never best-of-k.' }),
           h('li', { text: 'Tasks resolved: the mean over tasks of each task’s resolved share.' }),
           h('li', { text: `95% intervals: a bootstrap over tasks (${b.resamples.toLocaleString('en')} resamples), or Wilson when every task has one run or all runs agree.` }),
-          h('li', { text: 'Pair against single: the mean per-task difference on the tasks both ran, with a paired bootstrap. Only an exact single-model match is compared.' }),
+          h('li', { text: 'Pair against single: the mean per-task difference on the tasks both ran, with a paired bootstrap; for a judge score, over the sets both were judged in. Only an exact single-model match is compared.' }),
           h('li', { text: 'Cost of a configuration: the mean over its runs. Cost in a comparison: the mean over tasks, each task counted once. Unequal trial counts make the two differ.' }),
           h('li', { text: 'With very few tasks a bootstrap interval is too narrow: over three tasks it excludes zero whenever all three differ in the same direction.' }),
           h('li', { text: 'Judge scores (0–10, model judges) do not compare across judging rounds.' }))),
@@ -1207,10 +1225,10 @@ var OBPage = (function () {
 
   return {
     plural, neg, pct, pctRange, signed, usd, usdSigned, times, bracket, plain,
-    modelName, cfgParts, cfgText, harness, mixedHarness, harnessNotes, labelText, isPosthocSuite, shortName, unitShort, roundLabels,
+    modelName, cfgParts, cfgText, harness, mixedHarness, harnessNotes, labelText, baseText, isPosthocSuite, shortName, unitShort, roundLabels,
     isTie, statusOf, STATUS_WORD, headline, answerParts, answerText, exemplar,
     niceStep, symScale, MEASURES, ROLES, effect, forestGroups, forestRows, tally, forestScales, suiteScale, labelledTicks, isCounted, markGeom, effectText, forestTipRows, caveats,
-    sharedResolved, sharedFlags, rowFlags, mainRows, otherRows, costScaleMax, costBar, costSegments, taskOrder, cellState,
+    evidence, sharedResolved, sharedFlags, rowFlags, mainRows, otherRows, costScaleMax, costBar, costSegments, taskOrder, cellState,
     init,
   };
 })();
