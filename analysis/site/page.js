@@ -929,7 +929,7 @@ var OBPage = (function () {
       const same = sharedResolved(rows);
       const span = String(4 + (judge ? 1 : 0) + (same ? 0 : 1));
       // A table with a measure fewer gives that room to the tracks it has, not to a gap after the names.
-      setTrack(judge && !same ? 100 : 200);
+      setTrack(judge && !same ? 100 : 150);
       const hn = harnessNotes(rows);
       const shared = sharedFlags(rows);
       const sets = new Map((x.task_sets.find((g) => g.id === rows[0]?.task_set)?.partial_task_sets ?? []).map((p) => [p.label, p]));
