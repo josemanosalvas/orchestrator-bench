@@ -1,0 +1,54 @@
+{
+  "arms": [
+    {
+      "id": "astra63-terra",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "baseline": null,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6.3-astra"
+      },
+      "executor": {
+        "provider": "openai-codex",
+        "id": "gpt-6.1-terra"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "high"
+    },
+    {
+      "id": "astra63-luna",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "baseline": null,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6.3-astra"
+      },
+      "executor": {
+        "provider": "openai-codex",
+        "id": "gpt-6-luna"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "max"
+    }
+  ]
+}

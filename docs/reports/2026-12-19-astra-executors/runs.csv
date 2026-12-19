@@ -1,0 +1,17 @@
+task,arm,run_id,resolved,estimated_usd,seconds,models,planner_usd,executor_usd
+instance_meltano__meltano-9929,astra63-luna,astra63b-p01-luna-retry1,0,0.59999008,487.702,gpt-6.3-astra|gpt-6-luna,0.57535,0.02464008
+instance_mempalace__mempalace-1004,astra63-luna,astra63b-p02-luna,0,0.19775967999999997,207.712,gpt-6.3-astra|gpt-6-luna,0.18641719999999998,0.01134248
+instance_mempalace__mempalace-1004,astra63-terra,astra63b-p02-terra,0,0.22393485,84.143,gpt-6.3-astra|gpt-6.1-terra,0.1755716,0.048363249999999997
+instance_meltano__meltano-9950,astra63-luna,astra63b-p03-luna-retry1,1,0.48433638,1592.276,gpt-6.3-astra|gpt-6-luna,0.4138948,0.07044158
+instance_cpp-linter__cpp-linter-hooks-206_interface,astra63-luna,astra63b-p04-luna,1,0.15463305,156.069,gpt-6.3-astra|gpt-6-luna,0.14795039999999998,0.00668265
+instance_cpp-linter__cpp-linter-hooks-206_interface,astra63-terra,astra63b-p04-terra,1,0.20458690000000002,86.807,gpt-6.3-astra|gpt-6.1-terra,0.1644908,0.04009610000000001
+instance_graphistry__pygraphistry-1277,astra63-luna,astra63b-p05-luna-retry1,0,0.8306527,720.083,gpt-6.3-astra|gpt-6-luna,0.7923332000000001,0.03831949999999999
+instance_python-wheel-build__fromager-1106,astra63-luna,astra63b-p06-luna,1,0.29064018,171.656,gpt-6.3-astra|gpt-6-luna,0.2838912,0.006748979999999999
+instance_python-wheel-build__fromager-1106,astra63-terra,astra63b-p06-terra,1,0.34817465000000003,125.764,gpt-6.3-astra|gpt-6.1-terra,0.2908,0.05737465
+instance_raullenchai__rapid-mlx-289,astra63-luna,astra63b-p07-luna-retry1,0,0.8559194199999999,1583.767,gpt-6.3-astra|gpt-6-luna,0.7052447999999999,0.15067461999999998
+instance_aallan__vera-662_interface,astra63-luna,astra63b-p08-luna-retry1,1,0.24532549,233.797,gpt-6.3-astra|gpt-6-luna,0.2383324,0.0069930899999999995
+instance_copier-org__copier-2646,astra63-luna,astra63b-p09-luna-retry1,1,0.7422370599999999,1772.877,gpt-6.3-astra|gpt-6-luna,0.712536,0.02970106
+instance_geopython__pygeoapi-2338,astra63-luna,astra63b-p10-luna,1,0.27057170999999997,167.81,gpt-6.3-astra|gpt-6-luna,0.26117799999999997,0.00939371
+instance_olofk__fusesoc-776_interface,astra63-luna,astra63b-p11-luna-retry1,1,0.45393687999999993,242.879,gpt-6.3-astra|gpt-6-luna,0.44113639999999993,0.012800479999999998
+instance_pypa__build-1027,astra63-luna,astra63b-p12-luna,1,0.24093137,462.889,gpt-6.3-astra|gpt-6-luna,0.22334120000000002,0.01759017
+instance_pypa__build-1027,astra63-terra,astra63b-p12-terra,1,0.27684754999999994,207.818,gpt-6.3-astra|gpt-6.1-terra,0.19332519999999997,0.08352235
