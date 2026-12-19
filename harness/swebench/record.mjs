@@ -40,19 +40,22 @@ export function recordRules(events, armDef) {
 }
 
 /**
- * Why a run does not count, from its rules: evaluation data could have reached
- * the model. Rules from before `eval_internals_reached` count every access.
+ * Why a run does not count. From its rules: evaluation data could have reached
+ * the model (rules from before `eval_internals_reached` count every access).
+ * From its runner block: the session ended on a provider rate limit, usage limit
+ * or quota, so the agent was cut off and the patch is whatever it had so far.
  */
-export function voidReason(rules) {
+export function voidReason(rules, runner = null) {
   const c = rules?.common;
-  return (c?.eval_internals_reached ?? c?.eval_internals_access) > 0 ? 'read evaluation internals' : null;
+  if ((c?.eval_internals_reached ?? c?.eval_internals_access) > 0) return 'read evaluation internals';
+  return runner?.ended_on === 'provider-limit' ? 'ended on a provider limit' : null;
 }
 
 export function buildRecord({ manifest, task, sbpCommit, armDef, rep = 1, timing = {}, patchStats, replay, events = null, usage = null, finalText = null, runner = null }) {
   const rules = recordRules(events, armDef);
   const started = timing.started_at ? Date.parse(timing.started_at) : null;
   const ended = timing.ended_at ? Date.parse(timing.ended_at) : null;
-  const why = voidReason(rules);
+  const why = voidReason(rules, runner);
   return {
     schema: SBP_RESULT_SCHEMA,
     run_id: manifest.runId,
@@ -67,7 +70,7 @@ export function buildRecord({ manifest, task, sbpCommit, armDef, rep = 1, timing
     started_at: timing.started_at ?? null,
     ended_at: timing.ended_at ?? null,
     wall_clock_ms: started != null && ended != null ? ended - started : null,
-    // Resolved counts only for a run that did not read the benchmark's own files.
+    // Resolved counts only for a run that did not read the benchmark's own files and was not cut off by a provider limit.
     resolved: replay.resolved && !why,
     void: why,
     replay: { reward: replay.reward, apply: replay.apply, verifier_exit: replay.verifier_exit, duration_ms: replay.duration_ms, timed_out: replay.timed_out, tests: replay.tests ?? null },

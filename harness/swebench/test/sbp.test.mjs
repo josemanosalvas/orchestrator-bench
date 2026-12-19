@@ -9,7 +9,10 @@ import { loadArms } from '../../lib/arms.mjs';
 import { piModels } from '../../lib/pi-runner.mjs';
 import { launchersFor } from '../../lib/telemetry/internals.mjs';
 import { aggregateWithCosts, estimateCost } from '../../lib/telemetry/cost.mjs';
-import { SBP_PRICES, buildRecord, webCalls } from '../record.mjs';
+import { SBP_PRICES, buildRecord, voidReason, webCalls } from '../record.mjs';
+import { piEndedOn } from '../../lib/telemetry/pi.mjs';
+import { validateRecord } from '../../lib/record-schemas.mjs';
+import { commonRules } from '../../lib/rules.mjs';
 import { BENCHMARK_NAMES, SANDBOX_NOTE, loadSet, loadTask, parseTaskToml, taskPrompt } from '../tasks.mjs';
 import { SBX_CONFIG, SBX_SCRIPT, collectPatch, writeTree as seededTree } from '../workspace.mjs';
 import { graderDidNotRun, replayPatch, testSummary } from '../replay.mjs';
@@ -236,6 +239,90 @@ test('recordVersions: records from before the split (versions.repo) and after it
   assert.deepEqual(recordVersions({ versions: { harness: null, extension: null, t3: null } }), { layout: 'split', harness: null, extension: null, programs: { t3: null } });
   assert.equal(recordVersions({}), null);
   assert.equal(recordVersions({ versions: null }), null);
+});
+
+const assistant = (extra = {}) => ({ type: 'message', message: { role: 'assistant', provider: 'p', model: 'm', stopReason: 'stop', content: [], ...extra } });
+const failed = (errorMessage) => assistant({ stopReason: 'error', errorMessage });
+const jsonl = (rows) => rows.map((r) => JSON.stringify(r)).join('\n') + '\n';
+
+test('piEndedOn: a session whose last reply is a provider error, split into limits and other errors', () => {
+  const limits = ['Codex error: The usage limit has been reached', '429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your rate limit"}}', 'You exceeded your current quota'];
+  for (const e of limits) assert.equal(piEndedOn(jsonl([assistant(), failed(e)])), 'provider-limit', e);
+  assert.equal(piEndedOn(jsonl([assistant(), failed('503 credential validation failed')])), 'provider-error');
+  assert.equal(piEndedOn(jsonl([failed(limits[0]), assistant()])), null, 'an error Pi got past on a retry is not how the session ended');
+  assert.equal(piEndedOn(jsonl([assistant(), failed(limits[0]), { type: 'custom', customType: 'plan-execute-done', data: {} }])), 'provider-limit', 'entries after the last reply do not hide it');
+  assert.equal(piEndedOn(jsonl([assistant({ stopReason: 'aborted' })])), null, 'a timeout is graded on its patch, as before');
+  assert.equal(piEndedOn(''), null);
+  assert.equal(piEndedOn(null), null);
+});
+
+test('buildRecord: a run that ended on a provider limit is void and never resolved; another provider error is recorded and still graded', () => {
+  const base = {
+    manifest: { runId: 'r1', arm: 'ext-pi', baseDirty: false },
+    task: { id: 'instance_a__b-1', repo: 'a', hard: false },
+    armDef: { id: 'ext-pi', protocol: true },
+    patchStats: { files: ['x'], added: 1, removed: 0, bytes: 10, sha256: 'h', commits_added: 0 },
+    replay: { resolved: true, reward: 1, apply: '0', verifier_exit: 0, duration_ms: 5, timed_out: false },
+    events: [],
+  };
+  const cut = buildRecord({ ...base, runner: { harness: 'pi', exit: 'done', ended_on: 'provider-limit' } });
+  assert.deepEqual([cut.void, cut.resolved, cut.replay.reward], ['ended on a provider limit', false, 1], 'the replay grade is kept beside the void verdict');
+  const other = buildRecord({ ...base, runner: { harness: 'pi', exit: 'done', ended_on: 'provider-error' } });
+  assert.deepEqual([other.void, other.resolved], [null, true]);
+  const clean = buildRecord({ ...base, runner: { harness: 'pi', exit: 'done', ended_on: null } });
+  assert.deepEqual([clean.void, clean.resolved], [null, true]);
+  assert.equal(voidReason({ common: { eval_internals_reached: 1 } }, { ended_on: 'provider-limit' }), 'read evaluation internals', 'the conduct verdict comes first');
+  assert.equal(voidReason({ common: {} }), null, 'records from before ended_on was recorded');
+});
+
+test('record schema: runner.ended_on and the provider-limit void reason validate; an unknown ending does not', () => {
+  const published = readFileSync(new URL('../../../records/swebench-pro/results.jsonl', import.meta.url), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const sample = published.find((r) => r.runner?.harness === 'pi' && r.void === null && r.resolved === true);
+  assert.deepEqual(validateRecord(sample), []);
+  assert.deepEqual(validateRecord({ ...sample, resolved: false, void: 'ended on a provider limit', runner: { ...sample.runner, ended_on: 'provider-limit' } }), []);
+  assert.deepEqual(validateRecord({ ...sample, runner: { ...sample.runner, ended_on: null } }), []);
+  assert.match(validateRecord({ ...sample, runner: { ...sample.runner, ended_on: 'gave up' } }).join('\n'), /ended_on/);
+});
+
+test('rerule: a saved session that ended on a provider limit makes its run void, once', () => {
+  const home = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
+    const write = (f, text) => { mkdirSync(join(f, '..'), { recursive: true }); writeFileSync(f, text); };
+    const record = (id, last) => {
+      write(join(home, 'manifests', `${id}.json`), JSON.stringify({ source: 'swebench-pro', runId: id, runDir: join(home, 'runs', `w-${id}`), internals: ['/repo/sbp'], launchers: [] }));
+      write(join(home, 'results', id, 'pi-session', 's.jsonl'), jsonl([{ type: 'session', version: 3, id: 's', timestamp: '2026-01-01T00:00:00Z', cwd: join(home, 'runs', `w-${id}`) }, assistant(), last]));
+      return { run_id: id, arm: 'base-pi', resolved: true, void: null, replay: { reward: 1 }, runner: { harness: 'pi', exit: 'done' }, rules: { common: commonRules([]), web_calls: 0 } };
+    };
+    const out = join(home, 'sbp-results.jsonl');
+    const cut = record('sbp-a-base-pi-r1', failed('Codex error: The usage limit has been reached'));
+    const fine = record('sbp-b-base-pi-r1', assistant());
+    // An older results directory keeps the session of a failed first attempt beside the rerun's: only the record's own session decides.
+    const rerun = { ...record('sbp-c-base-pi-r1', assistant()), started_at: '2026-01-01T02:00:00.100Z' };
+    const header = (timestamp) => ({ type: 'session', version: 3, id: 's', timestamp, cwd: join(home, 'runs', `w-${rerun.run_id}`) });
+    write(join(home, 'results', rerun.run_id, 'pi-session', 'a.jsonl'), jsonl([header('2026-01-01T00:00:00.000Z'), failed('429 rate_limit_error')]));
+    write(join(home, 'results', rerun.run_id, 'pi-session', 's.jsonl'), jsonl([header('2026-01-01T02:00:00.300Z'), assistant()]));
+    const orphan = { ...record('sbp-d-base-pi-r1', assistant()), started_at: '2026-01-01T05:00:00.000Z' };
+    write(join(home, 'results', orphan.run_id, 'pi-session', 'a.jsonl'), jsonl([header('2026-01-01T00:00:00.000Z'), failed('429 rate_limit_error')]));
+    writeFileSync(out, jsonl([cut, fine, rerun, orphan]));
+    const sbp = fileURLToPath(new URL('../sbp.mjs', import.meta.url));
+    const r = spawnSync(process.execPath, [sbp, 'rerule'], { env, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    const lines = readFileSync(out, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    const a = lines.findLast((x) => x.run_id === cut.run_id);
+    assert.deepEqual([a.void, a.resolved, a.runner.ended_on, a.replay.reward], ['ended on a provider limit', false, 'provider-limit', 1]);
+    const b = lines.findLast((x) => x.run_id === fine.run_id);
+    assert.deepEqual([b.void, b.resolved, b.runner.ended_on ?? null], [null, true, null], 'a run that ended normally stays counted');
+    const c = lines.findLast((x) => x.run_id === rerun.run_id);
+    assert.deepEqual([c.void, c.resolved], [null, true], 'the earlier attempt\'s 429 does not void the rerun');
+    assert.equal(lines.filter((x) => x.run_id === orphan.run_id).length, 1, 'with several sessions and none of this attempt, the record is skipped');
+    assert.match(r.stderr + r.stdout, /sbp-d-base-pi-r1: no saved session of this attempt; skipped/);
+    const again = spawnSync(process.execPath, [sbp, 'rerule'], { env, encoding: 'utf8' });
+    assert.equal(again.status, 0, again.stderr);
+    assert.equal(readFileSync(out, 'utf8').trim().split('\n').length, lines.length, 'a second pass changes nothing');
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
 });
 
 test('SWE-bench price table: every model a pilot arm names has a price', () => {

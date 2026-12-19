@@ -187,6 +187,23 @@ export function normalisePiSession(text, opts = {}) {
   return { source: 'pi', session: hashId(header?.id ?? null), events };
 }
 
+/** A provider reply that says the account's allowance ran out: a rate limit, a usage limit or a quota. */
+const PROVIDER_LIMIT = /\b429\b|rate.?limit|usage limit|quota|credit balance/i;
+
+/**
+ * How a Pi session ended when its last assistant reply is a provider error:
+ * 'provider-limit' (PROVIDER_LIMIT), 'provider-error' (any other error), or
+ * null when the last reply is an ordinary one. Pi retries a failed request, so
+ * an error that is the last reply is one the retries did not get past: the
+ * agent did not stop by itself.
+ */
+export function piEndedOn(sessionText) {
+  let last = null;
+  for (const e of parseJsonl(sessionText ?? '')) if (e.type === 'message' && e.message?.role === 'assistant') last = e.message;
+  if (last?.stopReason !== 'error') return null;
+  return PROVIDER_LIMIT.test(last.errorMessage ?? '') ? 'provider-limit' : 'provider-error';
+}
+
 /**
  * What the model was shown at the first request: prompt section names with a
  * hash of each section's text, and the tool names. Used to prove that two Pi

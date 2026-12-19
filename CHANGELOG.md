@@ -17,6 +17,7 @@
 - Consolidated the guides, added a [benchmark diagram](docs/README.md) and put corrected results in the December study. Experiment tables now compare each pair with its baselines.
 - Moved the [routing study](analysis/model-selector-routing/README.md) to `analysis/` and the [T3 guide](docs/guides/t3-runs.md) to `docs/guides/`.
 - Removed obsolete command snapshots, two extension studies, the unused harness package file and eleven archive tags. Restored `archive/pi-orchestrator-mode/fixture-study-2026-11-29` at `9df5d62` to preserve cited commits.
+- The SWE runner voids a Pi run whose session ends on a provider rate limit, usage limit or quota error (`ended on a provider limit`) and exits 2. `runner.ended_on` records how the session ended, and `sbp.mjs rerule` applies the verdict to saved runs, reading the session of the record's own attempt when a directory holds several. Published records are unchanged ([void runs](docs/guides/evaluation.md#void-runs)).
 
 ## [0.1.0] - 2026-12-08
 
