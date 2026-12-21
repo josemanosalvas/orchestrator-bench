@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The six long tasks now also [check stated requirements](docs/reports/2026-12-21-long-grader-check/README.md) that their tests missed. Seven planted mistakes that used to pass now fail. All 126 saved patches still pass, so no published result changes.
 - Pair-versus-single tables now show [how often judges prefer the pair](analysis/README.md#judge-preference) in place of a difference in 0 to 10 scores, and no table lists 0 to 10 patch scores. Intervals count tasks, not judged sets, because the long panel judged the same task two or three times. Three of 13 counted comparisons, all on the three scripted-session tasks, no longer show a clear judge preference. Scores remain in the records and in the leaderboard's JSON.
 - Comparisons in which both sides matched on every task no longer show an interval of zero width. They now show [how large a difference the tasks could have missed](analysis/README.md#intervals), such as ± 39 points on six tasks. This changes 18 intervals and no conclusion.
 - The read-only check in [`harness/lib/events.mjs`](harness/lib/events.mjs) no longer reads quoted text such as a grep pattern or an awk filter as a command or a redirect, so runs whose planner only searched no longer fail it. Published records are unchanged.

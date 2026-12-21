@@ -20,6 +20,7 @@
 
 ## Studies
 
+- [Seven planted mistakes in the long tasks' graders](reports/2026-12-21-long-grader-check/README.md)
 - [A planner that reads less, with Fable, Opus and Astra on SWE-rebench](reports/2026-12-19-astra-lean-planner/README.md)
 - [Astra 6.3 with Luna on 12 SWE-rebench tasks and Terra on four](reports/2026-12-19-astra-executors/README.md)
 - [Astra 6.3 on 12 SWE-rebench tasks](reports/2026-12-13-astra-pilot/README.md)

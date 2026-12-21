@@ -17,6 +17,10 @@ The [SWE runner](../../harness/swebench/README.md) sends the same task text to e
 
 Session tasks can attach a check to a turn or probe how the agent interpreted an ambiguous request. Fixture rules can require a read-only planner or an answer without edits.
 
+### Long tasks
+
+A long task passes when its tests pass, `completeness.py` finds no site left to change and `requirements.py` finds no broken requirement. The third check covers what the instructions state and the other two miss, such as unchanged error texts. For NodeBB it [runs the old and new scripts](../../tasks/long/instance_NodeBB__NodeBB-long-async-upgrades/tests/replay.cjs) against the same stand-in database and compares what they did. The [tests](../../harness/swebench/test/long-requirements.test.mjs) hold a valid change and the known mistakes for each task. Add a case there when you change a check.
+
 ## Void runs
 
 The harness retains void runs in the records and excludes them from results. Always check `void` before reading `resolved`. ProgramBench preserves the grader's original verdict.
