@@ -113,11 +113,15 @@ test('convertTask: writes a task tasks.mjs loads, and builds the environment whe
   }
 });
 
-test('swe-rebench set: the 44 tasks of the records, and the hard-17 subset within them', () => {
+test('swe-rebench set: the 44 tasks of the records, and the post-hoc subsets within them', () => {
   const set = loadSet('swe-rebench');
   const records = fileURLToPath(new URL('../../../records/swe-rebench/results.jsonl', import.meta.url));
   const inRecords = new Set(readFileSync(records, 'utf8').trim().split('\n').map((l) => JSON.parse(l).task));
   assert.equal(set.tasks.length, 44);
   assert.deepEqual([...set.tasks].sort(), [...inRecords].sort());
-  for (const id of loadSet('swe-rebench-hard17').tasks) assert.ok(set.tasks.includes(id), id);
+  for (const [name, n] of [['swe-rebench-hard17', 17], ['swe-rebench-varying14', 14]]) {
+    const { tasks } = loadSet(name);
+    assert.equal(new Set(tasks).size, n, name);
+    for (const id of tasks) assert.ok(set.tasks.includes(id), id);
+  }
 });

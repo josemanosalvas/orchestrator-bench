@@ -12,7 +12,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 - Time per run: median 173.4 s, mean 287.2 s.
 - Patch scores: 7.67 (18 sets, swe-rebench).
 - Leaderboard: ranked 5 of 6 by task-average resolution rate.
-- Set aside as outcome-dependent, 17 runs: made on the post-hoc subset after it was chosen; counted in that subset's suite (`swe-rebench-hard17`).
+- Set aside as outcome-dependent, 17 runs: made on a post-hoc subset after it was chosen; counted in that subset's suite (`swe-rebench-hard17`).
 
 ## Limitations
 

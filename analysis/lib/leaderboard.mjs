@@ -122,7 +122,7 @@ function entryMetadata(s, e) {
 
 const OD_REASONS = {
   'later-run': 'a later run of this configuration on a task it had already run; full-suite statistics use first runs only',
-  'on-subset': 'made on the post-hoc subset after it was chosen; counted in that subset\'s suite',
+  'on-subset': 'made on a post-hoc subset after it was chosen; counted in that subset\'s suite',
   'chose-subset': 'its outcome was one of those that chose this post-hoc subset',
   'before-subset': 'made on these tasks before the subset was chosen',
 };
@@ -130,7 +130,10 @@ const OD_REASONS = {
 function setAsideOfEntry(e) {
   const ids = (rs) => rs.map((r) => r.run_id).sort();
   const od = {};
-  for (const x of e.setAside.outcomeDependent) (od[x.reason] ??= { reason: OD_REASONS[x.reason], ...(x.subset ? { counted_in: x.subset } : {}), run_ids: [] }).run_ids.push(x.row.run_id);
+  for (const x of e.setAside.outcomeDependent) {
+    const countedIn = x.subsets?.join(', ');
+    (od[`${x.reason} ${countedIn ?? ''}`] ??= { reason: OD_REASONS[x.reason], ...(countedIn ? { counted_in: countedIn } : {}), run_ids: [] }).run_ids.push(x.row.run_id);
+  }
   for (const v of Object.values(od)) v.run_ids.sort();
   return {
     rule: 'records/SELECTION.md ("Rules shared by every table", rules 1 and 4)',
@@ -236,7 +239,7 @@ function entryReadme(s, e) {
   const sa = setAsideOfEntry(e);
   if (sa.infrastructure_failures.run_ids.length) L.push(`- Retried infrastructure failures: ${sa.infrastructure_failures.run_ids.length}.`);
   if (sa.reruns_after_a_real_attempt.run_ids.length) L.push(`- Excluded repeat attempts: ${sa.reruns_after_a_real_attempt.run_ids.map((x) => `\`${x}\``).join(', ')}.`);
-  for (const o of sa.outcome_dependent) L.push(`- Set aside as outcome-dependent, ${o.run_ids.length} run${o.run_ids.length === 1 ? '' : 's'}: ${o.reason}${o.counted_in ? ` (\`${o.counted_in}\`)` : ''}.`);
+  for (const o of sa.outcome_dependent) L.push(`- Set aside as outcome-dependent, ${o.run_ids.length} run${o.run_ids.length === 1 ? '' : 's'}: ${o.reason}${o.counted_in ? ` (${o.counted_in.split(', ').map((x) => `\`${x}\``).join(', ')})` : ''}.`);
   L.push('');
   // Coverage and trial counts already appear in the results.
   const limits = e.flags.filter((f) => !['trials', 'tasks', 'unequal-trials', 'inferred'].includes(f.code));
@@ -326,14 +329,18 @@ function setAsideCounts(s) {
 
 function setAsideText(s) {
   const c = setAsideCounts(s); const od = c.outcome_dependent;
-  const sub = s.suite.subsets?.[0]; const ph = s.suite.posthoc;
+  const ph = s.suite.posthoc;
+  const onSubsets = new Map();
+  for (const { reason, subsets } of s.sel.outcomeDependent) {
+    if (reason === 'on-subset') { const k = subsets.map((x) => `\`${x}\``).join(' and '); onSubsets.set(k, (onSubsets.get(k) ?? 0) + 1); }
+  }
   const parts = [
     c.regrade_rows ? `${c.regrade_rows} earlier grade${c.regrade_rows === 1 ? '' : 's'} of the same patch${c.regrade_rows_with_another_void_verdict ? ` (the re-grade changed ${c.regrade_rows_with_another_void_verdict} void decisions)` : ''}` : null,
     c.infrastructure_failures ? `${c.infrastructure_failures} infrastructure failure${c.infrastructure_failures === 1 ? '' : 's'} (no model output, zero cost, no change), replaced by a later run under the same id` : null,
     c.reruns_after_attempt ? `${c.reruns_after_attempt} real attempt${c.reruns_after_attempt === 1 ? '' : 's'} under an ID already used for a real attempt` : null,
-    od.on_posthoc_subset ? `${od.on_posthoc_subset} runs made on the post-hoc subset after it was chosen, counted in \`${sub.id}\` instead` : null,
+    ...[...onSubsets].map(([ids, n]) => `${plural(n, 'run')} made on a post-hoc subset after it was chosen, counted in ${ids} instead`),
     od.later_runs ? `${od.later_runs} later runs of a configuration on a task it had already run (full-suite statistics use first runs only)` : null,
-    od.chose_the_subset ? `${od.chose_the_subset} runs whose outcomes chose this subset (run ${ph.definingRep} of ${ph.selectedBy.map((x) => `\`${x}\``).join(', ')} on these tasks)` : null,
+    od.chose_the_subset ? `${od.chose_the_subset} runs whose outcomes chose this subset (${ph.definingRep === 1 ? 'run 1' : `runs 1–${ph.definingRep}`} of ${ph.selectedBy.map((x) => `\`${x}\``).join(', ')} on these tasks)` : null,
     od.before_the_subset ? `${od.before_the_subset} runs made on these tasks before the subset was chosen` : null,
     c.void_runs ? `${c.void_runs} void run${c.void_runs === 1 ? '' : 's'}` : null,
     c.superseded_version_runs ? `${c.superseded_version_runs} runs of superseded versions` : null,
@@ -373,9 +380,12 @@ function leaderboardMd(model) {
     L.push(`## ${s.suite.title}`, '');
     const src = s.info.task_source;
     L.push(`${s.info.tasks_in_suite} tasks; task source: ${src.benchmark}${src.version ? ` (${src.version.length === 40 ? src.version.slice(0, 7) : src.version})` : ''}. ${s.sel.counted.length} counted runs from \`${s.suite.records}\`.`, '');
-    if (s.suite.firstRunOnly) L.push(`Only the first run per configuration and task counts by default.${s.suite.subsets?.length ? ' The next section covers later runs on the selected tasks.' : ''}${plannedText(s)}`, '');
+    if (s.suite.firstRunOnly) L.push(`Only the first run per configuration and task counts by default.${s.suite.subsets?.length ? ` ${s.suite.subsets.length === 1 ? 'A separate section covers' : 'Separate sections cover'} later runs on the selected tasks.` : ''}${plannedText(s)}`, '');
     if (s.suite.posthoc) L.push(`We selected ${s.suite.posthoc.selection} (\`${s.suite.posthoc.tasksFile}\`). Only subsequent runs count. These results apply to the selected tasks alone.`, '');
     L.push(setAsideText(s), '');
+    for (const w of model.waiting.filter((x) => x.posthoc.parent === s.suite.id)) {
+      L.push(`No run counts yet on \`${w.id}\`: ${w.posthoc.selection} ([task list](../${w.posthoc.tasksFile})).`, '');
+    }
     if (s.groups.length > 1) L.push(`Ranked separately by ${s.suite.id === 'session' ? 'session kind' : 'task set'}: ${s.groups.map((g) => `${g.title.toLowerCase()} (${g.tasks.size} tasks)`).join(' and ')}; the task lists do not overlap.`, '');
     for (const g of s.groups) {
       const h = (x) => `### ${g.title ? `${g.title}, ${x.toLowerCase()}` : x}`;

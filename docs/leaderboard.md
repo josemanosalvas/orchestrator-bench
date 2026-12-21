@@ -66,14 +66,16 @@ Excluded rows remain in the records.
 
 44 tasks; task source: SWE-rebench. 789 counted runs from `records/swe-rebench/results.jsonl`.
 
-Only the first run per configuration and task counts by default. The next section covers later runs on the selected tasks. For plans published in advance, every scheduled trial counts across all 44 tasks (`ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2`, `base-pi-r2`: 5 trials, planned in https://github.com/josemanosalvas/orchestrator-bench/issues/2).
+Only the first run per configuration and task counts by default. Separate sections cover later runs on the selected tasks. For plans published in advance, every scheduled trial counts across all 44 tasks (`ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2`, `base-pi-r2`: 5 trials, planned in https://github.com/josemanosalvas/orchestrator-bench/issues/2).
 
 Excluded rows remain in the records.
 
 - 3 earlier grades of the same patch (the re-grade changed 3 void decisions)
 - 150 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
-- 165 runs made on the post-hoc subset after it was chosen, counted in `swe-rebench-hard17` instead
+- 165 runs made on a post-hoc subset after it was chosen, counted in `swe-rebench-hard17` instead
 - 3 void runs
+
+No run counts yet on `swe-rebench-varying14`: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once ([task list](../tasks/sets/swe-rebench-varying14.json)).
 
 ### Ranked: completed all 44 tasks (6 configurations)
 

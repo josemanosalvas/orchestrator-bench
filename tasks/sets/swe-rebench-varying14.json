@@ -1,0 +1,34 @@
+{
+  "name": "swe-rebench-varying14",
+  "purpose": "The SWE-rebench tasks whose outcome varied in the planned runs of issue #2, so configurations can be compared at about a third of the cost of the 44-task suite. It is not a suite: it was chosen from results, so only runs started after the list was published count on it, and it has no ranking (records/SELECTION.md, \"Outcome-dependent runs\").",
+  "source": {
+    "benchmark": "SWE-rebench",
+    "suite": "swe-rebench (records/swe-rebench/results.jsonl)",
+    "rule": "https://github.com/josemanosalvas/orchestrator-bench/issues/12"
+  },
+  "selection": "The tasks that the counted swe-rebench-r2 runs (three configurations, five trials each, void runs left out) resolved at least once and failed at least once. analysis/test/selection.test.mjs checks this against the records.",
+  "selected_by": {
+    "configurations": [
+      "ext-pi-fable-medium-opus-high-r2",
+      "base-pi-fable-medium-r2",
+      "base-pi-r2"
+    ],
+    "runs": "reps 1 to 5"
+  },
+  "tasks": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_celestoai__smolvm-172",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_mempalace__mempalace-1004",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ]
+}

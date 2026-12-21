@@ -4,7 +4,7 @@ import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { BASELINE_SCAFFOLD, configurationOf, configurationSlug, loadDefinitions } from './configurations.mjs';
 import { judgedSummary, loadJudging, primaryUnit, scoresFor } from './judged.mjs';
 import {
-  EXCLUDED, REBENCH_HARD17, SUITES, configKeyOf, isEmptyPatch, isError, isResolved, isTimeout, planOf, readRows, selectSuite, taskOf,
+  EXCLUDED, REBENCH_HARD17, REBENCH_VARYING14, SUITES, configKeyOf, isEmptyPatch, isError, isResolved, isTimeout, planOf, readRows, selectSuite, taskOf,
 } from './selection.mjs';
 import { mean, median, pairedDiff, resolvedRate, round, sum } from './stats.mjs';
 import { recordVersions } from '../../harness/swebench/versions.mjs';
@@ -16,6 +16,19 @@ export const SMALL_TASKS = 20;
 export const FEW_JUDGED_SETS = 10;
 
 const PRICE_FILES = ['harness/config/prices.json', 'harness/swebench/prices.json'];
+
+/** A post-hoc subset of SWE-rebench. */
+function rebenchSubset(name, spec) {
+  return (rows) => ({
+    task_source: {
+      benchmark: 'SWE-rebench', repository: 'swe-rebench-leaderboard, as downloaded through Harbor', version: null,
+      version_note: 'the download carries no version; records have benchmark.commit null', records_label: labels(rows),
+      subset: `post-hoc ${name} subset: ${spec.selection} (${spec.tasksFile})`,
+    },
+    tasks_in_suite: setFileAt(spec.tasksFile).tasks.length,
+    grading: 'Patch replay in the task image with the task\'s tests, as for SWE-bench Pro. Resolved: reward 1 and not void.',
+  });
+}
 
 /** What each suite's tasks are and how they are graded (by reference only; no task text). */
 const SUITE_INFO = {
@@ -36,15 +49,8 @@ const SUITE_INFO = {
     tasks_in_suite: manifestFor('swe-rebench').tasks.length,
     grading: 'Patch replay in the task image with the task\'s tests, as for SWE-bench Pro. Resolved: reward 1 and not void.',
   }),
-  'swe-rebench-hard17': (rows) => ({
-    task_source: {
-      benchmark: 'SWE-rebench', repository: 'swe-rebench-leaderboard, as downloaded through Harbor', version: null,
-      version_note: 'the download carries no version; records have benchmark.commit null', records_label: labels(rows),
-      subset: `post-hoc hard subset: ${REBENCH_HARD17.selection} (tasks/sets/swe-rebench-hard17.json)`,
-    },
-    tasks_in_suite: setFileAt(REBENCH_HARD17.tasksFile).tasks.length,
-    grading: 'Patch replay in the task image with the task\'s tests, as for SWE-bench Pro. Resolved: reward 1 and not void.',
-  }),
+  'swe-rebench-hard17': rebenchSubset('hard', REBENCH_HARD17),
+  'swe-rebench-varying14': rebenchSubset('varying', REBENCH_VARYING14),
   long: (rows) => ({
     task_source: {
       benchmark: 'orchestrator-bench long tasks (this repository, tasks/long/)', repository: 'tasks/long/', version: commits(rows),
@@ -318,13 +324,14 @@ function compare(suite, entries, pair, role, judging) {
   };
 }
 
-/** The whole model: suites with entries and comparisons, plus excluded rows. */
+/** The whole model: suites with entries and comparisons, post-hoc subsets no run counts on yet (`waiting`), and excluded rows. */
 export function buildModel() {
   const judging = loadJudging();
   const prices = priceTables();
-  const suites = [];
+  const suites = []; const waiting = [];
   for (const suite of SUITES) {
     const sel = selectSuite(suite);
+    if (suite.posthoc && !sel.considered.length) { waiting.push(suite); continue; }
     const { cfg, defs } = loadDefinitions(suite);
     const ctx = { cfg, defs, judging, prices };
     const keys = [...new Set(sel.counted.map(configKeyOf))];
@@ -348,5 +355,5 @@ export function buildModel() {
     const rows = readRows(x.records).filter(x.include);
     return { id: x.id, records: x.records, rows: rows.length, run_ids: new Set(rows.map((r) => r.run_id)).size, tasks: new Set(rows.map(taskOf)).size, arms: [...new Set(rows.map((r) => r.arm))].sort(), reason: x.reason };
   });
-  return { suites, excluded };
+  return { suites, waiting, excluded };
 }

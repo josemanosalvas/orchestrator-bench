@@ -41,6 +41,9 @@ test('every pair has a planner-alone and an executor-alone comparison; a baselin
 });
 
 test('entries: one per configuration, unique names, and the suites and exclusions the leaderboard states', () => {
+  // A post-hoc subset appears once a run counts on it. Until then the leaderboard only names it.
+  assert.deepEqual(model.waiting.map((s) => s.id), ['swe-rebench-varying14']);
+  assert.match(files.get('docs/leaderboard.md'), /No run counts yet on `swe-rebench-varying14`/);
   assert.deepEqual(model.suites.map((s) => s.suite.id), ['swebench-pro-hard51', 'swe-rebench', 'swe-rebench-hard17', 'long', 'session', 'programbench', 'fixtures']);
   const ids = model.suites.flatMap((s) => s.entries.map((e) => e.dir));
   assert.equal(new Set(ids).size, ids.length);
