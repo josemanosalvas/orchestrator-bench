@@ -13,6 +13,7 @@
     "build:leaderboard": "node analysis/scripts/build-leaderboard.mjs --write",
     "check:leaderboard": "node analysis/scripts/build-leaderboard.mjs --check",
     "build:site": "node analysis/scripts/build-site.mjs --write",
-    "check:site": "node analysis/scripts/build-site.mjs --check"
+    "check:site": "node analysis/scripts/build-site.mjs --check",
+    "compare": "node analysis/scripts/compare-settings.mjs"
   }
 }

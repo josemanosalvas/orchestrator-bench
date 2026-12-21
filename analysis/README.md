@@ -41,3 +41,15 @@ Mean cost per run averages `usage.cost_usd_est` at [list prices](../harness/conf
 Match each role to its [single-model baseline](../docs/guides/configurations.md) without a scout. Sessions must match on kind and scripted user. Near matches remain unscored.
 
 Subtract the baseline from the pair on each shared task, then average the differences. Use each task's resolution rate and mean cost per run. For patch quality, subtract set medians on shared sets within each judging unit. The paired bootstrap resamples the shared tasks or sets. See [flags](../docs/leaderboard.md#flags) for conditions that affect comparisons.
+
+## Compare two settings
+
+```sh
+node analysis/scripts/compare-settings.mjs --a pair=fable-sonnet,setting=lean,trial=1 --b pair=fable-sonnet,setting=default docs/reports/2026-12-19-astra-lean-planner/runs-claude.csv
+```
+
+The [command](scripts/compare-settings.mjs), also `npm run compare -- <arguments>`, prints tasks solved, cost per attempt and the cost change of A against B with a 95% interval. It reads CSV run lists and harness `results.jsonl` files, which may be mixed. A filter is `field=value` pairs on top-level fields, all of which must match; `--where` applies to both sides.
+
+Each task weighs the same: its attempts are averaged first, so a task with more attempts on one side does not shift the comparison. Only tasks with a counted attempt on both sides enter a figure. The command lists the others and leaves them out. The interval resamples tasks as in [Intervals](#intervals).
+
+On a results file it applies rules 1 and 2 of [selection](../records/SELECTION.md#rules-shared-by-every-table) and not rule 4, so pick trials with a filter such as `rep=1`.
