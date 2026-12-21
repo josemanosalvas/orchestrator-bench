@@ -1,8 +1,8 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
   "output": "records/swe-rebench/results.jsonl",
-  "output_sha256": "3e516ff8a0189c04e7809b1290db1c1c1bfe72d49b542fcc4a159d430dc68855",
-  "output_bytes": 1370253,
+  "output_sha256": "047d905680aa5e5c24e15e595422a81744f57f87be862936370b87906d42a646",
+  "output_bytes": 5682281,
   "sources": [
     {
       "machine": "A",
@@ -10,13 +10,20 @@
       "sha256": "365c8972f5d7807ca50cfbe0a007f42d1df47b07245889c3a47956461f5b47dc",
       "bytes": 1282152,
       "rows": 297
+    },
+    {
+      "machine": "C",
+      "path": "workspaces/reb-results.jsonl",
+      "sha256": "9928fa99f99be8ceb2700d106c5cff41e9199d6740b2cf65c1531cefc06dceb9",
+      "bytes": 4070675,
+      "rows": 813
     }
   ],
-  "rows_in": 297,
-  "rows_out": 297,
+  "rows_in": 1110,
+  "rows_out": 1110,
   "script": {
     "path": "harness/scripts/publish-records.mjs",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "transformations": [
     {
@@ -27,25 +34,26 @@
     {
       "name": "drop-prompt-cwd-hash",
       "rule": "Delete runner.prompt.sections.cwd (and any cwd in runner.prompt.updates[].sections): a 12-hex-character hash of the system-prompt section that states the absolute run directory under the home directory. The run directory name is derived from the public run id, so a guessed user name could be confirmed against it. The other section hashes are kept.",
-      "rows": 297
+      "rows": 1110
     },
     {
       "name": "relabel-swe-rebench",
       "rule": "In rows of reb-results.jsonl whose run_id starts with \"sbp-reb-\" and whose benchmark is {name: \"swebench-pro-v2\", commit: null}, set benchmark.name to \"swe-rebench\" (the runner wrote the SWE-bench Pro label for these SWE-rebench tasks). benchmark.commit stays null: the task source (a Harbor download of swe-rebench-leaderboard) has no version. The original benchmark object is kept in provenance.original.benchmark.",
-      "rows": 297
+      "rows": 1110
     },
     {
       "name": "add-provenance",
-      "rule": "Append provenance: the source machine (A or B) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.",
-      "rows": 297
+      "rule": "Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.",
+      "rows": 1110
     }
   ],
   "counts": {
-    "run_ids": 297,
-    "run_ids_with_several_rows": 0,
+    "run_ids": 957,
+    "run_ids_with_several_rows": 153,
     "by_status": {
-      "resolved": 94,
-      "unresolved": 203
+      "resolved": 505,
+      "unresolved": 602,
+      "void: ended on a provider limit": 3
     }
   }
 }

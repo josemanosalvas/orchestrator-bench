@@ -734,7 +734,8 @@
         }
       ],
       "notes": [
-        "harness checkout with uncommitted changes: pair 70% of runs, single 68%"
+        "harness checkout with uncommitted changes: pair 70% of runs, single 68%",
+        "baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high"
       ]
     },
     {

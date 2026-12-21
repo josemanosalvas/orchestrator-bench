@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 - Mean cost per run: $0.597.
 - Time per run: median 173.4 s, mean 287.2 s.
 - Patch scores: 7.67 (18 sets, swe-rebench).
-- Leaderboard: ranked 2 of 3 by task-average resolution rate.
+- Leaderboard: ranked 5 of 6 by task-average resolution rate.
 - Set aside as outcome-dependent, 17 runs: made on the post-hoc subset after it was chosen; counted in that subset's suite (`swe-rebench-hard17`).
 
 ## Limitations
@@ -32,6 +32,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Judged | 7.67 | 7.89 | −0.22 [-0.89, 0.47] (18, swe-rebench) |
 
 - harness checkout with uncommitted changes: pair 70% of runs, single 68%
+- baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high
 
 ### Against the executor alone
 

@@ -14,7 +14,7 @@ Regenerate from published records with `npm run build:leaderboard`.
 
 Excluded rows remain in the records.
 
-- 734 earlier grades of the same patch (the revised classifier changed 107 void decisions)
+- 734 earlier grades of the same patch (the re-grade changed 107 void decisions)
 - 76 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
 - 7 real attempts under an ID already used for a real attempt
 - 4 void runs
@@ -64,33 +64,42 @@ Excluded rows remain in the records.
 
 ## SWE-rebench
 
-44 tasks; task source: SWE-rebench. 132 counted runs from `records/swe-rebench/results.jsonl`.
+44 tasks; task source: SWE-rebench. 789 counted runs from `records/swe-rebench/results.jsonl`.
 
-Only the first run per configuration and task counts by default. The next section covers later runs on the selected tasks.
+Only the first run per configuration and task counts by default. The next section covers later runs on the selected tasks. For plans published in advance, every scheduled trial counts across all 44 tasks (`ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2`, `base-pi-r2`: 5 trials, planned in https://github.com/josemanosalvas/orchestrator-bench/issues/2).
 
 Excluded rows remain in the records.
 
+- 3 earlier grades of the same patch (the re-grade changed 3 void decisions)
+- 150 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
 - 165 runs made on the post-hoc subset after it was chosen, counted in `swe-rebench-hard17` instead
+- 3 void runs
 
-### Ranked: completed all 44 tasks (3 configurations)
+### Ranked: completed all 44 tasks (6 configurations)
 
 | # | Scaffold | Mode | Planner | Executor | Thinking | Tasks | Runs | % resolved, task average [95%] | % resolved, runs [95%] | Mean cost per run | Judged | Date | Flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | pi | single | [claude-opus-5-5](../experiments/swe-rebench/20261206_pi_claude-opus-5-5-high/README.md) | — | high | 44/44 | 44 | 61.4% [46.6, 74.3] | 61.4% [46.6, 74.3] | $0.537 | 7.89 (18 sets, swe-rebench) | 2026-12-06 | 1 trial/task; dirty 68% |
-| 2 | pi-plan-execute | pair | [claude-opus-5-5](../experiments/swe-rebench/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | claude-sonnet-5-5 | high → medium | 44/44 | 44 | 52.3% [37.9, 66.2] | 52.3% [37.9, 66.2] | $0.597 | 7.67 (18 sets, swe-rebench) | 2026-12-06 | 1 trial/task; dirty 70% |
-| 3 | pi | single | [claude-sonnet-5-5](../experiments/swe-rebench/20261206_pi_claude-sonnet-5-5-medium/README.md) | — | medium | 44/44 | 44 | 43.2% [29.7, 57.8] | 43.2% [29.7, 57.8] | $0.058 | 4.58 (18 sets, swe-rebench) | 2026-12-06 | 1 trial/task; dirty 68% |
+| 1 | pi-plan-execute | pair | [claude-fable-5-2](../experiments/swe-rebench/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | claude-opus-5-5 | medium → high | 44/44 | 219 | 65.0% [51.4, 78.2] | 65.3% [51.6, 78.4] | $0.870 | — | 2026-12-10 | 4–5 trials/task; unequal trials; not judged |
+| 2 | pi | single | [claude-fable-5-2](../experiments/swe-rebench/20261210_pi_claude-fable-5-2-medium/README.md) | — | medium | 44/44 | 218 | 64.5% [50.9, 77.7] | 65.1% [51.4, 78.1] | $0.521 | — | 2026-12-10 | 4–5 trials/task; unequal trials; not judged |
+| 3 | pi | single | [claude-opus-5-5](../experiments/swe-rebench/20261206_pi_claude-opus-5-5-high/README.md) | — | high | 44/44 | 44 | 61.4% [46.6, 74.3] | 61.4% [46.6, 74.3] | $0.537 | 7.89 (18 sets, swe-rebench) | 2026-12-06 | 1 trial/task; dirty 68% |
+| 4 | pi | single | [claude-opus-5-5](../experiments/swe-rebench/20261210_pi_claude-opus-5-5-high/README.md) | — | high | 44/44 | 220 | 57.3% [43.6, 70.9] | 57.3% [43.6, 70.9] | $0.540 | — | 2026-12-10 | not judged |
+| 5 | pi-plan-execute | pair | [claude-opus-5-5](../experiments/swe-rebench/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | claude-sonnet-5-5 | high → medium | 44/44 | 44 | 52.3% [37.9, 66.2] | 52.3% [37.9, 66.2] | $0.597 | 7.67 (18 sets, swe-rebench) | 2026-12-06 | 1 trial/task; dirty 70% |
+| 6 | pi | single | [claude-sonnet-5-5](../experiments/swe-rebench/20261206_pi_claude-sonnet-5-5-medium/README.md) | — | medium | 44/44 | 44 | 43.2% [29.7, 57.8] | 43.2% [29.7, 57.8] | $0.058 | 4.58 (18 sets, swe-rebench) | 2026-12-06 | 1 trial/task; dirty 68% |
 
 ## SWE-rebench, post-hoc hard subset (17 tasks)
 
-17 tasks; task source: SWE-rebench. 165 counted runs from `records/swe-rebench/results.jsonl`.
+17 tasks; task source: SWE-rebench. 418 counted runs from `records/swe-rebench/results.jsonl`.
 
 We selected the 17 tasks that none of the three 44-task configurations resolved on its first run (`tasks/sets/swe-rebench-hard17.json`). Only subsequent runs count. These results apply to the selected tasks alone.
 
 Excluded rows remain in the records.
 
+- 3 earlier grades of the same patch (the re-grade changed 2 void decisions)
+- 150 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
 - 51 runs whose outcomes chose this subset (run 1 of `base-pi`, `ext-pi`, `base-pi-sonnet` on these tasks)
+- 2 void runs
 
-### Post-hoc subset, not ranked (8 configurations)
+### Post-hoc subset, not ranked (11 configurations)
 
 | Task set | Scaffold | Mode | Planner | Executor | Thinking | Tasks | Runs | % resolved, task average [95%] | % resolved, runs [95%] | Mean cost per run | Judged | Date | Flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -100,6 +109,9 @@ Excluded rows remain in the records.
 | A | pi-plan-execute | pair | [claude-fable-5-2](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | claude-opus-5-5 | medium → high | 17/17 | 17 | 23.5% [9.6, 47.3] | 23.5% [9.6, 47.3] | $0.857 | — | 2026-12-07 | 1 trial/task; 17 tasks; dirty 100%; not judged; post-hoc task set |
 | A | pi-plan-execute | pair | [claude-fable-5-2](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high/README.md) | claude-sonnet-5-5 | medium → high | 17/17 | 34 | 20.6% [2.9, 41.2] | 20.6% [2.9, 41.2] | $0.609 | — | 2026-12-07 | 2 trials/task; 17 tasks; dirty 100%; not judged; post-hoc task set |
 | A | pi-plan-execute | pair | [claude-opus-5-5](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | claude-sonnet-5-5 | high → medium | 17/17 | 17 | 11.8% [3.3, 34.3] | 11.8% [3.3, 34.3] | $0.578 | — | 2026-12-07 | 1 trial/task; 17 tasks; dirty 100%; not judged; post-hoc task set |
+| A | pi | single | [claude-fable-5-2](../experiments/swe-rebench-hard17/20261210_pi_claude-fable-5-2-medium/README.md) | — | medium | 17/17 | 84 | 21.2% [7.1, 38.8] | 21.4% [6.2, 38.8] | $0.444 | — | 2026-12-10 | 4–5 trials/task; unequal trials; 17 tasks; not judged; post-hoc task set |
+| A | pi | single | [claude-opus-5-5](../experiments/swe-rebench-hard17/20261210_pi_claude-opus-5-5-high/README.md) | — | high | 17/17 | 85 | 1.2% [0.0, 3.5] | 1.2% [0.0, 3.5] | $0.482 | — | 2026-12-10 | 17 tasks; not judged; post-hoc task set |
+| A | pi-plan-execute | pair | [claude-fable-5-2](../experiments/swe-rebench-hard17/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | claude-opus-5-5 | medium → high | 17/17 | 84 | 22.4% [5.9, 41.2] | 22.6% [6.0, 41.2] | $0.812 | — | 2026-12-10 | 4–5 trials/task; unequal trials; 17 tasks; not judged; post-hoc task set |
 | B | pi | single | [claude-fable-5-2](../experiments/swe-rebench-hard17/20261207_pi_claude-fable-5-2-high/README.md) | — | high | 16/17 | 16 | 18.8% [6.6, 43.0] | 18.8% [6.6, 43.0] | $1.628 | — | 2026-12-07 | 1 trial/task; 16 tasks; dirty 100%; not judged; post-hoc task set |
 | C | pi-plan-execute | pair | [claude-fable-5-2](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high/README.md) | claude-sonnet-5-5 | high → high | 13/17 | 13 | 15.4% [4.3, 42.2] | 15.4% [4.3, 42.2] | $1.811 | — | 2026-12-07 | 1 trial/task; 13 tasks; dirty 100%; not judged; post-hoc task set |
 
@@ -159,7 +171,7 @@ Ranked separately by session kind: vague requests (6 tasks) and scripted session
 
 Excluded rows remain in the records.
 
-- 2 earlier grades of the same patch (the revised classifier changed 2 void decisions)
+- 2 earlier grades of the same patch (the re-grade changed 2 void decisions)
 - 1 void run
 
 ### Ranked: completed all 3 tasks (4 configurations)
@@ -207,7 +219,7 @@ Differences subtract the baseline from the pair. Resolution and cost weight shar
 | Coverage | Comparisons | Matching baselines | Resolution intervals excluding zero |
 |---|---:|---:|---:|
 | Partial | 26 | 22 | 0 |
-| Post-hoc subsets | 8 | 5 | 2 |
+| Post-hoc subsets | 10 | 7 | 3 |
 
 Across all rows, 13 comparisons have no matching baseline.
 
@@ -243,14 +255,18 @@ Across all rows, 13 comparisons have no matching baseline.
 | swebench-pro-hard51 | pi-plan-execute: [claude-opus-5-5 high → claude-sonnet-5-5 max](../experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-max/README.md) | executor alone | none: no single-model configuration of claude-sonnet-5-5 at max in pi ran in this suite; not substituted: `20261206_pi_claude-sonnet-5-5-medium`, `20261206_pi_claude-sonnet-5-5-high`, `20261206_pi_claude-sonnet-5-5-xhigh` | 2/51 / — | — | — | — | — | — | — | — | — |
 | swebench-pro-hard51 | pi-plan-execute: [claude-opus-5-5 medium → claude-sonnet-5-5 max](../experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max/README.md) | planner alone | pi: [claude-opus-5-5 medium](../experiments/swebench-pro-hard51/20261206_pi_claude-opus-5-5-medium/README.md) | 1/51 / 15/51 | 1 | 1 / 1 | 100.0% vs 100.0% | +0.0 pts [no interval] | +$0.397 [no interval] | — | none | harness checkout with uncommitted changes: pair 100% of runs, single 53%; fewer than two common tasks: no interval; common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side) |
 | swebench-pro-hard51 | pi-plan-execute: [claude-opus-5-5 medium → claude-sonnet-5-5 max](../experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max/README.md) | executor alone | none: no single-model configuration of claude-sonnet-5-5 at max in pi ran in this suite; not substituted: `20261206_pi_claude-sonnet-5-5-medium`, `20261206_pi_claude-sonnet-5-5-high`, `20261206_pi_claude-sonnet-5-5-xhigh` | 1/51 / — | — | — | — | — | — | — | — | — |
-| swe-rebench | pi-plan-execute: [claude-opus-5-5 high → claude-sonnet-5-5 medium](../experiments/swe-rebench/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | planner alone | pi: [claude-opus-5-5 high](../experiments/swe-rebench/20261206_pi_claude-opus-5-5-high/README.md) | 44/44 / 44/44 | 44 | 44 / 44 | 52.3% vs 61.4% | −9.1 pts [-18.2, -2.3] | +$0.060 [-0.015, 0.123] | −0.22 [-0.89, 0.47] (18, swe-rebench) | resolved | harness checkout with uncommitted changes: pair 70% of runs, single 68% |
+| swe-rebench | pi-plan-execute: [claude-fable-5-2 medium → claude-opus-5-5 high](../experiments/swe-rebench/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | planner alone | pi: [claude-fable-5-2 medium](../experiments/swe-rebench/20261210_pi_claude-fable-5-2-medium/README.md) | 44/44 / 44/44 | 44 | 219 / 218 | 65.0% vs 64.5% | +0.5 pts [-2.7, 3.6] | +$0.350 [0.285, 0.416] | — | cost | — |
+| swe-rebench | pi-plan-execute: [claude-fable-5-2 medium → claude-opus-5-5 high](../experiments/swe-rebench/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | executor alone | pi: [claude-opus-5-5 high](../experiments/swe-rebench/20261210_pi_claude-opus-5-5-high/README.md) | 44/44 / 44/44 | 44 | 219 / 220 | 65.0% vs 57.3% | +7.7 pts [0.5, 16.8] | +$0.331 [0.272, 0.387] | — | resolved, cost | baseline from the pair's planned run (swe-rebench-r2); also matching, not used: 20261206_pi_claude-opus-5-5-high |
+| swe-rebench | pi-plan-execute: [claude-opus-5-5 high → claude-sonnet-5-5 medium](../experiments/swe-rebench/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | planner alone | pi: [claude-opus-5-5 high](../experiments/swe-rebench/20261206_pi_claude-opus-5-5-high/README.md) | 44/44 / 44/44 | 44 | 44 / 44 | 52.3% vs 61.4% | −9.1 pts [-18.2, -2.3] | +$0.060 [-0.015, 0.123] | −0.22 [-0.89, 0.47] (18, swe-rebench) | resolved | harness checkout with uncommitted changes: pair 70% of runs, single 68%; baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high |
 | swe-rebench | pi-plan-execute: [claude-opus-5-5 high → claude-sonnet-5-5 medium](../experiments/swe-rebench/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | executor alone | pi: [claude-sonnet-5-5 medium](../experiments/swe-rebench/20261206_pi_claude-sonnet-5-5-medium/README.md) | 44/44 / 44/44 | 44 | 44 / 44 | 52.3% vs 43.2% | +9.1 pts [0.0, 20.5] | +$0.539 [0.437, 0.655] | +3.08 [2.44, 3.67] (18, swe-rebench) | cost, judged | harness checkout with uncommitted changes: pair 70% of runs, single 68% |
-| swe-rebench-hard17 | pi-plan-execute: [claude-fable-5-2 medium → claude-opus-5-5 high](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | planner alone | pi: [claude-fable-5-2 medium](../experiments/swe-rebench-hard17/20261207_pi_claude-fable-5-2-medium/README.md) | 17/17 / 17/17 | 17 | 17 / 34 | 23.5% vs 8.8% | +14.7 pts [2.9, 29.4] | +$0.369 [0.286, 0.454] | — | resolved, cost | — |
-| swe-rebench-hard17 | pi-plan-execute: [claude-fable-5-2 medium → claude-opus-5-5 high](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | executor alone | pi: [claude-opus-5-5 high](../experiments/swe-rebench-hard17/20261207_pi_claude-opus-5-5-high/README.md) | 17/17 / 17/17 | 17 | 17 / 17 | 23.5% vs 5.9% | +17.6 pts [-5.9, 41.2] | +$0.439 [0.301, 0.632] | — | cost | — |
-| swe-rebench-hard17 | pi-plan-execute: [claude-fable-5-2 medium → claude-sonnet-5-5 high](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high/README.md) | planner alone | pi: [claude-fable-5-2 medium](../experiments/swe-rebench-hard17/20261207_pi_claude-fable-5-2-medium/README.md) | 17/17 / 17/17 | 17 | 34 / 34 | 20.6% vs 8.8% | +11.8 pts [2.9, 23.5] | +$0.121 [-0.009, 0.226] | — | resolved | — |
+| swe-rebench-hard17 | pi-plan-execute: [claude-fable-5-2 medium → claude-opus-5-5 high](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | planner alone | pi: [claude-fable-5-2 medium](../experiments/swe-rebench-hard17/20261207_pi_claude-fable-5-2-medium/README.md) | 17/17 / 17/17 | 17 | 17 / 34 | 23.5% vs 8.8% | +14.7 pts [2.9, 29.4] | +$0.369 [0.286, 0.454] | — | resolved, cost | baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-fable-5-2-medium |
+| swe-rebench-hard17 | pi-plan-execute: [claude-fable-5-2 medium → claude-opus-5-5 high](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | executor alone | pi: [claude-opus-5-5 high](../experiments/swe-rebench-hard17/20261207_pi_claude-opus-5-5-high/README.md) | 17/17 / 17/17 | 17 | 17 / 17 | 23.5% vs 5.9% | +17.6 pts [-5.9, 41.2] | +$0.439 [0.301, 0.632] | — | cost | baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high |
+| swe-rebench-hard17 | pi-plan-execute: [claude-fable-5-2 medium → claude-sonnet-5-5 high](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high/README.md) | planner alone | pi: [claude-fable-5-2 medium](../experiments/swe-rebench-hard17/20261207_pi_claude-fable-5-2-medium/README.md) | 17/17 / 17/17 | 17 | 34 / 34 | 20.6% vs 8.8% | +11.8 pts [2.9, 23.5] | +$0.121 [-0.009, 0.226] | — | resolved | baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-fable-5-2-medium |
 | swe-rebench-hard17 | pi-plan-execute: [claude-fable-5-2 medium → claude-sonnet-5-5 high](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high/README.md) | executor alone | none: no single-model configuration of claude-sonnet-5-5 at high in pi ran in this suite | 17/17 / — | — | — | — | — | — | — | — | — |
-| swe-rebench-hard17 | pi-plan-execute: [claude-opus-5-5 high → claude-sonnet-5-5 medium](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | planner alone | pi: [claude-opus-5-5 high](../experiments/swe-rebench-hard17/20261207_pi_claude-opus-5-5-high/README.md) | 17/17 / 17/17 | 17 | 17 / 17 | 11.8% vs 5.9% | +5.9 pts [-11.8, 23.5] | +$0.160 [0.069, 0.282] | — | cost | — |
+| swe-rebench-hard17 | pi-plan-execute: [claude-opus-5-5 high → claude-sonnet-5-5 medium](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | planner alone | pi: [claude-opus-5-5 high](../experiments/swe-rebench-hard17/20261207_pi_claude-opus-5-5-high/README.md) | 17/17 / 17/17 | 17 | 17 / 17 | 11.8% vs 5.9% | +5.9 pts [-11.8, 23.5] | +$0.160 [0.069, 0.282] | — | cost | baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high |
 | swe-rebench-hard17 | pi-plan-execute: [claude-opus-5-5 high → claude-sonnet-5-5 medium](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | executor alone | none: no single-model configuration of claude-sonnet-5-5 at medium in pi ran in this suite | 17/17 / — | — | — | — | — | — | — | — | — |
+| swe-rebench-hard17 | pi-plan-execute: [claude-fable-5-2 medium → claude-opus-5-5 high](../experiments/swe-rebench-hard17/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | planner alone | pi: [claude-fable-5-2 medium](../experiments/swe-rebench-hard17/20261210_pi_claude-fable-5-2-medium/README.md) | 17/17 / 17/17 | 17 | 84 / 84 | 22.4% vs 21.2% | +1.2 pts [-5.9, 9.4] | +$0.371 [0.306, 0.436] | — | cost | baseline from the pair's planned run (swe-rebench-r2); also matching, not used: 20261207_pi_claude-fable-5-2-medium |
+| swe-rebench-hard17 | pi-plan-execute: [claude-fable-5-2 medium → claude-opus-5-5 high](../experiments/swe-rebench-hard17/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | executor alone | pi: [claude-opus-5-5 high](../experiments/swe-rebench-hard17/20261210_pi_claude-opus-5-5-high/README.md) | 17/17 / 17/17 | 17 | 84 / 85 | 22.4% vs 1.2% | +21.2 pts [5.9, 40.0] | +$0.334 [0.267, 0.403] | — | resolved, cost | baseline from the pair's planned run (swe-rebench-r2); also matching, not used: 20261207_pi_claude-opus-5-5-high |
 | swe-rebench-hard17 | pi-plan-execute: [claude-fable-5-2 high → claude-sonnet-5-5 high](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high/README.md) | planner alone | pi: [claude-fable-5-2 high](../experiments/swe-rebench-hard17/20261207_pi_claude-fable-5-2-high/README.md) | 13/17 / 16/17 | 13 | 13 / 13 | 15.4% vs 7.7% | +7.7 pts [0.0, 23.1] | +$0.476 [0.234, 0.799] | — | cost | single ran only the tasks on which base-pi-fable-medium did not resolve its run 1; pair ran only the tasks on which ext-pi-fable-medium-sonnet-high did not resolve its run 1 |
 | swe-rebench-hard17 | pi-plan-execute: [claude-fable-5-2 high → claude-sonnet-5-5 high](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high/README.md) | executor alone | none: no single-model configuration of claude-sonnet-5-5 at high in pi ran in this suite | 13/17 / — | — | — | — | — | — | — | — | — |
 | long | pi-plan-execute: [claude-opus-5-5 high → claude-sonnet-5-5 high](../experiments/long/20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high/README.md) | planner alone | pi: [claude-opus-5-5 high](../experiments/long/20261207_pi_claude-opus-5-5-high/README.md) | 6/6 / 6/6 | 6 | 24 / 24 | 100.0% vs 100.0% | +0.0 pts [0.0, 0.0] | +$0.041 [-0.046, 0.113] | −0.08 [-0.56, 0.36] (18, long-vague-session/r1) | none | judged also on 18 sets of long-vague-session/r2 (Δ −0.17) |

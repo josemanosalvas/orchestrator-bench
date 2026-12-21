@@ -216,7 +216,7 @@ const VOID = ['null', { enum: VOID_REASONS }];
 /** What scripts/publish-records.mjs adds to every published record. */
 export const PROVENANCE = {
   obj: {
-    machine: { enum: ['A', 'B'] }, source: 'str', line: 'pos', raw_sha256: 'sha256',
+    machine: { enum: ['A', 'B', 'C'] }, source: 'str', line: 'pos', raw_sha256: 'sha256',
     occurrence: 'pos', occurrences: 'pos', transformations: { arr: 'str' },
   },
   opt: { original: { obj: {}, opt: { benchmark: { obj: { name: 'str', commit: ['sha1', 'null'] } } } } },

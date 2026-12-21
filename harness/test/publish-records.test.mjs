@@ -44,6 +44,7 @@ function rawRecords() {
     session: [first('records/session/results.jsonl')],
     pb: [first('records/programbench/results.jsonl')],
     h2h: [first('records/fixtures/2026-11-29-h2h/results.jsonl')],
+    contributed: [{ ...structuredClone(reb), run_id: 'sbp-reb-x-base-pi-r2-r1' }],
   };
 }
 
@@ -70,7 +71,7 @@ function council(dir) {
   for (const [rel, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), text); }
 }
 
-/** A synthetic archive with machine A (m1) and machine B (m2). */
+/** A synthetic archive with machines A (m1), B (m2) and C (m3). */
 function archive({ extraSbp = [] } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'publish-'));
   const r = rawRecords();
@@ -84,6 +85,8 @@ function archive({ extraSbp = [] } = {}) {
   w(join(a, 'pb-results.jsonl'), r.pb);
   w(join(b, 'h2h', 'results-h2h.jsonl'), r.h2h);
   w(join(b, 'sbp-results.jsonl'), r.sbp.slice(0, 1));
+  mkdirSync(join(root, 'raw', 'm3', 'workspaces'), { recursive: true });
+  w(join(root, 'raw', 'm3', 'workspaces', 'reb-results.jsonl'), r.contributed);
   council(join(a, 'sbp-council'));
   mkdirSync(join(a, 'selector-study'));
   w(join(a, 'selector-study', 'calls.jsonl'), [{ set: 'reb', task: 't-1', selector: 'opus', model: 'claude-opus-5-5', thinking: 'high', rep: 1, ok: true, text: 'The task text says something. {"p_cheap": 0.4, "p_strong": 0.8, "pick": "strong"}', usage: { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, reasoning: 2 }, cost_usd: 0.001, stop: 'stop', model_reported: 'claude-opus-5-5', thinking_reported: 'high', tools: 0, p_cheap: 0.4, p_strong: 0.8, pick: 'strong', ms: 1200 }]);
@@ -111,18 +114,19 @@ test('rows the runner already labelled by task source publish unchanged: the rel
       assert.ok(!r.provenance.transformations.some((t) => t.startsWith('relabel-')), 'no relabelling is recorded');
       assert.equal(r.provenance.original, undefined, 'no original value was changed');
     }
-    for (const [out, name] of [['records/swe-rebench/results.manifest.json', 'relabel-swe-rebench'], ['records/long/results.manifest.json', 'relabel-long']]) {
-      assert.equal(JSON.parse(files.get(out)).transformations.find((t) => t.name === name).rows, 0);
+    for (const [out, name, rows] of [['records/swe-rebench/results.manifest.json', 'relabel-swe-rebench', 1], ['records/long/results.manifest.json', 'relabel-long', 0]]) {
+      assert.equal(JSON.parse(files.get(out)).transformations.find((t) => t.name === name).rows, rows, 'only the row of machine C needs the label');
     }
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test('machines are told apart by content: A holds the five result files, B the h2h file', () => {
+test('machines are told apart by content: A holds the five result files, B the h2h file, C only reb-results.jsonl', () => {
   const root = archive();
   try {
     const m = locateMachines(root);
     assert.match(m.A, /m1[/\\]workspaces$/);
     assert.match(m.B, /m2[/\\]workspaces$/);
+    assert.match(m.C, /m3[/\\]workspaces$/);
     rmSync(join(m.A, 'pb-results.jsonl'));
     assert.throws(() => locateMachines(root), /exactly one machine/);
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -168,6 +172,28 @@ test('every raw row is published in source order, with provenance and the named 
     assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]), [['drop-runner-thread', 1], ['drop-prompt-cwd-hash', 2], ['add-provenance', 3]]);
     assert.equal(man.counts.run_ids, 2); assert.equal(man.counts.run_ids_with_several_rows, 1);
     assert.equal(JSON.stringify(man).includes(root), false, 'no archive path in a manifest');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('a suite with two sources: rows of A then C in one file, one manifest over both, and a run id in both is refused', () => {
+  const root = archive();
+  try {
+    const out = 'records/swe-rebench/results.jsonl';
+    const { files, problems } = buildAll(root, { names: NO_NAMES });
+    assert.deepEqual(problems, []);
+    const recs = parse(files, out);
+    assert.deepEqual(recs.map((r) => [r.provenance.machine, r.provenance.source, r.provenance.line]), [['A', 'workspaces/reb-results.jsonl', 1], ['C', 'workspaces/reb-results.jsonl', 1]]);
+    const man = JSON.parse(files.get(out.replace('.jsonl', '.manifest.json')));
+    const src = (m) => sha(readFileSync(join(root, 'raw', m, 'workspaces', 'reb-results.jsonl')));
+    assert.deepEqual(man.sources.map((s) => [s.machine, s.rows, s.sha256]), [['A', 1, src('m1')], ['C', 1, src('m3')]]);
+    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [2, 2, 2]);
+    assert.equal(Object.values(man.counts.by_status).reduce((a, b) => a + b, 0), 2);
+    assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-2), [['relabel-swe-rebench', 2], ['add-provenance', 2]]);
+
+    writeFileSync(join(root, 'raw', 'm3', 'workspaces', 'reb-results.jsonl'), readFileSync(join(root, 'raw', 'm1', 'workspaces', 'reb-results.jsonl')));
+    assert.match(buildAll(root, { names: NO_NAMES }).problems.join('\n'), /is in more than one source/);
+    rmSync(join(root, 'raw', 'm3'), { recursive: true });
+    assert.throws(() => buildAll(root, { names: NO_NAMES }), /no machine C/, 'a missing contribution is an error, not fewer rows');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

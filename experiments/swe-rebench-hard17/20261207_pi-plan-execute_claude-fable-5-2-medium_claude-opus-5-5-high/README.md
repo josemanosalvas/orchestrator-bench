@@ -32,6 +32,8 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 No shared judged sets.
 
+- baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-fable-5-2-medium
+
 ### Against the executor alone
 
 | 17 shared tasks | Pair | [Baseline](../20261207_pi_claude-opus-5-5-high/README.md) | Difference [95%] |
@@ -41,5 +43,7 @@ No shared judged sets.
 | Mean cost per task | $0.857 | $0.418 | +$0.439 [0.301, 0.632] |
 
 No shared judged sets.
+
+- baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

@@ -21,12 +21,12 @@ Ranked configurations completed all 51 tasks. Each task has equal weight. Bracke
 
 ### Pairs versus single models
 
-Across suites, 20 comparisons matched full-coverage pairs to single models. Resolution and score counts require a 95% interval excluding zero.
+Across suites, 22 comparisons matched full-coverage pairs to single models. Resolution and score counts require a 95% interval excluding zero.
 
 | Baseline | Comparisons | Pair resolved more / fewer | Judged comparisons | Pair scored higher / lower | Pair cost more | Cost interval above zero |
 |---|---:|---:|---:|---:|---:|---:|
-| planner alone | 12 | 0 / 1 | 8 | 0 / 5 | 11 | 4 |
-| executor alone | 8 | 1 / 0 | 5 | 5 / 0 | 6 | 6 |
+| planner alone | 13 | 0 / 1 | 8 | 0 / 5 | 12 | 5 |
+| executor alone | 9 | 2 / 0 | 5 | 5 / 0 | 7 | 7 |
 
 See [all comparisons and partial results](docs/leaderboard.md#pair-versus-each-model-alone).
 

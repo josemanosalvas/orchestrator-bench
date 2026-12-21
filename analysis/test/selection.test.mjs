@@ -51,8 +51,9 @@ test('HARD-51 judged: 7.88, 6.93, 7.49, 4.47 on 44, 44, 35, 44 sets of the hard5
   assert.deepEqual(got, [[7.88, 44], [6.93, 44], [7.49, 35], [4.47, 44]]);
 });
 
-test('SWE-rebench counts first runs only: 27/44, 23/44, 19/44; costs $0.54, $0.60, $0.06', () => {
-  const { suite, counted } = selectSuite('swe-rebench');
+test('SWE-rebench counts first runs only outside the planned run: 27/44, 23/44, 19/44; costs $0.54, $0.60, $0.06', () => {
+  const { suite, counted: all, planned } = selectSuite('swe-rebench');
+  const counted = all.filter((r) => !planned.includes(r));
   assert.ok(counted.every((r) => r.rep === 1));
   assert.deepEqual([...new Set(counted.map((r) => r.arm))].sort(), ['base-pi', 'base-pi-sonnet', 'ext-pi']);
   assert.equal(counted.length, 132);
@@ -60,6 +61,16 @@ test('SWE-rebench counts first runs only: 27/44, 23/44, 19/44; costs $0.54, $0.6
   assert.deepEqual(['base-pi', 'ext-pi', 'base-pi-sonnet'].map((a) => tally(suite, r1(a))), ['27/44', '23/44', '19/44']);
   const plain = (rs) => Math.round((rs.reduce((s, r) => s + r.usage.cost_usd_est, 0) / rs.length) * 100) / 100;
   assert.deepEqual(['base-pi', 'ext-pi', 'base-pi-sonnet'].map((a) => plain(r1(a))), [0.54, 0.6, 0.06]);
+});
+
+test('SWE-rebench counts every planned trial of issue #2: 143/219, 142/218, 126/220, three runs void', () => {
+  const { suite, planned, voided } = selectSuite('swe-rebench');
+  const of = (arm) => planned.filter((r) => r.arm === arm);
+  assert.deepEqual(PLANNED_RUNS[0].arms.map((a) => tally(suite, of(a))), ['143/219', '142/218', '126/220']);
+  for (const a of PLANNED_RUNS[0].arms) assert.equal(new Set(of(a).map(taskOf)).size, 44, a);
+  assert.deepEqual(voided.map((r) => [r.run_id, r.void]).sort(), [
+    'sbp-reb-azure-search-openai-demo-3025-base-pi-fable-medium-r2-r3', 'sbp-reb-azure-search-openai-demo-3025-ext-pi-fable-medium-opus-high-r2-r3', 'sbp-reb-hermes-webui-1818-base-pi-fable-medium-r2-r2',
+  ].map((id) => [id, 'ended on a provider limit']));
 });
 
 test('the post-hoc subset: Fable rows as in the report, the later runs of Opus and the pair, no Sonnet row', () => {
@@ -106,7 +117,9 @@ test('rule 1 on the records: re-grades, infrastructure failures and second real 
   assert.deepEqual(kinds('swebench-pro-hard51'), { regrade: 734, infrastructure: 76, 'rerun-after-attempt': 7 });
   assert.deepEqual(kinds('long'), { regrade: 1 });
   assert.deepEqual(kinds('programbench'), { regrade: 2 });
-  for (const id of ['swe-rebench', 'session', 'fixtures']) assert.deepEqual(kinds(id), {}, id);
+  // Issue #2: 150 Fable cells the provider refused before any output, run again, and three records re-graded void.
+  assert.deepEqual(kinds('swe-rebench'), { infrastructure: 150, regrade: 3 });
+  for (const id of ['session', 'fixtures']) assert.deepEqual(kinds(id), {}, id);
   const sbp = selectSuite('swebench-pro-hard51');
   assert.deepEqual(sbp.rerunRows.filter((x) => x.kind === 'rerun-after-attempt').map((x) => x.row.run_id).sort(), [
     'sbp-h51-ansible-40ade1f8-ref-agy-high-r1', 'sbp-h51-element-web-5dfde12c-base-pi-r3', 'sbp-h51-qutebrowser-3e21c821-base-pi-r3',
@@ -118,8 +131,8 @@ test('rule 1 on the records: re-grades, infrastructure failures and second real 
 test('rule 3: timeouts and empty patches stay as counted runs; a timeout is graded on its patch, an empty patch never resolves', () => {
   const sbp = selectSuite('swebench-pro-hard51'); const reb = selectSuite('swe-rebench');
   assert.equal(sbp.counted.filter(isTimeout).length, 6);
-  // The second SWE-rebench timeout is a Fable run on the post-hoc subset, which is its own suite.
-  assert.equal(reb.counted.filter(isTimeout).length, 1);
+  // One first run and eight planned trials. A Fable run on the post-hoc subset, which is its own suite, also timed out.
+  assert.deepEqual([reb.counted.filter(isTimeout).length, reb.planned.filter(isTimeout).length], [9, 8]);
   assert.deepEqual(selectSuite('swe-rebench-hard17').counted.filter(isTimeout).map((r) => r.run_id), ['sbp-reb-pygraphistry-1277-base-pi-fable-r1']);
   // Two in HARD-51: Luna's flipt-c1728053 run, and the first real attempt of tutanota-f373ac38 ext-pi r3 (rule 1).
   assert.equal(sbp.counted.filter(isEmptyPatch).length, 2);
@@ -129,7 +142,7 @@ test('rule 3: timeouts and empty patches stay as counted runs; a timeout is grad
   // report counts them as resolved: forcing them unresolved would give base-pi 144/150
   // on HARD-51 and 26/44 on SWE-rebench, not the reported 145/150 and 27/44.
   assert.equal(sbp.counted.filter((r) => isTimeout(r) && isResolved(sbp.suite, r)).length, 6);
-  assert.equal(reb.counted.filter((r) => isTimeout(r) && isResolved(reb.suite, r)).length, 1);
+  assert.equal(reb.counted.filter((r) => isTimeout(r) && isResolved(reb.suite, r)).length, 7);
   assert.ok(sbp.counted.some((r) => r.arm === 'base-pi' && isTimeout(r) && isResolved(sbp.suite, r)));
   assert.ok(reb.counted.some((r) => r.arm === 'base-pi' && r.rep === 1 && isTimeout(r) && isResolved(reb.suite, r)));
 });

@@ -5,8 +5,8 @@ The [leaderboard](../docs/leaderboard.md) uses [selection.mjs](../analysis/lib/s
 ## Rules shared by every table
 
 1. Count the latest grade of the first real attempt per run ID. Matching `started_at` and `ended_at` identify a session. Regrades must agree on `patch.sha256`. Skip infrastructure failures with no model output, cost or change. An ID with no real attempt contributes nothing.
-2. Exclude rows with a non-null `void`. On HARD-51 this removes `base-pi` on `openlibrary-53d376b1` r2 and r3 and `openlibrary-6e889f4a` r2, plus `ext-pi` on `navidrome-874b17b8` r2. ProgramBench excludes Sonnet → Opus on dupl r1.
-3. Count failures. Empty patches fail. Timeouts retain the grade of the final patch. All six HARD-51 timeouts passed, as did one SWE-rebench timeout. Fable high timed out and failed on `pygraphistry-1277` in the hard subset.
+2. Exclude rows with a non-null `void`. On HARD-51 this removes `base-pi` on `openlibrary-53d376b1` r2 and r3 and `openlibrary-6e889f4a` r2, plus `ext-pi` on `navidrome-874b17b8` r2. ProgramBench excludes Sonnet → Opus on dupl r1. SWE-rebench excludes three planned trials that a provider limit cut off: Fable medium on `hermes-webui-1818` r2 and `azure-search-openai-demo-3025` r3, and Fable medium → Opus on `azure-search-openai-demo-3025` r3.
+3. Count failures. Empty patches fail. Timeouts retain the grade of the final patch. All six HARD-51 timeouts passed, as did seven of nine on SWE-rebench. Fable high timed out and failed on `pygraphistry-1277` in the hard subset.
 4. Exclude runs selected using outcomes in the same statistic. The 44-task SWE-rebench suite counts the first run per task unless a public plan specified repeats in advance. Its [17-task subset](../tasks/sets/swe-rebench-hard17.json) counts only runs after selection and has no ranking.
 5. Keep runs regardless of Pi version, commit or working tree status. Fixtures exclude superseded skill, environment and prompt versions.
 
@@ -20,7 +20,7 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 The original [December study](../docs/reports/2026-12-07-larger-tasks/README.md) took the last row per ID. Its archived scripts reproduce all 98 values checked under that rule. The table documents those calculations. [Regression tests](../analysis/test/selection.test.mjs) track changes under the revised rules.
 
-Archive paths use [machine aliases](README.md#machines-a-and-b) and `<W>` for the report's T3 working directory. Hashes are the first 12 SHA-256 digits.
+Archive paths use [machine aliases](README.md#machines-a-b-and-c) and `<W>` for the report's T3 working directory. Hashes are the first 12 SHA-256 digits.
 
 | Table in the report | Rows | Aggregation | Where the rule is written | Confidence |
 |---|---|---|---|---|
@@ -54,7 +54,8 @@ We compared trial counts with first-attempt outcomes and checked queue scripts u
 | swebench-pro, pilot rows (no entry) | 36 | | 0 | 0 |
 | long | 1 (the first grading container failed to start, exit 125, no test ran; the same patch was replayed) | 0 | 0 | 0 |
 | programbench | 2 | 2 | 0 | 0 |
-| swe-rebench, session, fixtures | 0 | | 0 | 0 |
+| swe-rebench | 3 (planned trials) | 3 set (a provider limit ended the run) | 150 (Fable medium 75, Fable medium → Opus 75) | 0 |
+| session, fixtures | 0 | | 0 | 0 |
 
 On December 6, `provider-errored.sh` (`dba595319b74`) identified 82 HARD-51 runs in `sbp-coordination-backup-2026-12-06/provider-errored.txt` (`b51ee24dfa1a`). Retries began at 07:36 UTC.
 
@@ -63,6 +64,8 @@ On December 6, `provider-errored.sh` (`dba595319b74`) identified 82 HARD-51 runs
 - A removed container prompted a separate retry of `ref-agy-high` on `ansible-40ade1f8` r1 (`redo.txt`, `f34435e21e3f`). Both passed at $4.09 and $5.21.
 
 Counting the first real attempt changed one outcome. Opus → Sonnet fell from 150 to 149 successes in 152 runs. Mean cost changed from $0.664 to $0.659 for Opus, $0.703 to $0.694 for the pair and $4.716 to $4.557 for Antigravity. None of these seven attempts had judge scores.
+
+The 150 SWE-rebench failures are trials of issue #2. A provider rate limit refused their Fable calls on December 9 and 10, before any output. They ran again under the same IDs on December 10, 6–14 hours after the matching Opus-alone trials.
 
 HARD-51 regrades changed transcript classifications only. ProgramBench cleared two void verdicts for Opus alone. tty-clock r1 then counted as resolved and dupl r2 still failed. The classifier change explains one of the two ProgramBench successes.
 
@@ -77,6 +80,7 @@ HARD-51 regrades changed transcript classifications only. ProgramBench cleared t
 | HARD-51 | the nine mix arms (6 tasks; Luna alone 7) | 1 | The task set is | The six tasks of `sbp-queue/mix-tasks.tsv` (`c97fcdf63456`), "where Sonnet alone at medium fails most often and Opus alone resolves every run" (`mix-screen.sh`, `d726b3260803`). All six are among the first 15 of the order, Opus alone resolved them 3 of 3, Sonnet alone failed each at least once; the criterion also admits `flipt-2ca5dfb3`, which is not in the set, so the exact rule is not recorded. Three arms had one earlier run on `nodebb-8168c6c4` (2026-12-05), which the mix queue reused, and Luna alone one on `ansible-40ade1f8`, not a mix task. | Post-hoc task set, flagged. Neither choosing configuration (base-pi, base-pi-sonnet) ran on it afterwards, and no comparison sets one of them against a mix row. |
 | SWE-rebench | base-pi, ext-pi, base-pi-sonnet | rep 1: 1 on all 44 | — | The 44 tasks are the candidates that passed the environment gate before any agent ran (`sbp-rebench/start-rebench.sh` `ec534523a5ef`, `start-rebench2.sh` `6afd564db01b`) | Not outcome-dependent |
 | SWE-rebench | base-pi and ext-pi, second runs | a second run on exactly the 17 tasks none of the three resolved on rep 1; Sonnet alone none | Yes, completely: a second run exactly where the first runs failed | `sbp-rebench/start-fable.sh` (`0561d345fbec`, Opus alone as the control) and `hint-queue.sh` (`fa6f6e8cfe5e`, `ext-pi:2`) on the tasks of `fable-tasks.tsv` (`8b3be755cab1`) | Outcome-dependent and uneven: it could only raise the pair's and Opus alone's task averages, never Sonnet alone's. Full-suite statistics now use first runs; the second runs count only on the subset. |
+| SWE-rebench | the three `-r2` configurations of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) | 5 on all 44, except where a run is void: Fable medium 4 on two tasks, the pair 4 on one | No | Trials, tasks and order were posted before the first run. Reruns replaced infrastructure failures only. | Not outcome-dependent: every planned trial counts |
 | SWE-rebench subset | the Fable configurations | Fable medium and Fable medium → Sonnet high 2 on every subset task; Fable low and Fable medium → Opus 1 | No (within the subset) | Every subset task (`fable-queue.sh` `2f3ab425529a`, `hint-queue.sh`) | All runs count on the subset |
 | SWE-rebench subset | Fable high alone (16 tasks), Fable high → Sonnet high (13) | 1 | The task set is | Stage 2 of `start-fable.sh`: only the tasks on which Fable medium alone, or the Fable medium pair, did not resolve its first run | Nested post-hoc subset, flagged. No comparison sets a Fable-high row against the Fable-medium configuration that chose its tasks. |
 | long | Opus high, Opus medium, Sonnet high, the pair; Claude Code, T3 skill | reps 1–3 on all 6 tasks; rep 4 on all 6 for Opus high, the pair and Sonnet high | No; every counted run resolved | `sbp-long/start-long.sh` (`5aaf66f2eaac`) and `long-queue.sh` (`593d50a6de60`); rep 4 is the serial speed repeat (`speed-queue.sh`, `017c31165832`) | Not outcome-dependent; rep 4 went to one pair and two singles alike |
