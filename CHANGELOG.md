@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The read-only check in [`harness/lib/events.mjs`](harness/lib/events.mjs) no longer reads quoted text such as a grep pattern or an awk filter as a command or a redirect, so runs whose planner only searched no longer fail it. Published records are unchanged.
 - Added the [Neon setup](docs/reports/2026-12-19-astra-lean-planner/README.md#the-neon-setup), modelled on Antigravity's Orchestrator mode, to the lean planner report. On 32 tasks it cost 13% less than the default with Opus 5.5 → Sonnet 5.5 and no less with Fable 5.2 → Sonnet 5.5. The report now counts six tests on those tasks, not four.
 - Updated the pinned extension to `c8260c5`, which caps the planner's reading before the first handoff and adds hand-back rules. Published runs keep the commit they were made with.
 - Tested a [planner prompt that caps reading before the first handoff](docs/reports/2026-12-19-astra-lean-planner/README.md) on SWE-rebench. It cost 38% less with Fable 5.2 → Sonnet 5.5 and 54% less with Opus 5.5 → Sonnet 5.5 on 32 tasks, and 43% less with Astra 6.3 → Sol 6.2 on 12, with no clear loss in tasks solved. With the planner's shell allowlist off, as the extension ships, Fable → Sonnet cost 34% less.

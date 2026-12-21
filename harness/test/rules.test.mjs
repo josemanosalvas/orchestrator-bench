@@ -25,6 +25,80 @@ test('commandMutates: scratch writes to temp paths are not mutations; anything e
   }
 });
 
+test('commandMutates: quoted text that is only data is not a mutation', () => {
+  for (const c of [
+    "grep -rn \"smolvm setup\\|install-firecracker\\|configure-runtime-sudoers\" README.md docs AGENTS.md | head -30; ls docs",
+    "grep -n \"tool_call\\|<think>\\|implicit\" vllm_mlx/reasoning/qwen3_parser.py | head -30",
+    "grep -rn \"gc\\|install\\|strip\" share/spack/templates/container/Dockerfile",
+    "python -c \"import re; print(re.findall(r'<figure.*?</figure>', open('a.json').read()))\"",
+    "grep -n \"npm run config:sync\" README.md",
+    "sbx \"grep -n 'a\\|install' f | head\"",
+    "timeout 60 rg \"x|rm \" src",
+    "awk 'length > 89' f",
+    "sed -n '/<h1>/p' f",
+    "git log --format='%an <%ae>' -3",
+    "git grep -n \"a\\|patch \"",
+    "python3 - <<'EOF'\nimport json\nd = json.load(open('a.json'))\nln = 3\nprint([x for x in d if x > ln])\nEOF",
+    "node -e \"console.log([1,2].filter(x => x > 1))\"",
+    "cat a | xargs grep \"x\\|install\"",
+    "grep -rn 'x\\|mv ' . > /tmp/o.txt",
+    "rg -n \"writeFile\\(\" src",
+    "grep -n a\\|install f",
+    "bash -c \"grep -n 'a\\|rm ' f\"",
+  ]) {
+    assert.equal(commandMutates(c), false, c);
+  }
+});
+
+test('commandMutates: a write next to, or inside, quoted text is still one', () => {
+  for (const c of [
+    "grep \"a\\|b\" f > out.txt",
+    "grep 'x' f > \"src/out.txt\"",
+    "grep -l 'x' -r . | xargs sed -i 's/x/y/'",
+    "grep 'x' f; rm 'src/a'",
+    "grep \"a\" f && git stash",
+    "grep x f # don't\nrm 'a b'",
+    "cat f <<EOF\ndon't\nEOF\nrm 'x'",
+    "grep \"$(echo \"a\"; git stash)\" f",
+    "grep \"`git stash`\" f",
+    "echo \"git stash\" | sh",
+    "echo \"git stash\" > /tmp/a.sh; sh /tmp/a.sh",
+    "awk '{print \"a;b\" > \"out\"}' f",
+    "awk '{print \"git rm \" $1}' f | sh",
+    "sed 's/^/git rm /' f | xargs -I{} sh -c '{}'",
+    "sed 's/^/git add /' f > /tmp/a.sh && bash /tmp/a.sh",
+    "sbx \"rm -f a; git stash\"",
+    "sbx 'grep \"x\" f && git checkout -- f'",
+    "bash -c \"grep 'a' f; echo x > src/a\"",
+    "sbx \"grep 'a|b' f > out\"",
+    "python -c \"import os; os.system('git commit -m x')\"",
+    "python3 -c \"open('a','w').write('x > y')\"",
+    "python3 - <<'EOF'\nimport subprocess\nsubprocess.run('echo x > a', shell=True)\nEOF",
+    "python3 -c \"from pathlib import Path; n=2\nif n > 1: Path('a').unlink()\"",
+    "python3 -c \"import os;n=2\nif n > 1: open(os.path.join('a','b'),'w')\"",
+    "node -e \"const n=2; if (n > 1) require('fs').createWriteStream('a')\"",
+    "node -e \"fs.openSync('a', 'w'); 2 > 1\"",
+    "sed -i 's/a/b/' f",
+    "sed 's/a;b/c/' -i f",
+    "sed 's/a/b/' f > src/g",
+    "git diff \"x\" > p.patch",
+    "git -C \"dir\" stash",
+    "git log --format='%h' | xargs git checkout",
+    "(grep 'x' f; mv 'a' 'b')",
+    "grep 'x' f | tee \"src/out\"",
+    "grep 'unclosed f; git stash",
+    "awk -i inplace 'length > 5' f",
+    "grep \"a\" f &\nrm \"b\"",
+    "grep 'a' f 2>&1 | tee src/x",
+    "find . -name '*.pyc' | xargs grep 'a' ; git clean -fd",
+    "cat <<'EOF' > src/a.py\nx = 'y'\nEOF",
+    "echo 'x' > src/a",
+    "python -c \"x\" > src/out",
+  ]) {
+    assert.equal(commandMutates(c), true, c);
+  }
+});
+
 test('commandMutates: a write into a mktemp scratch directory counts as an edit (only literal temp paths are temporary)', () => {
   for (const c of [
     'd=$(mktemp -d); echo x > $d/a',
@@ -211,6 +285,7 @@ test('commandSyncOnly: a sync with nothing else that writes', () => {
   assert.equal(commandSyncOnly("sed -i s/a/b/ src/config/schema.js && npm run config:sync"), false);
   assert.equal(commandSyncOnly('npm run config:sync -- --dry-run'), false);
   assert.equal(commandSyncOnly('npm test'), false);
+  assert.equal(commandSyncOnly('grep -n "npm run config:sync" README.md'), false);
   assert.equal(commandMutates('npm run config:sync'), true);
 });
 

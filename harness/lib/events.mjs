@@ -84,8 +84,13 @@ export function validateEvent(e) {
 //   - The list is not exhaustive: the heuristic can miss writes behind a
 //     wrapper or prefix (`xargs`, `find -exec`/`-delete`, `env`, `command`,
 //     `time`), long-form flags such as `sed --in-place`, and a tool's own
-//     write flag (a formatter's `--write`), and it can flag a `>` or a
-//     matching command name inside a quoted argument as an edit.
+//     write flag (a formatter's `--write`).
+//   - Quoted text is ignored only where `withoutQuotedData` can tell it is
+//     data: a pattern or filter of a known reader, an inline python or node
+//     script with no sign of a write. Elsewhere, such as `echo "a > b"`, a `>`
+//     or a matching command name inside quotes is still flagged as an edit.
+//   - An inline script that writes only through a function it imports, or a
+//     sed `w` command, is not detected.
 const MUTATING = [
   /(^|[;&|(\n]\s*|\bsudo\s+)(rm|mv|cp|mkdir|rmdir|touch|tee|chmod|chown|ln|truncate|patch|dd|install|unzip|tar\s+-?x)\b/,
   /\bsed\b[^|;&]*\s-i\b/,
@@ -154,17 +159,149 @@ function withoutTempWrites(cmd) {
   }).join('');
 }
 
+// Programs whose quoted arguments are a pattern or a filter, not commands. Not `echo`
+// or `printf`: what they print can become a script that the same command runs.
+const TEXT_ARGS = new Set(['grep', 'egrep', 'fgrep', 'zgrep', 'rg', 'ag', 'ack', 'jq', 'sed', 'awk', 'gawk', 'mawk']);
+const GIT_READS = new Set(['grep', 'log', 'diff', 'show', 'blame', 'status', 'ls-files', 'rev-list', 'shortlog']);
+const SHELL = /^(?:ba|z|da|k)?sh$/;
+const INLINE_SCRIPT = /^(?:python[\d.]*|node)$/;
+// Words that can stand before the program of a simple command.
+const PREFIX = new Set(['sudo', 'time', 'command', 'env', 'nohup', 'exec', 'if', 'then', 'elif', 'else', 'while', 'until', 'do', '!', 'xargs', 'timeout', 'sbx']);
+// An awk program that writes or runs something.
+const AWK_ACTS = /\bprintf?\b[\s\S]*[>|]|\bsystem\b|\bgetline\b/;
+// An inline script that might write a file or run a command: its text is then judged like shell text.
+const SCRIPT_ACTS = /exec|spawn|system|popen|subprocess|child_process|shutil|runpy|import_module|unlink|remove|rename|\.replace\([^,\n]*\)|rmdir|rmtree|\brm(Sync)?\(|mkdir|makedirs|touch|truncate|link(Sync|_to)?\(|chmod|chown|copy|\bcp(Sync)?\(|write|append(File|_text)|\.dump\(|save|\.to_\w+\(|extract|apply_patch|open(Sync)?\(.*['"][rbt]*[wax+][rbt+]*['"]/i;
+// The command feeds a shell or an interpreter, or runs a shell script: text in it may be run.
+const RUNS_TEXT = /\|\s*((sudo|sbx|xargs|env|command|time)\s+((-\S+|\d+)\s+)*['"]?)*(\/\S*\/)?(((ba|z|da|k)?sh|ssh|parallel)\b|(python[\d.]*|node|perl|ruby)\s*(-\s*)?($|[;&|\n)'"]))|(^|[\s;&|('"])(\/\S*\/)?(ba|z|da|k)?sh\s+(?!-\w*c\s)|\beval\b|\bsource\s+<\(|<<</;
+
+/**
+ * The command with quoted text that is only data blanked to `_`, so that a
+ * `\|install` in a grep pattern or a `>` in an inline script is not read as a
+ * command or a redirect. Only known readers are touched; whatever this cannot
+ * place (another program, a live substitution, a quote that never closes, text
+ * that may be run as a script) stays as written.
+ */
+function withoutQuotedData(cmd) {
+  if (RUNS_TEXT.test(cmd)) return cmd;
+  let out = '', i = 0;
+  let words = [];       // the current simple command so far, quotes kept
+  let word = '';
+  let redirect = false; // the next word is a redirect target
+  let heredocs = [];    // opened on this line
+  const endWord = () => {
+    if (word && !redirect) words.push(word);
+    if (word) redirect = false;
+    word = '';
+  };
+  const endCommand = () => { endWord(); words = []; redirect = false; };
+  while (i < cmd.length) {
+    const c = cmd[i];
+    if (c === '\\' && i + 1 < cmd.length) {
+      const pair = cmd.slice(i, i + 2);
+      out += pair[1] !== '\n' && readsText(words) ? '__' : pair;
+      if (pair[1] !== '\n') word += pair;
+      i += 2;
+    } else if (c === "'" || c === '"') {
+      const end = closingQuote(cmd, i);
+      if (end < 0) return cmd;
+      const text = cmd.slice(i + 1, end);
+      // A substitution can hold quotes of its own, so where this string ends is unknown.
+      if (c === '"' && hasLiveSubstitution(text)) return cmd;
+      const plain = c === '"' ? text.replace(/\\(["$`\\])/g, '$1') : text;
+      const kept = redirect ? plain : quotedText(words, word, plain);
+      out += c + (kept === plain ? text : kept) + c;
+      word += cmd.slice(i, end + 1);
+      i = end + 1;
+    } else if (c === '#' && !word && (i === 0 || /[\s;&|(]/.test(cmd[i - 1]))) {
+      const nl = cmd.indexOf('\n', i);
+      const end = nl < 0 ? cmd.length : nl;
+      out += cmd.slice(i, end);
+      i = end;
+    } else if (c === '<' && cmd[i + 1] === '<') {
+      const m = /^<<(-?)[ \t]*(['"]?)([A-Za-z_]\w*)\2/.exec(cmd.slice(i));
+      if (!m) return cmd;
+      endWord();
+      heredocs.push({ dash: m[1], quoted: !!m[2], end: m[3], script: isScript(words) });
+      out += m[0];
+      i += m[0].length;
+    } else if (c === '\n') {
+      endCommand();
+      out += c;
+      i++;
+      for (const h of heredocs) {
+        const m = new RegExp(`^${h.dash ? '\\t*' : ''}${h.end}$`, 'm').exec(cmd.slice(i));
+        if (!m) return cmd;
+        const body = cmd.slice(i, i + m.index);
+        out += (h.script && !SCRIPT_ACTS.test(body) && (h.quoted || !hasLiveSubstitution(body)) ? '_\n' : body) + m[0];
+        i += m.index + m[0].length;
+      }
+      heredocs = [];
+    } else {
+      if (/[;&|()`{}]/.test(c) && !(c === '&' && /[<>]/.test(cmd[i - 1] ?? '')) && !(/[{}]/.test(c) && word)) endCommand();
+      else if (/\s/.test(c)) endWord();
+      else if (c === '>' || c === '<') { endWord(); redirect = true; }
+      else word += c;
+      out += c;
+      i++;
+    }
+  }
+  return heredocs.length ? cmd : out;
+}
+
+/** Index of the quote that closes the one at `at`, or -1. */
+function closingQuote(s, at) {
+  const escapes = s[at] === '"' || s[at - 1] === '$';
+  for (let i = at + 1; i < s.length; i++) {
+    if (escapes && s[i] === '\\') i++;
+    else if (s[i] === s[at]) return i;
+  }
+  return -1;
+}
+
+const hasLiveSubstitution = (s) => [...s.matchAll(/\$\(|`/g)].some((m) => liveAt(s, m.index));
+
+/** The words of a simple command from its program on, past assignments and prefixes such as `sudo` or `xargs -0`. */
+function fromProgram(words) {
+  let i = 0;
+  while (i < words.length && (/^[A-Za-z_]\w*=/.test(words[i]) || PREFIX.has(words[i]) || (i > 0 && /^(-|\d)/.test(words[i])))) i++;
+  return words.slice(i);
+}
+
+function readsText(words) {
+  const [program = '', ...args] = fromProgram(words);
+  if (program === 'git') return GIT_READS.has(args.find((a, i) => !a.startsWith('-') && !/^-[Cc]$/.test(args[i - 1] ?? '')));
+  return TEXT_ARGS.has(basename(program));
+}
+
+/** Does this command read its script from standard input (`python3 - <<EOF`)? */
+function isScript(words) {
+  const [program = '', ...args] = fromProgram(words);
+  return INLINE_SCRIPT.test(basename(program)) && args.every((a) => a.startsWith('-') && !/^-[cem]/.test(a));
+}
+
+/** What to match of a quoted `text` that follows `words` in its command, `word` being the unquoted start of its own word. */
+function quotedText(words, word, text) {
+  const rest = fromProgram(words);
+  const program = basename(rest[0] ?? '');
+  const last = words.at(-1) ?? '';
+  // A command line for another shell: judge it the same way.
+  if (!word && ((SHELL.test(program) && /^-\w*c$/.test(last)) || (!rest.length && last === 'sbx'))) return withoutQuotedData(text);
+  if (INLINE_SCRIPT.test(program) && !word && /^-\w*[cep]$/.test(last)) return SCRIPT_ACTS.test(text) ? text : '_';
+  if (!readsText(words)) return text;
+  return /awk$/.test(program) && (AWK_ACTS.test(text) || words.includes('inplace')) ? text : '_';
+}
+
 /** Heuristic: does a shell command change files or outside state? Writes only to temp paths do not count. */
 export function commandMutates(cmd) {
   if (typeof cmd !== 'string' || !cmd.trim()) return null;
-  const c = withoutTempWrites(cmd);
+  const c = withoutTempWrites(withoutQuotedData(cmd));
   return MUTATING.some((re) => re.test(c)) || SYNC.some((re) => re.test(c));
 }
 
 /** Mutating only through a registry sync, with no other file-changing command. */
 export function commandSyncOnly(cmd) {
   if (typeof cmd !== 'string' || !cmd.trim()) return null;
-  const c = withoutTempWrites(cmd);
+  const c = withoutTempWrites(withoutQuotedData(cmd));
   return SYNC.some((re) => re.test(c)) && !MUTATING.some((re) => re.test(c));
 }
 
