@@ -35,6 +35,21 @@ The runs above kept the planner's shell allowlist on, but the extension ships wi
 
 The two lean settings do not differ clearly in cost (+6% with the allowlist off, −3% to +17%). We did not run the default prompt with Fable and the allowlist off, nor the lean prompt with the other two pairs and the allowlist off.
 
+## The Neon setup
+
+Before the lean prompt, we tested a setup modelled on Antigravity's Orchestrator mode on the same 32 tasks. It takes that mode's prompts, tool names, tool descriptions and handoff messages, and turns the planner's shell allowlist off. The test was the same and also fixed before the runs. The setup passed narrowly with Opus and failed on cost with Fable.
+
+| Pair | Solved, Neon | Solved, default | USD per attempt, Neon | Default | Change (95% interval) |
+|---|---:|---:|---:|---:|---:|
+| Opus → Sonnet | 16 | 14 | 0.544 | 0.624 | −13% (−24 to −0.4) |
+| Fable → Sonnet | 18 | 19 | 0.654 | 0.649 | +1% (−15 to +16) |
+
+With Opus, the default prompt did as well once its allowlist was off: 16 solved at $0.536. The lean prompt cost less than the Neon setup with both pairs, by 48% with Opus (37% to 57%) and 38% with Fable (30% to 45%).
+
+We chose these tests after trying the setup on the 12 pilot tasks with four pairs. There it cost 9% to 16% less than the default, and solved from one task fewer to two more. The run lists leave those attempts out.
+
+We do not publish the setup's prompts or code, because the wording is Antigravity's. These runs cannot be repeated from this repository.
+
 ## The 17 hard tasks
 
 Reading less seemed most likely to hurt on the [17 hard tasks](../../../tasks/sets/swe-rebench-hard17.json). Fifteen are among the 32 above. We ran the lean prompt once more on all 17 and compared that run with the published default-prompt runs, two per task.
@@ -75,11 +90,11 @@ The plans differ. All six Astra high with Sol plans, the pilot's included, match
 
 ## Method
 
-From December 19 to 21 we used Pi 1.10.0, harness `ffb17dc` with a clean tree, extension `7c0fdb1`, these settings for [Astra](arms.json) and [Claude](arms-claude.json), and [Docker patch replay](../../guides/evaluation.md). The default Claude attempts used the runner's `ext-pi` and `ext-pi-fable-medium-sonnet-high` arms. The planner's shell allowlist was on except in the control and in `fable-sonnet-pr5`, which used the extension at `1785c6a` and its built-in prompts. Astra and Sol both used high reasoning. For every counted attempt we checked the models and levels, the prompt hash, the handoff, the replay and the session for errors. We did not judge patch quality. These exploratory results stay outside the leaderboard.
+From December 19 to 21 we used Pi 1.10.0, harness `ffb17dc` with a clean tree, extension `7c0fdb1`, these settings for [Astra](arms.json) and [Claude](arms-claude.json), and [Docker patch replay](../../guides/evaluation.md). The default Claude attempts used the runner's `ext-pi` and `ext-pi-fable-medium-sonnet-high` arms. The planner's shell allowlist was on except in the control, the Neon setup and `fable-sonnet-pr5`. The last used the extension at `1785c6a` and its built-in prompts. The Neon setup used the same models and levels, with unpublished builds of the extension (`7401219`) and the harness (`52b9ec9`) that add its messages and tool names. Astra and Sol both used high reasoning. For every counted attempt we checked the models and levels, the prompt hash, the handoff, the replay and the session for errors. We did not judge patch quality. These exploratory results stay outside the leaderboard.
 
-Seven Claude attempts failed the read-only check because the harness classed one of the planner's shell commands as able to change files: three with the default prompt, four in the control and none with the lean prompt. They count. No Claude attempt timed out or hit a usage limit. The 226 attempts cost $104.32.
+Nineteen Claude attempts failed the read-only check because the harness classed at least one of the planner's shell commands as able to change files: three with the default prompt, four in the control, twelve with the Neon setup and none with the lean prompt. With the Neon setup, most were scratch scripts the planner wrote to try things out, and none of those is in a graded patch. All nineteen count. No Claude attempt timed out or hit a usage limit. The 290 attempts cost $142.65.
 
-Intervals resample tasks 10,000 times. The four tests on the 32 tasks are not corrected for multiple comparisons. The [comparison command](../../../analysis/README.md#compare-two-settings) recomputes the Claude comparisons from [runs-claude.csv](runs-claude.csv); the 17-task table also needs the [published records](../../../records/swe-rebench/results.jsonl). Its intervals can differ from these by a point.
+Intervals resample tasks 10,000 times. The six tests on the 32 tasks are not corrected for multiple comparisons. With a Bonferroni correction, the three lean results still pass on cost, and neither the Neon setup nor the control does. The [comparison command](../../../analysis/README.md#compare-two-settings) recomputes the Claude comparisons from [runs-claude.csv](runs-claude.csv); the 17-task table also needs the [published records](../../../records/swe-rebench/results.jsonl). Its intervals can differ from these by a point.
 
 The Codex usage limit ended 14 further attempts: cpp-linter-hooks #206 on the second attempt, all 12 of the first try at a third, and one rerun. The harness voided them and we reran each task until it finished. The voided attempts cost $0.52 and appear in no table. The 36 counted lean attempts cost $14.37 and the five MemPalace repeats $1.56.
 
