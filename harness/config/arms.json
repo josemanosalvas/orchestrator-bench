@@ -23,6 +23,35 @@
     "plannerThinking": "high",
     "executorThinking": "medium",
     "bashGuard": "allowlist",
+    "extraModelsNote": "Models that the catalogue bundled with Pi 1.7.0 and 1.10.0 lacks. Cells run with --offline in an empty agent dir, so a refreshed catalogue never reaches them; a cell whose arm uses one of these gets its entry in the agent dir's models.json. Entries are pi.dev's catalogue of 2026-12-21, without provider, baseUrl and type.",
+    "extraModels": {
+      "anthropic": [
+        {
+          "id": "claude-opus-5-6",
+          "name": "Claude Opus 5.6",
+          "api": "anthropic-messages",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "cost": { "input": 4, "output": 20, "cacheRead": 0.2, "cacheWrite": 5 },
+          "contextWindow": 1000000,
+          "maxTokens": 128000,
+          "thinkingLevelMap": { "minimal": null, "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max", "off": null },
+          "compat": {
+            "forceAdaptiveThinking": true,
+            "supportsTemperature": false,
+            "supportsMidConvoEffort": true,
+            "supportsMidConvoSystemMessages": true,
+            "supportsMidConvoToolChanges": true,
+            "supportsStrictTools": true
+          },
+          "promptCache": { "short": 300, "long": 3600 },
+          "inputLimits": {
+            "maxRequestBytes": 33554432,
+            "images": { "maxPerRequest": 600, "resize": { "maxWidth": 2000, "maxHeight": 2000, "maxBytes": 4718592, "jpegQuality": 80 } }
+          }
+        }
+      ]
+    },
     "observeCommands": [
       "npm test",
       "npm run test",
