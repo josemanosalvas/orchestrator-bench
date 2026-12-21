@@ -278,10 +278,11 @@
         "baseline": 1,
         "diff": 0,
         "ci95": [
-          0,
-          0
+          -0.3903,
+          0.3903
         ],
-        "excludes_zero": false
+        "excludes_zero": false,
+        "identical_on_every_task": true
       },
       "cost_usd": {
         "pair": 1.3245,
@@ -298,6 +299,14 @@
         {
           "unit": "long-vague-session/r2",
           "sets": 18,
+          "preference": {
+            "pair": 0.1944,
+            "ci95": [
+              0.0556,
+              0.3889
+            ],
+            "excludes_half": true
+          },
           "pair": 7.08,
           "baseline": 8.08,
           "diff": -1,

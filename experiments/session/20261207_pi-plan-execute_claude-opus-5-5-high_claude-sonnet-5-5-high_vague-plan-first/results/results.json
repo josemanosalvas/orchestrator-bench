@@ -275,10 +275,11 @@
         "baseline": 1,
         "diff": 0,
         "ci95": [
-          0,
-          0
+          -0.3903,
+          0.3903
         ],
-        "excludes_zero": false
+        "excludes_zero": false,
+        "identical_on_every_task": true
       },
       "cost_usd": {
         "pair": 0.551,
@@ -295,6 +296,14 @@
         {
           "unit": "long-vague-session/r3",
           "sets": 18,
+          "preference": {
+            "pair": 0.537,
+            "ci95": [
+              0.3148,
+              0.7593
+            ],
+            "excludes_half": false
+          },
           "pair": 7.64,
           "baseline": 7.28,
           "diff": 0.36,
@@ -327,10 +336,11 @@
         "baseline": 1,
         "diff": 0,
         "ci95": [
-          0,
-          0
+          -0.3903,
+          0.3903
         ],
-        "excludes_zero": false
+        "excludes_zero": false,
+        "identical_on_every_task": true
       },
       "cost_usd": {
         "pair": 0.551,
@@ -347,6 +357,14 @@
         {
           "unit": "long-vague-session/r3",
           "sets": 18,
+          "preference": {
+            "pair": 0.7222,
+            "ci95": [
+              0.5278,
+              0.9167
+            ],
+            "excludes_half": true
+          },
           "pair": 7.64,
           "baseline": 7.03,
           "diff": 0.61,

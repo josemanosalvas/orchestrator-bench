@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 - Resolved: 149 of 152 runs, 98.0% [95.4, 100.0] (95% interval).
 - Mean cost per run: $0.694.
 - Time per run: median 224.8 s, mean 336.8 s.
-- Patch scores: 6.93 (44 sets, swebench-pro-hard51), 6.70 (15 sets, swebench-pro-thinking-screen), 6.61 (44 sets, swebench-pro-hard51-noref).
+- Judged: 44 sets (swebench-pro-hard51), 15 sets (swebench-pro-thinking-screen), 44 sets (swebench-pro-hard51-noref).
 - Leaderboard: ranked 1 of 4 by task-average resolution rate.
 - Void runs left out: 1.
 - Retried infrastructure failures: 25.
@@ -31,9 +31,10 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Trials | 152 | 150 | — |
 | Resolved | 98.0% | 96.7% | +1.3 pts [-2.0, 4.6] |
 | Mean cost per task | $0.693 | $0.657 | +$0.037 [-0.013, 0.081] |
-| Judged | 6.93 | 7.88 | −0.94 [-1.42, -0.47] (44, swebench-pro-hard51) |
 
-- judged also on 44 sets of swebench-pro-hard51-noref (Δ −1.06), 15 sets of swebench-pro-thinking-screen (Δ −1.43)
+Judges prefer the pair in 23.5% [13.6, 34.1] of judgements (44 sets, swebench-pro-hard51).
+
+- judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 21.6%), 15 sets of swebench-pro-thinking-screen (pair preferred 13.3%)
 
 ### Against the executor alone
 
@@ -42,8 +43,9 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Trials | 152 | 153 | — |
 | Resolved | 98.0% | 73.9% | +24.2 pts [15.0, 34.0] |
 | Mean cost per task | $0.693 | $0.106 | +$0.588 [0.506, 0.673] |
-| Judged | 6.93 | 4.47 | +2.47 [2.05, 2.85] (44, swebench-pro-hard51) |
 
-- judged also on 44 sets of swebench-pro-hard51-noref (Δ +1.99)
+Judges prefer the pair in 92.0% [85.6, 97.3] of judgements (44 sets, swebench-pro-hard51).
+
+- judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 93.2%)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swebench-pro/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

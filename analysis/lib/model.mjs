@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { BASELINE_SCAFFOLD, configurationOf, configurationSlug, loadDefinitions } from './configurations.mjs';
-import { judgedSummary, loadJudging, primaryUnit, scoresFor } from './judged.mjs';
+import { judgedSummary, loadJudging, preferencesFor, primaryUnit, scoresFor } from './judged.mjs';
 import {
   EXCLUDED, REBENCH_HARD17, REBENCH_VARYING14, SUITES, configKeyOf, isEmptyPatch, isError, isResolved, isTimeout, planOf, readRows, selectSuite, taskOf,
 } from './selection.mjs';
-import { mean, median, pairedDiff, resolvedRate, round, sum } from './stats.mjs';
+import { mean, median, pairedDiff, preference, resolvedRate, round, sum } from './stats.mjs';
 import { recordVersions } from '../../harness/swebench/versions.mjs';
 import { manifestFor, rankGroup, setFileAt, taskGroups } from './ranking.mjs';
 
@@ -236,7 +236,7 @@ function conditionNotes(pair, b, units) {
   for (const [s, e] of [['pair', pair], ['single', b]]) if (e.price.assumedRuns) notes.push(`${s}: price assumed for ${e.price.assumedRuns} of ${e.rows.length} runs`);
   const dirty = (e) => Math.round((100 * e.harness.dirty) / e.rows.length);
   if (dirty(pair) !== dirty(b)) notes.push(`harness checkout with uncommitted changes: pair ${dirty(pair)}% of runs, single ${dirty(b)}%`);
-  if (units.length > 1) notes.push(`judged also on ${units.slice(1).map((u) => `${u.sets} set${u.sets === 1 ? '' : 's'} of ${u.unit} (Δ ${signed(u.diff, (x) => x.toFixed(2))})`).join(', ')}`);
+  if (units.length > 1) notes.push(`judged also on ${units.slice(1).map((u) => `${u.sets} set${u.sets === 1 ? '' : 's'} of ${u.unit} (pair preferred ${pct(u.preference.pair)})`).join(', ')}`);
   return notes;
 }
 
@@ -283,10 +283,12 @@ function compare(suite, entries, pair, role, judging) {
   const costOf = (e, task) => mean(e.rows.filter((r) => taskOf(r) === task).map((r) => r.usage?.cost_usd_est).filter((x) => x != null));
   const bt = new Map(b.perTask.map((t) => [t.task, t]));
   const id = `${suite.id}/${pair.key}/${role}`;
-  const res = pairedDiff(common.map((t) => ({ a: pt.get(t).resolved / pt.get(t).trials, b: bt.get(t).resolved / bt.get(t).trials })), `${id}/resolved`);
+  const res = pairedDiff(common.map((t) => ({ a: pt.get(t).resolved / pt.get(t).trials, b: bt.get(t).resolved / bt.get(t).trials })), `${id}/resolved`, { range: [-1, 1] });
   const cost = pairedDiff(common.map((t) => ({ a: costOf(pair, t), b: costOf(b, t) })).filter((p) => p.a != null && p.b != null), `${id}/cost`);
-  // Judged: per unit, the sets where both are candidates; the unit with most such sets is shown first.
+  // Judged: per unit, the sets where both are candidates; the unit with most such sets is shown first. The tables show
+  // the preference, how often judges rank the pair's patch above the baseline's; the score difference is published in JSON.
   const sa = scoresFor(judging, pair.runIds); const sb = scoresFor(judging, b.runIds);
+  const prefs = preferencesFor(judging, pair.runIds, b.runIds);
   const units = [];
   for (const [unit, ma] of sa) {
     const mb = sb.get(unit);
@@ -294,7 +296,8 @@ function compare(suite, entries, pair, role, judging) {
     const sets = [...ma.keys()].filter((s) => mb.has(s)).sort();
     if (!sets.length) continue;
     const d = pairedDiff(sets.map((s) => ({ a: ma.get(s), b: mb.get(s) })), `${id}/judged/${unit}`);
-    units.push({ unit, sets: d.n, pair: d.a, baseline: d.b, diff: d.diff, ci95: d.ci ?? null, excludes_zero: d.excludes_zero });
+    const p = preference(sets.map((s) => prefs.get(unit).get(s)), `${id}/preference/${unit}`);
+    units.push({ unit, sets: d.n, preference: { pair: p.share, ci95: p.ci, excludes_half: p.excludes_half }, pair: d.a, baseline: d.b, diff: d.diff, ci95: d.ci ?? null, excludes_zero: d.excludes_zero });
   }
   const primary = primaryUnit(new Map(units.map((u) => [u.unit, u.sets])));
   units.sort((x, y) => (x.unit === primary ? -1 : y.unit === primary ? 1 : 0));
@@ -317,7 +320,7 @@ function compare(suite, entries, pair, role, judging) {
     common_tasks: common.length,
     runs_pair: pair.rows.filter((r) => common.includes(taskOf(r))).length,
     runs_baseline: b.rows.filter((r) => common.includes(taskOf(r))).length,
-    resolved_rate: { pair: res.a, baseline: res.b, diff: res.diff, ci95: res.ci ?? null, excludes_zero: res.excludes_zero },
+    resolved_rate: { pair: res.a, baseline: res.b, diff: res.diff, ci95: res.ci ?? null, excludes_zero: res.excludes_zero, identical_on_every_task: res.identical },
     cost_usd: { pair: cost.a, baseline: cost.b, diff: cost.diff, ci95: cost.ci ?? null, excludes_zero: cost.excludes_zero, tasks: cost.n },
     judged: units,
     notes,

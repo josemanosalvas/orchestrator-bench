@@ -12,21 +12,21 @@ Does a coding agent solve more tasks when one model plans the change and another
 
 Ranked configurations completed all 51 tasks. Each task has equal weight. Brackets show 95% intervals.
 
-| Configuration | Runs | Resolved | USD per run | Patch score / 10 |
-|---|---:|---:|---:|---:|
-| [pi-plan-execute: claude-opus-5-5 high → claude-sonnet-5-5 medium](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | 152 | 98.0% [95.4, 100.0] | $0.694 | 6.93 (44 sets) |
-| [pi: claude-opus-5-5 high](experiments/swebench-pro-hard51/20261206_pi_claude-opus-5-5-high/README.md) | 150 | 96.7% [92.8, 99.3] | $0.659 | 7.88 (44 sets) |
-| [pi-plan-execute: claude-opus-5-5 high → gpt-6-luna max](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_gpt-6-luna-max/README.md) | 51 | 94.1% [84.1, 98.0] | $0.734 | 7.49 (35 sets) |
-| [pi: claude-sonnet-5-5 medium](experiments/swebench-pro-hard51/20261206_pi_claude-sonnet-5-5-medium/README.md) | 153 | 73.9% [63.4, 83.7] | $0.106 | 4.47 (44 sets) |
+| Configuration | Runs | Resolved | USD per run |
+|---|---:|---:|---:|
+| [pi-plan-execute: claude-opus-5-5 high → claude-sonnet-5-5 medium](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | 152 | 98.0% [95.4, 100.0] | $0.694 |
+| [pi: claude-opus-5-5 high](experiments/swebench-pro-hard51/20261206_pi_claude-opus-5-5-high/README.md) | 150 | 96.7% [92.8, 99.3] | $0.659 |
+| [pi-plan-execute: claude-opus-5-5 high → gpt-6-luna max](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_gpt-6-luna-max/README.md) | 51 | 94.1% [84.1, 98.0] | $0.734 |
+| [pi: claude-sonnet-5-5 medium](experiments/swebench-pro-hard51/20261206_pi_claude-sonnet-5-5-medium/README.md) | 153 | 73.9% [63.4, 83.7] | $0.106 |
 
 ### Pairs versus single models
 
-Across suites, 22 comparisons matched full-coverage pairs to single models. Resolution and score counts require a 95% interval excluding zero.
+Across suites, 22 comparisons matched full-coverage pairs to single models. Resolution counts require a 95% interval excluding zero, and judge counts one excluding 50%.
 
-| Baseline | Comparisons | Pair resolved more / fewer | Judged comparisons | Pair scored higher / lower | Pair cost more | Cost interval above zero |
+| Baseline | Comparisons | Pair resolved more / fewer | Judged comparisons | Judges prefer pair / single | Pair cost more | Cost interval above zero |
 |---|---:|---:|---:|---:|---:|---:|
-| planner alone | 13 | 0 / 1 | 8 | 0 / 5 | 12 | 5 |
-| executor alone | 9 | 2 / 0 | 5 | 5 / 0 | 7 | 7 |
+| planner alone | 13 | 0 / 1 | 8 | 0 / 4 | 12 | 5 |
+| executor alone | 9 | 2 / 0 | 5 | 4 / 0 | 7 | 7 |
 
 See [all comparisons and partial results](docs/leaderboard.md#pair-versus-each-model-alone).
 

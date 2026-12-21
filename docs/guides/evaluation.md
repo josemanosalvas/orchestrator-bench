@@ -26,6 +26,6 @@ The harness retains void runs in the records and excludes them from results. Alw
 - [SWE suites](../../harness/swebench/record.mjs) count web calls in `rules.web_calls` without voiding the run.
 - [SWE suites](../../harness/swebench/record.mjs) void a Pi run whose session ends on a provider rate limit, usage limit or quota error. `runner.ended_on` records it, and `sbp.mjs rerule` applies it to saved runs. Session and ProgramBench records do not yet.
 
-## The judged score
+## Judge preference
 
-[Blind judges](../../analysis/judging/README.md) score passing patches from 0 to 10 for correctness, scope, fit, readability, tests and overall quality. Long tasks also include completeness. The [leaderboard](../../analysis/README.md#statistics) averages the median overall score for each set. Entries without scores carry the `not judged` flag.
+[Blind judges](../../analysis/judging/README.md) see the passing patches of a task side by side and rank them without ties. The leaderboard reports how often they [prefer a pair's patch](../../analysis/README.md#judge-preference) to that of each model alone. Judges also score each patch from 0 to 10 for correctness, scope, fit, readability, tests and overall quality, plus completeness on long tasks. Those scores stay in the records and appear in no table. Entries without judgements carry the `not judged` flag.

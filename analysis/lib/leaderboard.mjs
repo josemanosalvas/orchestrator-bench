@@ -49,7 +49,7 @@ function publishComparison(c) {
     ...c,
     resolved_rate: pair(c.resolved_rate, 4),
     cost_usd: pair(c.cost_usd, 4),
-    judged: c.judged.map((u) => pair(u, 2)),
+    judged: c.judged.map((u) => ({ ...pair(u, 2), preference: { ...u.preference, pair: round(u.preference.pair, 4), ci95: roundCi(u.preference.ci95, 4) } })),
   };
 }
 
@@ -58,7 +58,8 @@ function publishComparison(c) {
 const thinkingCell = (c) => (c.executor ? `${c.planner.thinking ?? '—'} → ${c.executor.thinking ?? '—'}` : c.planner.thinking ?? '—');
 const taskRateCell = (s) => `${pct(s.resolved_rate_tasks.value)} ${ciPct(s.resolved_rate_tasks.ci95)}`;
 const rateCell = (s) => `${pct(s.resolved_rate_runs.value)} ${ciPct(s.resolved_rate_runs.ci95)}`;
-const judgedCell = (s) => (s.judged ? `${s.judged.mean.toFixed(2)} (${s.judged.sets} sets, ${s.judged.primary})` : '—');
+// The sets a configuration's patches were judged in. Their 0 to 10 scores stay in the records and the JSON: the tables compare by preference.
+const judgedCell = (s) => (s.judged ? `${plural(s.judged.sets, 'set')}, ${s.judged.primary}` : '—');
 const md = (s) => String(s).replace(/\|/g, '\\|');
 
 const RANK_RULE = 'Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.';
@@ -205,7 +206,7 @@ function comparisonMarkdown(c) {
     `| Trials | ${c.runs_pair} | ${c.runs_baseline} | — |`,
     `| Resolved | ${pct(c.resolved_rate.pair)} | ${pct(c.resolved_rate.baseline)} | ${x.dResolved} |`,
     `| Mean cost per task | ${usd(c.cost_usd.pair)} | ${usd(c.cost_usd.baseline)} | ${x.dCost} |`,
-    ...(j ? [`| Judged | ${j.pair.toFixed(2)} | ${j.baseline.toFixed(2)} | ${x.dJudged} |`] : ['', 'No shared judged sets.']),
+    '', j ? `Judges prefer the pair in ${x.prefer} of judgements (${plural(j.sets, 'set')}, ${j.unit}).` : 'No shared judged sets.',
     ...(c.notes.length ? ['', ...c.notes.map((note) => `- ${note}`)] : []),
   ];
 }
@@ -232,7 +233,7 @@ function entryReadme(s, e) {
   if (st.score) L.push(`- Mean score (share of hidden tests passed): ${(st.score.mean * 100).toFixed(1)}%.`);
   L.push(`- Mean cost per run: ${usd(st.cost_usd.mean_per_run)}.`);
   L.push(`- Time per run: median ${st.wall_clock_s.median} s, mean ${st.wall_clock_s.mean} s.`);
-  if (st.judged) L.push(`- Patch scores: ${st.judged.units.map((u) => `${u.mean.toFixed(2)} (${plural(u.sets, 'set')}, ${u.unit})`).join(', ')}.`);
+  if (st.judged) L.push(`- Judged: ${st.judged.units.map((u) => `${plural(u.sets, 'set')} (${u.unit})`).join(', ')}.`);
   L.push(`- Leaderboard: ${placeText(e)}`);
   if (e.voidRows.length) L.push(`- Void runs left out: ${e.voidRows.length}.`);
   if (e.supRows.length) L.push(`- Runs of a superseded version left out: ${e.supRows.length}.`);
@@ -303,13 +304,13 @@ function comparisonPairCell(pair, up) {
 /** The numbers of a comparison that has a baseline, as table cells. */
 function comparisonCells(c) {
   const r = c.resolved_rate; const k = c.cost_usd; const j = c.judged[0];
-  const ex = [r.excludes_zero ? 'resolved' : null, k.excludes_zero ? 'cost' : null, j?.excludes_zero ? 'judged' : null].filter(Boolean);
+  const ex = [r.excludes_zero ? 'resolved' : null, k.excludes_zero ? 'cost' : null, j?.preference.excludes_half ? 'judges' : null].filter(Boolean);
   const ci = (x, f) => (x.ci95 ? ` [${f(x.ci95[0])}, ${f(x.ci95[1])}]` : ' [no interval]');
   return {
     resolved: `${pct(r.pair)} vs ${pct(r.baseline)}`,
     dResolved: `${signed(r.diff, ppts)}${ci(r, (x) => (x * 100).toFixed(1))}`,
     dCost: `${signed(k.diff, usd)}${ci(k, (x) => x.toFixed(3))}`,
-    dJudged: j ? `${signed(j.diff, (x) => x.toFixed(2))}${ci(j, (x) => x.toFixed(2))} (${j.sets}, ${j.unit})` : '—',
+    prefer: j ? `${pct(j.preference.pair)}${ci(j.preference, (x) => (x * 100).toFixed(1))}` : '—',
     excludes: ex.length ? ex.join(', ') : 'none',
   };
 }
@@ -366,7 +367,7 @@ function leaderboardMd(model) {
   const L = [];
   L.push('# Leaderboard', '');
   L.push('Only configurations that completed the full task set qualify for a rank. We rank by the mean resolution rate across tasks. Ties share a rank. For partial coverage, compare rows with the same task-set letter within a group.', '');
-  L.push('Intervals are 95%. Each task has equal weight in the task average. The run share gives more weight to tasks with more trials. Costs use list prices. "Judged" averages the median patch score (0 to 10) for each set. Compare scores only within a judging unit.', '');
+  L.push('Intervals are 95%. Each task has equal weight in the task average. The run share gives more weight to tasks with more trials. Costs use list prices. "Judged" counts the sets in which blind judges ranked the patches. [Pair versus each model alone](#pair-versus-each-model-alone) shows which patches they preferred.', '');
   L.push('[Selection rules](../records/SELECTION.md) · [Statistics](../analysis/README.md#statistics) · [Experiments](../experiments/README.md) · [Download JSON](../experiments/leaderboard.json)', '');
   L.push('Regenerate from published records with `npm run build:leaderboard`.', '');
   const cells = (e) => {
@@ -413,9 +414,9 @@ function leaderboardMd(model) {
   }
   L.push('## Pair versus each model alone', '');
   L.push('Each baseline runs one member of the pair at the same thinking level in the matching scaffold. Coverage shows completed tasks for each side. Rows with full coverage come first.', '');
-  L.push('Differences subtract the baseline from the pair. Resolution and cost weight shared tasks equally. Judged scores use shared sets. The paired bootstrap resamples tasks or sets. Notes flag differences in run conditions.', '');
+  L.push('Differences subtract the baseline from the pair. Resolution and cost weight shared tasks equally. Judge preference is the share of judgements that rank the patch of the pair above the baseline, averaged over shared sets: 50% is no preference. The paired bootstrap resamples tasks or sets. Notes flag differences in run conditions.', '');
   L.push(outsideSummary(comparisonsOf(model)), '');
-  L.push('| Suite | Pair | Against | Baseline | Coverage (pair / single) | Common tasks | Runs (pair / single) | Resolved, pair vs single | Δ resolved [95%] | Δ cost per task [95%] | Δ judged [95%] (sets, unit) | Excludes zero | Notes |');
+  L.push('| Suite | Pair | Against | Baseline | Coverage (pair / single) | Common tasks | Runs (pair / single) | Resolved, pair vs single | Δ resolved [95%] | Δ cost per task [95%] | Judges prefer the pair [95%] (sets, unit) | Excludes zero (judges: 50%) | Notes |');
   L.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const s of model.suites) {
     for (const c of s.comparisons) {
@@ -427,7 +428,7 @@ function leaderboardMd(model) {
       }
       const base = s.entries.find((e) => e.id === c.baseline);
       const x = comparisonCells(c);
-      L.push(`| ${s.suite.id} | ${pairCell} | ${c.baseline_role} | ${base.configuration.scaffold}: [${roleLabel(base.configuration.planner)}](../${base.dir}/README.md) | ${c.pair_coverage} / ${c.baseline_coverage} | ${c.common_tasks} | ${c.runs_pair} / ${c.runs_baseline} | ${x.resolved} | ${x.dResolved} | ${x.dCost} | ${x.dJudged} | ${x.excludes} | ${notesCell(c)} |`);
+      L.push(`| ${s.suite.id} | ${pairCell} | ${c.baseline_role} | ${base.configuration.scaffold}: [${roleLabel(base.configuration.planner)}](../${base.dir}/README.md) | ${c.pair_coverage} / ${c.baseline_coverage} | ${c.common_tasks} | ${c.runs_pair} / ${c.runs_baseline} | ${x.resolved} | ${x.dResolved} | ${x.dCost} | ${c.judged[0] ? `${x.prefer} (${c.judged[0].sets}, ${c.judged[0].unit})` : '—'} | ${x.excludes} | ${notesCell(c)} |`);
     }
   }
   L.push('');
@@ -485,13 +486,12 @@ export function readmeBlock(model) {
   const L = [];
   L.push(`### ${main.suite.title}`, '');
   L.push(`Ranked configurations completed all ${g.tasks.size} tasks. Each task has equal weight. Brackets show 95% intervals.`, '');
-  L.push('| Configuration | Runs | Resolved | USD per run | Patch score / 10 |');
-  L.push('|---|---:|---:|---:|---:|');
+  L.push('| Configuration | Runs | Resolved | USD per run |');
+  L.push('|---|---:|---:|---:|');
   for (const e of g.ranked) {
     const c = e.configuration;
     const models = c.executor ? pairLabel(c) : roleLabel(c.planner);
-    const score = e.stats.judged;
-    L.push(`| [${c.scaffold}${c.scout ? ' + scout' : ''}: ${models}](${e.dir}/README.md) | ${e.stats.runs} | ${taskRateCell(e.stats)} | ${usd(e.stats.cost_usd.mean_per_run)} | ${score ? `${score.mean.toFixed(2)} (${plural(score.sets, 'set')})` : '—'} |`);
+    L.push(`| [${c.scaffold}${c.scout ? ' + scout' : ''}: ${models}](${e.dir}/README.md) | ${e.stats.runs} | ${taskRateCell(e.stats)} | ${usd(e.stats.cost_usd.mean_per_run)} |`);
   }
   L.push('');
   const all = comparisonsOf(model);
@@ -505,19 +505,18 @@ function readmeSummary(all) {
   const matched = all.filter(({ c }) => c.pair_ranked && c.baseline);
   const out = [
     '### Pairs versus single models', '',
-    `Across suites, ${plural(matched.length, 'comparison')} matched full-coverage pairs to single models. Resolution and score counts require a 95% interval excluding zero.`, '',
-    '| Baseline | Comparisons | Pair resolved more / fewer | Judged comparisons | Pair scored higher / lower | Pair cost more | Cost interval above zero |',
+    `Across suites, ${plural(matched.length, 'comparison')} matched full-coverage pairs to single models. Resolution counts require a 95% interval excluding zero, and judge counts one excluding 50%.`, '',
+    '| Baseline | Comparisons | Pair resolved more / fewer | Judged comparisons | Judges prefer pair / single | Pair cost more | Cost interval above zero |',
     '|---|---:|---:|---:|---:|---:|---:|',
   ];
-  const directions = (metrics) => {
-    const clear = metrics.filter((m) => m.excludes_zero);
-    return `${clear.filter((m) => m.diff > 0).length} / ${clear.filter((m) => m.diff < 0).length}`;
-  };
+  const count = (list, test) => list.filter(test).length;
   for (const role of ['planner alone', 'executor alone']) {
     const rows = matched.map(({ c }) => c).filter((c) => c.baseline_role === role);
+    const resolved = rows.map((c) => c.resolved_rate).filter((m) => m.excludes_zero);
     const judged = rows.map((c) => c.judged[0]).filter(Boolean);
+    const preferred = judged.map((u) => u.preference).filter((p) => p.excludes_half);
     const higher = rows.filter((c) => c.cost_usd.diff > 0);
-    out.push(`| ${role} | ${rows.length} | ${directions(rows.map((c) => c.resolved_rate))} | ${judged.length} | ${directions(judged)} | ${higher.length} | ${higher.filter((c) => c.cost_usd.excludes_zero).length} |`);
+    out.push(`| ${role} | ${rows.length} | ${count(resolved, (m) => m.diff > 0)} / ${count(resolved, (m) => m.diff < 0)} | ${judged.length} | ${count(preferred, (p) => p.pair > 0.5)} / ${count(preferred, (p) => p.pair < 0.5)} | ${higher.length} | ${higher.filter((c) => c.cost_usd.excludes_zero).length} |`);
   }
   return out;
 }

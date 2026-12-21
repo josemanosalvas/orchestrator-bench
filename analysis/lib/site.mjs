@@ -54,27 +54,26 @@ export function comparisonSummary(suites) {
   const all = suites.flatMap((s) => s.comparisons);
   const matched = all.filter((c) => c.pair_ranked && c.baseline);
   const of = (r) => matched.filter((c) => c.baseline_role === r);
-  const identical = (c) => c.resolved_rate.ci95[0] === 0 && c.resolved_rate.ci95[1] === 0;
   const one = (r) => {
     const rows = of(r);
-    const judged = rows.filter((c) => c.judged[0]);
+    const judged = rows.map((c) => c.judged[0]?.preference).filter(Boolean);
     return {
       comparisons: rows.length,
       resolved: {
         higher: rows.filter((c) => c.resolved_rate.excludes_zero && c.resolved_rate.diff > 0).length,
         lower: rows.filter((c) => c.resolved_rate.excludes_zero && c.resolved_rate.diff < 0).length,
         indistinguishable: rows.filter((c) => !c.resolved_rate.excludes_zero).length,
-        // An interval of [0, 0]: both sides had the same resolved share on every common task. Counted in `indistinguishable`.
-        identical_on_every_task: rows.filter(identical).length,
+        // Both sides had the same resolved share on every common task. Counted in `indistinguishable`.
+        identical_on_every_task: rows.filter((c) => c.resolved_rate.identical_on_every_task).length,
         // The sign of the difference, whatever its interval: what the README's cost count uses.
         positive: rows.filter((c) => c.resolved_rate.diff > 0).length, negative: rows.filter((c) => c.resolved_rate.diff < 0).length,
       },
       judged: {
         comparisons: judged.length,
-        higher: judged.filter((c) => c.judged[0].excludes_zero && c.judged[0].diff > 0).length,
-        lower: judged.filter((c) => c.judged[0].excludes_zero && c.judged[0].diff < 0).length,
-        indistinguishable: judged.filter((c) => !c.judged[0].excludes_zero).length,
-        positive: judged.filter((c) => c.judged[0].diff > 0).length, negative: judged.filter((c) => c.judged[0].diff < 0).length,
+        // Judges rank the pair's patch above the single model's in more, or fewer, than half of the judgements.
+        pair_preferred: judged.filter((p) => p.excludes_half && p.pair > 0.5).length,
+        single_preferred: judged.filter((p) => p.excludes_half && p.pair < 0.5).length,
+        indistinguishable: judged.filter((p) => !p.excludes_half).length,
       },
       cost: {
         higher: rows.filter((c) => c.cost_usd.diff > 0).length,

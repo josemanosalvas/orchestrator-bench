@@ -1,7 +1,7 @@
 // The statistics of analysis/lib/stats.mjs: known values and determinism.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bootstrap, median, pairedDiff, resolvedRate, round, wilson } from '../lib/stats.mjs';
+import { bootstrap, meanInterval, median, pairedDiff, preference, resolvedRate, round, wilson } from '../lib/stats.mjs';
 import { toYaml } from '../lib/yaml.mjs';
 
 test('wilson: textbook values', () => {
@@ -69,4 +69,28 @@ test('median and round', () => {
 test('toYaml: quotes what YAML would misread', () => {
   assert.equal(toYaml({ a: 'plain', b: 'two words', c: 'true', d: '1.7.0', e: null, f: [], g: { h: [1, { i: 'x' }] } }),
     'a: plain\nb: "two words"\nc: "true"\nd: "1.7.0"\ne: null\nf: []\ng:\n  h:\n    - 1\n    - i: x\n');
+});
+
+test('values without spread get a bound that narrows with more clusters, not an interval of zero width', () => {
+  const u = wilson(0, 6)[1];
+  const tie = pairedDiff(Array.from({ length: 6 }, () => ({ a: 1, b: 1 })), 'tie', { range: [-1, 1] });
+  assert.deepEqual(tie.ci, [-u, u]);
+  assert.equal(tie.identical, true);
+  assert.equal(tie.excludes_zero, false);
+  // At an end of the range the bound extends inwards only: Wilson of 6 in 6.
+  const all = meanInterval([1, 1, 1, 1, 1, 1], 'all', [0, 1]);
+  assert.ok(Math.abs(all[0] - wilson(6, 6)[0]) < 1e-12);
+  assert.equal(all[1], 1);
+  assert.ok(meanInterval(Array(40).fill(0), 'n', [-1, 1])[1] < u);
+  assert.equal(meanInterval([1], 'one', [0, 1]), null);
+  // With spread it is the bootstrap.
+  assert.deepEqual(meanInterval([0, 1, 1], 'b', [0, 1]), bootstrap([0, 1, 1], (s) => (s[0] + s[1] + s[2]) / 3, 'b'));
+});
+
+test('preference: the mean share over sets, against 50%', () => {
+  const p = preference([1, 1, 0.5, 1, 1, 1, 0.75, 1], 'pref');
+  assert.equal(p.share, 7.25 / 8);
+  assert.equal(p.excludes_half, true);
+  assert.equal(preference([0, 1, 0.5], 'even').excludes_half, false);
+  assert.equal(preference([1], 'one').excludes_half, null);
 });

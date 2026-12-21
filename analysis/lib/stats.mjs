@@ -112,20 +112,53 @@ export function resolvedRate(perTask, label) {
 }
 
 /**
- * A paired difference over common clusters: `pairs` is [{ a, b }] with one
- * value per cluster for each side. Returns { n, a, b, diff, ci, excludes_zero }
- * where a and b are the means, diff = mean(a - b), and ci the percentile
- * bootstrap of diff resampling clusters (null with fewer than two).
+ * The 95% interval of the mean of one value per cluster, for values that lie
+ * in `range` = [min, max]: the percentile bootstrap, or, when every value is
+ * the same, a bound. The bootstrap then has no spread and would claim an
+ * exact result from however few clusters there are. None of n clusters
+ * departed from the common value c, so up to u = the upper Wilson limit of 0
+ * in n could, each by no more than the range allows: [c - u(c - min),
+ * c + u(max - c)]. Null with fewer than two clusters.
  */
-export function pairedDiff(pairs, label) {
+export function meanInterval(values, label, [min, max]) {
+  const n = values.length;
+  if (n < 2) return null;
+  const c = values[0];
+  if (values.some((v) => Math.abs(v - c) > 1e-12)) return bootstrap(values, mean, label);
+  const u = wilson(0, n)[1];
+  return [c - u * (c - min), c + u * (max - c)];
+}
+
+/**
+ * A paired difference over common clusters: `pairs` is [{ a, b }] with one
+ * value per cluster for each side. Returns { n, a, b, diff, ci, excludes_zero,
+ * identical } where a and b are the means, diff = mean(a - b), ci the
+ * percentile bootstrap of diff resampling clusters (null with fewer than two),
+ * and identical whether a = b in every cluster. `range` bounds one cluster's
+ * difference ([-1, 1] for rates); with it, differences without spread get the
+ * bound of meanInterval instead of an interval of zero width.
+ */
+export function pairedDiff(pairs, label, { range = null } = {}) {
   const n = pairs.length;
-  if (!n) return { n: 0, a: null, b: null, diff: null, ci: null, excludes_zero: null };
+  if (!n) return { n: 0, a: null, b: null, diff: null, ci: null, excludes_zero: null, identical: null };
   const d = pairs.map((p) => p.a - p.b);
-  const ci = bootstrap(d, (s) => mean(s), label);
+  const ci = range ? meanInterval(d, label, range) : bootstrap(d, mean, label);
   return {
     n, a: mean(pairs.map((p) => p.a)), b: mean(pairs.map((p) => p.b)), diff: mean(d), ci,
     excludes_zero: ci ? ci[0] > 0 || ci[1] < 0 : null,
+    identical: d.every((x) => x === 0),
   };
+}
+
+/**
+ * How often one side is preferred: `shares` holds, per judged set, the share of
+ * its judgements that rank that side first. Returns { n, share, ci,
+ * excludes_half }: the mean over sets, its interval resampling sets, and
+ * whether that interval excludes 50%, no preference.
+ */
+export function preference(shares, label) {
+  const ci = meanInterval(shares, label, [0, 1]);
+  return { n: shares.length, share: mean(shares), ci, excludes_half: ci ? ci[0] > 0.5 || ci[1] < 0.5 : null };
 }
 
 /**

@@ -3,6 +3,8 @@
 // judgements of its set (every judge and order), then the mean over sets.
 // A judging unit is one council, or one round of the long council (its rounds
 // judged different tasks with different judges).
+// Two configurations are compared by preference instead: the share of a set's
+// valid judgements that rank one's patch above the other's.
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
@@ -17,7 +19,8 @@ export const UNIT_ORDER = [
 
 /**
  * Every judging unit: Map unit -> { unit, file, reference_fix_shown, judges,
- * judgements (valid), sets: Map setKey -> Map run_id -> median overall }.
+ * judgements (valid), sets: Map setKey -> Map run_id -> median overall,
+ * rankings: Map setKey -> [Map run_id -> rank], one per valid judgement }.
  */
 export function loadJudging(root = BENCH_ROOT) {
   const dir = join(root, 'records', 'judging');
@@ -27,7 +30,7 @@ export function loadJudging(root = BENCH_ROOT) {
     const scores = new Map(); // unit -> set -> run_id -> [overall]
     for (const j of readRows(rel, root)) {
       const unit = j.round ? `${j.council}/${j.round}` : j.council;
-      if (!units.has(unit)) units.set(unit, { unit, file: rel, reference_fix_shown: j.rubric.reference_fix_shown, judges: new Set(), judgements: 0, judgements_total: 0, sets: new Map() });
+      if (!units.has(unit)) units.set(unit, { unit, file: rel, reference_fix_shown: j.rubric.reference_fix_shown, judges: new Set(), judgements: 0, judgements_total: 0, sets: new Map(), rankings: new Map() });
       const u = units.get(unit);
       u.judgements_total++;
       if (!j.valid) continue;
@@ -35,6 +38,8 @@ export function loadJudging(root = BENCH_ROOT) {
       if (!scores.has(unit)) scores.set(unit, new Map());
       const bySet = scores.get(unit);
       if (!bySet.has(j.set)) bySet.set(j.set, new Map());
+      if (!u.rankings.has(j.set)) u.rankings.set(j.set, []);
+      u.rankings.get(j.set).push(new Map(j.candidates.filter((c) => c.rank != null).map((c) => [c.run_id, c.rank])));
       for (const c of j.candidates) {
         if (!c.scores) continue;
         const m = bySet.get(j.set);
@@ -57,6 +62,28 @@ export function scoresFor(units, runIds) {
   for (const u of units.values()) {
     const m = new Map();
     for (const [set, runs] of u.sets) for (const [run, s] of runs) if (runIds.has(run)) m.set(set, s);
+    if (m.size) out.set(u.unit, m);
+  }
+  return out;
+}
+
+/**
+ * Per unit and set, the share of judgements that rank a run of `runsA` above
+ * one of `runsB`: Map unit -> Map set -> share, over the judgements that
+ * ranked both. Ranks have no ties; 1 is best.
+ */
+export function preferencesFor(units, runsA, runsB) {
+  const out = new Map();
+  for (const u of units.values()) {
+    const m = new Map();
+    for (const [set, rankings] of u.rankings) {
+      const above = [];
+      for (const ranks of rankings) {
+        const of = (runs) => [...ranks].filter(([run]) => runs.has(run)).map(([, rank]) => rank);
+        for (const a of of(runsA)) for (const b of of(runsB)) above.push(a < b ? 1 : 0);
+      }
+      if (above.length) m.set(set, mean(above));
+    }
     if (m.size) out.set(u.unit, m);
   }
   return out;

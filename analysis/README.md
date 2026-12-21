@@ -26,21 +26,23 @@ The [ranking code](lib/ranking.mjs) uses the [44-task manifest](../tasks/sets/sw
 
 ### Intervals
 
-[stats.mjs](lib/stats.mjs) uses Wilson intervals when each task has one trial or every trial has the same outcome. Otherwise it samples tasks with replacement 10,000 times, keeping each task's trials together. The 2.5th and 97.5th percentiles give the 95% interval. Each statistic uses seed 20261208 combined with an FNV-1a hash of its label. When every task has the same number of trials, the run rate and the task average are one number, and both report the task average's interval.
+[stats.mjs](lib/stats.mjs) uses Wilson intervals when each task has one trial or every trial has the same outcome. Otherwise it samples tasks with replacement 10,000 times, keeping each task's trials together. The 2.5th and 97.5th percentiles give the 95% interval. When every paired difference is the same, resampling has no spread. The interval is then a bound: the upper Wilson limit for 0 departures in n tasks, times the largest departure possible. A pair and a single model that match on all six shared tasks give ± 39 points. Each statistic uses seed 20261208 combined with an FNV-1a hash of its label. When every task has the same number of trials, the run rate and the task average are one number, and both report the task average's interval.
 
 ### Cost and time
 
 Mean cost per run averages `usage.cost_usd_est` at [list prices](../harness/config/prices.json). The [SWE rates](../harness/swebench/prices.json) apply per request so long inputs use the correct tier. The [December report](../records/SELECTION.md#per-table) rounded some averages before combining them. Time summaries use the median and mean of `wall_clock_ms`.
 
-### Judged quality
+### Judge preference
 
-[Judged scores](lib/judged.mjs) use the median `overall` score across valid judges and orders for each patch, then the mean across sets. Compare only within one [panel or round](judging/README.md). Each entry lists all units. The leaderboard shows the unit with the most sets. Ties favour HARD-51, the thinking screen, HARD-51 without reference, SWE-rebench, then long rounds r1 through r4, in that order.
+Pairs and single models are compared by [rank](lib/judged.mjs), because a rank carries no scale that can differ between judges. For each shared set, take the share of valid judgements, over judges and orders, that rank the pair's patch above the baseline's. Then average across sets. 50% is no preference. Compare only within one [panel or round](judging/README.md).
+
+The tables show no 0 to 10 scores. They stay in the [records](../records/README.md#judging) and in [leaderboard.json](../experiments/leaderboard.json), as the median `overall` score of each patch across judges and orders, averaged over sets. Each entry lists all judging units. The leaderboard shows the unit with the most sets. Ties favour HARD-51, the thinking screen, HARD-51 without reference, SWE-rebench, then long rounds r1 through r4, in that order.
 
 ### Pair versus single
 
 Match each role to its [single-model baseline](../docs/guides/configurations.md) without a scout. Sessions must match on kind and scripted user. Near matches remain unscored.
 
-Subtract the baseline from the pair on each shared task, then average the differences. Use each task's resolution rate and mean cost per run. For patch quality, subtract set medians on shared sets within each judging unit. The paired bootstrap resamples the shared tasks or sets. See [flags](../docs/leaderboard.md#flags) for conditions that affect comparisons.
+Subtract the baseline from the pair on each shared task, then average the differences. Use each task's resolution rate and mean cost per run. For patch quality, use the judge preference on shared sets within each judging unit. The paired bootstrap resamples the shared tasks or sets. See [flags](../docs/leaderboard.md#flags) for conditions that affect comparisons.
 
 ## Compare two settings
 
