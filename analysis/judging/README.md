@@ -50,4 +50,4 @@ Use a clean working directory for `key/`, `sets/` and `stage/`. For `long/go.sh`
 
 1. Build sets with `build_sets.py`. Long rounds use `long/build.py` and `long/build2.py`.
 2. Start `run_full.py` or `long/run.py <round>`. Both skip finished judgements.
-3. Use `final.py` for HARD-51, `compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judged-quality).
+3. Use `final.py` for HARD-51, `compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judge-preference).

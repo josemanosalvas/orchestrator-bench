@@ -30,7 +30,7 @@ const SELECTIONS = P.ROLES.flatMap((role) => ['counted', 'all'].map((scope) => (
 test('the script loads without a document and exposes its pure layer', () => {
   assert.equal(typeof P, 'object');
   for (const name of ['modelName', 'cfgText', 'harnessNotes', 'answerParts', 'answerText', 'exemplar', 'symScale', 'suiteScale', 'effect', 'forestGroups',
-    'forestScales', 'labelledTicks', 'isCounted', 'tally', 'markGeom', 'forestTipRows', 'caveats', 'sharedFlags', 'rowFlags', 'mainRows', 'otherRows', 'sharedResolved', 'roundLabels', 'costScaleMax', 'costBar', 'costSegments', 'taskOrder', 'cellState', 'init']) {
+    'forestScales', 'labelledTicks', 'isCounted', 'tally', 'markGeom', 'forestTipRows', 'caveats', 'sharedFlags', 'rowFlags', 'mainRows', 'otherRows', 'sharedResolved', 'costScaleMax', 'costBar', 'costSegments', 'taskOrder', 'cellState', 'init']) {
     assert.equal(typeof P[name], 'function', name);
   }
 });
@@ -59,10 +59,10 @@ test('the answer states the counts in data.summary and nothing stronger', () => 
   assert.equal(A.lead === null, pl.resolved.higher !== 0, 'the lead says "not in these runs" only when no comparison favours the pair');
   const expected = [
     `resolved more tasks in ${pl.resolved.higher} of ${pl.comparisons} comparisons`,
-    `judges scored it lower in ${pl.judged.lower} of ${pl.judged.comparisons}`,
+    `judges preferred the single model in ${pl.judged.single_preferred} of ${pl.judged.comparisons}`,
     `it cost more in ${pl.cost.higher_excluding_zero} of ${pl.comparisons}`,
     `resolved more in ${ex.resolved.higher} of ${ex.comparisons}`,
-    `judges scored it higher in ${ex.judged.higher} of ${ex.judged.comparisons}`,
+    `judges preferred the pair in ${ex.judged.pair_preferred} of ${ex.judged.comparisons}`,
     `it cost more in ${ex.cost.higher_excluding_zero} of ${ex.comparisons}`,
   ];
   for (const phrase of expected) assert.ok(text.includes(phrase), `${phrase} — in: ${text}`);
@@ -86,8 +86,8 @@ test('the counts the answer states are the outcomes the forest draws', () => {
     assert.equal(count(role, 'resolved', 'unfav'), sm.resolved.lower, `${role}: resolved lower`);
     assert.equal(count(role, 'resolved', 'tie'), sm.resolved.identical_on_every_task, `${role}: identical`);
     assert.equal(n(role, 'judged'), sm.judged.comparisons, `${role}: judged comparisons`);
-    assert.equal(count(role, 'judged', 'fav'), sm.judged.higher, `${role}: judged higher`);
-    assert.equal(count(role, 'judged', 'unfav'), sm.judged.lower, `${role}: judged lower`);
+    assert.equal(count(role, 'judged', 'fav'), sm.judged.pair_preferred, `${role}: pair preferred`);
+    assert.equal(count(role, 'judged', 'unfav'), sm.judged.single_preferred, `${role}: single preferred`);
     // A pair that costs more is against the pair; one that costs less favours it.
     assert.equal(count(role, 'cost', 'unfav'), sm.cost.higher_excluding_zero, `${role}: cost higher`);
     assert.equal(count(role, 'cost', 'fav'), sm.cost.lower_excluding_zero, `${role}: cost lower`);
@@ -109,13 +109,13 @@ test('the answer as marks has one mark per counted comparison, in the order of e
     assert.equal(judged.marks.length, sm.judged.comparisons);
     assert.equal(cost.marks.length, sm.comparisons);
     assert.deepEqual([resolved.fav, resolved.unfav], [sm.resolved.higher, sm.resolved.lower]);
-    assert.deepEqual([judged.fav, judged.unfav], [sm.judged.higher, sm.judged.lower]);
+    assert.deepEqual([judged.fav, judged.unfav], [sm.judged.pair_preferred, sm.judged.single_preferred]);
     assert.deepEqual([cost.fav, cost.unfav], [sm.cost.lower_excluding_zero, sm.cost.higher_excluding_zero]);
     // A comparison on fewer tasks than the data's threshold wears a smaller mark, and within one outcome the larger come first.
     const rows = [...P.forestRows(data, { role: r.role, scope: 'counted' })];
     for (const c of r.cells) assert.equal(c.small.length, c.marks.length);
     assert.equal([...resolved.small].filter(Boolean).length, rows.filter(({ c }) => c.common_tasks < data.thresholds.small_task_count).length, r.role);
-    // A judge score's mark is sized by what was judged: no more than the sets both sides were scored in.
+    // A judge preference's mark is sized by what was judged: no more than the sets both sides were scored in.
     assert.equal([...judged.small].filter(Boolean).length, rows.filter(({ c }) => c.judged?.[0] && P.evidence('judged', c) < data.thresholds.small_task_count).length, r.role);
     for (const { c } of rows) {
       assert.equal(P.evidence('resolved', c), c.common_tasks);
@@ -255,6 +255,40 @@ test('cost is the dollar difference per task with the interval the records hold 
   assert.equal(P.usdSigned(0), '$0.000');
 });
 
+test('judge preference is the share the records hold, on an axis from 0% to 100% around no preference', () => {
+  const m = P.MEASURES.find((x) => x.key === 'judged');
+  let seen = 0;
+  for (const sel of SELECTIONS) {
+    const rows = P.forestRows(data, sel);
+    const sc = P.forestScales(rows, 240, 16, data.thresholds.small_task_count).judged;
+    assert.deepEqual([...sc.ticks].map(m.tick), ['0%', '25%', '50%', '75%', '100%']);
+    for (const { c } of rows) {
+      const e = P.effect('judged', c);
+      assert.equal(e === null, !c.judged[0]);
+      if (!e) continue;
+      seen++;
+      const p = c.judged[0].preference;
+      assert.equal(e.status === 'fav' || e.status === 'unfav', p.excludes_half);
+      if (e.status === 'fav') assert.ok(p.pair > 0.5);
+      if (e.status === 'unfav') assert.ok(p.pair < 0.5);
+      assert.ok(P.effectText(m, e).startsWith(`${(100 * p.pair).toFixed(0)}% [`), P.effectText(m, e));
+      const g = P.markGeom(e, sc);
+      assert.ok(!g.off && !g.cutL && !g.cutR, `${c.pair}: drawn whole`);
+    }
+  }
+  assert.ok(seen > 0);
+});
+
+test('a comparison identical on every task keeps an interval around zero', () => {
+  const ties = SELECTIONS.flatMap((sel) => [...P.forestRows(data, sel)]).filter(({ c }) => c.resolved_rate.identical_on_every_task && c.resolved_rate.ci95);
+  assert.ok(ties.length > 0);
+  for (const { c } of ties) {
+    const e = P.effect('resolved', c);
+    assert.equal(e.status, 'tie');
+    assert.ok(e.v === 0 && e.lo < 0 && e.hi > 0, c.pair);
+  }
+});
+
 test('cost has one dollar scale per suite, fitted to its counted comparisons', () => {
   assert.equal(P.MEASURES.filter((m) => m.perSuite).map((m) => m.key).join(), 'cost');
   const W = 240, PAD = 20;
@@ -371,41 +405,6 @@ test('a tasks-resolved figure every row of a table shares is stated once', () =>
   assert.equal(P.sharedResolved([row(1, [0.6, 1])]), null, 'one row shares nothing');
   assert.equal(P.sharedResolved([row(1, [0.6, 1]), row(1, [0.5, 1])]), null, 'the intervals differ');
   assert.ok(P.sharedResolved([row(1, [0.6, 1]), row(1, [0.6, 1])]));
-});
-
-test('a table whose judge scores come from several judging rounds names the round of each', () => {
-  let mixed = 0;
-  for (const x of data.suites) {
-    for (const g of x.task_sets) {
-      for (const rows of [P.mainRows(x, g), P.otherRows(x, g)]) {
-        const units = new Set(rows.map((e) => e.judged?.unit).filter(Boolean));
-        const labels = P.roundLabels(rows);
-        assert.equal(labels.size, units.size > 1 ? units.size : 0, `${x.id}/${g.id}`);
-        if (!labels.size) continue;
-        mixed++;
-        assert.deepEqual([...labels.keys()].sort(), [...units].sort());
-        assert.equal(new Set(labels.values()).size, labels.size, 'labels are distinct');
-        for (const l of labels.values()) assert.ok(l.length > 0 && l.length <= 16, l);
-      }
-    }
-  }
-  assert.ok(mixed > 0, 'the data has such a table');
-  const e = (unit) => ({ judged: { unit } });
-  assert.deepEqual([...P.roundLabels([e('long/r1'), e('long/r2'), {}]).values()], ['R1', 'R2']);
-  assert.deepEqual([...P.roundLabels([e('a-screen'), e('a-noref')]).values()], ['noref', 'screen']);
-  assert.deepEqual([...P.roundLabels([e('s-hard51'), e('s-thinking-screen')]).values()], ['hard51', 'thinking-screen'], 'a name is the part of the id that differs');
-  // A first table scored in one round keeps its captions: only the other rounds are named.
-  assert.deepEqual([...P.roundLabels([e('s-hard51'), e('s-hard51'), e('s-thinking-screen')], [e('s-hard51'), e('s-hard51')]).values()], ['thinking-screen']);
-  assert.equal(P.roundLabels([e('x/r1'), e('x/r2')], [e('x/r1'), e('x/r2')]).size, 2, 'a first table of two rounds names both');
-  // The tables of a task set are told apart together: a round that differs only between them is still named.
-  for (const x of data.suites) {
-    for (const g of x.task_sets) {
-      const all = [...P.mainRows(x, g), ...P.otherRows(x, g)];
-      const units = new Set(all.map((r) => r.judged?.unit).filter(Boolean));
-      assert.equal(P.roundLabels(all).size, units.size > 1 ? units.size : 0, `${x.id}/${g.id}: both tables`);
-    }
-  }
-  assert.equal(P.roundLabels([e('x/r1'), e('x/r1')]).size, 0);
 });
 
 test('a task set has one cost scale, set by its leading table, and a longer bar is cut at its end', () => {

@@ -10,7 +10,7 @@ Claude Code (through T3) · [`base-cc`](../../../harness/config/arms.json) · si
 - Resolved: 6 of 6 runs, 100.0% [43.9, 100.0] (95% interval).
 - Mean cost per run: $3.031.
 - Time per run: median 760.2 s, mean 817.3 s.
-- Patch scores: 7.83 (6 sets, long-vague-session/r4).
+- Judged: 6 sets (long-vague-session/r4).
 - Leaderboard: ranked 1 of 5 by task-average resolution rate.
 
 ## Limitations

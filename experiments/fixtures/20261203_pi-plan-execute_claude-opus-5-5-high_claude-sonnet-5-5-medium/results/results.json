@@ -272,7 +272,8 @@
           0,
           0.25
         ],
-        "excludes_zero": false
+        "excludes_zero": false,
+        "identical_on_every_task": false
       },
       "cost_usd": {
         "pair": 0.1744,

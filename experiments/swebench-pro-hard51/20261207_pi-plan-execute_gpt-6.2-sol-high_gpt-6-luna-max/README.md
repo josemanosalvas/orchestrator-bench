@@ -27,7 +27,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | 6 shared tasks | Pair | [Baseline](../20261207_pi_gpt-6.2-sol-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 6 | 6 | — |
-| Resolved | 66.7% | 66.7% | +0.0 pts [0.0, 0.0] |
+| Resolved | 66.7% | 66.7% | +0.0 pts [-39.0, 39.0] |
 | Mean cost per task | $0.361 | $0.399 | −$0.037 [-0.151, 0.061] |
 
 No shared judged sets.

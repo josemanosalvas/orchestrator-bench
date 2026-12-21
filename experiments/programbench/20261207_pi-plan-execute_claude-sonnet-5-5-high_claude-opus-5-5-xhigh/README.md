@@ -28,7 +28,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | 3 shared tasks | Pair | [Baseline](../20261207_pi_claude-sonnet-5-5-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 3 | 3 | — |
-| Resolved | 0.0% | 0.0% | +0.0 pts [0.0, 0.0] |
+| Resolved | 0.0% | 0.0% | +0.0 pts [-56.1, 56.1] |
 | Mean cost per task | $4.319 | $3.906 | +$0.413 [-0.279, 1.529] |
 
 No shared judged sets.

@@ -11,7 +11,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-sonnet-high`](.
 - Resolved: 6 of 6 runs, 100.0% [43.9, 100.0] (95% interval).
 - Mean cost per run: $0.493.
 - Time per run: median 325.3 s, mean 344.1 s.
-- Patch scores: 5.50 (6 sets, long-vague-session/r4).
+- Judged: 6 sets (long-vague-session/r4).
 - Leaderboard: ranked 1 of 5 by task-average resolution rate.
 
 ## Limitations

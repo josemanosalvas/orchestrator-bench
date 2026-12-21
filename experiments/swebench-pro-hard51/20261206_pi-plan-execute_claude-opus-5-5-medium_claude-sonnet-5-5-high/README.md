@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-medium-sonnet-high`](../.
 - Resolved: 15 of 15 runs, 100.0% [79.6, 100.0] (95% interval).
 - Mean cost per run: $0.563.
 - Time per run: median 259 s, mean 435.1 s.
-- Patch scores: 5.73 (15 sets, swebench-pro-thinking-screen).
+- Judged: 15 sets (swebench-pro-thinking-screen).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations
@@ -28,7 +28,8 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Trials | 15 | 15 | — |
 | Resolved | 100.0% | 93.3% | +6.7 pts [0.0, 20.0] |
 | Mean cost per task | $0.563 | $0.469 | +$0.094 [0.021, 0.172] |
-| Judged | 5.64 | 6.32 | −0.68 [-1.54, 0.07] (14, swebench-pro-thinking-screen) |
+
+Judges prefer the pair in 35.7% [17.9, 55.4] of judgements (14 sets, swebench-pro-thinking-screen).
 
 - harness checkout with uncommitted changes: pair 47% of runs, single 53%
 
@@ -39,7 +40,8 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Trials | 15 | 15 | — |
 | Resolved | 100.0% | 86.7% | +13.3 pts [0.0, 33.3] |
 | Mean cost per task | $0.563 | $0.197 | +$0.366 [0.284, 0.463] |
-| Judged | 5.65 | 4.92 | +0.73 [-0.35, 1.88] (13, swebench-pro-thinking-screen) |
+
+Judges prefer the pair in 61.5% [40.4, 82.7] of judgements (13 sets, swebench-pro-thinking-screen).
 
 - harness checkout with uncommitted changes: pair 47% of runs, single 53%
 

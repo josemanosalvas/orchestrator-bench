@@ -183,10 +183,11 @@
         "baseline": 0,
         "diff": 0,
         "ci95": [
-          0,
-          0
+          -0.5615,
+          0.5615
         ],
-        "excludes_zero": false
+        "excludes_zero": false,
+        "identical_on_every_task": true
       },
       "cost_usd": {
         "pair": 4.3194,
@@ -227,7 +228,8 @@
           -1,
           0
         ],
-        "excludes_zero": false
+        "excludes_zero": false,
+        "identical_on_every_task": false
       },
       "cost_usd": {
         "pair": 4.3194,

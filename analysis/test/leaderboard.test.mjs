@@ -146,11 +146,12 @@ test('the README block shows every ranked configuration of the main suite, and c
   for (const role of ['planner alone', 'executor alone']) {
     const comparisons = against(role);
     const judged = comparisons.map((c) => c.judged[0]).filter(Boolean);
-    const counts = (metrics) => [1, -1].map((sign) =>
-      metrics.filter((m) => m.excludes_zero && Math.sign(m.diff) === sign).length).join(' / ');
+    const counts = (differences) => [1, -1].map((sign) => differences.filter((d) => Math.sign(d) === sign).length).join(' / ');
+    const resolved = comparisons.map((c) => c.resolved_rate).filter((m) => m.excludes_zero).map((m) => m.diff);
+    const preferred = judged.map((u) => u.preference).filter((p) => p.excludes_half).map((p) => p.pair - 0.5);
     const higher = comparisons.filter((c) => c.cost_usd.diff > 0);
-    const expected = [role, comparisons.length, counts(comparisons.map((c) => c.resolved_rate)),
-      judged.length, counts(judged), higher.length, higher.filter((c) => c.cost_usd.excludes_zero).length];
+    const expected = [role, comparisons.length, counts(resolved),
+      judged.length, counts(preferred), higher.length, higher.filter((c) => c.cost_usd.excludes_zero).length];
     assert.ok(block.includes(`| ${expected.join(' | ')} |`));
   }
   // The block holds the ranked table and the counts, not the comparison table, and points at docs/leaderboard.md for the rest.
@@ -159,6 +160,17 @@ test('the README block shows every ranked configuration of the main suite, and c
   assert.ok(block.includes('### Pairs versus single models'));
   assert.match(block, /\[all comparisons and partial results\]\(docs\/leaderboard\.md#pair-versus-each-model-alone\)\.\n$/);
   assert.ok(block.trimEnd().split('\n').length < 25, 'the README block stays short');
+});
+
+test('no comparison publishes an interval of zero width, and one without spread is marked as identical only when it is', () => {
+  let identical = 0;
+  for (const c of model.suites.flatMap((s) => s.comparisons).filter((x) => x.baseline)) {
+    for (const d of [c.resolved_rate, c.cost_usd, ...c.judged, ...c.judged.map((u) => u.preference)]) {
+      if (d.ci95) assert.ok(d.ci95[1] > d.ci95[0], `${c.pair} vs ${c.baseline}: ${JSON.stringify(d)}`);
+    }
+    if (c.resolved_rate.identical_on_every_task) { identical++; assert.equal(c.resolved_rate.diff, 0); assert.ok(!c.resolved_rate.excludes_zero); }
+  }
+  assert.ok(identical > 0);
 });
 
 test('docs/leaderboard.md carries every comparison and the counts of the ones the README leaves out', () => {

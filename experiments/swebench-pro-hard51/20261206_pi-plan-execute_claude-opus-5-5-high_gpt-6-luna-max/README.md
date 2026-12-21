@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-luna-max`](../../../harne
 - Resolved: 48 of 51 runs, 94.1% [84.1, 98.0] (95% interval).
 - Mean cost per run: $0.734.
 - Time per run: median 634.2 s, mean 873.2 s.
-- Patch scores: 7.49 (35 sets, swebench-pro-hard51), 7.13 (35 sets, swebench-pro-hard51-noref).
+- Judged: 35 sets (swebench-pro-hard51), 35 sets (swebench-pro-hard51-noref).
 - Leaderboard: ranked 3 of 4 by task-average resolution rate.
 
 ## Limitations
@@ -28,9 +28,10 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Trials | 51 | 150 | — |
 | Resolved | 94.1% | 96.7% | −2.6 pts [-9.2, 2.6] |
 | Mean cost per task | $0.734 | $0.657 | +$0.077 [-0.021, 0.188] |
-| Judged | 7.49 | 7.91 | −0.43 [-0.83, -0.01] (35, swebench-pro-hard51) |
 
-- judged also on 35 sets of swebench-pro-hard51-noref (Δ −0.56)
+Judges prefer the pair in 31.0% [18.6, 43.8] of judgements (35 sets, swebench-pro-hard51).
+
+- judged also on 35 sets of swebench-pro-hard51-noref (pair preferred 28.6%)
 
 ### Against the executor alone
 

@@ -11,7 +11,7 @@ Claude Code + plan-execute skill (through T3) · [`skill-t3`](../../../harness/c
 - Resolved: 6 of 6 runs, 100.0% [43.9, 100.0] (95% interval).
 - Mean cost per run: $5.252.
 - Time per run: median 1046.1 s, mean 1153.1 s.
-- Patch scores: 6.33 (6 sets, long-vague-session/r4).
+- Judged: 6 sets (long-vague-session/r4).
 - Leaderboard: ranked 1 of 5 by task-average resolution rate.
 
 ## Limitations
@@ -28,9 +28,10 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | 3 shared tasks | Pair | [Baseline](../20261207_claude-code_claude-opus-5-5-high_session-direct/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 6 | 6 | — |
-| Resolved | 100.0% | 100.0% | +0.0 pts [0.0, 0.0] |
+| Resolved | 100.0% | 100.0% | +0.0 pts [-56.1, 56.1] |
 | Mean cost per task | $5.252 | $3.031 | +$2.221 [1.897, 2.572] |
-| Judged | 6.33 | 7.83 | −1.50 [-2.33, -0.83] (6, long-vague-session/r4) |
+
+Judges prefer the pair in 16.7% [0.0, 50.0] of judgements (6 sets, long-vague-session/r4).
 
 - scaffolds differ: pair Claude Code + plan-execute skill (through T3), single Claude Code (through T3)
 - pair: executor.thinking inferred, not recorded (source in the entry's metadata.yaml)

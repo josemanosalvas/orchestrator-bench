@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 - Resolved: 23 of 44 runs, 52.3% [37.9, 66.2] (95% interval).
 - Mean cost per run: $0.597.
 - Time per run: median 173.4 s, mean 287.2 s.
-- Patch scores: 7.67 (18 sets, swe-rebench).
+- Judged: 18 sets (swe-rebench).
 - Leaderboard: ranked 5 of 6 by task-average resolution rate.
 - Set aside as outcome-dependent, 17 runs: made on a post-hoc subset after it was chosen; counted in that subset's suite (`swe-rebench-hard17`).
 
@@ -29,7 +29,8 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Trials | 44 | 44 | — |
 | Resolved | 52.3% | 61.4% | −9.1 pts [-18.2, -2.3] |
 | Mean cost per task | $0.597 | $0.537 | +$0.060 [-0.015, 0.123] |
-| Judged | 7.67 | 7.89 | −0.22 [-0.89, 0.47] (18, swe-rebench) |
+
+Judges prefer the pair in 38.9% [22.2, 56.9] of judgements (18 sets, swe-rebench).
 
 - harness checkout with uncommitted changes: pair 70% of runs, single 68%
 - baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high
@@ -41,7 +42,8 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Trials | 44 | 44 | — |
 | Resolved | 52.3% | 43.2% | +9.1 pts [0.0, 20.5] |
 | Mean cost per task | $0.597 | $0.058 | +$0.539 [0.437, 0.655] |
-| Judged | 7.67 | 4.58 | +3.08 [2.44, 3.67] (18, swe-rebench) |
+
+Judges prefer the pair in 97.2% [91.7, 100.0] of judgements (18 sets, swe-rebench).
 
 - harness checkout with uncommitted changes: pair 70% of runs, single 68%
 

@@ -1232,7 +1232,8 @@
           -0.0196,
           0.0458
         ],
-        "excludes_zero": false
+        "excludes_zero": false,
+        "identical_on_every_task": false
       },
       "cost_usd": {
         "pair": 0.6934,
@@ -1249,6 +1250,14 @@
         {
           "unit": "swebench-pro-hard51",
           "sets": 44,
+          "preference": {
+            "pair": 0.2348,
+            "ci95": [
+              0.1364,
+              0.3409
+            ],
+            "excludes_half": true
+          },
           "pair": 6.93,
           "baseline": 7.88,
           "diff": -0.94,
@@ -1261,6 +1270,14 @@
         {
           "unit": "swebench-pro-hard51-noref",
           "sets": 44,
+          "preference": {
+            "pair": 0.2159,
+            "ci95": [
+              0.125,
+              0.3182
+            ],
+            "excludes_half": true
+          },
           "pair": 6.61,
           "baseline": 7.67,
           "diff": -1.06,
@@ -1273,6 +1290,14 @@
         {
           "unit": "swebench-pro-thinking-screen",
           "sets": 15,
+          "preference": {
+            "pair": 0.1333,
+            "ci95": [
+              0.0333,
+              0.2333
+            ],
+            "excludes_half": true
+          },
           "pair": 6.7,
           "baseline": 8.13,
           "diff": -1.43,
@@ -1284,7 +1309,7 @@
         }
       ],
       "notes": [
-        "judged also on 44 sets of swebench-pro-hard51-noref (Δ −1.06), 15 sets of swebench-pro-thinking-screen (Δ −1.43)"
+        "judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 21.6%), 15 sets of swebench-pro-thinking-screen (pair preferred 13.3%)"
       ]
     },
     {
@@ -1310,7 +1335,8 @@
           0.1503,
           0.3399
         ],
-        "excludes_zero": true
+        "excludes_zero": true,
+        "identical_on_every_task": false
       },
       "cost_usd": {
         "pair": 0.6934,
@@ -1327,6 +1353,14 @@
         {
           "unit": "swebench-pro-hard51",
           "sets": 44,
+          "preference": {
+            "pair": 0.9205,
+            "ci95": [
+              0.8561,
+              0.9735
+            ],
+            "excludes_half": true
+          },
           "pair": 6.93,
           "baseline": 4.47,
           "diff": 2.47,
@@ -1339,6 +1373,14 @@
         {
           "unit": "swebench-pro-hard51-noref",
           "sets": 44,
+          "preference": {
+            "pair": 0.9318,
+            "ci95": [
+              0.8636,
+              0.9886
+            ],
+            "excludes_half": true
+          },
           "pair": 6.61,
           "baseline": 4.63,
           "diff": 1.99,
@@ -1350,7 +1392,7 @@
         }
       ],
       "notes": [
-        "judged also on 44 sets of swebench-pro-hard51-noref (Δ +1.99)"
+        "judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 93.2%)"
       ]
     }
   ]

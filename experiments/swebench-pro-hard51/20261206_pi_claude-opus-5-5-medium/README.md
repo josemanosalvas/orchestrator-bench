@@ -10,7 +10,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-opus-medium`](.
 - Resolved: 14 of 15 runs, 93.3% [70.2, 98.8] (95% interval).
 - Mean cost per run: $0.469.
 - Time per run: median 401.9 s, mean 559.2 s.
-- Patch scores: 6.32 (14 sets, swebench-pro-thinking-screen).
+- Judged: 14 sets (swebench-pro-thinking-screen).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations

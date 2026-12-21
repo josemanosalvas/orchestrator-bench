@@ -334,10 +334,11 @@
         "baseline": 1,
         "diff": 0,
         "ci95": [
-          0,
-          0
+          -0.2039,
+          0.2039
         ],
-        "excludes_zero": false
+        "excludes_zero": false,
+        "identical_on_every_task": true
       },
       "cost_usd": {
         "pair": 0.8105,
@@ -354,6 +355,14 @@
         {
           "unit": "swebench-pro-thinking-screen",
           "sets": 15,
+          "preference": {
+            "pair": 0.1667,
+            "ci95": [
+              0.0333,
+              0.3167
+            ],
+            "excludes_half": true
+          },
           "pair": 6.7,
           "baseline": 8.13,
           "diff": -1.43,
@@ -391,7 +400,8 @@
           0,
           0.3333
         ],
-        "excludes_zero": false
+        "excludes_zero": false,
+        "identical_on_every_task": false
       },
       "cost_usd": {
         "pair": 0.8105,
@@ -408,6 +418,14 @@
         {
           "unit": "swebench-pro-thinking-screen",
           "sets": 13,
+          "preference": {
+            "pair": 0.8462,
+            "ci95": [
+              0.6923,
+              0.9615
+            ],
+            "excludes_half": true
+          },
           "pair": 6.54,
           "baseline": 4.92,
           "diff": 1.62,

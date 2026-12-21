@@ -85,7 +85,7 @@ test('the findings count what the README\'s results block counts', () => {
   assert.ok(block.includes(`${m.comparisons} comparisons matched full-coverage pairs to single models`), 'comparison count');
   assert.equal(m.planner_alone.comparisons + m.executor_alone.comparisons, m.comparisons);
   for (const [r, t] of [[m.planner_alone, 'planner alone'], [m.executor_alone, 'executor alone']]) {
-    const row = [t, r.comparisons, `${r.resolved.higher} / ${r.resolved.lower}`, r.judged.comparisons, `${r.judged.higher} / ${r.judged.lower}`, r.cost.higher, r.cost.higher_excluding_zero];
+    const row = [t, r.comparisons, `${r.resolved.higher} / ${r.resolved.lower}`, r.judged.comparisons, `${r.judged.pair_preferred} / ${r.judged.single_preferred}`, r.cost.higher, r.cost.higher_excluding_zero];
     assert.ok(block.includes(`| ${row.join(' | ')} |`), `the ${t} row`);
   }
   assert.equal(m.all_comparisons, data.suites.reduce((n, s) => n + s.comparisons.length, 0));
