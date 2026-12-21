@@ -23,6 +23,18 @@ We first tried the prompt with Astra on 12 tasks. We then ran the Claude pairs o
 
 The default attempts ran a day before the lean ones. As a same-day control, we ran Opus → Sonnet with the default prompt and the planner's shell allowlist off. It solved 16 tasks at $0.536, so the lean prompt cost 47% less than that too (40% to 53%) and solved two fewer. That setting passed the same test against the default, at 14% less (3% to 24%).
 
+## With the shell allowlist off
+
+The runs above kept the planner's shell allowlist on, but the extension ships with it off. We ran Fable → Sonnet once more on the 32 tasks with [the extension change that adopts this prompt](https://github.com/josemanosalvas/pi-orchestrator-mode/pull/5) and its default settings, under the same test. It passed.
+
+| Prompt and allowlist | Solved | USD per attempt | Change from default (95% interval) | Median tool calls before handoff | Attempts over eight |
+|---|---:|---:|---:|---:|---:|
+| Default, on | 19 | 0.649 | | 8.5 | 16 |
+| Lean, on | 18 | 0.404 | −38% (−46 to −29) | 4 | 1 |
+| Lean, off | 19 | 0.428 | −34% (−40 to −27) | 3 | 0 |
+
+The two lean settings do not differ clearly in cost (+6% with the allowlist off, −3% to +17%). We did not run the default prompt with Fable and the allowlist off, nor the lean prompt with the other two pairs and the allowlist off.
+
 ## The 17 hard tasks
 
 Reading less seemed most likely to hurt on the [17 hard tasks](../../../tasks/sets/swe-rebench-hard17.json). Fifteen are among the 32 above. We ran the lean prompt once more on all 17 and compared that run with the published default-prompt runs, two per task.
@@ -63,11 +75,11 @@ The plans differ. All six Astra high with Sol plans, the pilot's included, match
 
 ## Method
 
-From December 19 to 21 we used Pi 1.10.0, harness `ffb17dc` with a clean tree, extension `7c0fdb1`, these settings for [Astra](arms.json) and [Claude](arms-claude.json), and [Docker patch replay](../../guides/evaluation.md). The default Claude attempts used the runner's `ext-pi` and `ext-pi-fable-medium-sonnet-high` arms. Every setting but the control kept the planner's shell allowlist on. Astra and Sol both used high reasoning. For every counted attempt we checked the models and levels, the prompt hash, the handoff, the replay and the session for errors. We did not judge patch quality. These exploratory results stay outside the leaderboard.
+From December 19 to 21 we used Pi 1.10.0, harness `ffb17dc` with a clean tree, extension `7c0fdb1`, these settings for [Astra](arms.json) and [Claude](arms-claude.json), and [Docker patch replay](../../guides/evaluation.md). The default Claude attempts used the runner's `ext-pi` and `ext-pi-fable-medium-sonnet-high` arms. The planner's shell allowlist was on except in the control and in `fable-sonnet-pr5`, which used the extension at `1785c6a` and its built-in prompts. Astra and Sol both used high reasoning. For every counted attempt we checked the models and levels, the prompt hash, the handoff, the replay and the session for errors. We did not judge patch quality. These exploratory results stay outside the leaderboard.
 
-Seven Claude attempts failed the read-only check because the harness classed one of the planner's shell commands as able to change files: three with the default prompt, four in the control and none with the lean prompt. They count. No Claude attempt timed out or hit a usage limit. The 194 attempts cost $90.63.
+Seven Claude attempts failed the read-only check because the harness classed one of the planner's shell commands as able to change files: three with the default prompt, four in the control and none with the lean prompt. They count. No Claude attempt timed out or hit a usage limit. The 226 attempts cost $104.32.
 
-Intervals resample tasks 10,000 times. The three tests on the 32 tasks are not corrected for multiple comparisons.
+Intervals resample tasks 10,000 times. The four tests on the 32 tasks are not corrected for multiple comparisons.
 
 The Codex usage limit ended 14 further attempts: cpp-linter-hooks #206 on the second attempt, all 12 of the first try at a third, and one rerun. The harness voided them and we reran each task until it finished. The voided attempts cost $0.52 and appear in no table. The 36 counted lean attempts cost $14.37 and the five MemPalace repeats $1.56.
 
