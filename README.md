@@ -25,7 +25,7 @@ Across suites, 22 comparisons matched full-coverage pairs to single models. Reso
 
 | Baseline | Comparisons | Pair resolved more / fewer | Judged comparisons | Judges prefer pair / single | Pair cost more | Cost interval above zero |
 |---|---:|---:|---:|---:|---:|---:|
-| planner alone | 13 | 0 / 1 | 8 | 0 / 4 | 12 | 5 |
+| planner alone | 13 | 0 / 1 | 8 | 0 / 3 | 12 | 5 |
 | executor alone | 9 | 2 / 0 | 5 | 4 / 0 | 7 | 7 |
 
 See [all comparisons and partial results](docs/leaderboard.md#pair-versus-each-model-alone).

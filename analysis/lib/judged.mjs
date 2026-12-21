@@ -19,7 +19,7 @@ export const UNIT_ORDER = [
 
 /**
  * Every judging unit: Map unit -> { unit, file, reference_fix_shown, judges,
- * judgements (valid), sets: Map setKey -> Map run_id -> median overall,
+ * judgements (valid), tasks: Map setKey -> task, sets: Map setKey -> Map run_id -> median overall,
  * rankings: Map setKey -> [Map run_id -> rank], one per valid judgement }.
  */
 export function loadJudging(root = BENCH_ROOT) {
@@ -30,11 +30,11 @@ export function loadJudging(root = BENCH_ROOT) {
     const scores = new Map(); // unit -> set -> run_id -> [overall]
     for (const j of readRows(rel, root)) {
       const unit = j.round ? `${j.council}/${j.round}` : j.council;
-      if (!units.has(unit)) units.set(unit, { unit, file: rel, reference_fix_shown: j.rubric.reference_fix_shown, judges: new Set(), judgements: 0, judgements_total: 0, sets: new Map(), rankings: new Map() });
+      if (!units.has(unit)) units.set(unit, { unit, file: rel, reference_fix_shown: j.rubric.reference_fix_shown, judges: new Set(), judgements: 0, judgements_total: 0, tasks: new Map(), sets: new Map(), rankings: new Map() });
       const u = units.get(unit);
       u.judgements_total++;
       if (!j.valid) continue;
-      u.judgements++; u.judges.add(j.judge);
+      u.judgements++; u.judges.add(j.judge); u.tasks.set(j.set, j.task);
       if (!scores.has(unit)) scores.set(unit, new Map());
       const bySet = scores.get(unit);
       if (!bySet.has(j.set)) bySet.set(j.set, new Map());
@@ -87,6 +87,21 @@ export function preferencesFor(units, runsA, runsB) {
     if (m.size) out.set(u.unit, m);
   }
   return out;
+}
+
+/**
+ * One value per task from one value per set: the mean over the task's sets.
+ * `values` is Map set -> number and `tasks` Map set -> task. A task judged in
+ * several sets (one per trial) is one observation, as in every other interval.
+ */
+export function perTask(values, tasks) {
+  const by = new Map();
+  for (const [set, v] of values) {
+    const t = tasks.get(set);
+    if (!by.has(t)) by.set(t, []);
+    by.get(t).push(v);
+  }
+  return new Map([...by].map(([t, xs]) => [t, mean(xs)]));
 }
 
 const unitRank = (u) => { const i = UNIT_ORDER.indexOf(u); return i === -1 ? UNIT_ORDER.length : i; };

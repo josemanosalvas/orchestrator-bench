@@ -30,7 +30,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 100.0% | 100.0% | +0.0 pts [-39.0, 39.0] |
 | Mean cost per task | $0.551 | $0.409 | +$0.142 [0.027, 0.297] |
 
-Judges prefer the pair in 53.7% [31.5, 75.9] of judgements (18 sets, long-vague-session/r3).
+Judges prefer the pair in 53.7% [24.1, 83.3] of judgements (18 sets on 6 tasks, long-vague-session/r3).
 
 ### Against the executor alone
 
@@ -40,6 +40,6 @@ Judges prefer the pair in 53.7% [31.5, 75.9] of judgements (18 sets, long-vague-
 | Resolved | 100.0% | 100.0% | +0.0 pts [-39.0, 39.0] |
 | Mean cost per task | $0.551 | $0.133 | +$0.418 [0.262, 0.624] |
 
-Judges prefer the pair in 72.2% [52.8, 91.7] of judgements (18 sets, long-vague-session/r3).
+Judges prefer the pair in 72.2% [61.1, 86.1] of judgements (18 sets on 6 tasks, long-vague-session/r3).
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/session/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { BASELINE_SCAFFOLD, configurationOf, configurationSlug, loadDefinitions } from './configurations.mjs';
-import { judgedSummary, loadJudging, preferencesFor, primaryUnit, scoresFor } from './judged.mjs';
+import { judgedSummary, loadJudging, perTask, preferencesFor, primaryUnit, scoresFor } from './judged.mjs';
 import {
   EXCLUDED, REBENCH_HARD17, REBENCH_VARYING14, SUITES, configKeyOf, isEmptyPatch, isError, isResolved, isTimeout, planOf, readRows, selectSuite, taskOf,
 } from './selection.mjs';
@@ -285,7 +285,8 @@ function compare(suite, entries, pair, role, judging) {
   const id = `${suite.id}/${pair.key}/${role}`;
   const res = pairedDiff(common.map((t) => ({ a: pt.get(t).resolved / pt.get(t).trials, b: bt.get(t).resolved / bt.get(t).trials })), `${id}/resolved`, { range: [-1, 1] });
   const cost = pairedDiff(common.map((t) => ({ a: costOf(pair, t), b: costOf(b, t) })).filter((p) => p.a != null && p.b != null), `${id}/cost`);
-  // Judged: per unit, the sets where both are candidates; the unit with most such sets is shown first. The tables show
+  // Judged: per unit, the sets where both are candidates; the unit with most such sets is shown first. A task judged
+  // in several sets counts once, by the mean over its sets. The tables show
   // the preference, how often judges rank the pair's patch above the baseline's; the score difference is published in JSON.
   const sa = scoresFor(judging, pair.runIds); const sb = scoresFor(judging, b.runIds);
   const prefs = preferencesFor(judging, pair.runIds, b.runIds);
@@ -295,9 +296,11 @@ function compare(suite, entries, pair, role, judging) {
     if (!mb) continue;
     const sets = [...ma.keys()].filter((s) => mb.has(s)).sort();
     if (!sets.length) continue;
-    const d = pairedDiff(sets.map((s) => ({ a: ma.get(s), b: mb.get(s) })), `${id}/judged/${unit}`);
-    const p = preference(sets.map((s) => prefs.get(unit).get(s)), `${id}/preference/${unit}`);
-    units.push({ unit, sets: d.n, preference: { pair: p.share, ci95: p.ci, excludes_half: p.excludes_half }, pair: d.a, baseline: d.b, diff: d.diff, ci95: d.ci ?? null, excludes_zero: d.excludes_zero });
+    const byTask = (m) => perTask(new Map(sets.map((s) => [s, m.get(s)])), judging.get(unit).tasks);
+    const ta = byTask(ma); const tb = byTask(mb);
+    const d = pairedDiff([...ta].map(([t, a]) => ({ a, b: tb.get(t) })), `${id}/judged/${unit}`);
+    const p = preference([...byTask(prefs.get(unit)).values()], `${id}/preference/${unit}`);
+    units.push({ unit, sets: sets.length, tasks: d.n, preference: { pair: p.share, ci95: p.ci, excludes_half: p.excludes_half }, pair: d.a, baseline: d.b, diff: d.diff, ci95: d.ci ?? null, excludes_zero: d.excludes_zero });
   }
   const primary = primaryUnit(new Map(units.map((u) => [u.unit, u.sets])));
   units.sort((x, y) => (x.unit === primary ? -1 : y.unit === primary ? 1 : 0));

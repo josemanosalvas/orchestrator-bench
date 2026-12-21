@@ -115,11 +115,11 @@ test('the answer as marks has one mark per counted comparison, in the order of e
     const rows = [...P.forestRows(data, { role: r.role, scope: 'counted' })];
     for (const c of r.cells) assert.equal(c.small.length, c.marks.length);
     assert.equal([...resolved.small].filter(Boolean).length, rows.filter(({ c }) => c.common_tasks < data.thresholds.small_task_count).length, r.role);
-    // A judge preference's mark is sized by what was judged: no more than the sets both sides were scored in.
+    // A judge preference's mark is sized by what was judged: the tasks both sides were judged on.
     assert.equal([...judged.small].filter(Boolean).length, rows.filter(({ c }) => c.judged?.[0] && P.evidence('judged', c) < data.thresholds.small_task_count).length, r.role);
     for (const { c } of rows) {
       assert.equal(P.evidence('resolved', c), c.common_tasks);
-      if (c.judged?.[0]) assert.equal(P.evidence('judged', c), Math.min(c.common_tasks, c.judged[0].sets));
+      if (c.judged?.[0]) assert.equal(P.evidence('judged', c), c.judged[0].tasks);
     }
     // The larger comparisons form one cluster and the smaller follow: no large mark comes after a small one.
     for (const c of r.cells) {

@@ -59,6 +59,8 @@ const thinkingCell = (c) => (c.executor ? `${c.planner.thinking ?? '—'} → ${
 const taskRateCell = (s) => `${pct(s.resolved_rate_tasks.value)} ${ciPct(s.resolved_rate_tasks.ci95)}`;
 const rateCell = (s) => `${pct(s.resolved_rate_runs.value)} ${ciPct(s.resolved_rate_runs.ci95)}`;
 // The sets a configuration's patches were judged in. Their 0 to 10 scores stay in the records and the JSON: the tables compare by preference.
+/** The judged sets both sides share, and their tasks where a task was judged more than once. */
+const judgedOn = (j) => `${plural(j.sets, 'set')}${j.tasks < j.sets ? ` on ${plural(j.tasks, 'task')}` : ''}, ${j.unit}`;
 const judgedCell = (s) => (s.judged ? `${plural(s.judged.sets, 'set')}, ${s.judged.primary}` : '—');
 const md = (s) => String(s).replace(/\|/g, '\\|');
 
@@ -206,7 +208,7 @@ function comparisonMarkdown(c) {
     `| Trials | ${c.runs_pair} | ${c.runs_baseline} | — |`,
     `| Resolved | ${pct(c.resolved_rate.pair)} | ${pct(c.resolved_rate.baseline)} | ${x.dResolved} |`,
     `| Mean cost per task | ${usd(c.cost_usd.pair)} | ${usd(c.cost_usd.baseline)} | ${x.dCost} |`,
-    '', j ? `Judges prefer the pair in ${x.prefer} of judgements (${plural(j.sets, 'set')}, ${j.unit}).` : 'No shared judged sets.',
+    '', j ? `Judges prefer the pair in ${x.prefer} of judgements (${judgedOn(j)}).` : 'No shared judged sets.',
     ...(c.notes.length ? ['', ...c.notes.map((note) => `- ${note}`)] : []),
   ];
 }
@@ -414,7 +416,7 @@ function leaderboardMd(model) {
   }
   L.push('## Pair versus each model alone', '');
   L.push('Each baseline runs one member of the pair at the same thinking level in the matching scaffold. Coverage shows completed tasks for each side. Rows with full coverage come first.', '');
-  L.push('Differences subtract the baseline from the pair. Resolution and cost weight shared tasks equally. Judge preference is the share of judgements that rank the patch of the pair above the baseline, averaged over shared sets: 50% is no preference. The paired bootstrap resamples tasks or sets. Notes flag differences in run conditions.', '');
+  L.push('Differences subtract the baseline from the pair. Resolution and cost weight shared tasks equally. Judge preference is the share of judgements that rank the patch of the pair above the baseline, averaged over the sets of each task, then over shared tasks: 50% is no preference. The paired bootstrap resamples tasks. Notes flag differences in run conditions.', '');
   L.push(outsideSummary(comparisonsOf(model)), '');
   L.push('| Suite | Pair | Against | Baseline | Coverage (pair / single) | Common tasks | Runs (pair / single) | Resolved, pair vs single | Δ resolved [95%] | Δ cost per task [95%] | Judges prefer the pair [95%] (sets, unit) | Excludes zero (judges: 50%) | Notes |');
   L.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
@@ -428,7 +430,7 @@ function leaderboardMd(model) {
       }
       const base = s.entries.find((e) => e.id === c.baseline);
       const x = comparisonCells(c);
-      L.push(`| ${s.suite.id} | ${pairCell} | ${c.baseline_role} | ${base.configuration.scaffold}: [${roleLabel(base.configuration.planner)}](../${base.dir}/README.md) | ${c.pair_coverage} / ${c.baseline_coverage} | ${c.common_tasks} | ${c.runs_pair} / ${c.runs_baseline} | ${x.resolved} | ${x.dResolved} | ${x.dCost} | ${c.judged[0] ? `${x.prefer} (${c.judged[0].sets}, ${c.judged[0].unit})` : '—'} | ${x.excludes} | ${notesCell(c)} |`);
+      L.push(`| ${s.suite.id} | ${pairCell} | ${c.baseline_role} | ${base.configuration.scaffold}: [${roleLabel(base.configuration.planner)}](../${base.dir}/README.md) | ${c.pair_coverage} / ${c.baseline_coverage} | ${c.common_tasks} | ${c.runs_pair} / ${c.runs_baseline} | ${x.resolved} | ${x.dResolved} | ${x.dCost} | ${c.judged[0] ? `${x.prefer} (${judgedOn(c.judged[0])})` : '—'} | ${x.excludes} | ${notesCell(c)} |`);
     }
   }
   L.push('');

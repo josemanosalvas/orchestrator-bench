@@ -230,6 +230,7 @@
         {
           "unit": "long-vague-session/r4",
           "sets": 6,
+          "tasks": 3,
           "preference": {
             "pair": 0.1667,
             "ci95": [
@@ -242,8 +243,8 @@
           "baseline": 7.83,
           "diff": -1.5,
           "ci95": [
-            -2.33,
-            -0.83
+            -2,
+            -1
           ],
           "excludes_zero": true
         }

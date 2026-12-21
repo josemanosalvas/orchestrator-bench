@@ -31,7 +31,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 100.0% | 100.0% | +0.0 pts [-56.1, 56.1] |
 | Mean cost per task | $5.252 | $3.031 | +$2.221 [1.897, 2.572] |
 
-Judges prefer the pair in 16.7% [0.0, 50.0] of judgements (6 sets, long-vague-session/r4).
+Judges prefer the pair in 16.7% [0.0, 50.0] of judgements (6 sets on 3 tasks, long-vague-session/r4).
 
 - scaffolds differ: pair Claude Code + plan-execute skill (through T3), single Claude Code (through T3)
 - pair: executor.thinking inferred, not recorded (source in the entry's metadata.yaml)

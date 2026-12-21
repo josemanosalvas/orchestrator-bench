@@ -55,7 +55,7 @@ export const seedFor = (label) => (BOOTSTRAP_SEED ^ fnv1a(label)) >>> 0;
 
 /**
  * Percentile bootstrap over clusters. `clusters` is an array of opaque items
- * (one per task, or per judged set); `stat(sample)` computes the statistic on
+ * (one per task); `stat(sample)` computes the statistic on
  * a resample (an array of the same length drawn with replacement). Returns
  * [lo, hi] at LEVEL, or null with fewer than two clusters.
  */
@@ -151,9 +151,9 @@ export function pairedDiff(pairs, label, { range = null } = {}) {
 }
 
 /**
- * How often one side is preferred: `shares` holds, per judged set, the share of
- * its judgements that rank that side first. Returns { n, share, ci,
- * excludes_half }: the mean over sets, its interval resampling sets, and
+ * How often one side is preferred: `shares` holds, per task, the share of its
+ * judgements that rank that side first. Returns { n, share, ci,
+ * excludes_half }: the mean over tasks, its interval resampling tasks, and
  * whether that interval excludes 50%, no preference.
  */
 export function preference(shares, label) {

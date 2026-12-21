@@ -87,7 +87,7 @@ test('values without spread get a bound that narrows with more clusters, not an 
   assert.deepEqual(meanInterval([0, 1, 1], 'b', [0, 1]), bootstrap([0, 1, 1], (s) => (s[0] + s[1] + s[2]) / 3, 'b'));
 });
 
-test('preference: the mean share over sets, against 50%', () => {
+test('preference: the mean share over tasks, against 50%', () => {
   const p = preference([1, 1, 0.5, 1, 1, 1, 0.75, 1], 'pref');
   assert.equal(p.share, 7.25 / 8);
   assert.equal(p.excludes_half, true);

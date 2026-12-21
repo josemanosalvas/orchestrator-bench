@@ -355,6 +355,7 @@
         {
           "unit": "swebench-pro-thinking-screen",
           "sets": 14,
+          "tasks": 14,
           "preference": {
             "pair": 0.3571,
             "ci95": [
@@ -418,6 +419,7 @@
         {
           "unit": "swebench-pro-thinking-screen",
           "sets": 13,
+          "tasks": 13,
           "preference": {
             "pair": 0.6154,
             "ci95": [
