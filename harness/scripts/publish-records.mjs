@@ -17,11 +17,11 @@
 // holds all five result files (sbp-, reb-, long-, session-, pb-results.jsonl);
 // machine B is the one whose workspaces/ holds h2h/results-h2h.jsonl; machine C,
 // a contributor's, is the one whose only result file is reb-results.jsonl. A
-// directory with hard17/reb-results.jsonl holds later runs of machine A.
+// directory with hard17/reb-results.jsonl holds later runs and judging of machine A.
 //
 // What it writes (records/README.md describes every field and transformation):
 //   records/<suite>/results.jsonl         every raw row, in source order (RUN_SOURCES), transformed
-//   records/judging/<council>.jsonl       one row per blind-judge judgement, scores only
+//   records/judging/<council>.jsonl       one row per blind-judge judgement, scores and ranks only
 //   analysis/model-selector-routing/results/calls.jsonl and the study's numeric outputs
 //   <output>.manifest.json                per output: sources and their sha256, row
 //                                         counts in and out, script version, the
@@ -45,7 +45,7 @@ import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.3.0';
+export const SCRIPT_VERSION = '1.4.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -167,6 +167,8 @@ export const COUNCILS = [
     id: 'long-vague-session', dir: 'sbp-council-long', code: 'analysis/judging/long/rubric.py', reference: false, criteria: CRIT7,
     rounds: ['r1', 'r2', 'r3', 'r4'].map((r) => ({ round: r, key: `key/${r}-key.json`, state: `key/${r}-run.json` })),
   },
+  // Judges ranked the patches and gave no scores (no criteria). Judged after machine A's directory was copied: `from` names where it is kept.
+  { id: 'swe-rebench-settings', dir: 'sbp-council-settings', from: 'late', code: 'analysis/judging/settings/rubric.py', reference: false, criteria: [], rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }] },
 ].map((c) => ({ ...c, out: `records/judging/${c.id}.jsonl` }));
 
 export const SELECTOR = {
@@ -279,6 +281,19 @@ export function parseVerdict(reply, labels, criteria) {
   return d;
 }
 
+/** settings/run.py `parse`: the reply's JSON object if it ranks every label once and gives each a reason, else null. No scores. */
+export function parseRanking(reply, labels) {
+  if (!reply) return null;
+  const m = /\{[\s\S]*\}/.exec(reply.trim());
+  if (!m) return null;
+  let d; try { d = JSON.parse(m[0]); } catch { return null; }
+  const rk = d?.ranking; const rs = d?.reasons;
+  const same = (a, b) => JSON.stringify([...a].map(String).sort()) === JSON.stringify([...b].sort());
+  if (!Array.isArray(rk) || !same(rk, labels) || !isObj(rs) || !same(Object.keys(rs), labels)) return null;
+  if (!labels.every((L) => typeof rs[L] === 'string' && rs[L].trim())) return null;
+  return d;
+}
+
 const outcome = (a) => {
   const n = a.note ?? '';
   if (n === 'ok') return 'ok';
@@ -293,6 +308,7 @@ export function publishCouncilRound(council, round, { keyBuf, stateBuf, read, ru
   const key = JSON.parse(keyBuf.toString('utf8')).sets;
   const state = JSON.parse(stateBuf.toString('utf8'));
   const problems = [];
+  const rankOnly = council.criteria.length === 0;
   const records = Object.keys(state).sort().map((k) => {
     const e = state[k];
     const set = key[e.set];
@@ -312,7 +328,7 @@ export function publishCouncilRound(council, round, { keyBuf, stateBuf, read, ru
     if (e.done) {
       for (let i = (e.attempts ?? []).length - 1; i >= 0; i--) {
         const a = e.attempts[i];
-        const d = (a.tools ?? []).length === 0 ? parseVerdict(a.reply, labels, council.criteria) : null;
+        const d = (a.tools ?? []).length !== 0 ? null : rankOnly ? parseRanking(a.reply, labels) : parseVerdict(a.reply, labels, council.criteria);
         if (d) { acceptedIdx = i; parsed = d; break; }
       }
     }
@@ -330,13 +346,14 @@ export function publishCouncilRound(council, round, { keyBuf, stateBuf, read, ru
       attempts,
       accepted: acc ? { attempt: acceptedIdx + 1, outcome: outcome(acc), reply_sha256: sha256(Buffer.from(acc.reply, 'utf8')), reply_chars: acc.reply.length, usage } : null,
       candidates: labels.map((L) => {
-        const s = parsed?.scores?.[L];
+        const s = rankOnly ? null : parsed?.scores?.[L];
+        const reason = !parsed ? null : String(rankOnly ? parsed.reasons[L] : s.reason);
         return {
           label: L, arm: lab[L].arm, run_id: lab[L].run_id,
           scores: s ? Object.fromEntries(council.criteria.map((c) => [c, s[c]])) : null,
-          rank: parsed ? parsed.ranking.indexOf(L) + 1 : null,
-          reason_chars: s ? String(s.reason).length : null,
-          reason_sha256: s ? sha256(Buffer.from(String(s.reason), 'utf8')) : null,
+          rank: parsed ? parsed.ranking.map(String).indexOf(L) + 1 : null,
+          reason_chars: reason === null ? null : reason.length,
+          reason_sha256: reason === null ? null : sha256(Buffer.from(reason, 'utf8')),
         };
       }),
     };
@@ -344,7 +361,7 @@ export function publishCouncilRound(council, round, { keyBuf, stateBuf, read, ru
   return { records, problems };
 }
 
-export const JUDGE_RULE = 'One record per judgement (set x order x judge) in the council state file. Kept: the set and its labels -> arm and run_id (from the key), the judge model, the rubric code and its sha256, the sha256 and size of the blind set text, each attempt\'s outcome category, protocol and tool-call count, and for the accepted attempt the integer scores, rank, token usage, and the sha256 and length of the reply and of each one-sentence reason. Dropped: reply and reason text (they can quote task text, reference fixes and patches), T3 thread ids, attempt hex ids, error output.';
+export const JUDGE_RULE = 'One record per judgement (set x order x judge) in the council state file. Kept: the set and its labels -> arm and run_id (from the key), the judge model, the rubric code and its sha256, the sha256 and size of the blind set text, each attempt\'s outcome category, protocol and tool-call count, and for the accepted attempt the integer scores (none in a council whose judges only ranked), rank, token usage, and the sha256 and length of the reply and of each one-sentence reason. Dropped: reply and reason text (they can quote task text, reference fixes and patches), T3 thread ids, attempt hex ids, error output.';
 
 // --- selector calls -------------------------------------------------------------
 
@@ -423,8 +440,8 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
   }
 
   for (const c of COUNCILS) {
-    const cdir = join(A, c.dir);
-    if (!existsSync(cdir)) continue;
+    const cdir = machines[c.from ?? 'A'] ? join(machines[c.from ?? 'A'], c.dir) : null;
+    if (!cdir || !existsSync(cdir)) continue;
     const read = (rel) => (existsSync(join(cdir, rel)) ? readFileSync(join(cdir, rel)) : null);
     const rubric = read('rubric.py');
     if (!rubric) { problems.push(`${c.dir}: rubric.py missing`); continue; }
