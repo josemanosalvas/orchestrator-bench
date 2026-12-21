@@ -38,6 +38,10 @@ const ROWS = [
   ['pair=fable-sonnet,setting=lean-shell-free', 'pair=fable-sonnet,setting=lean,trial=1', [], 32, 19, 18, 0.428, 0.404, 6, [-3, 17]],
   ['pair=opus-sonnet,setting=default-shell-free', 'pair=opus-sonnet,setting=default', [], 32, 16, 14, 0.536, 0.624, -14, [-24, -3]],
   ['pair=opus-sonnet,setting=lean,trial=1', 'pair=opus-sonnet,setting=default-shell-free', [], 32, 14, 16, 0.285, 0.536, -47, [-53, -40]],
+  ['pair=opus-sonnet,setting=neon', 'pair=opus-sonnet,setting=default', [], 32, 16, 14, 0.544, 0.624, -13, [-24, -0.4]],
+  ['pair=fable-sonnet,setting=neon', 'pair=fable-sonnet,setting=default', [], 32, 18, 19, 0.654, 0.649, 1, [-15, 16]],
+  ['pair=opus-sonnet,setting=lean,trial=1', 'pair=opus-sonnet,setting=neon', [], 32, 14, 16, 0.285, 0.544, -48, [-57, -37]],
+  ['pair=fable-sonnet,setting=lean,trial=1', 'pair=fable-sonnet,setting=neon', [], 32, 18, 18, 0.404, 0.654, -38, [-45, -30]],
   ['pair=fable-sonnet,setting=lean', 'pair=fable-sonnet,setting=default', ['hard17=1'], 15, 4, 3, null, null, -33, null],
   ['pair=opus-sonnet,setting=lean', 'pair=opus-sonnet,setting=default', ['hard17=1'], 15, 1.5, 1, null, null, -45, null],
 ];

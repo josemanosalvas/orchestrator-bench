@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Added the [Neon setup](docs/reports/2026-12-19-astra-lean-planner/README.md#the-neon-setup), modelled on Antigravity's Orchestrator mode, to the lean planner report. On 32 tasks it cost 13% less than the default with Opus 5.5 → Sonnet 5.5 and no less with Fable 5.2 → Sonnet 5.5. The report now counts six tests on those tasks, not four.
 - Updated the pinned extension to `c8260c5`, which caps the planner's reading before the first handoff and adds hand-back rules. Published runs keep the commit they were made with.
 - Tested a [planner prompt that caps reading before the first handoff](docs/reports/2026-12-19-astra-lean-planner/README.md) on SWE-rebench. It cost 38% less with Fable 5.2 → Sonnet 5.5 and 54% less with Opus 5.5 → Sonnet 5.5 on 32 tasks, and 43% less with Astra 6.3 → Sol 6.2 on 12, with no clear loss in tasks solved. With the planner's shell allowlist off, as the extension ships, Fable → Sonnet cost 34% less.
 - Added [`compare-settings.mjs`](analysis/README.md#compare-two-settings): tasks solved, cost per attempt and the cost change with a 95% interval for two settings on the same tasks, from run-list CSVs or harness results files.
