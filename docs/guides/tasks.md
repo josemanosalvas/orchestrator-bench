@@ -46,6 +46,8 @@ Use the same `PLAN_EXECUTE_SBP_ROOT` for runs and write the records to `reb-resu
 PLAN_EXECUTE_SBP_ROOT=~/.cache/sbp/swe-rebench node swebench/sbp.mjs run-pi --arm <pi arm> --task <id> --run-id sbp-reb-<name> --out "$PLAN_EXECUTE_EVALS_HOME/reb-results.jsonl"
 ```
 
+To compare configurations at about a third of the cost, run the [14 tasks whose outcome varies](../../tasks/sets/swe-rebench-varying14.json), baselines included. These results are [not ranked](../../records/SELECTION.md#tasks-whose-outcome-varies).
+
 Runs record `benchmark.name` from the task directory: `swe-rebench` when it holds `task.harbor.toml`, `orchestrator-bench-long` for `tasks/long` and `swebench-pro-v2` otherwise. Name SWE-rebench run IDs `sbp-reb-*` by convention. Only the publisher's relabelling of older rows, which the runner had labelled `swebench-pro-v2`, keys on the prefix.
 
 | Suite | Results file | Runner and `--out` |

@@ -12,7 +12,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi`](../../../harn
 - Time per run: median 236.6 s, mean 430.4 s.
 - Patch scores: 7.89 (18 sets, swe-rebench).
 - Leaderboard: ranked 3 of 6 by task-average resolution rate.
-- Set aside as outcome-dependent, 17 runs: made on the post-hoc subset after it was chosen; counted in that subset's suite (`swe-rebench-hard17`).
+- Set aside as outcome-dependent, 17 runs: made on a post-hoc subset after it was chosen; counted in that subset's suite (`swe-rebench-hard17`).
 
 ## Limitations
 

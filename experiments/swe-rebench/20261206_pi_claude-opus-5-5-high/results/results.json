@@ -277,7 +277,7 @@
     },
     "outcome_dependent": [
       {
-        "reason": "made on the post-hoc subset after it was chosen; counted in that subset's suite",
+        "reason": "made on a post-hoc subset after it was chosen; counted in that subset's suite",
         "counted_in": "swe-rebench-hard17",
         "run_ids": [
           "sbp-reb-azure-search-openai-demo-3025-base-pi-r2",

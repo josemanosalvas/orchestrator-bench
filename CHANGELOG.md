@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Added a [14-task SWE-rebench subset](records/SELECTION.md#tasks-whose-outcome-varies): the tasks whose outcome varied in the runs of issue #2. It has no ranking and no counted runs yet.
 - Published the five-trial SWE-rebench run of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2), contributed by [leothiemard](https://github.com/leothiemard): 660 runs of Fable 5.2 medium planning for Opus 5.5 high, and of each model alone. The pair resolved 65.0%, Fable alone 64.5% and Opus alone 57.3%. The publisher now reads a contributed results file as [machine C](records/README.md#machines-a-b-and-c).
 - Redesigned the [results page](site/index.html): it opens with the answer and one worked example, then every pair-versus-single comparison on one chart, then one table and task grid per suite. The scatter chart, filters and sorting are gone.
 - Split [planner cost by phase and token type](analysis/planner-cost/README.md) for 521 pair runs. Reading before the first handoff takes most of it.

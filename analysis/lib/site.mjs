@@ -18,7 +18,7 @@ export const SITE_SOURCES = { html: 'analysis/site/page.html', css: 'analysis/si
 export const REPOSITORY_URL = 'https://github.com/josemanosalvas/orchestrator-bench';
 /** Names short enough for a tab or an axis label. A suite without one keeps its title. */
 export const SUITE_SHORT = {
-  'swebench-pro-hard51': 'HARD-51', 'swe-rebench': 'SWE-rebench', 'swe-rebench-hard17': 'SWE-rebench hard 17',
+  'swebench-pro-hard51': 'HARD-51', 'swe-rebench': 'SWE-rebench', 'swe-rebench-hard17': 'SWE-rebench hard 17', 'swe-rebench-varying14': 'SWE-rebench varying 14',
   long: 'Long tasks', session: 'Sessions', programbench: 'ProgramBench', fixtures: 'Fixtures',
 };
 

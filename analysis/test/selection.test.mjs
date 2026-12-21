@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import {
-  HARD51_MIX, PLANNED_RUNS, REBENCH_HARD17, chooseRow, configKeyOf, isEmptyPatch, isInfrastructureFailure, isPlanned, isResolved, isTimeout, planOf, posthocSubset, ownedBySubset, selectSuite, suiteById, taskOf,
+  HARD51_MIX, PLANNED_RUNS, REBENCH_HARD17, REBENCH_VARYING14, chooseRow, configKeyOf, isEmptyPatch, isInfrastructureFailure, isPlanned, isResolved, isTimeout, planOf, posthocSubset, ownedBySubset, selectSuite, suiteById, taskOf,
 } from '../lib/selection.mjs';
 import { loadJudging, judgedSummary } from '../lib/judged.mjs';
 import { reportRoundedCost } from '../lib/stats.mjs';
@@ -96,7 +96,14 @@ test('the post-hoc subsets were chosen as their files say', () => {
   const choosing = reb.counted.filter((r) => REBENCH_HARD17.selectedBy.includes(configKeyOf(r)) && r.rep <= REBENCH_HARD17.definingRep);
   const unresolved = new Set(choosing.map(taskOf).filter((t) => !choosing.some((r) => taskOf(r) === t && isResolved(reb.suite, r))));
   assert.deepEqual([...unresolved].sort(), [...read(REBENCH_HARD17.tasksFile)].sort());
-  // Within it, Fable at high ran exactly where Fable at medium failed its first run.
+  // The varying subset: resolved at least once and failed at least once by the counted runs that chose it.
+  const chose = reb.counted.filter((r) => REBENCH_VARYING14.selectedBy.includes(configKeyOf(r)) && r.rep <= REBENCH_VARYING14.definingRep);
+  assert.deepEqual(REBENCH_VARYING14.selectedBy, PLANNED_RUNS[0].arms);
+  const share = (t) => { const rs = chose.filter((r) => taskOf(r) === t); return rs.filter((r) => isResolved(reb.suite, r)).length / rs.length; };
+  const tasks = [...new Set(chose.map(taskOf))];
+  assert.deepEqual([tasks.length, tasks.filter((t) => share(t) === 1).length, tasks.filter((t) => share(t) === 0).length], [44, 20, 10]);
+  assert.deepEqual(tasks.filter((t) => share(t) > 0 && share(t) < 1).sort(), [...read(REBENCH_VARYING14.tasksFile)].sort());
+  // Within the hard subset, Fable at high ran exactly where Fable at medium failed its first run.
   const sub = selectSuite('swe-rebench-hard17');
   for (const n of REBENCH_HARD17.nested) {
     const failed = sub.counted.filter((r) => r.arm === n.selectedBy && r.rep === n.rep && !isResolved(sub.suite, r)).map(taskOf).sort();
@@ -232,6 +239,41 @@ test('subset cutoff follows the supplied rows and compares instants across time 
   assert.equal(ownedBySubset(REBENCH_HARD17, early, row), true);
   assert.equal(late.chosenAt, '2026-12-02T00:00:00Z');
   assert.equal(ownedBySubset(REBENCH_HARD17, late, row), false);
+});
+
+test('a subset with a publication time counts only runs started after it, whatever the choosing runs say', () => {
+  const task = JSON.parse(readFileSync(join(BENCH_ROOT, REBENCH_VARYING14.tasksFile), 'utf8')).tasks[0];
+  const sub = posthocSubset(REBENCH_VARYING14, [{ arm: 'base-pi-r2', rep: 1, ended_at: '2026-12-10T00:00:00Z' }]);
+  const owned = (arm, rep, ms) => ownedBySubset(REBENCH_VARYING14, sub, { task, arm, rep, started_at: new Date(Date.parse(REBENCH_VARYING14.fixedAt) + ms).toISOString() });
+  assert.equal(sub.chosenAt, REBENCH_VARYING14.fixedAt);
+  assert.deepEqual([owned('base-pi', 1, 0), owned('base-pi', 1, 1)], [false, true]);
+  assert.deepEqual([owned('base-pi-r2', 5, 1), owned('base-pi-r2', 6, 1)], [false, true], 'the runs that chose the subset never count on it');
+  const { counted } = selectSuite('swe-rebench-varying14');
+  assert.ok(counted.every((r) => Date.parse(r.started_at) > Date.parse(REBENCH_VARYING14.fixedAt)));
+});
+
+test('a later run on a task of both subsets counts in both and is set aside once in the full suite', () => {
+  const read = (spec) => JSON.parse(readFileSync(join(BENCH_ROOT, spec.tasksFile), 'utf8')).tasks;
+  const [hard, varying] = [read(REBENCH_HARD17), read(REBENCH_VARYING14)];
+  const both = varying.find((t) => hard.includes(t)); const onlyHard = hard.find((t) => !varying.includes(t)); const onlyVarying = varying.find((t) => !hard.includes(t));
+  const row = (task, started_at, rep = 1) => ({
+    run_id: `x-${task}-r${rep}`, arm: 'base-pi', task, rep, started_at, ended_at: started_at, graded_at: started_at, resolved: true, void: null,
+    patch: { sha256: task }, usage: { by_model_phase: [{ output: 1 }], cost_usd_est: 1 }, runner: { exit: 'done' }, replay: { apply: '0' },
+  });
+  const late = new Date(Date.parse(REBENCH_VARYING14.fixedAt) + 1000).toISOString();
+  const rows = [both, onlyHard, onlyVarying].flatMap((t) => [row(t, '2026-12-05T00:00:00Z'), row(t, late, 2)]);
+  const root = mkdtempSync(join(tmpdir(), 'subsets-'));
+  mkdirSync(join(root, 'records'));
+  writeFileSync(join(root, 'records', 'reb.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n'));
+  const select = (id) => selectSuite({ ...suiteById(id), records: 'records/reb.jsonl' }, { root });
+  const ids = (rs) => rs.map((r) => r.run_id).sort();
+  const full = select('swe-rebench');
+  assert.deepEqual(ids(full.counted), ids(rows.filter((r) => r.rep === 1)));
+  assert.deepEqual(full.outcomeDependent.map((x) => [x.row.task, x.reason, x.subsets]), [
+    [both, 'on-subset', ['swe-rebench-hard17', 'swe-rebench-varying14']], [onlyHard, 'on-subset', ['swe-rebench-hard17']], [onlyVarying, 'on-subset', ['swe-rebench-varying14']],
+  ]);
+  assert.deepEqual(ids(select('swe-rebench-hard17').counted), ids([row(both, late, 2), row(onlyHard, late, 2)]));
+  assert.deepEqual(ids(select('swe-rebench-varying14').counted), ids([row(both, late, 2), row(onlyVarying, late, 2)]));
 });
 
 test('planned trials use a strict cutoff even with fractional seconds', () => {

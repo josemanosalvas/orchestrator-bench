@@ -14,13 +14,14 @@
 //   3. Failed runs are kept as counted runs: timeouts (runner.exit "timeout")
 //      and empty patches (replay.apply "empty"). Each is graded like any other
 //      run: an empty patch never resolves; a timed-out run whose saved patch
-//      passes the replay is resolved (all 6 HARD-51 timeouts and 1 of the 2
+//      passes the replay is resolved (all 6 HARD-51 timeouts and 7 of the 10
 //      SWE-rebench timeouts), which is how the report's counts reproduce.
 //   4. Outcome-dependent runs do not count: a run may not count toward a statistic
 //      if the decision to make it, or the choice of the task set it is evaluated
 //      on, depended on outcomes the same statistic includes. SWE-rebench counts
-//      first runs only; its post-hoc hard subset is a suite of its own that counts
-//      only runs made after it was chosen (REBENCH_HARD17). A planned run, whose
+//      first runs only; its post-hoc subsets are suites of their own that count only
+//      runs made after they were chosen (REBENCH_HARD17, REBENCH_VARYING14). A
+//      run on a task of both counts in both. A planned run, whose
 //      trials per task were fixed in public before any of them ran
 //      (PLANNED_RUNS), is exempt from both: every planned trial counts in the
 //      suite it was planned for.
@@ -41,7 +42,8 @@ import { isVoid as fixtureVoid, partitionAll } from '../../harness/lib/render.mj
  * Post-hoc subsets: task sets chosen from earlier outcomes (records/SELECTION.md,
  * "Outcome-dependent runs"). `selectedBy` are the configurations whose runs up to
  * `definingRep` chose the tasks. A subset that is a suite of its own (`posthoc`)
- * counts only runs made on its tasks after those runs ended, and never those runs;
+ * counts only runs made on its tasks after those runs ended, or after `fixedAt`
+ * when the task list was published later than that, and never those runs;
  * its parent suite leaves such runs out. A flagged task set (`flaggedTaskSets`)
  * is only marked in the output, because no runs of its choosing configurations
  * were made on it afterwards and its rows stay in the suite.
@@ -55,6 +57,13 @@ export const REBENCH_HARD17 = {
     { arm: 'base-pi-fable', selectedBy: 'base-pi-fable-medium', rep: 1 },
     { arm: 'ext-pi-fable-sonnet-high', selectedBy: 'ext-pi-fable-medium-sonnet-high', rep: 1 },
   ],
+};
+/** The rule was fixed in issue #12 before the per-task results it reads were published. */
+export const REBENCH_VARYING14 = {
+  id: 'swe-rebench-varying14', parent: 'swe-rebench', tasksFile: 'tasks/sets/swe-rebench-varying14.json',
+  selectedBy: ['ext-pi-fable-medium-opus-high-r2', 'base-pi-fable-medium-r2', 'base-pi-r2'], definingRep: 5,
+  fixedAt: '2026-12-21T11:30:00Z',
+  selection: 'the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once',
 };
 export const HARD51_MIX = {
   id: 'hard51-mix-6', tasksFile: 'tasks/sets/hard51-mix-6.json', selectedBy: ['base-pi', 'base-pi-sonnet'], definingRep: 3,
@@ -103,11 +112,15 @@ export const SUITES = [
   },
   {
     id: 'swe-rebench', title: 'SWE-rebench', records: 'records/swe-rebench/results.jsonl', include: () => true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved',
-    firstRunOnly: true, subsets: [REBENCH_HARD17],
+    firstRunOnly: true, subsets: [REBENCH_HARD17, REBENCH_VARYING14],
   },
   {
     id: 'swe-rebench-hard17', title: 'SWE-rebench, post-hoc hard subset (17 tasks)', records: 'records/swe-rebench/results.jsonl', include: () => true,
     armsFile: 'harness/swebench/arms.json', outcome: 'resolved', posthoc: REBENCH_HARD17,
+  },
+  {
+    id: 'swe-rebench-varying14', title: 'SWE-rebench, post-hoc varying subset (14 tasks)', records: 'records/swe-rebench/results.jsonl', include: () => true,
+    armsFile: 'harness/swebench/arms.json', outcome: 'resolved', posthoc: REBENCH_VARYING14,
   },
   { id: 'long', title: 'Long tasks', records: 'records/long/results.jsonl', include: () => true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved' },
   { id: 'session', title: 'Vague requests and sessions', records: 'records/session/results.jsonl', include: () => true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved' },
@@ -233,14 +246,14 @@ export function firstRuns(rows) {
   return { first: rows.filter((r) => keep.has(r)), later: rows.filter((r) => !keep.has(r)) };
 }
 
-/** The task list is fixed, but the cutoff belongs to the supplied records. */
+/** The task list is fixed. The cutoff is the spec's `fixedAt`, or else the end of the choosing runs in the supplied records. */
 export function posthocSubset(spec, rows) {
   const file = JSON.parse(readFileSync(join(BENCH_ROOT, spec.tasksFile), 'utf8'));
   const defining = rows.filter((r) => spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep);
-  const chosenAt = defining.map((r) => r.ended_at).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1);
+  const chosenAt = spec.fixedAt ?? defining.map((r) => r.ended_at).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1);
   return { file, tasks: new Set(file.tasks), chosenAt };
 }
-/** Whether a run belongs to a post-hoc subset: on one of its tasks, started after the choosing runs ended, and not one of them. */
+/** Whether a run belongs to a post-hoc subset: on one of its tasks, started after the subset was chosen, and not one of the runs that chose it. */
 export const ownedBySubset = (spec, sub, r) => sub.tasks.has(taskOf(r)) && Date.parse(r.started_at) > Date.parse(sub.chosenAt)
   && !(spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep);
 
@@ -274,12 +287,10 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
   if (suite.subsets) {
     // Runs made on a post-hoc subset after it was chosen are counted there, not in the full suite,
     // unless they are planned trials of the full suite.
-    for (const spec of suite.subsets) {
-      const sub = posthocSubset(spec, chosen);
-      const moves = (x) => ownedBySubset(spec, sub, x) && !isPlanned(suite, x);
-      for (const r of considered.filter(moves)) outcomeDependent.push({ row: r, reason: 'on-subset', subset: spec.id });
-      considered = considered.filter((x) => !moves(x));
-    }
+    const subs = suite.subsets.map((spec) => ({ spec, sub: posthocSubset(spec, chosen) }));
+    const ownersOf = (x) => (isPlanned(suite, x) ? [] : subs.filter(({ spec, sub }) => ownedBySubset(spec, sub, x)).map(({ spec }) => spec.id));
+    for (const r of considered) { const subsets = ownersOf(r); if (subsets.length) outcomeDependent.push({ row: r, reason: 'on-subset', subsets }); }
+    considered = considered.filter((x) => !ownersOf(x).length);
   }
   if (suite.firstRunOnly) {
     // Full-suite statistics use the first run of each configuration on each task, and every planned trial.

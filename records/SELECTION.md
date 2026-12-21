@@ -7,7 +7,7 @@ The [leaderboard](../docs/leaderboard.md) uses [selection.mjs](../analysis/lib/s
 1. Count the latest grade of the first real attempt per run ID. Matching `started_at` and `ended_at` identify a session. Regrades must agree on `patch.sha256`. Skip infrastructure failures with no model output, cost or change. An ID with no real attempt contributes nothing.
 2. Exclude rows with a non-null `void`. On HARD-51 this removes `base-pi` on `openlibrary-53d376b1` r2 and r3 and `openlibrary-6e889f4a` r2, plus `ext-pi` on `navidrome-874b17b8` r2. ProgramBench excludes Sonnet → Opus on dupl r1. SWE-rebench excludes three planned trials that a provider limit cut off: Fable medium on `hermes-webui-1818` r2 and `azure-search-openai-demo-3025` r3, and Fable medium → Opus on `azure-search-openai-demo-3025` r3.
 3. Count failures. Empty patches fail. Timeouts retain the grade of the final patch. All six HARD-51 timeouts passed, as did seven of nine on SWE-rebench. Fable high timed out and failed on `pygraphistry-1277` in the hard subset.
-4. Exclude runs selected using outcomes in the same statistic. The 44-task SWE-rebench suite counts the first run per task unless a public plan specified repeats in advance. Its [17-task subset](../tasks/sets/swe-rebench-hard17.json) counts only runs after selection and has no ranking.
+4. Exclude runs selected using outcomes in the same statistic. The 44-task SWE-rebench suite counts the first run per task unless a public plan specified repeats in advance. Its [17-task](../tasks/sets/swe-rebench-hard17.json) and [14-task](../tasks/sets/swe-rebench-varying14.json) subsets count only runs after selection and have no ranking.
 5. Keep runs regardless of Pi version, commit or working tree status. Fixtures exclude superseded skill, environment and prompt versions.
 
 ### Planned trials
@@ -15,6 +15,12 @@ The [leaderboard](../docs/leaderboard.md) uses [selection.mjs](../analysis/lib/s
 A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number falls within the plan and it started after publication. Count it in the full suite and any applicable subset selected earlier. For duplicate baselines, match the pair's plan. Unplanned pairs use unplanned baselines.
 
 [Issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) registered `swe-rebench-r2` on December 8, 2026 at 17:39 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2` and `base-pi-r2`.
+
+### Tasks whose outcome varies
+
+The [14-task subset](../tasks/sets/swe-rebench-varying14.json) holds the tasks that the counted `swe-rebench-r2` trials resolved at least once and failed at least once. They resolved 20 of the other 30 tasks every time and 10 never. [Issue #12](https://github.com/josemanosalvas/orchestrator-bench/issues/12) fixed this rule before the per-task results were published.
+
+Only runs started after December 21, 2026 at 11:30 UTC count, and the `swe-rebench-r2` trials never do. Compare a pair with baselines run on the subset after that time. Seven tasks are also in the 17-task subset, and a run on one of them counts in both.
 
 ## Per table
 
