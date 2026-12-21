@@ -48,7 +48,7 @@ PLAN_EXECUTE_SBP_ROOT=~/.cache/sbp/swe-rebench node swebench/sbp.mjs run-pi --ar
 
 To compare configurations at about a third of the cost, run the [14 tasks whose outcome varies](../../tasks/sets/swe-rebench-varying14.json), baselines included. These results are [not ranked](../../records/SELECTION.md#tasks-whose-outcome-varies).
 
-Runs record `benchmark.name` from the task directory: `swe-rebench` when it holds `task.harbor.toml`, `orchestrator-bench-long` for `tasks/long` and `swebench-pro-v2` otherwise. Name SWE-rebench run IDs `sbp-reb-*` by convention. Only the publisher's relabelling of older rows, which the runner had labelled `swebench-pro-v2`, keys on the prefix.
+Runs record `benchmark.name` from the task directory: `swe-rebench` when it holds `task.harbor.toml`, `orchestrator-bench-long` for `tasks/long` and `swebench-pro-v2` otherwise. Name SWE-rebench run IDs `sbp-reb-*` by convention. For rows the runner labelled `swebench-pro-v2`, the publisher corrects the label from the [task list](../../tasks/sets/swe-rebench.json).
 
 | Suite | Results file | Runner and `--out` |
 |---|---|---|

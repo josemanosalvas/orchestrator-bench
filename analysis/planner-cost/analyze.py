@@ -18,8 +18,6 @@ import argparse, collections, csv, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRICES = json.load(open(os.path.join(HERE, '../../harness/swebench/prices.json')))['models']
-# gpt-6.3-astra has no entry; its per-call costs match the gpt-6.2-astra rates (checked below for every call).
-PRICES.setdefault('gpt-6.3-astra', PRICES['gpt-6.2-astra'])
 
 
 def token_costs(model, u):

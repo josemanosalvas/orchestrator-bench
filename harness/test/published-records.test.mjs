@@ -46,9 +46,10 @@ test('run-record suites: every source line once, in order, rows in equal rows ou
     const m = manifestFor(f);
     assert.equal(m.rows_in, m.rows_out, f);
     assert.equal(m.sources.reduce((k, x) => k + x.rows, 0), recs.length, f);
-    assert.deepEqual(recs.map((r) => r.provenance.machine), m.sources.flatMap((x) => Array(x.rows).fill(x.machine)), `${f}: sources in order`);
-    for (const { machine } of m.sources) {
-      const lines = recs.filter((r) => r.provenance.machine === machine).map((r) => r.provenance.line);
+    const sourceOf = (machine, path) => `${machine} ${path}`;
+    assert.deepEqual(recs.map((r) => sourceOf(r.provenance.machine, r.provenance.source)), m.sources.flatMap((x) => Array(x.rows).fill(sourceOf(x.machine, x.path))), `${f}: sources in order`);
+    for (const { machine, path } of m.sources) {
+      const lines = recs.filter((r) => r.provenance.machine === machine && r.provenance.source === path).map((r) => r.provenance.line);
       assert.deepEqual(lines, [...lines].sort((a, b) => a - b), `${f}: source order`);
       assert.equal(new Set(lines).size, lines.length, `${f}: each line once`);
     }

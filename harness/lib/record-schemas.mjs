@@ -152,8 +152,9 @@ const LOOP = {
     seen: { arr: { obj: { phase: 'str', model: 'str', thinking: 'str', calls: C } } },
   },
 };
-// Prompt section hashes (12 hex). `cwd` is dropped on publication (see records/README.md).
-const SECTIONS = { obj: { preamble: 'hash12', tools: 'hash12', rules: 'hash12', docs: 'hash12' }, opt: { plan_execute_protocol: 'hash12' } };
+// Prompt section hashes (12 hex). `cwd` is dropped on publication (see records/README.md). Pi 1.10 added
+// `model`: the running model's name, id and provider.
+const SECTIONS = { obj: { preamble: 'hash12', tools: 'hash12', rules: 'hash12', docs: 'hash12' }, opt: { model: 'hash12', plan_execute_protocol: 'hash12' } };
 const PROMPT = {
   obj: {
     sections: SECTIONS, tools: { arr: 'str' },
