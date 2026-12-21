@@ -79,7 +79,7 @@ From December 19 to 21 we used Pi 1.10.0, harness `ffb17dc` with a clean tree, e
 
 Seven Claude attempts failed the read-only check because the harness classed one of the planner's shell commands as able to change files: three with the default prompt, four in the control and none with the lean prompt. They count. No Claude attempt timed out or hit a usage limit. The 226 attempts cost $104.32.
 
-Intervals resample tasks 10,000 times. The four tests on the 32 tasks are not corrected for multiple comparisons.
+Intervals resample tasks 10,000 times. The four tests on the 32 tasks are not corrected for multiple comparisons. The [comparison command](../../../analysis/README.md#compare-two-settings) recomputes the Claude comparisons from [runs-claude.csv](runs-claude.csv); the 17-task table also needs the [published records](../../../records/swe-rebench/results.jsonl). Its intervals can differ from these by a point.
 
 The Codex usage limit ended 14 further attempts: cpp-linter-hooks #206 on the second attempt, all 12 of the first try at a third, and one rerun. The harness voided them and we reran each task until it finished. The voided attempts cost $0.52 and appear in no table. The 36 counted lean attempts cost $14.37 and the five MemPalace repeats $1.56.
 
