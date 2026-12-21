@@ -15,10 +15,11 @@
 // workspaces/ directory (a copy of that machine's evals home). The machines are
 // told apart by content, never by name: machine A is the one whose workspaces/
 // holds all five result files (sbp-, reb-, long-, session-, pb-results.jsonl);
-// machine B is the one whose workspaces/ holds h2h/results-h2h.jsonl.
+// machine B is the one whose workspaces/ holds h2h/results-h2h.jsonl; machine C,
+// a contributor's, is the one whose only result file is reb-results.jsonl.
 //
 // What it writes (records/README.md describes every field and transformation):
-//   records/<suite>/results.jsonl         every raw row, in source order, transformed
+//   records/<suite>/results.jsonl         every raw row, in source order (RUN_SOURCES), transformed
 //   records/judging/<council>.jsonl       one row per blind-judge judgement, scores only
 //   analysis/model-selector-routing/results/calls.jsonl and the study's numeric outputs
 //   <output>.manifest.json                per output: sources and their sha256, row
@@ -43,7 +44,7 @@ import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.1.0';
+export const SCRIPT_VERSION = '1.2.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -57,8 +58,9 @@ const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
 
 const A_FILES = ['sbp-results.jsonl', 'reb-results.jsonl', 'long-results.jsonl', 'session-results.jsonl', 'pb-results.jsonl'];
 const B_FILE = join('h2h', 'results-h2h.jsonl');
+const C_FILE = 'reb-results.jsonl';
 
-/** { A, B }: the workspaces/ directory of each machine in the archive (B may be null). */
+/** { A, B, C }: the workspaces/ directory of each machine in the archive (B and C may be null). */
 export function locateMachines(artifacts) {
   const raw = join(artifacts, 'raw');
   if (!existsSync(raw)) throw new Error(`${artifacts}: no raw/ directory; is this the archive?`);
@@ -67,9 +69,11 @@ export function locateMachines(artifacts) {
     .map((d) => join(raw, d.name, 'workspaces'));
   const a = ws.filter((w) => A_FILES.every((f) => existsSync(join(w, f))));
   const b = ws.filter((w) => existsSync(join(w, B_FILE)));
+  const c = ws.filter((w) => !b.includes(w) && A_FILES.filter((f) => existsSync(join(w, f))).join() === C_FILE);
   if (a.length !== 1) throw new Error(`expected exactly one machine with ${A_FILES.join(', ')} in raw/*/workspaces, found ${a.length}`);
   if (b.length > 1) throw new Error(`expected at most one machine with ${B_FILE} in raw/*/workspaces, found ${b.length}`);
-  return { A: a[0], B: b[0] ?? null };
+  if (c.length > 1) throw new Error(`expected at most one machine with ${C_FILE} as its only result file in raw/*/workspaces, found ${c.length}`);
+  return { A: a[0], B: b[0] ?? null, C: c[0] ?? null };
 }
 
 // --- transformations ----------------------------------------------------------
@@ -113,13 +117,15 @@ export const TRANSFORMS = {
 };
 
 /** Applied to every published run record, last. */
-export const PROVENANCE_RULE = 'Append provenance: the source machine (A or B) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.';
+export const PROVENANCE_RULE = 'Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.';
 
 // --- sources ------------------------------------------------------------------
 
+/** Sources with the same `out` are published into one file, in this order. */
 export const RUN_SOURCES = [
   { suite: 'swebench-pro', machine: 'A', path: 'sbp-results.jsonl', out: 'records/swebench-pro/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'], hard51: true },
   { suite: 'swe-rebench', machine: 'A', path: 'reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench'] },
+  { suite: 'swe-rebench', machine: 'C', path: 'reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench'] },
   { suite: 'long', machine: 'A', path: 'long-results.jsonl', out: 'records/long/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-long'] },
   { suite: 'session', machine: 'A', path: 'session-results.jsonl', out: 'records/session/results.jsonl', schema: SBP_SESSION, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'] },
   { suite: 'programbench', machine: 'A', path: 'pb-results.jsonl', out: 'records/programbench/results.jsonl', schema: PB_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'] },
@@ -208,6 +214,28 @@ export function publishRunFile(src, buf, { machine = src.machine, hard51 } = {})
       by_status: Object.fromEntries(Object.entries(status).sort()),
       ...(hard51 ? { hard51_rows: records.filter((r) => r.hard51).length } : {}),
     },
+  };
+}
+
+const sumKeys = (objects) => {
+  const out = {};
+  for (const o of objects) for (const [k, n] of Object.entries(o)) out[k] = (out[k] ?? 0) + n;
+  return out;
+};
+
+/**
+ * Joins the published run-record files of one suite, in order. A run id belongs to one source:
+ * occurrences are counted per source, so an id in two of them is a problem.
+ */
+export function mergeRunFiles(parts) {
+  const ids = parts.flatMap((p) => [...new Set(p.records.map((r) => r.run_id))]);
+  const problems = ids.filter((id, i) => ids.indexOf(id) !== i).map((id) => `run_id ${id} is in more than one source`);
+  const { run_ids, run_ids_with_several_rows, ...rest } = sumKeys(parts.map(({ counts: { by_status, ...numbers } }) => numbers));
+  const by_status = Object.fromEntries(Object.entries(sumKeys(parts.map((p) => p.counts.by_status))).sort());
+  return {
+    records: parts.flatMap((p) => p.records), problems,
+    transformations: parts[0].transformations.map((t, i) => ({ ...t, rows: parts.reduce((n, p) => n + p.transformations[i].rows, 0) })),
+    counts: { run_ids, run_ids_with_several_rows, by_status, ...rest },
   };
 }
 
@@ -338,7 +366,7 @@ const manifestPath = (out) => out.replace(/\.(jsonl|json|csv)$/, '') + '.manifes
  * Nothing is written here.
  */
 export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}) {
-  const { A, B } = locateMachines(artifacts);
+  const machines = locateMachines(artifacts); const { A } = machines;
   const files = new Map(); const problems = []; const summary = [];
   const hard51 = new Set(hard51Tasks ?? JSON.parse(readFileSync(join(BENCH_ROOT, 'tasks', 'sets', 'hard-51.json'), 'utf8')).tasks);
   const check = (out, records, validate) => {
@@ -352,21 +380,25 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
     files.set(manifestPath(out), JSON.stringify(man, null, 2) + '\n');
   };
 
-  for (const src of RUN_SOURCES) {
-    const dir = src.machine === 'A' ? A : B;
-    if (!dir) { if (src.optional) continue; throw new Error(`no machine ${src.machine} for ${src.path}`); }
-    const file = join(dir, src.path);
-    if (!existsSync(file)) { if (src.optional) continue; throw new Error(`missing ${src.path} on machine ${src.machine}`); }
-    const buf = readFileSync(file);
-    const res = publishRunFile(src, buf, { hard51: src.hard51 ? hard51 : null });
-    problems.push(...res.problems);
-    check(src.out, res.records, src.schema === RESULT_SCHEMA ? validateResult : validateRecord);
-    const text = jsonl(res.records);
-    emit(src.out, text, manifest(src.out, text, {
-      sources: [sourceInfo(src.machine, src.path, buf, res.records.length)], rowsIn: res.records.length, rowsOut: res.records.length,
-      transformations: res.transformations, counts: res.counts,
-    }));
-    summary.push({ out: src.out, rows: res.records.length, bytes: Buffer.byteLength(text), by_status: res.counts.by_status });
+  for (const out of new Set(RUN_SOURCES.map((s) => s.out))) {
+    const parts = [];
+    for (const src of RUN_SOURCES.filter((s) => s.out === out)) {
+      const dir = machines[src.machine];
+      if (!dir) { if (src.optional) continue; throw new Error(`no machine ${src.machine} for ${src.path}`); }
+      const file = join(dir, src.path);
+      if (!existsSync(file)) { if (src.optional) continue; throw new Error(`missing ${src.path} on machine ${src.machine}`); }
+      const buf = readFileSync(file);
+      const res = publishRunFile(src, buf, { hard51: src.hard51 ? hard51 : null });
+      problems.push(...res.problems);
+      check(out, res.records, src.schema === RESULT_SCHEMA ? validateResult : validateRecord);
+      parts.push({ res, info: sourceInfo(src.machine, src.path, buf, res.records.length) });
+    }
+    if (!parts.length) continue;
+    const { records, transformations, counts, problems: merging } = mergeRunFiles(parts.map((p) => p.res));
+    problems.push(...merging.map((p) => `${out}: ${p}`));
+    const text = jsonl(records);
+    emit(out, text, manifest(out, text, { sources: parts.map((p) => p.info), rowsIn: records.length, rowsOut: records.length, transformations, counts }));
+    summary.push({ out, rows: records.length, bytes: Buffer.byteLength(text), by_status: counts.by_status });
   }
 
   for (const c of COUNCILS) {

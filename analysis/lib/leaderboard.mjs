@@ -328,7 +328,7 @@ function setAsideText(s) {
   const c = setAsideCounts(s); const od = c.outcome_dependent;
   const sub = s.suite.subsets?.[0]; const ph = s.suite.posthoc;
   const parts = [
-    c.regrade_rows ? `${c.regrade_rows} earlier grade${c.regrade_rows === 1 ? '' : 's'} of the same patch${c.regrade_rows_with_another_void_verdict ? ` (the revised classifier changed ${c.regrade_rows_with_another_void_verdict} void decisions)` : ''}` : null,
+    c.regrade_rows ? `${c.regrade_rows} earlier grade${c.regrade_rows === 1 ? '' : 's'} of the same patch${c.regrade_rows_with_another_void_verdict ? ` (the re-grade changed ${c.regrade_rows_with_another_void_verdict} void decisions)` : ''}` : null,
     c.infrastructure_failures ? `${c.infrastructure_failures} infrastructure failure${c.infrastructure_failures === 1 ? '' : 's'} (no model output, zero cost, no change), replaced by a later run under the same id` : null,
     c.reruns_after_attempt ? `${c.reruns_after_attempt} real attempt${c.reruns_after_attempt === 1 ? '' : 's'} under an ID already used for a real attempt` : null,
     od.on_posthoc_subset ? `${od.on_posthoc_subset} runs made on the post-hoc subset after it was chosen, counted in \`${sub.id}\` instead` : null,

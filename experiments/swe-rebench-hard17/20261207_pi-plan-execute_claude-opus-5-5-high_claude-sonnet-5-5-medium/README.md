@@ -33,6 +33,8 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 No shared judged sets.
 
+- baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high
+
 ### Against the executor alone
 
 No match for claude-sonnet-5-5 at medium, alone, in pi. No single-model configuration of claude-sonnet-5-5 at medium in pi ran in this suite.

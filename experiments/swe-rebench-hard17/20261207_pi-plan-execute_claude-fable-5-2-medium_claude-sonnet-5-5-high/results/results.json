@@ -434,7 +434,9 @@
         "tasks": 17
       },
       "judged": [],
-      "notes": []
+      "notes": [
+        "baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-fable-5-2-medium"
+      ]
     },
     {
       "suite": "swe-rebench-hard17",

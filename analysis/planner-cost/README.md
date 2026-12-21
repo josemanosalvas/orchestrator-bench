@@ -21,7 +21,7 @@ Planner cost by token type, pooled over every run of each planner:
 | Opus 5.5 high | 330 | 44% | 11% | 45% | 24% |
 | Fable 5.2 medium | 51 | 53% | 3% | 44% | 15% |
 
-[All 29 configurations](results/phases.csv) cover 521 runs: the counted Pi pair runs of the [leaderboard](../../docs/leaderboard.md) and the Astra runs of the [December 13](../../docs/reports/2026-12-13-astra-pilot/README.md) and [December 19](../../docs/reports/2026-12-19-astra-executors/README.md) reports. Ten HARD-51 runs lacked matching telemetry. T3 skill and Antigravity pairs record no per-call telemetry. Reasoning counts are the ones Pi reports.
+[All 29 configurations](results/phases.csv) cover 521 runs: the counted Pi pair runs of the [leaderboard](../../docs/leaderboard.md) and the Astra runs of the [December 13](../../docs/reports/2026-12-13-astra-pilot/README.md) and [December 19](../../docs/reports/2026-12-19-astra-executors/README.md) reports. Ten HARD-51 runs lacked matching telemetry. The pair runs of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) came later and are not covered: their telemetry stays with the contributor. T3 skill and Antigravity pairs record no per-call telemetry. Reasoning counts are the ones Pi reports.
 
 ## Reproduce
 

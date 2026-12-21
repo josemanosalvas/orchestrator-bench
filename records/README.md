@@ -20,7 +20,7 @@ ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mj
 | Directory | Schema | Rows | Run ids | Tasks | Status of every row | Source |
 |---|---|---|---|---|---|---|
 | `swebench-pro/` | `sbp-result@1` | 1542 | 689 (656 HARD-51) | 54 | 1172 resolved, 261 unresolved, 109 void | A `sbp-results.jsonl` |
-| `swe-rebench/` | `sbp-result@1` | 297 | 297 | 44 | 94 resolved, 203 unresolved | A `reb-results.jsonl` |
+| `swe-rebench/` | `sbp-result@1` | 1110 | 957 | 44 | 505 resolved, 602 unresolved, 3 void | A `reb-results.jsonl` (297 rows), then C `reb-results.jsonl` (813) |
 | `long/` | `sbp-result@1` | 127 | 126 | 6 | 126 resolved, 1 unresolved | A `long-results.jsonl` |
 | `session/` | `sbp-session@1` | 102 | 102 | 9 | 102 resolved | A `session-results.jsonl` |
 | `programbench/` | `pb-result@1` | 18 | 16 | 3 | 3 resolved, 12 unresolved, 3 void | A `pb-results.jsonl` |
@@ -28,13 +28,15 @@ ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mj
 | `fixtures/2026-11-29/` | `result@1` | 100 | 100 | | committed earlier; see `docs/reports/2026-11-29-fixture-study/` | |
 | `judging/<council>.jsonl` | `judgement@1` | 622 | | | see [Judging](#judging) | A council state |
 
-Filter out non-null `void` values even when `resolved` is true. ProgramBench preserves the raw verdict. Evaluation access voided 109 SWE-bench Pro rows, two ProgramBench rows and two h2h rows. Host network use voided one ProgramBench row.
+Filter out non-null `void` values even when `resolved` is true. ProgramBench preserves the raw verdict. Evaluation access voided 109 SWE-bench Pro rows, two ProgramBench rows and two h2h rows. Host network use voided one ProgramBench row. A provider rate limit cut off the three void SWE-rebench runs.
 
 The 69 SWE-bench Pro rows with `hard51: false` cover 33 pilot IDs outside the leaderboard. The [routing study](../analysis/model-selector-routing/README.md) publishes selector calls separately.
 
-### Machines A and B
+### Machines A, B and C
 
 Archive paths use `raw/<A>/` for the five suite result files and judging state, and `raw/<B>/` for fixtures. The 11 other result files on B contain earlier grades of the same 100 fixture runs and one smoke test.
+
+C is the contributor's machine of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2). `raw/<C>/` holds the results file attached there on December 20, 2026, already scrubbed. The contributor keeps the patches and transcripts.
 
 The h2h file contains 36 distinct runs across four fixtures, three arms and three repeats. We inferred the arms from `variant`, so they have no leaderboard entry.
 
@@ -57,7 +59,7 @@ The [record schemas](../harness/lib/record-schemas.mjs) and [fixture schema](../
 | `task`, `repo` | The upstream instance id and its repository. These are public identifiers, not task text. |
 | `hard51` | Whether the task is one of the 51 in `tasks/sets/hard-51.json`. The publisher checks this flag against that file. |
 | `arm` | The configuration that ran. Every arm is defined in `harness/config/arms.json` or `harness/swebench/arms.json`. |
-| `rep` | The repeat number, 1 to 4. |
+| `rep` | The repeat number, 1 to 5. |
 | `graded_at`, `started_at`, `ended_at`, `wall_clock_ms` | When the run was graded, started and ended, and how long it took. |
 | `resolved` | The replay passed and the run is not void. |
 | `void` | `null`, or the reason the run does not count (see above). |
@@ -67,9 +69,9 @@ The [record schemas](../harness/lib/record-schemas.mjs) and [fixture schema](../
 | `rules` | Transcript rule counts: tool calls, blocked calls, edits, handoffs, accesses to evaluation internals by phase, reads outside the run directory, web calls. `protocol` is present for arms that run the plan-execute protocol, with `pass`. |
 | `usage` | Token counts and cost estimate per (provider, model, phase), with `price_table`. `price_assumed: true` with `cost_basis_missing: ["cache_write"]` marks the Antigravity arms (`ref-agy*`), whose logs do not report cache writes. |
 | `inputs` | Whether the final message, the event log and the usage log were available to the grader. |
-| `runner` | `harness: "pi"`: the exit reason, the error if any, `ended_on` when the session's last reply was a provider error (`provider-limit` or `provider-error`; absent from records published so far), model ids, search tools, the prompt's section hashes and tool list, and the loop summary (segments, transitions, plan fingerprints). `harness: "t3"`: thread and run counts, log coverage, models seen, and mismatches. |
+| `runner` | `harness: "pi"`: the exit reason, the error if any, `ended_on` when the session's last reply was a provider error (`provider-limit` or `provider-error`; so far only on the three void SWE-rebench rows), model ids, search tools, the prompt's section hashes and tool list, and the loop summary (segments, transitions, plan fingerprints). `harness: "t3"`: thread and run counts, log coverage, models seen, and mismatches. |
 | `variant` (optional) | `{arm, bash_guard, planner_prompt, executor_prompt, prompt_version, env_version, reported}`. Prompts appear only as `custom` plus sha256. |
-| `versions` (optional) | Two layouts, never mixed. Combined (every record published so far): `repo: {commit, dirty}` and the `pi` / `t3` / `antigravity` program versions. Split (what the runner writes now): `harness` and `extension` (below) and the program versions, `null` for a program that is not installed. See below. |
+| `versions` (optional) | Two layouts, never mixed. Combined (every record from A and B): `repo: {commit, dirty}` and the `pi` / `t3` / `antigravity` program versions. Split (records from C, and what the runner writes now): `harness` and `extension` (below) and the program versions, `null` for a program that is not installed. See below. |
 | `regraded` (optional) | A short note on a manual regrade (one row in `long/`). |
 | `provenance` | Added on publication; see below. |
 
@@ -91,7 +93,7 @@ Before the repository split, `versions.repo` identified the combined harness and
 | Suite | Dirty | Clean | No `versions` |
 |---|---|---|---|
 | swebench-pro | 1442 | 85 | 15 |
-| swe-rebench | 256 | 41 | 0 |
+| swe-rebench | 256 | 854 | 0 |
 | long | 101 | 26 | 0 |
 | session | 56 | 46 | 0 |
 | programbench | 18 | 0 | 0 |
@@ -128,7 +130,7 @@ See `harness/lib/result-schema.mjs` and `docs/reports/2026-11-29-fixture-study/`
 
 | Field | Meaning |
 |---|---|
-| `machine` | `A` or `B` (see above). |
+| `machine` | `A`, `B` or `C` (see above). |
 | `source` | The source file, relative to that machine's `workspaces/`. |
 | `line` | The 1-based line number in the source file. |
 | `raw_sha256` | The sha256 of the raw line's bytes, so a holder of the archive can match the published row to its original line. |
@@ -141,8 +143,8 @@ See `harness/lib/result-schema.mjs` and `docs/reports/2026-11-29-fixture-study/`
 | Name | Applies to | What it does | Rows changed |
 |---|---|---|---|
 | `drop-runner-thread` | rows with `runner.harness: "t3"` | Deletes `runner.thread`, a 12-hex-character prefix of the sha256 of a T3 thread id. Anyone holding a thread id could use it to confirm which run it was, and nothing uses it. | 17 swebench-pro, 37 long, 12 session |
-| `drop-prompt-cwd-hash` | rows with `harness: "pi"` | Deletes `runner.prompt.sections.cwd`, and any `cwd` in `runner.prompt.updates[].sections`. This is a hash of the system-prompt section that states the absolute run directory under the home directory. The run directory is derived from the public run id, so the hash could be used to confirm a guessed user name. The other section hashes are kept. | 1525 swebench-pro, 297 swe-rebench, 90 long, 90 session, 18 programbench, 36 h2h |
-| `relabel-swe-rebench` | `reb-results.jsonl` rows with run id `sbp-reb-*` and benchmark `{name: "swebench-pro-v2", commit: null}` | Sets `benchmark.name` to `swe-rebench`. The runner had written the SWE-bench Pro label on these SWE-rebench tasks. `commit` stays `null` because the task source has no version. The original value is kept in `provenance.original.benchmark`. | 297 |
+| `drop-prompt-cwd-hash` | rows with `harness: "pi"` | Deletes `runner.prompt.sections.cwd`, and any `cwd` in `runner.prompt.updates[].sections`. This is a hash of the system-prompt section that states the absolute run directory under the home directory. The run directory is derived from the public run id, so the hash could be used to confirm a guessed user name. The other section hashes are kept. | 1525 swebench-pro, 1110 swe-rebench, 90 long, 90 session, 18 programbench, 36 h2h |
+| `relabel-swe-rebench` | `reb-results.jsonl` rows with run id `sbp-reb-*` and benchmark `{name: "swebench-pro-v2", commit: null}` | Sets `benchmark.name` to `swe-rebench`. The runner had written the SWE-bench Pro label on these SWE-rebench tasks. `commit` stays `null` because the task source has no version. The original value is kept in `provenance.original.benchmark`. | 1110 |
 | `relabel-long` | `long-results.jsonl` rows with run id `sbp-long-*` and `benchmark.name: "swebench-pro-v2"` | Sets `benchmark.name` to `orchestrator-bench-long`. These are this benchmark's own long tasks (`tasks/long/`), not SWE-bench Pro tasks. `commit` stays as written: the long-tasks repository's commit. The original value is kept in `provenance.original.benchmark`. Added in script version 1.1.0. | 127 |
 | `add-provenance` | every run record | Adds `provenance`. | all |
 | `judgement-scores-only` | council state → `judging/` | See [Judging](#judging). | 622 |

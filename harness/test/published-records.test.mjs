@@ -45,10 +45,13 @@ test('run-record suites: every source line once, in order, rows in equal rows ou
     const recs = readJsonl(join(BENCH_ROOT, f), { strict: true });
     const m = manifestFor(f);
     assert.equal(m.rows_in, m.rows_out, f);
-    assert.equal(m.sources[0].rows, recs.length, f);
-    const lines = recs.map((r) => r.provenance.line);
-    assert.deepEqual(lines, [...lines].sort((a, b) => a - b), `${f}: source order`);
-    assert.equal(new Set(lines).size, lines.length, `${f}: each line once`);
+    assert.equal(m.sources.reduce((k, x) => k + x.rows, 0), recs.length, f);
+    assert.deepEqual(recs.map((r) => r.provenance.machine), m.sources.flatMap((x) => Array(x.rows).fill(x.machine)), `${f}: sources in order`);
+    for (const { machine } of m.sources) {
+      const lines = recs.filter((r) => r.provenance.machine === machine).map((r) => r.provenance.line);
+      assert.deepEqual(lines, [...lines].sort((a, b) => a - b), `${f}: source order`);
+      assert.equal(new Set(lines).size, lines.length, `${f}: each line once`);
+    }
     const n = new Map();
     for (const r of recs) {
       n.set(r.run_id, (n.get(r.run_id) ?? 0) + 1);
