@@ -26,7 +26,7 @@ ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mj
 | `programbench/` | `pb-result@1` | 18 | 16 | 3 | 3 resolved, 12 unresolved, 3 void | A `pb-results.jsonl` |
 | `fixtures/2026-11-29-h2h/` | `result@1` | 36 | 36 | 4 | 34 pass, 2 void | B `h2h/results-h2h.jsonl` |
 | `fixtures/2026-11-29/` | `result@1` | 100 | 100 | | committed earlier; see `docs/reports/2026-11-29-fixture-study/` | |
-| `judging/<council>.jsonl` | `judgement@1` | 622 | | | see [Judging](#judging) | A council state |
+| `judging/<council>.jsonl` | `judgement@1` | 850 | | | see [Judging](#judging) | A council state |
 
 Filter out non-null `void` values even when `resolved` is true. ProgramBench preserves the raw verdict. Evaluation access voided 109 SWE-bench Pro rows, two ProgramBench rows and two h2h rows. Host network use voided one ProgramBench row. A provider limit cut off the nine void SWE-rebench runs.
 
@@ -34,7 +34,7 @@ The 69 SWE-bench Pro rows with `hard51: false` cover 33 pilot IDs outside the le
 
 ### Machines A, B and C
 
-Archive paths use `raw/<A>/` for the five suite result files and judging state, and `raw/<B>/` for fixtures. The 11 other result files on B contain earlier grades of the same 100 fixture runs and one smoke test. `hard17/reb-results.jsonl` holds the Astra 6.3 runs of December 19–21, 2026, made on A after `raw/<A>/` was copied and kept in a directory of its own.
+Archive paths use `raw/<A>/` for the five suite result files and judging state, and `raw/<B>/` for fixtures. The 11 other result files on B contain earlier grades of the same 100 fixture runs and one smoke test. `hard17/reb-results.jsonl` holds the Astra 6.3 runs of December 19–21, 2026, made on A after `raw/<A>/` was copied and kept in a directory of its own. The same directory holds the `swe-rebench-settings` panel of December 21.
 
 C is the contributor's machine of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2). `raw/<C>/` holds the results file attached there on December 20, 2026, already scrubbed. The contributor keeps the patches and transcripts.
 
@@ -148,7 +148,7 @@ See `harness/lib/result-schema.mjs` and `docs/reports/2026-11-29-fixture-study/`
 | `price-from-pi` | `reb-results.jsonl` usage rows of a model the run's price table did not list, now in [prices.json](../harness/swebench/prices.json) | Sets the null `cost_usd_est` to `reported_cost_usd`, which Pi summed per request at the same rates, fills `price_key`, empties `cost_basis_missing` and sets the run's total. The 41 rows use Astra 6.3. Added in script version 1.3.0. | 41 |
 | `relabel-long` | `long-results.jsonl` rows with run id `sbp-long-*` and `benchmark.name: "swebench-pro-v2"` | Sets `benchmark.name` to `orchestrator-bench-long`. These are this benchmark's own long tasks (`tasks/long/`), not SWE-bench Pro tasks. `commit` stays as written: the long-tasks repository's commit. The original value is kept in `provenance.original.benchmark`. Added in script version 1.1.0. | 127 |
 | `add-provenance` | every run record | Adds `provenance`. | all |
-| `judgement-scores-only` | council state → `judging/` | See [Judging](#judging). | 622 |
+| `judgement-scores-only` | council state → `judging/` | See [Judging](#judging). | 850 |
 | `hash-selector-text` | selector calls | Replaces the selector's free-text answer with `text_sha256` and `text_chars`. | 966 |
 | `copy` | selector curves and judged table | Copies the files byte for byte. They are numeric. | |
 
@@ -179,6 +179,9 @@ Each [panel](../analysis/judging/README.md) writes one row per set, order and ju
 | `swe-rebench` | 18 | 2 | opus, neon | no | 72 (72) |
 | `swebench-pro-thinking-screen` | 15 | 2 | opus, neon | no | 60 (60) |
 | `long-vague-session` (rounds r1–r4) | 60 | 1 | opus, sol, neon | no | 138 (84) |
+| `swe-rebench-settings` | 38 | 2 | astra, opus, neon | no | 228 (228) |
+
+In `swe-rebench-settings` the judges ranked the patches and gave no scores, so `rubric.criteria` is empty and every `scores` is `null`. A candidate's `arm` is its setting: `lean`, `default`, `neon`, or `solo` for the planner alone. The set id starts with the pair: `opus`, `fable` or `astra`. Most of its `run_id` values are not in `records/`: they are in the [run lists](../docs/reports/2026-12-19-astra-lean-planner/README.md#method) of the report that describes these exploratory runs.
 
 Fields of `orchestrator-bench/judgement@1`:
 
@@ -191,7 +194,7 @@ Fields of `orchestrator-bench/judgement@1`:
 - `done`, `valid`.
 - `attempts[]`: `{outcome, protocol, parts, tool_calls, at}`.
 - `accepted`: `{attempt, outcome, reply_sha256, reply_chars, usage}`, or `null`.
-- `candidates[]`: `{label, arm, run_id, scores, rank, reason_chars, reason_sha256}`. `scores` are integers from 0 to 10 for `correctness`, `scope`, `fit`, `readability`, `tests`, `overall`, and `completeness` in the long council only.
+- `candidates[]`: `{label, arm, run_id, scores, rank, reason_chars, reason_sha256}`. `scores` are integers from 0 to 10 for `correctness`, `scope`, `fit`, `readability`, `tests`, `overall`, and `completeness` in the long council only. They are `null` where the judges only ranked.
 - `provenance`: the council key and state file, each with its sha256.
 
 ## Counts the reports rely on

@@ -1,0 +1,48 @@
+{
+  "schema": "orchestrator-bench/publish-manifest@1",
+  "output": "records/judging/swe-rebench-settings.jsonl",
+  "output_sha256": "f3f614dbcb773d8f27596711dbe9b0529ef7ce5e45ee002e847764dba705c42b",
+  "output_bytes": 462249,
+  "sources": [
+    {
+      "machine": "A",
+      "path": "workspaces/sbp-council-settings/rubric.py",
+      "sha256": "f761e10509f0c702815265824f91fe34f80c8afdd318c32c916cf929041ff454",
+      "bytes": 1201
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/sbp-council-settings/key/sets-key.json",
+      "sha256": "7f1c8162fed719c5db0a5185b307a3159944b2aaff35e7a9d2414cd6037b506c",
+      "bytes": 38946
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/sbp-council-settings/key/full.json",
+      "sha256": "15bfcfec26284381075118021430202e260976f756dd57adb57c76b18218b6b3",
+      "bytes": 365868,
+      "rows": 228
+    }
+  ],
+  "rows_in": 228,
+  "rows_out": 228,
+  "script": {
+    "path": "harness/scripts/publish-records.mjs",
+    "version": "1.4.0"
+  },
+  "transformations": [
+    {
+      "name": "judgement-scores-only",
+      "rule": "One record per judgement (set x order x judge) in the council state file. Kept: the set and its labels -> arm and run_id (from the key), the judge model, the rubric code and its sha256, the sha256 and size of the blind set text, each attempt's outcome category, protocol and tool-call count, and for the accepted attempt the integer scores (none in a council whose judges only ranked), rank, token usage, and the sha256 and length of the reply and of each one-sentence reason. Dropped: reply and reason text (they can quote task text, reference fixes and patches), T3 thread ids, attempt hex ids, error output.",
+      "rows": 228
+    }
+  ],
+  "counts": {
+    "judgements": {
+      "astra: valid": 76,
+      "neon: valid": 76,
+      "opus: valid": 76
+    },
+    "sets": 38
+  }
+}

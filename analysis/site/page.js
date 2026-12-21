@@ -120,9 +120,9 @@ var OBPage = (function () {
   const headline = (data) => data.suites.flatMap((x) => x.comparisons.filter((c) => c.baseline && c.pair_ranked).map((c) => ({ x, c })));
 
   /**
-   * The answer in words, from data.summary only. Every count is of differences whose 95% interval excludes zero (50% for a preference).
-   * `lead` answers the title when no comparison with the planner alone favours the pair on tasks resolved; each
-   * sentence is a list of segments, strings or { b } for a count set in bold.
+   * The answer in words, from data.summary and the prompt study only. Every count is of differences whose 95% interval
+   * excludes zero (50% for a preference). Each sentence is a list of segments, strings or { b } for a count set in bold.
+   * The title asks what a pair buys, so no one line answers it: tasks resolved, patches and cost each have their own.
    */
   function answerParts(data) {
     const P = data.summary.planner_alone, E = data.summary.executor_alone;
@@ -137,15 +137,24 @@ var OBPage = (function () {
       ...judged(E, 'pair'), '; it cost more in ', of(E.cost.higher_excluding_zero, E.comparisons), '.',
     ] : [];
     const suites = new Set(headline(data).map(({ x }) => x.id)).size;
+    // The prompt study's row: the same three counts for the pairs whose planner read less, from the cells the marks show.
+    const S = studyRow(data);
+    const cell = (key) => S.cells.find((c) => c.key === key);
+    const study = S ? [
+      'With a planner that reads less, against its planner alone, it resolved more in ', of(cell('resolved').fav, cell('resolved').n),
+      ...(cell('judged').n ? ['; judges preferred the single model in ', of(cell('judged').unfav, cell('judged').n)] : []),
+      '; it cost less in ', of(cell('cost').fav, cell('cost').n), '.',
+    ] : [];
+    const tasks = S ? S.rows.map((c) => c.common_tasks) : [];
     return {
-      lead: P.comparisons && P.resolved.higher === 0 ? 'Not in these runs.' : null,
-      sentences: [planner, executor].filter((s) => s.length),
+      sentences: [planner, executor, study].filter((s) => s.length),
       note: `One mark per comparison: ${data.summary.comparisons} in ${plural(suites, 'suite')}`
-        + `${data.summary.posthoc_or_partial_baseline ? `, ${data.summary.posthoc_or_partial_baseline} of them against a single model that ran part of its suite` : ''}.`
+        + `${data.summary.posthoc_or_partial_baseline ? `, ${data.summary.posthoc_or_partial_baseline} of them against a single model that ran part of its suite` : ''}`
+        + `${S ? `, and ${S.rows.length} exploratory ones in the last row, on ${Math.min(...tasks)} to ${Math.max(...tasks)} tasks and outside the leaderboard` : ''}.`
         + ' A filled mark is a difference whose 95% interval excludes zero (for judges, 50%).',
     };
   }
-  const answerText = (parts) => [parts.lead, ...parts.sentences.map((s) => s.map((x) => (typeof x === 'string' ? x : x.b)).join(''))].filter(Boolean).join(' ');
+  const answerText = (parts) => parts.sentences.map((s) => s.map((x) => (typeof x === 'string' ? x : x.b)).join('')).join(' ');
 
   /**
    * The example the page opens with: in the suite with the most tasks (post-hoc subsets apart), the first ranked
@@ -252,30 +261,46 @@ var OBPage = (function () {
    * measure's axis (pair lower or cheaper on the left), and the count of each direction whose 95% interval
    * excludes zero. A comparison identical on every task is marked as one ('tie'), as on the chart.
    */
+  /** The cells of one row of the answer: for each measure, a mark per comparison that has it and the counts of each direction. */
+  function tallyCells(comparisons, small) {
+    const rows = comparisons.map((c) => ({ c }));
+    return MEASURES.map((m) => {
+      const [left, right] = m.higherIsBetter ? ['unfav', 'fav'] : ['fav', 'unfav'];
+      const order = [left, 'nd', 'tie', right];
+      // A comparison on fewer than `small` tasks wears a smaller mark. The larger ones come first as one cluster and
+      // the smaller follow as another, each in the order of the chart's axis, so the count is read by weight.
+      const each = rows.map(({ c }) => ({ e: effect(m.key, c), tasks: evidence(m.key, c) })).filter((x) => x.e)
+        .map(({ e, tasks }) => ({ st: e.status === 'fav' || e.status === 'unfav' || e.status === 'tie' ? e.status : 'nd', tasks }))
+        .sort((a, b) => (a.tasks < small) - (b.tasks < small) || order.indexOf(a.st) - order.indexOf(b.st) || b.tasks - a.tasks);
+      const st = each.map((x) => x.st);
+      const n = (k) => st.filter((x) => x === k).length;
+      const [against, forIt] = TALLY_WORDS[m.key];
+      const said = [[n('fav'), forIt], [n('unfav'), against]].filter(([k]) => k);
+      return {
+        key: m.key, title: m.title, n: st.length, fav: n('fav'), unfav: n('unfav'), tie: n('tie'),
+        marks: st, small: each.map((x) => x.tasks < small),
+        said: said.length ? said.map(([k, w]) => ({ k, w })) : [],
+      };
+    });
+  }
   function tally(data) {
     const small = data.thresholds?.small_task_count ?? 20;
-    return ROLES.map((role) => {
-      const rows = forestRows(data, { role, scope: 'counted' });
-      const cells = MEASURES.map((m) => {
-        const [left, right] = m.higherIsBetter ? ['unfav', 'fav'] : ['fav', 'unfav'];
-        const order = [left, 'nd', 'tie', right];
-        // A comparison on fewer than `small` tasks wears a smaller mark. The larger ones come first as one cluster and
-        // the smaller follow as another, each in the order of the chart's axis, so the count is read by weight.
-        const each = rows.map(({ c }) => ({ e: effect(m.key, c), tasks: evidence(m.key, c) })).filter((x) => x.e)
-          .map(({ e, tasks }) => ({ st: e.status === 'fav' || e.status === 'unfav' || e.status === 'tie' ? e.status : 'nd', tasks }))
-          .sort((a, b) => (a.tasks < small) - (b.tasks < small) || order.indexOf(a.st) - order.indexOf(b.st) || b.tasks - a.tasks);
-        const st = each.map((x) => x.st);
-        const n = (k) => st.filter((x) => x === k).length;
-        const [against, forIt] = TALLY_WORDS[m.key];
-        const said = [[n('fav'), forIt], [n('unfav'), against]].filter(([k]) => k);
-        return {
-          key: m.key, title: m.title, n: st.length, fav: n('fav'), unfav: n('unfav'), tie: n('tie'),
-          marks: st, small: each.map((x) => x.tasks < small),
-          said: said.length ? said.map(([k, w]) => ({ k, w })) : [],
-        };
-      });
-      return { role, comparisons: rows.length, cells };
+    const rows = ROLES.map((role) => {
+      const cs = forestRows(data, { role, scope: 'counted' }).map(({ c }) => c);
+      return { role, comparisons: cs.length, cells: tallyCells(cs, small) };
     }).filter((r) => r.comparisons);
+    const study = studyRow(data);
+    return study ? [...rows, study] : rows;
+  }
+  /**
+   * The prompt study as one more row of the answer, or null without one: its pairs under the planner prompt that
+   * reads less, each against its planner alone. These comparisons are exploratory: they are in no suite, so the
+   * summary, the chart and the tables leave them out, and `study` marks the row.
+   */
+  function studyRow(data) {
+    const cs = data.prompt_study?.comparisons ?? [];
+    if (!cs.length) return null;
+    return { role: 'planner alone', study: { report: data.prompt_study.report }, comparisons: cs.length, rows: cs, cells: tallyCells(cs, data.thresholds?.small_task_count ?? 20) };
   }
 
   const HALVES = { resolved: [10, 20, 30, 40, 50, 100], judged: [50], cost: [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100] };
@@ -623,13 +648,13 @@ var OBPage = (function () {
       // The answer: a line of words, then the counts as marks. The sentences behind the marks are read out in their place.
       const mark = (st, small) => { const d = statusDot(st, true, small ? 8 : 13); if (small) d.classList.add('sm'); return d; };
       const TL = tally(DATA);
-      fill($('answer'), A.lead ? h('strong', { class: 'lead', text: A.lead }) : null);
       fill($('tally'),
         h('p', { class: 'sr', text: A.sentences.map((sn) => sn.map((x) => (typeof x === 'string' ? x : x.b)).join('')).join(' ') }),
-        h('div', { class: 'tl', 'aria-hidden': 'true' },
+        h('div', { class: `tl${TL.length > 2 ? ' tl-more' : ''}`, 'aria-hidden': 'true' },
           h('span', { class: 'tl-h tl-lead', text: 'A pair against' }), MEASURES.map((m) => h('span', { class: 'tl-h' }, h('b', { text: m.title }), h('small', { text: m.what }))),
           TL.map((r) => [
-            h('span', { class: 'tl-role' }, h('span', { class: 'tl-pre', text: 'A pair against ' }), `its ${r.role}`),
+            h('span', { class: 'tl-role' }, h('span', { class: 'tl-pre', text: 'A pair against ' }), `its ${r.role}`,
+              r.study ? h('small', { text: 'when the planner reads less · exploratory' }) : null),
             r.cells.map((c) => h('span', { class: 'tl-cell', 'data-label': MEASURES.find((m) => m.key === c.key).title },
               c.n ? h('span', { class: 'tl-marks' }, c.marks.map((st, i) => [i && c.small[i] && !c.small[i - 1] ? h('span', { class: 'tl-gap' }) : null, mark(st, c.small[i])])) : null,
               h('span', { class: 'tl-said' }, !c.n ? MEASURES.find((m) => m.key === c.key).none : c.said.length ? c.said.map((x, i) => [i ? ' · ' : null, h('b', { text: String(x.k) }), ` of ${c.n} ${x.w}`]) : `none of ${c.n} differ`))),
@@ -639,7 +664,9 @@ var OBPage = (function () {
             h('span', { class: 'k' }, statusDot('fav'), 'favours the pair'), h('span', { class: 'k' }, statusDot('unfav'), 'against the pair'), h('span', { class: 'k' }, statusDot('nd'), 'not distinguishable'),
             TL.some((r) => r.cells.some((c) => c.tie)) ? h('span', { class: 'k' }, statusDot('tie'), 'identical on every task') : null,
           ], [TL.some((r) => r.cells.some((c) => c.small.some(Boolean))) ? sizeKey() : null])));
-      fill($('answer-note'), A.note, ' ', h('a', { href: '#known-limitations', text: 'Limitations' }));
+      // The marks are hidden from assistive technology, so the link to the study stands with the note, not in its row.
+      const study = TL.find((r) => r.study);
+      fill($('answer-note'), A.note, ' ', study ? [h('a', { href: blob(study.study.report), text: 'Planner prompt study' }), ' · '] : null, h('a', { href: '#known-limitations', text: 'Limitations' }));
 
       // The worked example: the levels of one pair and of each of its models alone, and under each single model the
       // pair's difference from it with the mark the answer and the chart use.
@@ -1194,7 +1221,7 @@ var OBPage = (function () {
   return {
     plural, neg, pct, pctRange, signed, usd, usdSigned, times, bracket, plain,
     modelName, cfgParts, cfgText, harness, mixedHarness, harnessNotes, labelText, baseText, isPosthocSuite, shortName, unitShort,
-    isTie, statusOf, STATUS_WORD, headline, answerParts, answerText, exemplar,
+    isTie, statusOf, STATUS_WORD, headline, answerParts, answerText, studyRow, exemplar,
     niceStep, symScale, MEASURES, ROLES, effect, forestGroups, forestRows, tally, forestScales, suiteScale, labelledTicks, isCounted, markGeom, effectText, forestTipRows, caveats,
     evidence, sharedResolved, sharedFlags, rowFlags, mainRows, otherRows, costScaleMax, costBar, costSegments, taskOrder, cellState,
     init,

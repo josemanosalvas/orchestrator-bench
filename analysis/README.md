@@ -12,7 +12,7 @@ npm run build:site
 npm run check:site
 ```
 
-The [page generator](lib/site.mjs) writes the [results page](../site/index.html), one self-contained file with charts, from the same records and the sources in [site/](site/). It adds per-task outcomes and the cost split by role, and computes no statistic. The [pages workflow](../.github/workflows/pages.yml) publishes the committed file to [GitHub Pages](https://josemanosalvas.github.io/orchestrator-bench/).
+The [page generator](lib/site.mjs) writes the [results page](../site/index.html), one self-contained file with charts, from the same records and the sources in [site/](site/). It adds per-task outcomes and the cost split by role, and computes no statistic. The answer's last row comes from the [planner prompt study](#planner-prompts-against-the-planner-alone). The [pages workflow](../.github/workflows/pages.yml) publishes the committed file to [GitHub Pages](https://josemanosalvas.github.io/orchestrator-bench/).
 
 ## Statistics
 
@@ -55,3 +55,13 @@ The [command](scripts/compare-settings.mjs), also `npm run compare -- <arguments
 Each task weighs the same: its attempts are averaged first, so a task with more attempts on one side does not shift the comparison. Only tasks with a counted attempt on both sides enter a figure. The command lists the others and leaves them out. The interval resamples tasks as in [Intervals](#intervals).
 
 On a results file it applies rules 1 and 2 of [selection](../records/SELECTION.md#rules-shared-by-every-table) and not rule 4, so pick trials with a filter such as `rep=1`.
+
+## Planner prompts against the planner alone
+
+```sh
+node analysis/scripts/prompt-study.mjs
+```
+
+The [command](scripts/prompt-study.mjs) prints the tables of the [planner prompt study](../docs/reports/2026-12-19-astra-lean-planner/README.md#against-each-planner-alone): three pairs under the lean prompt, the default prompt and the Neon setup, each against its planner alone. `--json` prints every figure. Its [module](lib/prompt-study.mjs) names the run lists and the filter of each side.
+
+Tasks solved and cost follow [Compare two settings](#compare-two-settings). Patch quality comes from a [panel that only ranks](judging/README.md): one patch per setting on the tasks that every setting of a pair solved. For two settings, a task's value is the share of its judgements, over judges and orders, that rank the first above the second. The figure is the mean over tasks, with an interval as in [Judge preference](#judge-preference). These runs are exploratory and outside the leaderboard. The [results page](../site/index.html) shows the lean prompt as one more row of its answer.

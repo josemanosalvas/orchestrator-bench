@@ -3,12 +3,14 @@
 // data below. The data is the leaderboard's own model, so every number on the
 // page is the one in experiments/leaderboard.json; this module only adds what
 // the charts need and the JSON leaves out (per-task outcomes, the cost split
-// by role, wall clock, the text of each flag).
+// by role, wall clock, the text of each flag), and the exploratory prompt
+// study that the answer shows as a row of its own (analysis/lib/prompt-study.mjs).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { buildModel, leaderboardJson } from './leaderboard.mjs';
 import { loadJudging } from './judged.mjs';
+import { COUNCIL, promptStudy } from './prompt-study.mjs';
 import { round } from './stats.mjs';
 
 export const SITE_GENERATOR = 'analysis/scripts/build-site.mjs';
@@ -96,6 +98,24 @@ export function comparisonSummary(suites) {
   };
 }
 
+const r4 = (x) => (x == null ? x : round(x));
+const ci4 = (ci) => (ci ? ci.map(r4) : null);
+
+/**
+ * The prompt study for the page's answer: each pair under the planner prompt that reads less against its planner
+ * alone, in the fields of a leaderboard comparison that the answer's marks read. These runs are exploratory: they
+ * are in no suite and no count of `summary`.
+ */
+export function sitePromptStudy(study = promptStudy()) {
+  const comparisons = study.pairs.flatMap((g) => g.settings.filter((s) => s.setting === 'lean').map((s) => ({
+    pair: g.pair, baseline: g.single, baseline_role: 'planner alone', common_tasks: s.tasks,
+    resolved_rate: { pair: r4(s.resolved_rate.pair), baseline: r4(s.resolved_rate.baseline), diff: r4(s.resolved_rate.diff), ci95: ci4(s.resolved_rate.ci95), excludes_zero: s.resolved_rate.excludes_zero, identical_on_every_task: s.resolved_rate.identical_on_every_task },
+    cost_usd: { pair: r4(s.cost_usd.pair), baseline: r4(s.cost_usd.baseline), diff: r4(s.cost_usd.diff), ci95: ci4(s.cost_usd.ci95), excludes_zero: s.cost_usd.excludes_zero, tasks: s.cost_usd.tasks },
+    judged: s.judged ? [{ unit: COUNCIL, tasks: s.judged.tasks, preference: { pair: r4(s.judged.share), ci95: ci4(s.judged.ci95), excludes_half: s.judged.excludes_half } }] : [],
+  })));
+  return { report: study.report, setting: 'lean', exploratory: true, comparisons };
+}
+
 /** The page's data: experiments/leaderboard.json plus per-task outcomes and the fields the charts need. */
 export function siteData(model = buildModel()) {
   const lb = leaderboardJson(model);
@@ -167,6 +187,7 @@ export function siteData(model = buildModel()) {
       judging_units: judging.length,
     },
     summary: comparisonSummary(suites),
+    prompt_study: sitePromptStudy(),
     limitations: limitations(),
     suites,
     excluded: lb.excluded,
