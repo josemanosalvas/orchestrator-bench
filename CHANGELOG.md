@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Tested a [planner prompt that caps reading before the first handoff](docs/reports/2026-12-19-astra-lean-planner/README.md) on SWE-rebench. It cost 38% less with Fable 5.2 → Sonnet 5.5 and 54% less with Opus 5.5 → Sonnet 5.5 on 32 tasks, and 43% less with Astra 6.3 → Sol 6.2 on 12, with no clear loss in tasks solved.
 - Published 41 runs of Astra 6.3 on the [17 hard SWE-rebench tasks](docs/leaderboard.md). Astra → Sol 6.2 resolved four tasks at $0.58 per run and Astra alone three at $0.85. The publisher prices Astra 6.3 from Pi's reported cost, and the runner's [price table](harness/swebench/prices.json) now lists it ([details](records/README.md#transformations)).
 - Added a [14-task SWE-rebench subset](records/SELECTION.md#tasks-whose-outcome-varies): the tasks whose outcome varied in the runs of issue #2. It has no ranking and no counted runs yet.
 - Published the five-trial SWE-rebench run of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2), contributed by [leothiemard](https://github.com/leothiemard): 660 runs of Fable 5.2 medium planning for Opus 5.5 high, and of each model alone. The pair resolved 65.0%, Fable alone 64.5% and Opus alone 57.3%. The publisher now reads a contributed results file as [machine C](records/README.md#machines-a-b-and-c).

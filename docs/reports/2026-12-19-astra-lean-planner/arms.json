@@ -1,0 +1,32 @@
+{
+  "arms": [
+    {
+      "id": "astra63-sol-lean",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "baseline": null,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6.3-astra"
+      },
+      "executor": {
+        "provider": "openai-codex",
+        "id": "gpt-6.2-sol"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "high",
+      "extension": {
+        "plannerPromptPath": "planner-lean.md"
+      }
+    }
+  ]
+}

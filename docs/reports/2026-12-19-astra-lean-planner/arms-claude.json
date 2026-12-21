@@ -1,0 +1,88 @@
+{
+  "arms": [
+    {
+      "id": "opus-sonnet-lean",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "medium",
+      "extension": {
+        "plannerPromptPath": "planner-lean.md"
+      }
+    },
+    {
+      "id": "fable-sonnet-lean",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-fable-5-2"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "high",
+      "extension": {
+        "plannerPromptPath": "planner-lean.md"
+      }
+    },
+    {
+      "id": "opus-sonnet-guard-off",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "medium",
+      "extension": {
+        "bashGuard": "off"
+      }
+    }
+  ]
+}
