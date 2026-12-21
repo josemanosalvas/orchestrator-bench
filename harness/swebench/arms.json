@@ -783,6 +783,49 @@
       "executorThinking": "high",
       "plannerThinking": "medium",
       "note": "Copy of ext-pi-fable-medium-opus-high for the 5-trial SWE-rebench run of issue #2 (josemanosalvas/orchestrator-bench), extension e246eb3; a separate id so its rows do not join the earlier ext-pi-fable-medium-opus-high rows."
+    },
+    {
+      "id": "astra63-sol",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "baseline": null,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6.3-astra"
+      },
+      "executor": {
+        "provider": "openai-codex",
+        "id": "gpt-6.2-sol"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "high",
+      "note": "Astra 6.3 high plans, Sol 6.2 high executes. Ran on the 17 hard SWE-rebench tasks, December 19-21, 2026."
+    },
+    {
+      "id": "astra63-solo",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6.3-astra"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "note": "Astra 6.3 high alone. Ran on the 17 hard SWE-rebench tasks, December 19-21, 2026."
     }
   ],
   "t3": {

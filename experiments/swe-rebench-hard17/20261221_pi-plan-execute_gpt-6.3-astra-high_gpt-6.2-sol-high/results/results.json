@@ -1,0 +1,398 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench-hard17",
+  "entry": "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+  "configuration": "astra63-sol",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 20,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 17,
+  "task_set": "swe-rebench-hard17",
+  "submitted_instances": 17,
+  "completed_instances": 17,
+  "submitted_runs": 20,
+  "completed_runs": 18,
+  "resolved_runs": 5,
+  "unresolved_runs": 13,
+  "void_runs": 2,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_itsdnns__docsight-437",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_meltano__meltano-9929",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_youssofal__mtplx-21"
+  ],
+  "completed_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_itsdnns__docsight-437",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_meltano__meltano-9929",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_youssofal__mtplx-21"
+  ],
+  "submitted_ids": [
+    "h17as-p01",
+    "h17as-p02",
+    "h17as-p03",
+    "h17as-p04",
+    "h17as-p05",
+    "h17as-p06",
+    "h17as-p07",
+    "h17as-p08",
+    "h17as-p09",
+    "h17as-p10",
+    "h17as-p11",
+    "h17as-p12",
+    "h17as-p13",
+    "h17as-p14",
+    "h17as-p15",
+    "h17as-p16",
+    "h17as-p17",
+    "h17asc-p17",
+    "h17asd-p04",
+    "h17asd-p17"
+  ],
+  "completed_ids": [
+    "h17as-p01",
+    "h17as-p02",
+    "h17as-p03",
+    "h17as-p05",
+    "h17as-p06",
+    "h17as-p07",
+    "h17as-p08",
+    "h17as-p09",
+    "h17as-p10",
+    "h17as-p11",
+    "h17as-p12",
+    "h17as-p13",
+    "h17as-p14",
+    "h17as-p15",
+    "h17as-p16",
+    "h17asc-p17",
+    "h17asd-p04",
+    "h17asd-p17"
+  ],
+  "resolved_ids": [
+    "h17as-p02",
+    "h17as-p13",
+    "h17as-p15",
+    "h17asc-p17",
+    "h17asd-p17"
+  ],
+  "unresolved_ids": [
+    "h17as-p01",
+    "h17as-p03",
+    "h17as-p05",
+    "h17as-p06",
+    "h17as-p07",
+    "h17as-p08",
+    "h17as-p09",
+    "h17as-p10",
+    "h17as-p11",
+    "h17as-p12",
+    "h17as-p14",
+    "h17as-p16",
+    "h17asd-p04"
+  ],
+  "void_ids": [
+    "h17as-p04",
+    "h17as-p17"
+  ],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": [
+        "h17asb-p04",
+        "h17asb-p17",
+        "h17asc-p04"
+      ]
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
+  "per_task": {
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17as-p10"
+      ]
+    },
+    "instance_azure-samples__azure-search-openai-demo-3025": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17as-p11"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 2,
+      "resolved": 2,
+      "run_ids": [
+        "h17asc-p17",
+        "h17asd-p17"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1277": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17as-p05"
+      ]
+    },
+    "instance_huggingface__huggingface_hub-4056": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "h17as-p13"
+      ]
+    },
+    "instance_itsdnns__docsight-437": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17as-p03"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3070": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17as-p09"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3071": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17as-p12"
+      ]
+    },
+    "instance_meltano__meltano-9929": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17as-p08"
+      ]
+    },
+    "instance_nesquena__hermes-webui-2056": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17as-p06"
+      ]
+    },
+    "instance_nesquena__hermes-webui-330_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17as-p14"
+      ]
+    },
+    "instance_pallets-eco__wtforms-892_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17as-p01"
+      ]
+    },
+    "instance_pdm-project__pdm-3759": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17as-p16"
+      ]
+    },
+    "instance_pennylaneai__pennylane-9298": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "h17as-p15"
+      ]
+    },
+    "instance_pyinfra-dev__pyinfra-1679_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17as-p07"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1124": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "h17asd-p04"
+      ]
+    },
+    "instance_youssofal__mtplx-21": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "h17as-p02"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 17,
+    "runs": 18,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 2
+    },
+    "resolved_runs": 5,
+    "resolved_rate_runs": {
+      "value": 0.2778,
+      "ci95": [
+        0.0588,
+        0.5
+      ],
+      "method": "task-bootstrap"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.2353,
+      "ci95": [
+        0.0588,
+        0.4706
+      ],
+      "method": "task-bootstrap"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.5838,
+      "median_per_run": 0.5804,
+      "total": 10.51,
+      "runs_with_cost": 18,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 18
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 176.3,
+      "mean": 196.7
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 to 2 (median 1)"
+    },
+    {
+      "code": "unequal-trials",
+      "text": "tasks have different numbers of counted runs (1 to 2), so the run-level rate weights some tasks more than others; the task-averaged rate is 23.5%"
+    },
+    {
+      "code": "tasks",
+      "text": "17 tasks (fewer than 20)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    },
+    {
+      "code": "posthoc",
+      "text": "on a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "swe-rebench-hard17",
+      "pair": "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+      "pair_arm": "astra63-sol",
+      "baseline_role": "planner alone",
+      "pair_ranked": false,
+      "pair_coverage": "17/17",
+      "wanted": "gpt-6.3-astra at high, alone, in pi",
+      "baseline": "20261221_pi_gpt-6.3-astra-high",
+      "baseline_arm": "astra63-solo",
+      "baseline_ranked": false,
+      "baseline_coverage": "17/17",
+      "common_tasks": 17,
+      "runs_pair": 18,
+      "runs_baseline": 17,
+      "resolved_rate": {
+        "pair": 0.2353,
+        "baseline": 0.1765,
+        "diff": 0.0588,
+        "ci95": [
+          0,
+          0.1765
+        ],
+        "excludes_zero": false
+      },
+      "cost_usd": {
+        "pair": 0.5841,
+        "baseline": 0.8503,
+        "diff": -0.2662,
+        "ci95": [
+          -0.3676,
+          -0.171
+        ],
+        "excludes_zero": true,
+        "tasks": 17
+      },
+      "judged": [],
+      "notes": []
+    },
+    {
+      "suite": "swe-rebench-hard17",
+      "pair": "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+      "pair_arm": "astra63-sol",
+      "baseline_role": "executor alone",
+      "pair_ranked": false,
+      "pair_coverage": "17/17",
+      "wanted": "gpt-6.2-sol at high, alone, in pi",
+      "baseline": null,
+      "reason": "no proper baseline: no single-model configuration of gpt-6.2-sol at high in pi ran in this suite",
+      "near_matches_not_used": [],
+      "notes": []
+    }
+  ]
+}

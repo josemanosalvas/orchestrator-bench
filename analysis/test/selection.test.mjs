@@ -89,6 +89,15 @@ test('the post-hoc subset: Fable rows as in the report, the later runs of Opus a
   assert.equal(tally(suite, counted.filter((r) => r.arm === 'ext-pi-fable-sonnet-high')), '2/13');
 });
 
+test('the hard subset counts Astra 6.3 on all 17 tasks, with both runs of the task queued twice', () => {
+  const { suite, counted, voided, neverAttempted } = selectSuite('swe-rebench-hard17');
+  const of = (arm) => counted.filter((r) => r.arm === arm);
+  assert.deepEqual(['astra63-sol', 'astra63-solo'].map((a) => [tally(suite, of(a)), new Set(of(a).map(taskOf)).size]), [['5/18', 17], ['3/17', 17]]);
+  assert.equal(new Set(of('astra63-sol').filter((r) => isResolved(suite, r)).map(taskOf)).size, 4);
+  assert.deepEqual(voided.map((r) => r.run_id).filter((id) => id.startsWith('h17')).sort(), ['h17a-p02', 'h17as-p04', 'h17as-p17'], 'cut off by a provider limit');
+  assert.deepEqual(neverAttempted.filter((id) => id.startsWith('h17')).sort(), ['h17asb-p04', 'h17asb-p17', 'h17asc-p04'], 'refused before any output');
+});
+
 test('the post-hoc subsets were chosen as their files say', () => {
   const read = (rel) => new Set(JSON.parse(readFileSync(join(BENCH_ROOT, rel), 'utf8')).tasks);
   // SWE-rebench: the tasks none of the three configurations resolved on rep 1.
@@ -124,8 +133,8 @@ test('rule 1 on the records: re-grades, infrastructure failures and second real 
   assert.deepEqual(kinds('swebench-pro-hard51'), { regrade: 734, infrastructure: 76, 'rerun-after-attempt': 7 });
   assert.deepEqual(kinds('long'), { regrade: 1 });
   assert.deepEqual(kinds('programbench'), { regrade: 2 });
-  // Issue #2: 150 Fable cells the provider refused before any output, run again, and three records re-graded void.
-  assert.deepEqual(kinds('swe-rebench'), { infrastructure: 150, regrade: 3 });
+  // Issue #2: 150 Fable cells the provider refused before any output, run again, and three records re-graded void. Three more are Astra runs.
+  assert.deepEqual(kinds('swe-rebench'), { infrastructure: 153, regrade: 3 });
   for (const id of ['session', 'fixtures']) assert.deepEqual(kinds(id), {}, id);
   const sbp = selectSuite('swebench-pro-hard51');
   assert.deepEqual(sbp.rerunRows.filter((x) => x.kind === 'rerun-after-attempt').map((x) => x.row.run_id).sort(), [

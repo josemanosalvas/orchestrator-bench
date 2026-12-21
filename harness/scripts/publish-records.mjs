@@ -16,7 +16,8 @@
 // told apart by content, never by name: machine A is the one whose workspaces/
 // holds all five result files (sbp-, reb-, long-, session-, pb-results.jsonl);
 // machine B is the one whose workspaces/ holds h2h/results-h2h.jsonl; machine C,
-// a contributor's, is the one whose only result file is reb-results.jsonl.
+// a contributor's, is the one whose only result file is reb-results.jsonl. A
+// directory with hard17/reb-results.jsonl holds later runs of machine A.
 //
 // What it writes (records/README.md describes every field and transformation):
 //   records/<suite>/results.jsonl         every raw row, in source order (RUN_SOURCES), transformed
@@ -44,7 +45,7 @@ import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.2.0';
+export const SCRIPT_VERSION = '1.3.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -59,8 +60,12 @@ const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
 const A_FILES = ['sbp-results.jsonl', 'reb-results.jsonl', 'long-results.jsonl', 'session-results.jsonl', 'pb-results.jsonl'];
 const B_FILE = join('h2h', 'results-h2h.jsonl');
 const C_FILE = 'reb-results.jsonl';
+const LATE_FILE = join('hard17', 'reb-results.jsonl');
 
-/** { A, B, C }: the workspaces/ directory of each machine in the archive (B and C may be null). */
+/**
+ * { A, B, C, late }: the workspaces/ directory of each machine in the archive (all but A may be
+ * null). `late` holds runs made on machine A after its directory was copied.
+ */
 export function locateMachines(artifacts) {
   const raw = join(artifacts, 'raw');
   if (!existsSync(raw)) throw new Error(`${artifacts}: no raw/ directory; is this the archive?`);
@@ -70,14 +75,20 @@ export function locateMachines(artifacts) {
   const a = ws.filter((w) => A_FILES.every((f) => existsSync(join(w, f))));
   const b = ws.filter((w) => existsSync(join(w, B_FILE)));
   const c = ws.filter((w) => !b.includes(w) && A_FILES.filter((f) => existsSync(join(w, f))).join() === C_FILE);
+  const late = ws.filter((w) => existsSync(join(w, LATE_FILE)));
   if (a.length !== 1) throw new Error(`expected exactly one machine with ${A_FILES.join(', ')} in raw/*/workspaces, found ${a.length}`);
   if (b.length > 1) throw new Error(`expected at most one machine with ${B_FILE} in raw/*/workspaces, found ${b.length}`);
   if (c.length > 1) throw new Error(`expected at most one machine with ${C_FILE} as its only result file in raw/*/workspaces, found ${c.length}`);
-  return { A: a[0], B: b[0] ?? null, C: c[0] ?? null };
+  if (late.length > 1) throw new Error(`expected at most one directory with ${LATE_FILE} in raw/*/workspaces, found ${late.length}`);
+  return { A: a[0], B: b[0] ?? null, C: c[0] ?? null, late: late[0] ?? null };
 }
 
 // --- transformations ----------------------------------------------------------
 // Each one names a rule, applies to a record in place and says whether it changed it.
+
+const repoJson = (...path) => JSON.parse(readFileSync(join(BENCH_ROOT, ...path), 'utf8'));
+const REBENCH_TASKS = new Set(repoJson('tasks', 'sets', 'swe-rebench.json').tasks);
+const PRICED_MODELS = new Set(Object.keys(repoJson('harness', 'swebench', 'prices.json').models));
 
 const dropKey = (o, k) => (isObj(o) && k in o ? (delete o[k], true) : false);
 
@@ -97,12 +108,21 @@ export const TRANSFORMS = {
     },
   },
   'relabel-swe-rebench': {
-    rule: 'In rows of reb-results.jsonl whose run_id starts with "sbp-reb-" and whose benchmark is {name: "swebench-pro-v2", commit: null}, set benchmark.name to "swe-rebench" (the runner wrote the SWE-bench Pro label for these SWE-rebench tasks). benchmark.commit stays null: the task source (a Harbor download of swe-rebench-leaderboard) has no version. The original benchmark object is kept in provenance.original.benchmark.',
+    rule: 'In rows of a reb-results.jsonl whose task is in tasks/sets/swe-rebench.json and whose benchmark is {name: "swebench-pro-v2", commit: null}, set benchmark.name to "swe-rebench" (the runner wrote the SWE-bench Pro label for these SWE-rebench tasks). benchmark.commit stays null: the task source (a Harbor download of swe-rebench-leaderboard) has no version. The original benchmark object is kept in provenance.original.benchmark.',
     apply: (r, ctx) => {
-      if (!r.run_id?.startsWith('sbp-reb-') || r.benchmark?.name !== 'swebench-pro-v2' || r.benchmark?.commit !== null) return false;
+      if (!REBENCH_TASKS.has(r.task) || r.benchmark?.name !== 'swebench-pro-v2' || r.benchmark?.commit !== null) return false;
       ctx.original.benchmark = { ...r.benchmark };
       r.benchmark.name = 'swe-rebench';
       return true;
+    },
+  },
+  'price-from-pi': {
+    rule: 'In usage rows whose model the run\'s price table did not list (cost_usd_est null, cost_basis_missing ["price"]) and harness/swebench/prices.json lists now, set cost_usd_est to reported_cost_usd, which Pi summed request by request at the same rates, price_key to the model and cost_basis_missing to []. Then set usage.cost_usd_est to the sum over the rows. The original values were null.',
+    apply: (r) => {
+      const rows = (r.usage?.by_model_phase ?? []).filter((m) => m.cost_usd_est === null && m.reported_cost_usd != null && m.cost_basis_missing?.join() === 'price' && PRICED_MODELS.has(m.model));
+      for (const m of rows) Object.assign(m, { cost_usd_est: m.reported_cost_usd, price_key: m.model, cost_basis_missing: [] });
+      if (rows.length && r.usage.by_model_phase.every((m) => m.cost_usd_est !== null)) r.usage.cost_usd_est = Math.round(r.usage.by_model_phase.reduce((n, m) => n + m.cost_usd_est, 0) * 1e6) / 1e6;
+      return rows.length > 0;
     },
   },
   'relabel-long': {
@@ -121,11 +141,12 @@ export const PROVENANCE_RULE = 'Append provenance: the source machine (A, B or C
 
 // --- sources ------------------------------------------------------------------
 
-/** Sources with the same `out` are published into one file, in this order. */
+/** Sources with the same `out` are published into one file, in this order. `dir` is the located directory (default: the machine's own). */
 export const RUN_SOURCES = [
   { suite: 'swebench-pro', machine: 'A', path: 'sbp-results.jsonl', out: 'records/swebench-pro/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'], hard51: true },
-  { suite: 'swe-rebench', machine: 'A', path: 'reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench'] },
-  { suite: 'swe-rebench', machine: 'C', path: 'reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench'] },
+  { suite: 'swe-rebench', machine: 'A', path: 'reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'] },
+  { suite: 'swe-rebench', machine: 'C', path: 'reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'] },
+  { suite: 'swe-rebench', machine: 'A', dir: 'late', path: 'hard17/reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'] },
   { suite: 'long', machine: 'A', path: 'long-results.jsonl', out: 'records/long/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-long'] },
   { suite: 'session', machine: 'A', path: 'session-results.jsonl', out: 'records/session/results.jsonl', schema: SBP_SESSION, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'] },
   { suite: 'programbench', machine: 'A', path: 'pb-results.jsonl', out: 'records/programbench/results.jsonl', schema: PB_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'] },
@@ -383,8 +404,8 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
   for (const out of new Set(RUN_SOURCES.map((s) => s.out))) {
     const parts = [];
     for (const src of RUN_SOURCES.filter((s) => s.out === out)) {
-      const dir = machines[src.machine];
-      if (!dir) { if (src.optional) continue; throw new Error(`no machine ${src.machine} for ${src.path}`); }
+      const dir = machines[src.dir ?? src.machine];
+      if (!dir) { if (src.optional) continue; throw new Error(`no ${src.dir ? `${src.dir} directory of ` : ''}machine ${src.machine} for ${src.path}`); }
       const file = join(dir, src.path);
       if (!existsSync(file)) { if (src.optional) continue; throw new Error(`missing ${src.path} on machine ${src.machine}`); }
       const buf = readFileSync(file);

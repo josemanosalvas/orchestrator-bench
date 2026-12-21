@@ -2717,17 +2717,17 @@
       "set_aside": {
         "regrade_rows": 3,
         "regrade_rows_with_another_void_verdict": 3,
-        "infrastructure_failures": 150,
+        "infrastructure_failures": 153,
         "reruns_after_attempt": 0,
         "outcome_dependent": {
           "later_runs": 0,
-          "on_posthoc_subset": 165,
+          "on_posthoc_subset": 203,
           "chose_the_subset": 0,
           "before_the_subset": 0
         },
         "void_runs": 3,
         "superseded_version_runs": 0,
-        "never_attempted_run_ids": 0
+        "never_attempted_run_ids": 3
       },
       "runs_counted": "first run of each configuration on each task",
       "planned_runs": [
@@ -3263,11 +3263,11 @@
       "title": "SWE-rebench, post-hoc hard subset (17 tasks)",
       "records": "records/swe-rebench/results.jsonl",
       "tasks_in_suite": 17,
-      "counted_runs": 418,
+      "counted_runs": 453,
       "set_aside": {
         "regrade_rows": 3,
         "regrade_rows_with_another_void_verdict": 2,
-        "infrastructure_failures": 150,
+        "infrastructure_failures": 153,
         "reruns_after_attempt": 0,
         "outcome_dependent": {
           "later_runs": 0,
@@ -3275,9 +3275,9 @@
           "chose_the_subset": 51,
           "before_the_subset": 0
         },
-        "void_runs": 2,
+        "void_runs": 5,
         "superseded_version_runs": 0,
-        "never_attempted_run_ids": 0
+        "never_attempted_run_ids": 3
       },
       "posthoc_subset_of": "swe-rebench",
       "selection": "the 17 tasks that none of the three 44-task configurations resolved on its first run",
@@ -3305,6 +3305,8 @@
             "20261210_pi_claude-fable-5-2-medium",
             "20261210_pi_claude-opus-5-5-high",
             "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
+            "20261221_pi_gpt-6.3-astra-high",
+            "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
             "20261207_pi_claude-fable-5-2-high",
             "20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high"
           ],
@@ -3323,7 +3325,9 @@
                 "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
                 "20261210_pi_claude-fable-5-2-medium",
                 "20261210_pi_claude-opus-5-5-high",
-                "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high"
+                "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
+                "20261221_pi_gpt-6.3-astra-high",
+                "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high"
               ]
             },
             {
@@ -3817,6 +3821,109 @@
         {
           "ranked": false,
           "rank": null,
+          "coverage": "17/17",
+          "task_set": "swe-rebench-hard17",
+          "partial_task_set": "A",
+          "entry": "20261221_pi_gpt-6.3-astra-high",
+          "path": "experiments/swe-rebench-hard17/20261221_pi_gpt-6.3-astra-high",
+          "arm": "astra63-solo",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "gpt-6.3-astra high",
+          "executor": null,
+          "tasks": 17,
+          "runs": 17,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 3,
+          "resolved_rate_runs": {
+            "value": 0.1765,
+            "ci95": [
+              0.0619,
+              0.4103
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.1765,
+            "ci95": [
+              0.0619,
+              0.4103
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.8503,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-21",
+          "flags": [
+            "trials",
+            "tasks",
+            "judged",
+            "posthoc"
+          ]
+        },
+        {
+          "ranked": false,
+          "rank": null,
+          "coverage": "17/17",
+          "task_set": "swe-rebench-hard17",
+          "partial_task_set": "A",
+          "entry": "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+          "path": "experiments/swe-rebench-hard17/20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+          "arm": "astra63-sol",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "gpt-6.3-astra high",
+          "executor": "gpt-6.2-sol high",
+          "tasks": 17,
+          "runs": 18,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 2
+          },
+          "resolved_runs": 5,
+          "resolved_rate_runs": {
+            "value": 0.2778,
+            "ci95": [
+              0.0588,
+              0.5
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.2353,
+            "ci95": [
+              0.0588,
+              0.4706
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.5838,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-21",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "tasks",
+            "judged",
+            "posthoc"
+          ]
+        },
+        {
+          "ranked": false,
+          "rank": null,
           "coverage": "16/17",
           "task_set": "swe-rebench-hard17",
           "partial_task_set": "B",
@@ -4191,6 +4298,58 @@
           "notes": [
             "baseline from the pair's planned run (swe-rebench-r2); also matching, not used: 20261207_pi_claude-opus-5-5-high"
           ]
+        },
+        {
+          "suite": "swe-rebench-hard17",
+          "pair": "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+          "pair_arm": "astra63-sol",
+          "baseline_role": "planner alone",
+          "pair_ranked": false,
+          "pair_coverage": "17/17",
+          "wanted": "gpt-6.3-astra at high, alone, in pi",
+          "baseline": "20261221_pi_gpt-6.3-astra-high",
+          "baseline_arm": "astra63-solo",
+          "baseline_ranked": false,
+          "baseline_coverage": "17/17",
+          "common_tasks": 17,
+          "runs_pair": 18,
+          "runs_baseline": 17,
+          "resolved_rate": {
+            "pair": 0.2353,
+            "baseline": 0.1765,
+            "diff": 0.0588,
+            "ci95": [
+              0,
+              0.1765
+            ],
+            "excludes_zero": false
+          },
+          "cost_usd": {
+            "pair": 0.5841,
+            "baseline": 0.8503,
+            "diff": -0.2662,
+            "ci95": [
+              -0.3676,
+              -0.171
+            ],
+            "excludes_zero": true,
+            "tasks": 17
+          },
+          "judged": [],
+          "notes": []
+        },
+        {
+          "suite": "swe-rebench-hard17",
+          "pair": "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+          "pair_arm": "astra63-sol",
+          "baseline_role": "executor alone",
+          "pair_ranked": false,
+          "pair_coverage": "17/17",
+          "wanted": "gpt-6.2-sol at high, alone, in pi",
+          "baseline": null,
+          "reason": "no proper baseline: no single-model configuration of gpt-6.2-sol at high in pi ran in this suite",
+          "near_matches_not_used": [],
+          "notes": []
         },
         {
           "suite": "swe-rebench-hard17",

@@ -90,7 +90,7 @@ test('only configurations that completed every task of their task set are ranked
   assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 6, 0]);
   assert.deepEqual(reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]), [[1, 'ext-pi-fable-medium-opus-high-r2'], [2, 'base-pi-fable-medium-r2']]);
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
-  assert.deepEqual([sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length], [17, 0, 11], 'eight configurations run on the subset, and the three of the planned run');
+  assert.deepEqual([sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length], [17, 0, 13], 'ten configurations run on the subset, and the three of the planned run');
   assert.ok(!sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'), 'no post-selection run of Sonnet alone');
 });
 

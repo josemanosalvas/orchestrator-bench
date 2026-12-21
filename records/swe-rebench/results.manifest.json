@@ -1,8 +1,8 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
   "output": "records/swe-rebench/results.jsonl",
-  "output_sha256": "047d905680aa5e5c24e15e595422a81744f57f87be862936370b87906d42a646",
-  "output_bytes": 5682281,
+  "output_sha256": "053319b673d43e0ca8cf07817d421ed7cb76f622793d2c97b99446fa085a5d67",
+  "output_bytes": 5930806,
   "sources": [
     {
       "machine": "A",
@@ -17,13 +17,20 @@
       "sha256": "9928fa99f99be8ceb2700d106c5cff41e9199d6740b2cf65c1531cefc06dceb9",
       "bytes": 4070675,
       "rows": 813
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/hard17/reb-results.jsonl",
+      "sha256": "3d769fa009d0167a42ba89c9d383d7a140bdeb2b662883b16a532810d29fe6e1",
+      "bytes": 234806,
+      "rows": 41
     }
   ],
-  "rows_in": 1110,
-  "rows_out": 1110,
+  "rows_in": 1151,
+  "rows_out": 1151,
   "script": {
     "path": "harness/scripts/publish-records.mjs",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "transformations": [
     {
@@ -34,26 +41,31 @@
     {
       "name": "drop-prompt-cwd-hash",
       "rule": "Delete runner.prompt.sections.cwd (and any cwd in runner.prompt.updates[].sections): a 12-hex-character hash of the system-prompt section that states the absolute run directory under the home directory. The run directory name is derived from the public run id, so a guessed user name could be confirmed against it. The other section hashes are kept.",
-      "rows": 1110
+      "rows": 1151
     },
     {
       "name": "relabel-swe-rebench",
-      "rule": "In rows of reb-results.jsonl whose run_id starts with \"sbp-reb-\" and whose benchmark is {name: \"swebench-pro-v2\", commit: null}, set benchmark.name to \"swe-rebench\" (the runner wrote the SWE-bench Pro label for these SWE-rebench tasks). benchmark.commit stays null: the task source (a Harbor download of swe-rebench-leaderboard) has no version. The original benchmark object is kept in provenance.original.benchmark.",
-      "rows": 1110
+      "rule": "In rows of a reb-results.jsonl whose task is in tasks/sets/swe-rebench.json and whose benchmark is {name: \"swebench-pro-v2\", commit: null}, set benchmark.name to \"swe-rebench\" (the runner wrote the SWE-bench Pro label for these SWE-rebench tasks). benchmark.commit stays null: the task source (a Harbor download of swe-rebench-leaderboard) has no version. The original benchmark object is kept in provenance.original.benchmark.",
+      "rows": 1151
+    },
+    {
+      "name": "price-from-pi",
+      "rule": "In usage rows whose model the run's price table did not list (cost_usd_est null, cost_basis_missing [\"price\"]) and harness/swebench/prices.json lists now, set cost_usd_est to reported_cost_usd, which Pi summed request by request at the same rates, price_key to the model and cost_basis_missing to []. Then set usage.cost_usd_est to the sum over the rows. The original values were null.",
+      "rows": 41
     },
     {
       "name": "add-provenance",
       "rule": "Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.",
-      "rows": 1110
+      "rows": 1151
     }
   ],
   "counts": {
-    "run_ids": 957,
+    "run_ids": 998,
     "run_ids_with_several_rows": 153,
     "by_status": {
-      "resolved": 505,
-      "unresolved": 602,
-      "void: ended on a provider limit": 3
+      "resolved": 513,
+      "unresolved": 629,
+      "void: ended on a provider limit": 9
     }
   }
 }
