@@ -222,9 +222,9 @@ var OBPage = (function () {
 
   /**
    * How much stands behind a comparison on one measure, for the size of its mark: the tasks both sides ran, and
-   * for the judges no more than the sets both were judged in (a judge may have scored a part of the suite).
+   * for the judges the tasks both were judged on (a judge may have scored a part of the suite).
    */
-  const evidence = (key, c) => (key === 'judged' && c.judged?.[0] ? Math.min(c.common_tasks, c.judged[0].sets) : c.common_tasks);
+  const evidence = (key, c) => (key === 'judged' && c.judged?.[0] ? c.judged[0].tasks : c.common_tasks);
 
   const ROLES = ['planner alone', 'executor alone'];
   /** A task set's name in a list of suites: the suite's, with the set's own title where the suite has several. */
@@ -345,7 +345,7 @@ var OBPage = (function () {
       if (!e) return { title: m.title, value: m.none, levels: '', status: null, word: '' };
       const d = e.d;
       const levels = m.key === 'resolved' ? `${pct(d.pair)} vs ${pct(d.baseline)}`
-        : m.key === 'judged' ? `pair preferred · ${plural(d.sets, 'set')}`
+        : m.key === 'judged' ? `pair preferred · ${plural(d.sets, 'set')}${d.tasks < d.sets ? ` on ${plural(d.tasks, 'task')}` : ''}`
           : `${usd(d.pair)} vs ${usd(d.baseline)} per task${d.baseline > 0 ? ` · ${times(d.pair / d.baseline)}` : ''}`;
       return { title: m.title, value: effectText(m, e) + (m.key === 'resolved' ? ' pts' : ''), levels, status: e.status, word: STATUS_WORD[e.status] };
     });
@@ -1142,7 +1142,7 @@ var OBPage = (function () {
           h('li', { text: 'Pair against single: the mean per-task difference on the tasks both ran, with a paired bootstrap. Only an exact single-model match is compared.' }),
           h('li', { text: 'Cost of a configuration: the mean over its runs. Cost in a comparison: the mean over tasks, each task counted once. Unequal trial counts make the two differ.' }),
           h('li', { text: 'With very few tasks a bootstrap interval is too narrow: over three tasks it excludes zero whenever all three differ in the same direction.' }),
-          h('li', { text: 'Judge preference: the share of judgements that rank the pair’s patch above the single model’s, averaged over the sets both were judged in. 50% is no preference.' }))),
+          h('li', { text: 'Judge preference: the share of judgements that rank the pair’s patch above the single model’s, averaged over the tasks both were judged on. 50% is no preference.' }))),
         item('Row notes', h('dl', { class: 'limits' }, [...seen].map(([code, short]) => [h('dt', { text: short }), h('dd', { text: cap(flagLabel(code)) })]))),
         item('Records set aside', h('ul', { class: 'plain' }, DATA.excluded.map((x) => h('li', { text: `${x.records}: ${plural(x.rows, 'row')}, ${plural(x.tasks, 'task')}. ${plain(x.reason)}` })))),
         item('Sources', h('ul', { class: 'plain' }, links.map(([path, text]) => h('li', {}, h('a', { href: blob(path), text }))))));

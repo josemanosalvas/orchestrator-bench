@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { rankGroup, taskGroups } from '../lib/ranking.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
+import { perTask } from '../lib/judged.mjs';
 import { round } from '../lib/stats.mjs';
 import { README_END, README_START, README_SUITE, buildModel, harnessVersions, pickBaseline, readmeBlock, renderAll, spliceReadme } from '../lib/leaderboard.mjs';
 
@@ -234,4 +235,13 @@ test('cleanup only selects stale generated files, preserving handwritten files',
   assert.deepEqual(compareTree(new Map(), root).stale, generated);
   for (const path of generated) writeFileSync(join(root, path), 'Handwritten draft');
   assert.deepEqual(compareTree(new Map(), root).stale, []);
+});
+
+test('a task judged in several sets counts once in a comparison', () => {
+  const by = perTask(new Map([['a1', 1], ['a2', 0], ['b1', 1]]), new Map([['a1', 'a'], ['a2', 'a'], ['b1', 'b']]));
+  assert.deepEqual([...by], [['a', 0.5], ['b', 1]]);
+  const judged = model.suites.flatMap((s) => s.comparisons).filter((c) => c.baseline).flatMap((c) => c.judged.map((u) => ({ ...u, common: c.common_tasks })));
+  for (const u of judged) assert.ok(u.tasks <= u.sets && u.tasks <= u.common, JSON.stringify(u));
+  // The long panel judged each task once per trial; the others judged each task once.
+  for (const u of judged) assert.equal(u.tasks < u.sets, u.unit.startsWith('long-vague-session/'), u.unit);
 });

@@ -1250,6 +1250,7 @@
         {
           "unit": "swebench-pro-hard51",
           "sets": 44,
+          "tasks": 44,
           "preference": {
             "pair": 0.2348,
             "ci95": [
@@ -1270,6 +1271,7 @@
         {
           "unit": "swebench-pro-hard51-noref",
           "sets": 44,
+          "tasks": 44,
           "preference": {
             "pair": 0.2159,
             "ci95": [
@@ -1290,6 +1292,7 @@
         {
           "unit": "swebench-pro-thinking-screen",
           "sets": 15,
+          "tasks": 15,
           "preference": {
             "pair": 0.1333,
             "ci95": [
@@ -1353,6 +1356,7 @@
         {
           "unit": "swebench-pro-hard51",
           "sets": 44,
+          "tasks": 44,
           "preference": {
             "pair": 0.9205,
             "ci95": [
@@ -1373,6 +1377,7 @@
         {
           "unit": "swebench-pro-hard51-noref",
           "sets": 44,
+          "tasks": 44,
           "preference": {
             "pair": 0.9318,
             "ci95": [

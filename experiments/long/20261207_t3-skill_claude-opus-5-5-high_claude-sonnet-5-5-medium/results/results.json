@@ -299,11 +299,12 @@
         {
           "unit": "long-vague-session/r2",
           "sets": 18,
+          "tasks": 6,
           "preference": {
             "pair": 0.1944,
             "ci95": [
-              0.0556,
-              0.3889
+              0.0278,
+              0.4167
             ],
             "excludes_half": true
           },
@@ -311,8 +312,8 @@
           "baseline": 8.08,
           "diff": -1,
           "ci95": [
-            -1.53,
-            -0.47
+            -1.69,
+            -0.33
           ],
           "excludes_zero": true
         }

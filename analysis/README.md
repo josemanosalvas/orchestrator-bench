@@ -34,7 +34,7 @@ Mean cost per run averages `usage.cost_usd_est` at [list prices](../harness/conf
 
 ### Judge preference
 
-Pairs and single models are compared by [rank](lib/judged.mjs), because a rank carries no scale that can differ between judges. For each shared set, take the share of valid judgements, over judges and orders, that rank the pair's patch above the baseline's. Then average across sets. 50% is no preference. Compare only within one [panel or round](judging/README.md).
+Pairs and single models are compared by [rank](lib/judged.mjs), because a rank carries no scale that can differ between judges. For each shared set, take the share of valid judgements, over judges and orders, that rank the pair's patch above the baseline's. Average the sets of each task, then the tasks: the long panel judged a task once per trial, and those sets are not independent. 50% is no preference. Compare only within one [panel or round](judging/README.md).
 
 The tables show no 0 to 10 scores. They stay in the [records](../records/README.md#judging) and in [leaderboard.json](../experiments/leaderboard.json), as the median `overall` score of each patch across judges and orders, averaged over sets. Each entry lists all judging units. The leaderboard shows the unit with the most sets. Ties favour HARD-51, the thinking screen, HARD-51 without reference, SWE-rebench, then long rounds r1 through r4, in that order.
 
@@ -42,7 +42,7 @@ The tables show no 0 to 10 scores. They stay in the [records](../records/README.
 
 Match each role to its [single-model baseline](../docs/guides/configurations.md) without a scout. Sessions must match on kind and scripted user. Near matches remain unscored.
 
-Subtract the baseline from the pair on each shared task, then average the differences. Use each task's resolution rate and mean cost per run. For patch quality, use the judge preference on shared sets within each judging unit. The paired bootstrap resamples the shared tasks or sets. See [flags](../docs/leaderboard.md#flags) for conditions that affect comparisons.
+Subtract the baseline from the pair on each shared task, then average the differences. Use each task's resolution rate and mean cost per run. For patch quality, use the judge preference on shared sets within each judging unit. The paired bootstrap resamples the shared tasks. See [flags](../docs/leaderboard.md#flags) for conditions that affect comparisons.
 
 ## Compare two settings
 

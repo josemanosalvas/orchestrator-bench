@@ -800,6 +800,7 @@
         {
           "unit": "swebench-pro-hard51",
           "sets": 35,
+          "tasks": 35,
           "preference": {
             "pair": 0.3095,
             "ci95": [
@@ -820,6 +821,7 @@
         {
           "unit": "swebench-pro-hard51-noref",
           "sets": 35,
+          "tasks": 35,
           "preference": {
             "pair": 0.2857,
             "ci95": [

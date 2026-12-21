@@ -10,5 +10,5 @@ Compare configurations on the same tasks. Matching letters identify identical su
 - **Selection.** The [17 SWE-rebench tasks](../tasks/sets/swe-rebench-hard17.json) were the ones all three original configurations missed. Their results cannot estimate performance on the full suite.
 - **Reproducibility.** All ranked HARD-51 configurations used [uncommitted changes](../records/README.md#what-versionsrepodirty-true-means). One machine's changes were lost. Public hashes cannot substitute for the private patches and transcripts needed to regrade runs or check memorisation.
 - **Cost.** Estimates use list prices. Antigravity uses substitute prices and omits cache writes.
-- **Judging.** Only passing patches qualify. Check the set count and compare preferences within one panel and round. Intervals count sets, not tasks; counting tasks would leave one more scripted-session preference unclear.
+- **Judging.** Only passing patches qualify. Check the set count and compare preferences within one panel and round.
 - **Protocol.** Most pairs used Pi with [infrequent review](reports/2026-12-07-larger-tasks/README.md#why). The [SWE runner](../harness/swebench/README.md#differences-from-the-benchmarks-locked-protocol) allows host network access and differs from the official protocol in time limits and grading.

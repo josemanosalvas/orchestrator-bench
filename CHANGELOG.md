@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Pair-versus-single tables now show [how often judges prefer the pair](analysis/README.md#judge-preference) in place of a difference in 0 to 10 scores, and no table lists 0 to 10 patch scores. Two of 13 counted comparisons, both on six sets, no longer show a clear judge preference. Scores remain in the records and in the leaderboard's JSON.
+- Pair-versus-single tables now show [how often judges prefer the pair](analysis/README.md#judge-preference) in place of a difference in 0 to 10 scores, and no table lists 0 to 10 patch scores. Intervals count tasks, not judged sets, because the long panel judged the same task two or three times. Three of 13 counted comparisons, all on the three scripted-session tasks, no longer show a clear judge preference. Scores remain in the records and in the leaderboard's JSON.
 - Comparisons in which both sides matched on every task no longer show an interval of zero width. They now show [how large a difference the tasks could have missed](analysis/README.md#intervals), such as ± 39 points on six tasks. This changes 18 intervals and no conclusion.
 - The read-only check in [`harness/lib/events.mjs`](harness/lib/events.mjs) no longer reads quoted text such as a grep pattern or an awk filter as a command or a redirect, so runs whose planner only searched no longer fail it. Published records are unchanged.
 - Added the [Neon setup](docs/reports/2026-12-19-astra-lean-planner/README.md#the-neon-setup), modelled on Antigravity's Orchestrator mode, to the lean planner report. On 32 tasks it cost 13% less than the default with Opus 5.5 → Sonnet 5.5 and no less with Fable 5.2 → Sonnet 5.5. The report now counts six tests on those tasks, not four.

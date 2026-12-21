@@ -724,6 +724,7 @@
         {
           "unit": "swe-rebench",
           "sets": 18,
+          "tasks": 18,
           "preference": {
             "pair": 0.3889,
             "ci95": [
@@ -788,6 +789,7 @@
         {
           "unit": "swe-rebench",
           "sets": 18,
+          "tasks": 18,
           "preference": {
             "pair": 0.9722,
             "ci95": [
