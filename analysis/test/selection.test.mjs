@@ -195,7 +195,7 @@ test('rule 1 on synthetic rows: re-grades keep the attempt, an infrastructure fa
   assert.throws(() => chooseRow([row('s1', {}), row('s1', { patch: { bytes: 3, sha256: 'other' } })]), /different patches/);
 });
 
-test('planned runs: the plan of issue #2 names arms defined in the SWE-rebench arms file', () => {
+test('planned runs: every plan names arms defined in the SWE-rebench arms file', () => {
   const arms = new Set(JSON.parse(readFileSync(join(BENCH_ROOT, suiteById('swe-rebench').armsFile), 'utf8')).arms.map((a) => a.id));
   for (const p of PLANNED_RUNS) {
     suiteById(p.suite);
