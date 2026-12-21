@@ -29,7 +29,7 @@ Install the [version tested in CI](../../CONTRIBUTING.md#updating-the-pinned-ext
 
 ```sh
 git clone https://github.com/josemanosalvas/pi-orchestrator-mode.git ../pi-orchestrator-mode
-git -C ../pi-orchestrator-mode checkout e246eb328fb49e5b6a845633e5ff669b568549e6
+git -C ../pi-orchestrator-mode checkout c8260c538b9f9a17b7bf0ff2c4932c3d93254b5b
 npm ci --prefix ../pi-orchestrator-mode
 export PI_ORCHESTRATOR_MODE_DIR=$PWD/../pi-orchestrator-mode
 npm test
