@@ -53,6 +53,7 @@ function rawRecords() {
     h2h: [first('records/fixtures/2026-11-29-h2h/results.jsonl')],
     contributed: [{ ...structuredClone(reb), run_id: 'sbp-reb-x-base-pi-r2-r1' }],
     late: [unpriced({ ...structuredClone(reb), run_id: 'h17-p01' })],
+    opus56: [first('records/swe-rebench/results.jsonl')].map((x) => ({ ...x, run_id: 'sbp-reb-x-base-pi-opus56-high-r1' })),
   };
 }
 
@@ -114,6 +115,8 @@ function archive({ extraSbp = [] } = {}) {
   w(join(root, 'raw', 'm3', 'workspaces', 'reb-results.jsonl'), r.contributed);
   mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'hard17'), { recursive: true });
   w(join(root, 'raw', 'm4', 'workspaces', 'hard17', 'reb-results.jsonl'), r.late);
+  mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'opus56'));
+  w(join(root, 'raw', 'm4', 'workspaces', 'opus56', 'reb-results.jsonl'), r.opus56);
   council(join(a, 'sbp-council'));
   rankingCouncil(join(root, 'raw', 'm4', 'workspaces', 'sbp-council-settings'));
   mkdirSync(join(a, 'selector-study'));
@@ -211,13 +214,13 @@ test('a suite with several sources: rows of A, C and the later runs of A in one 
     const { files, problems } = buildAll(root, { names: NO_NAMES });
     assert.deepEqual(problems, []);
     const recs = parse(files, out);
-    assert.deepEqual(recs.map((r) => [r.provenance.machine, r.provenance.source, r.provenance.line]), [['A', 'workspaces/reb-results.jsonl', 1], ['C', 'workspaces/reb-results.jsonl', 1], ['A', 'workspaces/hard17/reb-results.jsonl', 1]]);
+    assert.deepEqual(recs.map((r) => [r.provenance.machine, r.provenance.source, r.provenance.line]), [['A', 'workspaces/reb-results.jsonl', 1], ['C', 'workspaces/reb-results.jsonl', 1], ['A', 'workspaces/hard17/reb-results.jsonl', 1], ['A', 'workspaces/opus56/reb-results.jsonl', 1]]);
     const man = JSON.parse(files.get(out.replace('.jsonl', '.manifest.json')));
     const src = (m, dir = '') => sha(readFileSync(join(root, 'raw', m, 'workspaces', dir, 'reb-results.jsonl')));
-    assert.deepEqual(man.sources.map((s) => [s.machine, s.rows, s.sha256]), [['A', 1, src('m1')], ['C', 1, src('m3')], ['A', 1, src('m4', 'hard17')]]);
-    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [3, 3, 3]);
-    assert.equal(Object.values(man.counts.by_status).reduce((a, b) => a + b, 0), 3);
-    assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-3), [['relabel-swe-rebench', 3], ['price-from-pi', 1], ['add-provenance', 3]]);
+    assert.deepEqual(man.sources.map((s) => [s.machine, s.rows, s.sha256]), [['A', 1, src('m1')], ['C', 1, src('m3')], ['A', 1, src('m4', 'hard17')], ['A', 1, src('m4', 'opus56')]]);
+    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [4, 4, 4]);
+    assert.equal(Object.values(man.counts.by_status).reduce((a, b) => a + b, 0), 4);
+    assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-3), [['relabel-swe-rebench', 3], ['price-from-pi', 1], ['add-provenance', 4]]);
     const { usage, provenance } = recs[2];
     assert.ok(usage.by_model_phase.every((m) => m.cost_usd_est === 0.25 && m.price_key === m.model && !m.cost_basis_missing.length), 'a model priced since the run takes the cost Pi reported');
     assert.equal(usage.cost_usd_est, 0.25 * usage.by_model_phase.length);
@@ -225,6 +228,8 @@ test('a suite with several sources: rows of A, C and the later runs of A in one 
 
     writeFileSync(join(root, 'raw', 'm3', 'workspaces', 'reb-results.jsonl'), readFileSync(join(root, 'raw', 'm1', 'workspaces', 'reb-results.jsonl')));
     assert.match(buildAll(root, { names: NO_NAMES }).problems.join('\n'), /is in more than one source/);
+    rmSync(join(root, 'raw', 'm4', 'workspaces', 'opus56'), { recursive: true });
+    assert.throws(() => buildAll(root, { names: NO_NAMES }), /missing opus56\/reb-results\.jsonl/, 'a missing batch is an error, not fewer rows');
     rmSync(join(root, 'raw', 'm4'), { recursive: true });
     assert.throws(() => buildAll(root, { names: NO_NAMES }), /no late directory of machine A/);
     rmSync(join(root, 'raw', 'm3'), { recursive: true });

@@ -64,9 +64,9 @@ Excluded rows remain in the records.
 
 ## SWE-rebench
 
-44 tasks; task source: SWE-rebench. 789 counted runs from `records/swe-rebench/results.jsonl`.
+44 tasks; task source: SWE-rebench. 1009 counted runs from `records/swe-rebench/results.jsonl`.
 
-Only the first run per configuration and task counts by default. Separate sections cover later runs on the selected tasks. For plans published in advance, every scheduled trial counts across all 44 tasks (`ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2`, `base-pi-r2`: 5 trials, planned in https://github.com/josemanosalvas/orchestrator-bench/issues/2).
+Only the first run per configuration and task counts by default. Separate sections cover later runs on the selected tasks. For plans published in advance, every scheduled trial counts across all 44 tasks (`ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2`, `base-pi-r2`: 5 trials, planned in https://github.com/josemanosalvas/orchestrator-bench/issues/2; `base-pi-opus56-high`: 5 trials, planned in https://github.com/josemanosalvas/orchestrator-bench/issues/26).
 
 Excluded rows remain in the records.
 
@@ -76,22 +76,21 @@ Excluded rows remain in the records.
 - 3 void runs
 - 3 run ids with no real attempt
 
-No run counts yet on `swe-rebench-varying14`: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once ([task list](../tasks/sets/swe-rebench-varying14.json)).
-
-### Ranked: completed all 44 tasks (6 configurations)
+### Ranked: completed all 44 tasks (7 configurations)
 
 | # | Scaffold | Mode | Planner | Executor | Thinking | Tasks | Runs | % resolved, task average [95%] | % resolved, runs [95%] | Mean cost per run | Judged | Date | Flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | pi-plan-execute | pair | [claude-fable-5-2](../experiments/swe-rebench/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | claude-opus-5-5 | medium → high | 44/44 | 219 | 65.0% [51.4, 78.2] | 65.3% [51.6, 78.4] | $0.870 | — | 2026-12-10 | 4–5 trials/task; unequal trials; not judged |
 | 2 | pi | single | [claude-fable-5-2](../experiments/swe-rebench/20261210_pi_claude-fable-5-2-medium/README.md) | — | medium | 44/44 | 218 | 64.5% [50.9, 77.7] | 65.1% [51.4, 78.1] | $0.521 | — | 2026-12-10 | 4–5 trials/task; unequal trials; not judged |
 | 3 | pi | single | [claude-opus-5-5](../experiments/swe-rebench/20261206_pi_claude-opus-5-5-high/README.md) | — | high | 44/44 | 44 | 61.4% [46.6, 74.3] | 61.4% [46.6, 74.3] | $0.537 | 18 sets, swe-rebench | 2026-12-06 | 1 trial/task; dirty 68% |
-| 4 | pi | single | [claude-opus-5-5](../experiments/swe-rebench/20261210_pi_claude-opus-5-5-high/README.md) | — | high | 44/44 | 220 | 57.3% [43.6, 70.9] | 57.3% [43.6, 70.9] | $0.540 | — | 2026-12-10 | not judged |
-| 5 | pi-plan-execute | pair | [claude-opus-5-5](../experiments/swe-rebench/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | claude-sonnet-5-5 | high → medium | 44/44 | 44 | 52.3% [37.9, 66.2] | 52.3% [37.9, 66.2] | $0.597 | 18 sets, swe-rebench | 2026-12-06 | 1 trial/task; dirty 70% |
-| 6 | pi | single | [claude-sonnet-5-5](../experiments/swe-rebench/20261206_pi_claude-sonnet-5-5-medium/README.md) | — | medium | 44/44 | 44 | 43.2% [29.7, 57.8] | 43.2% [29.7, 57.8] | $0.058 | 18 sets, swe-rebench | 2026-12-06 | 1 trial/task; dirty 68% |
+| 4 | pi | single | [claude-opus-5-6](../experiments/swe-rebench/20261222_pi_claude-opus-5-6-high/README.md) | — | high | 44/44 | 220 | 60.9% [46.8, 74.5] | 60.9% [46.8, 74.5] | $0.564 | — | 2026-12-22 | not judged |
+| 5 | pi | single | [claude-opus-5-5](../experiments/swe-rebench/20261210_pi_claude-opus-5-5-high/README.md) | — | high | 44/44 | 220 | 57.3% [43.6, 70.9] | 57.3% [43.6, 70.9] | $0.540 | — | 2026-12-10 | not judged |
+| 6 | pi-plan-execute | pair | [claude-opus-5-5](../experiments/swe-rebench/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | claude-sonnet-5-5 | high → medium | 44/44 | 44 | 52.3% [37.9, 66.2] | 52.3% [37.9, 66.2] | $0.597 | 18 sets, swe-rebench | 2026-12-06 | 1 trial/task; dirty 70% |
+| 7 | pi | single | [claude-sonnet-5-5](../experiments/swe-rebench/20261206_pi_claude-sonnet-5-5-medium/README.md) | — | medium | 44/44 | 44 | 43.2% [29.7, 57.8] | 43.2% [29.7, 57.8] | $0.058 | 18 sets, swe-rebench | 2026-12-06 | 1 trial/task; dirty 68% |
 
 ## SWE-rebench, post-hoc hard subset (17 tasks)
 
-17 tasks; task source: SWE-rebench. 453 counted runs from `records/swe-rebench/results.jsonl`.
+17 tasks; task source: SWE-rebench. 538 counted runs from `records/swe-rebench/results.jsonl`.
 
 We selected the 17 tasks that none of the three 44-task configurations resolved on its first run (`tasks/sets/swe-rebench-hard17.json`). Only subsequent runs count. These results apply to the selected tasks alone.
 
@@ -103,7 +102,7 @@ Excluded rows remain in the records.
 - 5 void runs
 - 3 run ids with no real attempt
 
-### Post-hoc subset, not ranked (13 configurations)
+### Post-hoc subset, not ranked (14 configurations)
 
 | Task set | Scaffold | Mode | Planner | Executor | Thinking | Tasks | Runs | % resolved, task average [95%] | % resolved, runs [95%] | Mean cost per run | Judged | Date | Flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -118,12 +117,35 @@ Excluded rows remain in the records.
 | A | pi-plan-execute | pair | [claude-fable-5-2](../experiments/swe-rebench-hard17/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | claude-opus-5-5 | medium → high | 17/17 | 84 | 22.4% [5.9, 41.2] | 22.6% [6.0, 41.2] | $0.812 | — | 2026-12-10 | 4–5 trials/task; unequal trials; 17 tasks; not judged; post-hoc task set |
 | A | pi | single | [gpt-6.3-astra](../experiments/swe-rebench-hard17/20261221_pi_gpt-6.3-astra-high/README.md) | — | high | 17/17 | 17 | 17.6% [6.2, 41.0] | 17.6% [6.2, 41.0] | $0.850 | — | 2026-12-21 | 1 trial/task; 17 tasks; not judged; post-hoc task set |
 | A | pi-plan-execute | pair | [gpt-6.3-astra](../experiments/swe-rebench-hard17/20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high/README.md) | gpt-6.2-sol | high → high | 17/17 | 18 | 23.5% [5.9, 47.1] | 27.8% [5.9, 50.0] | $0.584 | — | 2026-12-21 | 1–2 trials/task; unequal trials; 17 tasks; not judged; post-hoc task set |
+| A | pi | single | [claude-opus-5-6](../experiments/swe-rebench-hard17/20261222_pi_claude-opus-5-6-high/README.md) | — | high | 17/17 | 85 | 12.9% [0.0, 30.6] | 12.9% [0.0, 30.6] | $0.554 | — | 2026-12-22 | 17 tasks; not judged; post-hoc task set |
 | B | pi | single | [claude-fable-5-2](../experiments/swe-rebench-hard17/20261207_pi_claude-fable-5-2-high/README.md) | — | high | 16/17 | 16 | 18.8% [6.6, 43.0] | 18.8% [6.6, 43.0] | $1.628 | — | 2026-12-07 | 1 trial/task; 16 tasks; dirty 100%; not judged; post-hoc task set |
 | C | pi-plan-execute | pair | [claude-fable-5-2](../experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high/README.md) | claude-sonnet-5-5 | high → high | 13/17 | 13 | 15.4% [4.3, 42.2] | 15.4% [4.3, 42.2] | $1.811 | — | 2026-12-07 | 1 trial/task; 13 tasks; dirty 100%; not judged; post-hoc task set |
 
 - Set A: 17 tasks.
 - Set B: 16 tasks; all within set A; post-hoc: the tasks on which base-pi-fable-medium did not resolve its run 1.
 - Set C: 13 tasks; all within set A; post-hoc: the tasks on which ext-pi-fable-medium-sonnet-high did not resolve its run 1.
+
+## SWE-rebench, post-hoc varying subset (14 tasks)
+
+14 tasks; task source: SWE-rebench. 70 counted runs from `records/swe-rebench/results.jsonl`.
+
+We selected the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once (`tasks/sets/swe-rebench-varying14.json`). Only subsequent runs count. These results apply to the selected tasks alone.
+
+Excluded rows remain in the records.
+
+- 3 earlier grades of the same patch
+- 153 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
+- 210 runs whose outcomes chose this subset (runs 1–5 of `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2`, `base-pi-r2` on these tasks)
+- 125 runs made on these tasks before the subset was chosen
+- 3 run ids with no real attempt
+
+### Post-hoc subset, not ranked (1 configuration)
+
+| Task set | Scaffold | Mode | Planner | Executor | Thinking | Tasks | Runs | % resolved, task average [95%] | % resolved, runs [95%] | Mean cost per run | Judged | Date | Flags |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | pi | single | [claude-opus-5-6](../experiments/swe-rebench-varying14/20261222_pi_claude-opus-5-6-high/README.md) | — | high | 14/14 | 70 | 48.6% [25.7, 72.9] | 48.6% [25.7, 72.9] | $0.665 | — | 2026-12-22 | 14 tasks; not judged; post-hoc task set |
+
+- Set A: 14 tasks.
 
 ## Long tasks
 
