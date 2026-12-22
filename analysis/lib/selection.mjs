@@ -97,6 +97,13 @@ export const PLANNED_RUNS = [
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/26',
     description: 'Opus 5.6 (high) alone, 5 trials on each of the 44 tasks',
   },
+  {
+    id: 'swe-rebench-opus56-sonnet56', suite: 'swe-rebench',
+    arms: ['ext-pi-opus56-high-sonnet56-medium', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-sonnet56-medium', 'base-pi-sonnet56-high'],
+    trials: 5, fixedAt: '2026-12-22T20:05:06Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/30',
+    description: 'Opus 5.6 (high) planning with Sonnet 5.6 (medium and high) executing, and Sonnet 5.6 alone at both levels, 5 trials on each of the 44 tasks',
+  },
 ];
 /** The planned run an arm belongs to, or null. */
 export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;

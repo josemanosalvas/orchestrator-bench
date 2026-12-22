@@ -860,6 +860,90 @@
       ],
       "setup": "base-pi with Opus 5.6 as the only model, at medium reasoning.",
       "plannerThinking": "medium"
+    },
+    {
+      "id": "ext-pi-opus56-high-sonnet56-medium",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "medium"
+    },
+    {
+      "id": "ext-pi-opus56-high-sonnet56-high",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "high"
+    },
+    {
+      "id": "base-pi-sonnet56-medium",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Sonnet 5.6 as the only model, at medium reasoning.",
+      "plannerThinking": "medium"
+    },
+    {
+      "id": "base-pi-sonnet56-high",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Sonnet 5.6 as the only model, at high reasoning.",
+      "plannerThinking": "high"
     }
   ],
   "t3": {

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Added Opus 5.6 (high) → Sonnet 5.6 pairs at medium and high, and Sonnet 5.6 alone at both levels, to the [SWE arms](harness/swebench/arms.json), with the Sonnet 5.6 price and its Pi model entry. The five-trial SWE-rebench plan of [issue #30](https://github.com/josemanosalvas/orchestrator-bench/issues/30) is registered; no counted run has started.
 - Published the five-trial SWE-rebench run of [issue #26](https://github.com/josemanosalvas/orchestrator-bench/issues/26): 220 runs of [Opus 5.6 alone at high](docs/reports/2026-12-22-opus-5-6/README.md). It resolved 60.9% against 57.3% for Opus 5.5, too close to separate them, at about the same cost. The [14-task subset](records/SELECTION.md#tasks-whose-outcome-varies) has its first counted runs.
 - [`compare-settings.mjs`](analysis/README.md#compare-two-settings) also prints the change in tasks solved with a 95% interval.
 - The six long tasks now also [check stated requirements](docs/reports/2026-12-21-long-grader-check/README.md) that their tests missed. Seven planted mistakes that used to pass now fail. All 126 saved patches still pass, so no published result changes.
