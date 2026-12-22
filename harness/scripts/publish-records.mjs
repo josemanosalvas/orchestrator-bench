@@ -17,7 +17,8 @@
 // holds all five result files (sbp-, reb-, long-, session-, pb-results.jsonl);
 // machine B is the one whose workspaces/ holds h2h/results-h2h.jsonl; machine C,
 // a contributor's, is the one whose only result file is reb-results.jsonl. A
-// directory with hard17/reb-results.jsonl holds later runs and judging of machine A.
+// directory with hard17/reb-results.jsonl holds later runs and judging of machine A,
+// one folder per batch (hard17/, opus56/).
 //
 // What it writes (records/README.md describes every field and transformation):
 //   records/<suite>/results.jsonl         every raw row, in source order (RUN_SOURCES), transformed
@@ -45,7 +46,7 @@ import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.4.0';
+export const SCRIPT_VERSION = '1.5.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -147,6 +148,7 @@ export const RUN_SOURCES = [
   { suite: 'swe-rebench', machine: 'A', path: 'reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'] },
   { suite: 'swe-rebench', machine: 'C', path: 'reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'] },
   { suite: 'swe-rebench', machine: 'A', dir: 'late', path: 'hard17/reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'] },
+  { suite: 'swe-rebench', machine: 'A', dir: 'late', path: 'opus56/reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'] },
   { suite: 'long', machine: 'A', path: 'long-results.jsonl', out: 'records/long/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-long'] },
   { suite: 'session', machine: 'A', path: 'session-results.jsonl', out: 'records/session/results.jsonl', schema: SBP_SESSION, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'] },
   { suite: 'programbench', machine: 'A', path: 'pb-results.jsonl', out: 'records/programbench/results.jsonl', schema: PB_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'] },

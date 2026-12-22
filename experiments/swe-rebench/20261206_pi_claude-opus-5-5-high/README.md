@@ -11,7 +11,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi`](../../../harn
 - Mean cost per run: $0.537.
 - Time per run: median 236.6 s, mean 430.4 s.
 - Judged: 18 sets (swe-rebench).
-- Leaderboard: ranked 3 of 6 by task-average resolution rate.
+- Leaderboard: ranked 3 of 7 by task-average resolution rate.
 - Set aside as outcome-dependent, 17 runs: made on a post-hoc subset after it was chosen; counted in that subset's suite (`swe-rebench-hard17`).
 
 ## Limitations

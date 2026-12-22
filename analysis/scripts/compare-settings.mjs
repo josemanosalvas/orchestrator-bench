@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Compares two settings on the same tasks: tasks solved, cost per attempt and
-// the cost change with a 95% interval that resamples tasks.
+// the change in each with a 95% interval that resamples tasks.
 //
 //   node analysis/scripts/compare-settings.mjs --a <filter> --b <filter> [--where <filter>] <file>...
 //

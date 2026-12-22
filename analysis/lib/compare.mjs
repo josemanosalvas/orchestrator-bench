@@ -1,5 +1,5 @@
 // Compares two settings on the same tasks: tasks solved, cost per attempt, and
-// the cost change with a 95% interval that resamples tasks. Used by
+// the change in each with a 95% interval that resamples tasks. Used by
 // analysis/scripts/compare-settings.mjs; analysis/README.md ("Compare two
 // settings") states the definitions in words.
 //
@@ -12,10 +12,11 @@ import { extname } from 'node:path';
 import { isVoid } from '../../harness/lib/render.mjs';
 import { readJsonl } from '../../harness/lib/util.mjs';
 import { chooseRows, taskOf } from './selection.mjs';
-import { bootstrap, mean, round, sum } from './stats.mjs';
+import { bootstrap, mean, pairedDiff, round, sum } from './stats.mjs';
 
-/** The bootstrap label; fixed, so the interval of a comparison never changes. */
+/** The bootstrap labels; fixed, so the intervals of a comparison never change. */
 export const LABEL = 'compare-settings/cost-change';
+export const SOLVED_LABEL = 'compare-settings/solved-change';
 
 /** A problem with the request (arguments, filters, file types). */
 export class UsageError extends Error {}
@@ -217,10 +218,11 @@ export function compareAttempts(attempts, { a, b, where = [] }) {
     else if (!ci || !ci.every(Number.isFinite)) intervalNote = 'not computable';
     else interval = ci;
   }
+  const solved = pairedDiff(clusters.map((c) => ({ a: c.a.share, b: c.b.share })), SOLVED_LABEL, { range: [-1, 1] });
   return {
     textA, textB, tasks: shared.length, onlyA, onlyB, voided: { a: voidA, b: voidB },
     attempts: { a: countedA.filter((x) => sharedSet.has(x.task)).length, b: countedB.filter((x) => sharedSet.has(x.task)).length },
-    solved: { a: point.solvedA, b: point.solvedB }, usd: { a: point.usdA, b: point.usdB }, change, interval, intervalNote,
+    solved: { a: point.solvedA, b: point.solvedB }, solvedChange: solved.diff, solvedInterval: solved.ci, usd: { a: point.usdA, b: point.usdB }, change, interval, intervalNote,
     // One entry per shared task, in task order: the resolved share and the mean cost of each side.
     perTask: clusters.map((c) => ({ task: c.task, a: { share: c.a.share, cost: c.a.cost }, b: { share: c.b.share, cost: c.b.cost } })),
   };
@@ -235,6 +237,7 @@ export function compareFiles(paths, { a, b, where = [] }) {
 // --- output --------------------------------------------------------------------
 
 const pct = (x) => { const v = round(x * 100, 0); return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`; };
+const points = (x) => { const v = round(x * 100, 1); return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`; };
 const num = (x) => String(Number(x.toFixed(2)));
 const usd = (x) => x.toFixed(3);
 
@@ -258,6 +261,7 @@ export function formatReport(r) {
     '',
     ...table,
     '',
+    `Change in tasks solved, A − B: ${points(r.solvedChange)} points (95% interval ${r.solvedInterval ? r.solvedInterval.map(points).join(' to ') : 'unavailable: fewer than two shared tasks'})`,
     `Change in cost, A / B − 1: ${change}`,
     '',
     ...side('A', r.onlyA),

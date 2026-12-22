@@ -42,10 +42,13 @@ test('every pair has a planner-alone and an executor-alone comparison; a baselin
 });
 
 test('entries: one per configuration, unique names, and the suites and exclusions the leaderboard states', () => {
-  // A post-hoc subset appears once a run counts on it. Until then the leaderboard only names it.
-  assert.deepEqual(model.waiting.map((s) => s.id), ['swe-rebench-varying14']);
-  assert.match(files.get('docs/leaderboard.md'), /No run counts yet on `swe-rebench-varying14`/);
-  assert.deepEqual(model.suites.map((s) => s.suite.id), ['swebench-pro-hard51', 'swe-rebench', 'swe-rebench-hard17', 'long', 'session', 'programbench', 'fixtures']);
+  // A post-hoc subset appears once a run counts on it. Every subset has runs now.
+  assert.deepEqual(model.waiting, []);
+  assert.doesNotMatch(files.get('docs/leaderboard.md'), /No run counts yet/);
+  const waiting = model.suites.find((s) => s.suite.id === 'swe-rebench-varying14').suite;
+  const without = renderAll({ ...model, suites: model.suites.filter((s) => s.suite !== waiting), waiting: [waiting] });
+  assert.match(without.get('docs/leaderboard.md'), /No run counts yet on `swe-rebench-varying14`/, 'until then the leaderboard only names it');
+  assert.deepEqual(model.suites.map((s) => s.suite.id), ['swebench-pro-hard51', 'swe-rebench', 'swe-rebench-hard17', 'swe-rebench-varying14', 'long', 'session', 'programbench', 'fixtures']);
   const ids = model.suites.flatMap((s) => s.entries.map((e) => e.dir));
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(!model.suites.flatMap((s) => s.entries).some((e) => e.configuration.arm.startsWith('h2h-')), 'h2h arms have no definition and no entry');
@@ -88,10 +91,10 @@ test('only configurations that completed every task of their task set are ranked
   const session = model.suites.find((s) => s.suite.id === 'session');
   assert.deepEqual(session.groups.map((g) => [g.id, g.tasks.size, g.ranked.length, g.partial.length]), [['session/vague', 6, 4, 0], ['session/session', 3, 5, 0]]);
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 6, 0]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 7, 0]);
   assert.deepEqual(reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]), [[1, 'ext-pi-fable-medium-opus-high-r2'], [2, 'base-pi-fable-medium-r2']]);
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
-  assert.deepEqual([sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length], [17, 0, 13], 'ten configurations run on the subset, and the three of the planned run');
+  assert.deepEqual([sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length], [17, 0, 14], 'ten configurations run on the subset, and the four of the two planned runs');
   assert.ok(!sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'), 'no post-selection run of Sonnet alone');
 });
 

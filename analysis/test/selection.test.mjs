@@ -127,6 +127,17 @@ test('the post-hoc subsets were chosen as their files say', () => {
     assert.ok(!sbp.counted.some((r) => HARD51_MIX.selectedBy.includes(configKeyOf(r)) && taskOf(r) === t && r.started_at > '2026-12-06T12:00'), 'no later run of a choosing configuration');
   }
 });
+test('SWE-rebench counts every planned trial of issue #26: 134/220, in the full suite and in both subsets', () => {
+  const [arm] = PLANNED_RUNS[1].arms;
+  const of = (rows) => rows.filter((r) => r.arm === arm);
+  const reb = selectSuite('swe-rebench');
+  assert.equal(tally(reb.suite, of(reb.planned)), '134/220');
+  assert.deepEqual([1, 2, 3, 4, 5].map((k) => tally(reb.suite, of(reb.planned).filter((r) => r.rep === k))), ['26/44', '27/44', '27/44', '26/44', '28/44']);
+  for (const [id, want] of [['swe-rebench-hard17', '11/85'], ['swe-rebench-varying14', '34/70']]) {
+    const s = selectSuite(id);
+    assert.equal(tally(s.suite, of(s.counted)), want, id);
+  }
+});
 
 test('rule 1 on the records: re-grades, infrastructure failures and second real attempts', () => {
   const kinds = (id) => { const k = {}; for (const x of selectSuite(id).rerunRows) k[x.kind] = (k[x.kind] ?? 0) + 1; return k; };
@@ -147,8 +158,8 @@ test('rule 1 on the records: re-grades, infrastructure failures and second real 
 test('rule 3: timeouts and empty patches stay as counted runs; a timeout is graded on its patch, an empty patch never resolves', () => {
   const sbp = selectSuite('swebench-pro-hard51'); const reb = selectSuite('swe-rebench');
   assert.equal(sbp.counted.filter(isTimeout).length, 6);
-  // One first run and eight planned trials. A Fable run on the post-hoc subset, which is its own suite, also timed out.
-  assert.deepEqual([reb.counted.filter(isTimeout).length, reb.planned.filter(isTimeout).length], [9, 8]);
+  // One first run, eight planned trials of issue #2 and six of issue #26. A Fable run on the post-hoc subset, which is its own suite, also timed out.
+  assert.deepEqual([reb.counted.filter(isTimeout).length, reb.planned.filter(isTimeout).length], [15, 14]);
   assert.deepEqual(selectSuite('swe-rebench-hard17').counted.filter(isTimeout).map((r) => r.run_id), ['sbp-reb-pygraphistry-1277-base-pi-fable-r1']);
   // Two in HARD-51: Luna's flipt-c1728053 run, and the first real attempt of tutanota-f373ac38 ext-pi r3 (rule 1).
   assert.equal(sbp.counted.filter(isEmptyPatch).length, 2);
@@ -158,7 +169,7 @@ test('rule 3: timeouts and empty patches stay as counted runs; a timeout is grad
   // report counts them as resolved: forcing them unresolved would give base-pi 144/150
   // on HARD-51 and 26/44 on SWE-rebench, not the reported 145/150 and 27/44.
   assert.equal(sbp.counted.filter((r) => isTimeout(r) && isResolved(sbp.suite, r)).length, 6);
-  assert.equal(reb.counted.filter((r) => isTimeout(r) && isResolved(reb.suite, r)).length, 7);
+  assert.equal(reb.counted.filter((r) => isTimeout(r) && isResolved(reb.suite, r)).length, 13);
   assert.ok(sbp.counted.some((r) => r.arm === 'base-pi' && isTimeout(r) && isResolved(sbp.suite, r)));
   assert.ok(reb.counted.some((r) => r.arm === 'base-pi' && r.rep === 1 && isTimeout(r) && isResolved(reb.suite, r)));
 });

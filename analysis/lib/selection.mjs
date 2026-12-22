@@ -14,7 +14,7 @@
 //   3. Failed runs are kept as counted runs: timeouts (runner.exit "timeout")
 //      and empty patches (replay.apply "empty"). Each is graded like any other
 //      run: an empty patch never resolves; a timed-out run whose saved patch
-//      passes the replay is resolved (all 6 HARD-51 timeouts and 7 of the 10
+//      passes the replay is resolved (all 6 HARD-51 timeouts and 13 of the 16
 //      SWE-rebench timeouts), which is how the report's counts reproduce.
 //   4. Outcome-dependent runs do not count: a run may not count toward a statistic
 //      if the decision to make it, or the choice of the task set it is evaluated

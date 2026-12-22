@@ -131,7 +131,9 @@ test('one shared task: figures, and the interval is unavailable', () => {
   const r = compare([csv([['t1', 'a', 'A', 1, 1, 1], ['t1', 'b', 'B', 1, 0, 4]])], 'setting=A', 'setting=B');
   assert.equal(r.change, -0.75);
   assert.equal(r.interval, null);
+  assert.equal(r.solvedInterval, null);
   assert.match(formatReport(r), /−75% \(95% interval unavailable: fewer than two shared tasks\)/);
+  assert.match(formatReport(r), /A − B: \+100\.0 points \(95% interval unavailable: fewer than two shared tasks\)/);
 });
 
 test('a baseline cost of 0 gives no change; a zero baseline in some resamples gives no interval', () => {
@@ -278,6 +280,14 @@ test('the command prints the first report row', () => {
   assert.match(r.stdout, /USD per attempt +0\.404 +0\.649/);
   assert.match(r.stdout, /−38% \(95% interval −46% to −29%\)/);
   assert.match(r.stdout, /Tasks only A ran: 0\nTasks only B ran: 0/);
+});
+
+test('the command prints the main comparison of issue #26: Opus 5.6 against Opus 5.5, five planned trials each', () => {
+  const r = cmd('--a', 'arm=base-pi-opus56-high', '--b', 'arm=base-pi-r2', 'records/swe-rebench/results.jsonl');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Attempts counted +220 +220/);
+  assert.match(r.stdout, /Change in tasks solved, A − B: \+3\.6 points \(95% interval −4\.1 to \+12\.3\)/);
+  assert.match(r.stdout, /Change in cost, A \/ B − 1: \+4% \(95% interval −6% to \+17%\)/);
 });
 
 test('the command prints one-sided tasks and still exits 0', () => {

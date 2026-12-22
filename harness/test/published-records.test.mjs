@@ -67,7 +67,10 @@ test('SWE-bench Pro: hard51 agrees with tasks/sets/hard-51.json; SWE-rebench and
   const sbp = readJsonl(join(BENCH_ROOT, 'records/swebench-pro/results.jsonl'), { strict: true });
   assert.deepEqual(sbp.filter((r) => r.hard51 !== h51.has(r.task)).map((r) => r.run_id), []);
   const reb = readJsonl(join(BENCH_ROOT, 'records/swe-rebench/results.jsonl'), { strict: true });
-  assert.ok(reb.every((r) => r.benchmark.name === 'swe-rebench' && r.provenance.original?.benchmark?.name === 'swebench-pro-v2'));
+  assert.ok(reb.every((r) => r.benchmark.name === 'swe-rebench'));
+  // The runner writes the right label itself since the harness fix that preceded the Opus 5.6 runs.
+  const labelled = (r) => r.provenance.source === 'workspaces/opus56/reb-results.jsonl';
+  assert.ok(reb.every((r) => (labelled(r) ? !r.provenance.original : r.provenance.original?.benchmark?.name === 'swebench-pro-v2')));
   assert.ok(sbp.every((r) => r.benchmark.name === 'swebench-pro-v2' && !r.provenance.original));
   const long = readJsonl(join(BENCH_ROOT, 'records/long/results.jsonl'), { strict: true });
   assert.ok(long.every((r) => r.benchmark.name === 'orchestrator-bench-long' && r.provenance.original?.benchmark?.name === 'swebench-pro-v2' && r.provenance.original.benchmark.commit === r.benchmark.commit));

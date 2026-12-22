@@ -2838,7 +2838,7 @@
       "title": "SWE-rebench",
       "records": "records/swe-rebench/results.jsonl",
       "tasks_in_suite": 44,
-      "counted_runs": 789,
+      "counted_runs": 1009,
       "set_aside": {
         "regrade_rows": 3,
         "regrade_rows_with_another_void_verdict": 3,
@@ -2867,6 +2867,16 @@
             "base-pi-r2"
           ],
           "counted_runs": 657
+        },
+        {
+          "id": "swe-rebench-opus56",
+          "plan": "https://github.com/josemanosalvas/orchestrator-bench/issues/26",
+          "fixed_at": "2026-12-21T21:09:47Z",
+          "trials_per_task": 5,
+          "arms": [
+            "base-pi-opus56-high"
+          ],
+          "counted_runs": 220
         }
       ],
       "rank_rule": "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.",
@@ -2880,6 +2890,7 @@
             "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
             "20261210_pi_claude-fable-5-2-medium",
             "20261206_pi_claude-opus-5-5-high",
+            "20261222_pi_claude-opus-5-6-high",
             "20261210_pi_claude-opus-5-5-high",
             "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
             "20261206_pi_claude-sonnet-5-5-medium"
@@ -3044,6 +3055,53 @@
           "rank": 4,
           "coverage": "44/44",
           "task_set": "swe-rebench",
+          "entry": "20261222_pi_claude-opus-5-6-high",
+          "path": "experiments/swe-rebench/20261222_pi_claude-opus-5-6-high",
+          "arm": "base-pi-opus56-high",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-6 high",
+          "executor": null,
+          "tasks": 44,
+          "runs": 220,
+          "trials_per_task": {
+            "min": 5,
+            "median": 5,
+            "max": 5
+          },
+          "resolved_runs": 134,
+          "resolved_rate_runs": {
+            "value": 0.6091,
+            "ci95": [
+              0.4682,
+              0.7455
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.6091,
+            "ci95": [
+              0.4682,
+              0.7455
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.5636,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-22",
+          "flags": [
+            "judged"
+          ]
+        },
+        {
+          "ranked": true,
+          "rank": 5,
+          "coverage": "44/44",
+          "task_set": "swe-rebench",
           "entry": "20261210_pi_claude-opus-5-5-high",
           "path": "experiments/swe-rebench/20261210_pi_claude-opus-5-5-high",
           "arm": "base-pi-r2",
@@ -3088,7 +3146,7 @@
         },
         {
           "ranked": true,
-          "rank": 5,
+          "rank": 6,
           "coverage": "44/44",
           "task_set": "swe-rebench",
           "entry": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
@@ -3140,7 +3198,7 @@
         },
         {
           "ranked": true,
-          "rank": 6,
+          "rank": 7,
           "coverage": "44/44",
           "task_set": "swe-rebench",
           "entry": "20261206_pi_claude-sonnet-5-5-medium",
@@ -3410,7 +3468,7 @@
       "title": "SWE-rebench, post-hoc hard subset (17 tasks)",
       "records": "records/swe-rebench/results.jsonl",
       "tasks_in_suite": 17,
-      "counted_runs": 453,
+      "counted_runs": 538,
       "set_aside": {
         "regrade_rows": 3,
         "regrade_rows_with_another_void_verdict": 2,
@@ -3454,6 +3512,7 @@
             "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
             "20261221_pi_gpt-6.3-astra-high",
             "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+            "20261222_pi_claude-opus-5-6-high",
             "20261207_pi_claude-fable-5-2-high",
             "20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high"
           ],
@@ -3474,7 +3533,8 @@
                 "20261210_pi_claude-opus-5-5-high",
                 "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
                 "20261221_pi_gpt-6.3-astra-high",
-                "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high"
+                "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+                "20261222_pi_claude-opus-5-6-high"
               ]
             },
             {
@@ -4071,6 +4131,56 @@
         {
           "ranked": false,
           "rank": null,
+          "coverage": "17/17",
+          "task_set": "swe-rebench-hard17",
+          "partial_task_set": "A",
+          "entry": "20261222_pi_claude-opus-5-6-high",
+          "path": "experiments/swe-rebench-hard17/20261222_pi_claude-opus-5-6-high",
+          "arm": "base-pi-opus56-high",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-6 high",
+          "executor": null,
+          "tasks": 17,
+          "runs": 85,
+          "trials_per_task": {
+            "min": 5,
+            "median": 5,
+            "max": 5
+          },
+          "resolved_runs": 11,
+          "resolved_rate_runs": {
+            "value": 0.1294,
+            "ci95": [
+              0,
+              0.3059
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.1294,
+            "ci95": [
+              0,
+              0.3059
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.5539,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-22",
+          "flags": [
+            "tasks",
+            "judged",
+            "posthoc"
+          ]
+        },
+        {
+          "ranked": false,
+          "rank": null,
           "coverage": "16/17",
           "task_set": "swe-rebench-hard17",
           "partial_task_set": "B",
@@ -4562,6 +4672,113 @@
           "notes": []
         }
       ]
+    },
+    {
+      "id": "swe-rebench-varying14",
+      "title": "SWE-rebench, post-hoc varying subset (14 tasks)",
+      "records": "records/swe-rebench/results.jsonl",
+      "tasks_in_suite": 14,
+      "counted_runs": 70,
+      "set_aside": {
+        "regrade_rows": 3,
+        "regrade_rows_with_another_void_verdict": 0,
+        "infrastructure_failures": 153,
+        "reruns_after_attempt": 0,
+        "outcome_dependent": {
+          "later_runs": 0,
+          "on_posthoc_subset": 0,
+          "chose_the_subset": 210,
+          "before_the_subset": 125
+        },
+        "void_runs": 0,
+        "superseded_version_runs": 0,
+        "never_attempted_run_ids": 3
+      },
+      "posthoc_subset_of": "swe-rebench",
+      "selection": "the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once",
+      "selected_by": [
+        "ext-pi-fable-medium-opus-high-r2",
+        "base-pi-fable-medium-r2",
+        "base-pi-r2"
+      ],
+      "ranked": false,
+      "rank_rule": "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.",
+      "task_sets": [
+        {
+          "id": "swe-rebench-varying14",
+          "title": null,
+          "tasks": 14,
+          "basis": "tasks/sets/swe-rebench-varying14.json",
+          "ranked": [],
+          "partial": [
+            "20261222_pi_claude-opus-5-6-high"
+          ],
+          "partial_task_sets": [
+            {
+              "label": "A",
+              "tasks": 14,
+              "posthoc": false,
+              "description": "14 tasks",
+              "entries": [
+                "20261222_pi_claude-opus-5-6-high"
+              ]
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "ranked": false,
+          "rank": null,
+          "coverage": "14/14",
+          "task_set": "swe-rebench-varying14",
+          "partial_task_set": "A",
+          "entry": "20261222_pi_claude-opus-5-6-high",
+          "path": "experiments/swe-rebench-varying14/20261222_pi_claude-opus-5-6-high",
+          "arm": "base-pi-opus56-high",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-6 high",
+          "executor": null,
+          "tasks": 14,
+          "runs": 70,
+          "trials_per_task": {
+            "min": 5,
+            "median": 5,
+            "max": 5
+          },
+          "resolved_runs": 34,
+          "resolved_rate_runs": {
+            "value": 0.4857,
+            "ci95": [
+              0.2571,
+              0.7286
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.4857,
+            "ci95": [
+              0.2571,
+              0.7286
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.6646,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-22",
+          "flags": [
+            "tasks",
+            "judged",
+            "posthoc"
+          ]
+        }
+      ],
+      "comparisons": []
     },
     {
       "id": "long",
