@@ -8,10 +8,11 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { normalisePi, normalisePiSession, piLoopSummary, piPromptFingerprint, piPhase } from '../lib/telemetry/pi.mjs';
 import { validateEvent } from '../lib/events.mjs';
 import { commonRules, protocolRules, afterConflict } from '../lib/rules.mjs';
-import { piArgs, piEnv, piVariant, prepareAgentDir, redactPiSession, searchToolsOnPath, sha256, PI_ENV_REMOVED } from '../lib/pi-runner.mjs';
+import { extraModelsFile, piArgs, piEnv, piVariant, prepareAgentDir, redactPiSession, searchToolsOnPath, sha256, PI_ENV_REMOVED } from '../lib/pi-runner.mjs';
 import { EXTENSION_DIR_ENV, ExtensionNotFound, extensionPaths, extensionProblem, failWhenExtensionSet, skipWithoutExtension } from '../lib/extension.mjs';
 import { ARMS_FILE_ENV, loadArms } from '../lib/arms.mjs';
 import { hashId } from '../lib/telemetry/schema.mjs';
@@ -182,6 +183,26 @@ test('pi runner: agent dir holds only settings, the extension config (loop off) 
     assert.equal(JSON.parse(readFileSync(f.configFile, 'utf8')).planner.provider, 'faux');
   } finally {
     rmSync(join(dir, '..'), { recursive: true, force: true });
+  }
+});
+
+test('pi agent dir: only an arm that uses a model Pi lacks gets a models.json with that model', () => {
+  const cfg = loadArms(undefined, { armsFile: fileURLToPath(new URL('../swebench/arms.json', import.meta.url)) });
+  const [[provider, [extra]]] = Object.entries(cfg.pi.extraModels);
+  const arm = cfg.arms.find((a) => a.planner?.id === extra.id);
+  const base = cfg.arms.find((a) => a.id === 'base-pi');
+  const parent = mkdtempSync(join(tmpdir(), 'pe-models-'));
+  const dir = join(parent, 'agent');
+  try {
+    prepareAgentDir({ dir, cfg, arm, authFile: null });
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'models.json'), 'utf8')), { providers: { [provider]: { models: [extra] } } });
+    prepareAgentDir({ dir, cfg, arm: base, authFile: null });
+    assert.deepEqual(readdirSync(dir).sort(), ['plan-execute.json', 'settings.json'], 'the same dir, rebuilt for another arm');
+    const planner = { provider: 'other', model: 'x' }; const executor = { provider, model: extra.id };
+    assert.deepEqual(extraModelsFile(cfg, { planner, executor }), { providers: { [provider]: { models: [extra] } } });
+    assert.equal(extraModelsFile(cfg, { planner, executor }, { protocol: false }), null, 'a single model has no executor');
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
   }
 });
 

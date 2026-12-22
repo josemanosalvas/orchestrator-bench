@@ -56,7 +56,8 @@ test('the answer states the counts in data.summary and nothing stronger', () => 
   const A = P.answerParts(data);
   const text = P.answerText(A);
   const pl = data.summary.planner_alone, ex = data.summary.executor_alone;
-  assert.equal(A.lead === null, pl.resolved.higher !== 0, 'the lead says "not in these runs" only when no comparison favours the pair');
+  // The title asks what a pair buys, which no one line answers: the answer is the counts alone.
+  assert.equal('lead' in A, false);
   const expected = [
     `resolved more tasks in ${pl.resolved.higher} of ${pl.comparisons} comparisons`,
     `judges preferred the single model in ${pl.judged.single_preferred} of ${pl.judged.comparisons}`,
@@ -72,7 +73,7 @@ test('the answer states the counts in data.summary and nothing stronger', () => 
   assert.equal(A.note.includes('against a single model that ran part of its suite'), partial > 0, A.note);
   if (partial) assert.ok(A.note.includes(`, ${partial} of them against`), A.note);
   assert.doesNotMatch(`${text} ${A.note}`, OVERCLAIM);
-  assert.ok(text.split(/\s+/).length <= 70, 'the answer stays short');
+  assert.ok(text.split(/\s+/).length <= 100, 'the answer stays short');
   // Every count is set in bold as "k of n", and nothing else is.
   for (const sentence of A.sentences) for (const seg of sentence) if (typeof seg !== 'string') assert.match(seg.b, /^\d+ of \d+$/);
 });
@@ -99,7 +100,7 @@ test('the counts the answer states are the outcomes the forest draws', () => {
 });
 
 test('the answer as marks has one mark per counted comparison, in the order of each axis', () => {
-  const T = [...P.tally(data)];
+  const T = [...P.tally(data)].filter((r) => !r.study);
   assert.deepEqual(T.map((r) => r.role), [...P.ROLES]);
   for (const r of T) {
     const sm = data.summary[r.role.replace(' ', '_')];
@@ -140,6 +141,46 @@ test('the answer as marks has one mark per counted comparison, in the order of e
       assert.doesNotMatch(said, OVERCLAIM);
     }
   }
+});
+
+test('the prompt study is one more row of the answer, marked as such and counted nowhere else', () => {
+  const S = data.prompt_study;
+  assert.ok(S.comparisons.length > 0 && S.exploratory === true);
+  assert.match(S.report, /^docs\/reports\/.+\.md$/);
+  const T = [...P.tally(data)];
+  const row = T.at(-1);
+  assert.equal(T.filter((r) => r.study).length, 1);
+  assert.equal(row.study.report, S.report);
+  assert.equal(row.role, 'planner alone');
+  assert.equal(row.comparisons, S.comparisons.length);
+  // Each mark is the outcome the same rule gives a leaderboard comparison.
+  for (const cell of row.cells) {
+    const statuses = S.comparisons.map((c) => P.effect(cell.key, c)?.status).filter(Boolean);
+    assert.equal(cell.n, statuses.length, cell.key);
+    assert.deepEqual([cell.fav, cell.unfav, cell.tie], ['fav', 'unfav', 'tie'].map((k) => statuses.filter((x) => x === k).length), cell.key);
+  }
+  for (const c of S.comparisons) {
+    assert.equal(c.baseline_role, 'planner alone');
+    allFinite([c.common_tasks, c.resolved_rate.diff, ...c.resolved_rate.ci95, c.cost_usd.diff, ...c.cost_usd.ci95], c.pair);
+    for (const u of c.judged) { allFinite([u.tasks, u.preference.pair, ...u.preference.ci95], c.pair); assert.ok(u.tasks <= c.common_tasks); }
+  }
+  // The sentence read out in place of the marks states the row's counts, and the note says the row is exploratory.
+  const A = P.answerParts(data);
+  const [resolved, judged, cost] = row.cells;
+  const said = P.answerText(A);
+  assert.ok(said.includes(`With a planner that reads less, against its planner alone, it resolved more in ${resolved.fav} of ${resolved.n}`), said);
+  assert.ok(said.includes(`judges preferred the single model in ${judged.unfav} of ${judged.n}`), said);
+  assert.ok(said.includes(`it cost less in ${cost.fav} of ${cost.n}.`), said);
+  assert.ok(A.note.includes(`${S.comparisons.length} exploratory ones in the last row`), A.note);
+  // Exploratory comparisons are in no suite: the summary, the chart and the tables do not hold them.
+  assert.equal(data.summary.comparisons, P.headline(data).length);
+  assert.equal(data.suites.flatMap((x) => x.comparisons).some((c) => S.comparisons.some((k) => k.pair === c.pair)), false);
+  // Without a study the answer has the two baselines only.
+  const bare = { ...data, prompt_study: undefined };
+  assert.deepEqual([...P.tally(bare)].map((r) => r.role), [...P.ROLES]);
+  assert.equal(P.studyRow(bare), null);
+  assert.equal(P.answerParts(bare).sentences.length, 2);
+  assert.equal(P.answerParts(bare).note.includes('exploratory'), false);
 });
 
 test('the opening example is a ranked pair of the largest suite with both of its single models', () => {

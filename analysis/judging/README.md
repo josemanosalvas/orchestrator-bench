@@ -8,6 +8,7 @@ Judges score patches from resolved runs without seeing model names or which agen
 | `noref/` | `swebench-pro-hard51-noref` | the same sets as `hard51/`, with the reference fix removed | no | 1 (order 1) | opus, sol |
 | `reb/` | `swe-rebench` | base-pi, ext-pi, base-pi-sonnet on the 18 tasks all three resolved | no | 2 | opus, neon |
 | `screen/` | `swebench-pro-thinking-screen` | the thinking-level arms, plus two HARD-51 anchors (rep 1), on 15 tasks | no | 2 | opus, neon |
+| `settings/` | `swe-rebench-settings` | per pair, its planner alone and the pair under the lean prompt, the default prompt and the Neon setup, on the tasks all of them resolved: 13 with Opus → Sonnet, 16 with Fable → Sonnet, 9 with Astra → Sol (no Neon setup) | no | 2 | astra, opus, neon |
 | `long/` | `long-vague-session`, rounds r1–r4 | r1: long tasks; r2: long tasks against the T3 skill and Claude Code; r3: vague requests; r4: scripted sessions | no | 1 | opus, sol (r1, r3), neon (r2–r4) |
 
 ## Judges
@@ -19,12 +20,13 @@ Judges score patches from resolved runs without seeing model names or which agen
 | opus | claudeAgent | claude-opus-5-5 | effort=high |
 | sol | codex | gpt-6.2-sol | reasoningEffort=high |
 | neon | antigravity | gemini-4-neon | thought_level=high |
+| astra | codex | gpt-6.3-astra | reasoningEffort=high |
 
 ## How blinding worked
 
-1. The builder collected the task, each unmodified `model.patch` and, for HARD-51 only, the reference fix. It rejected sets containing arm names, run ID prefixes or home and cache paths.
+1. The builder collected the task, each unmodified `model.patch` and, for HARD-51 only, the reference fix. It rejected sets containing arm names, run ID prefixes or home and cache paths. The `settings/` builder reports such a set and leaves the decision to us: it reported one, for a path in the task's own text, and we kept it.
 2. It assigned letters with `random.Random("<council seed>/<task>")` and kept the mapping in `key/`. When a second order existed, every patch changed position. We checked label balance across arms.
-3. Each judge received the rubric and set inline in a fresh T3 thread. Judges ranked candidates without ties, scored each criterion and overall quality from 0 to 10, and gave one sentence per candidate.
+3. Each judge received the rubric and set inline in a fresh T3 thread. Judges ranked candidates without ties, scored each criterion and overall quality from 0 to 10, and gave one sentence per candidate. In `settings/` they ranked and gave the sentence, with no scores.
 4. `collect.py` checked T3's database for tool calls. Tool use or an unparseable answer triggered a retry, up to three attempts. Only replies that passed both checks qualified.
 
 ## What is published and what is not
@@ -39,7 +41,8 @@ Use a clean working directory for `key/`, `sets/` and `stage/`. For `long/go.sh`
 |---|---|
 | `PLAN_EXECUTE_EVALS_HOME` (required) | The directory holding the result files and the per-run `results/<run id>/model.patch`. In the archive, this is machine A's `workspaces/`. |
 | `SWEBENCH_PRO_TASKS` | Task directories with `instruction.md` and `solution/gold_patch.diff` (`hard51/`, `noref/`, `screen/`). |
-| `SWE_REBENCH_TASKS` | The same, for `reb/`. |
+| `SWE_REBENCH_TASKS` | The same, for `reb/` and `settings/`. |
+| `SETTINGS_RUNS`, `ASTRA_LEAN_RUNS`, `ASTRA_PILOT_RUNS` | For `settings/`: the run directories of the [planner prompt study](../../docs/reports/2026-12-19-astra-lean-planner/README.md), each with `results/<run id>/model.patch`. The first holds `default/`, `leanpair/` and `neon/`. |
 | `LONG_TASKS` | The same, for `long/`. |
 | `T3_STATE_DB` | T3's state database, opened read-only. Defaults to T3's standard location under the home directory. |
 | `T3_BIN` | The `t3` executable. Defaults to `t3`. |
@@ -49,5 +52,5 @@ Use a clean working directory for `key/`, `sets/` and `stage/`. For `long/go.sh`
 | `COUNCIL_HARD51_DIR` | Used by `noref/compare.py`: the work directory of the hard51 council. |
 
 1. Build sets with `build_sets.py`. Long rounds use `long/build.py` and `long/build2.py`.
-2. Start `run_full.py` or `long/run.py <round>`. Both skip finished judgements.
-3. Use `final.py` for HARD-51, `compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judge-preference).
+2. Start `run_full.py`, `settings/run.py` or `long/run.py <round>`. All skip finished judgements.
+3. Use `final.py` for HARD-51, `compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judge-preference). The published `settings/` judgements need no private file: see the [study command](../README.md#planner-prompts-against-the-planner-alone).

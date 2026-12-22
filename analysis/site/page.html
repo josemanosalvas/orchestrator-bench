@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orchestrator-Bench results</title>
-<meta name="description" content="Results of Orchestrator-Bench: can a large planner model paired with a smaller executor model outperform a single large model on agentic coding tasks? Every difference with its 95% interval, suite by suite.">
+<meta name="description" content="Results of Orchestrator-Bench: a planner model paired with an executor model, against each model alone, on agentic coding tasks. Tasks resolved, judge preference and cost, every difference with its 95% interval, suite by suite.">
 <script>
   // Apply a stored theme before the first paint. The toggle in page.js writes it.
   try { var t = localStorage.getItem('ob-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
@@ -42,8 +42,7 @@
     <div class="hero-grid">
       <div class="hero-text">
         <p class="eyebrow" id="meta-line"></p>
-        <h1 id="title">Can a large–small pair outperform a single large model?</h1>
-        <p class="answer" id="answer"></p>
+        <h1 id="title">What does a planner → executor pair buy you?</h1>
       </div>
 
       <!-- How a run works, in the glyphs and the three measure names the rest of the page uses. -->

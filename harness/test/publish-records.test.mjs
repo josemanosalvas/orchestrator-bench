@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildAll, locateMachines, parseVerdict, writeAll, ARTIFACTS_ENV } from '../scripts/publish-records.mjs';
+import { buildAll, locateMachines, parseRanking, parseVerdict, writeAll, ARTIFACTS_ENV } from '../scripts/publish-records.mjs';
 import { NAMES_ENV } from '../lib/leaks.mjs';
 import { cleanEnv } from '../lib/util.mjs';
 
@@ -79,7 +79,24 @@ function council(dir) {
   for (const [rel, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), text); }
 }
 
-/** A synthetic archive with machines A (m1, later runs in m4), B (m2) and C (m3). */
+/** A council whose judges only ranked: three labels, one valid judgement and one whose reply ranks a label twice. */
+function rankingCouncil(dir) {
+  const labels = { A: { arm: 'lean', run_id: 'l-p01' }, B: { arm: 'solo', run_id: 's-p01' }, C: { arm: 'default', run_id: 'd-p01' } };
+  const reasons = { A: 'Leaves the empty case out.', B: REASON, C: 'Adds an unrelated rename.' };
+  const attempt = (reply) => ({ h: 'ee55ff66', rc: 0, at: '2026-12-21T16:00:00Z', protocol: 'inline', threadId: 'thread-three', status: 'completed', tools: [], usage: { inputTokens: 90, outputTokens: 30 }, note: 'ok', reply });
+  const files = {
+    'rubric.py': 'HEAD = "synthetic ranking rubric"\n',
+    'sets/opus01-order2.txt': '<task>\nsynthetic ranked task\n</task>\n',
+    'key/sets-key.json': JSON.stringify({ seed: 's', sets: { opus01: { group: 'opus', task: 'instance_y', orders: { 2: { labels, sha256: 'e'.repeat(64), chars: 1, flagged: [] } } } } }),
+    'key/full.json': JSON.stringify({
+      'opus01-2-astra': { set: 'opus01', order: '2', judge: 'astra', done: true, attempts: [attempt(JSON.stringify({ ranking: ['B', 'C', 'A'], reasons }))] },
+      'opus01-2-neon': { set: 'opus01', order: '2', judge: 'neon', done: true, attempts: [attempt(JSON.stringify({ ranking: ['B', 'B', 'A'], reasons }))] },
+    }),
+  };
+  for (const [rel, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), text); }
+}
+
+/** A synthetic archive with machines A (m1, later runs and judging in m4), B (m2) and C (m3). */
 function archive({ extraSbp = [] } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'publish-'));
   const r = rawRecords();
@@ -98,6 +115,7 @@ function archive({ extraSbp = [] } = {}) {
   mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'hard17'), { recursive: true });
   w(join(root, 'raw', 'm4', 'workspaces', 'hard17', 'reb-results.jsonl'), r.late);
   council(join(a, 'sbp-council'));
+  rankingCouncil(join(root, 'raw', 'm4', 'workspaces', 'sbp-council-settings'));
   mkdirSync(join(a, 'selector-study'));
   w(join(a, 'selector-study', 'calls.jsonl'), [{ set: 'reb', task: 't-1', selector: 'opus', model: 'claude-opus-5-5', thinking: 'high', rep: 1, ok: true, text: 'The task text says something. {"p_cheap": 0.4, "p_strong": 0.8, "pick": "strong"}', usage: { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, reasoning: 2 }, cost_usd: 0.001, stop: 'stop', model_reported: 'claude-opus-5-5', thinking_reported: 'high', tools: 0, p_cheap: 0.4, p_strong: 0.8, pick: 'strong', ms: 1200 }]);
   writeFileSync(join(a, 'selector-study', 'curve-reb.csv'), 'selector,score\nopus,0.5\n');
@@ -234,6 +252,42 @@ test('judgements keep scores and ranks, and only hashes of reply and reason text
     assert.equal(JSON.parse(calls).pick, 'strong');
     assert.equal(files.get('analysis/model-selector-routing/results/curve-reb.csv'), 'selector,score\nopus,0.5\n');
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('a council whose judges only ranked publishes ranks and reason hashes, without scores', () => {
+  const root = archive();
+  try {
+    const { files, problems } = buildAll(root, { names: NO_NAMES });
+    assert.deepEqual(problems, []);
+    const out = 'records/judging/swe-rebench-settings.jsonl';
+    const [astra, neon] = parse(files, out);
+    assert.equal(astra.valid, true);
+    assert.deepEqual(astra.rubric.criteria, []);
+    assert.deepEqual(astra.candidates.map((c) => [c.label, c.arm, c.run_id, c.scores, c.rank]), [['A', 'lean', 'l-p01', null, 3], ['B', 'solo', 's-p01', null, 1], ['C', 'default', 'd-p01', null, 2]]);
+    assert.equal(astra.candidates[1].reason_sha256, sha(REASON));
+    assert.equal(astra.candidates[1].reason_chars, REASON.length);
+    assert.equal(astra.judge_model.model, 'gpt-6.3-astra');
+    assert.equal(astra.set_sha256, sha('<task>\nsynthetic ranked task\n</task>\n'));
+    assert.equal(astra.provenance.key, 'workspaces/sbp-council-settings/key/sets-key.json');
+    assert.equal(neon.done, true); assert.equal(neon.valid, false, 'a ranking that names a label twice is not valid');
+    assert.deepEqual(neon.candidates.map((c) => [c.rank, c.reason_sha256]), [[null, null], [null, null], [null, null]]);
+    for (const s of [REASON, 'unrelated rename', 'thread-three', 'ee55ff66', 'synthetic ranked task']) assert.equal(files.get(out).includes(s), false, s);
+    assert.deepEqual(JSON.parse(files.get('records/judging/swe-rebench-settings.manifest.json')).counts, { judgements: { 'astra: valid': 1, 'neon: done, not valid': 1 }, sets: 1 });
+    rmSync(join(root, 'raw', 'm4', 'workspaces', 'sbp-council-settings'), { recursive: true });
+    assert.equal(buildAll(root, { names: NO_NAMES }).files.has(out), false, 'a council that is not in the archive is left out');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('parseRanking follows settings/run.py: every label ranked once, with a reason each, and no scores needed', () => {
+  const ok = '{"ranking":["B","A"],"reasons":{"A":"r","B":"s"}}';
+  assert.ok(parseRanking(ok, ['A', 'B']));
+  assert.ok(parseRanking('```json\n' + ok + '\n```', ['A', 'B']));
+  assert.equal(parseRanking('{"ranking":["B"],"reasons":{"A":"r","B":"s"}}', ['A', 'B']), null);
+  assert.equal(parseRanking('{"ranking":["B","A"],"reasons":{"A":"r"}}', ['A', 'B']), null);
+  assert.equal(parseRanking('{"ranking":["B","A"],"reasons":{"A":"r","B":" "}}', ['A', 'B']), null);
+  assert.equal(parseRanking('{"ranking":["B","A"],"reasons":{"A":"r","B":7}}', ['A', 'B']), null);
+  assert.equal(parseRanking('no json', ['A', 'B']), null);
+  assert.equal(parseRanking(null, ['A', 'B']), null);
 });
 
 test('parseVerdict follows verdict.py: every label scored 0-10 on every criterion, with a reason, ranked once', () => {

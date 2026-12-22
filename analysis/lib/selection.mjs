@@ -90,6 +90,13 @@ export const PLANNED_RUNS = [
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/2',
     description: 'Fable 5.2 (medium) planning with Opus 5.5 (high) executing, and both models alone, 5 trials on each of the 44 tasks',
   },
+  {
+    id: 'swe-rebench-opus56', suite: 'swe-rebench',
+    arms: ['base-pi-opus56-high'],
+    trials: 5, fixedAt: '2026-12-21T21:09:47Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/26',
+    description: 'Opus 5.6 (high) alone, 5 trials on each of the 44 tasks',
+  },
 ];
 /** The planned run an arm belongs to, or null. */
 export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;

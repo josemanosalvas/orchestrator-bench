@@ -221,6 +221,8 @@ export function compareAttempts(attempts, { a, b, where = [] }) {
     textA, textB, tasks: shared.length, onlyA, onlyB, voided: { a: voidA, b: voidB },
     attempts: { a: countedA.filter((x) => sharedSet.has(x.task)).length, b: countedB.filter((x) => sharedSet.has(x.task)).length },
     solved: { a: point.solvedA, b: point.solvedB }, usd: { a: point.usdA, b: point.usdB }, change, interval, intervalNote,
+    // One entry per shared task, in task order: the resolved share and the mean cost of each side.
+    perTask: clusters.map((c) => ({ task: c.task, a: { share: c.a.share, cost: c.a.cost }, b: { share: c.b.share, cost: c.b.cost } })),
   };
 }
 

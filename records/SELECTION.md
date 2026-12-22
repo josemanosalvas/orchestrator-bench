@@ -16,6 +16,8 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 [Issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) registered `swe-rebench-r2` on December 8, 2026 at 17:39 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2` and `base-pi-r2`.
 
+[Issue #26](https://github.com/josemanosalvas/orchestrator-bench/issues/26) registered `swe-rebench-opus56` on December 21, 2026 at 21:09 UTC. It specifies five trials on all 44 tasks for `base-pi-opus56-high`.
+
 ### Tasks whose outcome varies
 
 The [14-task subset](../tasks/sets/swe-rebench-varying14.json) holds the tasks that the counted `swe-rebench-r2` trials resolved at least once and failed at least once. They resolved 20 of the other 30 tasks every time and 10 never. [Issue #12](https://github.com/josemanosalvas/orchestrator-bench/issues/12) fixed this rule before the per-task results were published.

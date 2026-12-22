@@ -130,10 +130,25 @@ export function searchToolsOnPath(pathValue = process.env.PATH ?? '') {
 }
 
 /**
+ * Pi's `models.json` for the models an arm uses that Pi's bundled catalogue lacks
+ * (`pi.extraModels` of config/arms.json), or null when it uses none.
+ */
+export function extraModelsFile(cfg, { planner, executor }, arm = null) {
+  const providers = {};
+  for (const m of arm?.protocol === false ? [planner] : [planner, executor]) {
+    const entry = cfg.pi?.extraModels?.[m.provider]?.find((x) => x.id === m.model);
+    if (!entry) continue;
+    const models = (providers[m.provider] ??= { models: [] }).models;
+    if (!models.includes(entry)) models.push(entry);
+  }
+  return Object.keys(providers).length ? { providers } : null;
+}
+
+/**
  * (Re)create the dedicated agent dir: no packages, no skills, no context files,
  * no prompt templates, no themes; only the extension config with the loop OFF
- * (with the arm's extension settings, if any) and, for real providers, a link to
- * Pi's own credential store.
+ * (with the arm's extension settings, if any), the arm's models that Pi's
+ * catalogue lacks and, for real providers, a link to Pi's own credential store.
  */
 export function prepareAgentDir({ dir, cfg, faux = false, authFile = defaultPiAuthFile(), arm = null, observeCommands = [] }) {
   rmSync(dir, { recursive: true, force: true });
@@ -153,6 +168,8 @@ export function prepareAgentDir({ dir, cfg, faux = false, authFile = defaultPiAu
   };
   const configFile = join(dir, 'plan-execute.json');
   writeFileSync(configFile, JSON.stringify(pe, null, 2) + '\n');
+  const extra = extraModelsFile(cfg, m, arm);
+  if (extra) writeFileSync(join(dir, 'models.json'), JSON.stringify(extra, null, 2) + '\n');
   let auth = 'none';
   if (!faux && authFile && existsSync(authFile)) {
     // A link, not a copy: token refreshes write back to Pi's own store.

@@ -84,8 +84,6 @@ main, .foot-in { max-width: calc(var(--w) + 2 * var(--gutter)); margin: 0 auto; 
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 500px; gap: 56px; align-items: start; }
 .eyebrow { font-size: 13px; color: var(--ink-3); margin-bottom: 14px; }
 h1 { font-size: 42px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 700; text-wrap: balance; }
-.answer { margin-top: 22px; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
-.answer .lead { display: block; color: var(--ink); font-weight: 700; font-size: 26px; letter-spacing: -0.015em; line-height: 1.2; }
 /* The answer as marks: one per comparison, a row per baseline, a column per measure. */
 .tally { margin-top: 36px; }
 .tl { display: grid; grid-template-columns: 200px repeat(3, minmax(0, 1fr)); column-gap: 32px; align-items: start; }
@@ -101,6 +99,7 @@ h1 { font-size: 42px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 
 .tl-gap { width: 7px; }
 .tl-said { font-size: 13.5px; color: var(--ink-3); white-space: nowrap; }
 .tl-said b { color: var(--ink); font-weight: 650; }
+.tl-role small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 400; color: var(--ink-3); }
 .tl-legend { margin-top: 14px; font-size: 12.5px; gap: 4px 18px; color: var(--ink-3); }
 .m-size { fill: var(--ink-2); }
 .answer-note { margin-top: 6px; font-size: 12.5px; color: var(--ink-3); }
@@ -411,10 +410,10 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
   .tl-cell::before { content: attr(data-label); grid-row: span 2; align-self: start; font-size: 13.5px; color: var(--ink-2); }
   .tl-marks, .tl-said { grid-column: 2; }
 }
-/* Two baselines side by side while each has room for its label and a full row of marks. */
+/* Two baselines side by side while each has room for its label and a full row of marks. A third row keeps them stacked. */
 @media (min-width: 721px) and (max-width: 900px) {
-  .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 32px; }
-  .tl-role ~ .tl-role { margin-top: 0; border-top: 0; }
+  .tl:not(.tl-more) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 32px; }
+  .tl:not(.tl-more) .tl-role ~ .tl-role { margin-top: 0; border-top: 0; }
 }
 @media (max-width: 350px) {
   .tl-cell { grid-template-columns: 104px minmax(0, 1fr); }
@@ -482,7 +481,6 @@ h5 { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: 
   .nav a { font-size: 13.5px; }
   .hero { padding: 32px 0 32px; }
   h1 { font-size: 30px; }
-  .answer { font-size: 16.5px; }
   h2 { font-size: 22px; }
   .sec { padding: 40px 0 32px; }
   .exhibit { padding: 16px 14px 6px; margin-top: 32px; }

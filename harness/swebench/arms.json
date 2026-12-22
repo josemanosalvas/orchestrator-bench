@@ -826,6 +826,40 @@
       ],
       "plannerThinking": "high",
       "note": "Astra 6.3 high alone. Ran on the 17 hard SWE-rebench tasks, December 19-21, 2026."
+    },
+    {
+      "id": "base-pi-opus56-high",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Opus 5.6 as the only model, at high reasoning.",
+      "plannerThinking": "high"
+    },
+    {
+      "id": "base-pi-opus56-medium",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Opus 5.6 as the only model, at medium reasoning.",
+      "plannerThinking": "medium"
     }
   ],
   "t3": {
