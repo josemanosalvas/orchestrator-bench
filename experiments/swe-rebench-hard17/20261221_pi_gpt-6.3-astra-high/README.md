@@ -2,8 +2,6 @@
 
 Pi, plan-execute extension loaded with its loop off · [`astra63-solo`](../../../harness/swebench/arms.json) · single
 
-- Bash guard: allowlist.
-
 ## Results
 
 - Coverage: 17/17 tasks, 1 trial per task.

@@ -3,7 +3,6 @@
 Pi, plan-execute extension loaded with its loop off · [`scout-pi-haiku-max-opus-xhigh`](../../../harness/programbench/arms.json) · single
 
 - Scout phase first: `claude-haiku-5-5`, thinking max, at most 1200 s.
-- Bash guard: allowlist.
 
 ## Results
 

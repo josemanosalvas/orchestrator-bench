@@ -841,6 +841,7 @@
         }
       ],
       "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
         "judged also on 35 sets of swebench-pro-hard51-noref (pair preferred 28.6%)"
       ]
     },
@@ -882,7 +883,9 @@
         "tasks": 7
       },
       "judged": [],
-      "notes": []
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ]
     }
   ]
 }

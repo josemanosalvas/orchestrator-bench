@@ -32,6 +32,8 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 Judges prefer the pair in 53.7% [24.1, 83.3] of judgements (18 sets on 6 tasks, long-vague-session/r3).
 
+- shell allowlist: on for the pair's planner, never for a single model
+
 ### Against the executor alone
 
 | 6 shared tasks | Pair | [Baseline](../20261207_pi_claude-sonnet-5-5-high_vague-plan-first/README.md) | Difference [95%] |
@@ -41,5 +43,7 @@ Judges prefer the pair in 53.7% [24.1, 83.3] of judgements (18 sets on 6 tasks, 
 | Mean cost per task | $0.551 | $0.133 | +$0.418 [0.262, 0.624] |
 
 Judges prefer the pair in 72.2% [61.1, 86.1] of judgements (18 sets on 6 tasks, long-vague-session/r3).
+
+- shell allowlist: on for the pair's planner, never for a single model
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/session/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

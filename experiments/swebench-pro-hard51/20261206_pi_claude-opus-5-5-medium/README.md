@@ -2,8 +2,6 @@
 
 Pi, plan-execute extension loaded with its loop off · [`base-pi-opus-medium`](../../../harness/swebench/arms.json) · single
 
-- Bash guard: allowlist.
-
 ## Results
 
 - Coverage: 15/51 tasks, 1 trial per task.

@@ -3,7 +3,6 @@
 Pi, plan-execute extension loaded with its loop off · [`base-pi`](../../../harness/config/arms.json) · single
 
 - Session kind: session; scripted user: direct.
-- Bash guard: allowlist.
 
 ## Results
 
@@ -12,7 +11,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi`](../../../harn
 - Mean cost per run: $2.906.
 - Time per run: median 1014.9 s, mean 989.8 s.
 - Judged: 6 sets (long-vague-session/r4).
-- Leaderboard: ranked 1 of 5 by task-average resolution rate.
+- Leaderboard: ranked 1 of 3 by task-average resolution rate.
 
 ## Limitations
 

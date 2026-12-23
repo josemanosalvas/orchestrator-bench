@@ -371,6 +371,7 @@
         }
       ],
       "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
         "judged also on 18 sets of long-vague-session/r2 (pair preferred 44.4%)"
       ]
     },
@@ -434,7 +435,9 @@
           "excludes_zero": true
         }
       ],
-      "notes": []
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ]
     }
   ]
 }

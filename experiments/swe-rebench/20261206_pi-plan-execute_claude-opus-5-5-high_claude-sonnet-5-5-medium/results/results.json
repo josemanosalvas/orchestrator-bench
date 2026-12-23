@@ -749,6 +749,7 @@
         }
       ],
       "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
         "harness checkout with uncommitted changes: pair 70% of runs, single 68%",
         "baseline: only the 44 runs of base-pi, of the entry's 264, from outside any planned run, as the pair is"
       ]
@@ -814,6 +815,7 @@
         }
       ],
       "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
         "harness checkout with uncommitted changes: pair 70% of runs, single 68%"
       ]
     }

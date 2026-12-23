@@ -1312,6 +1312,7 @@
         }
       ],
       "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
         "judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 21.6%), 15 sets of swebench-pro-thinking-screen (pair preferred 13.3%)"
       ]
     },
@@ -1397,6 +1398,7 @@
         }
       ],
       "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
         "judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 93.2%)"
       ]
     }

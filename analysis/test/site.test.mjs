@@ -204,7 +204,7 @@ test("the findings count what the README's results block counts", () => {
   const block = readmeBlock(model);
   const { summary: m } = data;
   assert.ok(
-    block.includes(`${m.comparisons} comparisons matched full-coverage pairs to single models`),
+    block.includes(`In ${m.comparisons} comparisons across suites, the pair and the single model both ran every task`),
     'comparison count',
   );
   assert.equal(m.planner_alone.comparisons + m.executor_alone.comparisons, m.comparisons);

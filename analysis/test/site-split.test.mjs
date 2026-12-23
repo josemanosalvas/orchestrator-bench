@@ -72,7 +72,8 @@ test('a total is the sum of its types and of its roles, and is missing with any 
     assert.deepEqual(Object.keys(t.by_phase), Object.keys(entry.cost_split), entry.entry);
   }
   assert.ok(
-    all.some(({ entry }) => entry.tokens.total === null) && all.some(({ entry }) => entry.tokens.total !== null),
+    all.every(({ entry }) => entry.tokens.total !== null),
+    'every Pi run reports all its token types',
   );
 });
 

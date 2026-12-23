@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 - Resolved: 12 of 12 runs, 100.0% [51.0, 100.0] (95% interval).
 - Mean cost per run: $0.174.
 - Time per run: median 41.2 s, mean 50.7 s.
-- Leaderboard: ranked 1 of 5 by task-average resolution rate.
+- Leaderboard: ranked 1 of 2 by task-average resolution rate.
 - Runs of a superseded version left out: 24.
 
 ## Limitations
@@ -31,6 +31,8 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Mean cost per task | $0.174 | $0.141 | +$0.034 [-0.028, 0.132] |
 
 No shared judged sets.
+
+- shell allowlist: on for the pair's planner, never for a single model
 
 ### Against the executor alone
 

@@ -182,7 +182,9 @@
         "tasks": 2
       },
       "judged": [],
-      "notes": []
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ]
     },
     {
       "suite": "swebench-pro-hard51",

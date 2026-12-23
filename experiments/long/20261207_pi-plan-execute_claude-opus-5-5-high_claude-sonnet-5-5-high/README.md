@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-sonnet-high`](../../../ha
 - Mean cost per run: $0.789.
 - Time per run: median 304.1 s, mean 449.2 s.
 - Judged: 18 sets (long-vague-session/r1), 18 sets (long-vague-session/r2).
-- Leaderboard: ranked 1 of 6 by task-average resolution rate.
+- Leaderboard: ranked 1 of 4 by task-average resolution rate.
 
 ## Limitations
 
@@ -31,6 +31,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 Judges prefer the pair in 47.2% [27.8, 72.2] of judgements (18 sets on 6 tasks, long-vague-session/r1).
 
+- shell allowlist: on for the pair's planner, never for a single model
 - judged also on 18 sets of long-vague-session/r2 (pair preferred 44.4%)
 
 ### Against the executor alone
@@ -42,5 +43,7 @@ Judges prefer the pair in 47.2% [27.8, 72.2] of judgements (18 sets on 6 tasks, 
 | Mean cost per task | $0.789 | $0.244 | +$0.545 [0.321, 0.863] |
 
 Judges prefer the pair in 83.3% [66.7, 97.2] of judgements (18 sets on 6 tasks, long-vague-session/r1).
+
+- shell allowlist: on for the pair's planner, never for a single model
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/long/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

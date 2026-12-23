@@ -31,6 +31,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 Judges prefer the pair in 35.7% [17.9, 55.4] of judgements (14 sets, swebench-pro-thinking-screen).
 
+- shell allowlist: on for the pair's planner, never for a single model
 - harness checkout with uncommitted changes: pair 47% of runs, single 53%
 
 ### Against the executor alone
@@ -43,6 +44,7 @@ Judges prefer the pair in 35.7% [17.9, 55.4] of judgements (14 sets, swebench-pr
 
 Judges prefer the pair in 61.5% [40.4, 82.7] of judgements (13 sets, swebench-pro-thinking-screen).
 
+- shell allowlist: on for the pair's planner, never for a single model
 - harness checkout with uncommitted changes: pair 47% of runs, single 53%
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swebench-pro/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

@@ -34,6 +34,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 Judges prefer the pair in 23.5% [13.6, 34.1] of judgements (44 sets, swebench-pro-hard51).
 
+- shell allowlist: on for the pair's planner, never for a single model
 - judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 21.6%), 15 sets of swebench-pro-thinking-screen (pair preferred 13.3%)
 
 ### Against the executor alone
@@ -46,6 +47,7 @@ Judges prefer the pair in 23.5% [13.6, 34.1] of judgements (44 sets, swebench-pr
 
 Judges prefer the pair in 92.0% [85.6, 97.3] of judgements (44 sets, swebench-pro-hard51).
 
+- shell allowlist: on for the pair's planner, never for a single model
 - judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 93.2%)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swebench-pro/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

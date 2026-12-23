@@ -55,14 +55,14 @@
     const lines = new Map(
       OB.comparisons(suite).map((x) => [
         `${OB.key(x.baseline)} ${OB.key(x.pair)}`,
-        { from: OB.key(x.baseline), to: OB.key(x.pair), counted: x.counted },
+        { from: OB.key(x.baseline), to: OB.key(x.pair), full: x.c.pair_ranked },
       ]),
     );
     return [...lines.values()]
       .filter((l) => at.has(l.from) && at.has(l.to))
       .map((l) => {
         const first = at.get(l.from).primary && at.get(l.to).primary;
-        return { from: l.from, to: l.to, first, strong: first || l.counted };
+        return { from: l.from, to: l.to, first, strong: first || l.full };
       });
   };
 
@@ -75,10 +75,12 @@
       pad = Math.max(0.06, (b - a) * 0.1);
     return [10 ** (a - pad), 10 ** (b + pad)];
   };
-  /** Cost ticks: the finest of these ladders that has at most `count` values in the domain. */
+  /** Cost ticks: the finest of these ladders that has at most `count` values in the domain. The last serves a domain too narrow for the others. */
   OB.costTicks = ([min, max], count) => {
     let out = [];
-    for (const ladder of [[1], [1, 3], [1, 2, 5], [1, 1.5, 2, 3, 5, 7], [1, 1.5, 2, 3, 4, 5, 6, 8]]) {
+    const narrow = [1, 1.2, 1.4, 1.6, 1.8, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9];
+    for (const ladder of [[1], [1, 3], [1, 2, 5], [1, 1.5, 2, 3, 5, 7], [1, 1.5, 2, 3, 4, 5, 6, 8], narrow]) {
+      if (ladder === narrow && out.length > 2) break;
       const ticks = [];
       for (let p = Math.floor(Math.log10(min)); p <= Math.log10(max); p++)
         for (const k of ladder) {
@@ -162,8 +164,8 @@
     const others = dots.filter((o) => o !== from && o !== to),
       angle = Math.atan2(-u[1], -u[0]);
     let best = null;
-    search: for (const bow of [0, 8, -8, 12, -12, 16, -16, 22, -22, 30, -30, 40, -40])
-      for (const turn of [0, 25, -25, 50, -50, 70, -70]) {
+    search: for (const bow of [0, 8, -8, 12, -12, 16, -16, 22, -22, 30, -30, 35, -35, 40, -40])
+      for (const turn of [0, 25, -25, 50, -50, 60, -60, 70, -70]) {
         if (Math.abs(bow) > d * 0.22) continue;
         if (best && best.cost <= Math.abs(bow) / 10) break search;
         const end = along(b, [Math.cos(angle + (turn * Math.PI) / 180), Math.sin(angle + (turn * Math.PI) / 180)], rb);

@@ -1464,7 +1464,9 @@
         "tasks": 44
       },
       "judged": [],
-      "notes": []
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ]
     },
     {
       "suite": "swe-rebench",
@@ -1510,6 +1512,7 @@
       },
       "judged": [],
       "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
         "baseline: only the 220 runs of base-pi-r2, of the entry's 264, from the pair's planned run (swe-rebench-r2)"
       ]
     }

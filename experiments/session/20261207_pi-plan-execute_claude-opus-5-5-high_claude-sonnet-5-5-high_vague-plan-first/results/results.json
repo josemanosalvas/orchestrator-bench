@@ -315,7 +315,9 @@
           "excludes_zero": false
         }
       ],
-      "notes": []
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ]
     },
     {
       "suite": "session",
@@ -377,7 +379,9 @@
           "excludes_zero": true
         }
       ],
-      "notes": []
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ]
     }
   ]
 }

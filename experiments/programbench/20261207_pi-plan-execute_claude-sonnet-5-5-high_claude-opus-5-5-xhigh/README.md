@@ -33,8 +33,6 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 No shared judged sets.
 
-- bash guard: pair off, single allowlist
-
 ### Against the executor alone
 
 | 3 shared tasks | Pair | [Baseline](../20261207_pi_claude-opus-5-5-xhigh/README.md) | Difference [95%] |
@@ -44,7 +42,5 @@ No shared judged sets.
 | Mean cost per task | $4.319 | $7.891 | −$3.572 [-6.206, 0.067] |
 
 No shared judged sets.
-
-- bash guard: pair off, single allowlist
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/programbench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

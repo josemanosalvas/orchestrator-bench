@@ -31,6 +31,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 Judges prefer the pair in 31.0% [18.6, 43.8] of judgements (35 sets, swebench-pro-hard51).
 
+- shell allowlist: on for the pair's planner, never for a single model
 - judged also on 35 sets of swebench-pro-hard51-noref (pair preferred 28.6%)
 
 ### Against the executor alone
@@ -42,5 +43,7 @@ Judges prefer the pair in 31.0% [18.6, 43.8] of judgements (35 sets, swebench-pr
 | Mean cost per task | $0.669 | $0.043 | +$0.626 [0.407, 0.877] |
 
 No shared judged sets.
+
+- shell allowlist: on for the pair's planner, never for a single model
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swebench-pro/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

@@ -34,6 +34,8 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 No shared judged sets.
 
+- shell allowlist: on for the pair's planner, never for a single model
+
 ### Against the executor alone
 
 No match for gpt-6.2-sol at high, alone, in pi. No single-model configuration of gpt-6.2-sol at high in pi ran in this suite.

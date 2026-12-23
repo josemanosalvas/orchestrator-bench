@@ -3,7 +3,6 @@
 Pi, plan-execute extension loaded with its loop off · [`base-pi-sonnet-high`](../../../harness/swebench/arms.json) · single
 
 - Session kind: vague; scripted user: plan-first.
-- Bash guard: allowlist.
 
 ## Results
 

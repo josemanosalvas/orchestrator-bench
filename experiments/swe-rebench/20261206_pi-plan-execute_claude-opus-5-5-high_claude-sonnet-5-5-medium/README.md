@@ -32,6 +32,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 Judges prefer the pair in 38.9% [22.2, 56.9] of judgements (18 sets, swe-rebench).
 
+- shell allowlist: on for the pair's planner, never for a single model
 - harness checkout with uncommitted changes: pair 70% of runs, single 68%
 - baseline: only the 44 runs of base-pi, of the entry's 264, from outside any planned run, as the pair is
 
@@ -45,6 +46,7 @@ Judges prefer the pair in 38.9% [22.2, 56.9] of judgements (18 sets, swe-rebench
 
 Judges prefer the pair in 97.2% [91.7, 100.0] of judgements (18 sets, swe-rebench).
 
+- shell allowlist: on for the pair's planner, never for a single model
 - harness checkout with uncommitted changes: pair 70% of runs, single 68%
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

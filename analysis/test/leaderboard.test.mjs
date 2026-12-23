@@ -10,12 +10,13 @@ import { tmpdir } from 'node:os';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { configurationIdentity } from '../lib/configurations.mjs';
+import { configurationIdentity, configurationOf, loadDefinitions } from '../lib/configurations.mjs';
 import { batchesOf, rankGroup, taskGroups } from '../lib/ranking.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
 import { loadJudging, perTask, scoresFor } from '../lib/judged.mjs';
 import { round } from '../lib/stats.mjs';
 import { rewordedPrompts } from '../lib/model.mjs';
+import { readRows, suiteById } from '../lib/selection.mjs';
 import {
   README_END,
   README_START,
@@ -97,6 +98,8 @@ test('entries: one per configuration, unique names, and the suites and exclusion
     [
       ['swebench-pro-pilot', 69],
       ['fixtures-h2h', 36],
+      ['claude-code', 77],
+      ['antigravity', 29],
     ],
   );
   for (const s of model.suites)
@@ -169,7 +172,7 @@ test('only configurations that completed every task of their task set are ranked
     session.groups.map((g) => [g.id, g.tasks.size, g.ranked.length, g.partial.length]),
     [
       ['session/vague', 6, 4, 0],
-      ['session/session', 3, 5, 0],
+      ['session/session', 3, 3, 0],
     ],
   );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
@@ -204,17 +207,12 @@ test('pair-versus-single: full-coverage comparisons first, and known differences
     );
     for (const c of s.comparisons.filter((x) => x.baseline)) {
       const p = s.entries.find((e) => e.id === c.pair).configuration;
-      const b = s.entries.find((e) => e.id === c.baseline).configuration;
-      if ((p.bash_guard ?? null) !== (b.bash_guard ?? null))
-        assert.ok(
-          c.notes.some((n) => n.startsWith('bash guard:')),
-          c.pair,
-        );
-      if (p.scaffold === 't3-skill')
-        assert.ok(
-          c.notes.some((n) => n.startsWith('scaffolds differ:')),
-          c.pair,
-        );
+      // The allowlist restricts a planning pair only, so what the single model's arm sets is no difference.
+      assert.equal(
+        c.notes.some((n) => n.startsWith("shell allowlist: on for the pair's planner")),
+        p.bash_guard === 'allowlist',
+        c.pair,
+      );
       for (const i of [...p.inferred])
         assert.ok(
           c.notes.some((n) => n.startsWith(`pair: ${i.field} inferred`)),
@@ -223,7 +221,7 @@ test('pair-versus-single: full-coverage comparisons first, and known differences
     }
   }
   const pb = model.suites.find((s) => s.suite.id === 'programbench');
-  assert.ok(pb.comparisons.every((c) => c.notes.includes('bash guard: pair off, single allowlist')));
+  assert.ok(pb.comparisons.every((c) => !c.notes.some((n) => /allowlist|bash guard/.test(n))));
 });
 
 // --- batches: one entry per configuration ----------------------------------------
@@ -518,9 +516,11 @@ test('the README block shows every ranked configuration of the main suite, and c
   for (const e of main.groups[0].ranked) assert.ok(block.includes(`(${e.dir}/README.md)`), e.id);
   for (const e of main.groups[0].partial)
     assert.ok(!block.includes(e.dir), `${e.id} is partial coverage and stays out of the README`);
-  const rows = model.suites.flatMap((s) => s.comparisons).filter((c) => c.pair_ranked && c.baseline);
+  const rows = model.suites.flatMap((s) => s.comparisons).filter((c) => c.pair_ranked && c.baseline_ranked);
   const against = (r) => rows.filter((c) => c.baseline_role === r);
-  assert.ok(block.includes(`${rows.length} comparisons matched full-coverage pairs to single models`));
+  assert.ok(
+    block.includes(`In ${rows.length} comparisons across suites, the pair and the single model both ran every task`),
+  );
   for (const role of ['planner alone', 'executor alone']) {
     const comparisons = against(role);
     const judged = comparisons.map((c) => c.judged[0]).filter(Boolean);
@@ -577,10 +577,44 @@ test('no comparison publishes an interval of zero width, and one without spread 
   assert.ok(identical > 0);
 });
 
+test('every entry ran in Pi, with the plan-execute extension or without it', () => {
+  for (const s of model.suites)
+    for (const e of s.entries) {
+      assert.ok(['pi', 'pi-plan-execute'].includes(e.configuration.scaffold), e.dir);
+      assert.ok(
+        e.rows.every((r) => r.runner.harness === 'pi'),
+        e.dir,
+      );
+    }
+});
+
+test("the skill's executor effort: high on long tasks and sessions, not recorded on the fixtures", () => {
+  for (const [id, thinking] of [
+    ['long', 'high'],
+    ['session', 'high'],
+    ['fixtures', null],
+  ]) {
+    const suite = suiteById(id);
+    const rows = readRows(suite.records).filter((r) => r.arm === 'skill-t3');
+    const c = configurationOf({ key: 'skill-t3', arm: 'skill-t3', rows, ...loadDefinitions(suite) });
+    assert.equal(c.executor.thinking, thinking, id);
+  }
+});
+
+test('the headline leaves out a baseline that did not run every task: Luna alone ran 7 of 51 on HARD-51', () => {
+  const luna = model.suites
+    .flatMap((s) => s.comparisons)
+    .filter((c) => c.pair_ranked && c.baseline && !c.baseline_ranked);
+  assert.deepEqual(
+    luna.map((c) => [c.suite, c.pair_arm, c.baseline_arm, c.baseline_coverage]),
+    [['swebench-pro-hard51', 'ext-pi-opus-luna-max', 'base-pi-luna-max', '7/51']],
+  );
+});
+
 test('docs/leaderboard.md carries every comparison and the counts of the ones the README leaves out', () => {
   const doc = renderAll(model).get('docs/leaderboard.md');
   const all = model.suites.flatMap((s) => s.comparisons);
-  const partial = all.filter((c) => !c.pair_ranked).length;
+  const partial = all.filter((c) => !c.pair_ranked || (c.baseline && !c.baseline_ranked)).length;
   const posthoc = model.suites.filter((s) => s.suite.posthoc).flatMap((s) => s.comparisons).length;
   assert.ok(doc.includes(`| Partial | ${partial - posthoc} |`));
   assert.ok(doc.includes(`| Post-hoc subsets | ${posthoc} |`));

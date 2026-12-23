@@ -194,10 +194,25 @@ test('the leaderboard ranks only ranked rows, puts partial coverage behind them 
   }
 });
 
+/** A suite with one ranked row judged in another unit than the rest, a case the Pi rows do not have. */
+const mixedUnits = () => {
+  const s = plain(data.suites.find((x) => x.id === 'long'));
+  s.entries.find((e) => e.ranked && e.judged_score).judged_score = null;
+  return s;
+};
+/** A suite with one ranked row on an assumed price, a case the Pi rows do not have. */
+const assumedPrice = () => {
+  const s = plain(data.suites.find((x) => x.id === 'long'));
+  const e = s.entries.find((x) => x.ranked);
+  e.price_assumed = true;
+  e.flags.push({ code: 'price', short: 'price assumed', text: 'price assumed; not counted in the cost: cache_write' });
+  return s;
+};
+
 test('no list ranks or orders scores of two judging units together', () => {
   const judge = metric('judge');
   let mixed = 0;
-  for (const s of data.suites) {
+  for (const s of [...data.suites, mixedUnits()]) {
     for (const g of OB.leaderboard(s, judge)) {
       const scored = [...g.rows, ...g.more].filter((r) => r.value !== null);
       assert.ok(new Set(scored.map((r) => r.entry.judged_score.unit)).size <= 1, g.id);
@@ -212,19 +227,17 @@ test('no list ranks or orders scores of two judging units together', () => {
     if (OB.defaultMetric(s) === 'judge')
       for (const e of s.entries) if (OB.isPrimary(s, e)) assert.ok(e.judged_score, `${s.id} ${e.entry}`);
   }
-  assert.ok(mixed >= 2, 'two suites hold rows of another unit');
+  assert.ok(mixed);
   // An internal id is not shown.
   assert.deepEqual(['long-vague-session/r2', 'swebench-pro-thinking-screen'].map(OB.unitName), ['round 2', '']);
 });
 
 test('an assumed price is marked, explained and never ranked', () => {
   const cost = metric('cost');
-  const rows = data.suites.flatMap((s) => OB.leaderboard(s, cost).flatMap((g) => [...g.rows, ...g.more]));
+  const suites = [...data.suites, assumedPrice()];
+  const rows = suites.flatMap((s) => OB.leaderboard(s, cost).flatMap((g) => [...g.rows, ...g.more]));
   const assumed = rows.filter((r) => r.entry.price_assumed);
-  assert.ok(
-    assumed.some((r) => r.entry.ranked),
-    'the data has a ranked row with an assumed price',
-  );
+  assert.ok(assumed.some((r) => r.entry.ranked));
   for (const r of rows) {
     assert.equal(OB.valueText(cost, r.entry), `${r.entry.price_assumed ? '~' : ''}${OB.fmt.usd(r.value)}`);
     assert.equal(OB.priceNote(r.entry) !== '', r.entry.price_assumed, r.key);
@@ -234,7 +247,7 @@ test('an assumed price is marked, explained and never ranked', () => {
     assert.equal(OB.priceNote(r.entry), 'Assumed price, cache write not counted');
   }
   // The other rows are ranked as if it were not there.
-  for (const s of data.suites)
+  for (const s of suites)
     for (const g of OB.leaderboard(s, cost))
       assert.deepEqual(
         plain(g.rows.filter((r) => r.rank && !r.rank.tie).map((r) => r.rank.n)),

@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import {
   HARD51_MIX,
+  LISTED_PROGRAMS,
   PLANNED_RUNS,
   REBENCH_HARD17,
   REBENCH_VARYING14,
@@ -26,6 +27,7 @@ import {
   isTimeout,
   planOf,
   posthocSubset,
+  programOf,
   ownedBySubset,
   selectSuite,
   suiteById,
@@ -35,6 +37,12 @@ import { loadJudging, judgedSummary } from '../lib/judged.mjs';
 import { reportRoundedCost } from '../lib/stats.mjs';
 
 const tally = (suite, rows) => `${rows.filter((r) => isResolved(suite, r)).length}/${rows.length}`;
+
+/** A suite with the rows of every program: the dated reports count Claude Code and Antigravity runs that the leaderboard leaves out. */
+const everyProgram = (id) => {
+  const suite = suiteById(id);
+  return { ...suite, include: id === 'swebench-pro-hard51' ? (r) => r.hard51 === true : () => true };
+};
 
 // ext-pi was 150/152 in the report: under last-row-wins, a rerun of sbp-h51-tutanota-f373ac38-ext-pi-r3
 // (resolved) replaced its first real attempt (an empty patch after model calls). The first attempt counts now.
@@ -264,10 +272,22 @@ test('SWE-rebench counts every planned trial of issue #26: 134/220, in the full 
   }
 });
 
+test('a program comes from the record, and an unknown one stops the build', () => {
+  const run = (harness, provider) => ({ run_id: 'x', runner: { harness }, usage: { by_model_phase: [{ provider }] } });
+  assert.deepEqual([run('pi', 'google'), run('t3', 'anthropic'), run('t3', 'google')].map(programOf), [
+    'pi',
+    'claude-code',
+    'antigravity',
+  ]);
+  for (const r of [run('codex', 'openai-codex'), run('t3', 'openai'), {}])
+    assert.throws(() => programOf(r), /unknown program/);
+  assert.deepEqual(LISTED_PROGRAMS, ['pi']);
+});
+
 test('rule 1 on the records: re-grades, infrastructure failures and second real attempts', () => {
   const kinds = (id) => {
     const k = {};
-    for (const x of selectSuite(id).rerunRows) k[x.kind] = (k[x.kind] ?? 0) + 1;
+    for (const x of selectSuite(everyProgram(id)).rerunRows) k[x.kind] = (k[x.kind] ?? 0) + 1;
     return k;
   };
   assert.deepEqual(kinds('swebench-pro-hard51'), { regrade: 734, infrastructure: 76, 'rerun-after-attempt': 7 });
@@ -276,7 +296,7 @@ test('rule 1 on the records: re-grades, infrastructure failures and second real 
   // Issue #2: 150 Fable cells the provider refused before any output, run again, and three records re-graded void. Three more are Astra runs.
   assert.deepEqual(kinds('swe-rebench'), { infrastructure: 153, regrade: 3 });
   for (const id of ['session', 'fixtures']) assert.deepEqual(kinds(id), {}, id);
-  const sbp = selectSuite('swebench-pro-hard51');
+  const sbp = selectSuite(everyProgram('swebench-pro-hard51'));
   assert.deepEqual(
     sbp.rerunRows
       .filter((x) => x.kind === 'rerun-after-attempt')
@@ -321,11 +341,16 @@ test('rule 3: timeouts and empty patches stay as counted runs; a timeout is grad
 });
 
 test('long and session: every counted run resolved; the long regrade counts its last row', () => {
-  const long = selectSuite('long');
-  const session = selectSuite('session');
+  const long = selectSuite(everyProgram('long'));
+  const session = selectSuite(everyProgram('session'));
   assert.equal(tally(long.suite, long.counted), '126/126');
   assert.equal(long.rerunRows.length, 1);
   assert.equal(tally(session.suite, session.counted), '102/102');
+  // The leaderboard counts the Pi runs of each.
+  for (const id of ['long', 'session']) {
+    const { suite, counted } = selectSuite(id);
+    assert.equal(tally(suite, counted), '90/90', id);
+  }
 });
 
 test('ProgramBench: the void dupl Sonnet -> Opus r1 is dropped and its r2 counts', () => {
@@ -338,7 +363,7 @@ test('ProgramBench: the void dupl Sonnet -> Opus r1 is dropped and its r2 counts
 });
 
 test('fixtures: 60 counted runs, 2 void, 57 of 58 valid runs pass (fixture study)', () => {
-  const fx = selectSuite('fixtures');
+  const fx = selectSuite(everyProgram('fixtures'));
   assert.equal(fx.counted.length + fx.voided.length, 60);
   assert.equal(fx.voided.length, 2);
   assert.equal(fx.superseded.length, 40);
@@ -405,6 +430,7 @@ test("planned runs on synthetic rows: every planned trial counts in the full sui
     void: null,
     patch: { bytes: 10, sha256: `${arm}${task}${rep}` },
     usage: { cost_usd_est: 1, by_model_phase: [{ output: 5 }] },
+    runner: { harness: 'pi' },
   });
   const rows = [
     row('base-pi', hard, 1, '2026-12-01T00:00:00Z'),
@@ -527,7 +553,7 @@ test('a later run on a task of both subsets counts in both and is set aside once
     void: null,
     patch: { sha256: task },
     usage: { by_model_phase: [{ output: 1 }], cost_usd_est: 1 },
-    runner: { exit: 'done' },
+    runner: { harness: 'pi', exit: 'done' },
     replay: { apply: '0' },
   });
   const late = new Date(Date.parse(REBENCH_VARYING14.fixedAt) + 1000).toISOString();

@@ -25,7 +25,8 @@
 //      trials per task were fixed in public before any of them ran
 //      (PLANNED_RUNS), is exempt from both: every planned trial counts in the
 //      suite it was planned for.
-//   5. Nothing else is filtered: not base_dirty, not versions.repo.dirty.
+//   5. Only runs in the programs of LISTED_PROGRAMS count.
+//   6. Nothing else is filtered: not base_dirty, not versions.repo.dirty.
 //
 // The fixture study of 2026-11-29 predates the rule and has its own, stated in
 // docs/reports/2026-11-29-fixture-study/README.md ("What was run", "Passes"):
@@ -212,6 +213,24 @@ export function isPlanned(suite, r) {
   );
 }
 
+/** The programs whose runs the leaderboard, the results page and the README show. */
+export const LISTED_PROGRAMS = Object.freeze(['pi']);
+
+const T3_PROGRAMS = { anthropic: 'claude-code', google: 'antigravity' };
+/**
+ * The program a row ran in, from its record: `runner.harness`, and for a run started through T3 Code the provider of
+ * its models. Throws on any other, so that rows of a new program are never listed or left out unseen.
+ */
+export function programOf(r) {
+  const harness = r.runner?.harness;
+  if (harness === 'pi') return 'pi';
+  const providers = [...new Set((r.usage?.by_model_phase ?? []).map((m) => m.provider))];
+  const program = harness === 't3' && providers.length === 1 ? T3_PROGRAMS[providers[0]] : null;
+  if (!program) throw new Error(`${r.run_id}: unknown program (${harness}, ${providers.join(', ')})`);
+  return program;
+}
+const isListed = (r) => LISTED_PROGRAMS.includes(programOf(r));
+
 /**
  * The suites of the leaderboard. `records` is the published file; `include`
  * picks the rows of that file that belong to the suite (rows it rejects are
@@ -223,7 +242,7 @@ export const SUITES = [
     id: 'swebench-pro-hard51',
     title: 'SWE-bench Pro, HARD-51',
     records: 'records/swebench-pro/results.jsonl',
-    include: (r) => r.hard51 === true,
+    include: (r) => r.hard51 === true && isListed(r),
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     flaggedTaskSets: [HARD51_MIX],
@@ -232,7 +251,7 @@ export const SUITES = [
     id: 'swe-rebench',
     title: 'SWE-rebench',
     records: 'records/swe-rebench/results.jsonl',
-    include: () => true,
+    include: isListed,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     firstRunOnly: true,
@@ -242,7 +261,7 @@ export const SUITES = [
     id: 'swe-rebench-hard17',
     title: 'SWE-rebench, post-hoc hard subset (17 tasks)',
     records: 'records/swe-rebench/results.jsonl',
-    include: () => true,
+    include: isListed,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     posthoc: REBENCH_HARD17,
@@ -251,7 +270,7 @@ export const SUITES = [
     id: 'swe-rebench-varying14',
     title: 'SWE-rebench, post-hoc varying subset (14 tasks)',
     records: 'records/swe-rebench/results.jsonl',
-    include: () => true,
+    include: isListed,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     posthoc: REBENCH_VARYING14,
@@ -260,7 +279,7 @@ export const SUITES = [
     id: 'long',
     title: 'Long tasks',
     records: 'records/long/results.jsonl',
-    include: () => true,
+    include: isListed,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
   },
@@ -268,7 +287,7 @@ export const SUITES = [
     id: 'session',
     title: 'Vague requests and sessions',
     records: 'records/session/results.jsonl',
-    include: () => true,
+    include: isListed,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
   },
@@ -276,7 +295,7 @@ export const SUITES = [
     id: 'programbench',
     title: 'ProgramBench',
     records: 'records/programbench/results.jsonl',
-    include: () => true,
+    include: isListed,
     armsFile: 'harness/programbench/arms.json',
     outcome: 'resolved',
   },
@@ -284,7 +303,7 @@ export const SUITES = [
     id: 'fixtures',
     title: 'Fixtures (2026-11-29)',
     records: 'records/fixtures/2026-11-29/results.jsonl',
-    include: () => true,
+    include: isListed,
     armsFile: null,
     outcome: 'pass',
     fixtureRule: true,
@@ -294,21 +313,42 @@ export const SUITES = [
 /**
  * Published rows that no suite of the leaderboard counts, and why. The builder
  * reports their row and run-id counts so a reader can see what was left out.
+ * `title` is the short reason in docs/leaderboard.md. `records` lists the files.
  */
 export const EXCLUDED = [
   {
     id: 'swebench-pro-pilot',
-    records: 'records/swebench-pro/results.jsonl',
+    title: 'Pilot tasks outside HARD-51',
+    records: ['records/swebench-pro/results.jsonl'],
     include: (r) => r.hard51 === false,
     reason:
       "The pilot-1 set (tasks/sets/pilot-1.json): 3 SWE-bench Pro tasks outside HARD-51, one run per arm, run to prove the pipeline end to end, not to compare arms (the set's stated purpose). Published in the records; not an entry.",
   },
   {
     id: 'fixtures-h2h',
-    records: 'records/fixtures/2026-11-29-h2h/results.jsonl',
+    title: 'Fixture arms without definitions',
+    records: ['records/fixtures/2026-11-29-h2h/results.jsonl'],
     include: () => true,
     reason:
       "The h2h arms (h2h-ours-open, h2h-ref-guard, h2h-ref-open) are defined in no arms file; their meaning is inferred from each record's variant (records/README.md). Published in the records; not an entry.",
+  },
+  {
+    id: 'claude-code',
+    title: 'Claude Code, with and without the plan-execute skill',
+    records: [
+      'records/fixtures/2026-11-29/results.jsonl',
+      'records/long/results.jsonl',
+      'records/session/results.jsonl',
+    ],
+    include: (r) => programOf(r) === 'claude-code',
+    reason: 'Another program with a personal setup. Read these runs only inside the dated reports.',
+  },
+  {
+    id: 'antigravity',
+    title: 'Antigravity (3 rows are also pilot rows)',
+    records: ['records/fixtures/2026-11-29/results.jsonl', 'records/swebench-pro/results.jsonl'],
+    include: (r) => programOf(r) === 'antigravity',
+    reason: 'Another program with a personal setup. Read these runs only inside the dated reports.',
   },
 ];
 

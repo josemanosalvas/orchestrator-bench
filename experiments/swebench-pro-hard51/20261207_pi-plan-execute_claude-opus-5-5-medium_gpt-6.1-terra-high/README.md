@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-medium-terra-high`](../..
 - Resolved: 4 of 6 runs, 66.7% [30.0, 90.3] (95% interval).
 - Mean cost per run: $0.605.
 - Time per run: median 135.8 s, mean 645.1 s.
-- Leaderboard: unranked (task set E). Compare only within this task set.
+- Leaderboard: unranked (task set C). Compare only within this task set.
 
 ## Limitations
 
@@ -32,6 +32,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 No shared judged sets.
 
+- shell allowlist: on for the pair's planner, never for a single model
 - harness checkout with uncommitted changes: pair 100% of runs, single 53%
 - common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)
 
@@ -45,6 +46,7 @@ No shared judged sets.
 
 No shared judged sets.
 
+- shell allowlist: on for the pair's planner, never for a single model
 - common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swebench-pro/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

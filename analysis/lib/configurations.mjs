@@ -104,10 +104,14 @@ export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
     if (def.executor) {
       executor = { provider: def.executor.provider, model: def.executor.id, thinking: null, thinking_source: null };
       if (scaffold === 't3-skill') {
-        executor.thinking = 'medium';
-        executor.thinking_source =
-          'inferred: docs/reports/2026-11-29-fixture-study/README.md arm list (the skill delegates to claude-sonnet-5-5 at effort medium); no record or arms file states it';
-        inferred.push({ field: 'executor.thinking', source: executor.thinking_source });
+        // The fixture runs kept no trace of the effort the skill asked for.
+        if (rows.some((r) => r.fixture)) executor.thinking_source = 'not recorded';
+        else {
+          executor.thinking = 'high';
+          executor.thinking_source =
+            'inferred: the Claude Code logs of 2026-12-07, where every hand-off asked for claude-sonnet-5-5 at effort high; no record or arms file states it';
+          inferred.push({ field: 'executor.thinking', source: executor.thinking_source });
+        }
       }
     } else if (obs.executor_models.length) {
       // Antigravity's Orchestrator mode delegates to a worker model of its own; no arms file names it.
