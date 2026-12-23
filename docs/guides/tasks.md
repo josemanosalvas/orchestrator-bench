@@ -5,7 +5,7 @@
 | Suite | Source | Runner |
 |---|---|---|
 | HARD-51 | [51 IDs](../../tasks/sets/hard-51.json) from Scale AI's SWE-bench Pro V2 at `66f92766bba642462d4bbe5479e83f91f9211862` | `sbp.mjs` |
-| Pilot | [Three tasks](../../tasks/sets/pilot-1.json) from the same checkout, one each from navidrome, ansible and NodeBB. We chose the smallest SHA-256 of `sbp-pilot-1:<id>` per project. | `sbp.mjs`, unranked |
+| Pilot | [Three tasks](../../tasks/sets/pilot-1.json) from the same checkout, one each from navidrome, ansible and NodeBB. | `sbp.mjs`, unranked |
 | SWE-rebench | [44 IDs](../../tasks/sets/swe-rebench.json) from a [Harbor export](#swe-rebench-tasks). The records omit the version. | `sbp.mjs` |
 | [Long](../../tasks/long/) | Six original tasks in SWE-bench Pro images | `sbp.mjs` with `PLAN_EXECUTE_SBP_ROOT` pointing to `tasks/long` |
 | [Session](../../tasks/session/) | Six two-message requests and three eight-message sessions | `sbp-session.mjs` or `sbp-session-t3.mjs` |
@@ -47,7 +47,7 @@ PLAN_EXECUTE_SBP_ROOT=~/.cache/sbp/swe-rebench node harness/swebench/sbp.mjs run
 
 To compare configurations at about a third of the cost, run the [14 tasks whose outcome varies](../../tasks/sets/swe-rebench-varying14.json), baselines included. These results are [not ranked](../../records/SELECTION.md#tasks-whose-outcome-varies).
 
-Runs record `benchmark.name` from the task directory: `swe-rebench` when it holds `task.harbor.toml`, `orchestrator-bench-long` for `tasks/long` and `swebench-pro-v2` otherwise. Name SWE-rebench run IDs `sbp-reb-*` by convention. For rows the runner labelled `swebench-pro-v2`, the publisher corrects the label from the [task list](../../tasks/sets/swe-rebench.json).
+Runs record `benchmark.name` from the task directory: `swe-rebench` when it holds `task.harbor.toml`, `orchestrator-bench-long` for `tasks/long` and `swebench-pro-v2` otherwise. Name SWE-rebench run IDs `sbp-reb-*` by convention.
 
 | Suite | Results file | Runner and `--out` |
 |---|---|---|
@@ -63,7 +63,7 @@ To match the recorded prompts, it normalises line endings, trims the issue and a
 
 > A code repository is available in the `/testbed` directory. Your task is to make the changes necessary to resolve the following issue:
 
-The runner substitutes "the project directory" for the path. Both registry versions contained the same files. The original converter used different image names and output paths but matched IDs, resource limits, timeouts and reference patches.
+The runner substitutes "the project directory" for the path. The first recorded runs used a private converter. It gave the same IDs, resource limits, timeouts and reference patches. Both dataset versions in Harbor's registry held the same files.
 
 ## Adding a task source
 

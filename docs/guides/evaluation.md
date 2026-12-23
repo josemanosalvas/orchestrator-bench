@@ -13,7 +13,7 @@ A run (`cell`) gives one configuration (`arm`) one attempt at a task. Each eligi
 
 ### Patch replay
 
-The [SWE runner](../../harness/swebench/README.md) sends the same task text to each arm, with the run path and any [activation line](../../harness/lib/arms.mjs). It tries `git apply`, then `git apply --3way`, then `patch --fuzz=3 -p1`. Empty patches fail. Timeouts keep their final patch. All six HARD-51 timeouts passed.
+The [SWE runner](../../harness/swebench/README.md) sends the same task text to each arm, with the run path and any [activation line](../../harness/lib/arms.mjs). It tries `git apply`, then `git apply --3way`, then `patch --fuzz=3 -p1`. Empty patches fail. Timeouts keep their final patch.
 
 Session tasks can attach a check to a turn or probe how the agent interpreted an ambiguous request. Fixture rules can require a read-only planner or an answer without edits.
 

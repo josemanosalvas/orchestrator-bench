@@ -148,7 +148,7 @@ A 20-minute Haiku scout at max helped Opus pass 373 of 373 tests on dupl ($9.62)
 
 Most configurations ran once per task. Two solo Opus runs on dupl passed the same 370 tests but cost $6.13 and $22.11. Small cost differences here are inconclusive.
 
-The original report attributed matching lines to memory on 25 HARD-51 tasks and two of 132 SWE-rebench runs. The public records contain hashes, so neither the matches nor their cause can be verified. The published ProgramBench baseline costs ($3.50, $3.50 and $5.52) come from the upstream study.
+The original report attributed matching lines to memory on 25 HARD-51 tasks and two of 132 SWE-rebench runs. The public records contain hashes, so neither the matches nor their cause can be verified.
 
 ## Errata (2026-12-08)
 
