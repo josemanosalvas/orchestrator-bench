@@ -1,6 +1,5 @@
 """Turn judge replies into verdicts. Usage: verdict.py <round> [-v]"""
 import sys, json, re, statistics as st, collections
-import os as _os; sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))]
 from collect import check
 ARMN={'base-pi':'Opus alone','ext-pi':'Opus → Sonnet','base-pi-sonnet':'Sonnet alone','ext-pi-opus-luna-max':'Opus → Luna'}
 ORDER=['base-pi','ext-pi','base-pi-sonnet','ext-pi-opus-luna-max']
