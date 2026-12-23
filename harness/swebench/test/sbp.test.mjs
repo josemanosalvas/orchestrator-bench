@@ -398,6 +398,8 @@ case "$1" in
   exec)
     # The step that makes the work tree readable, on the directory \`run -d\` mounted.
     case " $* " in *" release "*) [ -n "\${FAKE_DOCKER_NO_RELEASE:-}" ] || chmod -R u+rwX "$(cat "$here/mount")" ;; esac
+    # \`sbx pytest\` takes until the file $FAKE_DOCKER_PYTEST_UNTIL exists, 20 s at most.
+    case " $* " in *" sbx pytest "*) for _ in $(seq 400); do [ -e "\${FAKE_DOCKER_PYTEST_UNTIL:-/}" ] && break; sleep 0.05; done ;; esac
     exit 0 ;;
   image|tag|rm|create|rmi) exit 0 ;;
   cp) cp -a "$FAKE_DOCKER_REPO" "$3"; exit 0 ;;
@@ -533,7 +535,7 @@ test('rerule: repeated --run-id handles every run named', () => {
 // With FAKE_PI_HANG it never finishes.
 // FAKE_PI_FINAL makes the task's run one with a final review: it writes work.txt as the executor,
 // starts the review, waits for the harness to save the patch, then has the file fixed (`change`) or
-// leaves it (`keep`).
+// leaves it (`keep`). With `early` it has the file fixed before the harness could save the patch.
 const FAKE_PI = `#!/usr/bin/env node
 import { appendFileSync, chmodSync, existsSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -558,6 +560,13 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     writeFileSync('work.txt', 'half\\n');
     out({ type: 'agent_settled' });
     tell({ type: 'transition', transitionId: 2, from: 'execute', to: 'review', trigger: 'final', provider: 'faux', model: 'planner-model' });
+    if (final === 'early') {
+      writeFileSync('work.txt', 'fixed\\n');
+      tell({ type: 'transition', transitionId: 3, from: 'plan', to: 'execute', trigger: 'plan', provider: 'faux', model: 'executor-model' });
+      out({ type: 'agent_start' });
+      setTimeout(settle, 20);
+      return;
+    }
     out({ type: 'agent_start' });
     const saved = join(dirname(telemetry), 'before-final-review.patch');
     const wait = setInterval(() => {
@@ -1029,6 +1038,20 @@ test('run-pi: a final review that leaves the patch alone: graded once', () => {
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('run-pi: corrections that start before the patch is saved: no patch from before the final review is recorded', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    const cell = finalReviewCell(root, { image: 'img-fixed' });
+    const r = cell.run(cell.args, { FAKE_PI_FINAL: 'early' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /could not be collected \(the corrections started before it was saved\)/);
+    const [record] = cell.records();
+    assert.deepEqual([record.resolved, record.before_final_review], [true, null]);
+    assert.equal(existsSync(join(cell.results, `${BEFORE_FINAL_REVIEW}.patch`)), false);
+    assert.equal(cell.calls().filter((c) => c.includes('pe-grade-')).length, 1);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 // The fake Pi above states the order of events; this one checks it against the real Pi and extension.
 const realExtension = extensionProblem() ? null : extensionPaths();
 const noFinalReview = !realExtension ? 'PI_ORCHESTRATOR_MODE_DIR is not set' : !extensionReviewModes(realExtension).includes('final') && 'the extension checkout has no review setting';
@@ -1039,9 +1062,11 @@ test('run-pi with the real extension: the saved patch is the executor\'s work be
     const plan = (text) => ({ expectModel: 'planner-model', toolCalls: [{ name: 'exit_plan_mode', arguments: { plan: text } }] });
     const write = (content) => ({ expectModel: 'executor-model', toolCalls: [{ name: 'write', arguments: { path: 'work.txt', content } }] });
     const say = (expectModel, text) => ({ expectModel, text });
-    writeFileSync(join(root, 'faux.json'), JSON.stringify([plan('Write work.txt.'), write('half\n'), say('executor-model', 'Done.'), plan('Fix work.txt.'), write('fixed\n'), say('executor-model', 'Fixed.')]));
+    // A scripted model answers at once: the tests it runs give the harness the time a real review takes.
+    const runTests = { expectModel: 'planner-model', toolCalls: [{ name: 'bash', arguments: { command: 'sbx pytest' } }] };
+    writeFileSync(join(root, 'faux.json'), JSON.stringify([plan('Write work.txt.'), write('half\n'), say('executor-model', 'Done.'), runTests, plan('Fix work.txt.'), write('fixed\n'), say('executor-model', 'Fixed.')]));
     const args = cell.args.map((x) => (x === cell.pi ? realExtension.piBin : x));
-    const r = cell.run(args, { PI_ORCHESTRATOR_MODE_DIR: realExtension.root, NODE_TEST_CONTEXT: '' });
+    const r = cell.run(args, { PI_ORCHESTRATOR_MODE_DIR: realExtension.root, NODE_TEST_CONTEXT: '', FAKE_DOCKER_PYTEST_UNTIL: join(cell.results, `${BEFORE_FINAL_REVIEW}.patch`) });
     assert.equal(r.status, 0, r.stderr);
     const [record] = cell.records();
     assert.deepEqual(record.runner.loop.transitions.map((t) => t.trigger), ['plan', 'final', 'plan']);

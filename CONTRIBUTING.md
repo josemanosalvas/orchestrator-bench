@@ -9,7 +9,7 @@ Use Node.js 22.13.0 or later for the core tests and 22.19.0 or later for Pi. Tes
 ```sh
 npm test
 git clone https://github.com/josemanosalvas/pi-orchestrator-mode.git ../pi-orchestrator-mode
-git -C ../pi-orchestrator-mode checkout c8260c538b9f9a17b7bf0ff2c4932c3d93254b5b
+git -C ../pi-orchestrator-mode checkout 37b14ef674ab4097395ce799070de183e6bf632c
 npm ci --prefix ../pi-orchestrator-mode
 PI_ORCHESTRATOR_MODE_DIR=../pi-orchestrator-mode npm test
 npm run check:leaderboard
@@ -17,7 +17,7 @@ npm run check:site
 node harness/scripts/check-leaks.mjs --all
 ```
 
-If `PI_ORCHESTRATOR_MODE_DIR` is set, a missing extension or broken Pi installation fails the tests. Leave it unset to skip the three integration tests.
+If `PI_ORCHESTRATOR_MODE_DIR` is set, a missing extension or broken Pi installation fails the tests. Leave it unset to skip the tests that need it.
 
 ## Generated files
 

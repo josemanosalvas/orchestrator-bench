@@ -245,7 +245,8 @@ function readNew(file, offset) {
  * the message was sent and Pi has settled, or on timeout / failure.
  * `onFinalReview` is called once, when the extension's final review starts: the
  * planner's first request is only just going out, so the work tree is still as
- * the executor left it. It must be synchronous.
+ * the executor left it. It must be synchronous. Pi does not wait for it: the
+ * callback gets a function that tells whether the corrections have started since.
  */
 export function runPiRpc({ pi = 'pi', args, cwd, env, activation = null, message, telemetryPath, timeoutMs = 30 * 60 * 1000, onFinalReview = null, log = () => {} }) {
   return new Promise((resolveRun) => {
@@ -318,7 +319,11 @@ export function runPiRpc({ pi = 'pi', args, cwd, env, activation = null, message
           if (!onFinalReview || finalReviewSeen) break;
           if (!readNew(telemetryPath, offset).some((t) => t.type === 'transition' && t.trigger === 'final')) break;
           finalReviewSeen = true;
-          onFinalReview();
+          // The extension writes this transition too before the executor's run starts.
+          onFinalReview(() => {
+            const transitions = readNew(telemetryPath, offset).filter((t) => t.type === 'transition');
+            return transitions.slice(transitions.findIndex((t) => t.trigger === 'final')).some((t) => t.to === 'execute');
+          });
           break;
         case 'agent_settled': {
           if (!messageSent) break;

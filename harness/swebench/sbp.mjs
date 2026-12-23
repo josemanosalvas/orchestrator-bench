@@ -205,12 +205,14 @@ if (cmd === 'run-pi') {
   // Of an earlier attempt with this run id.
   for (const f of [`${BEFORE_FINAL_REVIEW}.patch`, BEFORE_FINAL_REVIEW]) rmSync(join(outDir, f), { recursive: true, force: true });
   let beforeReview;
-  const onFinalReview = () => {
+  const onFinalReview = (correctionsStarted) => {
     beforeReview = { stats: null };
     // As between the turns of a session: what the executor left running stays.
     releaseWorkTree(manifest, { log });
     try {
       const { patch, stats } = collectPatch(manifest, { index: `${BEFORE_FINAL_REVIEW}.index` });
+      // The patch may then hold some of the corrections: no patch is better than a wrong one.
+      if (correctionsStarted()) throw new Error('the corrections started before it was saved');
       writeFileSync(join(outDir, `${BEFORE_FINAL_REVIEW}.patch`), patch);
       beforeReview = { stats };
       log(`${manifest.runId}: final review starts; patch so far ${stats.files.length} file(s), +${stats.added} -${stats.removed}`);
