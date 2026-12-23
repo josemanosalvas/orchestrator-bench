@@ -1,0 +1,45 @@
+/* Quality vs cost. The plot's left edge is the leaderboard's name column. */
+.sc-panels{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:32px 40px}
+.sc-svg{display:block;max-width:100%;overflow:visible}
+.sc-title{fill:var(--muted);font:400 12px var(--sans)}
+.sc-hit{fill:transparent}
+.sc-dot>:not(.sc-hit),.sc-link{pointer-events:none}
+.sc-focus{fill:none}
+.sc-dot{outline:none}
+.sc-core{fill:var(--c);stroke:var(--page);stroke-width:1.5;paint-order:stroke}
+.sc-ring{fill:var(--page);stroke:var(--c)}
+.sc-dot.part,.sc-key.part{opacity:.45}
+.sc-dot.part:has(.assumed){opacity:.7}
+.sc-core.assumed{fill:var(--page);stroke-width:1.4}
+.assumed{stroke:var(--c);stroke-dasharray:2.2 1.8;paint-order:normal}
+.sc-dot:focus-visible .sc-focus{stroke:var(--ink);stroke-width:1.5}
+
+.sc-link{fill:none;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.sc-link stop{stop-color:var(--c)}
+.sc-tip,.sc-bridge{stroke:var(--c)}
+.sc-bridge{stroke-width:1.6;stroke-linecap:butt}
+.sc-link.part{opacity:.2}
+.sc-link.part:not(.is-on) .sc-tip{display:none}
+.sc-link.is-on{opacity:1}
+
+.sc-label{cursor:default}
+.sc-label text{fill:var(--ct);font:400 12px var(--sans);paint-order:stroke;stroke:var(--page);stroke-width:4px;stroke-linejoin:round}
+.sc-label .sc-name{font-weight:500}
+.sc-label .sc-effort{fill:var(--muted)}
+.sc-label .sc-note{fill:var(--muted);font:400 10.5px var(--mono)}
+.sc-label .icon{color:var(--muted)}
+/* The names and lines of the partial rows come with hover or focus. */
+:is(.sc-link.more,.sc-label.part):not(.is-on){visibility:hidden}
+.sc-leader{stroke:var(--faint);stroke-width:1;fill:none}
+.has-hover .sc-dot:not(.is-on),.has-hover .sc-label:not(.is-on),.has-hover .sc-link:not(.is-on){opacity:.12}
+.sc-panels .sc-dot.part.is-on{opacity:1}
+
+.sc-legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32px;margin-top:18px;font-size:12.5px;color:var(--ink-2)}
+.sc-legend ul{display:flex;flex-wrap:wrap;gap:8px 22px}
+.sc-legend li{display:inline-flex;align-items:center;gap:7px}
+.sc-swatch{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.sc-key{--c:var(--muted)}
+@media (prefers-reduced-motion:no-preference){
+  .sc-dot,.sc-label,.sc-link{transition:opacity .12s}
+}
+@media print{.sc-svg{height:auto}}

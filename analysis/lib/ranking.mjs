@@ -41,13 +41,18 @@ export function taskGroups(suite, info, rows, entries) {
   }];
 }
 
+/** The batches an entry's runs come from: the entry itself unless it pools several (analysis/lib/model.mjs). */
+export const batchesOf = (e) => e.batches ?? [e];
+const hasArm = (e, arm) => batchesOf(e).some((b) => b.configuration.arm === arm);
+
 /**
  * Ranks one task set: entries that completed every task are ranked by the
  * resolved rate averaged over tasks (ties share a rank); the rest are partial
  * coverage, not ranked, ordered by task count then name, and labelled by task set.
  */
 export function rankGroup(g) {
-  for (const e of g.members) {
+  // A batch of a pooled entry gets the coverage of its own runs, for the comparisons that use them; only entries are ranked.
+  for (const e of new Set(g.members.flatMap((m) => [m, ...batchesOf(m)]))) {
     const done = e.perTask.map((t) => t.task);
     const outside = done.filter((t) => !g.tasks.has(t));
     if (outside.length) throw new Error(`${e.id}: ${outside.length} tasks outside ${g.id}`);
@@ -72,13 +77,13 @@ export function rankGroup(g) {
   }
   // Facts about each set: which larger set holds it, and whether it was chosen from outcomes.
   const same = (a, b) => a.size === b.size && [...a].every((t) => b.has(t));
-  const configTasks = (arm) => new Set(g.members.filter((e) => e.configuration.arm === arm).flatMap((e) => e.perTask.map((t) => t.task)));
+  const configTasks = (arm) => new Set(g.members.flatMap(batchesOf).filter((e) => e.configuration.arm === arm).flatMap((e) => e.perTask.map((t) => t.task)));
   for (const s of sets) {
     const within = sets.find((x) => x !== s && x.tasks.size > s.tasks.size && [...s.tasks].every((t) => x.tasks.has(t)));
     // A set is marked when its rows come from the queue that ran on a post-hoc task set (overlap alone can be a coincidence of queue order).
-    const flagged = (g.flagged ?? []).find((f) => s.entries.some((id) => f.arms.includes(g.members.find((e) => e.id === id).configuration.arm)));
+    const flagged = (g.flagged ?? []).find((f) => s.entries.some((id) => f.arms.some((arm) => hasArm(g.members.find((e) => e.id === id), arm))));
     const overlap = flagged ? [...s.tasks].filter((t) => flagged.tasks.has(t)).length : 0;
-    const nested = (g.posthoc?.nested ?? []).find((n) => s.entries.some((id) => g.members.find((e) => e.id === id).configuration.arm === n.arm) && same(s.tasks, configTasks(n.arm)));
+    const nested = (g.posthoc?.nested ?? []).find((n) => s.entries.some((id) => hasArm(g.members.find((e) => e.id === id), n.arm)) && same(s.tasks, configTasks(n.arm)));
     s.posthoc = Boolean(flagged || nested);
     s.description = [
       `${s.tasks.size} task${s.tasks.size === 1 ? '' : 's'}`,

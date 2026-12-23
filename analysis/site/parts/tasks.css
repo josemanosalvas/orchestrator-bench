@@ -1,0 +1,55 @@
+/* A strip of task cells per configuration, on the leaderboard's columns: rank, name, cells, count. */
+.tk-in{position:relative;z-index:0}
+.tk-row{display:grid;grid-template-columns:44px 316px calc(var(--n)*var(--p)) minmax(72px,1fr);column-gap:14px}
+.tk-row{--y:2px;min-height:26px;padding-block:var(--y);font-size:13px;position:relative}
+.tk-row::before{content:"";position:absolute;inset:0 -10px;border-radius:3px;z-index:-2}
+.tk-row.is-on::before{background:var(--wash)}
+.tk-rank,.tk-name,.tk-n{align-self:center}
+.tk-rank{font:400 11.5px/1 var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+.tk-n{font:500 13px/1 var(--mono);text-align:right;white-space:nowrap}
+.tk-n .muted{font-weight:400}
+.tk-cells{display:flex;--h:18px}
+/* The cell takes the whole pitch, so the pointer never falls between two tasks. */
+.tk-cell{position:relative;flex:none;width:var(--p)}
+.tk-cell::before{content:"";position:absolute;inset:calc(50% - var(--h)/2) var(--g) calc(50% - var(--h)/2) 0;border-radius:2px}
+.tk-cell.some::before,.tk-cell.all::before{background:var(--c);opacity:var(--a)}
+.tk-cell.zero::before{background:var(--page);box-shadow:inset 0 0 0 1px var(--faint)}
+.tk-cell.none::before{inset:calc(50% - 1px) auto auto calc((var(--p) - var(--g))/2 - 1px);width:2px;height:2px;border-radius:50%;background:var(--faint)}
+.tk-cells .tk-cell:hover::after,.tk-cell:focus-visible::after{content:"";position:absolute;inset:calc(50% - var(--h)/2 - 2px) calc(var(--g) - 2px) calc(50% - var(--h)/2 - 2px) -2px;border:1px solid var(--ink);border-radius:3px}
+.tk-cell:focus-visible{outline:none}
+.tk-band{position:absolute;inset-block:0;width:calc(var(--p) - var(--g));background:var(--line);z-index:-1}
+.tk-more{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tk-more .tk-row{min-height:23px;--y:1px}
+.tk-more .tk-cells{--h:16px}
+.tk-row.part .cfg,.tk-row.part .tk-n{color:var(--muted)}
+.tk-row.part .mark,.tk-row.part .tk-cells{opacity:.55}
+/* Few tasks: the count closes the row where the cells end. */
+.tk.few .tk-n{text-align:left}
+
+.tk-key{display:flex;gap:18px;font:400 11px/1 var(--mono);color:var(--muted)}
+.tk-key>span{display:flex;align-items:center;gap:7px}
+.tk-ramp{display:flex;--h:10px;--p:12px;--g:2px;--c:var(--ink-2);margin-right:-2px}
+.tk-ramp .tk-cell{height:10px}
+
+/* Too narrow for names and cells side by side: the cells take the line below. */
+.tk.stacked .tk-row{grid-template-columns:34px minmax(0,1fr) auto;column-gap:10px;row-gap:6px;padding-block:7px}
+.tk.stacked .tk-cells{grid-column:1/-1;grid-row:2;height:18px}
+.tk.stacked .tk-n{font-size:12px}
+.tk.stacked .tk-rank.cov{font-size:11px}
+.tk.stacked .tk-more .tk-row{padding-block:5px;row-gap:4px}
+.tk.stacked .tk-more .tk-cells{height:14px;--h:14px}
+
+/* Paper is narrower than the screen the cells were measured for, so they share the width there is. */
+@media print{
+  .tk.tk .tk-row{grid-template-columns:36px minmax(0,250px) minmax(0,1fr) 58px;column-gap:10px}
+  .tk.tk .tk-cells{grid-column:3;grid-row:1;min-width:0}
+  .tk.tk .tk-n{text-align:right;font-size:12px}
+  .tk .tk-cells .tk-cell{flex:1 1 0;width:auto;max-width:24px}
+  .tk .tk-cells .tk-cell::before{right:1px}
+}
+@media (max-width:760px){
+  #tasks .sec-controls{display:contents}
+  #tasks .switch{margin-left:auto}
+  #tasks .sec-head:has(.switch:not([hidden])) .tk-key{width:calc(100vw - 32px)}
+  #tasks .sec-head:has(.switch:not([hidden])) .sec-controls>:first-child{order:9}
+}

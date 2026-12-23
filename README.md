@@ -1,4 +1,4 @@
-# <img src="docs/assets/icon.svg" width="32" alt=""> Orchestrator-Bench
+# <img src="docs/assets/icon.svg" width="32" align="absmiddle" alt=""> Orchestrator-Bench
 
 Does a coding agent solve more tasks when one model plans the change and another implements it? We compare a planner → executor pair with each model alone on task resolution, patch quality and cost per attempt.
 

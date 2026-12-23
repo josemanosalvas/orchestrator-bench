@@ -12,7 +12,7 @@ npm run build:site
 npm run check:site
 ```
 
-The [page generator](lib/site.mjs) writes the [results page](../site/index.html), one self-contained file with charts, from the same records and the sources in [site/](site/). It adds per-task outcomes and the cost split by role, and computes no statistic. The answer's last row comes from the [planner prompt study](#planner-prompts-against-the-planner-alone). The [pages workflow](../.github/workflows/pages.yml) publishes the committed file to [GitHub Pages](https://josemanosalvas.github.io/orchestrator-bench/).
+The [page generator](lib/site.mjs) writes the [results page](../site/index.html), one self-contained file with charts, from the same records and the sources in [site/](site/): a shell, one script and one style sheet per section in `parts/`, and embedded fonts and provider marks. It adds per-task outcomes and the means per task of cost, its split by role, and tokens: each task's runs first, then the tasks, as in [Pair versus single](#pair-versus-single). It computes no other statistic. Judge scores on the page come from one judging unit per task set, the one that scored the most ranked rows. A token type that some counted run did not report in full is left empty, and so is that row's total. A pair gets the [planner-cost study's](planner-cost/README.md) reading, plan and review shares only where the study's row matches its runs. `node analysis/scripts/build-site.mjs --out <file>` writes a copy elsewhere. The verdict's last row comes from the [planner prompt study](#planner-prompts-against-the-planner-alone). The [pages workflow](../.github/workflows/pages.yml) publishes the committed file to [GitHub Pages](https://josemanosalvas.github.io/orchestrator-bench/).
 
 ## Statistics
 
@@ -20,7 +20,7 @@ The [page generator](lib/site.mjs) writes the [results page](../site/index.html)
 
 ### Resolution and rank
 
-Divide resolved runs by counted runs for the overall rate. For ranking, calculate that fraction for each task and average across tasks. These rates can differ when tasks have unequal trial counts.
+Each configuration has one entry per suite, with all its counted runs. Runs of a pair whose [prompts were reworded](../records/SELECTION.md#batches-of-one-configuration) between batches share it too, flagged `prompt wording differs`. Divide resolved runs by counted runs for the overall rate. For ranking, calculate that fraction for each task and average across tasks. These rates can differ when tasks have unequal trial counts.
 
 The [ranking code](lib/ranking.mjs) uses the [44-task manifest](../tasks/sets/swe-rebench.json) for SWE-rebench coverage. Only full coverage qualifies for a rank. Ties share a rank. Sessions rank six vague requests separately from three scripted sessions. Within each group, identical letters denote identical partial task sets. The [17-task](../tasks/sets/swe-rebench-hard17.json) and [14-task](../tasks/sets/swe-rebench-varying14.json) subsets stay unranked because earlier outcomes determined their membership.
 
@@ -41,6 +41,8 @@ The tables show no 0 to 10 scores. They stay in the [records](../records/README.
 ### Pair versus single
 
 Match each role to its [single-model baseline](../docs/guides/configurations.md) without a scout. Sessions must match on kind and scripted user. Near matches remain unscored.
+
+An entry can pool [several batches](../records/SELECTION.md#batches-of-one-configuration) of one configuration. A comparison uses one batch per side: one of the pair's, and the baseline from the same planned run, or for an unplanned batch the unplanned baseline. A pair with two batches has two comparisons per baseline. The notes and `pair_batch` and `baseline_batch` in the JSON name the batches, so a side's figures can differ from its entry's.
 
 Subtract the baseline from the pair on each shared task, then average the differences. Use each task's resolution rate and mean cost per run. For patch quality, use the judge preference on shared sets within each judging unit. The paired bootstrap resamples the shared tasks. See [flags](../docs/leaderboard.md#flags) for conditions that affect comparisons.
 

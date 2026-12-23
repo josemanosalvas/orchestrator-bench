@@ -22,7 +22,7 @@ If `PI_ORCHESTRATOR_MODE_DIR` is set, a missing extension or broken Pi installat
 ## Generated files
 
 - Run `npm run build:leaderboard` after changing the generator or records. Commit the regenerated README, leaderboard and experiment files.
-- Run `npm run build:site` after changing records, the generator or `analysis/site/`. Commit the regenerated `site/index.html`.
+- Run `npm run build:site` after changing records, the generator or anything in `analysis/site/` (page shell, parts, fonts, provider marks). Commit the regenerated `site/index.html`.
 - Only the maintainer can [publish records](records/README.md#regenerate-the-records) and routing results from the private archive.
 
 ## Updating the pinned extension commit
