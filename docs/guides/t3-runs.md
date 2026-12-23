@@ -1,5 +1,7 @@
 # Run a fixture through T3 Code
 
+[T3 Code](https://github.com/pingdotgg/t3code) is an app that runs coding agents in threads. This page is written for the agent that drives a fixture run from one of its threads: "call" and "end the turn" are instructions to that agent.
+
 Use a caller agent for `base-cc`, `skill-t3` or `ref-agy`. Invoke `harness/scripts/t3-cell.mjs` by absolute path.
 
 ## Prepare the thread
