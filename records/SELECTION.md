@@ -24,7 +24,7 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 ### Batches of one configuration
 
-An arm can be a copy of another under a new name, as the `-r2` arms are. Within a suite, arms that define the same configuration share one leaderboard entry, which pools every run these rules count. The [identity](../analysis/lib/configurations.mjs) covers scaffold, models, thinking levels, scout, session, Bash guard, environment and prompt version. Machine, commit, date and the exact wording of the prompts do not separate arms. Comparisons still use a single batch per side.
+An arm can be a copy of another under a new name, as the `-r2` arms are. Within a suite, arms that define the same configuration share one leaderboard entry, which pools every run these rules count. The [identity](../analysis/lib/configurations.mjs) covers scaffold, models, thinking levels, scout, session, Bash guard, review setting, environment and prompt version. Machine, commit, date and the exact wording of the prompts do not separate arms. Comparisons still use a single batch per side.
 
 | Suite | Pooled arms | Runs |
 |---|---|---|

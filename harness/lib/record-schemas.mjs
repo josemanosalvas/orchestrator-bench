@@ -18,6 +18,7 @@
 // (used for the runner block, which differs by harness, and for `versions`,
 // which has two layouts).
 
+import { REVIEW_MODES } from './arms.mjs';
 import { EXTENSION_REPO, SKILL_FILES } from './extension.mjs';
 
 export const SBP_RESULT = 'plan-execute-evals/sbp-result@1';
@@ -182,6 +183,8 @@ const RUNNER = { pick: (v) => (v?.harness === 't3' ? RUNNER_T3 : RUNNER_PI) };
 const PROMPT_REF = { obj: { custom: 'bool', sha256: 'sha256' } };
 const VARIANT = {
   obj: { arm: 'str', bash_guard: { enum: ['allowlist', 'off'] }, planner_prompt: PROMPT_REF, executor_prompt: PROMPT_REF, prompt_version: ['int', 'null'], env_version: 'int', reported: 'bool' },
+  // Absent from runs of an extension without the setting; those reviewed when the executor handed back (`stuck`).
+  opt: { review: { enum: REVIEW_MODES } },
 };
 // `versions` has two layouts (records/README.md), told apart by `harness` / `extension`
 // (swebench/versions.mjs recordVersions does the same):
@@ -225,25 +228,30 @@ export const PROVENANCE = {
 
 // --- record schemas ---------------------------------------------------------
 
+const REPLAY = {
+  obj: {
+    reward: ['int', 'null'], apply: ['str', 'null'], verifier_exit: 'int', duration_ms: C, timed_out: 'bool',
+    tests: ['null', { obj: { total: C, passed: C, failed: C, skipped: C, error: C } }],
+  },
+};
+const PATCH = { obj: { files: C, added: C, removed: C, bytes: C, sha256: 'sha256', commits_added: C }, opt: { core_dumps_left_out: 'pos' } };
 const SBP = {
   obj: {
     schema: { enum: [SBP_RESULT] }, run_id: 'str', benchmark: { obj: { name: 'str', commit: ['sha1', 'null'] } },
     task: 'str', repo: 'str', hard51: 'bool', arm: 'str', rep: 'pos',
     graded_at: 'iso', started_at: 'iso', ended_at: 'iso', wall_clock_ms: C,
     resolved: 'bool', void: VOID,
-    replay: {
-      obj: {
-        reward: ['int', 'null'], apply: ['str', 'null'], verifier_exit: 'int', duration_ms: C, timed_out: 'bool',
-        tests: ['null', { obj: { total: C, passed: C, failed: C, skipped: C, error: C } }],
-      },
-    },
-    patch: { obj: { files: C, added: C, removed: C, bytes: C, sha256: 'sha256', commits_added: C }, opt: { core_dumps_left_out: 'pos' } },
+    replay: REPLAY,
+    patch: PATCH,
     base_dirty: 'bool',
     rules: { obj: { common: COMMON_RULES, web_calls: C }, opt: { protocol: PROTOCOL_RULES } },
     usage: USAGE, inputs: { obj: { final_message: 'bool', events: 'bool', usage: 'bool' } }, runner: RUNNER,
     provenance: PROVENANCE,
   },
-  opt: { variant: VARIANT, versions: VERSIONS, regraded: 'str' },
+  opt: {
+    variant: VARIANT, versions: VERSIONS, regraded: 'str',
+    before_final_review: ['null', { obj: { patch: PATCH, replay: ['null', REPLAY] } }],
+  },
 };
 
 const CHECKS = { map: ['bool', 'str'] };

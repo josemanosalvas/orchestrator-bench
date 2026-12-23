@@ -238,6 +238,8 @@ test('the identity ignores the arm name, its prose and the wording of prompts of
     session: of({ session: { kind: 'vague', user: 'direct' } }), guard: of({ bash_guard: 'off' }), 'prompt version': of({ prompt_version: 3 }),
     activation: of({}, { activation: { text: 'off' } }), extension: of({}, { extension: { reviewEvery: 5 } }), 'own prompt': of({}, { extension: { plannerPromptPath: 'own.md' } }), environment: of({}, {}, [row('s', 1)]),
   })) assert.notEqual(other, of(), what);
+  const reviews = ['never', 'stuck', 'final'].map((review) => of({ review }, { extension: { review } }));
+  assert.equal(new Set(reviews).size, 3, 'arms with different review settings never pool');
   assert.equal(of({}, {}, [row('t')]), of(), 'the flag of the pooled entry states the wording instead');
 });
 

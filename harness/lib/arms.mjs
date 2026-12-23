@@ -5,8 +5,11 @@ import { CONFIG_DIR } from './paths.mjs';
 /** Environment variable naming an external arms file (same as `--arms-file`). */
 export const ARMS_FILE_ENV = 'PLAN_EXECUTE_EVALS_ARMS_FILE';
 
+/** When the planner reviews the executor's work: never, when the executor hands back (the extension's default), or then and once more at the end. */
+export const REVIEW_MODES = ['never', 'stuck', 'final'];
+
 /** Extension settings an arm may carry for its cells (written into the Pi agent dir's config). */
-export const ARM_EXTENSION_KEYS = ['bashGuard', 'plannerPromptPath', 'executorPromptPath'];
+export const ARM_EXTENSION_KEYS = ['bashGuard', 'review', 'plannerPromptPath', 'executorPromptPath'];
 
 /**
  * The public arms (`config/arms.json`), plus the arms of an external file when one is named
@@ -64,7 +67,9 @@ function validateArm(a, source) {
   for (const [k, v] of Object.entries(a.extension)) {
     if (!ARM_EXTENSION_KEYS.includes(k)) throw new Error(`${where}: unknown extension setting ${k} (allowed: ${ARM_EXTENSION_KEYS.join(', ')})`);
     if (k === 'bashGuard' && v !== 'allowlist' && v !== 'off') throw new Error(`${where}: bashGuard must be "allowlist" or "off"`);
-    if (k !== 'bashGuard' && (typeof v !== 'string' || !v)) throw new Error(`${where}: ${k} must be a non-empty path`);
+    if (k === 'review' && !REVIEW_MODES.includes(v)) throw new Error(`${where}: review must be one of ${REVIEW_MODES.join(', ')}`);
+    if (k === 'review' && a.protocol !== true) throw new Error(`${where}: review needs protocol: true (a single model has no planner to review its work)`);
+    if (k.endsWith('Path') && (typeof v !== 'string' || !v)) throw new Error(`${where}: ${k} must be a non-empty path`);
   }
 }
 

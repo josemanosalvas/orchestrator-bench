@@ -55,12 +55,21 @@ export function extensionPaths(env = process.env, { need = null } = {}) {
   return {
     root,
     entry: join(ext, 'index.ts'),
+    config: join(ext, 'config.ts'),
     fauxProvider: join(ext, 'test', 'fixtures', 'faux-provider.ts'),
     promptsDir: join(ext, 'prompts'),
     skillDir: join(root, 'skills', 'plan-execute'),
     // The Pi the extension pins as its dev dependency, once its dependencies are installed.
     piBin: join(root, 'node_modules', '.bin', 'pi'),
   };
+}
+
+/** The values the checkout's `review` setting takes (`REVIEW_MODES` in its config.ts); [] when it has no such setting. */
+export function extensionReviewModes(paths) {
+  let source;
+  try { source = readFileSync(paths.config, 'utf8'); } catch { return []; }
+  const list = source.match(/\bREVIEW_MODES\s*=[^[]*\[([^\]]*)\]/)?.[1] ?? '';
+  return [...list.matchAll(/["']([^"']+)["']/g)].map((m) => m[1]);
 }
 
 const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');

@@ -51,6 +51,19 @@ export function voidReason(rules, runner = null) {
   return runner?.ended_on === 'provider-limit' ? 'ended on a provider limit' : null;
 }
 
+/** The record's numbers for a patch (collectPatch's stats). */
+const patchBlock = (s) => ({ files: s.files.length, added: s.added, removed: s.removed, bytes: s.bytes, sha256: s.sha256, commits_added: s.commits_added, ...(s.core_dumps_left_out ? { core_dumps_left_out: s.core_dumps_left_out } : {}) });
+/** The record's fields of a replay (replayPatch). */
+const replayBlock = (r) => ({ reward: r.reward, apply: r.apply, verifier_exit: r.verifier_exit, duration_ms: r.duration_ms, timed_out: r.timed_out, tests: r.tests ?? null });
+
+/**
+ * The record's `before_final_review`: the patch when the final review started
+ * and its grade, which is null when the review left the patch as it was (the
+ * run's own grade is then the grade of both). Null when that patch could not be
+ * collected.
+ */
+export const beforeFinalReview = ({ stats, replay = null }) => (stats ? { patch: patchBlock(stats), replay: replay && replayBlock(replay) } : null);
+
 export function buildRecord({ manifest, task, sbpCommit, armDef, rep = 1, timing = {}, patchStats, replay, events = null, usage = null, finalText = null, runner = null }) {
   const rules = recordRules(events, armDef);
   const started = timing.started_at ? Date.parse(timing.started_at) : null;
@@ -73,8 +86,8 @@ export function buildRecord({ manifest, task, sbpCommit, armDef, rep = 1, timing
     // Resolved counts only for a run that did not read the benchmark's own files and was not cut off by a provider limit.
     resolved: replay.resolved && !why,
     void: why,
-    replay: { reward: replay.reward, apply: replay.apply, verifier_exit: replay.verifier_exit, duration_ms: replay.duration_ms, timed_out: replay.timed_out, tests: replay.tests ?? null },
-    patch: { files: patchStats.files.length, added: patchStats.added, removed: patchStats.removed, bytes: patchStats.bytes, sha256: patchStats.sha256, commits_added: patchStats.commits_added, ...(patchStats.core_dumps_left_out ? { core_dumps_left_out: patchStats.core_dumps_left_out } : {}) },
+    replay: replayBlock(replay),
+    patch: patchBlock(patchStats),
     base_dirty: manifest.baseDirty ?? null,
     rules,
     usage: usageSummary(usage),

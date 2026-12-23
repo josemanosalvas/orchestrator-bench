@@ -167,6 +167,7 @@ const COHORT_FIELDS = [
   { name: 'planner-prompt hash', field: 'variant.planner_prompt.sha256', of: knownHash('planner'), known: true, show: (v) => v.slice(0, 12) },
   { name: 'executor-prompt hash', field: 'variant.executor_prompt.sha256', of: knownHash('executor'), known: true, show: (v) => v.slice(0, 12) },
   { name: 'bash-guard setting', field: 'variant.bash_guard', of: (r) => r.variant?.bash_guard ?? null, known: true, show: (v) => String(v) },
+  { name: 'review setting', field: 'variant.review', of: (r) => r.variant?.review ?? null, known: true, show: (v) => String(v) },
   { name: 'faux flag', field: 'runner.faux', of: (r) => Boolean(r.runner?.faux), known: false, show: (v) => String(v) },
 ];
 const isFaux = (rs) => rs.some((r) => Boolean(r.runner?.faux));

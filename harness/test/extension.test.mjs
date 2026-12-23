@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { EXTENSION_DIR_ENV, ExtensionNotFound, builtinPromptHashes, extensionPaths, extensionProblem, extensionVersion, failWhenExtensionSet, skipWithoutExtension } from '../lib/extension.mjs';
+import { EXTENSION_DIR_ENV, ExtensionNotFound, builtinPromptHashes, extensionPaths, extensionProblem, extensionReviewModes, extensionVersion, failWhenExtensionSet, skipWithoutExtension } from '../lib/extension.mjs';
 
 const sha = (t) => createHash('sha256').update(t, 'utf8').digest('hex');
 const git = (cwd, ...args) => {
@@ -69,6 +69,7 @@ test('extension resolver: a checkout gives the entry point, faux provider, promp
     assert.deepEqual(extensionPaths({ [EXTENSION_DIR_ENV]: root }), {
       root,
       entry: join(root, 'extensions', 'plan-execute', 'index.ts'),
+      config: join(root, 'extensions', 'plan-execute', 'config.ts'),
       fauxProvider: join(root, 'extensions', 'plan-execute', 'test', 'fixtures', 'faux-provider.ts'),
       promptsDir: join(root, 'extensions', 'plan-execute', 'prompts'),
       skillDir: join(root, 'skills', 'plan-execute'),
@@ -104,6 +105,18 @@ test('extension version: commit, dirty state, prompt file hashes, built prompt s
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('extensionReviewModes: the values config.ts lists, none without the file or the setting', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pe-ext-'));
+  try {
+    const config = join(dir, 'config.ts');
+    assert.deepEqual(extensionReviewModes({ config }), []);
+    writeFileSync(config, 'export const BASH_GUARD_MODES = Object.freeze(["allowlist", "off"] as const);\n');
+    assert.deepEqual(extensionReviewModes({ config }), []);
+    writeFileSync(config, 'export const REVIEW_MODES = Object.freeze(["never", "stuck"] as const);\nexport type ReviewMode = (typeof REVIEW_MODES)[number];\n');
+    assert.deepEqual(extensionReviewModes({ config }), ['never', 'stuck']);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 const problem = extensionProblem();

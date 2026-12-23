@@ -29,11 +29,12 @@ export function piModels(cfg, { faux = false, arm = null } = {}) {
 
 /**
  * The extension settings of an arm's cells: the shared `pi.bashGuard`, unless the
- * arm's `extension` block sets its own guard or prompt files.
+ * arm's `extension` block sets its own guard, review setting or prompt files.
  */
 export function armExtensionSettings(cfg, arm = null) {
   const ext = arm?.extension ?? {};
   const out = { bashGuard: ext.bashGuard ?? cfg.pi?.bashGuard ?? 'allowlist' };
+  if (ext.review) out.review = ext.review;
   if (ext.plannerPromptPath) out.plannerPromptPath = ext.plannerPromptPath;
   if (ext.executorPromptPath) out.executorPromptPath = ext.executorPromptPath;
   return out;
@@ -89,6 +90,7 @@ export function redactPiSession(sessionText, texts) {
  * The record's `variant` block: which arm, guard and prompts ran. Guard and
  * prompts as the extension reported them at load (`session_config` telemetry),
  * falling back to the configured settings; hashes only, never a path or text.
+ * `review` is absent when neither the extension nor the arm names one.
  * `envVersion` is the shared `pi.env_version` label of config/arms.json.
  */
 export function piVariant({ arm, settings, telemetryText, envVersion = null }) {
@@ -101,9 +103,11 @@ export function piVariant({ arm, settings, telemetryText, envVersion = null }) {
     const r = reported?.[`${role}Prompt`];
     return { custom: r ? r.custom === true : !!settings[key], sha256: r?.hash ?? null };
   };
+  const review = reported?.review ?? settings.review;
   return {
     arm: arm.id,
     bash_guard: reported?.bashGuard ?? settings.bashGuard,
+    ...(review ? { review } : {}),
     planner_prompt: prompt('planner', 'plannerPromptPath'),
     executor_prompt: prompt('executor', 'executorPromptPath'),
     prompt_version: arm.prompt_version ?? null,
@@ -162,6 +166,7 @@ export function prepareAgentDir({ dir, cfg, faux = false, authFile = defaultPiAu
     executor: m.executor,
     bashGuard: extension.bashGuard,
     observeCommands: [...(cfg.pi?.observeCommands ?? []), ...observeCommands],
+    ...(extension.review ? { review: extension.review } : {}),
     reviewEveryToolCalls: 0,
     ...(extension.plannerPromptPath ? { plannerPromptPath: extension.plannerPromptPath } : {}),
     ...(extension.executorPromptPath ? { executorPromptPath: extension.executorPromptPath } : {}),
@@ -238,14 +243,17 @@ function readNew(file, offset) {
  * Drive one cell over RPC. Sends `activation` (if any) as its own prompt, then
  * `message`, and resolves once the extension has written `workflow_done` after
  * the message was sent and Pi has settled, or on timeout / failure.
+ * `onFinalReview` is called once, when the extension's final review starts: the
+ * planner's first request is only just going out, so the work tree is still as
+ * the executor left it. It must be synchronous.
  */
-export function runPiRpc({ pi = 'pi', args, cwd, env, activation = null, message, telemetryPath, timeoutMs = 30 * 60 * 1000, log = () => {} }) {
+export function runPiRpc({ pi = 'pi', args, cwd, env, activation = null, message, telemetryPath, timeoutMs = 30 * 60 * 1000, onFinalReview = null, log = () => {} }) {
   return new Promise((resolveRun) => {
     const offset = existsSync(telemetryPath) ? statSync(telemetryPath).size : 0;
     const child = spawn(pi, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
     const out = { started_at: null, ended_at: null, exit: null, error: null, final_text: null, session_file: null, done_reason: null, notices: [], tool_calls: 0, activation_ok: activation ? null : true };
     const pending = new Map();
-    let seq = 0, finished = false, messageSent = false, stderr = '';
+    let seq = 0, finished = false, messageSent = false, finalReviewSeen = false, stderr = '';
     const send = (rec) => { try { child.stdin.write(JSON.stringify(rec) + '\n'); } catch { /* closed */ } };
     const request = (type, extra = {}) => new Promise((res) => {
       const id = `r${++seq}`;
@@ -304,6 +312,13 @@ export function runPiRpc({ pi = 'pi', args, cwd, env, activation = null, message
         case 'extension_ui_request':
           if (r.method === 'notify') { out.notices.push({ type: r.notifyType ?? 'info', text: String(r.message ?? '').slice(0, 200) }); log(`[notify:${r.notifyType ?? 'info'}] ${r.message}`); }
           if (['select', 'confirm', 'input', 'editor'].includes(r.method)) send({ type: 'extension_ui_response', id: r.id, cancelled: true });
+          break;
+        case 'agent_start':
+          // The extension writes the transition before it starts the review's run.
+          if (!onFinalReview || finalReviewSeen) break;
+          if (!readNew(telemetryPath, offset).some((t) => t.type === 'transition' && t.trigger === 'final')) break;
+          finalReviewSeen = true;
+          onFinalReview();
           break;
         case 'agent_settled': {
           if (!messageSent) break;

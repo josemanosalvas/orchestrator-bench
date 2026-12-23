@@ -92,7 +92,7 @@ function entryMetadata(s, e) {
     configuration: {
       ...(c.arms ? { arms: c.arms } : { arm: c.arm, defined_in: c.defined_in }), scaffold: c.scaffold, scaffold_display: c.scaffold_display, harness: c.harness, mode: c.mode,
       model: c.model, planner: c.planner, executor: c.executor, ...(c.scout ? { scout: c.scout } : {}), ...(c.session ? { session: c.session } : {}),
-      bash_guard: c.bash_guard, ...(c.bash_guard_observed ? { bash_guard_observed: c.bash_guard_observed } : {}), prompt_version: c.prompt_version,
+      bash_guard: c.bash_guard, ...(c.bash_guard_observed ? { bash_guard_observed: c.bash_guard_observed } : {}), ...(c.review ? { review: c.review } : {}), prompt_version: c.prompt_version,
       ...(c.skill_version_defined != null ? { skill_version_defined: c.skill_version_defined, skill_version_observed: c.skill_version_observed } : {}),
       setup: c.setup, inferred: c.inferred, observed: c.observed, mismatches: c.mismatches,
     },
@@ -226,6 +226,7 @@ function entryReadme(s, e) {
   if (c.scout) L.push(`- Scout phase first: \`${c.scout.model}\`, thinking ${c.scout.thinking}, at most ${c.scout.timeout_sec} s.`);
   if (c.session) L.push(`- Session kind: ${c.session.kind}; scripted user: ${c.session.user}.`);
   if (c.bash_guard) L.push(`- Bash guard: ${c.bash_guard}.`);
+  if (c.review) L.push(`- Planner review: ${c.review}.`);
   if (c.inferred.length) L.push(`- Inferred from usage: ${c.inferred.map((i) => i.field).join(', ')}. See [sources](metadata.yaml).`);
   if (L.at(-1)) L.push('');
   L.push('## Results', '');
@@ -286,6 +287,7 @@ export function leaderboardJson(model) {
         ranked: e.ranked, rank: e.rank, coverage: e.coverage.text, task_set: e.group.id, ...(e.ranked ? {} : { partial_task_set: e.taskSet }),
         entry: e.id, path: e.dir, arm: e.configuration.arm, ...(e.batchInfo ? { batches: e.batchInfo } : {}), scaffold: e.configuration.scaffold, mode: e.configuration.mode,
         planner: roleLabel(e.configuration.planner), executor: roleLabel(e.configuration.executor),
+        ...(e.configuration.review ? { review: e.configuration.review } : {}),
         ...(e.configuration.session ? { session: e.configuration.session } : {}),
         tasks: e.stats.tasks, runs: e.stats.runs, trials_per_task: e.stats.trials_per_task,
         resolved_runs: e.stats.resolved_runs, resolved_rate_runs: published.resolved_rate_runs, resolved_rate_tasks: published.resolved_rate_tasks,
@@ -300,7 +302,7 @@ export function leaderboardJson(model) {
 }
 
 const notesCell = (c) => (c.notes.length ? md(c.notes.join('; ')) : '—');
-const pairLabel = (c) => `${roleLabel(c.planner)} → ${roleLabel(c.executor)}`;
+const pairLabel = (c) => `${roleLabel(c.planner)} → ${roleLabel(c.executor)}${c.review ? ` (review ${c.review})` : ''}`;
 /** The pair of a comparison as a table cell: scaffold, models with levels, a link to its entry (`up` leads from the page to the repository root). */
 function comparisonPairCell(pair, up) {
   return `${pair.configuration.scaffold}: [${pairLabel(pair.configuration)}](${up}${pair.dir}/README.md)${pair.configuration.session ? ` (${pair.configuration.session.kind}, ${pair.configuration.session.user})` : ''}`;
