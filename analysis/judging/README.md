@@ -1,8 +1,8 @@
 # Blind patch judging
 
-Judges score patches from resolved runs without seeing model names or which agents worked together. Each row below describes a panel. See [published scores](../../records/README.md#judging) for completed judgements.
+Judges score patches from resolved runs without seeing model names or which agents worked together. Each row below describes a panel: the judge models that scored one group of patches. The records call it a `council`. See [published scores](../../records/README.md#judging) for completed judgements.
 
-| Directory | Council (`records/judging/`) | Candidates | Reference fix shown | Orders | Judges |
+| Directory | Panel (`council` in `records/judging/`) | Candidates | Reference fix shown | Orders | Judges |
 |---|---|---|---|---|---|
 | `hard51/` | `swebench-pro-hard51` | base-pi, ext-pi, base-pi-sonnet, plus ext-pi-opus-luna-max on 35 of the 44 sets | yes | 2 | opus, sol, neon |
 | `noref/` | `swebench-pro-hard51-noref` | the same sets as `hard51/`, with the reference fix removed | no | 1 (order 1) | opus, sol |
@@ -25,7 +25,7 @@ Judges score patches from resolved runs without seeing model names or which agen
 ## How blinding worked
 
 1. The builder collected the task, each unmodified `model.patch` and, for HARD-51 only, the reference fix. It rejected sets containing arm names, run ID prefixes or home and cache paths. The `settings/` builder reports such a set and leaves the decision to us: it reported one, for a path in the task's own text, and we kept it.
-2. It assigned letters with `random.Random("<council seed>/<task>")` and kept the mapping in `key/`. When a second order existed, every patch changed position. We checked label balance across arms.
+2. It assigned letters with `random.Random("<panel seed>/<task>")` and kept the mapping in `key/`. When a second order existed, every patch changed position. We checked label balance across arms.
 3. Each judge received the rubric and set inline in a fresh T3 thread. Judges ranked candidates without ties, scored each criterion and overall quality from 0 to 10, and gave one sentence per candidate. In `settings/` they ranked and gave the sentence, with no scores.
 4. `collect.py` checked T3's database for tool calls. Tool use or an unparseable answer triggered a retry, up to three attempts. Only replies that passed both checks qualified.
 
@@ -49,8 +49,10 @@ Use a clean working directory for `key/`, `sets/` and `stage/`. Configure paths 
 | `JUDGE_CWD` | The directory the judge threads are started in. Defaults to the current directory. |
 | `HARD51_ORDER` | Defaults to `<EVALS_HOME>/sbp-queue/hard51-order.tsv`. |
 | `TASKS_TSV` | Defaults to `<EVALS_HOME>/sbp-long/tasks.tsv`. |
-| `COUNCIL_HARD51_DIR` | Used by `noref/compare.py`: the work directory of the hard51 council. |
+| `COUNCIL_HARD51_DIR` | Used by `noref/compare.py`: the work directory of the `hard51/` panel. |
 
 1. Build sets with `build_sets.py`. Long rounds use `long/build.py` and `long/build_session_sets.py`.
-2. Start `run_full.py`, `settings/run.py` or `long/run.py <round>`. All skip finished judgements.
+2. Start the panel's `run_full.py`, `settings/run.py` or `long/run.py <round>`. All skip finished judgements.
 3. Use `noref/compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judge-preference). The published `settings/` judgements need no private file: see the [study command](../README.md#planner-prompts-against-the-planner-alone).
+
+`collect.py`, `verdict.py` and `inline.py` in this directory are shared by `hard51/`, `noref/`, `reb/` and `screen/`. `hard51/stage.py <round> <sets>` writes one file per set, order and judge under `stage/` and lists them in `key/<round>.json`. `collect.py <round>` and `verdict.py <round>` read the entries of that list that have a `childThreadId`, the judge's T3 thread. No script here sets it.
