@@ -1,0 +1,13 @@
+# Pinned byte for byte, or generated
+/tasks/
+/site/
+/experiments/
+/records/
+
+# Only JavaScript is formatted
+*.md
+*.json
+*.yml
+*.cff
+*.css
+*.html
