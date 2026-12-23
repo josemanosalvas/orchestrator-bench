@@ -1,4 +1,4 @@
-"""Council results from key/full.json. Usage: final.py [-sets]"""
+"""Council results from key/full.json. Usage: report.py [-sets]"""
 import sys, json, statistics as st, collections, itertools
 from math import comb
 import os as _os; sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))]
