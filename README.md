@@ -1,10 +1,10 @@
 # <img src="docs/assets/icon.svg" width="32" align="absmiddle" alt=""> Orchestrator-Bench
 
-Does a coding agent solve more tasks when one model plans the change and another implements it? We compare a planner → executor pair with each model alone on task resolution, patch quality and cost per attempt.
+Does a coding agent solve more tasks when one model plans the change and another implements it? We compare a planner → executor pair with each model alone on task resolution, patch quality and cost per run.
 
 In the tables, `pi` is the [Pi](https://pi.dev) coding agent with one model. `pi-plan-execute` is Pi with [pi-orchestrator-mode](https://github.com/josemanosalvas/pi-orchestrator-mode), the planner → executor extension this benchmark tests. `high` and `medium` are thinking levels. HARD-51 is a set of [51 SWE-bench Pro V2 tasks](tasks/sets/hard-51.json).
 
-[Leaderboard](docs/leaderboard.md) · [Results page](https://josemanosalvas.github.io/orchestrator-bench/) · [Documentation](docs/README.md) · [Study and corrections](docs/reports/2026-12-07-larger-tasks/README.md) · [Astra pilot](docs/reports/2026-12-13-astra-pilot/README.md)
+[Leaderboard](docs/leaderboard.md) · [Results page](https://josemanosalvas.github.io/orchestrator-bench/) · [Studies](docs/README.md#studies) · [Limitations](docs/limitations.md) · [Documentation](docs/README.md)
 
 ## Results
 
@@ -50,13 +50,13 @@ npm test
 
 ## Tasks
 
-| Suite | Source | Tasks |
+| Suite | Contents | Tasks |
 |---|---|---:|
-| `swebench-pro-hard51` | [SWE-bench Pro V2](tasks/sets/hard-51.json) | 51 |
-| `swe-rebench` | [Harbor export](docs/guides/tasks.md#swe-rebench-tasks) | 44 |
-| `long` | [Multi-file changes](tasks/long/) | 6 |
-| `session` | [Scripted conversations](tasks/session/) | 9 |
-| `programbench` | [ProgramBench](harness/programbench/README.md) | 3 |
-| `fixtures` | [Local projects](tasks/fixtures/) | 4 |
+| `swebench-pro-hard51` | [SWE-bench Pro V2 tasks](tasks/sets/hard-51.json) | 51 |
+| `swe-rebench` | [SWE-rebench tasks](docs/guides/tasks.md#swe-rebench-tasks) | 44 |
+| `long` | [Our multi-file changes](tasks/long/) | 6 |
+| `session` | [Our scripted conversations](tasks/session/) | 9 |
+| `programbench` | [ProgramBench tasks](harness/programbench/README.md) | 3 |
+| `fixtures` | [Small local projects](tasks/fixtures/) | 4 |
 
 [Run records](records/README.md) · [Experiments](experiments/README.md) · [Contributing](CONTRIBUTING.md) · [Citation](CITATION.cff) · [MIT licence](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
