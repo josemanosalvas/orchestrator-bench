@@ -217,8 +217,7 @@ function batchesFlag(infos, batches) {
     ? `, with the ${reworded.join(' and ')} prompt${reworded.length > 1 ? 's' : ''} worded differently`
     : '';
   const commits = infos.map((b) => b.extension_commits.join(' '));
-  const one = (b) =>
-    `${b.runs} of ${b.arm} (${b.first_run === b.last_run ? b.first_run : `${b.first_run} to ${b.last_run}`}${b.machines.length ? `, machine ${b.machines.join(' and ')}` : ''}${b.extension_commits.length ? `, extension ${b.extension_commits.map((c) => c.slice(0, 7)).join(' and ')}` : ''})`;
+  const one = (b) => `${b.runs} of ${b.arm}${b.machines.length ? ` (machine ${b.machines.join(' and ')})` : ''}`;
   const judged = batches.filter((b) => b.stats.judged).map((b) => b.configuration.arm);
   const scores =
     judged.length && judged.length < batches.length ? `; judge scores from ${judged.join(' and ')} only` : '';
@@ -326,13 +325,13 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
     flags.push({
       code: 'dirty',
       short: `dirty ${Math.round((dirty / rows.length) * 100)}%`,
-      text: `${dirty} of ${rows.length} counted runs ran from a harness checkout with uncommitted changes (${split.length === 0 ? 'versions.repo.dirty' : split.length === rows.length ? 'versions.harness.dirty' : 'versions.repo.dirty or versions.harness.dirty'})`,
+      text: `${dirty} of ${rows.length} counted runs ran from a harness checkout with uncommitted changes`,
     });
   if (noVersions)
     flags.push({
       code: 'no-commit',
       short: `${noVersions} runs no commit`,
-      text: `${noVersions} of ${rows.length} counted runs record no harness commit (no versions.repo)`,
+      text: `${noVersions} of ${rows.length} counted runs record no harness commit`,
     });
   if (assumedRuns.length)
     flags.push({

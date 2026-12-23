@@ -12,7 +12,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-luna-max`](../.
 
 ## Limitations
 
-- 7 of 7 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 7 of 7 counted runs ran from a harness checkout with uncommitted changes.
 - No judge scores.
 - Task set chosen from earlier results: 6 of these 7 are the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium (`tasks/sets/hard51-mix-6.json`).
 

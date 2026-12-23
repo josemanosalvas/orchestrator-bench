@@ -15,9 +15,7 @@
         ],
       },
       ...data.limitations.known.map((k) => ({ title: k.title, items: [k.text] })),
-      ...(data.excluded?.length
-        ? [{ title: 'Left out', items: data.excluded.map((x) => `${x.id}: ${x.reason}`) }]
-        : []),
+      ...(data.excluded?.length ? [{ title: 'Left out', items: data.excluded.map((x) => x.title) }] : []),
     ];
   };
   if (typeof document === 'undefined') return;

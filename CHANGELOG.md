@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The notes on the [results page](site/index.html), the [leaderboard](docs/leaderboard.md) and the entry pages are shorter. No published number changes.
+
 ## [0.3.0] - 2026-12-23
 
 - The leaderboard, the results page and the README show Pi runs only. The 77 Claude Code rows and 29 Antigravity rows used other programs. They stay in the [records](records/README.md), and [the leaderboard counts them as left out](docs/leaderboard.md#not-in-the-leaderboard).

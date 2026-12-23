@@ -88,5 +88,5 @@ assets:
 flags:
   - "fewer than 5 trials per task: 3 on every task"
   - "4 tasks (fewer than 20)"
-  - "12 of 12 counted runs record no harness commit (no versions.repo)"
+  - "12 of 12 counted runs record no harness commit"
   - "no judge scores"

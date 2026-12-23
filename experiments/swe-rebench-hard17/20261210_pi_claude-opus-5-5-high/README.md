@@ -13,8 +13,8 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi`](../../../harn
 
 ## Limitations
 
-- Pools 2 batches on different extension commits: 17 of base-pi (2026-12-07, machine A, extension 93c1108); 85 of base-pi-r2 (2026-12-09 to 2026-12-10, machine C, extension e246eb3).
-- 17 of 102 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty or versions.harness.dirty).
+- Pools 2 batches on different extension commits: 17 of base-pi (machine A); 85 of base-pi-r2 (machine C).
+- 17 of 102 counted runs ran from a harness checkout with uncommitted changes.
 - No judge scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 

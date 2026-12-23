@@ -97,4 +97,4 @@ assets:
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:
   - "fewer than 5 trials per task: 1 on every task"
-  - "30 of 44 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+  - "30 of 44 counted runs ran from a harness checkout with uncommitted changes"

@@ -14,11 +14,11 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 - Leaderboard: ranked 1 of 4 by task-average resolution rate.
 - Void runs left out: 1.
 - Retried infrastructure failures: 25.
-- Excluded repeat attempts: `sbp-h51-teleport-1316e672-ext-pi-r3`, `sbp-h51-tutanota-f373ac38-ext-pi-r3`, `sbp-h51-webclients-e65cc5f3-ext-pi-r3`.
+- Excluded repeat attempts: 3.
 
 ## Limitations
 
-- 152 of 152 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 152 of 152 counted runs ran from a harness checkout with uncommitted changes.
 
 ## Single-model comparisons
 

@@ -292,7 +292,7 @@ function comparisonMarkdown(c) {
     return [
       heading,
       '',
-      `No match for ${c.wanted}. ${c.reason.replace(/^no proper baseline: /, '').replace(/^./, (s) => s.toUpperCase())}.`,
+      `${c.reason.replace(/^no proper baseline: /, '').replace(/^./, (s) => s.toUpperCase())}.`,
       ...(near.length ? ['', 'Excluded alternatives', '', ...near] : []),
     ];
   }
@@ -354,7 +354,7 @@ function entryReadme(s, e) {
   if (sa.infrastructure_failures.run_ids.length)
     L.push(`- Retried infrastructure failures: ${sa.infrastructure_failures.run_ids.length}.`);
   if (sa.reruns_after_a_real_attempt.run_ids.length)
-    L.push(`- Excluded repeat attempts: ${sa.reruns_after_a_real_attempt.run_ids.map((x) => `\`${x}\``).join(', ')}.`);
+    L.push(`- Excluded repeat attempts: ${sa.reruns_after_a_real_attempt.run_ids.length}.`);
   for (const o of sa.outcome_dependent)
     L.push(
       `- Set aside as outcome-dependent, ${o.run_ids.length} run${o.run_ids.length === 1 ? '' : 's'}: ${o.reason}${
@@ -554,7 +554,7 @@ function setAsideText(s) {
     c.superseded_version_runs ? `${c.superseded_version_runs} runs of superseded versions` : null,
     c.never_attempted_run_ids ? `${c.never_attempted_run_ids} run ids with no real attempt` : null,
   ].filter(Boolean);
-  return parts.length ? `Excluded rows remain in the records.\n\n- ${parts.join('\n- ')}` : 'All rows count.';
+  return parts.length ? `Not counted:\n\n- ${parts.join('\n- ')}` : 'All rows count.';
 }
 
 /** The planned runs counted in a suite (records/SELECTION.md, rule 4), with their counted trials. */
@@ -697,6 +697,7 @@ function leaderboardMd(model) {
     const files = x.records.map((f) => `[${f.split('/').slice(1, -1).join('/')}](../${f})`).join(', ');
     L.push(`- ${x.title}: ${x.rows} rows, ${x.run_ids} run IDs, ${x.tasks} tasks (${files}).`);
   }
+  const hasFlag = (code) => model.suites.some((s) => s.entries.some((e) => e.flags.some((f) => f.code === code)));
   L.push('', '## Flags', '');
   L.push(
     `- Trial and task counts flag fewer than ${MIN_TRIALS} trials per task or fewer than ${SMALL_TASKS} tasks. With uneven trials, the run rate weights some tasks more heavily.`,
@@ -707,11 +708,10 @@ function leaderboardMd(model) {
   L.push(
     '- `dirty N%` gives the share of runs with uncommitted harness changes. `runs no commit` counts missing revisions.',
   );
-  L.push('- `price assumed` uses rates from another model.');
+  if (hasFlag('price')) L.push('- `price assumed` uses rates from another model.');
   L.push(`- Judging flags mark missing scores or fewer than ${FEW_JUDGED_SETS} judged sets.`);
-  L.push(
-    '- `model/level mismatch` marks a difference from the arm definition. `inferred field` marks a missing setting recovered from records.',
-  );
+  if (hasFlag('mismatch')) L.push('- `model/level mismatch` marks a difference from the arm definition.');
+  if (hasFlag('inferred')) L.push('- `inferred field` marks a missing setting recovered from records.');
   L.push('- `post-hoc task set` means earlier outcomes determined the subset.', '');
   return L.join('\n');
 }

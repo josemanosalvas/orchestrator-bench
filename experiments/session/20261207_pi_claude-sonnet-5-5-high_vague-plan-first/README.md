@@ -15,6 +15,6 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-sonnet-high`](.
 
 ## Limitations
 
-- 11 of 18 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 11 of 18 counted runs ran from a harness checkout with uncommitted changes.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/session/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

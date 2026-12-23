@@ -12,7 +12,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-fable`](../../.
 
 ## Limitations
 
-- 16 of 16 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 16 of 16 counted runs ran from a harness checkout with uncommitted changes.
 - No judge scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 

@@ -101,5 +101,5 @@ assets:
 flags:
   - "fewer than 5 trials per task: 1 on every task"
   - "2 tasks (fewer than 20)"
-  - "2 of 2 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+  - "2 of 2 counted runs ran from a harness checkout with uncommitted changes"
   - "no judge scores"

@@ -14,7 +14,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-medium-luna-max`](../../.
 
 ## Limitations
 
-- 6 of 6 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 6 of 6 counted runs ran from a harness checkout with uncommitted changes.
 - No judge scores.
 - Task set chosen from earlier results: exactly the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium (`tasks/sets/hard51-mix-6.json`).
 

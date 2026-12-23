@@ -321,16 +321,14 @@ export const EXCLUDED = [
     title: 'Pilot tasks outside HARD-51',
     records: ['records/swebench-pro/results.jsonl'],
     include: (r) => r.hard51 === false,
-    reason:
-      "The pilot-1 set (tasks/sets/pilot-1.json): 3 SWE-bench Pro tasks outside HARD-51, one run per arm, run to prove the pipeline end to end, not to compare arms (the set's stated purpose). Published in the records; not an entry.",
+    reason: 'Three SWE-bench Pro tasks outside HARD-51, run to test the pipeline.',
   },
   {
     id: 'fixtures-h2h',
     title: 'Fixture arms without definitions',
     records: ['records/fixtures/2026-11-29-h2h/results.jsonl'],
     include: () => true,
-    reason:
-      "The h2h arms (h2h-ours-open, h2h-ref-guard, h2h-ref-open) are defined in no arms file; their meaning is inferred from each record's variant (records/README.md). Published in the records; not an entry.",
+    reason: 'No arms file defines these fixture arms. records/README.md describes them.',
   },
   {
     id: 'claude-code',
@@ -341,15 +339,14 @@ export const EXCLUDED = [
       'records/session/results.jsonl',
     ],
     include: (r) => programOf(r) === 'claude-code',
-    reason: 'Another program with a personal setup. Read these runs only inside the dated reports.',
+    reason: 'Ran in Claude Code with a personal setup, not in Pi.',
   },
   {
     id: 'antigravity',
-    title: 'Antigravity (3 rows are also pilot rows)',
+    title: 'Antigravity',
     records: ['records/fixtures/2026-11-29/results.jsonl', 'records/swebench-pro/results.jsonl'],
     include: (r) => programOf(r) === 'antigravity',
-    reason:
-      'Another program. The fixture runs are in the November report. The SWE-bench Pro runs are only in the records.',
+    reason: 'Ran in Antigravity, not Pi.',
   },
 ];
 

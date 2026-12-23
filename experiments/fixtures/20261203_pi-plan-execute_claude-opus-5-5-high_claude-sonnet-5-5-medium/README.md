@@ -15,7 +15,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 
 ## Limitations
 
-- 12 of 12 counted runs record no harness commit (no versions.repo).
+- 12 of 12 counted runs record no harness commit.
 - No judge scores.
 
 ## Single-model comparisons
@@ -36,6 +36,6 @@ No shared judged sets.
 
 ### Against the executor alone
 
-No match for claude-sonnet-5-5 at medium, alone, in pi. No single-model configuration of claude-sonnet-5-5 at medium in pi ran in this suite.
+No single-model configuration of claude-sonnet-5-5 at medium in pi ran in this suite.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/fixtures/2026-11-29/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

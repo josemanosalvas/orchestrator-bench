@@ -13,7 +13,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi`](../../../harn
 
 ## Limitations
 
-- 12 of 12 counted runs record no harness commit (no versions.repo).
+- 12 of 12 counted runs record no harness commit.
 - No judge scores.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/fixtures/2026-11-29/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

@@ -15,8 +15,8 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-fable-medium`](
 
 ## Limitations
 
-- Pools 2 batches on different extension commits: 34 of base-pi-fable-medium (2026-12-07, machine A, extension 93c1108); 84 of base-pi-fable-medium-r2 (2026-12-09 to 2026-12-10, machine C, extension e246eb3).
-- 34 of 118 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty or versions.harness.dirty).
+- Pools 2 batches on different extension commits: 34 of base-pi-fable-medium (machine A); 84 of base-pi-fable-medium-r2 (machine C).
+- 34 of 118 counted runs ran from a harness checkout with uncommitted changes.
 - No judge scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 

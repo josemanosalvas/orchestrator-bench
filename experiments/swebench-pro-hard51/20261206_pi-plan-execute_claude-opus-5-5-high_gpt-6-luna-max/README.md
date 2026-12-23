@@ -15,7 +15,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-luna-max`](../../../harne
 
 ## Limitations
 
-- 51 of 51 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 51 of 51 counted runs ran from a harness checkout with uncommitted changes.
 
 ## Single-model comparisons
 

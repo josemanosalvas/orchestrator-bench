@@ -14,7 +14,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-opus-xhigh`](..
 
 ## Limitations
 
-- 4 of 4 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 4 of 4 counted runs ran from a harness checkout with uncommitted changes.
 - No judge scores.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/programbench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

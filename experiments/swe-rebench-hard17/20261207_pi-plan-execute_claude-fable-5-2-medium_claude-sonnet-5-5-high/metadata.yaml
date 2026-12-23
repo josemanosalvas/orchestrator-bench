@@ -102,6 +102,6 @@ assets:
 flags:
   - "fewer than 5 trials per task: 2 on every task"
   - "17 tasks (fewer than 20)"
-  - "34 of 34 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+  - "34 of 34 counted runs ran from a harness checkout with uncommitted changes"
   - "no judge scores"
   - "on a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count"

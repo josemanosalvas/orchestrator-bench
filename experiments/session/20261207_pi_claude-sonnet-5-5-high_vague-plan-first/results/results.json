@@ -251,7 +251,7 @@
     },
     {
       "code": "dirty",
-      "text": "11 of 18 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+      "text": "11 of 18 counted runs ran from a harness checkout with uncommitted changes"
     }
   ]
 }

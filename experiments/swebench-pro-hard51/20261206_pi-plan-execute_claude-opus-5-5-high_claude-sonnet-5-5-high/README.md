@@ -15,7 +15,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-sonnet-high`](../../../ha
 
 ## Limitations
 
-- 7 of 15 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 7 of 15 counted runs ran from a harness checkout with uncommitted changes.
 
 ## Single-model comparisons
 
