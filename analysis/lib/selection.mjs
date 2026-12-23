@@ -14,8 +14,7 @@
 //   3. Failed runs are kept as counted runs: timeouts (runner.exit "timeout")
 //      and empty patches (replay.apply "empty"). Each is graded like any other
 //      run: an empty patch never resolves; a timed-out run whose saved patch
-//      passes the replay is resolved (all 6 HARD-51 timeouts and 13 of the 16
-//      SWE-rebench timeouts), which is how the report's counts reproduce.
+//      passes the replay is resolved.
 //   4. Outcome-dependent runs do not count: a run may not count toward a statistic
 //      if the decision to make it, or the choice of the task set it is evaluated
 //      on, depended on outcomes the same statistic includes. SWE-rebench counts
@@ -62,7 +61,6 @@ export const REBENCH_HARD17 = {
     { arm: 'ext-pi-fable-sonnet-high', selectedBy: 'ext-pi-fable-medium-sonnet-high', rep: 1 },
   ],
 };
-/** The rule was fixed in issue #12 before the per-task results it reads were published. */
 export const REBENCH_VARYING14 = {
   id: 'swe-rebench-varying14',
   parent: 'swe-rebench',
@@ -443,13 +441,6 @@ export function chooseRows(rows) {
     setAside.push(...c.setAside);
   }
   return { chosen, setAside, neverAttempted };
-}
-
-/** The last row of each run id (what "last row wins" would count); kept for comparison with rule 1. */
-export function lastRows(rows) {
-  const last = new Map();
-  for (const r of rows) last.set(r.run_id, r);
-  return [...last.values()];
 }
 
 /** Whether a row is void under the suite's rule. */
