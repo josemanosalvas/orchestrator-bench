@@ -17,7 +17,11 @@ function readFrom(file, offset) {
   const out = [];
   for (const line of readFileSync(file).subarray(offset).toString('utf8').split('\n')) {
     if (!line.trim()) continue;
-    try { out.push(JSON.parse(line)); } catch { /* torn */ }
+    try {
+      out.push(JSON.parse(line));
+    } catch {
+      /* torn */
+    }
   }
   return out;
 }
@@ -36,19 +40,56 @@ function readFrom(file, offset) {
  * Resolves `{ exit: 'done'|'timeout'|'failed', error, turns, session_file, ... }`;
  * a turn is `{ id, started_at, ended_at, exit, done_reason, final_text, tool_calls, telemetry: [from, to] }`.
  */
-export function runPiTurns({ pi = 'pi', args, cwd, env, activation = null, next, telemetryPath, turnTimeoutMs = 30 * 60 * 1000, log = () => {} }) {
+export function runPiTurns({
+  pi = 'pi',
+  args,
+  cwd,
+  env,
+  activation = null,
+  next,
+  telemetryPath,
+  turnTimeoutMs = 30 * 60 * 1000,
+  log = () => {},
+}) {
   return new Promise((resolveRun) => {
     const child = spawn(pi, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
-    const out = { started_at: new Date().toISOString(), ended_at: null, exit: null, error: null, turns: [], session_file: null, notices: [], tool_calls: 0, activation_ok: activation ? null : true };
+    const out = {
+      started_at: new Date().toISOString(),
+      ended_at: null,
+      exit: null,
+      error: null,
+      turns: [],
+      session_file: null,
+      notices: [],
+      tool_calls: 0,
+      activation_ok: activation ? null : true,
+    };
     const pending = new Map();
-    let seq = 0, finished = false, stderr = '', turn = null, timer = null, advancing = false;
-    const send = (rec) => { try { child.stdin.write(JSON.stringify(rec) + '\n'); } catch { /* closed */ } };
-    const request = (type, extra = {}) => new Promise((res) => {
-      const id = `r${++seq}`;
-      pending.set(id, res);
-      send({ id, type, ...extra });
-      setTimeout(() => { if (pending.has(id)) { pending.delete(id); res(null); } }, 10_000);
-    });
+    let seq = 0,
+      finished = false,
+      stderr = '',
+      turn = null,
+      timer = null,
+      advancing = false;
+    const send = (rec) => {
+      try {
+        child.stdin.write(JSON.stringify(rec) + '\n');
+      } catch {
+        /* closed */
+      }
+    };
+    const request = (type, extra = {}) =>
+      new Promise((res) => {
+        const id = `r${++seq}`;
+        pending.set(id, res);
+        send({ id, type, ...extra });
+        setTimeout(() => {
+          if (pending.has(id)) {
+            pending.delete(id);
+            res(null);
+          }
+        }, 10_000);
+      });
 
     const closeTurn = async (exit) => {
       const t = turn;
@@ -65,7 +106,10 @@ export function runPiTurns({ pi = 'pi', args, cwd, env, activation = null, next,
       if (finished) return;
       finished = true;
       clearTimeout(timer);
-      if (exit === 'timeout') { send({ id: 'abort', type: 'abort' }); await new Promise((r) => setTimeout(r, 3000)); }
+      if (exit === 'timeout') {
+        send({ id: 'abort', type: 'abort' });
+        await new Promise((r) => setTimeout(r, 3000));
+      }
       if (turn) await closeTurn(exit);
       out.ended_at = new Date().toISOString();
       out.exit = exit;
@@ -74,10 +118,18 @@ export function runPiTurns({ pi = 'pi', args, cwd, env, activation = null, next,
         out.session_file = (await request('get_state'))?.data?.sessionFile ?? null;
         child.stdin.end();
         const kill = setTimeout(() => child.kill('SIGTERM'), 5000);
-        await new Promise((r) => { if (child.exitCode !== null) r(); else child.on('exit', r); });
+        await new Promise((r) => {
+          if (child.exitCode !== null) r();
+          else child.on('exit', r);
+        });
         clearTimeout(kill);
       }
-      if (stderr.trim()) out.stderr_tail = stderr.trim().split('\n').slice(-5).map((l) => l.slice(0, 300));
+      if (stderr.trim())
+        out.stderr_tail = stderr
+          .trim()
+          .split('\n')
+          .slice(-5)
+          .map((l) => l.slice(0, 300));
       resolveRun(out);
     };
 
@@ -86,17 +138,40 @@ export function runPiTurns({ pi = 'pi', args, cwd, env, activation = null, next,
       if (advancing || finished) return;
       advancing = true;
       let m;
-      try { m = await next(out.turns); } catch (e) { advancing = false; return finish('failed', `next message: ${e.message}`); }
+      try {
+        m = await next(out.turns);
+      } catch (e) {
+        advancing = false;
+        return finish('failed', `next message: ${e.message}`);
+      }
       advancing = false;
       if (finished) return;
       if (!m) return finish('done');
-      turn = { id: m.id, rpc_id: `turn-${out.turns.length + 1}`, started_at: new Date().toISOString(), ended_at: null, exit: null, done_reason: null, final_text: null, tool_calls: 0, telemetry: [fileSize(telemetryPath), null] };
-      timer = setTimeout(() => finish('timeout', `no workflow_done ${Math.round(turnTimeoutMs / 1000)}s after message ${turn?.id}`), turnTimeoutMs);
+      turn = {
+        id: m.id,
+        rpc_id: `turn-${out.turns.length + 1}`,
+        started_at: new Date().toISOString(),
+        ended_at: null,
+        exit: null,
+        done_reason: null,
+        final_text: null,
+        tool_calls: 0,
+        telemetry: [fileSize(telemetryPath), null],
+      };
+      timer = setTimeout(
+        () => finish('timeout', `no workflow_done ${Math.round(turnTimeoutMs / 1000)}s after message ${turn?.id}`),
+        turnTimeoutMs,
+      );
       send({ id: turn.rpc_id, type: 'prompt', message: m.message });
     };
 
     const onRecord = (r) => {
-      if (r.type === 'response' && r.id && pending.has(r.id)) { const res = pending.get(r.id); pending.delete(r.id); res(r); return; }
+      if (r.type === 'response' && r.id && pending.has(r.id)) {
+        const res = pending.get(r.id);
+        pending.delete(r.id);
+        res(r);
+        return;
+      }
       switch (r.type) {
         case 'response':
           if (r.id === 'activation') {
@@ -107,7 +182,8 @@ export function runPiTurns({ pi = 'pi', args, cwd, env, activation = null, next,
             advance();
           } else if (turn && r.id === turn.rpc_id) {
             if (!r.success) return finish('failed', `message ${turn.id} rejected: ${r.error}`);
-            if (r.data?.disposition === 'handled') return finish('failed', `message ${turn.id} was consumed without a run`);
+            if (r.data?.disposition === 'handled')
+              return finish('failed', `message ${turn.id} was consumed without a run`);
           }
           break;
         case 'tool_execution_start':
@@ -115,8 +191,12 @@ export function runPiTurns({ pi = 'pi', args, cwd, env, activation = null, next,
           if (turn) turn.tool_calls += 1;
           break;
         case 'extension_ui_request':
-          if (r.method === 'notify') { out.notices.push({ type: r.notifyType ?? 'info', text: String(r.message ?? '').slice(0, 200) }); log(`[notify:${r.notifyType ?? 'info'}] ${r.message}`); }
-          if (['select', 'confirm', 'input', 'editor'].includes(r.method)) send({ type: 'extension_ui_response', id: r.id, cancelled: true });
+          if (r.method === 'notify') {
+            out.notices.push({ type: r.notifyType ?? 'info', text: String(r.message ?? '').slice(0, 200) });
+            log(`[notify:${r.notifyType ?? 'info'}] ${r.message}`);
+          }
+          if (['select', 'confirm', 'input', 'editor'].includes(r.method))
+            send({ type: 'extension_ui_response', id: r.id, cancelled: true });
           break;
         case 'agent_settled': {
           if (!turn) break;
@@ -135,16 +215,26 @@ export function runPiTurns({ pi = 'pi', args, cwd, env, activation = null, next,
       buf += chunk;
       let nl;
       while ((nl = buf.indexOf('\n')) !== -1) {
-        let line = buf.slice(0, nl); buf = buf.slice(nl + 1);
+        let line = buf.slice(0, nl);
+        buf = buf.slice(nl + 1);
         if (line.endsWith('\r')) line = line.slice(0, -1);
         if (!line) continue;
-        try { onRecord(JSON.parse(line)); } catch { /* not JSON */ }
+        try {
+          onRecord(JSON.parse(line));
+        } catch {
+          /* not JSON */
+        }
       }
     });
     child.stderr.setEncoding('utf8');
-    child.stderr.on('data', (d) => { stderr += d; if (stderr.length > 20000) stderr = stderr.slice(-20000); });
+    child.stderr.on('data', (d) => {
+      stderr += d;
+      if (stderr.length > 20000) stderr = stderr.slice(-20000);
+    });
     child.on('error', (e) => finish('failed', `cannot start ${pi}: ${e.message}`));
-    child.on('exit', (code) => { if (!finished) finish('failed', `pi exited early with code ${code}`); });
+    child.on('exit', (code) => {
+      if (!finished) finish('failed', `pi exited early with code ${code}`);
+    });
 
     if (activation) send({ id: 'activation', type: 'prompt', message: activation });
     else advance();
@@ -162,7 +252,19 @@ export function turnTelemetry(telemetryBuffer, [from, to]) {
  * Returns the whole session's usage and events, and each turn with its own
  * usage rows (`turn.usage`).
  */
-export async function runPiTurnSession({ arm, agent, manifest, next, pathPrepend = null, outDir, faux = null, pi = 'pi', turnTimeoutSec = 1800, promptTexts = {}, log = () => {} }) {
+export async function runPiTurnSession({
+  arm,
+  agent,
+  manifest,
+  next,
+  pathPrepend = null,
+  outDir,
+  faux = null,
+  pi = 'pi',
+  turnTimeoutSec = 1800,
+  promptTexts = {},
+  log = () => {},
+}) {
   mkdirSync(outDir, { recursive: true });
   const files = {
     telemetry: join(outDir, 'pi-telemetry.jsonl'),
@@ -178,17 +280,41 @@ export async function runPiTurnSession({ arm, agent, manifest, next, pathPrepend
   const model = agent.models.planner;
   const env = piEnv(cleanEnv(), { pathPrepend, fauxScript: faux });
   const searchTools = searchToolsOnPath(env.PATH);
-  const args = piArgs({ agentDir: agent.dir, sessionDir: files.sessionDir, telemetryPath: files.telemetry, configFile: agent.configFile, model, thinking: model.thinking, faux: !!faux });
+  const args = piArgs({
+    agentDir: agent.dir,
+    sessionDir: files.sessionDir,
+    telemetryPath: files.telemetry,
+    configFile: agent.configFile,
+    model,
+    thinking: model.thinking,
+    faux: !!faux,
+  });
   const activation = arm.activation?.type === 'command' ? arm.activation.text : null;
-  const run = await runPiTurns({ pi, args, cwd: manifest.runDir, env, activation, next, telemetryPath: files.telemetry, turnTimeoutMs: turnTimeoutSec * 1000, log });
+  const run = await runPiTurns({
+    pi,
+    args,
+    cwd: manifest.runDir,
+    env,
+    activation,
+    next,
+    telemetryPath: files.telemetry,
+    turnTimeoutMs: turnTimeoutSec * 1000,
+    log,
+  });
 
   // A custom prompt's text stays out of the results directory (here and in the saved session file below).
   const secrets = Object.values(promptTexts);
   const finalText = run.turns.at(-1)?.final_text ?? null;
   writeFileSync(files.final, redactText(finalText ?? '', secrets));
 
-  const sessionFile = run.session_file && existsSync(run.session_file) ? run.session_file
-    : existsSync(files.sessionDir) ? readdirSync(files.sessionDir).filter((f) => f.endsWith('.jsonl')).map((f) => join(files.sessionDir, f))[0] ?? null : null;
+  const sessionFile =
+    run.session_file && existsSync(run.session_file)
+      ? run.session_file
+      : existsSync(files.sessionDir)
+        ? (readdirSync(files.sessionDir)
+            .filter((f) => f.endsWith('.jsonl'))
+            .map((f) => join(files.sessionDir, f))[0] ?? null)
+        : null;
   let sessionText = sessionFile ? readFileSync(sessionFile, 'utf8') : null;
   const telemetry = existsSync(files.telemetry) ? readFileSync(files.telemetry) : Buffer.alloc(0);
   const telemetryText = telemetry.toString('utf8');
@@ -216,8 +342,14 @@ export async function runPiTurnSession({ arm, agent, manifest, next, pathPrepend
     search_tools: searchTools,
     prompt: promptFingerprint,
     loop: piLoopSummary(telemetryText, { sessionText, estimate: (row) => estimateCost(row, prices).usd }),
-    models: { planner: `${agent.models.planner.provider}/${agent.models.planner.model}`, executor: arm.protocol ? `${agent.models.executor.provider}/${agent.models.executor.model}` : null },
+    models: {
+      planner: `${agent.models.planner.provider}/${agent.models.planner.model}`,
+      executor: arm.protocol ? `${agent.models.executor.provider}/${agent.models.executor.model}` : null,
+    },
   };
-  writeFileSync(files.runner, JSON.stringify({ ...runner, notices: run.notices, stderr_tail: run.stderr_tail ?? null }, null, 2) + '\n');
+  writeFileSync(
+    files.runner,
+    JSON.stringify({ ...runner, notices: run.notices, stderr_tail: run.stderr_tail ?? null }, null, 2) + '\n',
+  );
   return { run, usage, events, runner, telemetryText, finalText };
 }

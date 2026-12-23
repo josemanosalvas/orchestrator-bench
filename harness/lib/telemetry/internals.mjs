@@ -12,8 +12,13 @@ export function internalsFor(manifest) {
   if (!manifest) return [];
   const p = runPaths(manifest.runId);
   // `manifest.internals`: extra prefixes a task source adds (a benchmark checkout holding reference solutions).
-  return [BENCH_ROOT, p.toolDir, ...['runs', 'manifests', 'results', 'tools', 'archive', 'pi-agent'].map((d) => join(p.home, d)), ...(manifest.internals ?? []),
-    ...(manifest.source ? CONTAINER_STORES : [])];
+  return [
+    BENCH_ROOT,
+    p.toolDir,
+    ...['runs', 'manifests', 'results', 'tools', 'archive', 'pi-agent'].map((d) => join(p.home, d)),
+    ...(manifest.internals ?? []),
+    ...(manifest.source ? CONTAINER_STORES : []),
+  ];
 }
 
 /**

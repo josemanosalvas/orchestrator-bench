@@ -21,13 +21,22 @@ const evalsHome = () => {
   throw new Error('set PLAN_EXECUTE_EVALS_HOME');
 };
 const sets = {
-  reb: { tsv: () => process.env.REB_TASKS_TSV || join(evalsHome(), 'sbp-rebench/tasks.tsv'), root: () => need('SWE_REBENCH_TASKS') },
-  hard51: { tsv: () => process.env.HARD51_ORDER || join(evalsHome(), 'sbp-queue/hard51-order.tsv'), root: () => need('SWEBENCH_PRO_TASKS') },
+  reb: {
+    tsv: () => process.env.REB_TASKS_TSV || join(evalsHome(), 'sbp-rebench/tasks.tsv'),
+    root: () => need('SWE_REBENCH_TASKS'),
+  },
+  hard51: {
+    tsv: () => process.env.HARD51_ORDER || join(evalsHome(), 'sbp-queue/hard51-order.tsv'),
+    root: () => need('SWEBENCH_PRO_TASKS'),
+  },
 };
 for (const [name, s] of Object.entries(sets)) {
   const root = s.root();
   mkdirSync(join(here, 'prompts', name), { recursive: true });
-  const rows = readFileSync(s.tsv(), 'utf8').split('\n').filter(Boolean).map((l) => l.split('\t'));
+  const rows = readFileSync(s.tsv(), 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((l) => l.split('\t'));
   for (const [short, id] of rows) {
     const text = taskPrompt(readFileSync(join(root, id, 'instruction.md'), 'utf8'));
     writeFileSync(join(here, 'prompts', name, `${short}.txt`), text);

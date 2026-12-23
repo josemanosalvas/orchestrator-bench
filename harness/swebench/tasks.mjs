@@ -21,7 +21,11 @@ const ID = /^instance_[A-Za-z0-9_.-]+$/;
  * benchmark.name of a record, by the task source: SWE-bench Pro V2 itself, SWE-rebench tasks
  * converted by rebench.mjs, and this repository's own long tasks (tasks/long).
  */
-export const BENCHMARK_NAMES = Object.freeze({ 'swebench-pro': 'swebench-pro-v2', 'swe-rebench': 'swe-rebench', long: 'orchestrator-bench-long' });
+export const BENCHMARK_NAMES = Object.freeze({
+  'swebench-pro': 'swebench-pro-v2',
+  'swe-rebench': 'swe-rebench',
+  long: 'orchestrator-bench-long',
+});
 
 export function sbpRoot(env = process.env) {
   return resolve(env[SBP_ROOT_ENV] || DEFAULT_SBP_ROOT);
@@ -40,7 +44,10 @@ export function parseTaskToml(text) {
   for (const raw of text.split('\n')) {
     const line = raw.trim();
     const sec = line.match(/^\[([^\]]+)\]$/);
-    if (sec) { section = sec[1]; continue; }
+    if (sec) {
+      section = sec[1];
+      continue;
+    }
     const kv = line.match(/^([A-Za-z_]+)\s*=\s*(.+)$/);
     if (!kv) continue;
     let v = kv[2].trim();
@@ -69,12 +76,19 @@ export function loadTask(id, { root = sbpRoot() } = {}) {
   const nested = join(root, 'v2', 'tasks', id);
   const isNested = existsSync(join(nested, 'task.toml')) || !existsSync(join(root, id, 'task.toml'));
   const dir = isNested ? nested : join(root, id);
-  if (!existsSync(join(dir, 'task.toml'))) throw new Error(`task ${id} not found under ${join(root, 'v2', 'tasks')} or ${root} (set ${SBP_ROOT_ENV} to the SWE-bench Pro checkout, or to tasks/long or tasks/session of this repository)`);
+  if (!existsSync(join(dir, 'task.toml')))
+    throw new Error(
+      `task ${id} not found under ${join(root, 'v2', 'tasks')} or ${root} (set ${SBP_ROOT_ENV} to the SWE-bench Pro checkout, or to tasks/long or tasks/session of this repository)`,
+    );
   const toml = parseTaskToml(readFileSync(join(dir, 'task.toml'), 'utf8'));
   const image = toml['environment.docker_image'];
   if (typeof image !== 'string' || !image) throw new Error(`task ${id}: no environment.docker_image in task.toml`);
-  const hard = existsSync(join(root, 'v2', 'hard51_ids.txt'))
-    && readFileSync(join(root, 'v2', 'hard51_ids.txt'), 'utf8').split('\n').map((s) => s.trim()).includes(id);
+  const hard =
+    existsSync(join(root, 'v2', 'hard51_ids.txt')) &&
+    readFileSync(join(root, 'v2', 'hard51_ids.txt'), 'utf8')
+      .split('\n')
+      .map((s) => s.trim())
+      .includes(id);
   return {
     id,
     source: taskSource({ dir, nested: isNested, toml }),
@@ -93,14 +107,17 @@ export function loadTask(id, { root = sbpRoot() } = {}) {
 }
 
 export function listTaskIds({ root = sbpRoot() } = {}) {
-  return readdirSync(join(root, 'v2', 'tasks')).filter((d) => ID.test(d)).sort();
+  return readdirSync(join(root, 'v2', 'tasks'))
+    .filter((d) => ID.test(d))
+    .sort();
 }
 
 /** A named task set (tasks/sets/<name>.json): `{ name, tasks: [ids], ... }`. */
 export function loadSet(name) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error(`invalid set name: ${name}`);
   const set = JSON.parse(readFileSync(join(SETS_DIR, `${name}.json`), 'utf8'));
-  if (set.name !== name || !Array.isArray(set.tasks) || !set.tasks.length) throw new Error(`tasks/sets/${name}.json: expected { "name": "${name}", "tasks": [ ... ] }`);
+  if (set.name !== name || !Array.isArray(set.tasks) || !set.tasks.length)
+    throw new Error(`tasks/sets/${name}.json: expected { "name": "${name}", "tasks": [ ... ] }`);
   return set;
 }
 

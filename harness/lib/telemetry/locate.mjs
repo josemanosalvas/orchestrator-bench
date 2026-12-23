@@ -9,14 +9,18 @@ export function defaultRoots(env = process.env) {
   return {
     claudeProjects: env.CLAUDE_PROJECTS_DIR ?? join(home, '.claude', 'projects'),
     codexHome: env.CODEX_HOME ?? join(home, '.codex'),
-    antigravity: env.ANTIGRAVITY_DATA_DIRS?.split(':') ?? findAntigravityDirs(join(home, '.t3', 'userdata', 'providers', 'antigravity')),
+    antigravity:
+      env.ANTIGRAVITY_DATA_DIRS?.split(':') ??
+      findAntigravityDirs(join(home, '.t3', 'userdata', 'providers', 'antigravity')),
     t3State: env.T3_STATE_DB ?? join(home, '.t3', 'userdata', 'statev2.sqlite'),
   };
 }
 
 function findAntigravityDirs(base) {
   if (!existsSync(base)) return [];
-  return readdirSync(base).map((d) => join(base, d, 'antigravity-acp')).filter((d) => existsSync(join(d, 'brain')));
+  return readdirSync(base)
+    .map((d) => join(base, d, 'antigravity-acp'))
+    .filter((d) => existsSync(join(d, 'brain')));
 }
 
 function walk(dir, pred, out = [], depth = 4) {
@@ -35,7 +39,11 @@ export function locateClaude(roots, sessionId) {
     const main = join(roots.claudeProjects, proj, `${sessionId}.jsonl`);
     if (existsSync(main)) {
       const subDir = join(roots.claudeProjects, proj, sessionId, 'subagents');
-      const subagents = existsSync(subDir) ? readdirSync(subDir).filter((f) => f.endsWith('.jsonl')).map((f) => join(subDir, f)) : [];
+      const subagents = existsSync(subDir)
+        ? readdirSync(subDir)
+            .filter((f) => f.endsWith('.jsonl'))
+            .map((f) => join(subDir, f))
+        : [];
       return { main, subagents };
     }
   }
@@ -44,7 +52,10 @@ export function locateClaude(roots, sessionId) {
 
 export function locateCodex(roots, threadId) {
   const pred = (n) => n.startsWith('rollout-') && n.endsWith(`${threadId}.jsonl`);
-  const hits = [...walk(join(roots.codexHome, 'sessions'), pred), ...walk(join(roots.codexHome, 'archived_sessions'), pred, [], 1)];
+  const hits = [
+    ...walk(join(roots.codexHome, 'sessions'), pred),
+    ...walk(join(roots.codexHome, 'archived_sessions'), pred, [], 1),
+  ];
   return hits.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0] ?? null;
 }
 

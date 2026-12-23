@@ -35,14 +35,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const text = renderSite();
     const state = compareSite(text);
     if (mode === '--check') {
-      if (state !== 'same') { console.error(`${state}: ${SITE_FILE}`); process.exit(1); }
+      if (state !== 'same') {
+        console.error(`${state}: ${SITE_FILE}`);
+        process.exit(1);
+      }
       console.log(`${SITE_FILE} matches`);
     } else {
       if (state !== 'same') {
         mkdirSync(dirname(join(BENCH_ROOT, SITE_FILE)), { recursive: true });
         writeFileSync(join(BENCH_ROOT, SITE_FILE), text);
       }
-      console.log(`${SITE_FILE}: ${state === 'same' ? 'unchanged' : 'written'} (${(Buffer.byteLength(text) / 1024).toFixed(0)} KiB)`);
+      console.log(
+        `${SITE_FILE}: ${state === 'same' ? 'unchanged' : 'written'} (${(Buffer.byteLength(text) / 1024).toFixed(0)} KiB)`,
+      );
     }
   } else {
     console.error('usage: build-site.mjs (--write | --check | --data | --out <file>)');

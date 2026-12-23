@@ -11,6 +11,7 @@ SELECTOR_PROMPTS (defaults: calls.jsonl and prompts/ beside this script).
 
 usage: python3 -I selector.py --set reb --models opus,sonnet,haiku --reps 3 [--limit N] [--jobs 4]
 """
+
 import argparse, json, os, re, subprocess, threading, time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -21,7 +22,13 @@ PROMPTS = os.environ.get('SELECTOR_PROMPTS') or os.path.join(HERE, 'prompts')
 EMPTY = os.path.join(HERE, 'empty')
 CALLS = os.environ.get('SELECTOR_CALLS') or os.path.join(HERE, 'calls.jsonl')
 USAGE = os.path.join(T3_CACHES, 'claudeAgent.json')
-MODELS = {'astra': 'gpt-6.2-astra', 'fable': 'claude-fable-5-2', 'opus': 'claude-opus-5-5', 'sonnet': 'claude-sonnet-5-5', 'haiku': 'claude-haiku-5-5'}
+MODELS = {
+    'astra': 'gpt-6.2-astra',
+    'fable': 'claude-fable-5-2',
+    'opus': 'claude-opus-5-5',
+    'sonnet': 'claude-sonnet-5-5',
+    'haiku': 'claude-haiku-5-5',
+}
 # The study's price table (sbp-2026-12-05), USD per million tokens.
 PRICES = {
     'gpt-6.2-astra': dict(input=8.0, output=40.0, cache_read=0.4, cache_write=10.0),
@@ -31,7 +38,7 @@ PRICES = {
     'claude-haiku-5-5': dict(input=0.1, output=0.5, cache_read=0.01, cache_write=0.125),
 }
 THINKING = 'high'
-WEEK_STOP = 70      # percent of the Claude week
+WEEK_STOP = 70  # percent of the Claude week
 BUDGET_STOP = 17.0  # USD at list prices, summed over all recorded calls
 
 SYSTEM = """You are a model selector for a coding agent. You are given the text of one software task: an issue to resolve in a code repository. You cannot see the repository; judge from the text alone.
@@ -49,7 +56,8 @@ Reply with at most 100 words of reasoning, then end with one line of JSON and no
 
 SYSTEM_PLAN = SYSTEM.replace(
     "You cannot see the repository; judge from the text alone.",
-    "You cannot see the repository yourself, but after the task text you get a plan that STRONG wrote after exploring the repository: what it found and what it would change. The plan is evidence about the work only; the chosen agent will not see it and starts from scratch.")
+    "You cannot see the repository yourself, but after the task text you get a plan that STRONG wrote after exploring the repository: what it found and what it would change. The plan is evidence about the work only; the chosen agent will not see it and starts from scratch.",
+)
 assert SYSTEM_PLAN != SYSTEM
 
 lock = threading.Lock()
@@ -80,8 +88,12 @@ def codex_week():
 
 def cost(model, u):
     p = PRICES[model]
-    return (u.get('input', 0) * p['input'] + u.get('output', 0) * p['output']
-            + u.get('cacheRead', 0) * p['cache_read'] + u.get('cacheWrite', 0) * p['cache_write']) / 1e6
+    return (
+        u.get('input', 0) * p['input']
+        + u.get('output', 0) * p['output']
+        + u.get('cacheRead', 0) * p['cache_read']
+        + u.get('cacheWrite', 0) * p['cache_write']
+    ) / 1e6
 
 
 def parse(text):
@@ -105,16 +117,40 @@ def call(job):
         return
     wk = week_percent() if not MODELS[sel].startswith('gpt-') else codex_week()
     if wk is None or wk >= (WEEK_STOP if not MODELS[sel].startswith('gpt-') else 95):
-        stop.set(); print(f'STOP: Claude week at {wk}', flush=True); return
+        stop.set()
+        print(f'STOP: Claude week at {wk}', flush=True)
+        return
     with lock:
         if spent >= BUDGET_STOP:
-            stop.set(); print(f'STOP: spent ${spent:.2f}', flush=True); return
+            stop.set()
+            print(f'STOP: spent ${spent:.2f}', flush=True)
+            return
     model = MODELS[sel]
     prompt = open(os.path.join(PROMPTS, sset, short + '.txt')).read()
-    args = [PI, '-p', '--mode', 'json', '--no-session', '--no-tools', '--no-extensions', '--no-skills',
-            '--no-prompt-templates', '--no-themes', '--no-context-files', '--no-mcp', '--no-approve', '--offline',
-            '--system-prompt', SYSTEM_PLAN if sset.startswith('plan-') else SYSTEM, '--model', ('openai-codex/' if model.startswith('gpt-') else 'anthropic/') + model, '--thinking', THINKING, '--',
-            'TASK TEXT\n=========\n' + prompt]  # plan sets append the plan inside the file
+    args = [
+        PI,
+        '-p',
+        '--mode',
+        'json',
+        '--no-session',
+        '--no-tools',
+        '--no-extensions',
+        '--no-skills',
+        '--no-prompt-templates',
+        '--no-themes',
+        '--no-context-files',
+        '--no-mcp',
+        '--no-approve',
+        '--offline',
+        '--system-prompt',
+        SYSTEM_PLAN if sset.startswith('plan-') else SYSTEM,
+        '--model',
+        ('openai-codex/' if model.startswith('gpt-') else 'anthropic/') + model,
+        '--thinking',
+        THINKING,
+        '--',
+        'TASK TEXT\n=========\n' + prompt,
+    ]  # plan sets append the plan inside the file
     t0 = time.time()
     rec = {'set': sset, 'task': short, 'selector': sel, 'model': model, 'thinking': THINKING, 'rep': rep, 'ok': False}
     try:
@@ -134,12 +170,19 @@ def call(job):
         else:
             text = ''.join(c.get('text', '') for c in msg['content'] if c.get('type') == 'text')
             u = msg.get('usage', {})
-            rec.update(text=text, usage={k: u.get(k) for k in ('input', 'output', 'cacheRead', 'cacheWrite', 'reasoning')},
-                       cost_usd=cost(model, u), stop=msg.get('stopReason'), model_reported=msg.get('model'),
-                       thinking_reported=msg.get('thinkingLevel'), tools=sum(1 for c in msg['content'] if c.get('type') == 'toolCall'))
+            rec.update(
+                text=text,
+                usage={k: u.get(k) for k in ('input', 'output', 'cacheRead', 'cacheWrite', 'reasoning')},
+                cost_usd=cost(model, u),
+                stop=msg.get('stopReason'),
+                model_reported=msg.get('model'),
+                thinking_reported=msg.get('thinkingLevel'),
+                tools=sum(1 for c in msg['content'] if c.get('type') == 'toolCall'),
+            )
             p = parse(text)
             if p:
-                rec.update(p); rec['ok'] = True
+                rec.update(p)
+                rec['ok'] = True
             else:
                 rec['error'] = 'unparsed'
     except subprocess.TimeoutExpired:
@@ -149,8 +192,11 @@ def call(job):
         spent += rec.get('cost_usd', 0) or 0
         with open(CALLS, 'a') as f:
             f.write(json.dumps(rec) + '\n')
-        print(f"{sset} {short} {sel} r{rep} {'ok' if rec['ok'] else rec.get('error','')[:80]} "
-              f"p={rec.get('p_cheap')} / {rec.get('p_strong')} {rec.get('pick')} ${rec.get('cost_usd', 0):.4f} total ${spent:.2f}", flush=True)
+        print(
+            f"{sset} {short} {sel} r{rep} {'ok' if rec['ok'] else rec.get('error', '')[:80]} "
+            f"p={rec.get('p_cheap')} / {rec.get('p_strong')} {rec.get('pick')} ${rec.get('cost_usd', 0):.4f} total ${spent:.2f}",
+            flush=True,
+        )
 
 
 def main():
@@ -171,9 +217,14 @@ def main():
                 done.add((r['set'], r['task'], r['selector'], r['rep']))
     tasks = [l.split('\t')[0] for l in open(os.path.join(PROMPTS, a.set + '.tsv')) if l.strip()]
     if a.limit:
-        tasks = tasks[:a.limit]
-    jobs = [(a.set, t, s, rep) for rep in range(1, a.reps + 1) for t in tasks for s in a.models.split(',')
-            if (a.set, t, s, rep) not in done]
+        tasks = tasks[: a.limit]
+    jobs = [
+        (a.set, t, s, rep)
+        for rep in range(1, a.reps + 1)
+        for t in tasks
+        for s in a.models.split(',')
+        if (a.set, t, s, rep) not in done
+    ]
     print(f'{len(jobs)} calls to make, ${spent:.2f} spent so far, Claude week {week_percent()}%', flush=True)
     with ThreadPoolExecutor(a.jobs) as ex:
         list(ex.map(call, jobs))

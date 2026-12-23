@@ -26,10 +26,20 @@ export function testSummary(logsDir) {
   const file = join(logsDir, 'verifier', 'output.json');
   if (!existsSync(file)) return null;
   let tests;
-  try { tests = JSON.parse(readFileSync(file, 'utf8')).tests; } catch { return null; }
+  try {
+    tests = JSON.parse(readFileSync(file, 'utf8')).tests;
+  } catch {
+    return null;
+  }
   if (!Array.isArray(tests)) return null;
   const count = (s) => tests.filter((t) => String(t?.status).toUpperCase() === s).length;
-  return { total: tests.length, passed: count('PASSED'), failed: count('FAILED'), skipped: count('SKIPPED'), error: count('ERROR') };
+  return {
+    total: tests.length,
+    passed: count('PASSED'),
+    failed: count('FAILED'),
+    skipped: count('SKIPPED'),
+    error: count('ERROR'),
+  };
 }
 
 /** What `docker run` itself exits with when it could not start the container: 125 (the daemon or the command line), 126 (cannot invoke), 127 (not found). */
@@ -43,7 +53,12 @@ export const DOCKER_RUN_FAILURES = [125, 126, 127];
  * that ran and itself exited 126 or 127 has an apply result and is a grade.
  */
 export function graderDidNotRun(replay) {
-  return replay.reward == null && !replay.timed_out && replay.apply == null && DOCKER_RUN_FAILURES.includes(replay.verifier_exit);
+  return (
+    replay.reward == null &&
+    !replay.timed_out &&
+    replay.apply == null &&
+    DOCKER_RUN_FAILURES.includes(replay.verifier_exit)
+  );
 }
 
 /**
@@ -68,11 +83,32 @@ export function replayPatch({ task, patch, outDir, name = null }) {
 
   const ctr = name ?? `pe-grade-${process.pid}-${Date.now()}`;
   const started = Date.now();
-  const r = sh('timeout', ['--kill-after=30', String(task.verifierTimeoutSec), 'docker', 'run', '--rm', '--name', ctr,
-    '--cpus', String(task.cpus), '--memory', `${task.memoryMb}m`,
-    '-e', `OWNER=${process.getuid()}:${process.getgid()}`,
-    '-v', `${join(replay, 'tests')}:/tests`, '-v', `${join(replay, 'model.patch')}:/replay/model.patch:ro`, '-v', `${logs}:/logs`,
-    '--entrypoint', '/bin/bash', task.image, '-c', APPLY]);
+  const r = sh('timeout', [
+    '--kill-after=30',
+    String(task.verifierTimeoutSec),
+    'docker',
+    'run',
+    '--rm',
+    '--name',
+    ctr,
+    '--cpus',
+    String(task.cpus),
+    '--memory',
+    `${task.memoryMb}m`,
+    '-e',
+    `OWNER=${process.getuid()}:${process.getgid()}`,
+    '-v',
+    `${join(replay, 'tests')}:/tests`,
+    '-v',
+    `${join(replay, 'model.patch')}:/replay/model.patch:ro`,
+    '-v',
+    `${logs}:/logs`,
+    '--entrypoint',
+    '/bin/bash',
+    task.image,
+    '-c',
+    APPLY,
+  ]);
   const timedOut = r.code === 124 || r.code === 137;
   if (timedOut) sh('docker', ['rm', '-f', ctr]);
   const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8').trim() : null);

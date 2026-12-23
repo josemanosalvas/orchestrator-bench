@@ -26,8 +26,17 @@ export function delegateArgs({ arm, cfg, message, title }) {
 /** Is the caller's working directory safe to hand to a child (empty, not in a git repo)? */
 export function checkCallerCwd(cwd) {
   const entries = existsSync(cwd) ? readdirSync(cwd) : null;
-  let dir = resolve(cwd), git = false;
-  for (;;) { if (existsSync(join(dir, '.git'))) { git = true; break; } const up = dirname(dir); if (up === dir) break; dir = up; }
+  let dir = resolve(cwd),
+    git = false;
+  for (;;) {
+    if (existsSync(join(dir, '.git'))) {
+      git = true;
+      break;
+    }
+    const up = dirname(dir);
+    if (up === dir) break;
+    dir = up;
+  }
   const problems = [];
   if (entries == null) problems.push('does not exist');
   else if (entries.length) problems.push(`not empty (${entries.length} entries)`);
@@ -36,16 +45,28 @@ export function checkCallerCwd(cwd) {
 }
 
 function runsOf(db, threadId) {
-  return db.prepare('SELECT ordinal, status, requested_at, completed_at FROM orchestration_v2_projection_runs WHERE thread_id = ? ORDER BY ordinal').all(threadId);
+  return db
+    .prepare(
+      'SELECT ordinal, status, requested_at, completed_at FROM orchestration_v2_projection_runs WHERE thread_id = ? ORDER BY ordinal',
+    )
+    .all(threadId);
 }
 
 /** Last non-streaming assistant message of a thread (the text the user saw last). */
 export function lastAssistantText(db, threadId) {
-  const row = db.prepare(`SELECT payload_json FROM orchestration_v2_projection_messages
+  const row = db
+    .prepare(
+      `SELECT payload_json FROM orchestration_v2_projection_messages
                            WHERE thread_id = ? AND role = 'assistant' AND streaming = 0
-                           ORDER BY created_at DESC, updated_at DESC LIMIT 1`).get(threadId);
+                           ORDER BY created_at DESC, updated_at DESC LIMIT 1`,
+    )
+    .get(threadId);
   if (!row) return null;
-  try { return JSON.parse(row.payload_json).text ?? null; } catch { return null; }
+  try {
+    return JSON.parse(row.payload_json).text ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -60,7 +81,9 @@ export function cellState(db, threadId, depth = 3) {
     const runs = runsOf(db, id);
     const node = { threadId: id, level, info: threadInfo(db, id), runs, link, children: [] };
     nodes.push(node);
-    if (level < depth) for (const c of childThreads(db, id)) if (c.child_thread_id) node.children.push(visit(c.child_thread_id, level + 1, c));
+    if (level < depth)
+      for (const c of childThreads(db, id))
+        if (c.child_thread_id) node.children.push(visit(c.child_thread_id, level + 1, c));
     return node;
   };
   const root = visit(threadId, 0, null);
@@ -72,13 +95,22 @@ export function cellState(db, threadId, depth = 3) {
       if (!TERMINAL.has(c.link.status)) problems.push(`a child at level ${c.level} is ${c.link.status}`);
       const lastRunStart = Date.parse(n.runs.at(-1)?.requested_at ?? '');
       const childEnd = Date.parse(c.link.completed_at ?? '');
-      if (!Number.isNaN(childEnd) && !Number.isNaN(lastRunStart) && childEnd > lastRunStart && TERMINAL.has(c.link.status)) {
-        problems.push(`a child at level ${c.level} finished after its parent's last run started (result not reviewed yet)`);
+      if (
+        !Number.isNaN(childEnd) &&
+        !Number.isNaN(lastRunStart) &&
+        childEnd > lastRunStart &&
+        TERMINAL.has(c.link.status)
+      ) {
+        problems.push(
+          `a child at level ${c.level} finished after its parent's last run started (result not reviewed yet)`,
+        );
       }
     }
   }
   const starts = root.runs.map((r) => Date.parse(r.requested_at)).filter((t) => !Number.isNaN(t));
-  const ends = nodes.flatMap((n) => n.runs.map((r) => Date.parse(r.completed_at ?? ''))).filter((t) => !Number.isNaN(t));
+  const ends = nodes
+    .flatMap((n) => n.runs.map((r) => Date.parse(r.completed_at ?? '')))
+    .filter((t) => !Number.isNaN(t));
   return {
     settled: problems.length === 0,
     problems,
@@ -94,7 +126,11 @@ export function cellState(db, threadId, depth = 3) {
 
 export function withState(file, fn) {
   const db = openState(file);
-  try { return fn(db); } finally { db.close(); }
+  try {
+    return fn(db);
+  } finally {
+    db.close();
+  }
 }
 
 /**
@@ -107,13 +143,26 @@ export function skillPreflight({ cfg, claudeDir = process.env.CLAUDE_CONFIG_DIR 
   const checks = [];
   const skillFile = join(claudeDir, 'skills', 'plan-execute', 'SKILL.md');
   const skillText = existsSync(skillFile) ? readFileSync(skillFile, 'utf8') : null;
-  checks.push({ name: 'skill installed for Claude Code', pass: !!skillText && /^name:\s*plan-execute\s*$/m.test(skillText), detail: skillText ? 'found' : 'missing' });
+  checks.push({
+    name: 'skill installed for Claude Code',
+    pass: !!skillText && /^name:\s*plan-execute\s*$/m.test(skillText),
+    detail: skillText ? 'found' : 'missing',
+  });
   const memFile = join(claudeDir, 'CLAUDE.md');
   const mem = existsSync(memFile) ? readFileSync(memFile, 'utf8') : '';
   const block = mem.split(/^## /m).find((s) => /^plan-execute preferences\s*$/m.test(s.split('\n')[0])) ?? null;
-  checks.push({ name: 'global instructions have a plan-execute preferences block', pass: !!block, detail: existsSync(memFile) ? (block ? 'found' : 'no block') : 'no global CLAUDE.md' });
-  const line = block?.split('\n').find((l) => /executor when the planner is a/i.test(l) && /claude|anthropic/i.test(l)) ?? null;
+  checks.push({
+    name: 'global instructions have a plan-execute preferences block',
+    pass: !!block,
+    detail: existsSync(memFile) ? (block ? 'found' : 'no block') : 'no global CLAUDE.md',
+  });
+  const line =
+    block?.split('\n').find((l) => /executor when the planner is a/i.test(l) && /claude|anthropic/i.test(l)) ?? null;
   const names = !!line && line.includes(exec.t3Provider) && line.includes(exec.id);
-  checks.push({ name: `executor line names ${exec.t3Provider} / ${exec.id}`, pass: names, detail: line ? 'line found' : 'no executor line for a Claude planner' });
+  checks.push({
+    name: `executor line names ${exec.t3Provider} / ${exec.id}`,
+    pass: names,
+    detail: line ? 'line found' : 'no executor line for a Claude planner',
+  });
   return { ok: checks.every((c) => c.pass), checks };
 }

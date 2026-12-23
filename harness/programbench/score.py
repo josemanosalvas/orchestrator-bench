@@ -25,7 +25,9 @@ if instance is None:
     sys.exit(f"unknown instance: {instance_id}")
 raw = EvaluationResult.model_validate_json(eval_json.read_text())
 active = get_active_branches(instance)
-result = raw.for_branches(active).only_expected(get_expected_tests(instance)).without_ignored(get_ignored_tests(instance))
+result = (
+    raw.for_branches(active).only_expected(get_expected_tests(instance)).without_ignored(get_ignored_tests(instance))
+)
 ignored_branches = {b for b in raw.test_branches if b not in set(active)}
 warnings = [w for w in result.warnings if not any(f"branch {b}" in w for b in ignored_branches)]
 steps = Counter()

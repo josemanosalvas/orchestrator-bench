@@ -11,6 +11,9 @@
 import { formatStudy, promptStudy } from '../lib/prompt-study.mjs';
 
 const args = process.argv.slice(2);
-if (args.some((a) => a !== '--json')) { console.error('usage: prompt-study.mjs [--json]'); process.exit(64); }
+if (args.some((a) => a !== '--json')) {
+  console.error('usage: prompt-study.mjs [--json]');
+  process.exit(64);
+}
 const study = promptStudy();
 process.stdout.write(args.includes('--json') ? `${JSON.stringify(study, null, 2)}\n` : formatStudy(study));

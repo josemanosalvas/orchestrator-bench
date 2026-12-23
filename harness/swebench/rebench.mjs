@@ -29,7 +29,10 @@ import { loadSet, parseTaskToml } from './tasks.mjs';
 
 /** `8G`, `512M` or a number of megabytes, as Harbor writes `[environment] memory`, in megabytes. */
 export function memoryMb(value) {
-  const m = String(value ?? '').trim().replace(/^['"]|['"]$/g, '').match(/^(\d+(?:\.\d+)?)\s*([GM])?$/i);
+  const m = String(value ?? '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '')
+    .match(/^(\d+(?:\.\d+)?)\s*([GM])?$/i);
   if (!m) throw new Error(`memory: cannot read ${JSON.stringify(value)}`);
   return Math.round(Number(m[1]) * ((m[2] ?? 'M').toUpperCase() === 'G' ? 1024 : 1));
 }
@@ -66,7 +69,8 @@ export function convertTaskToml(harborToml, image) {
  * the repository's container path, which taskPrompt() replaces; the images hold
  * the repository in /testbed.
  */
-export const TASK_PREAMBLE = 'A code repository is available in the `/testbed` directory. Your task is to make the changes necessary to resolve the following issue:';
+export const TASK_PREAMBLE =
+  'A code repository is available in the `/testbed` directory. Your task is to make the changes necessary to resolve the following issue:';
 const LOCATION = /A code repository is available in the `\/(?:app|testbed)` directory\./g;
 
 /**
@@ -121,7 +125,10 @@ export function convertTask({ src, out, id, build = false, run = sh }) {
   writeFileSync(join(to, 'solution', 'gold_patch.diff'), gold);
   const env = join(to, 'environment');
   cpSync(join(from, 'environment'), env, { recursive: true });
-  writeFileSync(join(env, 'Dockerfile'), dockerfileWithPath(readFileSync(join(from, 'environment', 'Dockerfile'), 'utf8')));
+  writeFileSync(
+    join(env, 'Dockerfile'),
+    dockerfileWithPath(readFileSync(join(from, 'environment', 'Dockerfile'), 'utf8')),
+  );
   if (build) {
     const r = run('docker', ['build', '-q', '-t', image, env]);
     if (r.code !== 0) throw new Error(`docker build ${image}: ${(r.stderr || r.stdout).trim().split('\n').pop()}`);
@@ -131,7 +138,9 @@ export function convertTask({ src, out, id, build = false, run = sh }) {
 
 function usage(message) {
   if (message) console.error(message);
-  console.error('usage: node harness/swebench/rebench.mjs --src <dir> --out <dir> (--set <name> | --task <id> ...) [--build]');
+  console.error(
+    'usage: node harness/swebench/rebench.mjs --src <dir> --out <dir> (--set <name> | --task <id> ...) [--build]',
+  );
   process.exit(64);
 }
 

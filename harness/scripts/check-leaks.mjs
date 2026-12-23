@@ -26,9 +26,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`private names: ${names.explicit.length} from ${NAMES_ENV}, ${names.machine.length} from this machine`);
   let bad = 0;
   const report = (title, leaks, scanned) => {
-    const byWhy = {}; const files = new Set();
-    for (const l of leaks) { byWhy[l.why] = (byWhy[l.why] ?? 0) + 1; files.add(l.file); }
-    console.log(`${title}: ${scanned}; ${leaks.length} leak(s)${leaks.length ? ' ' + JSON.stringify(byWhy) + ' in ' + [...files].join(', ') : ''}`);
+    const byWhy = {};
+    const files = new Set();
+    for (const l of leaks) {
+      byWhy[l.why] = (byWhy[l.why] ?? 0) + 1;
+      files.add(l.file);
+    }
+    console.log(
+      `${title}: ${scanned}; ${leaks.length} leak(s)${leaks.length ? ' ' + JSON.stringify(byWhy) + ' in ' + [...files].join(', ') : ''}`,
+    );
     bad += leaks.length;
   };
   if (both || a.records) {
@@ -38,7 +44,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   if (both || a.tree) {
     const files = trackedFiles(undefined, { others: !!a.untracked });
-    if (!files) { console.error('not a git checkout'); process.exit(66); }
+    if (!files) {
+      console.error('not a git checkout');
+      process.exit(66);
+    }
     report('tracked tree', treeLeaks(files, { names }), `${files.length} files`);
   }
   process.exit(bad ? 1 : 0);

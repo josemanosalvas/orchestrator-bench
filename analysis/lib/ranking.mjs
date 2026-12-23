@@ -15,9 +15,13 @@ export const manifestFor = (id) => setFileAt(manifests[id]);
 const SESSION_KIND_TITLES = { vague: 'Vague requests', session: 'Scripted sessions' };
 export function taskGroups(suite, info, rows, entries) {
   if (suite.id === 'session') {
-    const kinds = [...new Set(entries.map((e) => e.configuration.session.kind))].sort((a, b) => b.localeCompare(a, 'en'));
+    const kinds = [...new Set(entries.map((e) => e.configuration.session.kind))].sort((a, b) =>
+      b.localeCompare(a, 'en'),
+    );
     const groups = kinds.map((k) => ({
-      id: `${suite.id}/${k}`, title: SESSION_KIND_TITLES[k] ?? k, kind: k,
+      id: `${suite.id}/${k}`,
+      title: SESSION_KIND_TITLES[k] ?? k,
+      kind: k,
       tasks: new Set(entries.filter((e) => e.configuration.session.kind === k).flatMap((e) => e.allRows.map(taskOf))),
       basis: `the tasks of kind "${k}" in the records`,
     }));
@@ -27,18 +31,30 @@ export function taskGroups(suite, info, rows, entries) {
     return groups;
   }
   if (suite.posthoc) {
-    return [{
-      id: suite.id, title: null, tasks: new Set(setFileAt(suite.posthoc.tasksFile).tasks), members: entries, posthoc: suite.posthoc,
-      basis: suite.posthoc.tasksFile,
-    }];
+    return [
+      {
+        id: suite.id,
+        title: null,
+        tasks: new Set(setFileAt(suite.posthoc.tasksFile).tasks),
+        members: entries,
+        posthoc: suite.posthoc,
+        basis: suite.posthoc.tasksFile,
+      },
+    ];
   }
   const tasks = manifests[suite.id] ? new Set(manifestFor(suite.id).tasks) : new Set(rows.map(taskOf));
-  if (tasks.size !== info.tasks_in_suite) throw new Error(`${suite.id}: task count ${tasks.size} != ${info.tasks_in_suite}`);
-  return [{
-    id: suite.id, title: null, tasks, members: entries,
-    basis: manifests[suite.id] ?? 'the tasks that appear in the records',
-    flagged: (suite.flaggedTaskSets ?? []).map((f) => ({ ...f, tasks: new Set(setFileAt(f.tasksFile).tasks) })),
-  }];
+  if (tasks.size !== info.tasks_in_suite)
+    throw new Error(`${suite.id}: task count ${tasks.size} != ${info.tasks_in_suite}`);
+  return [
+    {
+      id: suite.id,
+      title: null,
+      tasks,
+      members: entries,
+      basis: manifests[suite.id] ?? 'the tasks that appear in the records',
+      flagged: (suite.flaggedTaskSets ?? []).map((f) => ({ ...f, tasks: new Set(setFileAt(f.tasksFile).tasks) })),
+    },
+  ];
 }
 
 /** The batches an entry's runs come from: the entry itself unless it pools several (analysis/lib/model.mjs). */
@@ -64,40 +80,93 @@ export function rankGroup(g) {
   }
   const rate = (e) => round(e.stats.resolved_rate_tasks.value); // ties are ties at the published precision
   const ranked = g.members.filter((e) => e.ranked).sort((a, b) => rate(b) - rate(a) || a.id.localeCompare(b.id, 'en'));
-  ranked.forEach((e, i) => { e.rank = i > 0 && rate(e) === rate(ranked[i - 1]) ? ranked[i - 1].rank : i + 1; });
-  const partial = g.members.filter((e) => !e.ranked).sort((a, b) => b.coverage.tasks_run - a.coverage.tasks_run || a.id.localeCompare(b.id, 'en'));
+  ranked.forEach((e, i) => {
+    e.rank = i > 0 && rate(e) === rate(ranked[i - 1]) ? ranked[i - 1].rank : i + 1;
+  });
+  const partial = g.members
+    .filter((e) => !e.ranked)
+    .sort((a, b) => b.coverage.tasks_run - a.coverage.tasks_run || a.id.localeCompare(b.id, 'en'));
   // Task sets of the partial rows, A, B, ... in table order; equal sets share a label.
   const sets = [];
   for (const e of partial) {
-    const key = e.perTask.map((t) => t.task).sort().join('\n');
+    const key = e.perTask
+      .map((t) => t.task)
+      .sort()
+      .join('\n');
     let s = sets.find((x) => x.key === key);
-    if (!s) { s = { key, label: String.fromCharCode(65 + sets.length), tasks: new Set(key.split('\n')), entries: [] }; sets.push(s); }
+    if (!s) {
+      s = { key, label: String.fromCharCode(65 + sets.length), tasks: new Set(key.split('\n')), entries: [] };
+      sets.push(s);
+    }
     s.entries.push(e.id);
     e.taskSet = s.label;
   }
   // Facts about each set: which larger set holds it, and whether it was chosen from outcomes.
   const same = (a, b) => a.size === b.size && [...a].every((t) => b.has(t));
-  const configTasks = (arm) => new Set(g.members.flatMap(batchesOf).filter((e) => e.configuration.arm === arm).flatMap((e) => e.perTask.map((t) => t.task)));
+  const configTasks = (arm) =>
+    new Set(
+      g.members
+        .flatMap(batchesOf)
+        .filter((e) => e.configuration.arm === arm)
+        .flatMap((e) => e.perTask.map((t) => t.task)),
+    );
   for (const s of sets) {
-    const within = sets.find((x) => x !== s && x.tasks.size > s.tasks.size && [...s.tasks].every((t) => x.tasks.has(t)));
+    const within = sets.find(
+      (x) => x !== s && x.tasks.size > s.tasks.size && [...s.tasks].every((t) => x.tasks.has(t)),
+    );
     // A set is marked when its rows come from the queue that ran on a post-hoc task set (overlap alone can be a coincidence of queue order).
-    const flagged = (g.flagged ?? []).find((f) => s.entries.some((id) => f.arms.some((arm) => hasArm(g.members.find((e) => e.id === id), arm))));
+    const flagged = (g.flagged ?? []).find((f) =>
+      s.entries.some((id) =>
+        f.arms.some((arm) =>
+          hasArm(
+            g.members.find((e) => e.id === id),
+            arm,
+          ),
+        ),
+      ),
+    );
     const overlap = flagged ? [...s.tasks].filter((t) => flagged.tasks.has(t)).length : 0;
-    const nested = (g.posthoc?.nested ?? []).find((n) => s.entries.some((id) => hasArm(g.members.find((e) => e.id === id), n.arm)) && same(s.tasks, configTasks(n.arm)));
+    const nested = (g.posthoc?.nested ?? []).find(
+      (n) =>
+        s.entries.some((id) =>
+          hasArm(
+            g.members.find((e) => e.id === id),
+            n.arm,
+          ),
+        ) && same(s.tasks, configTasks(n.arm)),
+    );
     s.posthoc = Boolean(flagged || nested);
     s.description = [
       `${s.tasks.size} task${s.tasks.size === 1 ? '' : 's'}`,
       within ? `all within set ${within.label}` : null,
-      flagged ? `post-hoc: ${same(s.tasks, flagged.tasks) ? 'exactly' : `${overlap} of these ${s.tasks.size} are`} ${flagged.selection} (\`${flagged.tasksFile}\`)` : null,
+      flagged
+        ? `post-hoc: ${same(s.tasks, flagged.tasks) ? 'exactly' : `${overlap} of these ${s.tasks.size} are`} ${flagged.selection} (\`${flagged.tasksFile}\`)`
+        : null,
       nested ? `post-hoc: the tasks on which ${nested.selectedBy} did not resolve its run ${nested.rep}` : null,
-    ].filter(Boolean).join('; ');
+    ]
+      .filter(Boolean)
+      .join('; ');
     delete s.key;
   }
   for (const e of partial) {
     const set = sets.find((x) => x.label === e.taskSet);
-    if (g.posthoc || set.posthoc) e.flags.push({ code: 'posthoc', short: 'post-hoc task set', text: g.posthoc ? `on a post-hoc subset: ${g.posthoc.selection}; only runs made after it was chosen count` : `task set chosen from earlier results: ${set.description.replace(/^.*post-hoc: /, '')}` });
+    if (g.posthoc || set.posthoc)
+      e.flags.push({
+        code: 'posthoc',
+        short: 'post-hoc task set',
+        text: g.posthoc
+          ? `on a post-hoc subset: ${g.posthoc.selection}; only runs made after it was chosen count`
+          : `task set chosen from earlier results: ${set.description.replace(/^.*post-hoc: /, '')}`,
+      });
   }
-  g.ranked = ranked; g.partial = partial;
-  g.taskSets = sets.map((s) => ({ label: s.label, tasks: s.tasks.size, posthoc: s.posthoc, description: s.description, entries: s.entries }));
+  g.ranked = ranked;
+  g.partial = partial;
+  g.taskSets = sets.map((s) => ({
+    label: s.label,
+    tasks: s.tasks.size,
+    posthoc: s.posthoc,
+    description: s.description,
+    entries: s.entries,
+  }));
   return [...ranked, ...partial];
 }

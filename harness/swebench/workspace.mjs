@@ -5,7 +5,18 @@
 // The patch is the difference between the tree at setup and the tree at the
 // end, read through separate git index files, so commits, staging and untracked
 // files of the agent all count and HEAD is never moved.
-import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  closeSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  readSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { BENCH_ROOT, runPaths } from '../lib/paths.mjs';
@@ -22,7 +33,8 @@ export const BEFORE_FINAL_REVIEW = 'before-final-review';
 
 function docker(args, opts = {}) {
   const r = sh('docker', args, opts);
-  if (r.code !== 0 && !opts.allowFail) throw new Error(`docker ${args.slice(0, 3).join(' ')} … failed (${r.code}): ${r.stderr.trim().slice(-500)}`);
+  if (r.code !== 0 && !opts.allowFail)
+    throw new Error(`docker ${args.slice(0, 3).join(' ')} … failed (${r.code}): ${r.stderr.trim().slice(-500)}`);
   return r;
 }
 
@@ -45,8 +57,27 @@ export function releaseWorkTree(manifest, { stop = false, log = () => {} } = {})
   const ctr = containerName(manifest.runKey);
   if (stop) rmSync(join(manifest.runDir, SBX_CONFIG), { force: true });
   const steps = [
-    [stop ? 'stop what still runs in the container' : 'start the container', stop ? ['restart', '-t', '0', ctr] : ['start', ctr]],
-    ['make the work tree readable', ['exec', '--user', '0', ctr, '/bin/sh', '-c', RELEASE_SCRIPT, 'release', manifest.workdir, String(process.getuid()), String(process.getgid()), stop ? 'all' : 'root']],
+    [
+      stop ? 'stop what still runs in the container' : 'start the container',
+      stop ? ['restart', '-t', '0', ctr] : ['start', ctr],
+    ],
+    [
+      'make the work tree readable',
+      [
+        'exec',
+        '--user',
+        '0',
+        ctr,
+        '/bin/sh',
+        '-c',
+        RELEASE_SCRIPT,
+        'release',
+        manifest.workdir,
+        String(process.getuid()),
+        String(process.getgid()),
+        stop ? 'all' : 'root',
+      ],
+    ],
   ];
   for (const [what, args] of steps) {
     const r = docker(args, { allowFail: true });
@@ -65,7 +96,11 @@ function isCoreDump(file) {
   if (!lstatSync(file, { throwIfNoEntry: false })?.isFile()) return false;
   const head = Buffer.alloc(18);
   const fd = openSync(file, 'r');
-  try { if (readSync(fd, head, 0, 18, 0) < 18) return false; } finally { closeSync(fd); }
+  try {
+    if (readSync(fd, head, 0, 18, 0) < 18) return false;
+  } finally {
+    closeSync(fd);
+  }
   if (head.readUInt32BE(0) !== 0x7f454c46) return false;
   return (head[5] === 2 ? head.readUInt16BE(16) : head.readUInt16LE(16)) === 4;
 }
@@ -90,15 +125,28 @@ export function writeTree(runDir, indexFile) {
  */
 export function writeFinalTree(runDir, indexFile, baseTree) {
   const git = stageTree(runDir, indexFile);
-  const added = git(['diff', '--cached', '--name-only', '--no-renames', '--diff-filter=A', '-z', baseTree]).split('\0').filter(Boolean);
+  const added = git(['diff', '--cached', '--name-only', '--no-renames', '--diff-filter=A', '-z', baseTree])
+    .split('\0')
+    .filter(Boolean);
   let coreDumps = added.filter((f) => isCoreDump(join(runDir, f)));
   if (coreDumps.length) {
     // `<mode> <type> <blob>\t<path>` in the tree, `<mode> <blob> <stage>\t<path>` in the index.
-    const shipped = new Set(git(['ls-tree', '-r', '-z', baseTree]).split('\0').filter(Boolean).map((l) => l.split('\t')[0].split(' ')[2]));
-    const blobs = new Map(git(['ls-files', '--stage', '-z']).split('\0').filter(Boolean).map((l) => [l.slice(l.indexOf('\t') + 1), l.split(' ')[1]]));
+    const shipped = new Set(
+      git(['ls-tree', '-r', '-z', baseTree])
+        .split('\0')
+        .filter(Boolean)
+        .map((l) => l.split('\t')[0].split(' ')[2]),
+    );
+    const blobs = new Map(
+      git(['ls-files', '--stage', '-z'])
+        .split('\0')
+        .filter(Boolean)
+        .map((l) => [l.slice(l.indexOf('\t') + 1), l.split(' ')[1]]),
+    );
     coreDumps = coreDumps.filter((f) => !shipped.has(blobs.get(f)));
   }
-  if (coreDumps.length) git(['update-index', '--force-remove', '-z', '--stdin'], { input: coreDumps.join('\0') + '\0' });
+  if (coreDumps.length)
+    git(['update-index', '--force-remove', '-z', '--stdin'], { input: coreDumps.join('\0') + '\0' });
   return { tree: git(['write-tree']).trim(), coreDumps };
 }
 
@@ -112,7 +160,8 @@ function stageTree(runDir, indexFile) {
   };
   rmSync(indexFile, { force: true });
   // `add -A` alone, from an empty index, skips every ignored path, tracked ones included.
-  if (sh('git', ['-C', runDir, 'rev-parse', '--verify', '--quiet', 'HEAD^{commit}']).code === 0) git(['read-tree', 'HEAD']);
+  if (sh('git', ['-C', runDir, 'rev-parse', '--verify', '--quiet', 'HEAD^{commit}']).code === 0)
+    git(['read-tree', 'HEAD']);
   git(['add', '-A']);
   return git;
 }
@@ -164,7 +213,17 @@ export function setupTask({ task, runId, arm = null, force = false, env = proces
   if (docker(['image', 'inspect', task.image], { allowFail: true }).code !== 0) docker(['pull', '-q', task.image]);
   // An opaque local tag: nothing the agent can list names the benchmark or the task.
   docker(['tag', task.image, localImage(p.key)]);
-  const probe = docker(['run', '--rm', '--network', 'none', '--entrypoint', '/bin/sh', localImage(p.key), '-c', 'if [ -d /app ]; then echo /app; elif [ -d /testbed ]; then echo /testbed; fi']);
+  const probe = docker([
+    'run',
+    '--rm',
+    '--network',
+    'none',
+    '--entrypoint',
+    '/bin/sh',
+    localImage(p.key),
+    '-c',
+    'if [ -d /app ]; then echo /app; elif [ -d /testbed ]; then echo /testbed; fi',
+  ]);
   const workdir = probe.stdout.trim();
   if (!workdir) throw new Error(`task ${task.id}: the image has neither /app nor /testbed`);
 
@@ -172,7 +231,11 @@ export function setupTask({ task, runId, arm = null, force = false, env = proces
   const tmp = `pe-copy-${p.key}`;
   docker(['rm', '-f', tmp], { allowFail: true });
   docker(['create', '--name', tmp, localImage(p.key)]);
-  try { docker(['cp', `${tmp}:${workdir}`, p.runDir]); } finally { docker(['rm', '-f', tmp], { allowFail: true }); }
+  try {
+    docker(['cp', `${tmp}:${workdir}`, p.runDir]);
+  } finally {
+    docker(['rm', '-f', tmp], { allowFail: true });
+  }
 
   mkdirSync(join(p.toolDir, 'bin'), { recursive: true });
   const runDir = realpathSync(p.runDir);
@@ -182,8 +245,27 @@ export function setupTask({ task, runId, arm = null, force = false, env = proces
 
   const container = containerName(p.key);
   docker(['rm', '-f', container], { allowFail: true });
-  docker(['run', '-d', '--name', container, '--network', 'none', '--cpus', String(task.cpus), '--memory', `${task.memoryMb}m`,
-    '-v', `${runDir}:${workdir}`, '-w', workdir, '--entrypoint', 'tail', localImage(p.key), '-f', '/dev/null']);
+  docker([
+    'run',
+    '-d',
+    '--name',
+    container,
+    '--network',
+    'none',
+    '--cpus',
+    String(task.cpus),
+    '--memory',
+    `${task.memoryMb}m`,
+    '-v',
+    `${runDir}:${workdir}`,
+    '-w',
+    workdir,
+    '--entrypoint',
+    'tail',
+    localImage(p.key),
+    '-f',
+    '/dev/null',
+  ]);
   writeFileSync(join(runDir, SBX_CONFIG), `${container}\n${workdir}\n`);
   const sbx = join(p.toolDir, 'bin', 'sbx');
   writeFileSync(sbx, SBX_SCRIPT);
@@ -220,22 +302,46 @@ export function setupTask({ task, runId, arm = null, force = false, env = proces
 
 /** The run's patch: base tree to the current work tree without core dumps, binary-safe. `index` names the index file to use in the tool directory. */
 export function collectPatch(manifest, { index = 'final.index' } = {}) {
-  const { tree: finalTree, coreDumps } = writeFinalTree(manifest.runDir, join(manifest.toolDir, index), manifest.baseTree);
-  const diff = sh('git', ['-C', manifest.runDir, 'diff', '--binary', '--no-color', '--no-ext-diff', manifest.baseTree, finalTree]);
+  const { tree: finalTree, coreDumps } = writeFinalTree(
+    manifest.runDir,
+    join(manifest.toolDir, index),
+    manifest.baseTree,
+  );
+  const diff = sh('git', [
+    '-C',
+    manifest.runDir,
+    'diff',
+    '--binary',
+    '--no-color',
+    '--no-ext-diff',
+    manifest.baseTree,
+    finalTree,
+  ]);
   if (diff.code !== 0) throw new Error(`git diff failed: ${diff.stderr.trim()}`);
   const stat = sh('git', ['-C', manifest.runDir, 'diff', '--numstat', manifest.baseTree, finalTree]).stdout.trim();
-  let added = 0, removed = 0;
+  let added = 0,
+    removed = 0;
   const files = [];
   for (const line of stat ? stat.split('\n') : []) {
     const [a, d, ...f] = line.split('\t');
-    added += Number(a) || 0; removed += Number(d) || 0;
+    added += Number(a) || 0;
+    removed += Number(d) || 0;
     files.push(f.join('\t'));
   }
-  const commits = sh('git', ['-C', manifest.runDir, 'rev-list', '--count', `${manifest.baseCommit}..HEAD`]).stdout.trim();
+  const commits = sh('git', [
+    '-C',
+    manifest.runDir,
+    'rev-list',
+    '--count',
+    `${manifest.baseCommit}..HEAD`,
+  ]).stdout.trim();
   return {
     patch: diff.stdout,
     stats: {
-      files, added, removed, bytes: Buffer.byteLength(diff.stdout),
+      files,
+      added,
+      removed,
+      bytes: Buffer.byteLength(diff.stdout),
       sha256: createHash('sha256').update(diff.stdout).digest('hex'),
       commits_added: Number(commits) || 0,
       ...coreDumpCount(coreDumps),
@@ -250,7 +356,10 @@ export const coreDumpCount = (coreDumps) => (coreDumps.length ? { core_dumps_lef
 export function teardownTask({ manifest, keepRunDir = false }) {
   const ctr = containerName(manifest.runKey);
   // Files a background process of the container wrote after the last `sbx` call.
-  if (manifest.workdir) docker(['exec', ctr, 'chown', '-R', `${process.getuid()}:${process.getgid()}`, manifest.workdir], { allowFail: true });
+  if (manifest.workdir)
+    docker(['exec', ctr, 'chown', '-R', `${process.getuid()}:${process.getgid()}`, manifest.workdir], {
+      allowFail: true,
+    });
   docker(['rm', '-f', ctr], { allowFail: true });
   docker(['rmi', localImage(manifest.runKey)], { allowFail: true });
   if (!keepRunDir) {

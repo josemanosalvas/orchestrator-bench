@@ -8,7 +8,11 @@ import { collectThread } from './telemetry/collect.mjs';
 import { hashId } from './telemetry/schema.mjs';
 
 /** Phase of the root thread and of its children, by arm. */
-export const T3_PHASES = { 'base-cc': ['solo', 'executor'], 'skill-t3': ['planner', 'executor'], 'ref-agy': ['solo', 'executor'] };
+export const T3_PHASES = {
+  'base-cc': ['solo', 'executor'],
+  'skill-t3': ['planner', 'executor'],
+  'ref-agy': ['solo', 'executor'],
+};
 
 export class NotSettled extends Error {}
 
@@ -18,8 +22,12 @@ export class NotSettled extends Error {}
  */
 export function collectT3Cell({ threadId, roots, manifest, outDir, force = false }) {
   const [rootPhase, childPhase] = T3_PHASES[manifest.arm] ?? ['solo', 'executor'];
-  const { state, finalText } = withState(roots.t3State, (db) => ({ state: cellState(db, threadId), finalText: lastAssistantText(db, threadId) }));
-  if (!state.settled && !force) throw new NotSettled(`not settled: ${state.problems.join('; ')} (wait for the completion wake-up, or --force)`);
+  const { state, finalText } = withState(roots.t3State, (db) => ({
+    state: cellState(db, threadId),
+    finalText: lastAssistantText(db, threadId),
+  }));
+  if (!state.settled && !force)
+    throw new NotSettled(`not settled: ${state.problems.join('; ')} (wait for the completion wake-up, or --force)`);
   const { nodes, usage, events } = collectThread({ threadId, roots, rootPhase, childPhase, manifest });
   const dump = (rows) => rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : '');
   mkdirSync(outDir, { recursive: true });
@@ -34,7 +42,9 @@ export function collectT3Cell({ threadId, roots, manifest, outDir, force = false
     thread: hashId(threadId),
     exit: state.settled ? 'done' : 'forced',
     problems: state.problems,
-    threads: state.threads, runs: state.runs, children: state.children,
+    threads: state.threads,
+    runs: state.runs,
+    children: state.children,
     logs_found: nodes.reduce((s, n) => s + n.sessions.filter((x) => x.found).length, 0),
     logs_expected: nodes.reduce((s, n) => s + n.sessions.length, 0),
     models_in_log: logModels,

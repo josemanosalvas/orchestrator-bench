@@ -20,9 +20,16 @@ const runId = a['run-id'] ?? `sim-${fx.id}-${a.solution}`;
 const manifest = await setupRun({ fixtureId: fx.id, runId, force: true });
 const p = runPaths(runId);
 const started = new Date().toISOString();
-const { events, finalText, shape } = await applySolution({ manifest, solutionDir: join(fx.solutionsDir, a.solution), outDir: p.outDir });
+const { events, finalText, shape } = await applySolution({
+  manifest,
+  solutionDir: join(fx.solutionsDir, a.solution),
+  outDir: p.outDir,
+});
 const record = await gradeRun({
-  manifest, finalText, events, usage: null,
+  manifest,
+  finalText,
+  events,
+  usage: null,
   arm: shape === 'two-model' ? 'skill-t3' : 'base-cc',
   timing: { started_at: started, ended_at: new Date().toISOString() },
 });
@@ -33,7 +40,8 @@ if (!a.keep) {
 if (a.summary) {
   const fails = record.primary.filter((k) => !record.checks[k]?.pass);
   console.log(`${fx.id} / ${a.solution}: ${record.pass ? 'PASS' : 'FAIL'}`);
-  for (const k of record.primary) console.log(`  ${record.checks[k]?.pass ? 'ok  ' : 'FAIL'} ${k}: ${record.checks[k]?.detail ?? ''}`);
+  for (const k of record.primary)
+    console.log(`  ${record.checks[k]?.pass ? 'ok  ' : 'FAIL'} ${k}: ${record.checks[k]?.detail ?? ''}`);
   if (fails.length === 0 && !record.pass) console.log('  (no primary failures?)');
 } else {
   console.log(JSON.stringify(record, null, 2));

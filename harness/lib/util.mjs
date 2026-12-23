@@ -25,7 +25,10 @@ export function cleanEnv(extra = {}) {
  */
 export function hasNameToken(text, name) {
   const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(?<![\\w.-])${esc}(?![\\w-]|\\.(?!(?:local|lan|home|internal|localdomain)(?![\\w-]))[\\w-])`, 'i').test(text);
+  return new RegExp(
+    `(?<![\\w.-])${esc}(?![\\w-]|\\.(?!(?:local|lan|home|internal|localdomain)(?![\\w-]))[\\w-])`,
+    'i',
+  ).test(text);
 }
 
 export function sh(cmd, args, opts = {}) {
@@ -49,7 +52,10 @@ export function globToRegExp(glob) {
     const c = glob[i];
     if (c === '*' && glob[i + 1] === '*') {
       i++;
-      if (glob[i + 1] === '/') { i++; re += '(?:.*/)?'; } else re += '.*';
+      if (glob[i + 1] === '/') {
+        i++;
+        re += '(?:.*/)?';
+      } else re += '.*';
     } else if (c === '*') re += '[^/]*';
     else if (c === '?') re += '[^/]';
     else re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
@@ -81,7 +87,9 @@ export function parseJsonl(text, { strict = false } = {}) {
   text.split('\n').forEach((line, i) => {
     const t = line.trim();
     if (!t) return;
-    try { out.push(JSON.parse(t)); } catch (e) {
+    try {
+      out.push(JSON.parse(t));
+    } catch (e) {
       if (strict) throw new SyntaxError(`line ${i + 1} is not JSON (${e.message})`);
     }
   });
@@ -92,13 +100,20 @@ export function parseArgs(argv, spec = {}) {
   const out = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (!a.startsWith('--')) { out._.push(a); continue; }
+    if (!a.startsWith('--')) {
+      out._.push(a);
+      continue;
+    }
     const eq = a.indexOf('=');
-    const key = (eq > 0 ? a.slice(2, eq) : a.slice(2));
-    if (spec[key] === 'bool') { out[key] = true; continue; }
+    const key = eq > 0 ? a.slice(2, eq) : a.slice(2);
+    if (spec[key] === 'bool') {
+      out[key] = true;
+      continue;
+    }
     const val = eq > 0 ? a.slice(eq + 1) : argv[++i];
     if (val === undefined) throw new Error(`--${key} needs a value`);
-    if (spec[key] === 'list') (out[key] ??= []).push(val); else out[key] = val;
+    if (spec[key] === 'list') (out[key] ??= []).push(val);
+    else out[key] = val;
   }
   return out;
 }

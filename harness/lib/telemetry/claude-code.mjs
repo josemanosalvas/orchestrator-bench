@@ -52,7 +52,8 @@ export function normaliseClaudeCode(text, opts = {}) {
     sessionId ??= r.sessionId ?? null;
     if (r.type === 'user' && Array.isArray(r.message?.content)) {
       for (const b of r.message.content) {
-        if (b?.type === 'tool_result' && b.is_error === true && handoffById.has(b.tool_use_id)) handoffById.get(b.tool_use_id).blocked = true;
+        if (b?.type === 'tool_result' && b.is_error === true && handoffById.has(b.tool_use_id))
+          handoffById.get(b.tool_use_id).blocked = true;
       }
       continue;
     }
@@ -66,7 +67,16 @@ export function normaliseClaudeCode(text, opts = {}) {
     const blocks = Array.isArray(m.content) ? m.content : [];
     for (const b of blocks) {
       if (b.type === 'tool_use') {
-        const ev = makeEvent({ ts: r.timestamp, source: 'claude-code', provider: 'anthropic', model: m.model, phase: opts.phase ?? 'solo', kind: 'tool_call', tool: b.name, ...classifyTool(b.name, b.input, ctx) });
+        const ev = makeEvent({
+          ts: r.timestamp,
+          source: 'claude-code',
+          provider: 'anthropic',
+          model: m.model,
+          phase: opts.phase ?? 'solo',
+          kind: 'tool_call',
+          tool: b.name,
+          ...classifyTool(b.name, b.input, ctx),
+        });
         if (ev.kind === 'handoff' && b.id) handoffById.set(b.id, ev);
         events.push(ev);
       } else if (b.type === 'text' && b.text?.trim()) {
@@ -75,20 +85,36 @@ export function normaliseClaudeCode(text, opts = {}) {
     }
     if (blocks.some((b) => b.type === 'tool_use')) lastText = null;
   }
-  if (lastText) events.push(makeEvent({ ...lastText, source: 'claude-code', provider: 'anthropic', phase: opts.phase ?? 'solo', kind: 'final' }));
+  if (lastText)
+    events.push(
+      makeEvent({
+        ...lastText,
+        source: 'claude-code',
+        provider: 'anthropic',
+        phase: opts.phase ?? 'solo',
+        kind: 'final',
+      }),
+    );
 
   const session = hashId(sessionId);
-  const usage = [...byId.values()].filter((v) => v.usage).map((v) => {
-    const u = v.usage;
-    return makeUsage({
-      source: 'claude-code', session, ts: v.ts, provider: 'anthropic', model: v.model, phase: opts.phase ?? 'solo',
-      uncached_input: u.input_tokens,
-      cache_read: u.cache_read_input_tokens ?? null,
-      cache_write: u.cache_creation_input_tokens ?? null,
-      cache_write_1h: u.cache_creation?.ephemeral_1h_input_tokens ?? null,
-      output: u.output_tokens,
-      reasoning_output: u.output_tokens_details?.thinking_tokens ?? null,
+  const usage = [...byId.values()]
+    .filter((v) => v.usage)
+    .map((v) => {
+      const u = v.usage;
+      return makeUsage({
+        source: 'claude-code',
+        session,
+        ts: v.ts,
+        provider: 'anthropic',
+        model: v.model,
+        phase: opts.phase ?? 'solo',
+        uncached_input: u.input_tokens,
+        cache_read: u.cache_read_input_tokens ?? null,
+        cache_write: u.cache_creation_input_tokens ?? null,
+        cache_write_1h: u.cache_creation?.ephemeral_1h_input_tokens ?? null,
+        output: u.output_tokens,
+        reasoning_output: u.output_tokens_details?.thinking_tokens ?? null,
+      });
     });
-  });
   return { source: 'claude-code', session, usage, events };
 }

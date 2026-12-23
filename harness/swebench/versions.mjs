@@ -32,13 +32,21 @@ export function repoVersion(repo = BENCH_ROOT, paths = HARNESS_PATHS) {
 // A program that is not installed has no version (null), rather than failing the record.
 const firstLine = (cmd, args) => {
   let r;
-  try { r = sh(cmd, args); } catch { return null; }
-  return r.code === 0 ? (r.stdout.trim().split('\n')[0] || null) : null;
+  try {
+    r = sh(cmd, args);
+  } catch {
+    return null;
+  }
+  return r.code === 0 ? r.stdout.trim().split('\n')[0] || null : null;
 };
 
 /** Antigravity's version as T3 last checked it. */
 export function antigravityVersion(cache = join(homedir(), '.t3', 'caches', 'antigravity.json')) {
-  try { return existsSync(cache) ? (JSON.parse(readFileSync(cache, 'utf8')).version ?? null) : null; } catch { return null; }
+  try {
+    return existsSync(cache) ? (JSON.parse(readFileSync(cache, 'utf8')).version ?? null) : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -49,7 +57,8 @@ export function antigravityVersion(cache = join(homedir(), '.t3', 'caches', 'ant
 export function runVersions({ harness, pi = 'pi', provider = null, env = process.env, repo = BENCH_ROOT }) {
   const h = repoVersion(repo);
   const out = { harness: h && { repo: HARNESS_REPO, ...h }, extension: null };
-  if (harness === 'pi' || !extensionProblem(env)) out.extension = extensionVersion(extensionPaths(env, { need: 'the record of a Pi run' }));
+  if (harness === 'pi' || !extensionProblem(env))
+    out.extension = extensionVersion(extensionPaths(env, { need: 'the record of a Pi run' }));
   if (harness === 'pi') out.pi = firstLine(pi, ['--version']);
   if (harness === 't3') {
     out.t3 = firstLine('t3', ['--version'])?.replace(/^t3\s+v?/, '') ?? null;

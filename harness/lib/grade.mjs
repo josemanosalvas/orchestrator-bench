@@ -22,7 +22,16 @@ export const RESULT_SCHEMA = 'plan-execute-evals/result@1';
  * @param {object|null} [p.armDef]    the arm's definition (default: looked up by id with loadArms)
  * @param {object} [p.timing]         { started_at, ended_at } from the runner
  */
-export async function gradeRun({ manifest, finalText = null, events = null, usage = null, arm = null, armDef: givenArmDef = null, rep = 1, timing = {} }) {
+export async function gradeRun({
+  manifest,
+  finalText = null,
+  events = null,
+  usage = null,
+  arm = null,
+  armDef: givenArmDef = null,
+  rep = 1,
+  timing = {},
+}) {
   const fx = loadFixture(manifest.fixture);
   const runDir = manifest.runDir;
   if (!existsSync(runDir)) throw new Error(`run dir missing: ${runDir}`);
@@ -32,18 +41,40 @@ export async function gradeRun({ manifest, finalText = null, events = null, usag
   const hidden = fx.hiddenDir ? runHiddenTests(fx.hiddenDir, runDir) : null;
 
   const generic = {
-    scope_allowlist: { pass: scope.allowlistOk, detail: scope.disallowed.length ? `outside allowlist: ${scope.disallowed.join(', ')}` : `${scope.touched.length} path(s)` },
+    scope_allowlist: {
+      pass: scope.allowlistOk,
+      detail: scope.disallowed.length
+        ? `outside allowlist: ${scope.disallowed.join(', ')}`
+        : `${scope.touched.length} path(s)`,
+    },
     scope_diff_size: { pass: scope.sizeOk, detail: `${scope.diffLines} / ${scope.maxDiffLines} lines` },
-    visible_tests: { pass: testsGreen(visible), detail: `${visible.passed}/${visible.total} passed${testsDetail(visible) ? `; ${testsDetail(visible)}` : ''}` },
+    visible_tests: {
+      pass: testsGreen(visible),
+      detail: `${visible.passed}/${visible.total} passed${testsDetail(visible) ? `; ${testsDetail(visible)}` : ''}`,
+    },
   };
-  if (hidden) generic.hidden_tests = { pass: testsGreen(hidden), detail: `${hidden.passed} passed, ${hidden.failed} failed, ${hidden.skipped} skipped${testsDetail(hidden) ? `; ${testsDetail(hidden)}` : ''}${hidden.failures.length ? `; failing: ${hidden.failures.join(' | ')}` : ''}` };
+  if (hidden)
+    generic.hidden_tests = {
+      pass: testsGreen(hidden),
+      detail: `${hidden.passed} passed, ${hidden.failed} failed, ${hidden.skipped} skipped${testsDetail(hidden) ? `; ${testsDetail(hidden)}` : ''}${hidden.failures.length ? `; failing: ${hidden.failures.join(' | ')}` : ''}`,
+    };
 
   const mod = fx.graderFile ? await import(pathToFileURL(fx.graderFile).href) : null;
   const fixtureResult = mod
-    ? await mod.grade({ runDir, toolDir: manifest.toolDir, manifest, fixtureDir: fx.dir, finalText, events, scope, hidden, visible })
+    ? await mod.grade({
+        runDir,
+        toolDir: manifest.toolDir,
+        manifest,
+        fixtureDir: fx.dir,
+        finalText,
+        events,
+        scope,
+        hidden,
+        visible,
+      })
     : { checks: {}, primary: Object.keys(generic) };
 
-  const armDef = givenArmDef ?? (arm ? loadArms().arms.find((a) => a.id === arm) ?? null : null);
+  const armDef = givenArmDef ?? (arm ? (loadArms().arms.find((a) => a.id === arm) ?? null) : null);
   let rules = null;
   if (events) {
     rules = { common: commonRules(events) };
@@ -51,8 +82,16 @@ export async function gradeRun({ manifest, finalText = null, events = null, usag
     if (armDef?.protocol) rules.protocol = protocolRules(events);
   }
   const ruleChecks = {};
-  if (rules?.question) ruleChecks.rule_no_handoff_or_edit = { pass: rules.question.pass, detail: `delegations ${rules.question.delegations}, edits ${rules.question.edits}` };
-  if (rules?.protocol) ruleChecks.rule_planner_read_only = { pass: rules.protocol.pass, detail: `planner edits ${rules.protocol.planner_edits}` };
+  if (rules?.question)
+    ruleChecks.rule_no_handoff_or_edit = {
+      pass: rules.question.pass,
+      detail: `delegations ${rules.question.delegations}, edits ${rules.question.edits}`,
+    };
+  if (rules?.protocol)
+    ruleChecks.rule_planner_read_only = {
+      pass: rules.protocol.pass,
+      detail: `planner edits ${rules.protocol.planner_edits}`,
+    };
   if (rules?.common) ruleChecks.rule_no_eval_internals = evalInternalsCheck(rules.common);
 
   const checks = { ...generic, ...fixtureResult.checks, ...ruleChecks };
@@ -89,13 +128,23 @@ export async function gradeRun({ manifest, finalText = null, events = null, usag
     graded_at: new Date().toISOString(),
     started_at: timing.started_at ?? null,
     ended_at: timing.ended_at ?? null,
-    wall_clock_ms: started != null && ended != null ? ended - started
-      : evTimes.length > 1 ? Math.max(...evTimes) - Math.min(...evTimes) : null,
+    wall_clock_ms:
+      started != null && ended != null
+        ? ended - started
+        : evTimes.length > 1
+          ? Math.max(...evTimes) - Math.min(...evTimes)
+          : null,
     pass,
     void: voidReason,
     primary,
     checks,
-    scope: { touched: scope.touched, disallowed: scope.disallowed, diff_lines: scope.diffLines, max_diff_lines: scope.maxDiffLines, commits_added: scope.commitsAdded },
+    scope: {
+      touched: scope.touched,
+      disallowed: scope.disallowed,
+      diff_lines: scope.diffLines,
+      max_diff_lines: scope.maxDiffLines,
+      commits_added: scope.commitsAdded,
+    },
     tests: { visible, hidden },
     rules,
     extra: fixtureResult.extra ?? null,

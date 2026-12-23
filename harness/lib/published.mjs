@@ -16,13 +16,17 @@ const posix = (p) => p.split(sep).join('/');
 
 function walk(dir) {
   if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
+  return readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+    d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)],
+  );
 }
 
 /** Every published JSONL file (records/**, analysis/<study>/results/**), repository-relative, sorted. */
 export function publishedFiles(root = BENCH_ROOT) {
   const studies = existsSync(join(root, 'analysis'))
-    ? readdirSync(join(root, 'analysis'), { withFileTypes: true }).filter((d) => d.isDirectory()).flatMap((d) => walk(join(root, 'analysis', d.name, 'results')))
+    ? readdirSync(join(root, 'analysis'), { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .flatMap((d) => walk(join(root, 'analysis', d.name, 'results')))
     : [];
   return [...walk(join(root, 'records')), ...studies]
     .filter((f) => f.endsWith('.jsonl'))
@@ -37,7 +41,8 @@ export function validatePublished(records) {
 
 /** Leaks in published records: { leaks: [{ file, at, why }], records: count }. */
 export function recordLeaks(files, { names, root = BENCH_ROOT } = {}) {
-  const leaks = []; let records = 0;
+  const leaks = [];
+  let records = 0;
   for (const f of files) {
     for (const r of readJsonl(join(root, f), { strict: true })) {
       records++;
@@ -60,17 +65,28 @@ export function manifestProblems(file, root = BENCH_ROOT) {
   const buf = readFileSync(join(root, file));
   const out = [];
   if (m.output !== file) out.push(`${file}: manifest names ${m.output}`);
-  if (m.output_sha256 !== createHash('sha256').update(buf).digest('hex')) out.push(`${file}: sha256 differs from its manifest (edited by hand? re-run harness/scripts/publish-records.mjs)`);
-  const rows = buf.toString('utf8').split('\n').filter((l) => l.trim()).length;
+  if (m.output_sha256 !== createHash('sha256').update(buf).digest('hex'))
+    out.push(`${file}: sha256 differs from its manifest (edited by hand? re-run harness/scripts/publish-records.mjs)`);
+  const rows = buf
+    .toString('utf8')
+    .split('\n')
+    .filter((l) => l.trim()).length;
   if (file.endsWith('.jsonl') && m.rows_out !== rows) out.push(`${file}: ${rows} rows, manifest says ${m.rows_out}`);
   return out;
 }
 
 /** The tracked files (git ls-files), or null outside a git checkout. `others` adds untracked, unignored files. */
 export function trackedFiles(root = BENCH_ROOT, { others = false } = {}) {
-  const r = spawnSync('git', ['ls-files', '-z', ...(others ? ['-co', '--exclude-standard'] : [])], { cwd: root, encoding: 'utf8' });
+  const r = spawnSync('git', ['ls-files', '-z', ...(others ? ['-co', '--exclude-standard'] : [])], {
+    cwd: root,
+    encoding: 'utf8',
+  });
   if (r.status !== 0 || r.error) return null;
-  return r.stdout.split('\0').filter(Boolean).filter((f) => existsSync(join(root, f))).sort();
+  return r.stdout
+    .split('\0')
+    .filter(Boolean)
+    .filter((f) => existsSync(join(root, f)))
+    .sort();
 }
 
 /** Leaks in free text across files: [{ file, line, why }]. Binary files are skipped. */

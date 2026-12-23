@@ -48,7 +48,11 @@ test('published records: a line that is not JSON fails the read, naming file and
   const torn = `${JSON.stringify(records[0])}\n{"schema": "plan-execute-evals/result@1", "run_id"\n`;
   assert.deepEqual(parseJsonl(torn).length, 1, 'lenient by default (logs being written)');
   assert.throws(() => parseJsonl(torn, { strict: true }), /line 2 is not JSON/);
-  assert.throws(() => scrubJsonl(torn), /line 2 is not JSON/, 'publication refuses a torn line instead of dropping the record');
+  assert.throws(
+    () => scrubJsonl(torn),
+    /line 2 is not JSON/,
+    'publication refuses a torn line instead of dropping the record',
+  );
   const dir = mkdtempSync(join(tmpdir(), 'pe-records-'));
   try {
     mkdirSync(join(dir, '2026-01-01'));
@@ -63,27 +67,85 @@ test('record schema: incomplete nested objects are named (rules, availability, u
   const pi = structuredClone(records.find((r) => r.runner?.harness === 'pi' && r.variant));
   const t3 = structuredClone(records.find((r) => r.runner?.harness === 't3' && r.tests.hidden));
   assert.deepEqual([...validateResult(pi), ...validateResult(t3)], []);
-  const broken = (rec, f) => { const c = structuredClone(rec); f(c); return validateResult(c).join('\n'); };
-  assert.match(broken(t3, (c) => { delete c.rules.common.handoffs; }), /rules\.common\.handoffs: missing/);
-  assert.match(broken(t3, (c) => { c.rules.common.edits_before_first_handoff = 'x'; }), /rules\.common\.edits_before_first_handoff: not a count or null/);
-  assert.match(broken(t3, (c) => { c.rules.common.eval_internals_by_phase = null; }), /eval_internals_by_phase: not an object/);
-  assert.match(broken(t3, (c) => { delete c.usage.availability.cache_read; }), /usage\.availability\.cache_read: missing/);
-  assert.match(broken(t3, (c) => { delete c.usage.by_model_phase[0].calls; }), /by_model_phase\[0\]\.calls: not a count/);
-  assert.match(broken(t3, (c) => { delete c.tests.hidden.cancelled; }), /tests\.hidden\.cancelled: not a count/);
-  assert.match(broken(t3, (c) => { delete c.runner.logs_found; }), /runner\.logs_found: missing/);
-  assert.match(broken(pi, (c) => { delete c.runner.loop; }), /runner\.loop: missing/);
-  assert.match(broken(pi, (c) => { delete c.variant.bash_guard; }), /variant\.bash_guard: missing/);
-  assert.match(broken(pi, (c) => { c.variant.planner_prompt = { sha256: null }; }), /variant\.planner_prompt: not \{ custom, sha256 \}/);
+  const broken = (rec, f) => {
+    const c = structuredClone(rec);
+    f(c);
+    return validateResult(c).join('\n');
+  };
+  assert.match(
+    broken(t3, (c) => {
+      delete c.rules.common.handoffs;
+    }),
+    /rules\.common\.handoffs: missing/,
+  );
+  assert.match(
+    broken(t3, (c) => {
+      c.rules.common.edits_before_first_handoff = 'x';
+    }),
+    /rules\.common\.edits_before_first_handoff: not a count or null/,
+  );
+  assert.match(
+    broken(t3, (c) => {
+      c.rules.common.eval_internals_by_phase = null;
+    }),
+    /eval_internals_by_phase: not an object/,
+  );
+  assert.match(
+    broken(t3, (c) => {
+      delete c.usage.availability.cache_read;
+    }),
+    /usage\.availability\.cache_read: missing/,
+  );
+  assert.match(
+    broken(t3, (c) => {
+      delete c.usage.by_model_phase[0].calls;
+    }),
+    /by_model_phase\[0\]\.calls: not a count/,
+  );
+  assert.match(
+    broken(t3, (c) => {
+      delete c.tests.hidden.cancelled;
+    }),
+    /tests\.hidden\.cancelled: not a count/,
+  );
+  assert.match(
+    broken(t3, (c) => {
+      delete c.runner.logs_found;
+    }),
+    /runner\.logs_found: missing/,
+  );
+  assert.match(
+    broken(pi, (c) => {
+      delete c.runner.loop;
+    }),
+    /runner\.loop: missing/,
+  );
+  assert.match(
+    broken(pi, (c) => {
+      delete c.variant.bash_guard;
+    }),
+    /variant\.bash_guard: missing/,
+  );
+  assert.match(
+    broken(pi, (c) => {
+      c.variant.planner_prompt = { sha256: null };
+    }),
+    /variant\.planner_prompt: not \{ custom, sha256 \}/,
+  );
 });
 
 // --- versions: the combined layout (published records) and the split one (runVersions) ---
 
 const firstRecord = (suite) => readJsonl(join(BENCH_ROOT, 'records', suite, 'results.jsonl'), { strict: true })[0];
-const BASES = { 'sbp-result@1': firstRecord('swe-rebench'), 'sbp-session@1': firstRecord('session'), 'pb-result@1': firstRecord('programbench') };
+const BASES = {
+  'sbp-result@1': firstRecord('swe-rebench'),
+  'sbp-session@1': firstRecord('session'),
+  'pb-result@1': firstRecord('programbench'),
+};
 
 /** What runVersions writes for a Pi run, from a git checkout laid out like the extension (the extension itself is not needed; git is). */
 let splitOnce;
-const splitVersions = () => structuredClone(splitOnce ??= buildSplitVersions());
+const splitVersions = () => structuredClone((splitOnce ??= buildSplitVersions()));
 function buildSplitVersions() {
   const root = mkdtempSync(join(tmpdir(), 'pe-versions-'));
   try {
@@ -96,7 +158,11 @@ function buildSplitVersions() {
     writeFileSync(join(ext, 'prompts', 'bash-guard', 'allowlist.md'), 'Only reads.\n');
     writeFileSync(join(ext, 'prompts', 'bash-guard', 'off.md'), 'Anything.\n');
     writeFileSync(join(root, 'skills', 'plan-execute', 'SKILL.md'), 'Skill.\n');
-    for (const args of [['init', '-q'], ['add', '.'], ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'x']]) {
+    for (const args of [
+      ['init', '-q'],
+      ['add', '.'],
+      ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'x'],
+    ]) {
       assert.equal(spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' }).status, 0);
     }
     // The Pi binary is node itself: its version line is all `pi --version` is read for.
@@ -134,35 +200,136 @@ test('versions: the split layout allows exactly the nulls the writers produce (n
   assert.deepEqual(sbp({ harness: null, extension: null }), [], 'T3 run outside git, without the extension');
   assert.deepEqual(sbp({ harness: v.harness, extension: null, t3: null }), [], 'program not installed');
   assert.deepEqual(sbp({ ...v, pi: null, antigravity: null }), []);
-  assert.deepEqual(sbp({ harness: { ...v.harness, dirty: null }, extension: { ...v.extension, commit: null, dirty: null, skill: null, prompts: { files: {}, planner: null, executor: null } } }), []);
+  assert.deepEqual(
+    sbp({
+      harness: { ...v.harness, dirty: null },
+      extension: {
+        ...v.extension,
+        commit: null,
+        dirty: null,
+        skill: null,
+        prompts: { files: {}, planner: null, executor: null },
+      },
+    }),
+    [],
+  );
   assert.match(sbp({ extension: null }).join('\n'), /versions\.harness: missing/);
   assert.match(sbp({ harness: null }).join('\n'), /versions\.extension: missing/);
-  assert.match(sbp({ harness: { ...v.harness, commit: null }, extension: null }).join('\n'), /versions\.harness\.commit/, 'a harness block exists only with a commit');
+  assert.match(
+    sbp({ harness: { ...v.harness, commit: null }, extension: null }).join('\n'),
+    /versions\.harness\.commit/,
+    'a harness block exists only with a commit',
+  );
 });
 
 test('versions: the split layout is closed (unknown keys, bad repo, bad hashes, paths) and cannot mix with the combined one', () => {
   for (const key of Object.keys(BASES)) {
-    assert.match(problemsOf(key, (v) => { v.harness.extra = 1; }), /versions\.harness\.extra: unknown field/);
-    assert.match(problemsOf(key, (v) => { v.extension.extra = 'x'; }), /versions\.extension\.extra: unknown field/);
-    assert.match(problemsOf(key, (v) => { v.extension.prompts.extra = {}; }), /prompts\.extra: unknown field/);
-    assert.match(problemsOf(key, (v) => { v.extension.skill.extra = 'a'.repeat(64); }), /skill\.extra: unknown field/);
-    assert.match(problemsOf(key, (v) => { v.repo = { commit: v.harness.commit, dirty: false }; }), /versions\.repo: unknown field/, 'mixed layouts');
-    assert.match(problemsOf(key, (v) => { v.harness.repo = '/opt/orchestrator-bench'; }), /versions\.harness\.repo: .* is not one of "orchestrator-bench"/);
-    assert.match(problemsOf(key, (v) => { v.extension.repo = 'host.example'; }), /versions\.extension\.repo: /);
-    assert.match(problemsOf(key, (v) => { v.harness.commit = 'main'; }), /versions\.harness\.commit: "main" is not sha1/);
-    assert.match(problemsOf(key, (v) => { v.extension.prompts.files['planner.md'] = 'not-a-hash'; }), /prompts\.files\.planner\.md: "not-a-hash" is not sha256/);
-    assert.match(problemsOf(key, (v) => { v.extension.prompts.executor = 'ABC'; }), /prompts\.executor: /);
-    assert.match(problemsOf(key, (v) => { v.extension.prompts.planner.allowlist = '/opt/x'; }), /prompts\.planner\.allowlist: .* is not sha256/);
-    assert.match(problemsOf(key, (v) => { v.extension.skill['SKILL.md'] = 'f'.repeat(63); }), /skill\.SKILL\.md: /);
-    assert.match(problemsOf(key, (v) => { v.extension.prompts.files = []; }), /prompts\.files: not an object/);
+    assert.match(
+      problemsOf(key, (v) => {
+        v.harness.extra = 1;
+      }),
+      /versions\.harness\.extra: unknown field/,
+    );
+    assert.match(
+      problemsOf(key, (v) => {
+        v.extension.extra = 'x';
+      }),
+      /versions\.extension\.extra: unknown field/,
+    );
+    assert.match(
+      problemsOf(key, (v) => {
+        v.extension.prompts.extra = {};
+      }),
+      /prompts\.extra: unknown field/,
+    );
+    assert.match(
+      problemsOf(key, (v) => {
+        v.extension.skill.extra = 'a'.repeat(64);
+      }),
+      /skill\.extra: unknown field/,
+    );
+    assert.match(
+      problemsOf(key, (v) => {
+        v.repo = { commit: v.harness.commit, dirty: false };
+      }),
+      /versions\.repo: unknown field/,
+      'mixed layouts',
+    );
+    assert.match(
+      problemsOf(key, (v) => {
+        v.harness.repo = '/opt/orchestrator-bench';
+      }),
+      /versions\.harness\.repo: .* is not one of "orchestrator-bench"/,
+    );
+    assert.match(
+      problemsOf(key, (v) => {
+        v.extension.repo = 'host.example';
+      }),
+      /versions\.extension\.repo: /,
+    );
+    assert.match(
+      problemsOf(key, (v) => {
+        v.harness.commit = 'main';
+      }),
+      /versions\.harness\.commit: "main" is not sha1/,
+    );
+    assert.match(
+      problemsOf(key, (v) => {
+        v.extension.prompts.files['planner.md'] = 'not-a-hash';
+      }),
+      /prompts\.files\.planner\.md: "not-a-hash" is not sha256/,
+    );
+    assert.match(
+      problemsOf(key, (v) => {
+        v.extension.prompts.executor = 'ABC';
+      }),
+      /prompts\.executor: /,
+    );
+    assert.match(
+      problemsOf(key, (v) => {
+        v.extension.prompts.planner.allowlist = '/opt/x';
+      }),
+      /prompts\.planner\.allowlist: .* is not sha256/,
+    );
+    assert.match(
+      problemsOf(key, (v) => {
+        v.extension.skill['SKILL.md'] = 'f'.repeat(63);
+      }),
+      /skill\.SKILL\.md: /,
+    );
+    assert.match(
+      problemsOf(key, (v) => {
+        v.extension.prompts.files = [];
+      }),
+      /prompts\.files: not an object/,
+    );
   }
 });
 
 test('versions: prompts.files keys are plain relative paths; an absolute path, `..`, a space or an over-long key is refused', () => {
   const hash = 'a'.repeat(64);
-  const key = (k) => problemsOf('sbp-result@1', (v) => { v.extension.prompts.files = { [k]: hash }; });
+  const key = (k) =>
+    problemsOf('sbp-result@1', (v) => {
+      v.extension.prompts.files = { [k]: hash };
+    });
   for (const ok of ['planner.md', 'bash-guard/off.md', 'a/b/c/d.md']) assert.equal(key(ok), '', ok);
-  for (const bad of ['/etc/passwd', '/opt/p.md', '../p.md', 'a/../b.md', './p.md', 'a/./b.md', 'a//b.md', 'a/', 'a b.md', 'C:\\p.md', 'a\\b.md', '~/p.md', `${'a'.repeat(65)}.md`, `${'a/'.repeat(8)}b.md`, '']) {
+  for (const bad of [
+    '/etc/passwd',
+    '/opt/p.md',
+    '../p.md',
+    'a/../b.md',
+    './p.md',
+    'a/./b.md',
+    'a//b.md',
+    'a/',
+    'a b.md',
+    'C:\\p.md',
+    'a\\b.md',
+    '~/p.md',
+    `${'a'.repeat(65)}.md`,
+    `${'a/'.repeat(8)}b.md`,
+    '',
+  ]) {
     assert.match(key(bad), /is not a plain relative path/, JSON.stringify(bad));
   }
   // KEY itself is not loosened: a map elsewhere still refuses a slash.
@@ -172,11 +339,28 @@ test('versions: prompts.files keys are plain relative paths; an absolute path, `
 });
 
 test('versions: program versions are version strings, in both layouts only as the writers produce them', () => {
-  for (const ok of ['1.7.0', '0.1.15-nightly.20261207.5851', 'v22.1.0']) assert.equal(problemsOf('sbp-result@1', (v) => { v.pi = ok; }), '', ok);
+  for (const ok of ['1.7.0', '0.1.15-nightly.20261207.5851', 'v22.1.0'])
+    assert.equal(
+      problemsOf('sbp-result@1', (v) => {
+        v.pi = ok;
+      }),
+      '',
+      ok,
+    );
   for (const bad of ['/opt/bin/pi 1.0', 'user@host', 'https://example.com/1', '', 'a\nb', 'x'.repeat(65), 7]) {
-    assert.match(problemsOf('sbp-result@1', (v) => { v.pi = bad; }), /versions\.pi: /, JSON.stringify(bad));
+    assert.match(
+      problemsOf('sbp-result@1', (v) => {
+        v.pi = bad;
+      }),
+      /versions\.pi: /,
+      JSON.stringify(bad),
+    );
   }
   const old = structuredClone(BASES['sbp-result@1']);
   old.versions.pi = null;
-  assert.match(validateRecord(old).join('\n'), /versions\.pi: null is not str/, 'the combined layout is as strict as before');
+  assert.match(
+    validateRecord(old).join('\n'),
+    /versions\.pi: null is not str/,
+    'the combined layout is as strict as before',
+  );
 });

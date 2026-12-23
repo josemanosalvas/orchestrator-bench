@@ -25,38 +25,52 @@ export function requireDoc(file) {
 /** The section under heading `title`; throws naming the heading and the file when it is not there. */
 export function requireSection(md, title, file) {
   const s = section(md, title);
-  if (s == null) throw new Error(`${file}: no heading "${title}" (a doc check reads that section; restore the heading or change the check)`);
+  if (s == null)
+    throw new Error(
+      `${file}: no heading "${title}" (a doc check reads that section; restore the heading or change the check)`,
+    );
   return s;
 }
 
 /** The table with exactly these header cells; throws naming the header and the file when it is not there. */
 export function requireTable(md, header, file) {
   const t = findTable(md, header);
-  if (!t) throw new Error(`${file}: no table with header | ${header.join(' | ')} | (a doc check reads it; restore the header or change the check)`);
+  if (!t)
+    throw new Error(
+      `${file}: no table with header | ${header.join(' | ')} | (a doc check reads it; restore the header or change the check)`,
+    );
   return t;
 }
 
 /** The text with fenced code blocks blanked out (line count kept), so headings and links inside them are ignored. */
 export function withoutFences(md) {
   let fence = null;
-  return md.split('\n').map((line) => {
-    const m = /^\s*(```+|~~~+)/.exec(line);
-    if (fence) {
-      if (m && m[1][0] === fence[0] && m[1].length >= fence.length) fence = null;
-      return '';
-    }
-    if (m) { fence = m[1]; return ''; }
-    return line;
-  }).join('\n');
+  return md
+    .split('\n')
+    .map((line) => {
+      const m = /^\s*(```+|~~~+)/.exec(line);
+      if (fence) {
+        if (m && m[1][0] === fence[0] && m[1].length >= fence.length) fence = null;
+        return '';
+      }
+      if (m) {
+        fence = m[1];
+        return '';
+      }
+      return line;
+    })
+    .join('\n');
 }
 
 /** Headings outside code fences, as { level, text, line }. */
 export function headings(md) {
   const out = [];
-  withoutFences(md).split('\n').forEach((line, i) => {
-    const m = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
-    if (m) out.push({ level: m[1].length, text: m[2], line: i });
-  });
+  withoutFences(md)
+    .split('\n')
+    .forEach((line, i) => {
+      const m = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+      if (m) out.push({ level: m[1].length, text: m[2], line: i });
+    });
   return out;
 }
 
@@ -67,10 +81,19 @@ export function section(md, title) {
   const i = hs.findIndex((h) => h.text === title);
   if (i === -1) return null;
   const end = hs.slice(i + 1).find((h) => h.level <= hs[i].level);
-  return md.split('\n').slice(hs[i].line + 1, end ? end.line : undefined).join('\n');
+  return md
+    .split('\n')
+    .slice(hs[i].line + 1, end ? end.line : undefined)
+    .join('\n');
 }
 
-const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+const cells = (line) =>
+  line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((c) => c.trim());
 
 /** Every pipe table outside code fences, as { header: [cells], rows: [[cells]] }. */
 export function tables(md) {
@@ -120,11 +143,14 @@ export function anchors(md) {
 /** Inline and reference-definition link targets outside code, as { target, line }. Images included. */
 export function links(md) {
   const out = [];
-  withoutFences(md).split('\n').forEach((raw, i) => {
-    const line = raw.replace(/(`+)[^`]*?\1/g, (s) => ' '.repeat(s.length));
-    for (const m of line.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) out.push({ target: m[1], line: i + 1 });
-    const def = /^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$/.exec(line);
-    if (def) out.push({ target: def[1], line: i + 1 });
-  });
+  withoutFences(md)
+    .split('\n')
+    .forEach((raw, i) => {
+      const line = raw.replace(/(`+)[^`]*?\1/g, (s) => ' '.repeat(s.length));
+      for (const m of line.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g))
+        out.push({ target: m[1], line: i + 1 });
+      const def = /^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$/.exec(line);
+      if (def) out.push({ target: def[1], line: i + 1 });
+    });
   return out;
 }

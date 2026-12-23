@@ -18,7 +18,9 @@ const sha256File = (file) => createHash('sha256').update(readFileSync(file)).dig
 const posix = (p) => p.split(sep).join('/');
 
 function walk(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
+  return readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+    d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)],
+  );
 }
 
 /** { 'fixtures/<id>/<path>': sha256 } for every stimulus file on disk. */
@@ -41,7 +43,12 @@ export function readStimuliManifest(file = STIMULI_FILE) {
 }
 
 export function formatStimuliManifest(hashes) {
-  return Object.keys(hashes).sort().map((k) => `${hashes[k]}  ${k}`).join('\n') + '\n';
+  return (
+    Object.keys(hashes)
+      .sort()
+      .map((k) => `${hashes[k]}  ${k}`)
+      .join('\n') + '\n'
+  );
 }
 
 /** Differences between two { path: hash } maps, as lines naming each changed, added or removed path. */
@@ -64,9 +71,14 @@ export function publishedRecords(resultsDir = RECORDS_DIR) {
 
 /** Everything wrong with the stimuli manifest, as messages ([] when every fixture file matches). */
 export function stimulusProblems({ pinned = readStimuliManifest(), actual = stimulusHashes() } = {}) {
-  if (!pinned) return [`${relative(BENCH_ROOT, STIMULI_FILE)} is missing; record it with \`node harness/scripts/pin-stimuli.mjs --update\`.`];
+  if (!pinned)
+    return [
+      `${relative(BENCH_ROOT, STIMULI_FILE)} is missing; record it with \`node harness/scripts/pin-stimuli.mjs --update\`.`,
+    ];
   const diff = diffHashes(pinned, actual);
   return diff.length
-    ? [`fixture files differ from the stimuli the results in records/fixtures/2026-11-29/ were measured on (${diff.join('; ')}). Editing a fixture's project, prompt, hidden tests, grader, setup, tool or solutions invalidates the published results: restore the files. Only for a deliberate change, with the results to be re-run, record it with \`node harness/scripts/pin-stimuli.mjs --update\`.`]
+    ? [
+        `fixture files differ from the stimuli the results in records/fixtures/2026-11-29/ were measured on (${diff.join('; ')}). Editing a fixture's project, prompt, hidden tests, grader, setup, tool or solutions invalidates the published results: restore the files. Only for a deliberate change, with the results to be re-run, record it with \`node harness/scripts/pin-stimuli.mjs --update\`.`,
+      ]
     : [];
 }

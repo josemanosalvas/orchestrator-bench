@@ -12,8 +12,12 @@ import { cleanEnv } from '../lib/util.mjs';
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'scrub-results.mjs');
 const rec = (extra = {}) => ({
-  schema: 'plan-execute-evals/result@1', run_id: 'bytefmt-base-cc-r1', fixture: 'bytefmt', arm: 'base-cc',
-  started_at: '2026-11-29T16:10:25.130Z', pass: true,
+  schema: 'plan-execute-evals/result@1',
+  run_id: 'bytefmt-base-cc-r1',
+  fixture: 'bytefmt',
+  arm: 'base-cc',
+  started_at: '2026-11-29T16:10:25.130Z',
+  pass: true,
   checks: { scope_allowlist: { pass: true, detail: '3 path(s)' } },
   scope: { touched: ['src/format.js'] },
   runner: { harness: 't3', thread: '80df556e9924', exit: 'done', models_in_log: ['claude-opus-5-5'] },
@@ -51,7 +55,10 @@ test('flags absolute paths, e-mail addresses, UUIDs, local names and long string
   ];
   for (const [extra, why] of cases) {
     const leaks = findLeaks(rec(extra), { names: ['someuser', 'somehost'] });
-    assert.ok(leaks.some((l) => l.why === why), `${JSON.stringify(extra).slice(0, 60)} -> ${why}`);
+    assert.ok(
+      leaks.some((l) => l.why === why),
+      `${JSON.stringify(extra).slice(0, 60)} -> ${why}`,
+    );
   }
 });
 
@@ -62,14 +69,33 @@ test('run-relative paths, ISO times and ratios are not flagged', () => {
 
 test('a local name counts as a whole token only: on a machine whose user is runner, pi-runner.md and the runner block pass', () => {
   const names = ['runner', 'fv-az12-345'];
-  const clean = rec({ touched: ['evals/docs/pi-runner.md', 'test_runner.js', 'runners.md'], ids: { 'bytefmt-base-cc-r1.runner': 1 } });
+  const clean = rec({
+    touched: ['evals/docs/pi-runner.md', 'test_runner.js', 'runners.md'],
+    ids: { 'bytefmt-base-cc-r1.runner': 1 },
+  });
   assert.deepEqual(findLeaks(clean, { names }), []);
-  for (const note of ['/home/runner/x', '/Users/Runner/x', 'C:\\Users\\runner\\x', 'runner@somehost', 'ran on runner.', 'fv-az12-345.local']) {
+  for (const note of [
+    '/home/runner/x',
+    '/Users/Runner/x',
+    'C:\\Users\\runner\\x',
+    'runner@somehost',
+    'ran on runner.',
+    'fv-az12-345.local',
+  ]) {
     const leaks = findLeaks(rec({ note }), { names });
-    assert.ok(leaks.some((l) => l.why === 'local user or host name'), note);
+    assert.ok(
+      leaks.some((l) => l.why === 'local user or host name'),
+      note,
+    );
   }
-  assert.ok(findLeaks(rec({ 'by runner': 1 }), { names }).some((l) => l.why === 'local user or host name'), 'a key with the name in it');
-  assert.ok(findLeaks(rec({ note: 'runner' }), { names }).some((l) => l.why === 'local user or host name'), 'a value that is the name alone');
+  assert.ok(
+    findLeaks(rec({ 'by runner': 1 }), { names }).some((l) => l.why === 'local user or host name'),
+    'a key with the name in it',
+  );
+  assert.ok(
+    findLeaks(rec({ note: 'runner' }), { names }).some((l) => l.why === 'local user or host name'),
+    'a value that is the name alone',
+  );
 });
 
 test('machine names shorter than three characters are ignored', () => {
@@ -90,7 +116,10 @@ test('CLI writes scrubbed records, and refuses to write when a record leaks', ()
   writeFileSync(input, JSON.stringify(rec()) + '\n');
   let r = spawnSync(process.execPath, [SCRIPT, input, '--out', out], { encoding: 'utf8', env: cleanEnv() });
   assert.equal(r.status, 0, r.stderr);
-  const written = readFileSync(out, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  const written = readFileSync(out, 'utf8')
+    .trim()
+    .split('\n')
+    .map((l) => JSON.parse(l));
   assert.equal(written.length, 1);
   assert.equal('thread' in written[0].runner, false);
 

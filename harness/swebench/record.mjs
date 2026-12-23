@@ -52,9 +52,24 @@ export function voidReason(rules, runner = null) {
 }
 
 /** The record's numbers for a patch (collectPatch's stats). */
-const patchBlock = (s) => ({ files: s.files.length, added: s.added, removed: s.removed, bytes: s.bytes, sha256: s.sha256, commits_added: s.commits_added, ...(s.core_dumps_left_out ? { core_dumps_left_out: s.core_dumps_left_out } : {}) });
+const patchBlock = (s) => ({
+  files: s.files.length,
+  added: s.added,
+  removed: s.removed,
+  bytes: s.bytes,
+  sha256: s.sha256,
+  commits_added: s.commits_added,
+  ...(s.core_dumps_left_out ? { core_dumps_left_out: s.core_dumps_left_out } : {}),
+});
 /** The record's fields of a replay (replayPatch). */
-const replayBlock = (r) => ({ reward: r.reward, apply: r.apply, verifier_exit: r.verifier_exit, duration_ms: r.duration_ms, timed_out: r.timed_out, tests: r.tests ?? null });
+const replayBlock = (r) => ({
+  reward: r.reward,
+  apply: r.apply,
+  verifier_exit: r.verifier_exit,
+  duration_ms: r.duration_ms,
+  timed_out: r.timed_out,
+  tests: r.tests ?? null,
+});
 
 /**
  * The record's `before_final_review`: the patch when the final review started
@@ -62,9 +77,23 @@ const replayBlock = (r) => ({ reward: r.reward, apply: r.apply, verifier_exit: r
  * run's own grade is then the grade of both). Null when that patch could not be
  * collected.
  */
-export const beforeFinalReview = ({ stats, replay = null }) => (stats ? { patch: patchBlock(stats), replay: replay && replayBlock(replay) } : null);
+export const beforeFinalReview = ({ stats, replay = null }) =>
+  stats ? { patch: patchBlock(stats), replay: replay && replayBlock(replay) } : null;
 
-export function buildRecord({ manifest, task, sbpCommit, armDef, rep = 1, timing = {}, patchStats, replay, events = null, usage = null, finalText = null, runner = null }) {
+export function buildRecord({
+  manifest,
+  task,
+  sbpCommit,
+  armDef,
+  rep = 1,
+  timing = {},
+  patchStats,
+  replay,
+  events = null,
+  usage = null,
+  finalText = null,
+  runner = null,
+}) {
   const rules = recordRules(events, armDef);
   const started = timing.started_at ? Date.parse(timing.started_at) : null;
   const ended = timing.ended_at ? Date.parse(timing.ended_at) : null;
@@ -73,7 +102,10 @@ export function buildRecord({ manifest, task, sbpCommit, armDef, rep = 1, timing
     schema: SBP_RESULT_SCHEMA,
     run_id: manifest.runId,
     // The converted SWE-rebench tasks are a download, not a checkout: a commit found there would be that of whatever repository the directory sits in.
-    benchmark: { name: BENCHMARK_NAMES[task.source] ?? BENCHMARK_NAMES['swebench-pro'], commit: task.source === 'swe-rebench' ? null : sbpCommit ?? null },
+    benchmark: {
+      name: BENCHMARK_NAMES[task.source] ?? BENCHMARK_NAMES['swebench-pro'],
+      commit: task.source === 'swe-rebench' ? null : (sbpCommit ?? null),
+    },
     task: task.id,
     repo: task.repo,
     hard51: task.hard,

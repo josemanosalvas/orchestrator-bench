@@ -659,7 +659,10 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
 
   const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
   // Ids that name a harness's role instead of a released model. No version is added: the records state none.
-  const ALIASES = { 'gemini-pro-orchestrator-neon': 'Gemini Pro orchestrator', 'gemini-flash-worker-agy': 'Gemini Flash worker' };
+  const ALIASES = {
+    'gemini-pro-orchestrator-neon': 'Gemini Pro orchestrator',
+    'gemini-flash-worker-agy': 'Gemini Flash worker',
+  };
   /** A model id as a short name. An id of another shape stays as it is. */
   OB.modelName = (id) => {
     if (ALIASES[id]) return ALIASES[id];
@@ -673,14 +676,23 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   };
 
   const PROVIDER = { anthropic: 'anthropic', openai: 'openai', 'openai-codex': 'openai', google: 'google' };
-  const PREFIX = [[/^claude-/, 'anthropic'], [/^gpt-/, 'openai'], [/^gemini-/, 'google']];
+  const PREFIX = [
+    [/^claude-/, 'anthropic'],
+    [/^gpt-/, 'openai'],
+    [/^gemini-/, 'google'],
+  ];
   OB.PROVIDERS = { anthropic: 'Anthropic', openai: 'OpenAI', google: 'Google', other: 'Other' };
   /** 'anthropic', 'openai', 'google' or 'other'. The recorded provider can be a harness, so the model id is the fallback. */
   OB.provider = (role) => PROVIDER[role?.provider] ?? PREFIX.find(([re]) => re.test(role?.model ?? ''))?.[1] ?? 'other';
 
   /** The models of a configuration in reading order: { part, model, effort, provider }, planner (or the single model) first. */
   OB.roles = (entry) => {
-    const of = (part, r) => ({ part, model: OB.modelName(r.model), effort: r.thinking ?? '', provider: OB.provider(r) });
+    const of = (part, r) => ({
+      part,
+      model: OB.modelName(r.model),
+      effort: r.thinking ?? '',
+      provider: OB.provider(r),
+    });
     const out = [of('planner', entry.planner)];
     if (entry.mode === 'pair' && entry.executor) out.push(of('executor', entry.executor));
     if (entry.scout) out.push(of('scout', entry.scout));
@@ -688,9 +700,17 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   };
   const roleText = (r) => (r.effort ? `${r.model} ${r.effort}` : r.model);
   /** A configuration as plain text: "Opus 5.5 high → Sonnet 5.5 medium". */
-  OB.label = (entry) => OB.roles(entry).map((r) => (r.part === 'executor' ? ` → ${roleText(r)}` : r.part === 'scout' ? ` + ${roleText(r)} scout` : roleText(r))).join('');
+  OB.label = (entry) =>
+    OB.roles(entry)
+      .map((r) =>
+        r.part === 'executor' ? ` → ${roleText(r)}` : r.part === 'scout' ? ` + ${roleText(r)} scout` : roleText(r),
+      )
+      .join('');
   /** The recorded ids of a configuration whose names on the page are not made from them, or ''. */
-  OB.rawIds = (entry) => { const ids = [entry.planner, entry.executor, entry.scout].filter(Boolean).map((r) => r.model); return ids.some((id) => ALIASES[id]) ? ids.join(' → ') : ''; };
+  OB.rawIds = (entry) => {
+    const ids = [entry.planner, entry.executor, entry.scout].filter(Boolean).map((r) => r.model);
+    return ids.some((id) => ALIASES[id]) ? ids.join(' → ') : '';
+  };
   OB.isPair = (entry) => entry.mode === 'pair' && Boolean(entry.executor);
   /**
    * The Target, the project's logo and the sign of a configuration: a pair is a ring in the planner's colour with a dot in
@@ -698,13 +718,27 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
    */
   OB.TARGET = { ring: 12, stroke: 3.5, dot: 5, single: 8.75 };
   /** The providers that colour its two parts: { ring, dot }. A single model has one colour. */
-  OB.targetColours = (entry) => { const ring = OB.provider(entry.planner); return { ring, dot: OB.isPair(entry) ? OB.provider(entry.executor) : ring }; };
+  OB.targetColours = (entry) => {
+    const ring = OB.provider(entry.planner);
+    return { ring, dot: OB.isPair(entry) ? OB.provider(entry.executor) : ring };
+  };
 
-  const HARNESS = { pi: 'Pi', 'pi-plan-execute': 'Pi', 'claude-code': 'Claude Code', 't3-skill': 'Claude Code + skill', antigravity: 'Antigravity' };
+  const HARNESS = {
+    pi: 'Pi',
+    'pi-plan-execute': 'Pi',
+    'claude-code': 'Claude Code',
+    't3-skill': 'Claude Code + skill',
+    antigravity: 'Antigravity',
+  };
   OB.harness = (entry) => HARNESS[entry.scaffold] ?? entry.scaffold_display ?? entry.scaffold;
 
   // The facts that can tell two rows with one label apart, in the order they are tried.
-  const FACTS = [OB.harness, (e) => e.session?.kind, (e) => e.session?.user?.replace('-', ' '), (e) => OB.fmt.day(e.date)];
+  const FACTS = [
+    OB.harness,
+    (e) => e.session?.kind,
+    (e) => e.session?.user?.replace('-', ' '),
+    (e) => OB.fmt.day(e.date),
+  ];
   /**
    * Map of entry key → the muted note its label needs in this list ('' for none): the harness where it is not the
    * list's usual one, and whatever separates rows whose labels are the same.
@@ -714,7 +748,10 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     for (const e of entries) tally.set(OB.harness(e), (tally.get(OB.harness(e)) ?? 0) + 1);
     const usual = [...tally].sort((a, b) => b[1] - a[1])[0]?.[0];
     const same = new Map();
-    for (const e of entries) { const l = OB.label(e); same.set(l, [...(same.get(l) ?? []), e]); }
+    for (const e of entries) {
+      const l = OB.label(e);
+      same.set(l, [...(same.get(l) ?? []), e]);
+    }
     const notes = new Map();
     for (const group of same.values()) {
       const facts = new Map(group.map((e) => [e, []]));
@@ -736,8 +773,14 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const NONE = '—';
-  const guard = (f) => (v, ...rest) => (v == null || (typeof v === 'number' && !Number.isFinite(v)) ? NONE : f(v, ...rest));
-  const trim = (v, digits) => { const t = (v * 100).toFixed(digits); return Number.isInteger(Number(t)) && (Number(t) === 0 || Number(t) === 100) ? String(Number(t)) : t; };
+  const guard =
+    (f) =>
+    (v, ...rest) =>
+      v == null || (typeof v === 'number' && !Number.isFinite(v)) ? NONE : f(v, ...rest);
+  const trim = (v, digits) => {
+    const t = (v * 100).toFixed(digits);
+    return Number.isInteger(Number(t)) && (Number(t) === 0 || Number(t) === 100) ? String(Number(t)) : t;
+  };
   const sign = (v, text) => (v > 0 ? `+${text}` : v < 0 ? `−${text}` : text);
   OB.fmt = {
     none: NONE,
@@ -750,15 +793,34 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     usd: guard((v) => `$${v.toFixed(v !== 0 && Math.abs(v) < 0.1 ? 3 : 2)}`),
     score: guard((v) => v.toFixed(2)),
     /** A count of tokens to two or three digits: 940, "9.4k", "143k", "1.23M". */
-    tokens: guard((v) => (v < 999.5 ? String(Math.round(v)) : v < 9950 ? `${(v / 1e3).toFixed(1)}k` : v < 999500 ? `${Math.round(v / 1e3)}k` : `${(v / 1e6).toFixed(v < 9.995e6 ? 2 : 1)}M`)),
+    tokens: guard((v) =>
+      v < 999.5
+        ? String(Math.round(v))
+        : v < 9950
+          ? `${(v / 1e3).toFixed(1)}k`
+          : v < 999500
+            ? `${Math.round(v / 1e3)}k`
+            : `${(v / 1e6).toFixed(v < 9.995e6 ? 2 : 1)}M`,
+    ),
     time: guard((v) => {
-      const s = Math.round(v), m = Math.round(v / 60);
+      const s = Math.round(v),
+        m = Math.round(v / 60);
       const two = (n) => String(n).padStart(2, '0');
-      return s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m ${two(s % 60)}s` : `${Math.floor(m / 60)}h ${two(m % 60)}m`;
+      return s < 60
+        ? `${s}s`
+        : s < 3600
+          ? `${Math.floor(s / 60)}m ${two(s % 60)}s`
+          : `${Math.floor(m / 60)}h ${two(m % 60)}m`;
     }),
     /** A signed difference of shares in points: 0.0131 → "+1.3". */
-    points: guard((v, digits = 1) => { const t = Math.abs(v * 100).toFixed(digits); return sign(Number(t) === 0 ? 0 : v, t); }),
-    signedUsd: guard((v) => { const t = OB.fmt.usd(Math.abs(v)); return sign(Number(t.slice(1)) === 0 ? 0 : v, t); }),
+    points: guard((v, digits = 1) => {
+      const t = Math.abs(v * 100).toFixed(digits);
+      return sign(Number(t) === 0 ? 0 : v, t);
+    }),
+    signedUsd: guard((v) => {
+      const t = OB.fmt.usd(Math.abs(v));
+      return sign(Number(t.slice(1)) === 0 ? 0 : v, t);
+    }),
     /** "Dec 22" and "Dec 22, 2026" from an ISO date. */
     day: guard((iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`),
     date: guard((iso) => `${OB.fmt.day(iso)}, ${iso.slice(0, 4)}`),
@@ -774,14 +836,19 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     const mag = 10 ** Math.floor(Math.log10(raw));
     const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw * 0.999);
     const out = [];
-    for (let i = Math.ceil(min / step - 1e-9); i * step <= max + step * 1e-9; i++) out.push(Number((i * step).toPrecision(12)));
+    for (let i = Math.ceil(min / step - 1e-9); i * step <= max + step * 1e-9; i++)
+      out.push(Number((i * step).toPrecision(12)));
     return out;
   };
   /** 1, 2 and 5 times each power of ten inside [min, max]; powers of ten alone when those are more than `count`. */
   OB.logTicks = (min, max, count = 7) => {
     const of = (ks) => {
       const out = [];
-      for (let p = Math.floor(Math.log10(min)); p <= Math.ceil(Math.log10(max)); p++) for (const k of ks) { const v = Number((k * 10 ** p).toPrecision(6)); if (v >= min * 0.9999 && v <= max * 1.0001) out.push(v); }
+      for (let p = Math.floor(Math.log10(min)); p <= Math.ceil(Math.log10(max)); p++)
+        for (const k of ks) {
+          const v = Number((k * 10 ** p).toPrecision(6));
+          if (v >= min * 0.9999 && v <= max * 1.0001) out.push(v);
+        }
       return out;
     };
     const fine = of([1, 2, 5]);
@@ -789,17 +856,29 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     const coarse = of([1]);
     return coarse.length >= 2 ? coarse : fine;
   };
-  const scale = (to, from, ticks) => ([d0, d1], [r0, r1]) => {
-    const a = to(d0), b = to(d1);
-    const f = (v) => (b === a ? (r0 + r1) / 2 : r0 + ((to(v) - a) / (b - a)) * (r1 - r0));
-    f.invert = (p) => from(a + ((p - r0) / (r1 - r0)) * (b - a));
-    f.ticks = (count) => ticks(Math.min(d0, d1), Math.max(d0, d1), count);
-    f.domain = [d0, d1]; f.range = [r0, r1];
-    return f;
-  };
+  const scale =
+    (to, from, ticks) =>
+    ([d0, d1], [r0, r1]) => {
+      const a = to(d0),
+        b = to(d1);
+      const f = (v) => (b === a ? (r0 + r1) / 2 : r0 + ((to(v) - a) / (b - a)) * (r1 - r0));
+      f.invert = (p) => from(a + ((p - r0) / (r1 - r0)) * (b - a));
+      f.ticks = (count) => ticks(Math.min(d0, d1), Math.max(d0, d1), count);
+      f.domain = [d0, d1];
+      f.range = [r0, r1];
+      return f;
+    };
   /** linear([d0, d1], [r0, r1]) → f(value), with f.invert, f.ticks(count), f.domain and f.range. log takes a positive domain. */
-  OB.linear = scale((v) => v, (v) => v, (a, b, n) => OB.niceTicks(a, b, n));
-  OB.log = scale((v) => Math.log10(v), (v) => 10 ** v, (a, b, n) => OB.logTicks(a, b, n));
+  OB.linear = scale(
+    (v) => v,
+    (v) => v,
+    (a, b, n) => OB.niceTicks(a, b, n),
+  );
+  OB.log = scale(
+    (v) => Math.log10(v),
+    (v) => 10 ** v,
+    (a, b, n) => OB.logTicks(a, b, n),
+  );
 
   // ---------------------------------------------------------------- the data, read by suite
 
@@ -808,8 +887,21 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   OB.isPosthoc = (suite) => Boolean(suite.posthoc_subset_of);
   OB.entry = (suite, key) => suite.entries.find((e) => OB.key(e) === key) ?? null;
   /** The task sets of a suite with their entries. They are different tasks, so no list or chart mixes them. */
-  OB.groups = (suite) => suite.task_sets.map((g) => ({ id: g.id, title: g.title ?? '', tasks: g.tasks, judgedUnit: g.judged_unit ?? null, taskIndexes: g.task_indexes, entries: suite.entries.filter((e) => e.task_set === g.id) })).filter((g) => g.entries.length);
-  OB.fullCoverage = (entry) => { const [a, b] = entry.coverage.split('/'); return a === b; };
+  OB.groups = (suite) =>
+    suite.task_sets
+      .map((g) => ({
+        id: g.id,
+        title: g.title ?? '',
+        tasks: g.tasks,
+        judgedUnit: g.judged_unit ?? null,
+        taskIndexes: g.task_indexes,
+        entries: suite.entries.filter((e) => e.task_set === g.id),
+      }))
+      .filter((g) => g.entries.length);
+  OB.fullCoverage = (entry) => {
+    const [a, b] = entry.coverage.split('/');
+    return a === b;
+  };
   /** Whether a row stands before the hairline: ranked, or, in a post-hoc subset where nothing is ranked, run on every task. The others are partial. */
   OB.isPrimary = (suite, entry) => entry.ranked || (OB.isPosthoc(suite) && OB.fullCoverage(entry));
 
@@ -818,11 +910,15 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   /** Whether the partial rows of a suite are hidden. */
   OB.onlyFull = (suite, state) => Boolean(state.full) && OB.canFilter(suite);
 
-  OB.ROLES = [{ value: 'planner', role: 'planner alone', label: 'Planner alone' }, { value: 'executor', role: 'executor alone', label: 'Executor alone' }];
+  OB.ROLES = [
+    { value: 'planner', role: 'planner alone', label: 'Planner alone' },
+    { value: 'executor', role: 'executor alone', label: 'Executor alone' },
+  ];
   /** The comparisons of a suite that have a baseline, as { c, pair, baseline, counted }, counted ones first. `vs` is 'planner', 'executor' or null for both. */
   OB.comparisons = (suite, vs = null) => {
     const role = OB.ROLES.find((r) => r.value === vs)?.role;
-    return suite.comparisons.filter((c) => c.baseline && (!role || c.baseline_role === role))
+    return suite.comparisons
+      .filter((c) => c.baseline && (!role || c.baseline_role === role))
       .map((c) => ({ c, pair: OB.entry(suite, c.pair), baseline: OB.entry(suite, c.baseline), counted: c.pair_ranked }))
       .sort((a, b) => Number(b.counted) - Number(a.counted));
   };
@@ -833,34 +929,87 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
    * A judge score is the one in its task set's judging unit, because units had different judges.
    */
   OB.METRICS = [
-    { value: 'score', label: 'Tests passed', short: 'Tests', of: (e) => e.score, max: 1, best: 'high', format: OB.fmt.pct },
-    { value: 'resolved', label: 'Resolved', of: (e) => e.resolved_rate_tasks?.value, ci: (e) => e.resolved_rate_tasks?.ci95, max: 1, best: 'high', format: OB.fmt.pct },
-    { value: 'judge', label: 'Judge score', short: 'Judges', of: (e) => e.judged_score?.mean, max: 10, best: 'high', format: OB.fmt.score },
-    { value: 'cost', label: 'Cost per task', short: 'Cost', of: (e) => e.cost_per_task_usd, max: null, best: 'low', format: OB.fmt.usd, assumed: (e) => Boolean(e.price_assumed), parts: (e) => OB.splitParts(e, 'cost') },
-    { value: 'tokens', label: 'Tokens', of: (e) => e.tokens?.total, max: null, best: 'low', format: OB.fmt.tokens, parts: (e) => OB.splitParts(e, 'tokens') },
+    {
+      value: 'score',
+      label: 'Tests passed',
+      short: 'Tests',
+      of: (e) => e.score,
+      max: 1,
+      best: 'high',
+      format: OB.fmt.pct,
+    },
+    {
+      value: 'resolved',
+      label: 'Resolved',
+      of: (e) => e.resolved_rate_tasks?.value,
+      ci: (e) => e.resolved_rate_tasks?.ci95,
+      max: 1,
+      best: 'high',
+      format: OB.fmt.pct,
+    },
+    {
+      value: 'judge',
+      label: 'Judge score',
+      short: 'Judges',
+      of: (e) => e.judged_score?.mean,
+      max: 10,
+      best: 'high',
+      format: OB.fmt.score,
+    },
+    {
+      value: 'cost',
+      label: 'Cost per task',
+      short: 'Cost',
+      of: (e) => e.cost_per_task_usd,
+      max: null,
+      best: 'low',
+      format: OB.fmt.usd,
+      assumed: (e) => Boolean(e.price_assumed),
+      parts: (e) => OB.splitParts(e, 'cost'),
+    },
+    {
+      value: 'tokens',
+      label: 'Tokens',
+      of: (e) => e.tokens?.total,
+      max: null,
+      best: 'low',
+      format: OB.fmt.tokens,
+      parts: (e) => OB.splitParts(e, 'tokens'),
+    },
     { value: 'time', label: 'Time', of: (e) => e.wall_clock_s?.median, max: null, best: 'low', format: OB.fmt.time },
   ];
   /** The metrics a suite has a value for. */
   OB.metrics = (suite) => OB.METRICS.filter((m) => suite.entries.some((e) => m.of(e) != null));
   /** A row's value as printed: "~$4.56" where the price is assumed. */
-  OB.valueText = (metric, entry) => { const v = metric.of(entry); return `${v != null && metric.assumed?.(entry) ? '~' : ''}${metric.format(v)}`; };
+  OB.valueText = (metric, entry) => {
+    const v = metric.of(entry);
+    return `${v != null && metric.assumed?.(entry) ? '~' : ''}${metric.format(v)}`;
+  };
   const metricOf = (id) => OB.METRICS.find((m) => m.value === id);
   /** What a suite's quality is read from: its own score, the resolved share, or the judges where every row resolved the same share. */
   OB.qualityMetric = (suite) => {
     const has = OB.metrics(suite).map((m) => m.value);
     if (has.includes('score')) return metricOf('score');
-    const shares = new Set(suite.entries.filter((e) => OB.isPrimary(suite, e)).map((e) => e.resolved_rate_tasks?.value));
+    const shares = new Set(
+      suite.entries.filter((e) => OB.isPrimary(suite, e)).map((e) => e.resolved_rate_tasks?.value),
+    );
     return metricOf(shares.size === 1 && suite.entries.length > 1 && has.includes('judge') ? 'judge' : 'resolved');
   };
   /** The metric a suite opens on: its quality, or the cost where the judges did not score every row of the first view in one unit. */
   OB.defaultMetric = (suite) => {
     const m = OB.qualityMetric(suite);
-    return m.value === 'judge' && suite.entries.some((e) => OB.isPrimary(suite, e) && m.of(e) == null) ? 'cost' : m.value;
+    return m.value === 'judge' && suite.entries.some((e) => OB.isPrimary(suite, e) && m.of(e) == null)
+      ? 'cost'
+      : m.value;
   };
   /** A judging unit in words: "round 2", or '' where its id is only an internal name. */
-  OB.unitName = (unit) => { const round = /\/r(\d+)$/.exec(unit); return round ? `round ${round[1]}` : ''; };
+  OB.unitName = (unit) => {
+    const round = /\/r(\d+)$/.exec(unit);
+    return round ? `round ${round[1]}` : '';
+  };
   /** The unit that a task set's scores are from, where some of these entries were judged in another one only; else ''. */
-  OB.unitNote = (group, entries = group.entries) => (group.judgedUnit && entries.some((e) => e.judged && !e.judged_score) ? OB.unitName(group.judgedUnit) : '');
+  OB.unitNote = (group, entries = group.entries) =>
+    group.judgedUnit && entries.some((e) => e.judged && !e.judged_score) ? OB.unitName(group.judgedUnit) : '';
   /** What an assumed price leaves out, from the row's own flag: "Assumed price, cache write not counted". '' for a listed price. */
   OB.priceNote = (entry) => {
     if (!entry.price_assumed) return '';
@@ -868,11 +1017,15 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     return `Assumed price${missing ? `, ${missing.replace(/_/g, ' ')} not counted` : ''}`;
   };
   /** The metric to show for a state: the reader's choice where the suite has it, else the suite's default. */
-  OB.metric = (suite, chosen) => { const all = OB.metrics(suite); return all.find((m) => m.value === chosen) ?? all.find((m) => m.value === OB.defaultMetric(suite)); };
+  OB.metric = (suite, chosen) => {
+    const all = OB.metrics(suite);
+    return all.find((m) => m.value === chosen) ?? all.find((m) => m.value === OB.defaultMetric(suite));
+  };
 
   /** Orders by a metric: best first, rows without a value last, the data's own order on ties. */
   OB.byMetric = (metric) => (a, b) => {
-    const x = metric.of(a), y = metric.of(b);
+    const x = metric.of(a),
+      y = metric.of(b);
     if (x == null || y == null) return Number(x == null) - Number(y == null);
     return metric.best === 'low' ? x - y : y - x;
   };
@@ -880,7 +1033,10 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   /** The entries of one task set as { primary, partial }: by the metric, and partial coverage by how many tasks it has first. */
   OB.ordered = (suite, entries, metric) => {
     const by = OB.byMetric(metric);
-    return { primary: entries.filter((e) => OB.isPrimary(suite, e)).sort(by), partial: entries.filter((e) => !OB.isPrimary(suite, e)).sort((a, b) => b.tasks - a.tasks || by(a, b)) };
+    return {
+      primary: entries.filter((e) => OB.isPrimary(suite, e)).sort(by),
+      partial: entries.filter((e) => !OB.isPrimary(suite, e)).sort((a, b) => b.tasks - a.tasks || by(a, b)),
+    };
   };
 
   // ---------------------------------------------------------------- store
@@ -890,13 +1046,24 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   /** The state a URL hash describes. Unknown values are dropped; a hash that is only an anchor describes none. */
   OB.parseHash = (hash, data) => {
     const p = new URLSearchParams(hash.includes('=') ? hash.replace(/^#/, '') : '');
-    const known = { suite: data.suites.map((s) => s.id), metric: OB.METRICS.map((m) => m.value), vs: OB.ROLES.map((r) => r.value) };
+    const known = {
+      suite: data.suites.map((s) => s.id),
+      metric: OB.METRICS.map((m) => m.value),
+      vs: OB.ROLES.map((r) => r.value),
+    };
     const pick = (k) => (known[k].includes(p.get(k)) ? p.get(k) : DEFAULTS[k]);
-    return { suite: pick('suite') ?? data.suites[0].id, metric: pick('metric'), vs: pick('vs'), full: p.get('full') === 'true' };
+    return {
+      suite: pick('suite') ?? data.suites[0].id,
+      metric: pick('metric'),
+      vs: pick('vs'),
+      full: p.get('full') === 'true',
+    };
   };
   /** The hash of a state: only what differs from the defaults, and '' for the default view. */
   OB.formatHash = (state, data) => {
-    const p = IN_HASH.filter((k) => state[k] != null && state[k] !== (k === 'suite' ? data.suites[0].id : DEFAULTS[k])).map((k) => `${k}=${encodeURIComponent(state[k])}`);
+    const p = IN_HASH.filter(
+      (k) => state[k] != null && state[k] !== (k === 'suite' ? data.suites[0].id : DEFAULTS[k]),
+    ).map((k) => `${k}=${encodeURIComponent(state[k])}`);
     return p.length ? `#${p.join('&')}` : '';
   };
 
@@ -906,9 +1073,14 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   OB.data = null;
   OB.state = { ...DEFAULTS };
   /** Adds a component: { id, mount(el, ctx), update(state, changed, ctx) }. See start() for what they receive. */
-  OB.register = (component) => { parts.push(component); };
+  OB.register = (component) => {
+    parts.push(component);
+  };
   /** Calls fn(state, changed) after every change. Returns a function that stops it. */
-  OB.on = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+  OB.on = (fn) => {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  };
   /** Changes the state. Components are updated only when a value differs. */
   OB.set = (patch) => {
     const changed = new Set(Object.keys(patch).filter((k) => patch[k] !== OB.state[k]));
@@ -927,7 +1099,8 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
       if (v == null || v === false) continue;
       if (k === 'text') el.textContent = v;
       else if (k === 'on') for (const [type, fn] of Object.entries(v)) el.addEventListener(type, fn);
-      else if (k === 'style' && typeof v === 'object') for (const [p, x] of Object.entries(v)) el.style.setProperty(p, x);
+      else if (k === 'style' && typeof v === 'object')
+        for (const [p, x] of Object.entries(v)) el.style.setProperty(p, x);
       else el.setAttribute(k, v === true ? '' : v);
     }
     for (const c of children.flat(Infinity)) if (c != null && c !== false) el.append(c);
@@ -939,48 +1112,121 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   const { h, s } = OB;
 
   const ICONS = {
-    arrow: 'M1.5 8h12M9.5 4l4 4-4 4', down: 'M4 6.5l4 4 4-4', sort: 'M8 3.5v9M4.5 9L8 12.5 11.5 9',
-    moon: 'M13 9.6A5.6 5.6 0 0 1 6.4 3a5.6 5.6 0 1 0 6.6 6.6z', sun: 'M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM8 1.4v1.4M8 13.2v1.4M1.4 8h1.4M13.2 8h1.4M3.3 3.3l1 1M11.7 11.7l1 1M3.3 12.7l1-1M11.7 4.3l1-1',
+    arrow: 'M1.5 8h12M9.5 4l4 4-4 4',
+    down: 'M4 6.5l4 4 4-4',
+    sort: 'M8 3.5v9M4.5 9L8 12.5 11.5 9',
+    moon: 'M13 9.6A5.6 5.6 0 0 1 6.4 3a5.6 5.6 0 1 0 6.6 6.6z',
+    sun: 'M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM8 1.4v1.4M8 13.2v1.4M1.4 8h1.4M13.2 8h1.4M3.3 3.3l1 1M11.7 11.7l1 1M3.3 12.7l1-1M11.7 4.3l1-1',
   };
-  OB.icon = (name, size = 16) => s('svg', { class: `icon icon-${name}`, viewBox: '0 0 16 16', width: size, height: size, 'aria-hidden': 'true' }, s('path', { d: ICONS[name] }));
+  OB.icon = (name, size = 16) =>
+    s(
+      'svg',
+      { class: `icon icon-${name}`, viewBox: '0 0 16 16', width: size, height: size, 'aria-hidden': 'true' },
+      s('path', { d: ICONS[name] }),
+    );
 
   /**
    * A provider's logo as an <svg> element, for HTML and for SVG alike: mark('google', { size: 14, x, y }), where x and y
    * place its top left corner inside a chart. An unknown provider gets a neutral dot.
    */
-  OB.mark = (provider, { size = 14, x, y } = {}) => (['anthropic', 'openai', 'google'].includes(provider)
-    ? s('svg', { class: 'mark', width: size, height: size, x, y, 'aria-hidden': 'true' }, s('use', { href: `#mark-${provider}` }))
-    : s('svg', { class: 'mark', viewBox: '0 0 14 14', width: size, height: size, x, y, 'aria-hidden': 'true' }, s('circle', { cx: 7, cy: 7, r: 3.5, fill: 'var(--other)' })));
+  OB.mark = (provider, { size = 14, x, y } = {}) =>
+    ['anthropic', 'openai', 'google'].includes(provider)
+      ? s(
+          'svg',
+          { class: 'mark', width: size, height: size, x, y, 'aria-hidden': 'true' },
+          s('use', { href: `#mark-${provider}` }),
+        )
+      : s(
+          'svg',
+          { class: 'mark', viewBox: '0 0 14 14', width: size, height: size, x, y, 'aria-hidden': 'true' },
+          s('circle', { cx: 7, cy: 7, r: 3.5, fill: 'var(--other)' }),
+        );
   /** A configuration's Target as an <svg> element. */
   OB.target = (entry, size = 14) => {
-    const { ring, stroke, dot, single } = OB.TARGET, colour = OB.targetColours(entry), pair = OB.isPair(entry);
-    return s('svg', { class: 'target', viewBox: '0 0 32 32', width: size, height: size, 'aria-hidden': 'true' },
-      pair ? s('circle', { class: `p-${colour.ring}`, cx: 16, cy: 16, r: ring, fill: 'none', stroke: 'var(--c)', 'stroke-width': stroke }) : null,
-      s('circle', { class: `p-${colour.dot}`, cx: 16, cy: 16, r: pair ? dot : single, fill: 'var(--c)' }));
+    const { ring, stroke, dot, single } = OB.TARGET,
+      colour = OB.targetColours(entry),
+      pair = OB.isPair(entry);
+    return s(
+      'svg',
+      { class: 'target', viewBox: '0 0 32 32', width: size, height: size, 'aria-hidden': 'true' },
+      pair
+        ? s('circle', {
+            class: `p-${colour.ring}`,
+            cx: 16,
+            cy: 16,
+            r: ring,
+            fill: 'none',
+            stroke: 'var(--c)',
+            'stroke-width': stroke,
+          })
+        : null,
+      s('circle', { class: `p-${colour.dot}`, cx: 16, cy: 16, r: pair ? dot : single, fill: 'var(--c)' }),
+    );
   };
   /** A configuration's label as nodes: a logo before each model's name, muted efforts and an optional muted note. */
-  OB.pairLabel = (entry, note = '') => h('span', { class: `cfg${OB.roles(entry).length > 1 ? ' two' : ''}` },
-    OB.roles(entry).map((r) => [r.part === 'planner' ? null : ' ', h('span', { class: 'nw' },
-      r.part === 'executor' ? [OB.arrow(), ' '] : r.part === 'scout' ? h('span', { class: 'muted', text: '+ ' }) : null,
-      OB.mark(r.provider), r.model, r.effort || r.part === 'scout' ? h('span', { class: 'muted', text: `${r.effort ? ` ${r.effort}` : ''}${r.part === 'scout' ? ' scout' : ''}` }) : null)]),
-    note ? [' ', h('span', { class: 'note nw', text: note })] : null);
+  OB.pairLabel = (entry, note = '') =>
+    h(
+      'span',
+      { class: `cfg${OB.roles(entry).length > 1 ? ' two' : ''}` },
+      OB.roles(entry).map((r) => [
+        r.part === 'planner' ? null : ' ',
+        h(
+          'span',
+          { class: 'nw' },
+          r.part === 'executor'
+            ? [OB.arrow(), ' ']
+            : r.part === 'scout'
+              ? h('span', { class: 'muted', text: '+ ' })
+              : null,
+          OB.mark(r.provider),
+          r.model,
+          r.effort || r.part === 'scout'
+            ? h('span', {
+                class: 'muted',
+                text: `${r.effort ? ` ${r.effort}` : ''}${r.part === 'scout' ? ' scout' : ''}`,
+              })
+            : null,
+        ),
+      ]),
+      note ? [' ', h('span', { class: 'note nw', text: note })] : null,
+    );
   OB.arrow = () => h('span', { class: 'arrow' }, OB.icon('arrow', 12), h('span', { class: 'sr', text: '→' }));
 
   /** An SVG interval from x1 to x2 at height y, with end caps. */
-  OB.whisker = (x1, x2, y, half = 3) => s('path', { class: 'whisker', d: `M${x1} ${y}H${x2}M${x1} ${y - half}v${2 * half}M${x2} ${y - half}v${2 * half}` });
+  OB.whisker = (x1, x2, y, half = 3) =>
+    s('path', { class: 'whisker', d: `M${x1} ${y}H${x2}M${x1} ${y - half}v${2 * half}M${x2} ${y - half}v${2 * half}` });
 
   /**
    * The switch that leaves only the rows that ran every task: { el, update(shown) }. Every section that lists rows has one,
    * and all of them set the same `state.full`.
    */
   OB.coverageSwitch = () => {
-    const el = h('button', { type: 'button', role: 'switch', class: 'switch', hidden: true, on: { click: () => {
-      // Lists above this one change their height too. The switch stays where the reader pressed it.
-      const { top } = el.getBoundingClientRect();
-      OB.set({ full: !OB.state.full });
-      scrollBy({ top: el.getBoundingClientRect().top - top, behavior: 'instant' });
-    } } }, h('i', { 'aria-hidden': 'true' }), 'Full coverage only');
-    return { el, update: (shown) => { el.hidden = !shown; el.setAttribute('aria-checked', String(OB.state.full)); } };
+    const el = h(
+      'button',
+      {
+        type: 'button',
+        role: 'switch',
+        class: 'switch',
+        hidden: true,
+        on: {
+          click: () => {
+            // Lists above this one change their height too. The switch stays where the reader pressed it.
+            const { top } = el.getBoundingClientRect();
+            OB.set({ full: !OB.state.full });
+            scrollBy({ top: el.getBoundingClientRect().top - top, behavior: 'instant' });
+          },
+        },
+      },
+      h('i', { 'aria-hidden': 'true' }),
+      'Full coverage only',
+    );
+    return {
+      el,
+      update: (shown) => {
+        el.hidden = !shown;
+        el.setAttribute('aria-checked', String(OB.state.full));
+      },
+    };
   };
 
   /** Fades the edges of a sideways scroller that hide more of it. */
@@ -1008,18 +1254,45 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
       for (const b of el.children) b.setAttribute('aria-pressed', String(b.dataset.value === current));
       const on = el.querySelector('[aria-pressed="true"]');
       if (on && el.scrollWidth > el.clientWidth) {
-        const box = el.getBoundingClientRect(), it = on.getBoundingClientRect();
+        const box = el.getBoundingClientRect(),
+          it = on.getBoundingClientRect();
         el.scrollLeft += it.left - box.left - (el.clientWidth - it.width) / 2;
       }
       edges();
     };
     const setOptions = (list) => {
-      el.replaceChildren(...list.map((o) => h('button', { type: 'button', 'data-value': o.value, title: o.title, on: { click: () => { current = o.value; paint(); onChange(o.value); } } },
-        o.label, o.note != null ? [' ', h('span', { class: 'seg-n', text: o.note })] : null)));
+      el.replaceChildren(
+        ...list.map((o) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              'data-value': o.value,
+              title: o.title,
+              on: {
+                click: () => {
+                  current = o.value;
+                  paint();
+                  onChange(o.value);
+                },
+              },
+            },
+            o.label,
+            o.note != null ? [' ', h('span', { class: 'seg-n', text: o.note })] : null,
+          ),
+        ),
+      );
       paint();
     };
     setOptions(options);
-    return { el, set: (v) => { current = v; paint(); }, setOptions };
+    return {
+      el,
+      set: (v) => {
+        current = v;
+        paint();
+      },
+      setOptions,
+    };
   };
 
   // ---------------------------------------------------------------- tooltip
@@ -1027,42 +1300,94 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   const tips = new WeakMap();
   let tipFor = null;
   /** Shows a tooltip while `el` is hovered or focused. `content()` returns a node or { title, sign, sub, rows: [[name, value]], body, note }, where sign is a node before the title and body is nodes. */
-  OB.tip = (el, content) => { tips.set(el, content); el.setAttribute('data-tip', ''); return el; };
+  OB.tip = (el, content) => {
+    tips.set(el, content);
+    el.setAttribute('data-tip', '');
+    return el;
+  };
   /**
    * The tooltip of a configuration, by where it is shown: the metric of a list, 'point' in the chart or 'row' in the
    * table. It names the configuration in full and adds the few values that its place does not print.
    */
   OB.entryTip = (entry, view, metric) => {
-    const f = OB.fmt, m = metricOf, value = (id) => (m(id).of(entry) == null ? null : [m(id).label, OB.valueText(m(id), entry)]);
-    const s = entry.judged_score, other = entry.judged && !s ? entry.judged : null;
-    const judged = s ? ['Judged', [f.plural(s.sets, 'set'), OB.unitName(s.unit)].filter(Boolean).join(', ')] : other ? ['Judge score', `${f.score(other.mean)}, ${OB.unitName(other.unit) || 'other judges'}`] : null;
-    const runs = ['Runs', f.int(entry.runs)], time = ['Time, median', f.time(entry.wall_clock_s?.median)];
+    const f = OB.fmt,
+      m = metricOf,
+      value = (id) => (m(id).of(entry) == null ? null : [m(id).label, OB.valueText(m(id), entry)]);
+    const s = entry.judged_score,
+      other = entry.judged && !s ? entry.judged : null;
+    const judged = s
+      ? ['Judged', [f.plural(s.sets, 'set'), OB.unitName(s.unit)].filter(Boolean).join(', ')]
+      : other
+        ? ['Judge score', `${f.score(other.mean)}, ${OB.unitName(other.unit) || 'other judges'}`]
+        : null;
+    const runs = ['Runs', f.int(entry.runs)],
+      time = ['Time, median', f.time(entry.wall_clock_s?.median)];
     const pair = OB.splitParts(entry, 'cost')?.length > 1;
     const rows = {
-      score: [value('resolved'), value('cost'), runs], resolved: [value('cost'), time, runs], judge: [judged, value('resolved'), value('cost')],
-      cost: [pair ? null : ['Median run', f.usd(entry.median_cost_usd)], pair ? null : runs], tokens: [], time: [value('resolved'), value('cost'), runs],
-      point: [metric && value(metric.value), value('cost'), metric?.value === 'judge' ? judged : null, runs], row: [other && judged],
+      score: [value('resolved'), value('cost'), runs],
+      resolved: [value('cost'), time, runs],
+      judge: [judged, value('resolved'), value('cost')],
+      cost: [pair ? null : ['Median run', f.usd(entry.median_cost_usd)], pair ? null : runs],
+      tokens: [],
+      time: [value('resolved'), value('cost'), runs],
+      point: [metric && value(metric.value), value('cost'), metric?.value === 'judge' ? judged : null, runs],
+      row: [other && judged],
     }[view];
     const raw = OB.rawIds(entry);
     return {
-      title: OB.label(entry), sign: OB.target(entry), sub: [`${OB.harness(entry)} · ${f.date(entry.date)}`, raw],
+      title: OB.label(entry),
+      sign: OB.target(entry),
+      sub: [`${OB.harness(entry)} · ${f.date(entry.date)}`, raw],
       rows: rows.filter((r) => r && r[1] !== NONE),
       body: view === 'tokens' ? OB.tokenTip(entry) : view === 'cost' || view === 'row' ? OB.costTip(entry) : null,
       note: view === 'tokens' ? '' : OB.priceNote(entry),
     };
   };
-  const tipNode = (c) => (c instanceof Node ? c : h('div', null, c.title ? h('div', { class: `tip-t${c.sign ? ' signed' : ''}` }, c.sign, c.title, [c.sub].flat().filter(Boolean).map((text) => h('div', { class: 'note', text }))) : null,
-    c.rows?.length ? h('dl', null, c.rows.map(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])) : null, c.body, c.note ? h('div', { class: 'tip-n', text: c.note }) : null));
+  const tipNode = (c) =>
+    c instanceof Node
+      ? c
+      : h(
+          'div',
+          null,
+          c.title
+            ? h(
+                'div',
+                { class: `tip-t${c.sign ? ' signed' : ''}` },
+                c.sign,
+                c.title,
+                [c.sub]
+                  .flat()
+                  .filter(Boolean)
+                  .map((text) => h('div', { class: 'note', text })),
+              )
+            : null,
+          c.rows?.length
+            ? h(
+                'dl',
+                null,
+                c.rows.map(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]),
+              )
+            : null,
+          c.body,
+          c.note ? h('div', { class: 'tip-n', text: c.note }) : null,
+        );
   const box = () => document.getElementById('tip');
   const place = (x, y, gap) => {
-    const b = box(), { width: w, height: t } = b.getBoundingClientRect(), W = document.documentElement.clientWidth;
+    const b = box(),
+      { width: w, height: t } = b.getBoundingClientRect(),
+      W = document.documentElement.clientWidth;
     b.style.left = `${Math.max(8, Math.min(W - w - 8, x + gap + w > W - 8 && x - gap - w > 8 ? x - gap - w : x + gap))}px`;
     b.style.top = `${Math.max(8, y + gap + t > innerHeight - 8 ? y - gap - t : y + gap)}px`;
   };
   const tipListeners = new Set();
   /** Calls fn(el) when the tooltip moves to another element, and fn(null) when it closes. */
-  OB.onTip = (fn) => { tipListeners.add(fn); return () => tipListeners.delete(fn); };
-  const tipMoved = () => { for (const fn of tipListeners) guarded({ id: 'tooltip' }, 'listener', () => fn(tipFor)); };
+  OB.onTip = (fn) => {
+    tipListeners.add(fn);
+    return () => tipListeners.delete(fn);
+  };
+  const tipMoved = () => {
+    for (const fn of tipListeners) guarded({ id: 'tooltip' }, 'listener', () => fn(tipFor));
+  };
   const showTip = (el, x, y) => {
     if (el !== tipFor) {
       tipFor?.removeAttribute('aria-describedby');
@@ -1091,18 +1416,27 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     document.body.classList.toggle('has-hover', Boolean(key));
     for (const el of document.querySelectorAll('.is-on')) el.classList.remove('is-on');
     if (!key) return;
-    for (const el of document.querySelectorAll('[data-cfg], [data-cfg-in]')) if (el.dataset.cfg === key || el.dataset.cfgIn?.split(' ').includes(key)) el.classList.add('is-on');
+    for (const el of document.querySelectorAll('[data-cfg], [data-cfg-in]'))
+      if (el.dataset.cfg === key || el.dataset.cfgIn?.split(' ').includes(key)) el.classList.add('is-on');
   };
   const pointAt = (target, x, y) => {
-    const el = target.closest?.('[data-tip]'), control = target.closest?.('button, a');
+    const el = target.closest?.('[data-tip]'),
+      control = target.closest?.('button, a');
     // A button inside a row does its own thing: the row lights up, but its tooltip would cover what the button opens.
-    if (el && !(control && el !== control && el.contains(control)) && tips.has(el)) showTip(el, x, y); else hideTip();
+    if (el && !(control && el !== control && el.contains(control)) && tips.has(el)) showTip(el, x, y);
+    else hideTip();
     OB.set({ hover: target.closest?.('[data-cfg]')?.dataset.cfg ?? null });
   };
 
   // ---------------------------------------------------------------- registry
 
-  const guarded = (c, step, fn) => { try { fn(); } catch (error) { console.error(`${c.id}: ${step} failed`, error); } };
+  const guarded = (c, step, fn) => {
+    try {
+      fn();
+    } catch (error) {
+      console.error(`${c.id}: ${step} failed`, error);
+    }
+  };
   /** A section whose component drew nothing is hidden, with its navigation link. */
   const reveal = ({ el }) => {
     const section = el.closest('.sec');
@@ -1116,7 +1450,11 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     for (const m of mounted) guarded(m.component, 'update', () => m.component.update?.(OB.state, changed, m.ctx));
     for (const fn of listeners) guarded({ id: 'listener' }, 'update', () => fn(OB.state, changed));
     if (IN_HASH.some((k) => changed.has(k))) {
-      try { history.replaceState(null, '', OB.formatHash(OB.state, OB.data) || location.pathname + location.search); } catch { /* a sandboxed frame may refuse */ }
+      try {
+        history.replaceState(null, '', OB.formatHash(OB.state, OB.data) || location.pathname + location.search);
+      } catch {
+        /* a sandboxed frame may refuse */
+      }
     }
     if (changed.size > 1 || !changed.has('hover')) mounted.forEach(reveal);
     paintHover();
@@ -1131,13 +1469,26 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     OB.state = { ...DEFAULTS, ...OB.parseHash(location.hash, data) };
     for (const el of document.querySelectorAll('[data-arrow]')) el.replaceWith(OB.arrow());
     const column = document.getElementById('top');
-    const columnWidth = () => { const c = getComputedStyle(column); return column.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); };
+    const columnWidth = () => {
+      const c = getComputedStyle(column);
+      return column.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+    };
     for (const component of parts) {
       const el = document.querySelector(`[data-component="${component.id}"]`);
-      if (!el) { console.error(`${component.id}: no mount point`); continue; }
-      const ctx = { data, controls: el.closest('.sec')?.querySelector('[data-controls]') ?? null, width: () => el.getBoundingClientRect().width || columnWidth() };
+      if (!el) {
+        console.error(`${component.id}: no mount point`);
+        continue;
+      }
+      const ctx = {
+        data,
+        controls: el.closest('.sec')?.querySelector('[data-controls]') ?? null,
+        width: () => el.getBoundingClientRect().width || columnWidth(),
+      };
       const m = { component, el, ctx };
-      guarded(component, 'mount', () => { component.mount(el, ctx); mounted.push(m); });
+      guarded(component, 'mount', () => {
+        component.mount(el, ctx);
+        mounted.push(m);
+      });
       guarded(component, 'update', () => component.update?.(OB.state, new Set(['mount']), ctx));
       reveal(m);
     }
@@ -1147,25 +1498,58 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     // gets pointercancel instead of pointerup, so scrolling opens nothing. The browser aims a tap at the nearest control,
     // which can be a neighbour, so what is under the finger is looked up.
     let input = 'mouse';
-    const leave = () => { hideTip(); OB.set({ hover: null }); };
-    document.addEventListener('pointerdown', (e) => { input = e.pointerType; });
-    document.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') pointAt(document.elementFromPoint(e.clientX, e.clientY) ?? e.target, e.clientX, e.clientY); });
-    document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') { input = e.pointerType; pointAt(e.target, e.clientX, e.clientY); } });
-    document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') leave(); });
-    const beside = (el) => { const r = el.getBoundingClientRect(); return [r.left + Math.min(r.width, 240), r.bottom - 8]; };
+    const leave = () => {
+      hideTip();
+      OB.set({ hover: null });
+    };
+    document.addEventListener('pointerdown', (e) => {
+      input = e.pointerType;
+    });
+    document.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch')
+        pointAt(document.elementFromPoint(e.clientX, e.clientY) ?? e.target, e.clientX, e.clientY);
+    });
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'touch') {
+        input = e.pointerType;
+        pointAt(e.target, e.clientX, e.clientY);
+      }
+    });
+    document.documentElement.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'touch') leave();
+    });
+    const beside = (el) => {
+      const r = el.getBoundingClientRect();
+      return [r.left + Math.min(r.width, 240), r.bottom - 8];
+    };
     document.addEventListener('focusin', (e) => {
       if (!e.target.matches(':focus-visible')) return;
       pointAt(e.target, ...beside(e.target));
     });
-    document.addEventListener('focusout', () => { if (input !== 'touch') leave(); });
-    document.addEventListener('keydown', (e) => { input = 'key'; if (e.key === 'Escape') leave(); }, { capture: true });
+    document.addEventListener('focusout', () => {
+      if (input !== 'touch') leave();
+    });
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        input = 'key';
+        if (e.key === 'Escape') leave();
+      },
+      { capture: true },
+    );
     // A chart that scrolls sideways moves its marks from under a tapped tooltip as the page does.
     // Moving the focus can scroll the page too: the tooltip then follows its element.
-    addEventListener('scroll', (e) => {
-      if (input === 'touch') return leave();
-      const focused = document.activeElement, r = input === 'key' && tipFor?.contains(focused) ? focused.getBoundingClientRect() : null;
-      if (r && r.bottom > 0 && r.top < innerHeight) place(...beside(focused), 14); else if (e.target === document) hideTip();
-    }, { passive: true, capture: true });
+    addEventListener(
+      'scroll',
+      (e) => {
+        if (input === 'touch') return leave();
+        const focused = document.activeElement,
+          r = input === 'key' && tipFor?.contains(focused) ? focused.getBoundingClientRect() : null;
+        if (r && r.bottom > 0 && r.top < innerHeight) place(...beside(focused), 14);
+        else if (e.target === document) hideTip();
+      },
+      { passive: true, capture: true },
+    );
 
     // The hash holds the state, so an in-page link scrolls without replacing it.
     document.addEventListener('click', (e) => {
@@ -1177,12 +1561,17 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
       to.setAttribute('tabindex', '-1');
       to.focus({ preventScroll: true });
     });
-    addEventListener('hashchange', () => { if (!location.hash || location.hash.includes('=')) OB.set(OB.parseHash(location.hash, data)); });
+    addEventListener('hashchange', () => {
+      if (!location.hash || location.hash.includes('=')) OB.set(OB.parseHash(location.hash, data));
+    });
 
     let width = column.clientWidth;
     new ResizeObserver(() => {
       const now = column.clientWidth;
-      if (now !== width) { width = now; refresh(new Set(['width'])); }
+      if (now !== width) {
+        width = now;
+        refresh(new Set(['width']));
+      }
     }).observe(column);
     // Text is as wide as its font, so a part that measures any draws again once the embedded fonts are in.
     Promise.allSettled([...document.fonts].map((face) => face.load())).then(() => refresh(new Set(['fonts', 'width'])));
@@ -1195,11 +1584,20 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   const f = OB.fmt;
   const NAMES = { scout: 'Scout', solo: 'Alone', planner: 'Planner', executor: 'Executor' };
   /** What a planner spends on, in the order it happens. */
-  OB.PLANNER_PHASES = [{ id: 'reading', label: 'reading' }, { id: 'plan', label: 'plan' }, { id: 'review', label: 'review' }];
+  OB.PLANNER_PHASES = [
+    { id: 'reading', label: 'reading' },
+    { id: 'plan', label: 'plan' },
+    { id: 'review', label: 'review' },
+  ];
   /** A phase's share in whole percent. The study states three decimals, and 0.145 is just under a half in binary: the nudge rounds it up. */
   OB.phasePct = (share) => f.pct(share + 1e-9, 0);
   /** The types of token that add up to a run's total. */
-  OB.TOKEN_TYPES = [{ id: 'cache_read', label: 'Cache read' }, { id: 'cache_write', label: 'Cache write' }, { id: 'uncached_input', label: 'Uncached input' }, { id: 'output', label: 'Output' }];
+  OB.TOKEN_TYPES = [
+    { id: 'cache_read', label: 'Cache read' },
+    { id: 'cache_write', label: 'Cache write' },
+    { id: 'uncached_input', label: 'Uncached input' },
+    { id: 'output', label: 'Output' },
+  ];
 
   /**
    * An entry's cost ('cost', in dollars) or tokens ('tokens') by role, in the order the work happens:
@@ -1209,16 +1607,31 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   OB.splitParts = (entry, of) => {
     const total = of === 'cost' ? entry.cost_per_task_usd : entry.tokens?.total;
     if (total == null) return null;
-    const by = of === 'cost' ? entry.cost_split ?? { solo: 1 } : Object.fromEntries(Object.entries(entry.tokens.by_phase).map(([k, t]) => [k, total ? t.total / total : 0]));
+    const by =
+      of === 'cost'
+        ? (entry.cost_split ?? { solo: 1 })
+        : Object.fromEntries(Object.entries(entry.tokens.by_phase).map(([k, t]) => [k, total ? t.total / total : 0]));
     const role = { scout: entry.scout, solo: entry.planner, planner: entry.planner, executor: entry.executor };
     return Object.entries(by).map(([part, share]) => ({
-      part, label: NAMES[part] ?? part, provider: OB.provider(role[part]), value: share * total, share,
-      phases: of === 'cost' && part === 'planner' && entry.planner_phases ? OB.PLANNER_PHASES.map((p) => ({ ...p, share: entry.planner_phases[p.id] })) : null,
+      part,
+      label: NAMES[part] ?? part,
+      provider: OB.provider(role[part]),
+      value: share * total,
+      share,
+      phases:
+        of === 'cost' && part === 'planner' && entry.planner_phases
+          ? OB.PLANNER_PHASES.map((p) => ({ ...p, share: entry.planner_phases[p.id] }))
+          : null,
     }));
   };
   /** The roles that some of these entries divide their cost between, for the key: none where every entry is one model. */
   OB.splitRoles = (entries) => {
-    const used = new Set(entries.flatMap((e) => { const p = OB.splitParts(e, 'cost') ?? []; return p.length > 1 ? p.map((x) => (x.part === 'solo' ? 'planner' : x.part)) : []; }));
+    const used = new Set(
+      entries.flatMap((e) => {
+        const p = OB.splitParts(e, 'cost') ?? [];
+        return p.length > 1 ? p.map((x) => (x.part === 'solo' ? 'planner' : x.part)) : [];
+      }),
+    );
     return used.has('executor') || used.has('scout') ? ['planner', 'executor', 'scout'].filter((k) => used.has(k)) : [];
   };
   /** What a role's tokens were: [{ id, label, value, share }] of the total, or null when a type was not reported. */
@@ -1232,34 +1645,99 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   const { h } = OB;
 
   /** A bar of parts, filling its container: one segment per role. */
-  OB.splitBar = (parts, { width = null } = {}) => h('span', { class: 'sb', role: 'img', 'aria-label': parts.map((p) => `${p.label} ${f.pct(p.share, 0)}`).join(', '), style: width && { width } },
-    parts.filter((p) => p.share > 0).map((p) => h('i', { class: `sb-${p.part} p-${p.provider}`, style: { 'flex-grow': p.share } })));
-  const swatch = (kind, provider) => h('i', { class: `sb-key ${kind}${provider ? ` p-${provider}` : ''}`, 'aria-hidden': 'true' });
+  OB.splitBar = (parts, { width = null } = {}) =>
+    h(
+      'span',
+      {
+        class: 'sb',
+        role: 'img',
+        'aria-label': parts.map((p) => `${p.label} ${f.pct(p.share, 0)}`).join(', '),
+        style: width && { width },
+      },
+      parts
+        .filter((p) => p.share > 0)
+        .map((p) => h('i', { class: `sb-${p.part} p-${p.provider}`, style: { 'flex-grow': p.share } })),
+    );
+  const swatch = (kind, provider) =>
+    h('i', { class: `sb-key ${kind}${provider ? ` p-${provider}` : ''}`, 'aria-hidden': 'true' });
   /** The key of those bars: solid planner, striped executor, dotted scout. */
-  OB.splitKey = (roles) => h('span', { class: 'sb-legend' }, roles.map((k) => h('span', null, swatch(`sb-${k}`), NAMES[k].toLowerCase())));
+  OB.splitKey = (roles) =>
+    h(
+      'span',
+      { class: 'sb-legend' },
+      roles.map((k) => h('span', null, swatch(`sb-${k}`), NAMES[k].toLowerCase())),
+    );
 
   /** A last piece below this share is shorter than its name, which then ends with the strip. */
   const SHORT = 0.15;
   /** What a planner spent its part on: a strip to scale, each name and share under its own piece. `runs` says how many runs that is about, where not all. */
   const phaseStrip = (p, runs) => {
     const spent = p.phases.filter((x) => x.share > 0);
-    return h('dd', { class: `sp-plan p-${p.provider}` },
-      h('span', { class: 'sp-strip', 'aria-hidden': 'true' }, spent.map((x) => h('i', { class: `ph-${x.id}`, style: { 'flex-grow': x.share } }))),
-      h('span', { class: 'sp-names' }, spent.map((x, i) => h('span', { class: i === spent.length - 1 && x.share < SHORT ? 'end' : null, style: { 'flex-basis': `${(100 * x.share).toFixed(1)}%` } }, `${x.label} `, h('b', { text: OB.phasePct(x.share) })))),
-      runs ? h('span', { class: 'sp-runs', text: runs }) : null);
+    return h(
+      'dd',
+      { class: `sp-plan p-${p.provider}` },
+      h(
+        'span',
+        { class: 'sp-strip', 'aria-hidden': 'true' },
+        spent.map((x) => h('i', { class: `ph-${x.id}`, style: { 'flex-grow': x.share } })),
+      ),
+      h(
+        'span',
+        { class: 'sp-names' },
+        spent.map((x, i) =>
+          h(
+            'span',
+            {
+              class: i === spent.length - 1 && x.share < SHORT ? 'end' : null,
+              style: { 'flex-basis': `${(100 * x.share).toFixed(1)}%` },
+            },
+            `${x.label} `,
+            h('b', { text: OB.phasePct(x.share) }),
+          ),
+        ),
+      ),
+      runs ? h('span', { class: 'sp-runs', text: runs }) : null,
+    );
   };
   /** What each model of a configuration cost, and what its planner spent that on. Null for a single model. */
   OB.costTip = (entry) => {
-    const parts = OB.splitParts(entry, 'cost') ?? [], seen = entry.planner_phases?.runs; // Some runs left no record of their calls.
-    return parts.length < 2 ? null : h('dl', { class: 'sp' }, parts.map((p) => [
-      h('dt', null, swatch(`sb-${p.part}`, p.provider), p.label), h('dd', { text: f.usd(p.value) }),
-      p.phases ? phaseStrip(p, seen < entry.runs ? `${f.int(seen)}/${f.int(entry.runs)} runs` : '') : null]));
+    const parts = OB.splitParts(entry, 'cost') ?? [],
+      seen = entry.planner_phases?.runs; // Some runs left no record of their calls.
+    return parts.length < 2
+      ? null
+      : h(
+          'dl',
+          { class: 'sp' },
+          parts.map((p) => [
+            h('dt', null, swatch(`sb-${p.part}`, p.provider), p.label),
+            h('dd', { text: f.usd(p.value) }),
+            p.phases ? phaseStrip(p, seen < entry.runs ? `${f.int(seen)}/${f.int(entry.runs)} runs` : '') : null,
+          ]),
+        );
   };
   /** A configuration's tokens by type, the ones that every run reported. */
   OB.tokenTip = (entry) => {
-    const t = entry.tokens, mix = OB.tokenMix(entry);
-    return t && [mix ? h('span', { class: 'sb sp-mix', 'aria-hidden': 'true' }, mix.map((x) => h('i', { class: `mix-${x.id}`, style: { 'flex-grow': x.share } }))) : null,
-      h('dl', { class: 'sp' }, OB.TOKEN_TYPES.filter((k) => t[k.id] != null).map((k) => [h('dt', null, swatch(`mix-${k.id}`), k.label), h('dd', { text: f.tokens(t[k.id]) })]))];
+    const t = entry.tokens,
+      mix = OB.tokenMix(entry);
+    return (
+      t && [
+        mix
+          ? h(
+              'span',
+              { class: 'sb sp-mix', 'aria-hidden': 'true' },
+              mix.map((x) => h('i', { class: `mix-${x.id}`, style: { 'flex-grow': x.share } })),
+            )
+          : null,
+        h(
+          'dl',
+          { class: 'sp' },
+          OB.TOKEN_TYPES.filter((k) => t[k.id] != null).map((k) => [
+            h('dt', null, swatch(`mix-${k.id}`), k.label),
+            h('dd', { text: f.tokens(t[k.id]) }),
+          ]),
+        ),
+      ]
+    );
   };
 })(globalThis.OB);
 // Header facts, theme toggle, the verdict and the footer.
@@ -1268,7 +1746,11 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   const f = OB.fmt;
 
   /** What a comparison can be won on. */
-  OB.VERDICTS = [{ id: 'resolved', label: 'Tasks resolved' }, { id: 'judged', label: 'Judges' }, { id: 'cost', label: 'Cost' }];
+  OB.VERDICTS = [
+    { id: 'resolved', label: 'Tasks resolved' },
+    { id: 'judged', label: 'Judges' },
+    { id: 'cost', label: 'Cost' },
+  ];
   /** The three measures of a row as { id, pair, single, of }: how many of its comparisons each side wins, by intervals that exclude a tie. */
   const figures = ({ comparisons: of, resolved, judged, cost }) => [
     { id: 'resolved', pair: resolved.higher, single: resolved.lower, of },
@@ -1281,21 +1763,42 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     const judged = rows.map((c) => c.judged[0]?.preference).filter(Boolean);
     return {
       comparisons: rows.length,
-      resolved: { higher: n((c) => c.resolved_rate.excludes_zero && c.resolved_rate.diff > 0), lower: n((c) => c.resolved_rate.excludes_zero && c.resolved_rate.diff < 0) },
-      judged: { comparisons: judged.length, pair_preferred: judged.filter((p) => p.excludes_half && p.pair > 0.5).length, single_preferred: judged.filter((p) => p.excludes_half && p.pair < 0.5).length },
-      cost: { higher_excluding_zero: n((c) => c.cost_usd.excludes_zero && c.cost_usd.diff > 0), lower_excluding_zero: n((c) => c.cost_usd.excludes_zero && c.cost_usd.diff < 0) },
+      resolved: {
+        higher: n((c) => c.resolved_rate.excludes_zero && c.resolved_rate.diff > 0),
+        lower: n((c) => c.resolved_rate.excludes_zero && c.resolved_rate.diff < 0),
+      },
+      judged: {
+        comparisons: judged.length,
+        pair_preferred: judged.filter((p) => p.excludes_half && p.pair > 0.5).length,
+        single_preferred: judged.filter((p) => p.excludes_half && p.pair < 0.5).length,
+      },
+      cost: {
+        higher_excluding_zero: n((c) => c.cost_usd.excludes_zero && c.cost_usd.diff > 0),
+        lower_excluding_zero: n((c) => c.cost_usd.excludes_zero && c.cost_usd.diff < 0),
+      },
     };
   };
   /** The verdict as rows of counts: { id, vs, tag, figures: [{ id, pair, single, of }] }. */
   OB.verdict = (data) => [
     { id: 'planner', vs: 'planner alone', figures: figures(data.summary.planner_alone) },
     { id: 'executor', vs: 'executor alone', figures: figures(data.summary.executor_alone) },
-    { id: 'study', vs: 'planner alone', tag: 'lean prompt · exploratory', figures: figures(countStudy(data.prompt_study.comparisons)) },
+    {
+      id: 'study',
+      vs: 'planner alone',
+      tag: 'lean prompt · exploratory',
+      figures: figures(countStudy(data.prompt_study.comparisons)),
+    },
   ];
   /** The header's facts as [value, name]. */
   OB.facts = (data) => {
     const t = data.totals;
-    return [[f.int(t.counted_runs), 'runs'], [f.int(t.tasks), 'tasks'], [f.int(t.distinct_configurations), 'configurations'], [f.int(t.suites - t.posthoc_subsets), 'suites'], [f.date(data.latest_run_date), 'last run']];
+    return [
+      [f.int(t.counted_runs), 'runs'],
+      [f.int(t.tasks), 'tasks'],
+      [f.int(t.distinct_configurations), 'configurations'],
+      [f.int(t.suites - t.posthoc_subsets), 'suites'],
+      [f.date(data.latest_run_date), 'last run'],
+    ];
   };
   if (typeof document === 'undefined') return;
   const { h } = OB;
@@ -1303,15 +1806,30 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   OB.register({
     id: 'facts',
     mount(el, { data }) {
-      el.append(h('dl', { class: 'facts' }, OB.facts(data).map(([v, k]) => h('div', null, h('dt', { text: k }), h('dd', { text: v })))));
+      el.append(
+        h(
+          'dl',
+          { class: 'facts' },
+          OB.facts(data).map(([v, k]) => h('div', null, h('dt', { text: k }), h('dd', { text: v }))),
+        ),
+      );
       for (const a of document.querySelectorAll('[data-link="repository"]')) a.href = data.repository;
 
-      const root = document.documentElement, button = document.getElementById('theme');
-      const dark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
-      const paint = () => { button.replaceChildren(OB.icon(dark() ? 'sun' : 'moon')); button.setAttribute('aria-label', dark() ? 'Use the light theme' : 'Use the dark theme'); };
+      const root = document.documentElement,
+        button = document.getElementById('theme');
+      const dark = () =>
+        root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      const paint = () => {
+        button.replaceChildren(OB.icon(dark() ? 'sun' : 'moon'));
+        button.setAttribute('aria-label', dark() ? 'Use the light theme' : 'Use the dark theme');
+      };
       button.addEventListener('click', () => {
         root.dataset.theme = dark() ? 'light' : 'dark';
-        try { localStorage.setItem('ob-theme', root.dataset.theme); } catch { /* private mode */ }
+        try {
+          localStorage.setItem('ob-theme', root.dataset.theme);
+        } catch {
+          /* private mode */
+        }
         paint();
       });
       matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
@@ -1323,7 +1841,8 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   const [ring, dot] = ['.logo-ring', '.logo-dot'].map((c) => document.querySelector(c));
   OB.on((state, changed) => {
     if (!changed.has('hover') && !changed.has('suite')) return;
-    const entry = state.hover && OB.entry(OB.suite(OB.data, state.suite), state.hover), colour = entry ? OB.targetColours(entry) : {};
+    const entry = state.hover && OB.entry(OB.suite(OB.data, state.suite), state.hover),
+      colour = entry ? OB.targetColours(entry) : {};
     ring.setAttribute('class', `logo-ring${entry ? ` p-${colour.ring}` : ''}`);
     dot.setAttribute('class', `logo-dot${entry ? ` p-${colour.dot}` : ''}`);
   });
@@ -1334,13 +1853,56 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
       const level = f.pct(data.bootstrap.level, 0);
       const label = (x) => OB.VERDICTS.find((v) => v.id === x.id).label;
       // The pair's wins are the answer to the question above; the rest of the comparisons add up below them.
-      const cell = (x) => OB.tip(h('div', { class: 'v-fig', role: 'group', tabindex: '0', 'aria-label': `${label(x)}: pair ${x.pair}, single ${x.single}, of ${x.of} comparisons` },
-        h('div', { class: 'v-n' }, h('b', { text: x.pair }), h('span', { text: `of ${x.of}` })),
-        h('div', { class: 'v-rest' }, h('span', { text: `single wins ${x.single}` }), h('span', { text: `${x.of - x.pair - x.single} unclear` }))),
-      () => ({ title: label(x), rows: [['Pair', f.int(x.pair)], ['No clear difference', f.int(x.of - x.pair - x.single)], ['Single', f.int(x.single)]], note: `Counts only when the ${level} interval excludes a tie.` }));
-      el.append(h('div', { class: 'v-row v-head', 'aria-hidden': 'true' }, h('span', { text: 'Comparisons the pair wins' }), OB.VERDICTS.map((v) => h('span', { text: v.label }))),
-        ...OB.verdict(data).map((r) => h('div', { class: `v-row v-${r.id}` },
-          h('h2', { class: 'v-h' }, h('span', { text: 'vs ' }), h('span', { class: 'nw', text: r.vs }), r.tag ? h('small', { text: r.tag }) : null), r.figures.map(cell))));
+      const cell = (x) =>
+        OB.tip(
+          h(
+            'div',
+            {
+              class: 'v-fig',
+              role: 'group',
+              tabindex: '0',
+              'aria-label': `${label(x)}: pair ${x.pair}, single ${x.single}, of ${x.of} comparisons`,
+            },
+            h('div', { class: 'v-n' }, h('b', { text: x.pair }), h('span', { text: `of ${x.of}` })),
+            h(
+              'div',
+              { class: 'v-rest' },
+              h('span', { text: `single wins ${x.single}` }),
+              h('span', { text: `${x.of - x.pair - x.single} unclear` }),
+            ),
+          ),
+          () => ({
+            title: label(x),
+            rows: [
+              ['Pair', f.int(x.pair)],
+              ['No clear difference', f.int(x.of - x.pair - x.single)],
+              ['Single', f.int(x.single)],
+            ],
+            note: `Counts only when the ${level} interval excludes a tie.`,
+          }),
+        );
+      el.append(
+        h(
+          'div',
+          { class: 'v-row v-head', 'aria-hidden': 'true' },
+          h('span', { text: 'Comparisons the pair wins' }),
+          OB.VERDICTS.map((v) => h('span', { text: v.label })),
+        ),
+        ...OB.verdict(data).map((r) =>
+          h(
+            'div',
+            { class: `v-row v-${r.id}` },
+            h(
+              'h2',
+              { class: 'v-h' },
+              h('span', { text: 'vs ' }),
+              h('span', { class: 'nw', text: r.vs }),
+              r.tag ? h('small', { text: r.tag }) : null,
+            ),
+            r.figures.map(cell),
+          ),
+        ),
+      );
     },
   });
 
@@ -1348,9 +1910,17 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     id: 'footer',
     mount(el, { data }) {
       const link = (path, text) => h('a', { href: `${data.repository}/blob/main/${path}`, text });
-      el.append(h('div', { class: 'foot-in' },
-        h('span', null, 'Orchestrator-Bench ', h('span', { class: 'mono', text: `v${data.version}` })),
-        link('LICENSE', 'MIT licence'), link('CITATION.cff', 'Cite'), link(data.generated_by, 'Generator'), link('records/README.md', 'Records')));
+      el.append(
+        h(
+          'div',
+          { class: 'foot-in' },
+          h('span', null, 'Orchestrator-Bench ', h('span', { class: 'mono', text: `v${data.version}` })),
+          link('LICENSE', 'MIT licence'),
+          link('CITATION.cff', 'Cite'),
+          link(data.generated_by, 'Generator'),
+          link('records/README.md', 'Records'),
+        ),
+      );
     },
   });
 })(globalThis.OB);
@@ -1361,12 +1931,16 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   /** What a reader should know about a suite before its charts, as short facts. */
   OB.suiteFacts = (data, suite) => {
     const t = suite.entries.map((e) => e.trials_per_task);
-    const lo = Math.min(...t.map((x) => x.min)), hi = Math.max(...t.map((x) => x.max));
+    const lo = Math.min(...t.map((x) => x.min)),
+      hi = Math.max(...t.map((x) => x.max));
     const parent = OB.isPosthoc(suite) ? data.suites.find((s) => s.id === suite.posthoc_subset_of) : null;
     return [
       parent ? `post-hoc subset of ${parent.short}` : null,
-      f.plural(suite.tasks_in_suite, 'task'), f.plural(suite.entries.length, 'configuration'), f.plural(suite.counted_runs, 'run'),
-      `${lo === hi ? lo : `${lo}–${hi}`} ${hi === 1 ? 'trial' : 'trials'}/task`, suite.graded_by ? `graded by ${suite.graded_by}` : null,
+      f.plural(suite.tasks_in_suite, 'task'),
+      f.plural(suite.entries.length, 'configuration'),
+      f.plural(suite.counted_runs, 'run'),
+      `${lo === hi ? lo : `${lo}–${hi}`} ${hi === 1 ? 'trial' : 'trials'}/task`,
+      suite.graded_by ? `graded by ${suite.graded_by}` : null,
     ].filter(Boolean);
   };
   if (typeof document === 'undefined') return;
@@ -1377,10 +1951,22 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     id: 'suites',
     mount(el, { data }) {
       tabs = OB.segmented({
-        label: 'Suite', variant: 'tabs', value: OB.state.suite, onChange: (suite) => OB.set({ suite }),
-        options: data.suites.map((s) => ({ value: s.id, label: s.short, note: s.tasks_in_suite, title: OB.isPosthoc(s) ? 'Post-hoc subset' : null })),
+        label: 'Suite',
+        variant: 'tabs',
+        value: OB.state.suite,
+        onChange: (suite) => OB.set({ suite }),
+        options: data.suites.map((s) => ({
+          value: s.id,
+          label: s.short,
+          note: s.tasks_in_suite,
+          title: OB.isPosthoc(s) ? 'Post-hoc subset' : null,
+        })),
       });
-      for (const s of data.suites) if (OB.isPosthoc(s)) tabs.el.querySelector(`[data-value="${s.id}"]`).append(' ', h('span', { class: 'seg-tag', text: 'post-hoc' }));
+      for (const s of data.suites)
+        if (OB.isPosthoc(s))
+          tabs.el
+            .querySelector(`[data-value="${s.id}"]`)
+            .append(' ', h('span', { class: 'seg-tag', text: 'post-hoc' }));
       facts = h('p', { class: 'suite-facts', 'aria-live': 'polite' });
       el.append(tabs.el);
       named = h('strong', { class: 'print-only' });
@@ -1393,7 +1979,10 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
       if (!changed.has('mount') && !changed.has('suite')) return;
       named.textContent = suite.short;
       facts.replaceChildren(...OB.suiteFacts(data, suite).map((t) => h('span', { text: t })));
-      OB.tip(facts, () => ({ title: suite.title, note: [suite.selection ? `Holds ${suite.selection}.` : null, suite.grading].filter(Boolean).join(' ') }));
+      OB.tip(facts, () => ({
+        title: suite.title,
+        note: [suite.selection ? `Holds ${suite.selection}.` : null, suite.grading].filter(Boolean).join(' '),
+      }));
     },
   });
 })(globalThis.OB);
@@ -1406,63 +1995,124 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
    * and { n, tie } inside it: the published rank for the resolved share, the position by value for the other metrics. A value that rests
    * on an assumed price has no rank and takes none from the others.
    */
-  OB.leaderboard = (suite, metric) => OB.groups(suite).map((g) => {
-    const notes = OB.notes(g.entries);
-    const row = (entry) => ({ entry, key: OB.key(entry), note: notes.get(OB.key(entry)), value: metric.of(entry) ?? null, ci: metric.ci?.(entry) ?? null, rank: null });
-    const { primary, partial } = OB.ordered(suite, g.entries, metric);
-    const rows = primary.map(row), more = partial.map(row);
-    const ranked = rows.filter((r) => r.entry.ranked && r.value != null && !metric.assumed?.(r.entry));
-    for (const r of ranked) {
-      const n = metric.value === 'resolved' ? r.entry.rank : 1 + ranked.filter((x) => OB.byMetric(metric)(x.entry, r.entry) < 0).length;
-      r.rank = { n, tie: false };
-    }
-    for (const r of ranked) r.rank.tie = ranked.some((x) => x !== r && x.rank.n === r.rank.n);
-    return { id: g.id, title: g.title, judgedUnit: g.judgedUnit, rows, more };
-  });
+  OB.leaderboard = (suite, metric) =>
+    OB.groups(suite).map((g) => {
+      const notes = OB.notes(g.entries);
+      const row = (entry) => ({
+        entry,
+        key: OB.key(entry),
+        note: notes.get(OB.key(entry)),
+        value: metric.of(entry) ?? null,
+        ci: metric.ci?.(entry) ?? null,
+        rank: null,
+      });
+      const { primary, partial } = OB.ordered(suite, g.entries, metric);
+      const rows = primary.map(row),
+        more = partial.map(row);
+      const ranked = rows.filter((r) => r.entry.ranked && r.value != null && !metric.assumed?.(r.entry));
+      for (const r of ranked) {
+        const n =
+          metric.value === 'resolved'
+            ? r.entry.rank
+            : 1 + ranked.filter((x) => OB.byMetric(metric)(x.entry, r.entry) < 0).length;
+        r.rank = { n, tie: false };
+      }
+      for (const r of ranked) r.rank.tie = ranked.some((x) => x !== r && x.rank.n === r.rank.n);
+      return { id: g.id, title: g.title, judgedUnit: g.judgedUnit, rows, more };
+    });
   /**
    * The value at the end of the track: the metric's own maximum, or the largest value. A partial row more than twice
    * as long as every full one does not count, or a few runs would flatten the rows that are ranked: its bar is cut.
    */
   OB.barMax = (metric, rows, more = []) => {
-    const values = (list) => list.map((r) => r.value ?? 0), top = Math.max(0, ...values(rows));
+    const values = (list) => list.map((r) => r.value ?? 0),
+      top = Math.max(0, ...values(rows));
     return metric.max ?? (Math.max(top, ...values(more).filter((v) => !top || v <= 2 * top)) || 1);
   };
   /** What stands for the partial rows without a value: "16 not judged · 4 by other judges", or '' for none. */
   OB.missingNote = (metric, rows) => {
-    const entries = rows.filter((r) => r.value == null).map((r) => r.entry), other = metric.value === 'judge' ? entries.filter((e) => e.judged).length : 0, none = entries.length - other;
-    return [none ? `${OB.fmt.int(none)} not ${metric.value === 'judge' ? 'judged' : 'reported'}` : '', other ? `${OB.fmt.int(other)} by other judges` : ''].filter(Boolean).join(' · ');
+    const entries = rows.filter((r) => r.value == null).map((r) => r.entry),
+      other = metric.value === 'judge' ? entries.filter((e) => e.judged).length : 0,
+      none = entries.length - other;
+    return [
+      none ? `${OB.fmt.int(none)} not ${metric.value === 'judge' ? 'judged' : 'reported'}` : '',
+      other ? `${OB.fmt.int(other)} by other judges` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
   };
   if (typeof document === 'undefined') return;
   const { h } = OB;
 
   const bar = (row, metric, max) => {
     const at = (v) => `${(100 * Math.min(1, v / max)).toFixed(2)}%`;
-    const { value: v, ci } = row, parts = metric.parts?.(row.entry);
-    return h('span', { class: `lb-bar${v == null ? ' none' : v > max ? ' cut' : ''}` }, v == null ? null : [
-      // A cut bar keeps its scale: what is past the track is clipped, so a planner's part is as long as its cost.
-      h('span', { class: `lb-fill${parts ? ' split' : ''}`, style: { width: at(v) } }, parts ? OB.splitBar(parts, { width: OB.splitWidth(v, max) }) : null),
-      ci ? h('span', { class: 'lb-ci', style: { left: at(ci[0]), width: `${(100 * (Math.min(1, ci[1] / max) - ci[0] / max)).toFixed(2)}%` } }) : null,
-    ]);
+    const { value: v, ci } = row,
+      parts = metric.parts?.(row.entry);
+    return h(
+      'span',
+      { class: `lb-bar${v == null ? ' none' : v > max ? ' cut' : ''}` },
+      v == null
+        ? null
+        : [
+            // A cut bar keeps its scale: what is past the track is clipped, so a planner's part is as long as its cost.
+            h(
+              'span',
+              { class: `lb-fill${parts ? ' split' : ''}`, style: { width: at(v) } },
+              parts ? OB.splitBar(parts, { width: OB.splitWidth(v, max) }) : null,
+            ),
+            ci
+              ? h('span', {
+                  class: 'lb-ci',
+                  style: { left: at(ci[0]), width: `${(100 * (Math.min(1, ci[1] / max) - ci[0] / max)).toFixed(2)}%` },
+                })
+              : null,
+          ],
+    );
   };
   const line = (row, metric, max, muted) => {
     const { entry, rank } = row;
     const place = rank ? `${rank.tie ? '=' : ''}${rank.n}` : muted || !entry.ranked ? entry.coverage : OB.fmt.none;
-    return OB.tip(h('li', { class: `lb-row p-${OB.provider(entry.planner)}${muted ? ' part' : ''}`, 'data-cfg': row.key, tabindex: '0' },
-      h('span', { class: `lb-rank${rank ? '' : ' cov'}`, text: place }), OB.pairLabel(entry, row.note), bar(row, metric, max),
-      h('span', { class: 'lb-v', text: OB.valueText(metric, entry) }), metric.ci ? h('span', { class: 'lb-i', text: OB.fmt.range(row.ci) }) : null), () => OB.entryTip(entry, metric.value));
+    return OB.tip(
+      h(
+        'li',
+        { class: `lb-row p-${OB.provider(entry.planner)}${muted ? ' part' : ''}`, 'data-cfg': row.key, tabindex: '0' },
+        h('span', { class: `lb-rank${rank ? '' : ' cov'}`, text: place }),
+        OB.pairLabel(entry, row.note),
+        bar(row, metric, max),
+        h('span', { class: 'lb-v', text: OB.valueText(metric, entry) }),
+        metric.ci ? h('span', { class: 'lb-i', text: OB.fmt.range(row.ci) }) : null,
+      ),
+      () => OB.entryTip(entry, metric.value),
+    );
   };
 
   let root, control, coverage, legend, named;
   const draw = (state, data) => {
-    const suite = OB.suite(data, state.suite), metric = OB.metric(suite, state.metric);
+    const suite = OB.suite(data, state.suite),
+      metric = OB.metric(suite, state.metric);
     const groups = OB.leaderboard(suite, metric).map((g) => (OB.onlyFull(suite, state) ? { ...g, more: [] } : g));
-    const list = (rows, muted, max) => h('ol', { class: `lb${muted ? ' lb-more' : ''}${metric.ci ? ' has-ci' : ''}`, 'aria-label': `${suite.short}, ${metric.label}` }, rows.map((r) => line(r, metric, max, muted)));
-    root.replaceChildren(...groups.flatMap((g) => {
-      const max = OB.barMax(metric, g.rows, g.more);
-      const more = g.more.filter((r) => r.value != null), missing = OB.missingNote(metric, g.more);
-      return [g.title ? h('h3', { class: 'group', text: g.title }) : null, list(g.rows, false, max), more.length ? list(more, true, max) : null,
-        missing ? h('p', { class: `lb-missing note${more.length ? '' : ' first'}`, text: missing }) : null].filter(Boolean);
-    }));
+    const list = (rows, muted, max) =>
+      h(
+        'ol',
+        {
+          class: `lb${muted ? ' lb-more' : ''}${metric.ci ? ' has-ci' : ''}`,
+          'aria-label': `${suite.short}, ${metric.label}`,
+        },
+        rows.map((r) => line(r, metric, max, muted)),
+      );
+    root.replaceChildren(
+      ...groups.flatMap((g) => {
+        const max = OB.barMax(metric, g.rows, g.more);
+        const more = g.more.filter((r) => r.value != null),
+          missing = OB.missingNote(metric, g.more);
+        return [
+          g.title ? h('h3', { class: 'group', text: g.title }) : null,
+          list(g.rows, false, max),
+          more.length ? list(more, true, max) : null,
+          missing ? h('p', { class: `lb-missing note${more.length ? '' : ' first'}`, text: missing }) : null,
+        ].filter(Boolean);
+      }),
+    );
     const roles = metric.parts ? OB.splitRoles(groups.flatMap((g) => [...g.rows, ...g.more]).map((r) => r.entry)) : [];
     legend.replaceChildren(...(roles.length ? [OB.splitKey(roles)] : []));
     named.textContent = metric.label;
@@ -1501,12 +2151,36 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
    */
   OB.scatterPanels = (suite, full = false) => {
     const metric = OB.qualityMetric(suite);
-    return OB.groups(suite).map((g) => {
-      const notes = OB.notes(g.entries), { primary, partial } = OB.ordered(suite, g.entries, metric), order = [...primary, ...partial];
-      const points = (full ? primary : g.entries).map((entry) => ({ key: OB.key(entry), entry, note: notes.get(OB.key(entry)), x: entry.cost_per_task_usd, y: metric.of(entry), pair: OB.isPair(entry), primary: OB.isPrimary(suite, entry), provider: OB.targetColours(entry).ring, dot: OB.targetColours(entry).dot, assumed: Boolean(entry.price_assumed), place: order.indexOf(entry) }))
-        .filter((p) => p.x > 0 && p.y != null);
-      return { id: g.id, title: g.title, metric, unit: metric.value === 'judge' ? OB.unitNote(g) : '', points, links: OB.scatterLinks(suite, points) };
-    }).filter((g) => g.points.length > 1);
+    return OB.groups(suite)
+      .map((g) => {
+        const notes = OB.notes(g.entries),
+          { primary, partial } = OB.ordered(suite, g.entries, metric),
+          order = [...primary, ...partial];
+        const points = (full ? primary : g.entries)
+          .map((entry) => ({
+            key: OB.key(entry),
+            entry,
+            note: notes.get(OB.key(entry)),
+            x: entry.cost_per_task_usd,
+            y: metric.of(entry),
+            pair: OB.isPair(entry),
+            primary: OB.isPrimary(suite, entry),
+            provider: OB.targetColours(entry).ring,
+            dot: OB.targetColours(entry).dot,
+            assumed: Boolean(entry.price_assumed),
+            place: order.indexOf(entry),
+          }))
+          .filter((p) => p.x > 0 && p.y != null);
+        return {
+          id: g.id,
+          title: g.title,
+          metric,
+          unit: metric.value === 'judge' ? OB.unitNote(g) : '',
+          points,
+          links: OB.scatterLinks(suite, points),
+        };
+      })
+      .filter((g) => g.points.length > 1);
   };
   /**
    * The lines: { from: the single model's key, to: the pair's key, first, strong }, only where both ends are plotted.
@@ -1515,16 +2189,27 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
    */
   OB.scatterLinks = (suite, points) => {
     const at = new Map(points.map((p) => [p.key, p]));
-    const lines = new Map(OB.comparisons(suite).map((x) => [`${OB.key(x.baseline)} ${OB.key(x.pair)}`, { from: OB.key(x.baseline), to: OB.key(x.pair), counted: x.counted }]));
-    return [...lines.values()].filter((l) => at.has(l.from) && at.has(l.to))
-      .map((l) => { const first = at.get(l.from).primary && at.get(l.to).primary; return { from: l.from, to: l.to, first, strong: first || l.counted }; });
+    const lines = new Map(
+      OB.comparisons(suite).map((x) => [
+        `${OB.key(x.baseline)} ${OB.key(x.pair)}`,
+        { from: OB.key(x.baseline), to: OB.key(x.pair), counted: x.counted },
+      ]),
+    );
+    return [...lines.values()]
+      .filter((l) => at.has(l.from) && at.has(l.to))
+      .map((l) => {
+        const first = at.get(l.from).primary && at.get(l.to).primary;
+        return { from: l.from, to: l.to, first, strong: first || l.counted };
+      });
   };
 
   // ---------------------------------------------------------------- scales
 
   /** The cost axis: the data's range with a tenth more on each side, in log space. */
   OB.costDomain = (values) => {
-    const a = Math.log10(Math.min(...values)), b = Math.log10(Math.max(...values)), pad = Math.max(0.06, (b - a) * 0.1);
+    const a = Math.log10(Math.min(...values)),
+      b = Math.log10(Math.max(...values)),
+      pad = Math.max(0.06, (b - a) * 0.1);
     return [10 ** (a - pad), 10 ** (b + pad)];
   };
   /** Cost ticks: the finest of these ladders that has at most `count` values in the domain. */
@@ -1532,7 +2217,11 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     let out = [];
     for (const ladder of [[1], [1, 3], [1, 2, 5], [1, 1.5, 2, 3, 5, 7], [1, 1.5, 2, 3, 4, 5, 6, 8]]) {
       const ticks = [];
-      for (let p = Math.floor(Math.log10(min)); p <= Math.log10(max); p++) for (const k of ladder) { const v = Number((k * 10 ** p).toPrecision(6)); if (v >= min && v <= max) ticks.push(v); }
+      for (let p = Math.floor(Math.log10(min)); p <= Math.log10(max); p++)
+        for (const k of ladder) {
+          const v = Number((k * 10 ** p).toPrecision(6));
+          if (v >= min && v <= max) ticks.push(v);
+        }
       if (ticks.length > count && out.length > 1) break;
       out = ticks;
     }
@@ -1540,28 +2229,50 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   };
   /** The quality axis: { domain, ticks }, round values around the data, so it does not always start at zero. Never past the metric's own end. */
   OB.qualityAxis = (values, max, count = 5) => {
-    const lo = Math.min(...values), hi = Math.max(...values), span = Math.max(hi - lo, max * 0.02);
-    const to = Math.min(max, lo + span), from = Math.max(0, to - span);
-    const near = OB.niceTicks(from, to, count), step = near.length > 1 ? near[1] - near[0] : span;
+    const lo = Math.min(...values),
+      hi = Math.max(...values),
+      span = Math.max(hi - lo, max * 0.02);
+    const to = Math.min(max, lo + span),
+      from = Math.max(0, to - span);
+    const near = OB.niceTicks(from, to, count),
+      step = near.length > 1 ? near[1] - near[0] : span;
     const round = (v) => Number(v.toPrecision(12));
-    const domain = [round(Math.max(0, Math.floor(from / step + 1e-9) * step)), round(Math.min(max, Math.ceil(to / step - 1e-9) * step))];
+    const domain = [
+      round(Math.max(0, Math.floor(from / step + 1e-9) * step)),
+      round(Math.min(max, Math.ceil(to / step - 1e-9) * step)),
+    ];
     return { domain, ticks: OB.niceTicks(domain[0], domain[1], count + 1) };
   };
 
   // ---------------------------------------------------------------- lines
 
   /** The marks are Targets, smaller for a partial row. `r` in a layout is the mark's outer radius. */
-  const size = (primary) => (primary ? 1 : 0.8), PX = 7 / (OB.TARGET.ring + OB.TARGET.stroke / 2);
+  const size = (primary) => (primary ? 1 : 0.8),
+    PX = 7 / (OB.TARGET.ring + OB.TARGET.stroke / 2);
   const core = (d) => (d.pair ? OB.TARGET.dot : OB.TARGET.single) * PX * size(d.primary);
   const toSegment = (x, y, [x1, y1], [x2, y2]) => {
-    const dx = x2 - x1, dy = y2 - y1, k = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)));
+    const dx = x2 - x1,
+      dy = y2 - y1,
+      k = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1)));
     return Math.hypot(x - x1 - k * dx, y - y1 - k * dy);
   };
   const STEPS = 16;
   /** The curve a → c → b as a polyline, or its two ends when it is straight. */
-  const curve = (a, c, b) => (c ? Array.from({ length: STEPS + 1 }, (_, i) => { const t = i / STEPS, q = (k) => (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * c[k] + t ** 2 * b[k]; return [q(0), q(1)]; }) : [a, b]);
+  const curve = (a, c, b) =>
+    c
+      ? Array.from({ length: STEPS + 1 }, (_, i) => {
+          const t = i / STEPS,
+            q = (k) => (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * c[k] + t ** 2 * b[k];
+          return [q(0), q(1)];
+        })
+      : [a, b];
   /** The marks a line passes under: near its end more room is needed, for the arrowhead. */
-  OB.scatterCovered = (path, others) => others.filter((o) => path.slice(1).some((p, i) => toSegment(o.cx, o.cy, path[i], p) < o.r + 2) || Math.hypot(o.cx - path.at(-1)[0], o.cy - path.at(-1)[1]) < o.r + 5);
+  OB.scatterCovered = (path, others) =>
+    others.filter(
+      (o) =>
+        path.slice(1).some((p, i) => toSegment(o.cx, o.cy, path[i], p) < o.r + 2) ||
+        Math.hypot(o.cx - path.at(-1)[0], o.cy - path.at(-1)[1]) < o.r + 5,
+    );
   /**
    * How a line runs from a single model's dot to a pair's ring: { kind, path, bend, head }. `path` is a polyline, `bend`
    * the control point of a curved line, `head` its last pixels. A line that would pass under another mark is bowed, or
@@ -1569,62 +2280,106 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
    * touch, a 'bridge' is drawn over them from core to core.
    */
   OB.scatterRoute = (from, to, dots, plot) => {
-    const a = [from.cx, from.cy], b = [to.cx, to.cy], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d];
-    const ra = from.r + 1, rb = to.r + 2, room = d - ra - rb, along = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k];
+    const a = [from.cx, from.cy],
+      b = [to.cx, to.cy],
+      d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+      u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d];
+    const ra = from.r + 1,
+      rb = to.r + 2,
+      room = d - ra - rb,
+      along = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k];
     if (room < 6) {
-      const start = core(from), end = d - core(to), mid = (start + end) / 2, half = Math.max(2, (end - start) / 2 + 0.5);
+      const start = core(from),
+        end = d - core(to),
+        mid = (start + end) / 2,
+        half = Math.max(2, (end - start) / 2 + 0.5);
       const path = [along(a, u, mid - half), along(a, u, mid + half)];
       return { kind: 'bridge', path, bend: null, head: path };
     }
-    const others = dots.filter((o) => o !== from && o !== to), angle = Math.atan2(-u[1], -u[0]);
+    const others = dots.filter((o) => o !== from && o !== to),
+      angle = Math.atan2(-u[1], -u[0]);
     let best = null;
-    search: for (const bow of [0, 8, -8, 12, -12, 16, -16, 22, -22, 30, -30, 40, -40]) for (const turn of [0, 25, -25, 50, -50, 70, -70]) {
-      if (Math.abs(bow) > d * 0.22) continue;
-      if (best && best.cost <= Math.abs(bow) / 10) break search;
-      const end = along(b, [Math.cos(angle + turn * Math.PI / 180), Math.sin(angle + turn * Math.PI / 180)], rb);
-      const bend = bow ? [(a[0] + b[0]) / 2 - u[1] * 2 * bow, (a[1] + b[1]) / 2 + u[0] * 2 * bow] : null;
-      const aim = bend ?? end, far = Math.hypot(aim[0] - a[0], aim[1] - a[1]) || 1, start = along(a, [(aim[0] - a[0]) / far, (aim[1] - a[1]) / far], ra);
-      const path = curve(start, bend, end);
-      const outside = path.some((p) => p[1] < plot.top + 3 || p[1] > plot.bottom - 3 || p[0] < plot.left + 2 || p[0] > plot.right - 2);
-      const cost = (outside ? 1e4 : 0) + 100 * OB.scatterCovered(path, others).length + Math.abs(bow) / 10 + Math.abs(turn) / 40;
-      if (!best || cost < best.cost) best = { cost, kind: room < 10 ? 'plain' : 'arrow', path, bend };
-    }
-    const tip = best.path.at(-1), back = best.bend ?? best.path[0], l = Math.hypot(tip[0] - back[0], tip[1] - back[1]) || 1;
-    return { kind: best.kind, path: best.path, bend: best.bend, head: [along(tip, [(back[0] - tip[0]) / l, (back[1] - tip[1]) / l], Math.min(22, l)), tip] };
+    search: for (const bow of [0, 8, -8, 12, -12, 16, -16, 22, -22, 30, -30, 40, -40])
+      for (const turn of [0, 25, -25, 50, -50, 70, -70]) {
+        if (Math.abs(bow) > d * 0.22) continue;
+        if (best && best.cost <= Math.abs(bow) / 10) break search;
+        const end = along(b, [Math.cos(angle + (turn * Math.PI) / 180), Math.sin(angle + (turn * Math.PI) / 180)], rb);
+        const bend = bow ? [(a[0] + b[0]) / 2 - u[1] * 2 * bow, (a[1] + b[1]) / 2 + u[0] * 2 * bow] : null;
+        const aim = bend ?? end,
+          far = Math.hypot(aim[0] - a[0], aim[1] - a[1]) || 1,
+          start = along(a, [(aim[0] - a[0]) / far, (aim[1] - a[1]) / far], ra);
+        const path = curve(start, bend, end);
+        const outside = path.some(
+          (p) => p[1] < plot.top + 3 || p[1] > plot.bottom - 3 || p[0] < plot.left + 2 || p[0] > plot.right - 2,
+        );
+        const cost =
+          (outside ? 1e4 : 0) + 100 * OB.scatterCovered(path, others).length + Math.abs(bow) / 10 + Math.abs(turn) / 40;
+        if (!best || cost < best.cost) best = { cost, kind: room < 10 ? 'plain' : 'arrow', path, bend };
+      }
+    const tip = best.path.at(-1),
+      back = best.bend ?? best.path[0],
+      l = Math.hypot(tip[0] - back[0], tip[1] - back[1]) || 1;
+    return {
+      kind: best.kind,
+      path: best.path,
+      bend: best.bend,
+      head: [along(tip, [(back[0] - tip[0]) / l, (back[1] - tip[1]) / l], Math.min(22, l)), tip],
+    };
   };
 
   /**
    * The area in which a pointer picks each dot: a disc cut where a neighbour is nearer, so the areas never overlap and
    * every mark's centre picks its own row. A list of polygons.
    */
-  OB.scatterHits = (dots, reach = 16) => dots.map((d) => {
-    let shape = Array.from({ length: 24 }, (_, i) => [d.cx + reach * Math.cos(i * Math.PI / 12), d.cy + reach * Math.sin(i * Math.PI / 12)]);
-    for (const o of dots) {
-      if (o === d) continue;
-      const nx = o.cx - d.cx, ny = o.cy - d.cy, side = ([x, y]) => (x - (d.cx + o.cx) / 2) * nx + (y - (d.cy + o.cy) / 2) * ny;
-      shape = shape.flatMap((p, i) => {
-        const q = shape[(i + 1) % shape.length], sp = side(p), sq = side(q), k = sp / (sp - sq);
-        return [...(sp <= 0 ? [p] : []), ...(sp < 0 !== sq < 0 && sp !== sq ? [[p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]] : [])];
-      });
-    }
-    return shape;
-  });
+  OB.scatterHits = (dots, reach = 16) =>
+    dots.map((d) => {
+      let shape = Array.from({ length: 24 }, (_, i) => [
+        d.cx + reach * Math.cos((i * Math.PI) / 12),
+        d.cy + reach * Math.sin((i * Math.PI) / 12),
+      ]);
+      for (const o of dots) {
+        if (o === d) continue;
+        const nx = o.cx - d.cx,
+          ny = o.cy - d.cy,
+          side = ([x, y]) => (x - (d.cx + o.cx) / 2) * nx + (y - (d.cy + o.cy) / 2) * ny;
+        shape = shape.flatMap((p, i) => {
+          const q = shape[(i + 1) % shape.length],
+            sp = side(p),
+            sq = side(q),
+            k = sp / (sp - sq);
+          return [
+            ...(sp <= 0 ? [p] : []),
+            ...(sp < 0 !== sq < 0 && sp !== sq ? [[p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]] : []),
+          ];
+        });
+      }
+      return shape;
+    });
 
   // ---------------------------------------------------------------- labels
 
-  const LINE = 15, MARK = 12, GAP = 6;
+  const LINE = 15,
+    MARK = 12,
+    GAP = 6;
   /**
    * A label as lines of runs, [[{ mark | arrow | text, kind, provider, dx }]], with its size. Stacked, the executor and the note
    * take their own lines. `measure(text, kind)` gives a run's width; kind is 'name', 'quiet' (the name
    * of a partial row), 'effort' or 'note'.
    */
   OB.scatterLabel = (point, stacked, measure) => {
-    const lines = [[]], name = point.primary ? 'name' : 'quiet';
-    const put = (run, width) => { const l = lines.at(-1); l.push({ ...run, dx: l.w ?? 0 }); l.w = (l.w ?? 0) + width; };
+    const lines = [[]],
+      name = point.primary ? 'name' : 'quiet';
+    const put = (run, width) => {
+      const l = lines.at(-1);
+      l.push({ ...run, dx: l.w ?? 0 });
+      l.w = (l.w ?? 0) + width;
+    };
     for (const r of OB.roles(point.entry)) {
       if (r.part !== 'planner') {
-        if (stacked) lines.push([]); else put({ text: '' }, 5);
-        if (r.part === 'executor') put({ arrow: true }, 15); else put({ text: '+', kind: 'effort' }, measure('+', 'effort') + 5);
+        if (stacked) lines.push([]);
+        else put({ text: '' }, 5);
+        if (r.part === 'executor') put({ arrow: true }, 15);
+        else put({ text: '+', kind: 'effort' }, measure('+', 'effort') + 5);
       }
       put({ mark: r.provider }, MARK + 4);
       put({ text: r.model, kind: name, provider: r.provider }, measure(r.model, name));
@@ -1638,16 +2393,31 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
       put({ text: point.note, kind: 'note' }, measure(point.note, 'note') + dx);
       lines.at(-1).at(-1).dx += dx;
     }
-    return { lines: lines.map((l) => [...l].filter((r) => r.text !== '')), widths: lines.map((l) => l.w), w: Math.max(...lines.map((l) => l.w)), h: lines.length * LINE };
+    return {
+      lines: lines.map((l) => [...l].filter((r) => r.text !== '')),
+      widths: lines.map((l) => l.w),
+      w: Math.max(...lines.map((l) => l.w)),
+      h: lines.length * LINE,
+    };
   };
 
-  const hit = (a, b, px = 0, py = px) => a.x < b.x + b.w + px && b.x < a.x + a.w + px && a.y < b.y + b.h + py && b.y < a.y + a.h + py;
+  const hit = (a, b, px = 0, py = px) =>
+    a.x < b.x + b.w + px && b.x < a.x + a.w + px && a.y < b.y + b.h + py && b.y < a.y + a.h + py;
   const fromBox = (b, x, y) => Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h));
   /** Whether the segment a–b passes through a box (Liang–Barsky). */
   const crosses = (b, [x1, y1], [x2, y2]) => {
-    let t0 = 0, t1 = 1;
-    for (const [p, q] of [[x1 - x2, x1 - b.x], [x2 - x1, b.x + b.w - x1], [y1 - y2, y1 - b.y], [y2 - y1, b.y + b.h - y1]]) {
-      if (p === 0) { if (q < 0) return false; } else if (p < 0) t0 = Math.max(t0, q / p); else t1 = Math.min(t1, q / p);
+    let t0 = 0,
+      t1 = 1;
+    for (const [p, q] of [
+      [x1 - x2, x1 - b.x],
+      [x2 - x1, b.x + b.w - x1],
+      [y1 - y2, y1 - b.y],
+      [y2 - y1, b.y + b.h - y1],
+    ]) {
+      if (p === 0) {
+        if (q < 0) return false;
+      } else if (p < 0) t0 = Math.max(t0, q / p);
+      else t1 = Math.min(t1, q / p);
     }
     return t0 < t1;
   };
@@ -1657,34 +2427,66 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   const crossesPath = (b, path) => path.slice(1).some((p, i) => crosses(b, path[i], p));
   /** The hairline from a dot to a label's box: [start, end], by the shortest way or to a `corner`, a point of its edge as shares of its size. */
   const leaderOf = (dot, { x, y, w, h }, corner) => {
-    const to = corner ? [x + w * corner[0] + (corner[0] === 0 ? -5 : corner[0] === 1 ? 5 : 0), y + h * corner[1]] : [Math.max(x - 5, Math.min(dot.cx, x + w + 5)), Math.max(y, Math.min(dot.cy, y + h))], far = Math.hypot(to[0] - dot.cx, to[1] - dot.cy) || 1, k = (dot.r + 1) / far;
+    const to = corner
+        ? [x + w * corner[0] + (corner[0] === 0 ? -5 : corner[0] === 1 ? 5 : 0), y + h * corner[1]]
+        : [Math.max(x - 5, Math.min(dot.cx, x + w + 5)), Math.max(y, Math.min(dot.cy, y + h))],
+      far = Math.hypot(to[0] - dot.cx, to[1] - dot.cy) || 1,
+      k = (dot.r + 1) / far;
     return [[dot.cx + (to[0] - dot.cx) * k, dot.cy + (to[1] - dot.cy) * k], to];
   };
-  const CORNERS = [[0, 0], [0.25, 0], [0.5, 0], [0.75, 0], [1, 0], [0, 0.5], [1, 0.5], [0, 1], [0.25, 1], [0.5, 1], [0.75, 1], [1, 1]];
+  const CORNERS = [
+    [0, 0],
+    [0.25, 0],
+    [0.5, 0],
+    [0.75, 0],
+    [1, 0],
+    [0, 0.5],
+    [1, 0.5],
+    [0, 1],
+    [0.25, 1],
+    [0.5, 1],
+    [0.75, 1],
+    [1, 1],
+  ];
   /**
    * Every free place for a dot's label, each with a cost: beside the dot is best, far away or across a line is worse. A
    * place away from its dot, or about as near to another one, has a leader, and is left out where that has no room.
    */
   const places = (dot, dots, lines, plot) => {
-    const out = [], others = dots.filter((d) => d !== dot);
+    const out = [],
+      others = dots.filter((d) => d !== dot);
     /** Adds a place if it is free, with its cost. */
     const consider = (form, f, extra, [x, y, k, align], corner) => {
-      const { w, h } = form, box = { x, y, w, h };
+      const { w, h } = form,
+        box = { x, y, w, h };
       if (x < plot.left + 4 || x + w > plot.right - 2 || y < plot.top + 2 || y + h > plot.bottom - 2) return;
       if (dots.some((d) => hit(box, { x: d.cx - d.r, y: d.cy - d.r, w: 2 * d.r, h: 2 * d.r }, 3, 1))) return;
-      const own = fromBox(box, dot.cx, dot.cy), unclear = others.some((d) => fromBox(box, d.cx, d.cy) < own + 4);
+      const own = fromBox(box, dot.cx, dot.cy),
+        unclear = others.some((d) => fromBox(box, d.cx, d.cy) < own + 4);
       if (unclear && own < dot.r + 12) return;
       // The page's colour around a label's text would cut a line in two, so no label stands on a first-view line.
-      if (lines.some((l) => l.first && hit(box, l.bounds) && crossesPath({ x: x - 3, y: y + 1, w: w + 6, h: h - 2 }, l.path))) return;
+      if (
+        lines.some(
+          (l) => l.first && hit(box, l.bounds) && crossesPath({ x: x - 3, y: y + 1, w: w + 6, h: h - 2 }, l.path),
+        )
+      )
+        return;
       const leader = unclear || own > dot.r + 11 ? leaderOf(dot, box, corner) : null;
       if (corner && (!leader || crosses(box, ...leader))) return;
       if (leader && others.some((d) => toSegment(d.cx, d.cy, ...leader) < d.r + 2)) return;
       // Right beside another first-view mark a label reads as that mark's, leader or not.
-      let cost = k + extra + 1.2 * f + (corner ? 2 + Math.hypot(leader[1][0] - leader[0][0], leader[1][1] - leader[0][1]) / 6 : 0) + (unclear ? 4 : 0) + (unclear && others.some((d) => d.primary && fromBox(box, d.cx, d.cy) < d.r + 10) ? 12 : 0);
+      let cost =
+        k +
+        extra +
+        1.2 * f +
+        (corner ? 2 + Math.hypot(leader[1][0] - leader[0][0], leader[1][1] - leader[0][1]) / 6 : 0) +
+        (unclear ? 4 : 0) +
+        (unclear && others.some((d) => d.primary && fromBox(box, d.cx, d.cy) < d.r + 10) ? 12 : 0);
       if (cost >= dot.weight) return;
       for (const l of lines) {
         // A leader over a line of the first view would read as a branch of it: only where the label has no other place.
-        if (leader && l.strong && l.path.some((p, i) => i && meet(leader[0], leader[1], l.path[i - 1], p))) cost += l.first ? 40 : 2.5;
+        if (leader && l.strong && l.path.some((p, i) => i && meet(leader[0], leader[1], l.path[i - 1], p)))
+          cost += l.first ? 40 : 2.5;
         if (leader && l.strong && toSegment(...l.path.at(-1), ...leader) < 6) cost += 3;
         if (!hit(box, l.bounds)) continue;
         if (crossesPath(box, l.path)) cost += l.strong ? 3 : 1;
@@ -1694,57 +2496,124 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     };
     dot.forms.forEach((form, f) => {
       const { w, h } = form;
-      for (const [far, extra] of [[0, 0], [7, 2.5], [15, 4.5], [26, 6], [40, 7.5], [58, 9.5], [80, 12]]) {
+      for (const [far, extra] of [
+        [0, 0],
+        [7, 2.5],
+        [15, 4.5],
+        [26, 6],
+        [40, 7.5],
+        [58, 9.5],
+        [80, 12],
+      ]) {
         if (extra >= dot.weight) break;
-        const g = dot.r + GAP + far, spots = [];
-        for (const [k, dy] of [[0, 0], [1.2, -0.34], [1.3, 0.34]]) spots.push([dot.cx + g, dot.cy - h / 2 + dy * h, k, 'start'], [dot.cx - g - w, dot.cy - h / 2 + dy * h, k + 0.6, 'end']);
-        for (const [k, slide] of [[0, 0.5], [0.4, 0.25], [0.5, 0.75], [0.6, 0], [0.7, 1]]) {
-          const x = dot.cx - w * slide + (slide === 0 ? -dot.r : slide === 1 ? dot.r : 0), side = slide < 0.4 ? 'start' : slide > 0.6 ? 'end' : 'middle';
+        const g = dot.r + GAP + far,
+          spots = [];
+        for (const [k, dy] of [
+          [0, 0],
+          [1.2, -0.34],
+          [1.3, 0.34],
+        ])
+          spots.push(
+            [dot.cx + g, dot.cy - h / 2 + dy * h, k, 'start'],
+            [dot.cx - g - w, dot.cy - h / 2 + dy * h, k + 0.6, 'end'],
+          );
+        for (const [k, slide] of [
+          [0, 0.5],
+          [0.4, 0.25],
+          [0.5, 0.75],
+          [0.6, 0],
+          [0.7, 1],
+        ]) {
+          const x = dot.cx - w * slide + (slide === 0 ? -dot.r : slide === 1 ? dot.r : 0),
+            side = slide < 0.4 ? 'start' : slide > 0.6 ? 'end' : 'middle';
           spots.push([x, dot.cy - g - h + 2, k + 0.8, side], [x, dot.cy + g - 2, k + 0.9, side]);
         }
-        if (far) for (const deg of [25, 45, 65]) {
-          const gx = g * Math.cos(deg * Math.PI / 180), gy = g * Math.sin(deg * Math.PI / 180);
-          for (const up of [1, 0]) { const y = up ? dot.cy - gy - h : dot.cy + gy; spots.push([dot.cx + gx, y, 0.9, 'start'], [dot.cx - gx - w, y, 1.2, 'end']); }
-        }
+        if (far)
+          for (const deg of [25, 45, 65]) {
+            const gx = g * Math.cos((deg * Math.PI) / 180),
+              gy = g * Math.sin((deg * Math.PI) / 180);
+            for (const up of [1, 0]) {
+              const y = up ? dot.cy - gy - h : dot.cy + gy;
+              spots.push([dot.cx + gx, y, 0.9, 'start'], [dot.cx - gx - w, y, 1.2, 'end']);
+            }
+          }
         for (const spot of spots) consider(form, f, extra, spot);
       }
     });
     // The best row is never without its label: any free place in the plot will do, the nearest first.
-    if (dot.first && !out.length) dot.forms.forEach((form, f) => {
-      for (let y = plot.top + 2; y + form.h <= plot.bottom - 2; y += 5) for (let x = plot.left + 4; x + form.w <= plot.right - 2; x += 8) for (const corner of [null, ...CORNERS]) {
-        consider(form, f, 12, [x, y, fromBox({ ...form, x, y }, dot.cx, dot.cy) / 6, corner?.[0] > 0.5 ? 'end' : 'start'], corner);
-      }
-    });
+    if (dot.first && !out.length)
+      dot.forms.forEach((form, f) => {
+        for (let y = plot.top + 2; y + form.h <= plot.bottom - 2; y += 5)
+          for (let x = plot.left + 4; x + form.w <= plot.right - 2; x += 8)
+            for (const corner of [null, ...CORNERS]) {
+              consider(
+                form,
+                f,
+                12,
+                [x, y, fromBox({ ...form, x, y }, dot.cx, dot.cy) / 6, corner?.[0] > 0.5 ? 'end' : 'start'],
+                corner,
+              );
+            }
+      });
     return out.sort((a, b) => a.cost - b.cost);
   };
-  const clashes = (p, q) => hit(p, q, 16, 4) || (p.leader && crosses({ x: q.x - 3, y: q.y, w: q.w + 6, h: q.h }, ...p.leader)) || (q.leader && crosses({ x: p.x - 3, y: p.y, w: p.w + 6, h: p.h }, ...q.leader))
-    || (p.leader && q.leader && meet(...p.leader, ...q.leader));
+  const clashes = (p, q) =>
+    hit(p, q, 16, 4) ||
+    (p.leader && crosses({ x: q.x - 3, y: q.y, w: q.w + 6, h: q.h }, ...p.leader)) ||
+    (q.leader && crosses({ x: p.x - 3, y: p.y, w: p.w + 6, h: p.h }, ...q.leader)) ||
+    (p.leader && q.leader && meet(...p.leader, ...q.leader));
   /**
    * Places labels so that none covers another or a dot. `dots`: [{ cx, cy, r, weight, forms }], where weight is what
    * leaving the label out costs, and a dot that has a `label` keeps it; `lines`: [{ path, head, strong }]. Returns a box or null for each dot. A label may push
    * others out when the whole gets better, which is repeated until nothing improves.
    */
   OB.placeLabels = (dots, routes, plot) => {
-    const lines = routes.map((l) => { const [xs, ys] = [0, 1].map((k) => l.path.map((p) => p[k])), x = Math.min(...xs) - 6, y = Math.min(...ys) - 3; return { ...l, bounds: { x, y, w: Math.max(...xs) + 6 - x, h: Math.max(...ys) + 3 - y } }; });
+    const lines = routes.map((l) => {
+      const [xs, ys] = [0, 1].map((k) => l.path.map((p) => p[k])),
+        x = Math.min(...xs) - 6,
+        y = Math.min(...ys) - 3;
+      return { ...l, bounds: { x, y, w: Math.max(...xs) + 6 - x, h: Math.max(...ys) + 3 - y } };
+    });
     let count = 0;
-    const options = dots.map((d) => (d.label ? [d.label] : places(d, dots, lines, plot)).filter((p) => p.cost < d.weight).slice(0, 160).map((p) => ({ ...p, id: count++ })));
+    const options = dots.map((d) =>
+      (d.label ? [d.label] : places(d, dots, lines, plot))
+        .filter((p) => p.cost < d.weight)
+        .slice(0, 160)
+        .map((p) => ({ ...p, id: count++ })),
+    );
     // Each pair of places is compared many times.
-    const known = new Int8Array(count * count), clash = (p, q) => { const i = p.id * count + q.id; return (known[i] ||= clashes(p, q) ? 1 : -1) > 0; };
-    const cost = (at, i) => at[i]?.cost ?? dots[i].weight, price = (at) => at.reduce((n, _, i) => n + cost(at, i), 0);
+    const known = new Int8Array(count * count),
+      clash = (p, q) => {
+        const i = p.id * count + q.id;
+        return (known[i] ||= clashes(p, q) ? 1 : -1) > 0;
+      };
+    const cost = (at, i) => at[i]?.cost ?? dots[i].weight,
+      price = (at) => at.reduce((n, _, i) => n + cost(at, i), 0);
     const free = (at, i, p) => at.every((q, j) => j === i || !q || !clash(p, q));
-    const order = dots.map((_, i) => i).sort((a, b) => dots[b].weight - dots[a].weight || options[a].length - options[b].length);
-    const fill = (at) => { for (const i of order) if (!at[i]) at[i] = options[i].find((p) => free(at, i, p)) ?? null; return at; };
+    const order = dots
+      .map((_, i) => i)
+      .sort((a, b) => dots[b].weight - dots[a].weight || options[a].length - options[b].length);
+    const fill = (at) => {
+      for (const i of order) if (!at[i]) at[i] = options[i].find((p) => free(at, i, p)) ?? null;
+      return at;
+    };
     let best = fill(dots.map(() => null));
     for (let round = 0, better = true; better && round < 12; round++) {
       better = false;
       for (const i of order) {
         for (const p of options[i]) {
           // Moving this label cannot gain more than the others would at their best places.
-          const gain = order.reduce((n, j) => n + (j === i ? 0 : cost(best, j) - Math.min(dots[j].weight, options[j][0]?.cost ?? Infinity)), 0);
+          const gain = order.reduce(
+            (n, j) => n + (j === i ? 0 : cost(best, j) - Math.min(dots[j].weight, options[j][0]?.cost ?? Infinity)),
+            0,
+          );
           if (p.cost - cost(best, i) >= gain) break;
           if (p === best[i]) continue;
           const next = fill(best.map((q, j) => (j === i ? p : q && clash(p, q) ? null : q)));
-          if (price(next) < price(best) - 1e-9) { best = next; better = true; }
+          if (price(next) < price(best) - 1e-9) {
+            best = next;
+            better = true;
+          }
         }
       }
     }
@@ -1759,51 +2628,117 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     const by = [...dots].sort((a, b) => a.cx - b.cx || a.cy - b.cy);
     for (let round = 0; round < 40; round++) {
       let moved = false;
-      for (let i = 0; i < by.length; i++) for (let j = i + 1; j < by.length; j++) {
-        const a = by[i], b = by[j], near = 5 - Math.hypot(b.cx - a.cx, b.cy - a.cy);
-        if (near <= 0.01) continue;
-        a.cx = Math.max(plot.left + a.r, a.cx - near / 2 - 0.05); b.cx = Math.min(plot.right - b.r, b.cx + near / 2 + 0.05); moved = true;
-      }
+      for (let i = 0; i < by.length; i++)
+        for (let j = i + 1; j < by.length; j++) {
+          const a = by[i],
+            b = by[j],
+            near = 5 - Math.hypot(b.cx - a.cx, b.cy - a.cy);
+          if (near <= 0.01) continue;
+          a.cx = Math.max(plot.left + a.r, a.cx - near / 2 - 0.05);
+          b.cx = Math.min(plot.right - b.r, b.cx + near / 2 + 0.05);
+          moved = true;
+        }
       if (!moved) return;
     }
   };
   /** A panel in pixels, its plot starting at `left`: { width, height, plot, x, y, xTicks, yTicks, dots, lines }. Each dot carries its label's box in `label`, or null, and its pointer area in `area`. */
   OB.scatterLayout = (panel, width, measure = roughly, left = 58) => {
-    const narrow = width < 420, height = width < 600 ? 372 : 452;
+    const narrow = width < 420,
+      height = width < 600 ? 372 : 452;
     const plot = { left, right: width - 1, top: 26, bottom: height - 46 };
-    const quality = OB.qualityAxis(panel.points.map((p) => p.y), panel.metric.max, width < 600 ? 4 : 5);
+    const quality = OB.qualityAxis(
+      panel.points.map((p) => p.y),
+      panel.metric.max,
+      width < 600 ? 4 : 5,
+    );
     // The scale stops short of the frame, so a point at the metric's end is not cut by it.
-    const y = OB.linear(quality.domain, [plot.bottom - (quality.domain[0] === 0 ? 0 : 14), plot.top + (narrow ? 24 : 32)]);
-    const domain = OB.costDomain(panel.points.map((p) => p.x)), x = OB.log(domain, [plot.left, plot.right]);
+    const y = OB.linear(quality.domain, [
+      plot.bottom - (quality.domain[0] === 0 ? 0 : 14),
+      plot.top + (narrow ? 24 : 32),
+    ]);
+    const domain = OB.costDomain(panel.points.map((p) => p.x)),
+      x = OB.log(domain, [plot.left, plot.right]);
     const linked = new Set(panel.links.filter((l) => l.strong).flatMap((l) => [l.from, l.to]));
     const dots = panel.points.map((p) => ({ ...p, cx: x(p.x), cy: y(p.y), r: (p.pair ? 7 : 5) * size(p.primary) }));
     spread(dots, plot);
     const at = new Map(dots.map((d) => [d.key, d]));
-    const lines = panel.links.map((l) => { const from = at.get(l.from), to = at.get(l.to); return { ...l, provider: to.provider, ...OB.scatterRoute(from, to, dots, plot) }; });
-    OB.scatterHits(dots).forEach((area, i) => { dots[i].area = area; });
-    for (const d of dots) { const wide = OB.scatterLabel(d, false, measure), tall = OB.scatterLabel(d, true, measure); d.forms = wide.h === tall.h ? [wide] : narrow ? [tall, wide] : [wide, tall]; }
+    const lines = panel.links.map((l) => {
+      const from = at.get(l.from),
+        to = at.get(l.to);
+      return { ...l, provider: to.provider, ...OB.scatterRoute(from, to, dots, plot) };
+    });
+    OB.scatterHits(dots).forEach((area, i) => {
+      dots[i].area = area;
+    });
+    for (const d of dots) {
+      const wide = OB.scatterLabel(d, false, measure),
+        tall = OB.scatterLabel(d, true, measure);
+      d.forms = wide.h === tall.h ? [wide] : narrow ? [tall, wide] : [wide, tall];
+    }
     // The first view's labels are placed as if the others had none, so those that appear on hover move nothing. A partial row's
     // label is worth its place only where it is free, more so when a ranked pair is compared with it or when nothing
     // else would name its provider.
-    const named = new Set(OB.scatterProviders(panel.points).map((id) => dots.filter((d) => d.provider === id || d.dot === id).sort((a, b) => Number(b.primary) - Number(a.primary) || Number(a.pair) - Number(b.pair) || Number(linked.has(b.key)) - Number(linked.has(a.key)))[0].key));
+    const named = new Set(
+      OB.scatterProviders(panel.points).map(
+        (id) =>
+          dots
+            .filter((d) => d.provider === id || d.dot === id)
+            .sort(
+              (a, b) =>
+                Number(b.primary) - Number(a.primary) ||
+                Number(a.pair) - Number(b.pair) ||
+                Number(linked.has(b.key)) - Number(linked.has(a.key)),
+            )[0].key,
+      ),
+    );
     // The best row always has its label, wherever there is room, and a better one goes before a worse one.
     const top = Math.min(...dots.filter((d) => d.primary).map((d) => d.place));
     for (const d of dots) d.first = d.primary && d.place === top;
     const worth = (d) => (d.first ? 1000 : 100 + Math.max(0, 20 - d.place));
-    const put = (weight, routes) => OB.placeLabels(dots.map((d) => ({ ...d, weight: weight(d) })), routes, plot).forEach((box, i) => { dots[i].label = box; });
-    put((d) => (d.primary ? worth(d) : 0), lines.filter((l) => l.strong));
-    if (dots.some((d) => !d.primary)) put((d) => (d.primary ? (d.label ? worth(d) : 0) : named.has(d.key) ? 20 : linked.has(d.key) ? 8 : narrow ? 3 : 8), lines);
-    return { width, height, plot, x, y, xTicks: OB.costTicks(domain, narrow ? 5 : width < 600 ? 6 : 8).filter((v) => x(v) < width - 15), yTicks: quality.ticks, dots, lines };
+    const put = (weight, routes) =>
+      OB.placeLabels(
+        dots.map((d) => ({ ...d, weight: weight(d) })),
+        routes,
+        plot,
+      ).forEach((box, i) => {
+        dots[i].label = box;
+      });
+    put(
+      (d) => (d.primary ? worth(d) : 0),
+      lines.filter((l) => l.strong),
+    );
+    if (dots.some((d) => !d.primary))
+      put(
+        (d) => (d.primary ? (d.label ? worth(d) : 0) : named.has(d.key) ? 20 : linked.has(d.key) ? 8 : narrow ? 3 : 8),
+        lines,
+      );
+    return {
+      width,
+      height,
+      plot,
+      x,
+      y,
+      xTicks: OB.costTicks(domain, narrow ? 5 : width < 600 ? 6 : 8).filter((v) => x(v) < width - 15),
+      yTicks: quality.ticks,
+      dots,
+      lines,
+    };
   };
   /** The order in which the keyboard visits the points: the full-coverage rows best first, then the partial ones. */
   OB.scatterTour = (panel) => {
-    const by = OB.byMetric(panel.metric), sorted = (list) => [...list].sort((a, b) => by(a.entry, b.entry)), of = (primary) => sorted(panel.points.filter((p) => p.primary === primary));
+    const by = OB.byMetric(panel.metric),
+      sorted = (list) => [...list].sort((a, b) => by(a.entry, b.entry)),
+      of = (primary) => sorted(panel.points.filter((p) => p.primary === primary));
     return [...of(true), ...of(false)].map((p) => p.key);
   };
   /** The providers whose colours a set of points shows, in the page's fixed order. */
-  OB.scatterProviders = (points) => Object.keys(OB.PROVIDERS).filter((id) => points.some((p) => p.provider === id || p.dot === id));
+  OB.scatterProviders = (points) =>
+    Object.keys(OB.PROVIDERS).filter((id) => points.some((p) => p.provider === id || p.dot === id));
   /** The pair that shows the two colours in the legend, a full-coverage one first, or null where every pair has one colour. */
-  OB.scatterExample = (points) => points.filter((p) => p.pair && p.provider !== p.dot).sort((a, b) => Number(b.primary) - Number(a.primary) || a.place - b.place)[0] ?? null;
+  OB.scatterExample = (points) =>
+    points
+      .filter((p) => p.pair && p.provider !== p.dot)
+      .sort((a, b) => Number(b.primary) - Number(a.primary) || a.place - b.place)[0] ?? null;
 
   if (typeof document === 'undefined') return;
   const { h, s } = OB;
@@ -1814,53 +2749,114 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   const measure = (text, kind) => {
     pen ??= document.createElement('canvas').getContext('2d');
     const css = getComputedStyle(document.documentElement);
-    pen.font = kind === 'note' ? `400 10.5px ${css.getPropertyValue('--mono')}` : `${kind === 'name' ? 500 : 400} 12px ${css.getPropertyValue('--sans')}`;
+    pen.font =
+      kind === 'note'
+        ? `400 10.5px ${css.getPropertyValue('--mono')}`
+        : `${kind === 'name' ? 500 : 400} 12px ${css.getPropertyValue('--sans')}`;
     return pen.measureText(text).width;
   };
   const n = (v) => Number(v.toFixed(2));
   const moneyTick = (v) => `$${v}`;
   // As many decimals as the step between ticks needs, the same for every tick.
   const qualityTick = (metric, ticks) => {
-    const step = (ticks[1] ?? 1) - ticks[0], scaled = metric.max === 1 ? step * 100 : step;
+    const step = (ticks[1] ?? 1) - ticks[0],
+      scaled = metric.max === 1 ? step * 100 : step;
     const digits = [0, 1, 2].find((d) => Math.abs(scaled * 10 ** d - Math.round(scaled * 10 ** d)) < 1e-6) ?? 2;
     return (v) => (metric.max === 1 ? OB.fmt.pct(v, digits) : v.toFixed(digits));
   };
 
   /** A point's Target. Partial coverage is smaller and paler. An assumed price breaks the outline. Without providers it takes the colour around it. */
   const shape = (cx, cy, { pair, primary, assumed, provider, dot }) => {
-    const cls = (name, id, broken) => [name, id && `p-${id}`, broken && 'assumed'].filter(Boolean).join(' '), k = PX * size(primary);
-    return [pair ? s('circle', { class: cls('sc-ring', provider, assumed), cx, cy, r: n(OB.TARGET.ring * k), 'stroke-width': n(OB.TARGET.stroke * k) }) : null,
-      s('circle', { class: cls('sc-core', dot, assumed && !pair), cx, cy, r: n(core({ pair, primary })) })];
+    const cls = (name, id, broken) => [name, id && `p-${id}`, broken && 'assumed'].filter(Boolean).join(' '),
+      k = PX * size(primary);
+    return [
+      pair
+        ? s('circle', {
+            class: cls('sc-ring', provider, assumed),
+            cx,
+            cy,
+            r: n(OB.TARGET.ring * k),
+            'stroke-width': n(OB.TARGET.stroke * k),
+          })
+        : null,
+      s('circle', { class: cls('sc-core', dot, assumed && !pair), cx, cy, r: n(core({ pair, primary })) }),
+    ];
   };
   const at = ([x, y]) => `${n(x)} ${n(y)}`;
-  const label = (d, attrs) => s('g', attrs, d.label.leader ? s('path', { class: 'sc-leader', d: `M${d.label.leader.map(at).join('L')}` }) : null, d.label.form.lines.map((runs, i) => {
-    const box = d.label, left = box.x + (box.align === 'start' ? 0 : (box.w - box.form.widths[i]) / (box.align === 'end' ? 1 : 2)), mid = box.y + LINE * (i + 0.5);
-    return runs.map((r) => {
-      const x = n(left + r.dx);
-      if (r.mark) return OB.mark(r.mark, { size: MARK, x, y: n(mid - MARK / 2) });
-      if (r.arrow) { const a = OB.icon('arrow', 11); a.setAttribute('x', x); a.setAttribute('y', n(mid - 5.5)); return a; }
-      return s('text', { class: `sc-${r.kind}${r.provider ? ` p-${r.provider}` : ''}`, x, y: n(mid + 4.2), text: r.text });
-    });
-  }));
+  const label = (d, attrs) =>
+    s(
+      'g',
+      attrs,
+      d.label.leader ? s('path', { class: 'sc-leader', d: `M${d.label.leader.map(at).join('L')}` }) : null,
+      d.label.form.lines.map((runs, i) => {
+        const box = d.label,
+          left = box.x + (box.align === 'start' ? 0 : (box.w - box.form.widths[i]) / (box.align === 'end' ? 1 : 2)),
+          mid = box.y + LINE * (i + 0.5);
+        return runs.map((r) => {
+          const x = n(left + r.dx);
+          if (r.mark) return OB.mark(r.mark, { size: MARK, x, y: n(mid - MARK / 2) });
+          if (r.arrow) {
+            const a = OB.icon('arrow', 11);
+            a.setAttribute('x', x);
+            a.setAttribute('y', n(mid - 5.5));
+            return a;
+          }
+          return s('text', {
+            class: `sc-${r.kind}${r.provider ? ` p-${r.provider}` : ''}`,
+            x,
+            y: n(mid + 4.2),
+            text: r.text,
+          });
+        });
+      }),
+    );
   /** The line from the single model to the pair: it gains strength towards the pair and ends in a small arrowhead. */
   const link = (l, id) => {
-    const start = l.path[0], tip = l.path.at(-1), back = l.bend ?? start, d = Math.hypot(tip[0] - back[0], tip[1] - back[1]), ux = (tip[0] - back[0]) / d, uy = (tip[1] - back[1]) / d;
+    const start = l.path[0],
+      tip = l.path.at(-1),
+      back = l.bend ?? start,
+      d = Math.hypot(tip[0] - back[0], tip[1] - back[1]),
+      ux = (tip[0] - back[0]) / d,
+      uy = (tip[1] - back[1]) / d;
     const barb = (side) => at([tip[0] - ux * 5 + side * uy * 3, tip[1] - uy * 5 - side * ux * 3]);
-    const attrs = { class: `sc-link p-${l.provider}${l.strong ? '' : ' part'}${l.first ? '' : ' more'}`, 'data-cfg-in': `${l.from} ${l.to}` };
+    const attrs = {
+      class: `sc-link p-${l.provider}${l.strong ? '' : ' part'}${l.first ? '' : ' more'}`,
+      'data-cfg-in': `${l.from} ${l.to}`,
+    };
     if (l.kind === 'bridge') return s('g', attrs, s('path', { class: 'sc-bridge', d: `M${at(start)}L${at(tip)}` }));
-    return s('g', attrs,
-      s('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: n(start[0]), y1: n(start[1]), x2: n(tip[0]), y2: n(tip[1]) }, s('stop', { offset: 0, 'stop-opacity': 0.3 }), s('stop', { offset: 1 })),
-      s('path', { d: `M${at(start)}${l.bend ? `Q${at(l.bend)} ` : 'L'}${at(tip)}`, stroke: `url(#${id})` }), l.kind === 'arrow' ? s('path', { class: 'sc-tip', d: `M${barb(1)}L${at(tip)}L${barb(-1)}` }) : null);
+    return s(
+      'g',
+      attrs,
+      s(
+        'linearGradient',
+        { id, gradientUnits: 'userSpaceOnUse', x1: n(start[0]), y1: n(start[1]), x2: n(tip[0]), y2: n(tip[1]) },
+        s('stop', { offset: 0, 'stop-opacity': 0.3 }),
+        s('stop', { offset: 1 }),
+      ),
+      s('path', { d: `M${at(start)}${l.bend ? `Q${at(l.bend)} ` : 'L'}${at(tip)}`, stroke: `url(#${id})` }),
+      l.kind === 'arrow' ? s('path', { class: 'sc-tip', d: `M${barb(1)}L${at(tip)}L${barb(-1)}` }) : null,
+    );
   };
 
   /** One tab stop per chart; the arrow keys move over its points. */
   const arrows = (svg, panel) => {
-    const marks = new Map([...svg.querySelectorAll('.sc-dot')].map((m) => [m.dataset.cfg, m])), list = OB.scatterTour(panel).map((key) => marks.get(key));
+    const marks = new Map([...svg.querySelectorAll('.sc-dot')].map((m) => [m.dataset.cfg, m])),
+      list = OB.scatterTour(panel).map((key) => marks.get(key));
     let at = null;
-    const rest = (m) => { at?.setAttribute('tabindex', '-1'); at = m; at.setAttribute('tabindex', '0'); };
-    svg.addEventListener('focusin', (e) => { const m = e.target.closest('.sc-dot'); if (m) rest(m); });
+    const rest = (m) => {
+      at?.setAttribute('tabindex', '-1');
+      at = m;
+      at.setAttribute('tabindex', '0');
+    };
+    svg.addEventListener('focusin', (e) => {
+      const m = e.target.closest('.sc-dot');
+      if (m) rest(m);
+    });
     svg.addEventListener('keydown', (e) => {
-      const i = list.indexOf(e.target), step = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 }[e.key];
+      const i = list.indexOf(e.target),
+        step = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 }[
+          e.key
+        ];
       if (i < 0 || step === undefined || e.ctrlKey || e.metaKey || e.altKey) return;
       e.preventDefault();
       list[Math.max(0, Math.min(list.length - 1, step))].focus();
@@ -1869,44 +2865,172 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   };
 
   const chart = (panel, suite, width, left) => {
-    const lay = OB.scatterLayout(panel, width, measure, left), { plot, height, metric = panel.metric } = lay;
+    const lay = OB.scatterLayout(panel, width, measure, left),
+      { plot, height, metric = panel.metric } = lay;
     const tick = qualityTick(metric, lay.yTicks);
     const related = new Map(lay.dots.map((d) => [d.key, []]));
-    for (const l of lay.lines) { related.get(l.from).push(l.to); related.get(l.to).push(l.from); }
+    for (const l of lay.lines) {
+      related.get(l.from).push(l.to);
+      related.get(l.to).push(l.from);
+    }
     // Rows that count are drawn last, over the partial ones.
     const lines = [...lay.lines].sort((a, b) => Number(a.strong) - Number(b.strong));
     const dots = [...lay.dots].sort((a, b) => Number(a.primary) - Number(b.primary));
     const cls = (d) => `p-${d.provider}${d.primary ? '' : ' part'}`;
-    const svg = s('svg', { class: 'sc-svg', viewBox: `0 0 ${width} ${height}`, width, height, role: 'group', 'aria-label': [suite.short, panel.title, `${metric.label} by cost per task`].filter(Boolean).join(', ') },
-      s('g', { 'aria-hidden': 'true' },
-        lay.yTicks.map((v) => [s('path', { class: 'gridline', d: `M${plot.left} ${n(lay.y(v))}H${plot.right}` }), s('text', { class: 'axis', x: plot.left - 10, y: n(lay.y(v) + 4), 'text-anchor': 'end', text: tick(v) })]),
-        lay.xTicks.map((v) => [s('path', { class: 'gridline', d: `M${n(lay.x(v))} ${plot.top}V${plot.bottom}` }), s('text', { class: 'axis', x: n(lay.x(v)), y: plot.bottom + 18, 'text-anchor': 'middle', text: moneyTick(v) })]),
-        s('path', { class: 'gridline sc-frame', d: `M${plot.left} ${plot.top}H${plot.right}V${plot.bottom}H${plot.left}Z` }),
-        s('text', { class: 'sc-title', x: plot.left, y: 12, text: [metric.label, panel.unit].filter(Boolean).join(', ') }),
-        s('text', { class: 'sc-title', x: plot.right, y: height - 6, 'text-anchor': 'end', text: 'Cost per task, log scale' }),
-        lines.filter((l) => l.kind !== 'bridge').map((l, i) => link(l, `sc-${panel.id}-${i}`))),
-      dots.map((d) => OB.tip(s('g', { class: `sc-dot ${cls(d)}`, 'data-cfg': d.key, 'data-cfg-in': related.get(d.key).join(' '), tabindex: -1, role: 'img', 'aria-label': `${[OB.label(d.entry), d.note].filter(Boolean).join(', ')}: ${metric.format(d.y)}, ${OB.valueText(OB.METRICS.find((m) => m.value === 'cost'), d.entry)}` },
-        s('path', { class: 'sc-hit', d: `M${d.area.map(at).join('L')}Z` }), s('circle', { class: 'sc-focus', cx: n(d.cx), cy: n(d.cy), r: 11 }), shape(n(d.cx), n(d.cy), d)), () => OB.entryTip(d.entry, 'point', metric))),
-      s('g', { 'aria-hidden': 'true' }, lines.filter((l) => l.kind === 'bridge').map((l) => link(l))),
-      s('g', { 'aria-hidden': 'true' }, dots.filter((d) => d.label).map((d) => OB.tip(label(d, { class: `sc-label ${cls(d)}`, 'data-cfg': d.key, 'data-cfg-in': related.get(d.key).join(' ') }), () => OB.entryTip(d.entry, 'point', metric)))));
+    const svg = s(
+      'svg',
+      {
+        class: 'sc-svg',
+        viewBox: `0 0 ${width} ${height}`,
+        width,
+        height,
+        role: 'group',
+        'aria-label': [suite.short, panel.title, `${metric.label} by cost per task`].filter(Boolean).join(', '),
+      },
+      s(
+        'g',
+        { 'aria-hidden': 'true' },
+        lay.yTicks.map((v) => [
+          s('path', { class: 'gridline', d: `M${plot.left} ${n(lay.y(v))}H${plot.right}` }),
+          s('text', { class: 'axis', x: plot.left - 10, y: n(lay.y(v) + 4), 'text-anchor': 'end', text: tick(v) }),
+        ]),
+        lay.xTicks.map((v) => [
+          s('path', { class: 'gridline', d: `M${n(lay.x(v))} ${plot.top}V${plot.bottom}` }),
+          s('text', {
+            class: 'axis',
+            x: n(lay.x(v)),
+            y: plot.bottom + 18,
+            'text-anchor': 'middle',
+            text: moneyTick(v),
+          }),
+        ]),
+        s('path', {
+          class: 'gridline sc-frame',
+          d: `M${plot.left} ${plot.top}H${plot.right}V${plot.bottom}H${plot.left}Z`,
+        }),
+        s('text', {
+          class: 'sc-title',
+          x: plot.left,
+          y: 12,
+          text: [metric.label, panel.unit].filter(Boolean).join(', '),
+        }),
+        s('text', {
+          class: 'sc-title',
+          x: plot.right,
+          y: height - 6,
+          'text-anchor': 'end',
+          text: 'Cost per task, log scale',
+        }),
+        lines.filter((l) => l.kind !== 'bridge').map((l, i) => link(l, `sc-${panel.id}-${i}`)),
+      ),
+      dots.map((d) =>
+        OB.tip(
+          s(
+            'g',
+            {
+              class: `sc-dot ${cls(d)}`,
+              'data-cfg': d.key,
+              'data-cfg-in': related.get(d.key).join(' '),
+              tabindex: -1,
+              role: 'img',
+              'aria-label': `${[OB.label(d.entry), d.note].filter(Boolean).join(', ')}: ${metric.format(d.y)}, ${OB.valueText(
+                OB.METRICS.find((m) => m.value === 'cost'),
+                d.entry,
+              )}`,
+            },
+            s('path', { class: 'sc-hit', d: `M${d.area.map(at).join('L')}Z` }),
+            s('circle', { class: 'sc-focus', cx: n(d.cx), cy: n(d.cy), r: 11 }),
+            shape(n(d.cx), n(d.cy), d),
+          ),
+          () => OB.entryTip(d.entry, 'point', metric),
+        ),
+      ),
+      s(
+        'g',
+        { 'aria-hidden': 'true' },
+        lines.filter((l) => l.kind === 'bridge').map((l) => link(l)),
+      ),
+      s(
+        'g',
+        { 'aria-hidden': 'true' },
+        dots
+          .filter((d) => d.label)
+          .map((d) =>
+            OB.tip(
+              label(d, { class: `sc-label ${cls(d)}`, 'data-cfg': d.key, 'data-cfg-in': related.get(d.key).join(' ') }),
+              () => OB.entryTip(d.entry, 'point', metric),
+            ),
+          ),
+      ),
+    );
     arrows(svg, panel);
     return svg;
   };
   const legend = (points, left) => {
-    const key = (point, ...text) => h('li', null, s('svg', { class: `sc-key${point.primary ? '' : ' part'}`, viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true' }, shape(8, 8, point)), text);
+    const key = (point, ...text) =>
+      h(
+        'li',
+        null,
+        s(
+          'svg',
+          {
+            class: `sc-key${point.primary ? '' : ' part'}`,
+            viewBox: '0 0 16 16',
+            width: 16,
+            height: 16,
+            'aria-hidden': 'true',
+          },
+          shape(8, 8, point),
+        ),
+        text,
+      );
     const two = OB.scatterExample(points);
-    return h('div', { class: 'sc-legend', style: { 'margin-left': `${left}px` } },
-      h('ul', { 'aria-label': 'Providers' }, OB.scatterProviders(points).map((id) => h('li', { class: `p-${id}` }, h('i', { class: 'sc-swatch' }), OB.mark(id, { size: 13 }), OB.PROVIDERS[id]))),
-      h('ul', { 'aria-label': 'Shapes' }, key({ primary: true }, 'Single'), points.some((p) => p.pair) ? key({ pair: true, primary: true, provider: two?.provider, dot: two?.dot }, h('span', null, 'Pair ', h('span', { class: 'muted', text: 'planner ring, executor dot' }))) : null, points.some((p) => !p.primary) ? key({}, 'Partial coverage') : null, points.some((p) => p.assumed) ? key({ pair: points.every((p) => !p.assumed || p.pair), primary: true, assumed: true }, 'Assumed price') : null));
+    return h(
+      'div',
+      { class: 'sc-legend', style: { 'margin-left': `${left}px` } },
+      h(
+        'ul',
+        { 'aria-label': 'Providers' },
+        OB.scatterProviders(points).map((id) =>
+          h('li', { class: `p-${id}` }, h('i', { class: 'sc-swatch' }), OB.mark(id, { size: 13 }), OB.PROVIDERS[id]),
+        ),
+      ),
+      h(
+        'ul',
+        { 'aria-label': 'Shapes' },
+        key({ primary: true }, 'Single'),
+        points.some((p) => p.pair)
+          ? key(
+              { pair: true, primary: true, provider: two?.provider, dot: two?.dot },
+              h('span', null, 'Pair ', h('span', { class: 'muted', text: 'planner ring, executor dot' })),
+            )
+          : null,
+        points.some((p) => !p.primary) ? key({}, 'Partial coverage') : null,
+        points.some((p) => p.assumed)
+          ? key({ pair: points.every((p) => !p.assumed || p.pair), primary: true, assumed: true }, 'Assumed price')
+          : null,
+      ),
+    );
   };
 
   const draw = (state, ctx) => {
-    const suite = OB.suite(ctx.data, state.suite), panels = OB.scatterPanels(suite, OB.onlyFull(suite, state)), points = panels.flatMap((p) => p.points);
+    const suite = OB.suite(ctx.data, state.suite),
+      panels = OB.scatterPanels(suite, OB.onlyFull(suite, state)),
+      points = panels.flatMap((p) => p.points);
     coverage.update(OB.canFilter(suite));
     if (!panels.length) return root.replaceChildren();
-    const total = Math.floor(ctx.width()), across = panels.length > 1 && total >= 860 ? panels.length : 1, gap = 40, left = total < 700 ? 44 : 58;
+    const total = Math.floor(ctx.width()),
+      across = panels.length > 1 && total >= 860 ? panels.length : 1,
+      gap = 40,
+      left = total < 700 ? 44 : 58;
     const width = Math.floor((total - gap * (across - 1)) / across);
-    const plots = h('div', { class: 'sc-panels', style: { '--n': across } }, panels.map((p) => h('div', null, p.title ? h('h3', { class: 'group', text: p.title }) : null, chart(p, suite, width, left))));
+    const plots = h(
+      'div',
+      { class: 'sc-panels', style: { '--n': across } },
+      panels.map((p) =>
+        h('div', null, p.title ? h('h3', { class: 'group', text: p.title }) : null, chart(p, suite, width, left)),
+      ),
+    );
     root.replaceChildren(plots, legend(points, left));
   };
   OB.register({
@@ -1934,12 +3058,16 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
    * more or less than 0.45 points: such a half goes the way the two printed shares differ.
    */
   OB.compareDiff = (r) => {
-    const tenths = Number((Math.abs(r.diff ?? 0) * 1000).toPrecision(9)), printed = (v) => Number((v * 100).toFixed(1));
-    return tenths % 1 === 0.5 && r.pair != null && r.baseline != null ? f.points((printed(r.pair) - printed(r.baseline)) / 100) : f.points(r.diff);
+    const tenths = Number((Math.abs(r.diff ?? 0) * 1000).toPrecision(9)),
+      printed = (v) => Number((v * 100).toFixed(1));
+    return tenths % 1 === 0.5 && r.pair != null && r.baseline != null
+      ? f.points((printed(r.pair) - printed(r.baseline)) / 100)
+      : f.points(r.diff);
   };
   /** The tooltip's two costs and their difference, the costs with as many decimals as the difference: a small one must show in them. */
   OB.compareCost = (k) => {
-    const diff = f.signedUsd(k.diff), digits = diff.split('.')[1]?.length ?? 2;
+    const diff = f.signedUsd(k.diff),
+      digits = diff.split('.')[1]?.length ?? 2;
     const usd = (v) => (v == null ? f.none : `$${v.toFixed(digits)}`);
     return { pair: usd(k.pair), baseline: usd(k.baseline), diff };
   };
@@ -1948,12 +3076,56 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
    * number as printed and `room` the width of the longest one in px.
    */
   OB.COMPARE_AXES = [
-    { id: 'resolved', label: 'Resolves more', unit: 'pts', about: 'tasks resolved, difference in points', cap: 1, mid: 0, room: 36, tasks: (c) => c.common_tasks, text: (c) => OB.compareDiff(c.resolved_rate), tick: (v) => f.points(v, 0),
-      of: (c) => c.resolved_rate?.diff == null ? null : { est: c.resolved_rate.diff, ci: c.resolved_rate.ci95 ?? null, sure: c.resolved_rate.excludes_zero === true } },
-    { id: 'judged', label: 'Judges prefer', about: 'judges prefer the pair', domain: [0, 1], mid: 0.5, room: 29, tasks: (c) => c.judged[0].tasks, text: (c) => f.pct(c.judged[0].preference.pair, 0), tick: (v) => f.pct(v, 0),
-      of: (c) => { const p = c.judged?.[0]?.preference; return p?.pair == null ? null : { est: p.pair, ci: p.ci95 ?? null, sure: p.excludes_half === true }; } },
-    { id: 'cost', label: 'Costs more', about: 'cost per task, difference', cap: Infinity, mid: 0, room: 51, tasks: (c) => c.cost_usd.tasks, text: (c) => f.signedUsd(c.cost_usd.diff), tick: f.signedUsd,
-      of: (c) => c.cost_usd?.diff == null ? null : { est: c.cost_usd.diff, ci: c.cost_usd.ci95 ?? null, sure: c.cost_usd.excludes_zero === true } },
+    {
+      id: 'resolved',
+      label: 'Resolves more',
+      unit: 'pts',
+      about: 'tasks resolved, difference in points',
+      cap: 1,
+      mid: 0,
+      room: 36,
+      tasks: (c) => c.common_tasks,
+      text: (c) => OB.compareDiff(c.resolved_rate),
+      tick: (v) => f.points(v, 0),
+      of: (c) =>
+        c.resolved_rate?.diff == null
+          ? null
+          : {
+              est: c.resolved_rate.diff,
+              ci: c.resolved_rate.ci95 ?? null,
+              sure: c.resolved_rate.excludes_zero === true,
+            },
+    },
+    {
+      id: 'judged',
+      label: 'Judges prefer',
+      about: 'judges prefer the pair',
+      domain: [0, 1],
+      mid: 0.5,
+      room: 29,
+      tasks: (c) => c.judged[0].tasks,
+      text: (c) => f.pct(c.judged[0].preference.pair, 0),
+      tick: (v) => f.pct(v, 0),
+      of: (c) => {
+        const p = c.judged?.[0]?.preference;
+        return p?.pair == null ? null : { est: p.pair, ci: p.ci95 ?? null, sure: p.excludes_half === true };
+      },
+    },
+    {
+      id: 'cost',
+      label: 'Costs more',
+      about: 'cost per task, difference',
+      cap: Infinity,
+      mid: 0,
+      room: 51,
+      tasks: (c) => c.cost_usd.tasks,
+      text: (c) => f.signedUsd(c.cost_usd.diff),
+      tick: f.signedUsd,
+      of: (c) =>
+        c.cost_usd?.diff == null
+          ? null
+          : { est: c.cost_usd.diff, ci: c.cost_usd.ci95 ?? null, sure: c.cost_usd.excludes_zero === true },
+    },
   ];
 
   const STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -1966,7 +3138,11 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   /** An axis's domain for some rows: symmetric around no difference, wide enough for every interval. */
   OB.compareDomain = (axis, rows) => {
     if (axis.domain) return axis.domain;
-    const reach = rows.map((r) => axis.of(r.c)).filter(Boolean).flatMap((m) => [m.est, ...(m.ci ?? [])]).map(Math.abs);
+    const reach = rows
+      .map((r) => axis.of(r.c))
+      .filter(Boolean)
+      .flatMap((m) => [m.est, ...(m.ci ?? [])])
+      .map(Math.abs);
     const end = Math.min(axis.cap, OB.roundUp(Math.max(0, ...reach)));
     return [-end, end];
   };
@@ -1977,7 +3153,12 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   OB.compareScale = (axis, group) => {
     const [lo, hi] = OB.compareDomain(axis, group.rows.some((r) => axis.of(r.c)) ? group.rows : group.more);
     if (axis.domain || hi === axis.cap) return [lo, hi];
-    const covers = group.more.map((r) => axis.of(r.c)).some((m) => m?.ci && Math.abs(m.est) <= hi && ((m.est > 0.9 * hi && m.ci[1] > hi) || (m.est < 0.9 * lo && m.ci[0] < lo)));
+    const covers = group.more
+      .map((r) => axis.of(r.c))
+      .some(
+        (m) =>
+          m?.ci && Math.abs(m.est) <= hi && ((m.est > 0.9 * hi && m.ci[1] > hi) || (m.est < 0.9 * lo && m.ci[0] < lo)),
+      );
     const end = covers ? Math.min(axis.cap, OB.roundUp(hi * 1.01)) : hi;
     return [-end, end];
   };
@@ -1986,16 +3167,29 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
    * interval to draw. `open` tells which ends run past the axis, [left, right]; `off` is -1 or 1 where the estimate itself does.
    */
   OB.compareMark = (m, domain) => {
-    const at = OB.linear(domain, [0, 1]), [lo, hi] = domain, [a, b] = m.ci ?? [m.est, m.est];
+    const at = OB.linear(domain, [0, 1]),
+      [lo, hi] = domain,
+      [a, b] = m.ci ?? [m.est, m.est];
     const off = m.est < lo ? -1 : m.est > hi ? 1 : 0;
-    const drawn = b > a && b > lo && a < hi, from = drawn ? at(Math.max(a, lo)) : null, to = drawn ? at(Math.min(b, hi)) : null;
-    return { x: off ? (off + 1) / 2 : at(m.est), from, to, open: [drawn && a < lo, drawn && b > hi], off, filled: m.sure };
+    const drawn = b > a && b > lo && a < hi,
+      from = drawn ? at(Math.max(a, lo)) : null,
+      to = drawn ? at(Math.min(b, hi)) : null;
+    return {
+      x: off ? (off + 1) / 2 : at(m.est),
+      from,
+      to,
+      open: [drawn && a < lo, drawn && b > hi],
+      off,
+      filled: m.sure,
+    };
   };
 
   // A number stands closer to its own axis than to the next one.
-  const NEAR = 8, APART = 28;
+  const NEAR = 8,
+    APART = 28;
   /** The grid tracks of the axes, each a plot and its number: equal plots, numbers as wide as they need. */
-  OB.compareTracks = (axes) => axes.map((a, i) => ({ plot: 'minmax(0,1fr)', number: NEAR + a.room + (i < axes.length - 1 ? APART : 0) }));
+  OB.compareTracks = (axes) =>
+    axes.map((a, i) => ({ plot: 'minmax(0,1fr)', number: NEAR + a.room + (i < axes.length - 1 ? APART : 0) }));
 
   /**
    * The rows of a suite against one baseline role, by task set: [{ id, title, rows, more }], where
@@ -2006,13 +3200,25 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   const batch = (b) => (b ? `${f.int(b.runs)}/${f.plural(b.entry_runs, 'run')}` : '');
   OB.compareRows = (suite, vs) => {
     const all = OB.comparisons(suite, vs);
-    return OB.groups(suite).map((g) => {
-      const notes = OB.notes(g.entries);
-      const mine = all.filter((r) => r.pair?.task_set === g.id).map((r) => ({ ...r, pairNote: notes.get(OB.key(r.pair)), baselineNote: notes.get(OB.key(r.baseline)),
-        partial: !OB.isPrimary(suite, r.pair), coverage: r.c.common_tasks < g.tasks ? `${r.c.common_tasks}/${g.tasks}` : '', pairRuns: batch(r.c.pair_batch), baselineRuns: batch(r.c.baseline_batch) }));
-      const rows = mine.filter((r) => !r.partial), more = mine.filter((r) => r.partial);
-      return { id: g.id, title: g.title, rows, more };
-    }).filter((g) => g.rows.length + g.more.length);
+    return OB.groups(suite)
+      .map((g) => {
+        const notes = OB.notes(g.entries);
+        const mine = all
+          .filter((r) => r.pair?.task_set === g.id)
+          .map((r) => ({
+            ...r,
+            pairNote: notes.get(OB.key(r.pair)),
+            baselineNote: notes.get(OB.key(r.baseline)),
+            partial: !OB.isPrimary(suite, r.pair),
+            coverage: r.c.common_tasks < g.tasks ? `${r.c.common_tasks}/${g.tasks}` : '',
+            pairRuns: batch(r.c.pair_batch),
+            baselineRuns: batch(r.c.baseline_batch),
+          }));
+        const rows = mine.filter((r) => !r.partial),
+          more = mine.filter((r) => r.partial);
+        return { id: g.id, title: g.title, rows, more };
+      })
+      .filter((g) => g.rows.length + g.more.length);
   };
   /** Whether "Full coverage only" would hide some of these rows and leave some. */
   OB.compareDivides = (groups) => groups.some((g) => g.rows.length) && groups.some((g) => g.more.length);
@@ -2025,75 +3231,265 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
 
   const share = (v) => `${(100 * v).toFixed(2)}%`;
   const interval = (ci, format) => (ci ? `${format(ci[0])} to ${format(ci[1])}` : null);
-  const tip = ({ c, pair, baseline, pairNote, baselineNote }, clipped) => () => {
-    const r = c.resolved_rate, k = c.cost_usd && OB.compareCost(c.cost_usd), p = c.judged?.[0]?.preference;
-    const cell = (v, ci) => h('td', null, v, ci ? h('small', { text: ci }) : null);
-    // The judges often saw fewer tasks than the tests graded, so each measure names its own count.
-    const line = (id, name, ...cells) => h('tr', null, h('th', { scope: 'row' }, name, h('small', { text: f.plural(OB.COMPARE_AXES.find((a) => a.id === id).tasks(c), 'task') })), cells);
-    // A side can be one batch of the runs that its row in the other sections pools.
-    const batches = [['Pair', c.pair_batch], ['Single', c.baseline_batch]].filter(([, b]) => b).map(([side, b]) => `${side}: ${f.int(b.runs)} of its ${f.plural(b.entry_runs, 'run')}. `).join('');
-    const name = (e, note, before = '') => [OB.target(e), before, OB.label(e), note ? ` · ${note}` : ''];
-    return h('div', { class: 'cp-tip' }, h('div', { class: 'tip-t signed' }, name(pair, pairNote), h('span', { class: 'muted' }, name(baseline, baselineNote, 'vs '))),
-      h('table', null, h('thead', null, h('tr', null, h('td'), ['Pair', 'Single', 'Difference'].map((t) => h('th', { scope: 'col', text: t })))),
-        h('tbody', null,
-          r ? line('resolved', 'Resolved', cell(f.pct(r.pair)), cell(f.pct(r.baseline)), cell(OB.compareDiff(r), interval(r.ci95, f.points))) : null,
-          p ? line('judged', 'Preferred', cell(f.pct(p.pair, 0), p.ci95 ? f.range(p.ci95) : null), cell(f.pct(1 - p.pair, 0)), cell(null)) : null,
-          k ? line('cost', 'Cost', cell(k.pair), cell(k.baseline), cell(k.diff, interval(c.cost_usd.ci95, f.signedUsd))) : null)),
-      h('div', { class: 'tip-n', text: `${batches}Filled only when the ${OB.fmt.pct(OB.data.bootstrap.level, 0)} interval excludes a tie.${clipped ? ' Arrow: past the axis.' : ''}` }));
-  };
+  const tip =
+    ({ c, pair, baseline, pairNote, baselineNote }, clipped) =>
+    () => {
+      const r = c.resolved_rate,
+        k = c.cost_usd && OB.compareCost(c.cost_usd),
+        p = c.judged?.[0]?.preference;
+      const cell = (v, ci) => h('td', null, v, ci ? h('small', { text: ci }) : null);
+      // The judges often saw fewer tasks than the tests graded, so each measure names its own count.
+      const line = (id, name, ...cells) =>
+        h(
+          'tr',
+          null,
+          h(
+            'th',
+            { scope: 'row' },
+            name,
+            h('small', { text: f.plural(OB.COMPARE_AXES.find((a) => a.id === id).tasks(c), 'task') }),
+          ),
+          cells,
+        );
+      // A side can be one batch of the runs that its row in the other sections pools.
+      const batches = [
+        ['Pair', c.pair_batch],
+        ['Single', c.baseline_batch],
+      ]
+        .filter(([, b]) => b)
+        .map(([side, b]) => `${side}: ${f.int(b.runs)} of its ${f.plural(b.entry_runs, 'run')}. `)
+        .join('');
+      const name = (e, note, before = '') => [OB.target(e), before, OB.label(e), note ? ` · ${note}` : ''];
+      return h(
+        'div',
+        { class: 'cp-tip' },
+        h(
+          'div',
+          { class: 'tip-t signed' },
+          name(pair, pairNote),
+          h('span', { class: 'muted' }, name(baseline, baselineNote, 'vs ')),
+        ),
+        h(
+          'table',
+          null,
+          h(
+            'thead',
+            null,
+            h(
+              'tr',
+              null,
+              h('td'),
+              ['Pair', 'Single', 'Difference'].map((t) => h('th', { scope: 'col', text: t })),
+            ),
+          ),
+          h(
+            'tbody',
+            null,
+            r
+              ? line(
+                  'resolved',
+                  'Resolved',
+                  cell(f.pct(r.pair)),
+                  cell(f.pct(r.baseline)),
+                  cell(OB.compareDiff(r), interval(r.ci95, f.points)),
+                )
+              : null,
+            p
+              ? line(
+                  'judged',
+                  'Preferred',
+                  cell(f.pct(p.pair, 0), p.ci95 ? f.range(p.ci95) : null),
+                  cell(f.pct(1 - p.pair, 0)),
+                  cell(null),
+                )
+              : null,
+            k
+              ? line(
+                  'cost',
+                  'Cost',
+                  cell(k.pair),
+                  cell(k.baseline),
+                  cell(k.diff, interval(c.cost_usd.ci95, f.signedUsd)),
+                )
+              : null,
+          ),
+        ),
+        h('div', {
+          class: 'tip-n',
+          text: `${batches}Filled only when the ${OB.fmt.pct(OB.data.bootstrap.level, 0)} interval excludes a tie.${clipped ? ' Arrow: past the axis.' : ''}`,
+        }),
+      );
+    };
 
   // An open end is a chevron. An estimate past the axis is a triangle at its edge, filled or hollow like a dot.
-  const end = (side, beside) => s('svg', { class: `cp-end ${side}${beside ? ' beside' : ''}`, viewBox: '0 0 5 9', width: 5, height: 9 }, s('path', { d: 'M.75 .75L4.25 4.5L.75 8.25' }));
-  const past = (side) => s('svg', { class: `cp-off ${side}`, viewBox: '0 0 8 10', width: 8, height: 10 }, s('path', { d: 'M1 1L7 5L1 9Z' }));
+  const end = (side, beside) =>
+    s(
+      'svg',
+      { class: `cp-end ${side}${beside ? ' beside' : ''}`, viewBox: '0 0 5 9', width: 5, height: 9 },
+      s('path', { d: 'M.75 .75L4.25 4.5L.75 8.25' }),
+    );
+  const past = (side) =>
+    s('svg', { class: `cp-off ${side}`, viewBox: '0 0 8 10', width: 8, height: 10 }, s('path', { d: 'M1 1L7 5L1 9Z' }));
   const cell = (axis, row, k) => {
     if (!k) return h('span', { class: 'cp-cell none' }, h('span', { class: 'cp-axis' }), h('span', { class: 'cp-v' }));
     const cls = ['cp-cell', k.filled && 'sure', k.from == null && 'bare'].filter(Boolean).join(' ');
-    return h('span', { class: cls },
-      h('span', { class: 'cp-axis' }, h('span', { class: 'cp-in' },
-        k.off ? past(k.off < 0 ? 'l' : 'r') : h('span', { class: 'cp-dot', style: { left: share(k.x) } }),
-        k.from == null ? null : h('span', { class: `cp-ci${k.open[0] || k.off < 0 ? ' ol' : ''}${k.open[1] || k.off > 0 ? ' or' : ''}`, style: { '--from': share(k.from), '--to': share(k.to), '--x': share(k.x) } }),
-        k.open[0] && k.off >= 0 ? end('l', k.x < 0.05) : null, k.open[1] && k.off <= 0 ? end('r', k.x > 0.95) : null)),
-      h('span', { class: 'cp-v' }, h('span', { class: 'sr', text: `${axis.about}: ` }), axis.text(row.c)));
+    return h(
+      'span',
+      { class: cls },
+      h(
+        'span',
+        { class: 'cp-axis' },
+        h(
+          'span',
+          { class: 'cp-in' },
+          k.off ? past(k.off < 0 ? 'l' : 'r') : h('span', { class: 'cp-dot', style: { left: share(k.x) } }),
+          k.from == null
+            ? null
+            : h('span', {
+                class: `cp-ci${k.open[0] || k.off < 0 ? ' ol' : ''}${k.open[1] || k.off > 0 ? ' or' : ''}`,
+                style: { '--from': share(k.from), '--to': share(k.to), '--x': share(k.x) },
+              }),
+          k.open[0] && k.off >= 0 ? end('l', k.x < 0.05) : null,
+          k.open[1] && k.off <= 0 ? end('r', k.x > 0.95) : null,
+        ),
+      ),
+      h('span', { class: 'cp-v' }, h('span', { class: 'sr', text: `${axis.about}: ` }), axis.text(row.c)),
+    );
   };
   const line = (row, axes, domains) => {
-    const marks = axes.map((a, i) => { const m = a.of(row.c); return m && OB.compareMark(m, domains[i]); });
-    return OB.tip(h('li', { class: `cp-row p-${OB.provider(row.pair.planner)}${row.partial ? ' part' : ''}`, 'data-cfg': OB.key(row.pair), 'data-cfg-in': OB.key(row.baseline), tabindex: '0' },
-      h('span', { class: 'cp-name' }, OB.pairLabel(row.pair, [row.pairNote, row.pairRuns].filter(Boolean).join(' · ')), h('span', { class: 'cp-vs' }, h('span', { text: 'vs' }), OB.pairLabel(row.baseline, row.baselineNote),
-        row.coverage ? h('span', { class: 'note cp-cov' }, row.coverage, h('span', { class: 'sr', text: ' tasks' })) : null,
-        row.baselineRuns ? h('span', { class: 'note cp-cov nw', text: row.baselineRuns }) : null)),
-      axes.map((a, i) => cell(a, row, marks[i]))), tip(row, marks.some((k) => k && (k.off || k.open.some(Boolean)))));
+    const marks = axes.map((a, i) => {
+      const m = a.of(row.c);
+      return m && OB.compareMark(m, domains[i]);
+    });
+    return OB.tip(
+      h(
+        'li',
+        {
+          class: `cp-row p-${OB.provider(row.pair.planner)}${row.partial ? ' part' : ''}`,
+          'data-cfg': OB.key(row.pair),
+          'data-cfg-in': OB.key(row.baseline),
+          tabindex: '0',
+        },
+        h(
+          'span',
+          { class: 'cp-name' },
+          OB.pairLabel(row.pair, [row.pairNote, row.pairRuns].filter(Boolean).join(' · ')),
+          h(
+            'span',
+            { class: 'cp-vs' },
+            h('span', { text: 'vs' }),
+            OB.pairLabel(row.baseline, row.baselineNote),
+            row.coverage
+              ? h('span', { class: 'note cp-cov' }, row.coverage, h('span', { class: 'sr', text: ' tasks' }))
+              : null,
+            row.baselineRuns ? h('span', { class: 'note cp-cov nw', text: row.baselineRuns }) : null,
+          ),
+        ),
+        axes.map((a, i) => cell(a, row, marks[i])),
+      ),
+      tip(
+        row,
+        marks.some((k) => k && (k.off || k.open.some(Boolean))),
+      ),
+    );
   };
 
-  const head = (axes, title) => h('div', { class: 'cp-head' }, title, axes.map((a, i) => h('div', { class: 'cp-h', 'aria-hidden': 'true', style: { '--i': i, '--num': `${a.room}px` } },
-    h('div', { class: 'cp-title' }, a.label, a.unit ? h('span', { class: 'note', text: ` ${a.unit}` }) : null),
-    h('div', { class: 'cp-ends' }, h('span', { text: 'single' }), h('span', { text: 'pair' })))));
-  const scale = (axes, domains) => h('div', { class: 'cp-scale', 'aria-hidden': 'true' }, axes.map((a, i) => h('div', { class: 'cp-ticks', style: { '--i': i } },
-    [domains[i][0], a.mid, domains[i][1]].map((v) => h('span', { text: v === 0 && !a.domain ? '0' : a.tick(v) })))));
+  const head = (axes, title) =>
+    h(
+      'div',
+      { class: 'cp-head' },
+      title,
+      axes.map((a, i) =>
+        h(
+          'div',
+          { class: 'cp-h', 'aria-hidden': 'true', style: { '--i': i, '--num': `${a.room}px` } },
+          h('div', { class: 'cp-title' }, a.label, a.unit ? h('span', { class: 'note', text: ` ${a.unit}` }) : null),
+          h('div', { class: 'cp-ends' }, h('span', { text: 'single' }), h('span', { text: 'pair' })),
+        ),
+      ),
+    );
+  const scale = (axes, domains) =>
+    h(
+      'div',
+      { class: 'cp-scale', 'aria-hidden': 'true' },
+      axes.map((a, i) =>
+        h(
+          'div',
+          { class: 'cp-ticks', style: { '--i': i } },
+          [domains[i][0], a.mid, domains[i][1]].map((v) => h('span', { text: v === 0 && !a.domain ? '0' : a.tick(v) })),
+        ),
+      ),
+    );
 
   let root, control, coverage;
   const draw = (state, data) => {
     const suite = OB.suite(data, state.suite);
-    const roles = OB.compareRoles(suite), role = roles.find((r) => r.value === state.vs) ?? roles[0];
+    const roles = OB.compareRoles(suite),
+      role = roles.find((r) => r.value === state.vs) ?? roles[0];
     control.setOptions(roles.map(({ value, label }) => ({ value, label })));
     control.set(role?.value);
     control.el.hidden = roles.length < 2;
-    const all = role ? OB.compareRows(suite, role.value) : [], divides = OB.compareDivides(all);
+    const all = role ? OB.compareRows(suite, role.value) : [],
+      divides = OB.compareDivides(all);
     coverage.update(divides);
     if (!role) return root.replaceChildren();
-    const groups = all.map((g) => (divides && state.full ? { ...g, more: [] } : g)).filter((g) => g.rows.length + g.more.length), axes = OB.compareAxes(suite);
+    const groups = all
+        .map((g) => (divides && state.full ? { ...g, more: [] } : g))
+        .filter((g) => g.rows.length + g.more.length),
+      axes = OB.compareAxes(suite);
     const panels = groups.map((g, i) => {
       const title = g.title ? h('h3', { class: 'group', text: g.title }) : null;
-      const domains = axes.map((a) => OB.compareScale(a, g)), name = [suite.short, g.title].filter(Boolean).join(', ');
-      return h('div', { class: 'cp-set' }, i === 0 ? head(axes, title) : title,
-        h('ol', { class: 'cp', 'aria-label': `${name}: pair vs ${role.role}` }, g.rows.map((r) => line(r, axes, domains)), g.more.length ? h('li', { class: `cp-more${g.rows.length ? '' : ' first'}` }, h('ol', null, g.more.map((r) => line(r, axes, domains)))) : null), scale(axes, domains));
+      const domains = axes.map((a) => OB.compareScale(a, g)),
+        name = [suite.short, g.title].filter(Boolean).join(', ');
+      return h(
+        'div',
+        { class: 'cp-set' },
+        i === 0 ? head(axes, title) : title,
+        h(
+          'ol',
+          { class: 'cp', 'aria-label': `${name}: pair vs ${role.role}` },
+          g.rows.map((r) => line(r, axes, domains)),
+          g.more.length
+            ? h(
+                'li',
+                { class: `cp-more${g.rows.length ? '' : ' first'}` },
+                h(
+                  'ol',
+                  null,
+                  g.more.map((r) => line(r, axes, domains)),
+                ),
+              )
+            : null,
+        ),
+        scale(axes, domains),
+      );
     });
-    root.replaceChildren(h('div', { class: 'cp-all', style: { '--n': axes.length, '--axes': OB.compareTracks(axes).map((k) => `${k.plot} ${k.number}px`).join(' ') } }, panels));
+    root.replaceChildren(
+      h(
+        'div',
+        {
+          class: 'cp-all',
+          style: {
+            '--n': axes.length,
+            '--axes': OB.compareTracks(axes)
+              .map((k) => `${k.plot} ${k.number}px`)
+              .join(' '),
+          },
+        },
+        panels,
+      ),
+    );
   };
   OB.register({
     id: 'compare',
     mount(el, { controls }) {
       root = el;
-      control = OB.segmented({ label: 'Compare the pair with', options: [], value: null, onChange: (vs) => OB.set({ vs }) });
+      control = OB.segmented({
+        label: 'Compare the pair with',
+        options: [],
+        value: null,
+        onChange: (vs) => OB.set({ vs }),
+      });
       coverage = OB.coverageSwitch();
       controls.append(coverage.el, control.el);
     },
@@ -2113,41 +3509,62 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   OB.taskCell = (entry, taskIndex) => {
     const [, trials = 0, resolved = 0] = entry.per_task?.find(([i]) => i === taskIndex) ?? [];
     if (!trials) return { state: 'none', trials: 0, resolved: 0, share: null };
-    return { state: resolved === 0 ? 'zero' : resolved === trials ? 'all' : 'some', trials, resolved, share: resolved / trials };
+    return {
+      state: resolved === 0 ? 'zero' : resolved === trials ? 'all' : 'some',
+      trials,
+      resolved,
+      share: resolved / trials,
+    };
   };
   /** The tasks of a set as [{ index, task, share }], highest mean resolved share over the full-coverage rows first, ties by label. A partial row never moves a column. */
   OB.taskOrder = (suite, group) => {
     const rows = group.entries.filter((e) => OB.isPrimary(suite, e));
-    return group.taskIndexes.map((index) => {
-      const shares = rows.map((e) => OB.taskCell(e, index).share).filter((v) => v !== null);
-      return { index, task: suite.tasks[index], share: shares.length ? shares.reduce((a, b) => a + b, 0) / shares.length : null };
-    }).sort((a, b) => (b.share ?? -1) - (a.share ?? -1) || (a.task.label < b.task.label ? -1 : a.task.label > b.task.label ? 1 : 0));
+    return group.taskIndexes
+      .map((index) => {
+        const shares = rows.map((e) => OB.taskCell(e, index).share).filter((v) => v !== null);
+        return {
+          index,
+          task: suite.tasks[index],
+          share: shares.length ? shares.reduce((a, b) => a + b, 0) / shares.length : null,
+        };
+      })
+      .sort(
+        (a, b) =>
+          (b.share ?? -1) - (a.share ?? -1) || (a.task.label < b.task.label ? -1 : a.task.label > b.task.label ? 1 : 0),
+      );
   };
   /** A row's cells in the given task order, with its trials and how many of them resolved. */
   OB.taskRow = (entry, order) => {
-    const cells = order.map((t) => OB.taskCell(entry, t.index)), sum = (k) => cells.reduce((n, c) => n + c[k], 0);
+    const cells = order.map((t) => OB.taskCell(entry, t.index)),
+      sum = (k) => cells.reduce((n, c) => n + c[k], 0);
     return { cells, trials: sum('trials'), resolved: sum('resolved') };
   };
   /** The grids of a suite, one per task set: the leaderboard's rows in its order, each with its cells. None where every cell of the suite is the same. */
   OB.taskGrids = (suite, metric) => {
     const sets = new Map(OB.groups(suite).map((g) => [g.id, g]));
-    const grids = OB.leaderboard(suite, metric).filter((g) => sets.get(g.id).entries.some((e) => e.per_task?.length)).map((g) => {
-      const order = OB.taskOrder(suite, sets.get(g.id)), row = (r) => ({ ...r, ...OB.taskRow(r.entry, order) });
-      return { id: g.id, title: g.title, order, rows: g.rows.map(row), more: g.more.map(row) };
-    });
+    const grids = OB.leaderboard(suite, metric)
+      .filter((g) => sets.get(g.id).entries.some((e) => e.per_task?.length))
+      .map((g) => {
+        const order = OB.taskOrder(suite, sets.get(g.id)),
+          row = (r) => ({ ...r, ...OB.taskRow(r.entry, order) });
+        return { id: g.id, title: g.title, order, rows: g.rows.map(row), more: g.more.map(row) };
+      });
     const states = new Set(grids.flatMap((g) => [...g.rows, ...g.more]).flatMap((r) => r.cells.map((c) => c.state)));
     return states.size > 1 || states.has('some') ? grids : [];
   };
   /** The opacity of a cell. A task resolved in every trial stands clear of one that failed once. */
   OB.cellInk = (share) => (share === 1 ? 1 : 0.18 + 0.6 * share);
-  const NAME = 316, SMALLEST = 7, LARGEST = 24;
+  const NAME = 316,
+    SMALLEST = 7,
+    LARGEST = 24;
   /**
    * The layout of a grid of `n` tasks in `width` px: { stacked, few, pitch, gap }. Cells are whole pixels, capped. Where
    * they do not fit beside the names they take a line of their own, so every task is always in view. Where
    * the cap leaves the grid short of the page's edge (`few` tasks), the count follows the last cell instead of standing at that edge.
    */
   OB.taskLayout = (width, n) => {
-    const beside = Math.floor((width - NAME - 158) / n), stacked = width <= 712 || beside < SMALLEST; // 158: the rank, the count and the gaps.
+    const beside = Math.floor((width - NAME - 158) / n),
+      stacked = width <= 712 || beside < SMALLEST; // 158: the rank, the count and the gaps.
     const pitch = Math.max(1, Math.min(LARGEST, stacked ? Math.floor(width / n) : beside));
     return { stacked, few: !stacked && beside > LARGEST, pitch, gap: pitch > 14 ? 3 : pitch > 7 ? 2 : 1 };
   };
@@ -2155,18 +3572,47 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   const { h } = OB;
 
   const count = (c) => `${OB.fmt.int(c.resolved)}/${OB.fmt.int(c.trials)}`;
-  const cell = (c, { task }) => OB.tip(
-    h('span', { class: `tk-cell ${c.state}`, role: 'gridcell', tabindex: '-1', 'aria-label': `${task.label}: ${c.state === 'none' ? 'not run' : count(c)}`, style: c.share ? { '--a': OB.cellInk(c.share).toFixed(2) } : null }),
-    () => ({ title: task.label, rows: [['Resolved', c.state === 'none' ? 'not run' : count(c)], task.owner ? ['Owner', task.owner] : null].filter(Boolean) }));
+  const cell = (c, { task }) =>
+    OB.tip(
+      h('span', {
+        class: `tk-cell ${c.state}`,
+        role: 'gridcell',
+        tabindex: '-1',
+        'aria-label': `${task.label}: ${c.state === 'none' ? 'not run' : count(c)}`,
+        style: c.share ? { '--a': OB.cellInk(c.share).toFixed(2) } : null,
+      }),
+      () => ({
+        title: task.label,
+        rows: [
+          ['Resolved', c.state === 'none' ? 'not run' : count(c)],
+          task.owner ? ['Owner', task.owner] : null,
+        ].filter(Boolean),
+      }),
+    );
   const line = (r, grid, muted) => {
     const { entry, rank } = r;
     const about = () => OB.entryTip(entry, 'resolved');
     const place = rank ? `${rank.tie ? '=' : ''}${rank.n}` : entry.ranked ? OB.fmt.none : entry.coverage;
-    return OB.tip(h('div', { class: `tk-row p-${OB.provider(entry.planner)}${muted ? ' part' : ''}`, role: 'row', 'data-cfg': r.key },
-      h('span', { class: `tk-rank${rank ? '' : ' cov'}`, role: 'gridcell', text: place }),
-      OB.tip(h('span', { class: 'tk-name', role: 'rowheader', tabindex: '-1' }, OB.pairLabel(entry, r.note)), about),
-      h('span', { class: 'tk-cells', role: 'presentation' }, r.cells.map((c, i) => cell(c, grid.order[i]))),
-      h('span', { class: 'tk-n', role: 'gridcell', 'aria-label': `${count(r)} resolved` }, OB.fmt.int(r.resolved), h('span', { class: 'muted', text: `/${OB.fmt.int(r.trials)}` }))), about);
+    return OB.tip(
+      h(
+        'div',
+        { class: `tk-row p-${OB.provider(entry.planner)}${muted ? ' part' : ''}`, role: 'row', 'data-cfg': r.key },
+        h('span', { class: `tk-rank${rank ? '' : ' cov'}`, role: 'gridcell', text: place }),
+        OB.tip(h('span', { class: 'tk-name', role: 'rowheader', tabindex: '-1' }, OB.pairLabel(entry, r.note)), about),
+        h(
+          'span',
+          { class: 'tk-cells', role: 'presentation' },
+          r.cells.map((c, i) => cell(c, grid.order[i])),
+        ),
+        h(
+          'span',
+          { class: 'tk-n', role: 'gridcell', 'aria-label': `${count(r)} resolved` },
+          OB.fmt.int(r.resolved),
+          h('span', { class: 'muted', text: `/${OB.fmt.int(r.trials)}` }),
+        ),
+      ),
+      about,
+    );
   };
 
   /** Lights the column of the cell the tooltip is about by moving one band, so nothing is redrawn. */
@@ -2182,12 +3628,26 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     const rows = [...el.querySelectorAll('.tk-row')].map((r) => [...r.querySelectorAll('.tk-name, .tk-cell')]);
     let at = rows[0][0];
     at.tabIndex = 0;
-    el.addEventListener('focusin', (e) => { if (e.target.matches('.tk-name, .tk-cell')) { at.tabIndex = -1; at = e.target; at.tabIndex = 0; } });
+    el.addEventListener('focusin', (e) => {
+      if (e.target.matches('.tk-name, .tk-cell')) {
+        at.tabIndex = -1;
+        at = e.target;
+        at.tabIndex = 0;
+      }
+    });
     el.addEventListener('keydown', (e) => {
       const y = rows.findIndex((r) => r.includes(e.target));
       if (y < 0 || e.ctrlKey || e.metaKey || e.altKey) return;
-      const x = rows[y].indexOf(e.target), end = rows[y].length - 1;
-      const to = { ArrowRight: [y, Math.min(end, x + 1)], ArrowLeft: [y, Math.max(0, x - 1)], ArrowDown: [Math.min(rows.length - 1, y + 1), x], ArrowUp: [Math.max(0, y - 1), x], Home: [y, 0], End: [y, end] }[e.key];
+      const x = rows[y].indexOf(e.target),
+        end = rows[y].length - 1;
+      const to = {
+        ArrowRight: [y, Math.min(end, x + 1)],
+        ArrowLeft: [y, Math.max(0, x - 1)],
+        ArrowDown: [Math.min(rows.length - 1, y + 1), x],
+        ArrowUp: [Math.max(0, y - 1), x],
+        Home: [y, 0],
+        End: [y, end],
+      }[e.key];
       if (!to) return;
       e.preventDefault();
       rows[to[0]][to[1]].focus();
@@ -2197,26 +3657,67 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   const figure = (suite, grid, width) => {
     const { stacked, few, pitch, gap } = OB.taskLayout(width, grid.order.length);
     const band = h('div', { class: 'tk-band', 'aria-hidden': 'true', hidden: true });
-    const el = h('div', { class: `tk${stacked ? ' stacked' : ''}${few ? ' few' : ''}`, role: 'grid', 'aria-label': `${grid.title || suite.short}, resolved trials per task, easiest first`, style: { '--p': `${pitch}px`, '--g': `${gap}px`, '--n': grid.order.length } },
-      h('div', { class: 'tk-in', role: 'presentation' },
+    const el = h(
+      'div',
+      {
+        class: `tk${stacked ? ' stacked' : ''}${few ? ' few' : ''}`,
+        role: 'grid',
+        'aria-label': `${grid.title || suite.short}, resolved trials per task, easiest first`,
+        style: { '--p': `${pitch}px`, '--g': `${gap}px`, '--n': grid.order.length },
+      },
+      h(
+        'div',
+        { class: 'tk-in', role: 'presentation' },
         band,
         grid.rows.map((r) => line(r, grid, false)),
-        grid.more.length ? h('div', { class: 'tk-more', role: 'rowgroup' }, grid.more.map((r) => line(r, grid, true))) : null));
+        grid.more.length
+          ? h(
+              'div',
+              { class: 'tk-more', role: 'rowgroup' },
+              grid.more.map((r) => line(r, grid, true)),
+            )
+          : null,
+      ),
+    );
     arrows(el);
     return el;
   };
-  const swatch = (state, share) => h('span', { class: `tk-cell ${state}`, style: share ? { '--a': OB.cellInk(share) } : null });
-  const key = (missing) => h('div', { class: 'tk-key' },
-    h('span', null, OB.fmt.pct(0), h('span', { class: 'tk-ramp', 'aria-hidden': 'true' }, swatch('zero'), [1 / 3, 2 / 3].map((v) => swatch('some', v)), swatch('all', 1)), `${OB.fmt.pct(1)} of trials resolved`),
-    missing ? h('span', null, h('span', { class: 'tk-ramp', 'aria-hidden': 'true' }, swatch('none')), 'not run') : null);
+  const swatch = (state, share) =>
+    h('span', { class: `tk-cell ${state}`, style: share ? { '--a': OB.cellInk(share) } : null });
+  const key = (missing) =>
+    h(
+      'div',
+      { class: 'tk-key' },
+      h(
+        'span',
+        null,
+        OB.fmt.pct(0),
+        h(
+          'span',
+          { class: 'tk-ramp', 'aria-hidden': 'true' },
+          swatch('zero'),
+          [1 / 3, 2 / 3].map((v) => swatch('some', v)),
+          swatch('all', 1),
+        ),
+        `${OB.fmt.pct(1)} of trials resolved`,
+      ),
+      missing
+        ? h('span', null, h('span', { class: 'tk-ramp', 'aria-hidden': 'true' }, swatch('none')), 'not run')
+        : null,
+    );
 
   let root, legend, control;
   const draw = (state, ctx) => {
-    const suite = OB.suite(ctx.data, state.suite), full = OB.onlyFull(suite, state);
+    const suite = OB.suite(ctx.data, state.suite),
+      full = OB.onlyFull(suite, state);
     const grids = OB.taskGrids(suite, OB.metric(suite, state.metric)).map((g) => (full ? { ...g, more: [] } : g));
     const width = ctx.width();
     const shown = grids.flatMap((g) => [...g.rows, ...g.more]);
-    root.replaceChildren(...grids.flatMap((g) => [g.title ? h('h3', { class: 'group', text: g.title }) : null, figure(suite, g, width)].filter(Boolean)));
+    root.replaceChildren(
+      ...grids.flatMap((g) =>
+        [g.title ? h('h3', { class: 'group', text: g.title }) : null, figure(suite, g, width)].filter(Boolean),
+      ),
+    );
     legend.replaceChildren(...(grids.length ? [key(shown.some((r) => r.cells.some((c) => c.state === 'none')))] : []));
     control.update(OB.canFilter(suite));
   };
@@ -2244,13 +3745,46 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     { key: 'rank', label: '#', of: (e, rank) => rank?.n, first: 'asc' },
     { key: 'name', label: 'Configuration', of: (e) => OB.label(e), first: 'asc' },
     { key: 'resolved', label: 'Resolved', of: metric('resolved'), first: 'desc' },
-    { key: 'score', label: 'Tests', title: 'Share of tests passed, mean of the runs', of: metric('score'), first: 'desc' },
-    { key: 'judge', label: 'Judge', title: 'Mean judge score, in one panel or round', of: metric('judge'), first: 'desc' },
+    {
+      key: 'score',
+      label: 'Tests',
+      title: 'Share of tests passed, mean of the runs',
+      of: metric('score'),
+      first: 'desc',
+    },
+    {
+      key: 'judge',
+      label: 'Judge',
+      title: 'Mean judge score, in one panel or round',
+      of: metric('judge'),
+      first: 'desc',
+    },
     { key: 'cost', label: 'Cost', title: 'Mean cost per task', of: metric('cost'), first: 'asc' },
     { key: 'median', label: 'Median', title: 'Median cost per run', of: (e) => e.median_cost_usd, first: 'asc' },
-    { key: 'split', label: 'Split', title: 'Planner’s share of the cost', of: (e) => OB.costShares(e)?.[0].share, first: 'desc' },
-    { key: 'input', label: 'Input', title: 'Input tokens per task, not read from the cache', of: (e) => (e.tokens?.uncached_input == null || e.tokens.cache_write == null ? null : e.tokens.uncached_input + e.tokens.cache_write), first: 'asc' },
-    { key: 'cached', label: 'Cached', title: 'Input tokens per task, read from the cache', of: (e) => e.tokens?.cache_read, first: 'asc' },
+    {
+      key: 'split',
+      label: 'Split',
+      title: 'Planner’s share of the cost',
+      of: (e) => OB.costShares(e)?.[0].share,
+      first: 'desc',
+    },
+    {
+      key: 'input',
+      label: 'Input',
+      title: 'Input tokens per task, not read from the cache',
+      of: (e) =>
+        e.tokens?.uncached_input == null || e.tokens.cache_write == null
+          ? null
+          : e.tokens.uncached_input + e.tokens.cache_write,
+      first: 'asc',
+    },
+    {
+      key: 'cached',
+      label: 'Cached',
+      title: 'Input tokens per task, read from the cache',
+      of: (e) => e.tokens?.cache_read,
+      first: 'asc',
+    },
     { key: 'output', label: 'Output', title: 'Output tokens per task', of: (e) => e.tokens?.output, first: 'asc' },
     { key: 'time', label: 'Time', title: 'Median wall clock', of: metric('time'), first: 'asc' },
     { key: 'runs', label: 'Runs', title: 'Runs, and trials per task', of: (e) => e.runs, first: 'desc' },
@@ -2258,39 +3792,71 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     { key: 'flags', label: 'Flags', of: (e) => e.flags.length, first: 'asc' },
   ];
   /** The columns a suite fills: scores and judges only where some row has one. */
-  OB.columns = (suite) => OB.COLUMNS.filter((c) => !['score', 'judge'].includes(c.key) || suite.entries.some((e) => c.of(e) != null));
+  OB.columns = (suite) =>
+    OB.COLUMNS.filter((c) => !['score', 'judge'].includes(c.key) || suite.entries.some((e) => c.of(e) != null));
 
   /** The cost of a configuration with two models by role (see OB.splitParts), first the model that starts. Null for a single model. */
-  OB.costShares = (entry) => { const parts = OB.splitParts(entry, 'cost'); return parts?.length > 1 ? parts : null; };
+  OB.costShares = (entry) => {
+    const parts = OB.splitParts(entry, 'cost');
+    return parts?.length > 1 ? parts : null;
+  };
   /** The column a suite's table is ordered by until the reader sorts it: the metric its leaderboard opens on. */
-  OB.defaultSort = (suite) => { const key = OB.defaultMetric(suite); return { key, dir: OB.COLUMNS.find((c) => c.key === key).first }; };
+  OB.defaultSort = (suite) => {
+    const key = OB.defaultMetric(suite);
+    return { key, dir: OB.COLUMNS.find((c) => c.key === key).first };
+  };
   /**
    * The table's rows by task set: [{ title, ranks, blocks: [entries] }], first the ranked (or, in a post-hoc subset, the
    * complete) rows, then the partial ones. Without a sort they are the leaderboard's, in its order. `ranks` maps an entry's
    * key to its place there. Sorting stays inside a block, so partial coverage never rises above a rank.
    */
-  OB.resultRows = (suite, sort = null) => OB.leaderboard(suite, OB.metric(suite, null)).map((g) => {
-    const ranks = new Map([...g.rows, ...g.more].map((r) => [r.key, r.rank]));
-    const col = sort && OB.COLUMNS.find((c) => c.key === sort.key), dir = sort?.dir === 'desc' ? -1 : 1, of = (e) => col.of(e, ranks.get(OB.key(e)));
-    const order = (a, b) => {
-      const x = of(a), y = of(b);
-      if (x == null || y == null) return Number(x == null) - Number(y == null);
-      return dir * (typeof x === 'string' ? (x < y ? -1 : x > y ? 1 : 0) : x - y);
-    };
-    const blocks = [g.rows, g.more].map((rows) => rows.map((r) => r.entry)).filter((b) => b.length);
-    return { title: g.title, ranks, entries: blocks.flat(), blocks: blocks.map((b) => (col ? [...b].sort(order) : b)) };
-  });
+  OB.resultRows = (suite, sort = null) =>
+    OB.leaderboard(suite, OB.metric(suite, null)).map((g) => {
+      const ranks = new Map([...g.rows, ...g.more].map((r) => [r.key, r.rank]));
+      const col = sort && OB.COLUMNS.find((c) => c.key === sort.key),
+        dir = sort?.dir === 'desc' ? -1 : 1,
+        of = (e) => col.of(e, ranks.get(OB.key(e)));
+      const order = (a, b) => {
+        const x = of(a),
+          y = of(b);
+        if (x == null || y == null) return Number(x == null) - Number(y == null);
+        return dir * (typeof x === 'string' ? (x < y ? -1 : x > y ? 1 : 0) : x - y);
+      };
+      const blocks = [g.rows, g.more].map((rows) => rows.map((r) => r.entry)).filter((b) => b.length);
+      return {
+        title: g.title,
+        ranks,
+        entries: blocks.flat(),
+        blocks: blocks.map((b) => (col ? [...b].sort(order) : b)),
+      };
+    });
   if (typeof document === 'undefined') return;
   const { h } = OB;
 
-  const split = (entry) => { const parts = OB.costShares(entry); return parts && h('span', { class: 'split' }, OB.splitBar(parts)); };
+  const split = (entry) => {
+    const parts = OB.costShares(entry);
+    return parts && h('span', { class: 'split' }, OB.splitBar(parts));
+  };
   const trials = ({ min, max }) => `×${min === max ? min : `${min}–${max}`}`;
   const cells = {
     rank: (e, note, rank) => (rank ? `${rank.tie ? '=' : ''}${rank.n}` : f.none),
     name: (e, note) => OB.pairLabel(e, note),
     resolved: (e) => [f.pct(e.resolved_rate_tasks.value), h('small', { text: f.range(e.resolved_rate_tasks.ci95) })],
-    score: (e) => f.pct(e.score), judge: (e) => f.score(e.judged_score?.mean), cost: (e) => OB.valueText(OB.METRICS.find((m) => m.value === 'cost'), e), median: (e) => `${e.price_assumed ? '~' : ''}${f.usd(e.median_cost_usd)}`,
-    split, input: (e) => f.tokens(OB.COLUMNS.find((c) => c.key === 'input').of(e)), cached: (e) => f.tokens(e.tokens?.cache_read), output: (e) => f.tokens(e.tokens?.output), time: (e) => f.time(e.wall_clock_s?.median), runs: (e) => [f.int(e.runs), h('small', { text: trials(e.trials_per_task) })], coverage: (e) => e.coverage,
+    score: (e) => f.pct(e.score),
+    judge: (e) => f.score(e.judged_score?.mean),
+    cost: (e) =>
+      OB.valueText(
+        OB.METRICS.find((m) => m.value === 'cost'),
+        e,
+      ),
+    median: (e) => `${e.price_assumed ? '~' : ''}${f.usd(e.median_cost_usd)}`,
+    split,
+    input: (e) => f.tokens(OB.COLUMNS.find((c) => c.key === 'input').of(e)),
+    cached: (e) => f.tokens(e.tokens?.cache_read),
+    output: (e) => f.tokens(e.tokens?.output),
+    time: (e) => f.time(e.wall_clock_s?.median),
+    runs: (e) => [f.int(e.runs), h('small', { text: trials(e.trials_per_task) })],
+    coverage: (e) => e.coverage,
   };
 
   /**
@@ -2299,43 +3865,134 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
    */
   const cover = () => {
     const [, name, ...rest] = scroll.querySelectorAll('thead th');
-    const stays = getComputedStyle(name).position === 'sticky', edge = name.getBoundingClientRect().right;
-    const cut = stays ? rest.find((th) => { const r = th.getBoundingClientRect(); return r.left + parseFloat(getComputedStyle(th).paddingLeft) < edge - 0.5 && r.right > edge; }) : null;
+    const stays = getComputedStyle(name).position === 'sticky',
+      edge = name.getBoundingClientRect().right;
+    const cut = stays
+      ? rest.find((th) => {
+          const r = th.getBoundingClientRect();
+          return r.left + parseFloat(getComputedStyle(th).paddingLeft) < edge - 0.5 && r.right > edge;
+        })
+      : null;
     const key = cut?.className.match(/c-\w+/)[0] ?? '';
     if (key === covered) return;
     covered = key;
     for (const el of scroll.querySelectorAll('.covered')) el.classList.remove('covered');
     if (key) for (const el of scroll.querySelectorAll(`.${key}`)) el.classList.add('covered');
   };
-  let scroll, fade, sort = null, covered = '';
+  let scroll,
+    fade,
+    sort = null,
+    covered = '';
   const opened = new Set();
   const draw = (state, data) => {
-    const suite = OB.suite(data, state.suite), cols = OB.columns(suite), active = sort ?? OB.defaultSort(suite);
+    const suite = OB.suite(data, state.suite),
+      cols = OB.columns(suite),
+      active = sort ?? OB.defaultSort(suite);
     const onSort = (c) => () => {
       const second = c.first === 'asc' ? 'desc' : 'asc';
-      sort = active.key !== c.key ? { key: c.key, dir: c.first } : active.dir === c.first ? { key: c.key, dir: second } : null;
+      sort =
+        active.key !== c.key
+          ? { key: c.key, dir: c.first }
+          : active.dir === c.first
+            ? { key: c.key, dir: second }
+            : null;
       draw(OB.state, data);
       scroll.querySelector(`[data-sort="${c.key}"]`).focus({ preventScroll: true });
     };
-    const head = h('tr', null, cols.map((c) => h('th', { scope: 'col', class: `c-${c.key}`, 'aria-sort': active.key === c.key ? (active.dir === 'asc' ? 'ascending' : 'descending') : null },
-      h('button', { type: 'button', 'data-sort': c.key, title: c.title, on: { click: onSort(c) } }, c.label, OB.icon('sort', 10)))));
+    const head = h(
+      'tr',
+      null,
+      cols.map((c) =>
+        h(
+          'th',
+          {
+            scope: 'col',
+            class: `c-${c.key}`,
+            'aria-sort': active.key === c.key ? (active.dir === 'asc' ? 'ascending' : 'descending') : null,
+          },
+          h(
+            'button',
+            { type: 'button', 'data-sort': c.key, title: c.title, on: { click: onSort(c) } },
+            c.label,
+            OB.icon('sort', 10),
+          ),
+        ),
+      ),
+    );
     const flags = (e) => {
       const key = OB.key(e);
-      return h('button', { type: 'button', class: 'flag-btn', 'aria-expanded': String(opened.has(key)), 'aria-label': `${f.plural(e.flags.length, 'flag')}: ${OB.label(e)}`, 'data-flags': key,
-        on: { click: () => { if (!opened.delete(key)) opened.add(key); draw(OB.state, data); scroll.querySelector(`[data-flags="${CSS.escape(key)}"]`).focus({ preventScroll: true }); } } }, e.flags.length, OB.icon('down', 10));
+      return h(
+        'button',
+        {
+          type: 'button',
+          class: 'flag-btn',
+          'aria-expanded': String(opened.has(key)),
+          'aria-label': `${f.plural(e.flags.length, 'flag')}: ${OB.label(e)}`,
+          'data-flags': key,
+          on: {
+            click: () => {
+              if (!opened.delete(key)) opened.add(key);
+              draw(OB.state, data);
+              scroll.querySelector(`[data-flags="${CSS.escape(key)}"]`).focus({ preventScroll: true });
+            },
+          },
+        },
+        e.flags.length,
+        OB.icon('down', 10),
+      );
     };
     const row = (e, note, rank, partial) => [
-      OB.tip(h('tr', { class: `p-${OB.provider(e.planner)}${partial ? ' part' : ''}`, 'data-cfg': OB.key(e) },
-        cols.map((c) => h(c.key === 'name' ? 'th' : 'td', { class: `c-${c.key}`, scope: c.key === 'name' ? 'row' : null }, c.key === 'flags' ? (e.flags.length ? flags(e) : null) : cells[c.key](e, note, rank)))), () => OB.entryTip(e, 'row')),
-      opened.has(OB.key(e)) ? h('tr', { class: 'flag-row' }, h('td', { colspan: cols.length }, h('ul', null, e.flags.map((x) => h('li', { text: x.text }))))) : null,
+      OB.tip(
+        h(
+          'tr',
+          { class: `p-${OB.provider(e.planner)}${partial ? ' part' : ''}`, 'data-cfg': OB.key(e) },
+          cols.map((c) =>
+            h(
+              c.key === 'name' ? 'th' : 'td',
+              { class: `c-${c.key}`, scope: c.key === 'name' ? 'row' : null },
+              c.key === 'flags' ? (e.flags.length ? flags(e) : null) : cells[c.key](e, note, rank),
+            ),
+          ),
+        ),
+        () => OB.entryTip(e, 'row'),
+      ),
+      opened.has(OB.key(e))
+        ? h(
+            'tr',
+            { class: 'flag-row' },
+            h(
+              'td',
+              { colspan: cols.length },
+              h(
+                'ul',
+                null,
+                e.flags.map((x) => h('li', { text: x.text })),
+              ),
+            ),
+          )
+        : null,
     ];
     // The scroller stays, and with it the place the reader scrolled to.
-    scroll.replaceChildren(h('table', { class: 'res' }, h('thead', null, head),
-      OB.resultRows(suite, sort).flatMap((g) => {
-        const notes = OB.notes(g.entries);
-        return g.blocks.map((b, i) => h('tbody', null, g.title && !i ? h('tr', { class: 'set' }, h('th', { colspan: cols.length, scope: 'colgroup', text: g.title })) : null,
-          b.map((e) => row(e, notes.get(OB.key(e)), g.ranks.get(OB.key(e)), !OB.isPrimary(suite, e)))));
-      })));
+    scroll.replaceChildren(
+      h(
+        'table',
+        { class: 'res' },
+        h('thead', null, head),
+        OB.resultRows(suite, sort).flatMap((g) => {
+          const notes = OB.notes(g.entries);
+          return g.blocks.map((b, i) =>
+            h(
+              'tbody',
+              null,
+              g.title && !i
+                ? h('tr', { class: 'set' }, h('th', { colspan: cols.length, scope: 'colgroup', text: g.title }))
+                : null,
+              b.map((e) => row(e, notes.get(OB.key(e)), g.ranks.get(OB.key(e)), !OB.isPrimary(suite, e))),
+            ),
+          );
+        }),
+      ),
+    );
     fade();
     covered = '';
     cover();
@@ -2349,8 +4006,16 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
       el.append(scroll);
     },
     update(state, changed, { data }) {
-      if (changed.has('suite')) { sort = null; opened.clear(); scroll.scrollLeft = 0; }
-      if (changed.has('mount') || changed.has('suite')) draw(state, data); else if (changed.has('width')) { fade(); cover(); }
+      if (changed.has('suite')) {
+        sort = null;
+        opened.clear();
+        scroll.scrollLeft = 0;
+      }
+      if (changed.has('mount') || changed.has('suite')) draw(state, data);
+      else if (changed.has('width')) {
+        fade();
+        cover();
+      }
     },
   });
 })(globalThis.OB);
@@ -2363,9 +4028,17 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     const b = data.bootstrap;
     return [
       { title: 'Reading the numbers', items: data.limitations.how_to_read },
-      { title: 'Intervals and ranks', items: [`${f.pct(b.level, 0)} intervals; bootstraps use ${f.int(b.resamples)} resamples.`, data.suites[0].rank_rule] },
+      {
+        title: 'Intervals and ranks',
+        items: [
+          `${f.pct(b.level, 0)} intervals; bootstraps use ${f.int(b.resamples)} resamples.`,
+          data.suites[0].rank_rule,
+        ],
+      },
       ...data.limitations.known.map((k) => ({ title: k.title, items: [k.text] })),
-      ...(data.excluded?.length ? [{ title: 'Left out', items: data.excluded.map((x) => `${x.id}: ${x.reason}`) }] : []),
+      ...(data.excluded?.length
+        ? [{ title: 'Left out', items: data.excluded.map((x) => `${x.id}: ${x.reason}`) }]
+        : []),
     ];
   };
   if (typeof document === 'undefined') return;
@@ -2374,10 +4047,32 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
     id: 'method',
     mount(el, { data, controls }) {
       const [file, anchor] = data.definitions.split('#');
-      controls.append(h('a', { class: 'mono-link', href: `${data.repository}/blob/main/${file}${anchor ? `#${anchor}` : ''}`, text: 'Definitions' }),
-        h('a', { class: 'mono-link', href: `${data.repository}/blob/main/${data.limitations.source}`, text: 'Limitations' }));
-      const notes = OB.methodNotes(data).map((n) => h('details', null, h('summary', null, h('span', { text: n.title }), OB.icon('down', 14)),
-        n.items.length > 1 ? h('ul', null, n.items.map((t) => h('li', { text: t }))) : h('p', { text: n.items[0] })));
+      controls.append(
+        h('a', {
+          class: 'mono-link',
+          href: `${data.repository}/blob/main/${file}${anchor ? `#${anchor}` : ''}`,
+          text: 'Definitions',
+        }),
+        h('a', {
+          class: 'mono-link',
+          href: `${data.repository}/blob/main/${data.limitations.source}`,
+          text: 'Limitations',
+        }),
+      );
+      const notes = OB.methodNotes(data).map((n) =>
+        h(
+          'details',
+          null,
+          h('summary', null, h('span', { text: n.title }), OB.icon('down', 14)),
+          n.items.length > 1
+            ? h(
+                'ul',
+                null,
+                n.items.map((t) => h('li', { text: t })),
+              )
+            : h('p', { text: n.items[0] }),
+        ),
+      );
       const half = Math.ceil(notes.length / 2);
       // Two independent columns, so opening one note moves only its own column.
       el.append(h('div', { class: 'notes' }, h('div', null, notes.slice(0, half)), h('div', null, notes.slice(half))));
@@ -2385,7 +4080,8 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   });
 })(globalThis.OB);
 // Last part: starts the page once every component has registered.
-if (typeof document !== 'undefined' && document.getElementById('data')) OB.start(JSON.parse(document.getElementById('data').textContent));
+if (typeof document !== 'undefined' && document.getElementById('data'))
+  OB.start(JSON.parse(document.getElementById('data').textContent));
 </script>
 </body>
 </html>

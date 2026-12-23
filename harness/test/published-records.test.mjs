@@ -24,14 +24,20 @@ test('the published files include every suite, the judging councils and the sele
 });
 
 test('every published record is valid against its schema', () => {
-  const problems = files.flatMap((f) => validatePublished(readJsonl(join(BENCH_ROOT, f), { strict: true })).map((p) => `${f}: ${p}`));
+  const problems = files.flatMap((f) =>
+    validatePublished(readJsonl(join(BENCH_ROOT, f), { strict: true })).map((p) => `${f}: ${p}`),
+  );
   assert.deepEqual(problems.slice(0, 50), [], `${problems.length} problem(s)`);
 });
 
-test('no published record leaks (generic patterns; this machine\'s names and ORCHESTRATOR_BENCH_PRIVATE_NAMES)', () => {
+test("no published record leaks (generic patterns; this machine's names and ORCHESTRATOR_BENCH_PRIVATE_NAMES)", () => {
   const { leaks, records } = recordLeaks(files, { names: privateNames() });
   assert.ok(records > 3000);
-  assert.deepEqual(leaks.slice(0, 50).map((l) => `${l.file}: ${l.at}: ${l.why}`), [], `${leaks.length} leak(s)`);
+  assert.deepEqual(
+    leaks.slice(0, 50).map((l) => `${l.file}: ${l.at}: ${l.why}`),
+    [],
+    `${leaks.length} leak(s)`,
+  );
 });
 
 test('every published file but the legacy fixture study has a current manifest', () => {
@@ -45,12 +51,26 @@ test('run-record suites: every source line once, in order, rows in equal rows ou
     const recs = readJsonl(join(BENCH_ROOT, f), { strict: true });
     const m = manifestFor(f);
     assert.equal(m.rows_in, m.rows_out, f);
-    assert.equal(m.sources.reduce((k, x) => k + x.rows, 0), recs.length, f);
+    assert.equal(
+      m.sources.reduce((k, x) => k + x.rows, 0),
+      recs.length,
+      f,
+    );
     const sourceOf = (machine, path) => `${machine} ${path}`;
-    assert.deepEqual(recs.map((r) => sourceOf(r.provenance.machine, r.provenance.source)), m.sources.flatMap((x) => Array(x.rows).fill(sourceOf(x.machine, x.path))), `${f}: sources in order`);
+    assert.deepEqual(
+      recs.map((r) => sourceOf(r.provenance.machine, r.provenance.source)),
+      m.sources.flatMap((x) => Array(x.rows).fill(sourceOf(x.machine, x.path))),
+      `${f}: sources in order`,
+    );
     for (const { machine, path } of m.sources) {
-      const lines = recs.filter((r) => r.provenance.machine === machine && r.provenance.source === path).map((r) => r.provenance.line);
-      assert.deepEqual(lines, [...lines].sort((a, b) => a - b), `${f}: source order`);
+      const lines = recs
+        .filter((r) => r.provenance.machine === machine && r.provenance.source === path)
+        .map((r) => r.provenance.line);
+      assert.deepEqual(
+        lines,
+        [...lines].sort((a, b) => a - b),
+        `${f}: source order`,
+      );
       assert.equal(new Set(lines).size, lines.length, `${f}: each line once`);
     }
     const n = new Map();
@@ -65,15 +85,32 @@ test('run-record suites: every source line once, in order, rows in equal rows ou
 test('SWE-bench Pro: hard51 agrees with tasks/sets/hard-51.json; SWE-rebench and long rows carry the corrected label and the original', () => {
   const h51 = new Set(JSON.parse(readFileSync(join(BENCH_ROOT, 'tasks', 'sets', 'hard-51.json'), 'utf8')).tasks);
   const sbp = readJsonl(join(BENCH_ROOT, 'records/swebench-pro/results.jsonl'), { strict: true });
-  assert.deepEqual(sbp.filter((r) => r.hard51 !== h51.has(r.task)).map((r) => r.run_id), []);
+  assert.deepEqual(
+    sbp.filter((r) => r.hard51 !== h51.has(r.task)).map((r) => r.run_id),
+    [],
+  );
   const reb = readJsonl(join(BENCH_ROOT, 'records/swe-rebench/results.jsonl'), { strict: true });
   assert.ok(reb.every((r) => r.benchmark.name === 'swe-rebench'));
   // The runner writes the right label itself since the harness fix that preceded the Opus 5.6 runs.
   const labelled = (r) => r.provenance.source === 'workspaces/opus56/reb-results.jsonl';
-  assert.ok(reb.every((r) => (labelled(r) ? !r.provenance.original : r.provenance.original?.benchmark?.name === 'swebench-pro-v2')));
+  assert.ok(
+    reb.every((r) =>
+      labelled(r) ? !r.provenance.original : r.provenance.original?.benchmark?.name === 'swebench-pro-v2',
+    ),
+  );
   assert.ok(sbp.every((r) => r.benchmark.name === 'swebench-pro-v2' && !r.provenance.original));
   const long = readJsonl(join(BENCH_ROOT, 'records/long/results.jsonl'), { strict: true });
-  assert.ok(long.every((r) => r.benchmark.name === 'orchestrator-bench-long' && r.provenance.original?.benchmark?.name === 'swebench-pro-v2' && r.provenance.original.benchmark.commit === r.benchmark.commit));
+  assert.ok(
+    long.every(
+      (r) =>
+        r.benchmark.name === 'orchestrator-bench-long' &&
+        r.provenance.original?.benchmark?.name === 'swebench-pro-v2' &&
+        r.provenance.original.benchmark.commit === r.benchmark.commit,
+    ),
+  );
   const session = readJsonl(join(BENCH_ROOT, 'records/session/results.jsonl'), { strict: true });
-  assert.ok(session.every((r) => r.benchmark.name === 'sbp-sessions' && !r.provenance.original), 'session rows were written with their own label and are not relabelled');
+  assert.ok(
+    session.every((r) => r.benchmark.name === 'sbp-sessions' && !r.provenance.original),
+    'session rows were written with their own label and are not relabelled',
+  );
 });

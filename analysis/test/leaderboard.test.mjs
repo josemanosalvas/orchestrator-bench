@@ -16,7 +16,17 @@ import { compareTree } from '../scripts/build-leaderboard.mjs';
 import { loadJudging, perTask, scoresFor } from '../lib/judged.mjs';
 import { round } from '../lib/stats.mjs';
 import { rewordedPrompts } from '../lib/model.mjs';
-import { README_END, README_START, README_SUITE, buildModel, harnessVersions, pickBaseline, readmeBlock, renderAll, spliceReadme } from '../lib/leaderboard.mjs';
+import {
+  README_END,
+  README_START,
+  README_SUITE,
+  buildModel,
+  harnessVersions,
+  pickBaseline,
+  readmeBlock,
+  renderAll,
+  spliceReadme,
+} from '../lib/leaderboard.mjs';
 
 const model = buildModel();
 const files = renderAll(model);
@@ -29,10 +39,19 @@ test('the committed leaderboard equals what records/ generate (run `npm run buil
 test('every pair has a planner-alone and an executor-alone comparison; a baseline matches model and thinking exactly', () => {
   for (const s of model.suites) {
     for (const e of s.entries.filter((x) => x.configuration.mode === 'pair')) {
-      assert.deepEqual(e.comparisons.map((c) => `${c.pair_arm} ${c.baseline_role}`).sort(), batchesOf(e).flatMap((b) => [`${b.configuration.arm} executor alone`, `${b.configuration.arm} planner alone`]).sort(), e.id);
+      assert.deepEqual(
+        e.comparisons.map((c) => `${c.pair_arm} ${c.baseline_role}`).sort(),
+        batchesOf(e)
+          .flatMap((b) => [`${b.configuration.arm} executor alone`, `${b.configuration.arm} planner alone`])
+          .sort(),
+        e.id,
+      );
       for (const c of e.comparisons) {
         const role = c.baseline_role === 'planner alone' ? 'planner' : 'executor';
-        if (!c.baseline) { assert.match(c.reason, /^no proper baseline: /); continue; }
+        if (!c.baseline) {
+          assert.match(c.reason, /^no proper baseline: /);
+          continue;
+        }
         const b = s.entries.find((x) => x.id === c.baseline);
         assert.equal(b.configuration.mode, 'single');
         assert.equal(b.configuration.planner.model, e.configuration[role].model, `${e.id} ${role}`);
@@ -49,23 +68,59 @@ test('entries: one per configuration, unique names, and the suites and exclusion
   assert.doesNotMatch(files.get('docs/leaderboard.md'), /No run counts yet/);
   const waiting = model.suites.find((s) => s.suite.id === 'swe-rebench-varying14').suite;
   const without = renderAll({ ...model, suites: model.suites.filter((s) => s.suite !== waiting), waiting: [waiting] });
-  assert.match(without.get('docs/leaderboard.md'), /No run counts yet on `swe-rebench-varying14`/, 'until then the leaderboard only names it');
-  assert.deepEqual(model.suites.map((s) => s.suite.id), ['swebench-pro-hard51', 'swe-rebench', 'swe-rebench-hard17', 'swe-rebench-varying14', 'long', 'session', 'programbench', 'fixtures']);
+  assert.match(
+    without.get('docs/leaderboard.md'),
+    /No run counts yet on `swe-rebench-varying14`/,
+    'until then the leaderboard only names it',
+  );
+  assert.deepEqual(
+    model.suites.map((s) => s.suite.id),
+    [
+      'swebench-pro-hard51',
+      'swe-rebench',
+      'swe-rebench-hard17',
+      'swe-rebench-varying14',
+      'long',
+      'session',
+      'programbench',
+      'fixtures',
+    ],
+  );
   const ids = model.suites.flatMap((s) => s.entries.map((e) => e.dir));
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(!model.suites.flatMap((s) => s.entries).some((e) => e.configuration.arm.startsWith('h2h-')), 'h2h arms have no definition and no entry');
-  assert.deepEqual(model.excluded.map((x) => [x.id, x.rows]), [['swebench-pro-pilot', 69], ['fixtures-h2h', 36]]);
-  for (const s of model.suites) assert.equal(s.entries.reduce((n, e) => n + e.stats.runs, 0), s.sel.counted.length, s.suite.id);
+  assert.ok(
+    !model.suites.flatMap((s) => s.entries).some((e) => e.configuration.arm.startsWith('h2h-')),
+    'h2h arms have no definition and no entry',
+  );
+  assert.deepEqual(
+    model.excluded.map((x) => [x.id, x.rows]),
+    [
+      ['swebench-pro-pilot', 69],
+      ['fixtures-h2h', 36],
+    ],
+  );
+  for (const s of model.suites)
+    assert.equal(
+      s.entries.reduce((n, e) => n + e.stats.runs, 0),
+      s.sel.counted.length,
+      s.suite.id,
+    );
 });
 
 test('experiment pages show the task average only where it differs from the run rate; equal trials per task give one interval', () => {
   for (const { entries } of model.suites) {
     for (const { dir, stats } of entries) {
-      const format = (rate) => `${(100 * rate.value).toFixed(1)}% [${rate.ci95.map((x) => (100 * x).toFixed(1)).join(', ')}]`;
+      const format = (rate) =>
+        `${(100 * rate.value).toFixed(1)}% [${rate.ci95.map((x) => (100 * x).toFixed(1)).join(', ')}]`;
       const runs = format(stats.resolved_rate_runs);
       const tasks = format(stats.resolved_rate_tasks);
       const page = files.get(`${dir}/README.md`);
-      if (stats.trials_per_task.min === stats.trials_per_task.max) assert.deepEqual({ ...stats.resolved_rate_runs, value: round(stats.resolved_rate_runs.value) }, { ...stats.resolved_rate_tasks, value: round(stats.resolved_rate_tasks.value) }, dir);
+      if (stats.trials_per_task.min === stats.trials_per_task.max)
+        assert.deepEqual(
+          { ...stats.resolved_rate_runs, value: round(stats.resolved_rate_runs.value) },
+          { ...stats.resolved_rate_tasks, value: round(stats.resolved_rate_tasks.value) },
+          dir,
+        );
       assert.ok(page.includes(runs), dir);
       assert.equal(page.includes(`- Task average: ${tasks}.`), tasks !== runs, dir);
     }
@@ -82,34 +137,89 @@ test('generated files name no YAML dependency and carry the generator line', () 
 test('only configurations that completed every task of their task set are ranked; the rest are partial and unranked', () => {
   for (const s of model.suites) {
     for (const g of s.groups) {
-      for (const e of g.ranked) { assert.equal(e.perTask.length, g.tasks.size, e.id); assert.ok(e.rank >= 1); }
-      for (const e of g.partial) { assert.ok(g.posthoc || e.perTask.length < g.tasks.size, e.id); assert.equal(e.rank, null); assert.match(e.taskSet, /^[A-Z]$/); }
+      for (const e of g.ranked) {
+        assert.equal(e.perTask.length, g.tasks.size, e.id);
+        assert.ok(e.rank >= 1);
+      }
+      for (const e of g.partial) {
+        assert.ok(g.posthoc || e.perTask.length < g.tasks.size, e.id);
+        assert.equal(e.rank, null);
+        assert.match(e.taskSet, /^[A-Z]$/);
+      }
       const rates = g.ranked.map((e) => e.stats.resolved_rate_tasks.value);
-      assert.deepEqual(rates, [...rates].sort((a, b) => b - a), `${g.id} ranked by task average`);
+      assert.deepEqual(
+        rates,
+        [...rates].sort((a, b) => b - a),
+        `${g.id} ranked by task average`,
+      );
     }
   }
   const hard = model.suites.find((s) => s.suite.id === 'swebench-pro-hard51');
-  assert.deepEqual(hard.groups[0].ranked.map((e) => [e.rank, e.configuration.arm]), [[1, 'ext-pi'], [2, 'base-pi'], [3, 'ext-pi-opus-luna-max'], [4, 'base-pi-sonnet']]);
+  assert.deepEqual(
+    hard.groups[0].ranked.map((e) => [e.rank, e.configuration.arm]),
+    [
+      [1, 'ext-pi'],
+      [2, 'base-pi'],
+      [3, 'ext-pi-opus-luna-max'],
+      [4, 'base-pi-sonnet'],
+    ],
+  );
   const session = model.suites.find((s) => s.suite.id === 'session');
-  assert.deepEqual(session.groups.map((g) => [g.id, g.tasks.size, g.ranked.length, g.partial.length]), [['session/vague', 6, 4, 0], ['session/session', 3, 5, 0]]);
+  assert.deepEqual(
+    session.groups.map((g) => [g.id, g.tasks.size, g.ranked.length, g.partial.length]),
+    [
+      ['session/vague', 6, 4, 0],
+      ['session/session', 3, 5, 0],
+    ],
+  );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
   assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 6, 0]);
-  assert.deepEqual(reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]), [[1, 'ext-pi-fable-medium-opus-high-r2'], [2, 'base-pi-fable-medium-r2']]);
+  assert.deepEqual(
+    reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]),
+    [
+      [1, 'ext-pi-fable-medium-opus-high-r2'],
+      [2, 'base-pi-fable-medium-r2'],
+    ],
+  );
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
-  assert.deepEqual([sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length], [17, 0, 11], 'ten configurations of the first batch, three of them pooled with planned trials, and one more of the planned runs');
-  assert.ok(!sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'), 'no post-selection run of Sonnet alone');
+  assert.deepEqual(
+    [sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length],
+    [17, 0, 11],
+    'ten configurations of the first batch, three of them pooled with planned trials, and one more of the planned runs',
+  );
+  assert.ok(
+    !sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'),
+    'no post-selection run of Sonnet alone',
+  );
 });
 
 test('pair-versus-single: full-coverage comparisons first, and known differences in conditions are noted', () => {
   for (const s of model.suites) {
     const tier = (c) => (!c.pair_ranked ? 2 : c.baseline && c.baseline_ranked ? 0 : 1);
     const tiers = s.comparisons.map(tier);
-    assert.deepEqual(tiers, [...tiers].sort((a, b) => a - b), s.suite.id);
+    assert.deepEqual(
+      tiers,
+      [...tiers].sort((a, b) => a - b),
+      s.suite.id,
+    );
     for (const c of s.comparisons.filter((x) => x.baseline)) {
-      const p = s.entries.find((e) => e.id === c.pair).configuration; const b = s.entries.find((e) => e.id === c.baseline).configuration;
-      if ((p.bash_guard ?? null) !== (b.bash_guard ?? null)) assert.ok(c.notes.some((n) => n.startsWith('bash guard:')), c.pair);
-      if (p.scaffold === 't3-skill') assert.ok(c.notes.some((n) => n.startsWith('scaffolds differ:')), c.pair);
-      for (const i of [...p.inferred]) assert.ok(c.notes.some((n) => n.startsWith(`pair: ${i.field} inferred`)), c.pair);
+      const p = s.entries.find((e) => e.id === c.pair).configuration;
+      const b = s.entries.find((e) => e.id === c.baseline).configuration;
+      if ((p.bash_guard ?? null) !== (b.bash_guard ?? null))
+        assert.ok(
+          c.notes.some((n) => n.startsWith('bash guard:')),
+          c.pair,
+        );
+      if (p.scaffold === 't3-skill')
+        assert.ok(
+          c.notes.some((n) => n.startsWith('scaffolds differ:')),
+          c.pair,
+        );
+      for (const i of [...p.inferred])
+        assert.ok(
+          c.notes.some((n) => n.startsWith(`pair: ${i.field} inferred`)),
+          c.pair,
+        );
     }
   }
   const pb = model.suites.find((s) => s.suite.id === 'programbench');
@@ -121,20 +231,52 @@ test('pair-versus-single: full-coverage comparisons first, and known differences
 const pooled = model.suites.flatMap((s) => s.entries.filter((e) => e.batches).map((e) => ({ s, e })));
 
 test('arms that define one configuration are pooled into one entry, and no two entries of a suite share a configuration', () => {
-  assert.deepEqual(pooled.map(({ s, e }) => [s.suite.id, e.batches.map((b) => [b.configuration.arm, b.rows.length])]), [
-    ['swe-rebench', [['base-pi', 44], ['base-pi-r2', 220]]],
-    ['swe-rebench-hard17', [['base-pi-fable-medium', 34], ['base-pi-fable-medium-r2', 84]]],
-    ['swe-rebench-hard17', [['base-pi', 17], ['base-pi-r2', 85]]],
-    ['swe-rebench-hard17', [['ext-pi-fable-medium-opus-high', 17], ['ext-pi-fable-medium-opus-high-r2', 84]]],
-  ]);
-  for (const s of model.suites) assert.equal(new Set(s.entries.map((e) => e.identity)).size, s.entries.length, s.suite.id);
+  assert.deepEqual(
+    pooled.map(({ s, e }) => [s.suite.id, e.batches.map((b) => [b.configuration.arm, b.rows.length])]),
+    [
+      [
+        'swe-rebench',
+        [
+          ['base-pi', 44],
+          ['base-pi-r2', 220],
+        ],
+      ],
+      [
+        'swe-rebench-hard17',
+        [
+          ['base-pi-fable-medium', 34],
+          ['base-pi-fable-medium-r2', 84],
+        ],
+      ],
+      [
+        'swe-rebench-hard17',
+        [
+          ['base-pi', 17],
+          ['base-pi-r2', 85],
+        ],
+      ],
+      [
+        'swe-rebench-hard17',
+        [
+          ['ext-pi-fable-medium-opus-high', 17],
+          ['ext-pi-fable-medium-opus-high-r2', 84],
+        ],
+      ],
+    ],
+  );
+  for (const s of model.suites)
+    assert.equal(new Set(s.entries.map((e) => e.identity)).size, s.entries.length, s.suite.id);
 });
 
 test('of every two arms of every suite, only the four known cases share an identity, and no two entries share a name without its date', () => {
   const same = [];
   for (const s of model.suites) {
     const arms = s.entries.flatMap(batchesOf);
-    arms.forEach((a, i) => { for (const b of arms.slice(i + 1)) if (a.identity === b.identity) same.push([s.suite.id, ...[a, b].map((e) => e.configuration.arm).sort()].join(' ')); });
+    arms.forEach((a, i) => {
+      for (const b of arms.slice(i + 1))
+        if (a.identity === b.identity)
+          same.push([s.suite.id, ...[a, b].map((e) => e.configuration.arm).sort()].join(' '));
+    });
     const names = s.entries.map((e) => e.id.replace(/^\d{8}_/, ''));
     assert.equal(new Set(names).size, names.length, `${s.suite.id}: a configuration is listed twice`);
   }
@@ -148,14 +290,26 @@ test('of every two arms of every suite, only the four known cases share an ident
 
 test('an entry whose batches ran differently worded prompts says so: only the Fable medium pair on the hard subset', () => {
   const reworded = pooled.filter(({ e }) => rewordedPrompts(e.batchInfo).length).map(({ e }) => e);
-  assert.deepEqual(reworded.map((e) => e.configuration.arm), ['ext-pi-fable-medium-opus-high-r2']);
+  assert.deepEqual(
+    reworded.map((e) => e.configuration.arm),
+    ['ext-pi-fable-medium-opus-high-r2'],
+  );
   for (const e of model.suites.flatMap((s) => s.entries)) {
     assert.ok(!e.flags.some((f) => f.code === 'prompts'), e.id);
-    assert.equal(e.flags.some((f) => /prompt/.test(`${f.short} ${f.text}`)), reworded.includes(e), e.id);
+    assert.equal(
+      e.flags.some((f) => /prompt/.test(`${f.short} ${f.text}`)),
+      reworded.includes(e),
+      e.id,
+    );
   }
-  const [e] = reworded, flag = e.flags.find((f) => f.code === 'batches'), page = files.get(`${e.dir}/README.md`);
+  const [e] = reworded,
+    flag = e.flags.find((f) => f.code === 'batches'),
+    page = files.get(`${e.dir}/README.md`);
   assert.equal(flag.short, '2 batches · prompt wording differs');
-  assert.match(flag.text, /^pools 2 batches on different extension commits, with the planner and executor prompts worded differently: 17 of /);
+  assert.match(
+    flag.text,
+    /^pools 2 batches on different extension commits, with the planner and executor prompts worded differently: 17 of /,
+  );
   assert.ok(files.get('docs/leaderboard.md').includes(flag.short) && page.includes(flag.text.slice(1)));
   // Its page has each batch's comparisons under their own heading.
   const headings = page.split('\n').filter((l) => l.startsWith('### '));
@@ -167,7 +321,11 @@ test('only the prompts whose recorded wording differs are named', () => {
   const batch = (planner, executor) => ({ prompt_sha256: { planner, executor } });
   assert.deepEqual(rewordedPrompts([batch(['a'], ['x']), batch(['b'], ['x'])]), ['planner']);
   assert.deepEqual(rewordedPrompts([batch(['a'], ['x']), batch(['a'], ['x'])]), []);
-  assert.deepEqual(rewordedPrompts([batch(['a'], ['x']), batch([], ['y'])]), ['executor'], 'a batch that recorded no hash says nothing');
+  assert.deepEqual(
+    rewordedPrompts([batch(['a'], ['x']), batch([], ['y'])]),
+    ['executor'],
+    'a batch that recorded no hash says nothing',
+  );
   assert.deepEqual(rewordedPrompts([{}, {}]), [], 'a single model is sent no prompts');
 });
 
@@ -177,27 +335,63 @@ test('a pooled entry counts every run of its batches once, is dated by the last 
     const ids = e.batches.flatMap((b) => b.rows.map((r) => r.run_id));
     assert.equal(new Set(ids).size, ids.length, e.id);
     assert.deepEqual(e.rows.map((r) => r.run_id).sort(), ids.sort(), e.id);
-    assert.equal(e.stats.resolved_runs, e.batches.reduce((n, b) => n + b.stats.resolved_runs, 0));
-    assert.equal(e.date, e.batches.map((b) => b.date).sort().at(-1));
+    assert.equal(
+      e.stats.resolved_runs,
+      e.batches.reduce((n, b) => n + b.stats.resolved_runs, 0),
+    );
+    assert.equal(
+      e.date,
+      e.batches
+        .map((b) => b.date)
+        .sort()
+        .at(-1),
+    );
     // Judged in the sets of its batches, one run per set.
-    for (const [unit, sets] of scoresFor(judging, e.runIds)) assert.equal(sets.size, e.batches.reduce((n, b) => n + (scoresFor(judging, b.runIds).get(unit)?.size ?? 0), 0), unit);
+    for (const [unit, sets] of scoresFor(judging, e.runIds))
+      assert.equal(
+        sets.size,
+        e.batches.reduce((n, b) => n + (scoresFor(judging, b.runIds).get(unit)?.size ?? 0), 0),
+        unit,
+      );
     const flag = e.flags.find((f) => f.code === 'batches');
     assert.match(flag.short, /^2 batches( · prompt wording differs)?$/);
     assert.match(flag.text, /on different extension commits/);
     // A judge score that rests on some of the batches only names them.
-    const judged = e.batches.filter((b) => b.stats.judged).map((b) => b.configuration.arm), partly = judged.length > 0 && judged.length < e.batches.length;
+    const judged = e.batches.filter((b) => b.stats.judged).map((b) => b.configuration.arm),
+      partly = judged.length > 0 && judged.length < e.batches.length;
     assert.equal(flag.text.includes('judge scores from'), partly, e.id);
     if (partly) assert.ok(flag.text.endsWith(`; judge scores from ${judged.join(' and ')} only`));
     const page = files.get(`${e.dir}/README.md`);
-    for (const b of e.batches) { assert.ok(flag.text.includes(`${b.rows.length} of ${b.configuration.arm} (`)); assert.ok(page.includes(`[\`${b.configuration.arm}\`]`)); }
-    const published = JSON.parse(files.get('experiments/leaderboard.json')).suites.find((x) => x.id === s.suite.id).entries.find((x) => x.entry === e.id);
-    assert.deepEqual(published.batches.map((b) => [b.arm, b.runs]), e.batches.map((b) => [b.configuration.arm, b.rows.length]));
+    for (const b of e.batches) {
+      assert.ok(flag.text.includes(`${b.rows.length} of ${b.configuration.arm} (`));
+      assert.ok(page.includes(`[\`${b.configuration.arm}\`]`));
+    }
+    const published = JSON.parse(files.get('experiments/leaderboard.json'))
+      .suites.find((x) => x.id === s.suite.id)
+      .entries.find((x) => x.entry === e.id);
+    assert.deepEqual(
+      published.batches.map((b) => [b.arm, b.runs]),
+      e.batches.map((b) => [b.configuration.arm, b.rows.length]),
+    );
   }
-  assert.ok(pooled.some(({ e }) => e.flags.some((f) => f.text.endsWith('; judge scores from base-pi only'))), 'the data has such an entry');
+  assert.ok(
+    pooled.some(({ e }) => e.flags.some((f) => f.text.endsWith('; judge scores from base-pi only'))),
+    'the data has such an entry',
+  );
 });
 
 test('a comparison with a pooled entry uses the runs of one batch, links to the entry and names the batch', () => {
-  const uses = model.suites.flatMap((s) => s.comparisons.filter((c) => c.baseline_batch).map((c) => [s.suite.id, c.pair_arm, c.baseline_arm, c.runs_baseline, Number(c.resolved_rate.baseline.toFixed(4))]));
+  const uses = model.suites.flatMap((s) =>
+    s.comparisons
+      .filter((c) => c.baseline_batch)
+      .map((c) => [
+        s.suite.id,
+        c.pair_arm,
+        c.baseline_arm,
+        c.runs_baseline,
+        Number(c.resolved_rate.baseline.toFixed(4)),
+      ]),
+  );
   assert.deepEqual(uses, [
     ['swe-rebench', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 220, 0.5727],
     ['swe-rebench', 'ext-pi', 'base-pi', 44, 0.6136],
@@ -209,35 +403,85 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 85, 0.0118],
   ]);
   // The pair's side too: each batch of the pooled pair keeps its own runs and rate.
-  assert.deepEqual(model.suites.flatMap((s) => s.comparisons.filter((c) => c.pair_batch).map((c) => [s.suite.id, c.pair_arm, c.baseline_role, c.runs_pair, Number(c.resolved_rate.pair.toFixed(4)), c.pair_batch.entry_runs])), [
-    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'planner alone', 17, 0.2353, 101],
-    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'executor alone', 17, 0.2353, 101],
-    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'planner alone', 84, 0.2235, 101],
-    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'executor alone', 84, 0.2235, 101],
-  ]);
-  for (const s of model.suites) for (const c of s.comparisons) {
-    const owner = s.entries.find((e) => e.id === c.baseline);
-    assert.equal(Boolean(c.baseline_batch), Boolean(owner?.batches), c.pair);
-    assert.ok(!c.notes.some((n) => n.includes('also matching, not used')), 'every matching batch is in the entry the comparison links to');
-    if (!c.baseline_batch) continue;
-    assert.deepEqual(c.baseline_batch, { arm: c.baseline_arm, runs: batchesOf(owner).find((b) => b.configuration.arm === c.baseline_arm).rows.length, entry_runs: owner.rows.length });
-    assert.ok(c.notes.some((n) => n.startsWith(`baseline: only the ${c.baseline_batch.runs} runs of ${c.baseline_arm}, of the entry's ${owner.rows.length}, from `)), c.pair);
-  }
+  assert.deepEqual(
+    model.suites.flatMap((s) =>
+      s.comparisons
+        .filter((c) => c.pair_batch)
+        .map((c) => [
+          s.suite.id,
+          c.pair_arm,
+          c.baseline_role,
+          c.runs_pair,
+          Number(c.resolved_rate.pair.toFixed(4)),
+          c.pair_batch.entry_runs,
+        ]),
+    ),
+    [
+      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'planner alone', 17, 0.2353, 101],
+      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'executor alone', 17, 0.2353, 101],
+      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'planner alone', 84, 0.2235, 101],
+      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'executor alone', 84, 0.2235, 101],
+    ],
+  );
+  for (const s of model.suites)
+    for (const c of s.comparisons) {
+      const owner = s.entries.find((e) => e.id === c.baseline);
+      assert.equal(Boolean(c.baseline_batch), Boolean(owner?.batches), c.pair);
+      assert.ok(
+        !c.notes.some((n) => n.includes('also matching, not used')),
+        'every matching batch is in the entry the comparison links to',
+      );
+      if (!c.baseline_batch) continue;
+      assert.deepEqual(c.baseline_batch, {
+        arm: c.baseline_arm,
+        runs: batchesOf(owner).find((b) => b.configuration.arm === c.baseline_arm).rows.length,
+        entry_runs: owner.rows.length,
+      });
+      assert.ok(
+        c.notes.some((n) =>
+          n.startsWith(
+            `baseline: only the ${c.baseline_batch.runs} runs of ${c.baseline_arm}, of the entry's ${owner.rows.length}, from `,
+          ),
+        ),
+        c.pair,
+      );
+    }
 });
 
 test('the identity ignores the arm name, its prose and the wording of prompts of one version, and nothing else', () => {
   const role = (model, thinking) => ({ provider: 'p', model, thinking, thinking_source: 'anywhere' });
-  const c = { scaffold: 'pi-plan-execute', harness: 'pi', mode: 'pair', planner: role('big', 'high'), executor: role('small', 'medium'), bash_guard: 'allowlist', bash_guard_observed: ['allowlist'], prompt_version: 2 };
+  const c = {
+    scaffold: 'pi-plan-execute',
+    harness: 'pi',
+    mode: 'pair',
+    planner: role('big', 'high'),
+    executor: role('small', 'medium'),
+    bash_guard: 'allowlist',
+    bash_guard_observed: ['allowlist'],
+    prompt_version: 2,
+  };
   const def = { id: 'a', harness: 'pi', protocol: true, activation: { text: 'on' } };
-  const row = (sha, env = 2) => ({ variant: { planner_prompt: { sha256: sha }, executor_prompt: { sha256: 'x' }, env_version: env } });
-  const of = (cc = {}, dd = {}, rows = [row('s')]) => configurationIdentity({ ...c, ...cc }, { def: { ...def, ...dd }, rows });
+  const row = (sha, env = 2) => ({
+    variant: { planner_prompt: { sha256: sha }, executor_prompt: { sha256: 'x' }, env_version: env },
+  });
+  const of = (cc = {}, dd = {}, rows = [row('s')]) =>
+    configurationIdentity({ ...c, ...cc }, { def: { ...def, ...dd }, rows });
   assert.equal(of({ arm: 'b', key: 'b' }, { id: 'b', note: 'a copy', setup: 'prose' }), of());
   assert.equal(of({}, {}, [row('s'), row('s')]), of());
   for (const [what, other] of Object.entries({
-    scaffold: of({ scaffold: 'pi' }), planner: of({ planner: role('big', 'low') }), executor: of({ executor: role('other', 'medium') }), scout: of({ scout: { model: 'tiny' } }),
-    session: of({ session: { kind: 'vague', user: 'direct' } }), guard: of({ bash_guard: 'off' }), 'prompt version': of({ prompt_version: 3 }),
-    activation: of({}, { activation: { text: 'off' } }), extension: of({}, { extension: { reviewEvery: 5 } }), 'own prompt': of({}, { extension: { plannerPromptPath: 'own.md' } }), environment: of({}, {}, [row('s', 1)]),
-  })) assert.notEqual(other, of(), what);
+    scaffold: of({ scaffold: 'pi' }),
+    planner: of({ planner: role('big', 'low') }),
+    executor: of({ executor: role('other', 'medium') }),
+    scout: of({ scout: { model: 'tiny' } }),
+    session: of({ session: { kind: 'vague', user: 'direct' } }),
+    guard: of({ bash_guard: 'off' }),
+    'prompt version': of({ prompt_version: 3 }),
+    activation: of({}, { activation: { text: 'off' } }),
+    extension: of({}, { extension: { reviewEvery: 5 } }),
+    'own prompt': of({}, { extension: { plannerPromptPath: 'own.md' } }),
+    environment: of({}, {}, [row('s', 1)]),
+  }))
+    assert.notEqual(other, of(), what);
   const reviews = ['never', 'stuck', 'final'].map((review) => of({ review }, { extension: { review } }));
   assert.equal(new Set(reviews).size, 3, 'arms with different review settings never pool');
   assert.equal(of({}, {}, [row('t')]), of(), 'the flag of the pooled entry states the wording instead');
@@ -272,19 +516,34 @@ test('the README block shows every ranked configuration of the main suite, and c
   const main = model.suites.find((s) => s.suite.id === README_SUITE);
   const block = readmeBlock(model);
   for (const e of main.groups[0].ranked) assert.ok(block.includes(`(${e.dir}/README.md)`), e.id);
-  for (const e of main.groups[0].partial) assert.ok(!block.includes(e.dir), `${e.id} is partial coverage and stays out of the README`);
+  for (const e of main.groups[0].partial)
+    assert.ok(!block.includes(e.dir), `${e.id} is partial coverage and stays out of the README`);
   const rows = model.suites.flatMap((s) => s.comparisons).filter((c) => c.pair_ranked && c.baseline);
   const against = (r) => rows.filter((c) => c.baseline_role === r);
   assert.ok(block.includes(`${rows.length} comparisons matched full-coverage pairs to single models`));
   for (const role of ['planner alone', 'executor alone']) {
     const comparisons = against(role);
     const judged = comparisons.map((c) => c.judged[0]).filter(Boolean);
-    const counts = (differences) => [1, -1].map((sign) => differences.filter((d) => Math.sign(d) === sign).length).join(' / ');
-    const resolved = comparisons.map((c) => c.resolved_rate).filter((m) => m.excludes_zero).map((m) => m.diff);
-    const preferred = judged.map((u) => u.preference).filter((p) => p.excludes_half).map((p) => p.pair - 0.5);
+    const counts = (differences) =>
+      [1, -1].map((sign) => differences.filter((d) => Math.sign(d) === sign).length).join(' / ');
+    const resolved = comparisons
+      .map((c) => c.resolved_rate)
+      .filter((m) => m.excludes_zero)
+      .map((m) => m.diff);
+    const preferred = judged
+      .map((u) => u.preference)
+      .filter((p) => p.excludes_half)
+      .map((p) => p.pair - 0.5);
     const higher = comparisons.filter((c) => c.cost_usd.diff > 0);
-    const expected = [role, comparisons.length, counts(resolved),
-      judged.length, counts(preferred), higher.length, higher.filter((c) => c.cost_usd.excludes_zero).length];
+    const expected = [
+      role,
+      comparisons.length,
+      counts(resolved),
+      judged.length,
+      counts(preferred),
+      higher.length,
+      higher.filter((c) => c.cost_usd.excludes_zero).length,
+    ];
     assert.ok(block.includes(`| ${expected.join(' | ')} |`));
     // The same counts in words, above the ranked table.
     const [more, fewer] = counts(resolved).split(' / ');
@@ -296,7 +555,10 @@ test('the README block shows every ranked configuration of the main suite, and c
   assert.equal(block.split('\n').filter((l) => /^\| [a-z0-9-]+ \| [a-z0-9-]+: \[/.test(l)).length, 0);
   assert.ok(!block.includes('Not in the table'));
   assert.ok(block.includes('### Pairs versus single models'));
-  assert.match(block, /\[all comparisons and partial results\]\(docs\/leaderboard\.md#pair-versus-each-model-alone\)\.\n$/);
+  assert.match(
+    block,
+    /\[all comparisons and partial results\]\(docs\/leaderboard\.md#pair-versus-each-model-alone\)\.\n$/,
+  );
   assert.ok(block.trimEnd().split('\n').length < 25, 'the README block stays short');
 });
 
@@ -306,7 +568,11 @@ test('no comparison publishes an interval of zero width, and one without spread 
     for (const d of [c.resolved_rate, c.cost_usd, ...c.judged, ...c.judged.map((u) => u.preference)]) {
       if (d.ci95) assert.ok(d.ci95[1] > d.ci95[0], `${c.pair} vs ${c.baseline}: ${JSON.stringify(d)}`);
     }
-    if (c.resolved_rate.identical_on_every_task) { identical++; assert.equal(c.resolved_rate.diff, 0); assert.ok(!c.resolved_rate.excludes_zero); }
+    if (c.resolved_rate.identical_on_every_task) {
+      identical++;
+      assert.equal(c.resolved_rate.diff, 0);
+      assert.ok(!c.resolved_rate.excludes_zero);
+    }
   }
   assert.ok(identical > 0);
 });
@@ -332,27 +598,45 @@ test('the README names every suite with its task count', () => {
 
 test('a pair whose model alone matches two batches takes the one from its own planned run, or the one outside any', () => {
   const e = (id, arm) => ({ id, configuration: { arm } });
-  const old = e('old', 'base-pi'); const planned = e('planned', 'base-pi-r2');
-  assert.deepEqual(pickBaseline(e('p', 'ext-pi-fable-medium-opus-high-r2'), [old, planned]), { found: [planned], passedOver: [old] });
+  const old = e('old', 'base-pi');
+  const planned = e('planned', 'base-pi-r2');
+  assert.deepEqual(pickBaseline(e('p', 'ext-pi-fable-medium-opus-high-r2'), [old, planned]), {
+    found: [planned],
+    passedOver: [old],
+  });
   assert.deepEqual(pickBaseline(e('p', 'ext-pi'), [old, planned]), { found: [old], passedOver: [planned] });
   assert.deepEqual(pickBaseline(e('p', 'ext-pi'), [planned]), { found: [planned], passedOver: [] });
   // Two matches and none from the pair's side: still ambiguous, and compare() refuses it.
   assert.equal(pickBaseline(e('p', 'ext-pi'), [planned, e('planned-too', 'base-pi-fable-medium-r2')]).found.length, 2);
   // A planned pair with several matches and none from its own plan: none is used, as before its plan's baseline arm has run.
-  const other26 = e('issue-26', 'base-pi-opus56-high'); const grid = e('grid', 'base-pi-opus56-high-g'); const own = e('own', 'base-pi-opus56-high-r2');
+  const other26 = e('issue-26', 'base-pi-opus56-high');
+  const grid = e('grid', 'base-pi-opus56-high-g');
+  const own = e('own', 'base-pi-opus56-high-r2');
   const leo = e('p', 'ext-pi-opus56-high-sonnet56-medium');
   assert.deepEqual(pickBaseline(leo, [other26, grid]), { found: [], passedOver: [other26, grid] });
   assert.deepEqual(pickBaseline(leo, [other26, grid, own]), { found: [own], passedOver: [other26, grid] });
-  assert.deepEqual(pickBaseline(e('p', 'ext-pi-opus56-high-sonnet56-medium-g'), [other26, grid, own]), { found: [grid], passedOver: [other26, own] });
+  assert.deepEqual(pickBaseline(e('p', 'ext-pi-opus56-high-sonnet56-medium-g'), [other26, grid, own]), {
+    found: [grid],
+    passedOver: [other26, own],
+  });
 });
 
 test('harness commits are read from both record layouts: versions.repo and versions.harness', () => {
   const combined = { versions: { repo: { commit: 'a', dirty: true }, pi: '1.7.0' } };
-  const split = { versions: { harness: { repo: 'orchestrator-bench', commit: 'b', dirty: false }, extension: { repo: 'pi-orchestrator-mode', commit: 'e', dirty: false }, pi: '1.7.0' } };
+  const split = {
+    versions: {
+      harness: { repo: 'orchestrator-bench', commit: 'b', dirty: false },
+      extension: { repo: 'pi-orchestrator-mode', commit: 'e', dirty: false },
+      pi: '1.7.0',
+    },
+  };
   const v = harnessVersions([combined, split, split, {}]);
   assert.equal(v.noVersions, 1);
   assert.equal(v.dirty, 1);
-  assert.deepEqual(v.repoCommits, [{ commit: 'a', runs: 1, dirty_runs: 1 }, { commit: 'b', runs: 2, dirty_runs: 0 }]);
+  assert.deepEqual(v.repoCommits, [
+    { commit: 'a', runs: 1, dirty_runs: 1 },
+    { commit: 'b', runs: 2, dirty_runs: 0 },
+  ]);
   assert.equal(v.split.length, 2);
   assert.deepEqual(v.extensionCommits, [{ commit: 'e', runs: 2, dirty_runs: 0 }]);
 });
@@ -381,9 +665,29 @@ test('cleanup only selects stale generated files, preserving handwritten files',
 });
 
 test('a task judged in several sets counts once in a comparison', () => {
-  const by = perTask(new Map([['a1', 1], ['a2', 0], ['b1', 1]]), new Map([['a1', 'a'], ['a2', 'a'], ['b1', 'b']]));
-  assert.deepEqual([...by], [['a', 0.5], ['b', 1]]);
-  const judged = model.suites.flatMap((s) => s.comparisons).filter((c) => c.baseline).flatMap((c) => c.judged.map((u) => ({ ...u, common: c.common_tasks })));
+  const by = perTask(
+    new Map([
+      ['a1', 1],
+      ['a2', 0],
+      ['b1', 1],
+    ]),
+    new Map([
+      ['a1', 'a'],
+      ['a2', 'a'],
+      ['b1', 'b'],
+    ]),
+  );
+  assert.deepEqual(
+    [...by],
+    [
+      ['a', 0.5],
+      ['b', 1],
+    ],
+  );
+  const judged = model.suites
+    .flatMap((s) => s.comparisons)
+    .filter((c) => c.baseline)
+    .flatMap((c) => c.judged.map((u) => ({ ...u, common: c.common_tasks })));
   for (const u of judged) assert.ok(u.tasks <= u.sets && u.tasks <= u.common, JSON.stringify(u));
   // The long panel judged each task once per trial; the others judged each task once.
   for (const u of judged) assert.equal(u.tasks < u.sets, u.unit.startsWith('long-vague-session/'), u.unit);

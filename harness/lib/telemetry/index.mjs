@@ -11,13 +11,31 @@ export { normalisePi } from './pi.mjs';
  * Normalise one native session found through T3's provider names.
  * @returns {{ provider: string, found: boolean, files: number, usage: object[], events: object[]|null, source: string|null }}
  */
-export function normaliseNative({ provider, nativeId, roots, phase = 'solo', runDir = null, internals = [], launchers = [], phaseOf }) {
+export function normaliseNative({
+  provider,
+  nativeId,
+  roots,
+  phase = 'solo',
+  runDir = null,
+  internals = [],
+  launchers = [],
+  phaseOf,
+}) {
   const opts = { phase, runDir, internals, launchers };
   if (provider === 'claudeAgent' || provider === 'claude') {
     const { main, subagents } = locateClaude(roots, nativeId);
     if (!main) return { provider, found: false, files: 0, usage: [], events: null, source: 'claude-code' };
-    const parts = [main, ...subagents].map((f) => normaliseClaudeCode(readFileSync(f, 'utf8'), { ...opts, sessionId: nativeId }));
-    return { provider, found: true, files: parts.length, usage: parts.flatMap((p) => p.usage), events: parts.flatMap((p) => p.events), source: 'claude-code' };
+    const parts = [main, ...subagents].map((f) =>
+      normaliseClaudeCode(readFileSync(f, 'utf8'), { ...opts, sessionId: nativeId }),
+    );
+    return {
+      provider,
+      found: true,
+      files: parts.length,
+      usage: parts.flatMap((p) => p.usage),
+      events: parts.flatMap((p) => p.events),
+      source: 'claude-code',
+    };
   }
   if (provider === 'codex') {
     const f = locateCodex(roots, nativeId);

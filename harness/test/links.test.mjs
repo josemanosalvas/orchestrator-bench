@@ -30,7 +30,8 @@ function checkLink(from, target) {
   const hash = target.indexOf('#');
   const pathPart = decodeURIComponent(hash === -1 ? target : target.slice(0, hash)).replace(/\?.*$/, '');
   const anchor = hash === -1 ? null : decodeURIComponent(target.slice(hash + 1));
-  const file = pathPart === '' ? from : pathPart.startsWith('/') ? join(REPO_ROOT, pathPart) : resolve(dirname(from), pathPart);
+  const file =
+    pathPart === '' ? from : pathPart.startsWith('/') ? join(REPO_ROOT, pathPart) : resolve(dirname(from), pathPart);
   if (!existsSync(file)) return [`${relative(REPO_ROOT, file)} does not exist`];
   if (anchor && file.endsWith('.md') && statSync(file).isFile() && !anchors(readDoc(file)).has(anchor.toLowerCase())) {
     return [`${relative(REPO_ROOT, file)} has no heading with anchor #${anchor}`];
@@ -47,7 +48,11 @@ test('markdown links: every relative link and anchor in the repository docs reso
       for (const p of checkLink(f, target)) problems.push(`${relative(REPO_ROOT, f)}:${line}: (${target}) ${p}`);
     }
   }
-  assert.deepEqual(problems, [], `broken links (fix the link, or drop it together with the text that relies on it):\n${problems.join('\n')}`);
+  assert.deepEqual(
+    problems,
+    [],
+    `broken links (fix the link, or drop it together with the text that relies on it):\n${problems.join('\n')}`,
+  );
 });
 
 test('markdown links: the checker sees a missing file and a missing anchor, and accepts headings with code and punctuation', () => {
@@ -66,7 +71,13 @@ test('markdown links: the checker sees a missing file and a missing anchor, and 
   }
   const slug = (t) => [...anchors(`# ${t}\n`)][0];
   assert.equal(slug('`final_state_consistent` on a clean stop'), 'final_state_consistent-on-a-clean-stop');
-  assert.equal(slug('Same-thread switch versus separate child (indicative)'), 'same-thread-switch-versus-separate-child-indicative');
+  assert.equal(
+    slug('Same-thread switch versus separate child (indicative)'),
+    'same-thread-switch-versus-separate-child-indicative',
+  );
   assert.deepEqual([...anchors('# A\n## A\n```\n# B\n```\n')], ['a', 'a-1']);
-  assert.deepEqual(links('[x](a.md#b) `[y](c.md)`\n```\n[z](d.md)\n```\n[r]: e.md\n').map((l) => l.target), ['a.md#b', 'e.md']);
+  assert.deepEqual(
+    links('[x](a.md#b) `[y](c.md)`\n```\n[z](d.md)\n```\n[r]: e.md\n').map((l) => l.target),
+    ['a.md#b', 'e.md'],
+  );
 });

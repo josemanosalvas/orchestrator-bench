@@ -12,7 +12,14 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildAll, locateMachines, parseRanking, parseVerdict, writeAll, ARTIFACTS_ENV } from '../scripts/publish-records.mjs';
+import {
+  buildAll,
+  locateMachines,
+  parseRanking,
+  parseVerdict,
+  writeAll,
+  ARTIFACTS_ENV,
+} from '../scripts/publish-records.mjs';
 import { NAMES_ENV } from '../lib/leaks.mjs';
 import { cleanEnv } from '../lib/util.mjs';
 
@@ -20,7 +27,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCRIPT = join(ROOT, 'harness', 'scripts', 'publish-records.mjs');
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 const first = (rel, pred = () => true) => {
-  const r = readFileSync(join(ROOT, rel), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).find(pred);
+  const r = readFileSync(join(ROOT, rel), 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((l) => JSON.parse(l))
+    .find(pred);
   delete r.provenance;
   return r;
 };
@@ -28,7 +39,13 @@ const NO_NAMES = { explicit: [], machine: [] };
 
 /** The record as the runner writes it when its price table does not list the model: a null cost, and what Pi reported. */
 function unpriced(r) {
-  r.usage.by_model_phase = r.usage.by_model_phase.map((m) => ({ ...m, cost_usd_est: null, price_key: null, reported_cost_usd: 0.25, cost_basis_missing: ['price'] }));
+  r.usage.by_model_phase = r.usage.by_model_phase.map((m) => ({
+    ...m,
+    cost_usd_est: null,
+    price_key: null,
+    reported_cost_usd: 0.25,
+    cost_basis_missing: ['price'],
+  }));
   r.usage.cost_usd_est = null;
   return r;
 }
@@ -53,56 +70,135 @@ function rawRecords() {
     h2h: [first('records/fixtures/2026-11-29-h2h/results.jsonl')],
     contributed: [{ ...structuredClone(reb), run_id: 'sbp-reb-x-base-pi-r2-r1' }],
     late: [unpriced({ ...structuredClone(reb), run_id: 'h17-p01' })],
-    opus56: [first('records/swe-rebench/results.jsonl')].map((x) => ({ ...x, run_id: 'sbp-reb-x-base-pi-opus56-high-r1' })),
+    opus56: [first('records/swe-rebench/results.jsonl')].map((x) => ({
+      ...x,
+      run_id: 'sbp-reb-x-base-pi-opus56-high-r1',
+    })),
   };
 }
 
 const REASON = 'Patch B handles the empty case the issue names.';
 function council(dir) {
-  const labels = { A: { arm: 'base-pi', run_id: 'sbp-h51-x-base-pi-r1' }, B: { arm: 'ext-pi', run_id: 'sbp-h51-x-ext-pi-r1' } };
+  const labels = {
+    A: { arm: 'base-pi', run_id: 'sbp-h51-x-base-pi-r1' },
+    B: { arm: 'ext-pi', run_id: 'sbp-h51-x-ext-pi-r1' },
+  };
   const scores = (o) => ({ correctness: o, scope: o, fit: o, readability: o, tests: 0, overall: o });
-  const reply = JSON.stringify({ scores: { A: { ...scores(6), reason: 'Misses the empty case.' }, B: { ...scores(8), reason: REASON } }, ranking: ['B', 'A'] });
+  const reply = JSON.stringify({
+    scores: { A: { ...scores(6), reason: 'Misses the empty case.' }, B: { ...scores(8), reason: REASON } },
+    ranking: ['B', 'A'],
+  });
   const files = {
     'rubric.py': 'HEAD = "synthetic rubric"\n',
     'sets/s01-order1.txt': '<task>\nsynthetic task\n</task>\n',
-    'key/sets-key.json': JSON.stringify({ seed: 's', sets: { s01: { task: 'instance_x', rep: 1, orders: { 1: { labels, sha256: 'f'.repeat(64), chars: 1 } } } } }),
+    'key/sets-key.json': JSON.stringify({
+      seed: 's',
+      sets: { s01: { task: 'instance_x', rep: 1, orders: { 1: { labels, sha256: 'f'.repeat(64), chars: 1 } } } },
+    }),
     'key/full.json': JSON.stringify({
       's01-1-opus': {
-        set: 's01', order: '1', judge: 'opus', done: true,
+        set: 's01',
+        order: '1',
+        judge: 'opus',
+        done: true,
         attempts: [
-          { h: 'aa11bb22', rc: 1, at: '2026-12-06T10:00:00Z', protocol: 'inline', threadId: 'thread-one', status: null, note: 'run failed rc=1', err: 'boom' },
-          { h: 'cc33dd44', rc: 0, at: '2026-12-06T10:05:00Z', protocol: 'inline', threadId: 'thread-two', status: 'completed', tools: [], usage: { inputTokens: 100, outputTokens: 20 }, note: 'ok', reply },
+          {
+            h: 'aa11bb22',
+            rc: 1,
+            at: '2026-12-06T10:00:00Z',
+            protocol: 'inline',
+            threadId: 'thread-one',
+            status: null,
+            note: 'run failed rc=1',
+            err: 'boom',
+          },
+          {
+            h: 'cc33dd44',
+            rc: 0,
+            at: '2026-12-06T10:05:00Z',
+            protocol: 'inline',
+            threadId: 'thread-two',
+            status: 'completed',
+            tools: [],
+            usage: { inputTokens: 100, outputTokens: 20 },
+            note: 'ok',
+            reply,
+          },
         ],
       },
       's01-1-sol': { set: 's01', order: '1', judge: 'sol' },
     }),
   };
-  for (const [rel, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), text); }
+  for (const [rel, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, rel)), { recursive: true });
+    writeFileSync(join(dir, rel), text);
+  }
 }
 
 /** A council whose judges only ranked: three labels, one valid judgement and one whose reply ranks a label twice. */
 function rankingCouncil(dir) {
-  const labels = { A: { arm: 'lean', run_id: 'l-p01' }, B: { arm: 'solo', run_id: 's-p01' }, C: { arm: 'default', run_id: 'd-p01' } };
+  const labels = {
+    A: { arm: 'lean', run_id: 'l-p01' },
+    B: { arm: 'solo', run_id: 's-p01' },
+    C: { arm: 'default', run_id: 'd-p01' },
+  };
   const reasons = { A: 'Leaves the empty case out.', B: REASON, C: 'Adds an unrelated rename.' };
-  const attempt = (reply) => ({ h: 'ee55ff66', rc: 0, at: '2026-12-21T16:00:00Z', protocol: 'inline', threadId: 'thread-three', status: 'completed', tools: [], usage: { inputTokens: 90, outputTokens: 30 }, note: 'ok', reply });
+  const attempt = (reply) => ({
+    h: 'ee55ff66',
+    rc: 0,
+    at: '2026-12-21T16:00:00Z',
+    protocol: 'inline',
+    threadId: 'thread-three',
+    status: 'completed',
+    tools: [],
+    usage: { inputTokens: 90, outputTokens: 30 },
+    note: 'ok',
+    reply,
+  });
   const files = {
     'rubric.py': 'HEAD = "synthetic ranking rubric"\n',
     'sets/opus01-order2.txt': '<task>\nsynthetic ranked task\n</task>\n',
-    'key/sets-key.json': JSON.stringify({ seed: 's', sets: { opus01: { group: 'opus', task: 'instance_y', orders: { 2: { labels, sha256: 'e'.repeat(64), chars: 1, flagged: [] } } } } }),
+    'key/sets-key.json': JSON.stringify({
+      seed: 's',
+      sets: {
+        opus01: {
+          group: 'opus',
+          task: 'instance_y',
+          orders: { 2: { labels, sha256: 'e'.repeat(64), chars: 1, flagged: [] } },
+        },
+      },
+    }),
     'key/full.json': JSON.stringify({
-      'opus01-2-astra': { set: 'opus01', order: '2', judge: 'astra', done: true, attempts: [attempt(JSON.stringify({ ranking: ['B', 'C', 'A'], reasons }))] },
-      'opus01-2-neon': { set: 'opus01', order: '2', judge: 'neon', done: true, attempts: [attempt(JSON.stringify({ ranking: ['B', 'B', 'A'], reasons }))] },
+      'opus01-2-astra': {
+        set: 'opus01',
+        order: '2',
+        judge: 'astra',
+        done: true,
+        attempts: [attempt(JSON.stringify({ ranking: ['B', 'C', 'A'], reasons }))],
+      },
+      'opus01-2-neon': {
+        set: 'opus01',
+        order: '2',
+        judge: 'neon',
+        done: true,
+        attempts: [attempt(JSON.stringify({ ranking: ['B', 'B', 'A'], reasons }))],
+      },
     }),
   };
-  for (const [rel, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), text); }
+  for (const [rel, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, rel)), { recursive: true });
+    writeFileSync(join(dir, rel), text);
+  }
 }
 
 /** A synthetic archive with machines A (m1, later runs and judging in m4), B (m2) and C (m3). */
 function archive({ extraSbp = [] } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'publish-'));
   const r = rawRecords();
-  const a = join(root, 'raw', 'm1', 'workspaces'); const b = join(root, 'raw', 'm2', 'workspaces');
-  mkdirSync(join(b, 'h2h'), { recursive: true }); mkdirSync(a, { recursive: true });
+  const a = join(root, 'raw', 'm1', 'workspaces');
+  const b = join(root, 'raw', 'm2', 'workspaces');
+  mkdirSync(join(b, 'h2h'), { recursive: true });
+  mkdirSync(a, { recursive: true });
   const w = (f, recs) => writeFileSync(f, recs.map((x) => JSON.stringify(x)).join('\n') + '\n');
   w(join(a, 'sbp-results.jsonl'), [...r.sbp, ...extraSbp]);
   w(join(a, 'reb-results.jsonl'), r.reb);
@@ -120,12 +216,38 @@ function archive({ extraSbp = [] } = {}) {
   council(join(a, 'sbp-council'));
   rankingCouncil(join(root, 'raw', 'm4', 'workspaces', 'sbp-council-settings'));
   mkdirSync(join(a, 'selector-study'));
-  w(join(a, 'selector-study', 'calls.jsonl'), [{ set: 'reb', task: 't-1', selector: 'opus', model: 'claude-opus-5-5', thinking: 'high', rep: 1, ok: true, text: 'The task text says something. {"p_cheap": 0.4, "p_strong": 0.8, "pick": "strong"}', usage: { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, reasoning: 2 }, cost_usd: 0.001, stop: 'stop', model_reported: 'claude-opus-5-5', thinking_reported: 'high', tools: 0, p_cheap: 0.4, p_strong: 0.8, pick: 'strong', ms: 1200 }]);
+  w(join(a, 'selector-study', 'calls.jsonl'), [
+    {
+      set: 'reb',
+      task: 't-1',
+      selector: 'opus',
+      model: 'claude-opus-5-5',
+      thinking: 'high',
+      rep: 1,
+      ok: true,
+      text: 'The task text says something. {"p_cheap": 0.4, "p_strong": 0.8, "pick": "strong"}',
+      usage: { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, reasoning: 2 },
+      cost_usd: 0.001,
+      stop: 'stop',
+      model_reported: 'claude-opus-5-5',
+      thinking_reported: 'high',
+      tools: 0,
+      p_cheap: 0.4,
+      p_strong: 0.8,
+      pick: 'strong',
+      ms: 1200,
+    },
+  ]);
   writeFileSync(join(a, 'selector-study', 'curve-reb.csv'), 'selector,score\nopus,0.5\n');
   return root;
 }
 
-const parse = (files, rel) => files.get(rel).split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const parse = (files, rel) =>
+  files
+    .get(rel)
+    .split('\n')
+    .filter(Boolean)
+    .map((l) => JSON.parse(l));
 
 test('rows the runner already labelled by task source publish unchanged: the relabel transformations are a no-op', () => {
   const root = archive();
@@ -145,10 +267,19 @@ test('rows the runner already labelled by task source publish unchanged: the rel
       assert.ok(!r.provenance.transformations.some((t) => t.startsWith('relabel-')), 'no relabelling is recorded');
       assert.equal(r.provenance.original, undefined, 'no original value was changed');
     }
-    for (const [out, name, rows] of [['records/swe-rebench/results.manifest.json', 'relabel-swe-rebench', 2], ['records/long/results.manifest.json', 'relabel-long', 0]]) {
-      assert.equal(JSON.parse(files.get(out)).transformations.find((t) => t.name === name).rows, rows, 'only the rows of the two other sources need the label');
+    for (const [out, name, rows] of [
+      ['records/swe-rebench/results.manifest.json', 'relabel-swe-rebench', 2],
+      ['records/long/results.manifest.json', 'relabel-long', 0],
+    ]) {
+      assert.equal(
+        JSON.parse(files.get(out)).transformations.find((t) => t.name === name).rows,
+        rows,
+        'only the rows of the two other sources need the label',
+      );
     }
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('machines are told apart by content: A holds the five result files, B the h2h file, C only reb-results.jsonl', () => {
@@ -161,7 +292,9 @@ test('machines are told apart by content: A holds the five result files, B the h
     assert.match(m.late, /m4[/\\]workspaces$/);
     rmSync(join(m.A, 'pb-results.jsonl'));
     assert.throws(() => locateMachines(root), /exactly one machine/);
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('every raw row is published in source order, with provenance and the named transformations', () => {
@@ -175,7 +308,14 @@ test('every raw row is published in source order, with provenance and the named 
     assert.deepEqual(sbp[0].provenance.transformations, ['drop-runner-thread']);
     assert.equal('cwd' in sbp[1].runner.prompt.sections, false);
     assert.ok('rules' in sbp[1].runner.prompt.sections, 'other section hashes stay');
-    assert.deepEqual(sbp.map((r) => [r.provenance.line, r.provenance.occurrence, r.provenance.occurrences]), [[1, 1, 1], [2, 1, 2], [3, 2, 2]]);
+    assert.deepEqual(
+      sbp.map((r) => [r.provenance.line, r.provenance.occurrence, r.provenance.occurrences]),
+      [
+        [1, 1, 1],
+        [2, 1, 2],
+        [3, 2, 2],
+      ],
+    );
     assert.equal(sbp[2].graded_at, '2026-12-31T00:00:00.000Z');
     const raw = readFileSync(join(root, 'raw', 'm1', 'workspaces', 'sbp-results.jsonl'), 'utf8').split('\n')[1];
     assert.equal(sbp[1].provenance.raw_sha256, sha(raw));
@@ -195,16 +335,28 @@ test('every raw row is published in source order, with provenance and the named 
 
     const [h2h] = parse(files, 'records/fixtures/2026-11-29-h2h/results.jsonl');
     assert.equal(h2h.provenance.machine, 'B');
-    for (const s of ['long', 'session', 'programbench']) assert.equal(parse(files, `records/${s}/results.jsonl`).length, 1, s);
+    for (const s of ['long', 'session', 'programbench'])
+      assert.equal(parse(files, `records/${s}/results.jsonl`).length, 1, s);
 
     const man = JSON.parse(files.get('records/swebench-pro/results.manifest.json'));
-    assert.equal(man.rows_in, 3); assert.equal(man.rows_out, 3);
+    assert.equal(man.rows_in, 3);
+    assert.equal(man.rows_out, 3);
     assert.equal(man.sources[0].sha256, sha(readFileSync(join(root, 'raw', 'm1', 'workspaces', 'sbp-results.jsonl'))));
     assert.equal(man.output_sha256, sha(files.get('records/swebench-pro/results.jsonl')));
-    assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]), [['drop-runner-thread', 1], ['drop-prompt-cwd-hash', 2], ['add-provenance', 3]]);
-    assert.equal(man.counts.run_ids, 2); assert.equal(man.counts.run_ids_with_several_rows, 1);
+    assert.deepEqual(
+      man.transformations.map((t) => [t.name, t.rows]),
+      [
+        ['drop-runner-thread', 1],
+        ['drop-prompt-cwd-hash', 2],
+        ['add-provenance', 3],
+      ],
+    );
+    assert.equal(man.counts.run_ids, 2);
+    assert.equal(man.counts.run_ids_with_several_rows, 1);
     assert.equal(JSON.stringify(man).includes(root), false, 'no archive path in a manifest');
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('a suite with several sources: rows of A, C and the later runs of A in one file, one manifest over all, and a run id in two is refused', () => {
@@ -214,27 +366,71 @@ test('a suite with several sources: rows of A, C and the later runs of A in one 
     const { files, problems } = buildAll(root, { names: NO_NAMES });
     assert.deepEqual(problems, []);
     const recs = parse(files, out);
-    assert.deepEqual(recs.map((r) => [r.provenance.machine, r.provenance.source, r.provenance.line]), [['A', 'workspaces/reb-results.jsonl', 1], ['C', 'workspaces/reb-results.jsonl', 1], ['A', 'workspaces/hard17/reb-results.jsonl', 1], ['A', 'workspaces/opus56/reb-results.jsonl', 1]]);
+    assert.deepEqual(
+      recs.map((r) => [r.provenance.machine, r.provenance.source, r.provenance.line]),
+      [
+        ['A', 'workspaces/reb-results.jsonl', 1],
+        ['C', 'workspaces/reb-results.jsonl', 1],
+        ['A', 'workspaces/hard17/reb-results.jsonl', 1],
+        ['A', 'workspaces/opus56/reb-results.jsonl', 1],
+      ],
+    );
     const man = JSON.parse(files.get(out.replace('.jsonl', '.manifest.json')));
     const src = (m, dir = '') => sha(readFileSync(join(root, 'raw', m, 'workspaces', dir, 'reb-results.jsonl')));
-    assert.deepEqual(man.sources.map((s) => [s.machine, s.rows, s.sha256]), [['A', 1, src('m1')], ['C', 1, src('m3')], ['A', 1, src('m4', 'hard17')], ['A', 1, src('m4', 'opus56')]]);
+    assert.deepEqual(
+      man.sources.map((s) => [s.machine, s.rows, s.sha256]),
+      [
+        ['A', 1, src('m1')],
+        ['C', 1, src('m3')],
+        ['A', 1, src('m4', 'hard17')],
+        ['A', 1, src('m4', 'opus56')],
+      ],
+    );
     assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [4, 4, 4]);
-    assert.equal(Object.values(man.counts.by_status).reduce((a, b) => a + b, 0), 4);
-    assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-3), [['relabel-swe-rebench', 3], ['price-from-pi', 1], ['add-provenance', 4]]);
+    assert.equal(
+      Object.values(man.counts.by_status).reduce((a, b) => a + b, 0),
+      4,
+    );
+    assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-3), [
+      ['relabel-swe-rebench', 3],
+      ['price-from-pi', 1],
+      ['add-provenance', 4],
+    ]);
     const { usage, provenance } = recs[2];
-    assert.ok(usage.by_model_phase.every((m) => m.cost_usd_est === 0.25 && m.price_key === m.model && !m.cost_basis_missing.length), 'a model priced since the run takes the cost Pi reported');
+    assert.ok(
+      usage.by_model_phase.every(
+        (m) => m.cost_usd_est === 0.25 && m.price_key === m.model && !m.cost_basis_missing.length,
+      ),
+      'a model priced since the run takes the cost Pi reported',
+    );
     assert.equal(usage.cost_usd_est, 0.25 * usage.by_model_phase.length);
-    assert.ok(provenance.transformations.includes('price-from-pi') && !recs[0].provenance.transformations.includes('price-from-pi'));
+    assert.ok(
+      provenance.transformations.includes('price-from-pi') &&
+        !recs[0].provenance.transformations.includes('price-from-pi'),
+    );
 
-    writeFileSync(join(root, 'raw', 'm3', 'workspaces', 'reb-results.jsonl'), readFileSync(join(root, 'raw', 'm1', 'workspaces', 'reb-results.jsonl')));
+    writeFileSync(
+      join(root, 'raw', 'm3', 'workspaces', 'reb-results.jsonl'),
+      readFileSync(join(root, 'raw', 'm1', 'workspaces', 'reb-results.jsonl')),
+    );
     assert.match(buildAll(root, { names: NO_NAMES }).problems.join('\n'), /is in more than one source/);
     rmSync(join(root, 'raw', 'm4', 'workspaces', 'opus56'), { recursive: true });
-    assert.throws(() => buildAll(root, { names: NO_NAMES }), /missing opus56\/reb-results\.jsonl/, 'a missing batch is an error, not fewer rows');
+    assert.throws(
+      () => buildAll(root, { names: NO_NAMES }),
+      /missing opus56\/reb-results\.jsonl/,
+      'a missing batch is an error, not fewer rows',
+    );
     rmSync(join(root, 'raw', 'm4'), { recursive: true });
     assert.throws(() => buildAll(root, { names: NO_NAMES }), /no late directory of machine A/);
     rmSync(join(root, 'raw', 'm3'), { recursive: true });
-    assert.throws(() => buildAll(root, { names: NO_NAMES }), /no machine C/, 'a missing contribution is an error, not fewer rows');
-  } finally { rmSync(root, { recursive: true, force: true }); }
+    assert.throws(
+      () => buildAll(root, { names: NO_NAMES }),
+      /no machine C/,
+      'a missing contribution is an error, not fewer rows',
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('judgements keep scores and ranks, and only hashes of reply and reason text', () => {
@@ -244,19 +440,33 @@ test('judgements keep scores and ranks, and only hashes of reply and reason text
     const text = files.get('records/judging/swebench-pro-hard51.jsonl');
     const [opus, sol] = parse(files, 'records/judging/swebench-pro-hard51.jsonl');
     assert.equal(opus.valid, true);
-    assert.deepEqual(opus.candidates.map((c) => [c.label, c.arm, c.scores.overall, c.rank]), [['A', 'base-pi', 6, 2], ['B', 'ext-pi', 8, 1]]);
+    assert.deepEqual(
+      opus.candidates.map((c) => [c.label, c.arm, c.scores.overall, c.rank]),
+      [
+        ['A', 'base-pi', 6, 2],
+        ['B', 'ext-pi', 8, 1],
+      ],
+    );
     assert.equal(opus.candidates[1].reason_sha256, sha(REASON));
-    assert.deepEqual(opus.attempts.map((a) => a.outcome), ['run failed', 'ok']);
+    assert.deepEqual(
+      opus.attempts.map((a) => a.outcome),
+      ['run failed', 'ok'],
+    );
     assert.equal(opus.accepted.attempt, 2);
     assert.equal(opus.judge_model.model, 'claude-opus-5-5');
     assert.equal(opus.set_sha256, sha('<task>\nsynthetic task\n</task>\n'), 'the hash of the judged set text');
-    assert.equal(sol.done, false); assert.equal(sol.valid, false); assert.equal(sol.accepted, null);
-    for (const s of [REASON, 'Misses the empty', 'thread-one', 'thread-two', 'aa11bb22', 'boom', 'synthetic task']) assert.equal(text.includes(s), false, s);
+    assert.equal(sol.done, false);
+    assert.equal(sol.valid, false);
+    assert.equal(sol.accepted, null);
+    for (const s of [REASON, 'Misses the empty', 'thread-one', 'thread-two', 'aa11bb22', 'boom', 'synthetic task'])
+      assert.equal(text.includes(s), false, s);
     const calls = files.get('analysis/model-selector-routing/results/calls.jsonl');
     assert.equal(calls.includes('The task text'), false);
     assert.equal(JSON.parse(calls).pick, 'strong');
     assert.equal(files.get('analysis/model-selector-routing/results/curve-reb.csv'), 'selector,score\nopus,0.5\n');
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('a council whose judges only ranked publishes ranks and reason hashes, without scores', () => {
@@ -268,19 +478,44 @@ test('a council whose judges only ranked publishes ranks and reason hashes, with
     const [astra, neon] = parse(files, out);
     assert.equal(astra.valid, true);
     assert.deepEqual(astra.rubric.criteria, []);
-    assert.deepEqual(astra.candidates.map((c) => [c.label, c.arm, c.run_id, c.scores, c.rank]), [['A', 'lean', 'l-p01', null, 3], ['B', 'solo', 's-p01', null, 1], ['C', 'default', 'd-p01', null, 2]]);
+    assert.deepEqual(
+      astra.candidates.map((c) => [c.label, c.arm, c.run_id, c.scores, c.rank]),
+      [
+        ['A', 'lean', 'l-p01', null, 3],
+        ['B', 'solo', 's-p01', null, 1],
+        ['C', 'default', 'd-p01', null, 2],
+      ],
+    );
     assert.equal(astra.candidates[1].reason_sha256, sha(REASON));
     assert.equal(astra.candidates[1].reason_chars, REASON.length);
     assert.equal(astra.judge_model.model, 'gpt-6.3-astra');
     assert.equal(astra.set_sha256, sha('<task>\nsynthetic ranked task\n</task>\n'));
     assert.equal(astra.provenance.key, 'workspaces/sbp-council-settings/key/sets-key.json');
-    assert.equal(neon.done, true); assert.equal(neon.valid, false, 'a ranking that names a label twice is not valid');
-    assert.deepEqual(neon.candidates.map((c) => [c.rank, c.reason_sha256]), [[null, null], [null, null], [null, null]]);
-    for (const s of [REASON, 'unrelated rename', 'thread-three', 'ee55ff66', 'synthetic ranked task']) assert.equal(files.get(out).includes(s), false, s);
-    assert.deepEqual(JSON.parse(files.get('records/judging/swe-rebench-settings.manifest.json')).counts, { judgements: { 'astra: valid': 1, 'neon: done, not valid': 1 }, sets: 1 });
+    assert.equal(neon.done, true);
+    assert.equal(neon.valid, false, 'a ranking that names a label twice is not valid');
+    assert.deepEqual(
+      neon.candidates.map((c) => [c.rank, c.reason_sha256]),
+      [
+        [null, null],
+        [null, null],
+        [null, null],
+      ],
+    );
+    for (const s of [REASON, 'unrelated rename', 'thread-three', 'ee55ff66', 'synthetic ranked task'])
+      assert.equal(files.get(out).includes(s), false, s);
+    assert.deepEqual(JSON.parse(files.get('records/judging/swe-rebench-settings.manifest.json')).counts, {
+      judgements: { 'astra: valid': 1, 'neon: done, not valid': 1 },
+      sets: 1,
+    });
     rmSync(join(root, 'raw', 'm4', 'workspaces', 'sbp-council-settings'), { recursive: true });
-    assert.equal(buildAll(root, { names: NO_NAMES }).files.has(out), false, 'a council that is not in the archive is left out');
-  } finally { rmSync(root, { recursive: true, force: true }); }
+    assert.equal(
+      buildAll(root, { names: NO_NAMES }).files.has(out),
+      false,
+      'a council that is not in the archive is left out',
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('parseRanking follows settings/run.py: every label ranked once, with a reason each, and no scores needed', () => {
@@ -305,7 +540,8 @@ test('parseVerdict follows verdict.py: every label scored 0-10 on every criterio
 });
 
 test('CLI: writes under --root, a second run changes nothing, --check agrees, and the archive comes from the environment', () => {
-  const root = archive(); const out = mkdtempSync(join(tmpdir(), 'publish-out-'));
+  const root = archive();
+  const out = mkdtempSync(join(tmpdir(), 'publish-out-'));
   try {
     const env = cleanEnv({ [ARTIFACTS_ENV]: root, [NAMES_ENV]: '' });
     let r = spawnSync(process.execPath, [SCRIPT, '--write', '--root', out], { encoding: 'utf8', env });
@@ -319,26 +555,43 @@ test('CLI: writes under --root, a second run changes nothing, --check agrees, an
     writeFileSync(join(out, 'records', 'long', 'results.jsonl'), '');
     r = spawnSync(process.execPath, [SCRIPT, '--root', out, '--check'], { encoding: 'utf8', env });
     assert.equal(r.status, 1);
-    const noEnv = cleanEnv(); delete noEnv[ARTIFACTS_ENV];
+    const noEnv = cleanEnv();
+    delete noEnv[ARTIFACTS_ENV];
     r = spawnSync(process.execPath, [SCRIPT, '--write', '--root', out], { encoding: 'utf8', env: noEnv });
     assert.equal(r.status, 64);
-  } finally { rmSync(root, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(out, { recursive: true, force: true });
+  }
 });
 
 test('CLI: a leaking row (a path, or a short private name from the environment) stops the run and nothing is written', () => {
   const pathLeak = { ...rawRecords().sbp[1], run_id: 'sbp-leak-r1', task: 'instance_x', hard51: false };
   pathLeak.runner = { ...pathLeak.runner, error: ['', 'srv', 'data', 'x'].join('/') };
-  for (const [extra, names, want] of [[[pathLeak], '', /absolute path/], [[], 'zq', null]]) {
+  for (const [extra, names, want] of [
+    [[pathLeak], '', /absolute path/],
+    [[], 'zq', null],
+  ]) {
     const sbp = structuredClone(rawRecords().sbp[1]);
-    if (!extra.length) { sbp.run_id = 'sbp-h51-zq-r9'; extra.push(sbp); }
-    const root = archive({ extraSbp: extra }); const out = mkdtempSync(join(tmpdir(), 'publish-out-'));
+    if (!extra.length) {
+      sbp.run_id = 'sbp-h51-zq-r9';
+      extra.push(sbp);
+    }
+    const root = archive({ extraSbp: extra });
+    const out = mkdtempSync(join(tmpdir(), 'publish-out-'));
     try {
-      const r = spawnSync(process.execPath, [SCRIPT, '--write', '--root', out], { encoding: 'utf8', env: cleanEnv({ [ARTIFACTS_ENV]: root, [NAMES_ENV]: names }) });
+      const r = spawnSync(process.execPath, [SCRIPT, '--write', '--root', out], {
+        encoding: 'utf8',
+        env: cleanEnv({ [ARTIFACTS_ENV]: root, [NAMES_ENV]: names }),
+      });
       assert.equal(r.status, 1, r.stdout);
       assert.match(r.stderr, want ?? /private name/);
       assert.match(r.stderr, /nothing written/);
       assert.equal(existsSync(join(out, 'records')), false);
-    } finally { rmSync(root, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+      rmSync(out, { recursive: true, force: true });
+    }
   }
 });
 
@@ -350,5 +603,7 @@ test('writeAll compares without writing in check mode', () => {
     assert.equal(existsSync(join(out, 'records')), false);
     assert.deepEqual(writeAll(files, out).written, ['records/x/a.jsonl']);
     assert.deepEqual(writeAll(files, out, { check: true }).differing, []);
-  } finally { rmSync(out, { recursive: true, force: true }); }
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
 });

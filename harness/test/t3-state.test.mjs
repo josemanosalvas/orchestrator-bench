@@ -23,11 +23,33 @@ function fakeWorld() {
   const sub = db.prepare('INSERT INTO orchestration_v2_projection_subagents VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
   const pt = db.prepare('INSERT INTO orchestration_v2_projection_provider_threads VALUES (?, ?, ?)');
   const ps = db.prepare('INSERT INTO orchestration_v2_projection_provider_sessions VALUES (?, ?, ?)');
-  thread.run('parent', 'claudeAgent', '2026-01-10T09:00:00Z', JSON.stringify({ modelSelection: { model: 'claude-opus-5-5' } }));
-  pt.run('parent', 'claudeAgent', JSON.stringify({ driver: 'claudeAgent', nativeThreadRef: { nativeId: 'sess-cc-1' } }));
-  const kids = [['child-cc', 'claudeAgent', 'sess-cc-1'], ['child-cx', 'codex', 'thread-codex-1'], ['child-ag', 'antigravity', 'conv-1']];
+  thread.run(
+    'parent',
+    'claudeAgent',
+    '2026-01-10T09:00:00Z',
+    JSON.stringify({ modelSelection: { model: 'claude-opus-5-5' } }),
+  );
+  pt.run(
+    'parent',
+    'claudeAgent',
+    JSON.stringify({ driver: 'claudeAgent', nativeThreadRef: { nativeId: 'sess-cc-1' } }),
+  );
+  const kids = [
+    ['child-cc', 'claudeAgent', 'sess-cc-1'],
+    ['child-cx', 'codex', 'thread-codex-1'],
+    ['child-ag', 'antigravity', 'conv-1'],
+  ];
   kids.forEach(([id, provider, native], i) => {
-    sub.run(`node:delegated-task:command%3Amcp%3A0000aaaa-1111-2222-3333-444455556666%3Adelegate-task%3A${i}`, 'parent', provider, id, 'app_owned', 'completed', `2026-01-10T10:0${i}:00Z`, null);
+    sub.run(
+      `node:delegated-task:command%3Amcp%3A0000aaaa-1111-2222-3333-444455556666%3Adelegate-task%3A${i}`,
+      'parent',
+      provider,
+      id,
+      'app_owned',
+      'completed',
+      `2026-01-10T10:0${i}:00Z`,
+      null,
+    );
     // Two provider-thread rows for the same native id, as T3 keeps a pending one.
     pt.run(id, provider, JSON.stringify({ driver: provider, nativeThreadRef: { nativeId: native } }));
     pt.run(id, provider, JSON.stringify({ driver: provider, nativeThreadRef: { nativeId: native } }));
@@ -46,7 +68,12 @@ function fakeWorld() {
   copyFileSync(join(samples, 'antigravity-transcript.jsonl'), join(ag, 'transcript.jsonl'));
   return {
     root,
-    roots: { claudeProjects: join(root, 'claude', 'projects'), codexHome: join(root, 'codex'), antigravity: [join(root, 'agy')], t3State: dbFile },
+    roots: {
+      claudeProjects: join(root, 'claude', 'projects'),
+      codexHome: join(root, 'codex'),
+      antigravity: [join(root, 'agy')],
+      t3State: dbFile,
+    },
   };
 }
 
@@ -58,9 +85,14 @@ test('t3 state: thread -> children -> native session ids (deduped), opened read-
     const tree = threadTree(db, 'parent');
     db.close();
     assert.equal(tree.children.length, 3);
-    assert.deepEqual(tree.children.map((c) => [c.link.provider, c.sessions.map((s) => s.nativeId)]), [
-      ['claudeAgent', ['sess-cc-1']], ['codex', ['thread-codex-1']], ['antigravity', ['conv-1']],
-    ]);
+    assert.deepEqual(
+      tree.children.map((c) => [c.link.provider, c.sessions.map((s) => s.nativeId)]),
+      [
+        ['claudeAgent', ['sess-cc-1']],
+        ['codex', ['thread-codex-1']],
+        ['antigravity', ['conv-1']],
+      ],
+    );
     assert.equal(tree.children[0].link.command, '0000aaaa-1111-2222-3333-444455556666');
   } finally {
     rmSync(w.root, { recursive: true, force: true });

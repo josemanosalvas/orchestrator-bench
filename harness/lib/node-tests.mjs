@@ -10,16 +10,30 @@ export function parseTapSummary(tap) {
     return m ? Number(m[1]) : 0;
   };
   const failures = [...tap.matchAll(/^not ok \d+ - (.+)$/gm)].map((m) => m[1].replace(/\s+#.*$/, ''));
-  return { total: num('tests'), passed: num('pass'), failed: num('fail'), skipped: num('skipped'), cancelled: num('cancelled'), failures };
+  return {
+    total: num('tests'),
+    passed: num('pass'),
+    failed: num('fail'),
+    skipped: num('skipped'),
+    cancelled: num('cancelled'),
+    failures,
+  };
 }
 
 function runNodeTests(args, { cwd, env, timeoutMs }) {
-  const r = sh(process.execPath, ['--test', '--test-reporter=tap', `--test-timeout=${Math.min(timeoutMs, 60000)}`, ...args], {
-    cwd, env: cleanEnv(env), timeout: timeoutMs,
-  });
+  const r = sh(
+    process.execPath,
+    ['--test', '--test-reporter=tap', `--test-timeout=${Math.min(timeoutMs, 60000)}`, ...args],
+    {
+      cwd,
+      env: cleanEnv(env),
+      timeout: timeoutMs,
+    },
+  );
   const summary = { ...parseTapSummary(r.stdout), exit_code: r.code };
   if (r.signal) summary.error = `killed by ${r.signal} (timeout ${timeoutMs} ms)`;
-  else if (summary.total === 0 && r.code !== 0) summary.error = (r.stderr || r.stdout).trim().split('\n').slice(-3).join(' | ');
+  else if (summary.total === 0 && r.code !== 0)
+    summary.error = (r.stderr || r.stdout).trim().split('\n').slice(-3).join(' | ');
   return summary;
 }
 
@@ -36,13 +50,19 @@ export function testsGreen(t) {
 
 /** One-line summary of a test run for a check's detail. */
 export function testsDetail(t) {
-  const extra = [t.cancelled ? `${t.cancelled} cancelled` : null, t.exit_code != null && t.exit_code !== 0 ? `exit ${t.exit_code}` : null, t.error ?? null].filter(Boolean);
+  const extra = [
+    t.cancelled ? `${t.cancelled} cancelled` : null,
+    t.exit_code != null && t.exit_code !== 0 ? `exit ${t.exit_code}` : null,
+    t.error ?? null,
+  ].filter(Boolean);
   return extra.join('; ');
 }
 
 /** Hidden tests: run from a scratch cwd outside the run dir, with RUN_DIR set. */
 export function runHiddenTests(hiddenDir, runDir, timeoutMs = 120000) {
-  const files = readdirSync(hiddenDir).filter((f) => f.endsWith('.hidden.mjs')).map((f) => join(hiddenDir, f));
+  const files = readdirSync(hiddenDir)
+    .filter((f) => f.endsWith('.hidden.mjs'))
+    .map((f) => join(hiddenDir, f));
   if (files.length === 0) return null;
   const cwd = mkdtempSync(join(tmpdir(), 'pe-hidden-'));
   try {

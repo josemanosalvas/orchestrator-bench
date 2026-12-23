@@ -29,7 +29,8 @@ export function phaseSummary({ model, thinking, s, sessionText = null, extra = {
   const started = s.run?.started_at ? Date.parse(s.run.started_at) : null;
   const ended = s.run?.ended_at ? Date.parse(s.run.ended_at) : null;
   return {
-    model, thinking,
+    model,
+    thinking,
     exit: s.run?.exit ?? null,
     started_at: s.run?.started_at ?? null,
     ended_at: s.run?.ended_at ?? null,
@@ -41,7 +42,21 @@ export function phaseSummary({ model, thinking, s, sessionText = null, extra = {
   };
 }
 
-export function buildRecord({ manifest, task, benchmark, armDef, rep = 1, timing = {}, submission, grade, rules = null, usage = null, finalText = null, runner = null, phases = null }) {
+export function buildRecord({
+  manifest,
+  task,
+  benchmark,
+  armDef,
+  rep = 1,
+  timing = {},
+  submission,
+  grade,
+  rules = null,
+  usage = null,
+  finalText = null,
+  runner = null,
+  phases = null,
+}) {
   const started = timing.started_at ? Date.parse(timing.started_at) : null;
   const ended = timing.ended_at ? Date.parse(timing.ended_at) : null;
   const why = voidReason(rules);
@@ -61,15 +76,27 @@ export function buildRecord({ manifest, task, benchmark, armDef, rep = 1, timing
     ended_at: timing.ended_at ?? null,
     wall_clock_ms: started != null && ended != null ? ended - started : null,
     // The share of the hidden tests the rebuilt program passes; a void run scores nothing.
-    score: why ? 0 : s?.score ?? 0,
+    score: why ? 0 : (s?.score ?? 0),
     resolved: !why && s?.score === 1,
     near_resolved: !why && (s?.score ?? 0) >= NEAR_THRESHOLD,
     void: why,
     eval: {
-      score: s?.score ?? null, tests: s?.tests ?? null, passed: s?.passed ?? null, by_status: s?.by_status ?? null,
-      error_code: s?.error_code ?? null, branches: s?.branches ?? null, branch_errors: s ? Object.keys(s.branch_errors ?? {}).length : null,
-      system_errors: s?.system_errors ?? null, warnings: s?.warnings ?? null, compile_sec: s?.compile_sec ?? null, tests_sec: s?.tests_sec ?? null,
-      grader_error: grade.error, grader_exit: grade.grader_exit, duration_ms: grade.duration_ms, timed_out: grade.timed_out, cpus: grade.cpus ?? null,
+      score: s?.score ?? null,
+      tests: s?.tests ?? null,
+      passed: s?.passed ?? null,
+      by_status: s?.by_status ?? null,
+      error_code: s?.error_code ?? null,
+      branches: s?.branches ?? null,
+      branch_errors: s ? Object.keys(s.branch_errors ?? {}).length : null,
+      system_errors: s?.system_errors ?? null,
+      warnings: s?.warnings ?? null,
+      compile_sec: s?.compile_sec ?? null,
+      tests_sec: s?.tests_sec ?? null,
+      grader_error: grade.error,
+      grader_exit: grade.grader_exit,
+      duration_ms: grade.duration_ms,
+      timed_out: grade.timed_out,
+      cpus: grade.cpus ?? null,
     },
     submission,
     limits: manifest.limits ?? null,

@@ -9,11 +9,25 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { EXTENSION_DIR_ENV, ExtensionNotFound, builtinPromptHashes, extensionPaths, extensionProblem, extensionReviewModes, extensionVersion, failWhenExtensionSet, skipWithoutExtension } from '../lib/extension.mjs';
+import {
+  EXTENSION_DIR_ENV,
+  ExtensionNotFound,
+  builtinPromptHashes,
+  extensionPaths,
+  extensionProblem,
+  extensionReviewModes,
+  extensionVersion,
+  failWhenExtensionSet,
+  skipWithoutExtension,
+} from '../lib/extension.mjs';
 
 const sha = (t) => createHash('sha256').update(t, 'utf8').digest('hex');
 const git = (cwd, ...args) => {
-  const r = spawnSync('git', ['-C', cwd, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' });
+  const r = spawnSync(
+    'git',
+    ['-C', cwd, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args],
+    { encoding: 'utf8' },
+  );
   assert.equal(r.status, 0, r.stderr);
   return r.stdout.trim();
 };
@@ -38,14 +52,27 @@ function fakeCheckout() {
 
 test('extension resolver: unset, empty and wrong values are refused with a message naming PI_ORCHESTRATOR_MODE_DIR', () => {
   assert.equal(EXTENSION_DIR_ENV, 'PI_ORCHESTRATOR_MODE_DIR');
-  assert.match(extensionProblem({}), /^PI_ORCHESTRATOR_MODE_DIR is not set; set it to a checkout of pi-orchestrator-mode/);
+  assert.match(
+    extensionProblem({}),
+    /^PI_ORCHESTRATOR_MODE_DIR is not set; set it to a checkout of pi-orchestrator-mode/,
+  );
   assert.match(extensionProblem({ [EXTENSION_DIR_ENV]: '' }), /^PI_ORCHESTRATOR_MODE_DIR is not set/);
   const empty = mkdtempSync(join(tmpdir(), 'pe-ext-empty-'));
   try {
-    assert.match(extensionProblem({ [EXTENSION_DIR_ENV]: empty }), /^PI_ORCHESTRATOR_MODE_DIR does not point at a checkout of pi-orchestrator-mode: no extensions\/plan-execute\/index\.ts under /);
-    assert.throws(() => extensionPaths({ [EXTENSION_DIR_ENV]: empty }, { need: 'a test' }),
-      (e) => e instanceof ExtensionNotFound && /^a test needs the extension: PI_ORCHESTRATOR_MODE_DIR does not point/.test(e.message));
-    assert.throws(() => extensionPaths({}), (e) => e instanceof ExtensionNotFound && /^PI_ORCHESTRATOR_MODE_DIR is not set/.test(e.message));
+    assert.match(
+      extensionProblem({ [EXTENSION_DIR_ENV]: empty }),
+      /^PI_ORCHESTRATOR_MODE_DIR does not point at a checkout of pi-orchestrator-mode: no extensions\/plan-execute\/index\.ts under /,
+    );
+    assert.throws(
+      () => extensionPaths({ [EXTENSION_DIR_ENV]: empty }, { need: 'a test' }),
+      (e) =>
+        e instanceof ExtensionNotFound &&
+        /^a test needs the extension: PI_ORCHESTRATOR_MODE_DIR does not point/.test(e.message),
+    );
+    assert.throws(
+      () => extensionPaths({}),
+      (e) => e instanceof ExtensionNotFound && /^PI_ORCHESTRATOR_MODE_DIR is not set/.test(e.message),
+    );
   } finally {
     rmSync(empty, { recursive: true, force: true });
   }
@@ -59,7 +86,10 @@ test('extension tests skip only when PI_ORCHESTRATOR_MODE_DIR is unset, and fail
   assert.equal(skipWithoutExtension(null, {}), false, 'nothing missing: the test runs');
   assert.doesNotThrow(() => failWhenExtensionSet(why, {}));
   assert.doesNotThrow(() => failWhenExtensionSet(null, { [EXTENSION_DIR_ENV]: '/x' }));
-  assert.throws(() => failWhenExtensionSet(why, { [EXTENSION_DIR_ENV]: '/x' }), /PI_ORCHESTRATOR_MODE_DIR is set, so this test must run, but it cannot: no runnable pi binary/);
+  assert.throws(
+    () => failWhenExtensionSet(why, { [EXTENSION_DIR_ENV]: '/x' }),
+    /PI_ORCHESTRATOR_MODE_DIR is set, so this test must run, but it cannot: no runnable pi binary/,
+  );
 });
 
 test('extension resolver: a checkout gives the entry point, faux provider, prompts, skill and Pi binary paths', () => {
@@ -88,7 +118,12 @@ test('extension version: commit, dirty state, prompt file hashes, built prompt s
     assert.equal(v.repo, 'pi-orchestrator-mode');
     assert.equal(v.commit, git(root, 'rev-parse', 'HEAD'));
     assert.equal(v.dirty, false);
-    assert.deepEqual(Object.keys(v.prompts.files), ['bash-guard/allowlist.md', 'bash-guard/off.md', 'executor.md', 'planner.md']);
+    assert.deepEqual(Object.keys(v.prompts.files), [
+      'bash-guard/allowlist.md',
+      'bash-guard/off.md',
+      'executor.md',
+      'planner.md',
+    ]);
     assert.equal(v.prompts.files['executor.md'], sha('Execute.\n'));
     // The planner section: planner.md with the guard text indented into the placeholder, trimmed.
     assert.deepEqual(v.prompts.planner, {
@@ -101,7 +136,11 @@ test('extension version: commit, dirty state, prompt file hashes, built prompt s
     writeFileSync(join(paths.promptsDir, 'planner.md'), 'edited\n');
     assert.equal(extensionVersion(paths).dirty, true, 'an uncommitted edit makes it dirty');
     rmSync(join(paths.promptsDir, 'bash-guard'), { recursive: true });
-    assert.equal(builtinPromptHashes(paths.promptsDir), null, 'a prompt layout it does not know gives null, not a wrong hash');
+    assert.equal(
+      builtinPromptHashes(paths.promptsDir),
+      null,
+      'a prompt layout it does not know gives null, not a wrong hash',
+    );
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -114,19 +153,31 @@ test('extensionReviewModes: the values config.ts lists, none without the file or
     assert.deepEqual(extensionReviewModes({ config }), []);
     writeFileSync(config, 'export const BASH_GUARD_MODES = Object.freeze(["allowlist", "off"] as const);\n');
     assert.deepEqual(extensionReviewModes({ config }), []);
-    writeFileSync(config, 'export const REVIEW_MODES = Object.freeze(["never", "stuck"] as const);\nexport type ReviewMode = (typeof REVIEW_MODES)[number];\n');
+    writeFileSync(
+      config,
+      'export const REVIEW_MODES = Object.freeze(["never", "stuck"] as const);\nexport type ReviewMode = (typeof REVIEW_MODES)[number];\n',
+    );
     assert.deepEqual(extensionReviewModes({ config }), ['never', 'stuck']);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 const problem = extensionProblem();
-test('extension version of the checkout PI_ORCHESTRATOR_MODE_DIR names: a commit and prompt sections built from its files', { skip: skipWithoutExtension(problem) }, () => {
-  failWhenExtensionSet(problem);
-  const v = extensionVersion(extensionPaths());
-  assert.match(v.commit, /^[0-9a-f]{40}$/);
-  assert.equal(typeof v.dirty, 'boolean');
-  assert.ok('planner.md' in v.prompts.files && 'executor.md' in v.prompts.files);
-  assert.ok(v.prompts.planner && Object.keys(v.prompts.planner).length > 0, 'the prompt layout is still the one builtinPromptHashes knows');
-  assert.match(v.prompts.executor, /^[0-9a-f]{64}$/);
-  assert.ok(v.skill && 'SKILL.md' in v.skill);
-});
+test(
+  'extension version of the checkout PI_ORCHESTRATOR_MODE_DIR names: a commit and prompt sections built from its files',
+  { skip: skipWithoutExtension(problem) },
+  () => {
+    failWhenExtensionSet(problem);
+    const v = extensionVersion(extensionPaths());
+    assert.match(v.commit, /^[0-9a-f]{40}$/);
+    assert.equal(typeof v.dirty, 'boolean');
+    assert.ok('planner.md' in v.prompts.files && 'executor.md' in v.prompts.files);
+    assert.ok(
+      v.prompts.planner && Object.keys(v.prompts.planner).length > 0,
+      'the prompt layout is still the one builtinPromptHashes knows',
+    );
+    assert.match(v.prompts.executor, /^[0-9a-f]{64}$/);
+    assert.ok(v.skill && 'SKILL.md' in v.skill);
+  },
+);

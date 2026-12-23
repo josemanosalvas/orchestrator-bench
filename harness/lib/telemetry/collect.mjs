@@ -9,7 +9,14 @@ export { internalsFor };
 /**
  * @param {{ threadId: string, roots: object, rootPhase?: string, childPhase?: string, manifest?: object, depth?: number }} o
  */
-export function collectThread({ threadId, roots, rootPhase = 'solo', childPhase = 'executor', manifest = null, depth = 3 }) {
+export function collectThread({
+  threadId,
+  roots,
+  rootPhase = 'solo',
+  childPhase = 'executor',
+  manifest = null,
+  depth = 3,
+}) {
   const db = openState(roots.t3State);
   try {
     const tree = threadTree(db, threadId, depth);
@@ -17,8 +24,20 @@ export function collectThread({ threadId, roots, rootPhase = 'solo', childPhase 
     const nodes = [];
     const visit = (node, level, index) => {
       const phase = level === 0 ? rootPhase : childPhase;
-      const sessions = node.sessions.map((s) => ({ ...s, ...normaliseNative({ provider: s.provider, nativeId: s.nativeId, roots, phase, runDir, internals, launchers }) }));
-      nodes.push({ level, index, threadId: node.threadId, provider: node.info?.provider ?? node.link?.provider ?? null, status: node.link?.status ?? null, command: node.link?.command ?? null, modelFromT3: node.modelFromT3 ?? node.info?.model ?? null, sessions });
+      const sessions = node.sessions.map((s) => ({
+        ...s,
+        ...normaliseNative({ provider: s.provider, nativeId: s.nativeId, roots, phase, runDir, internals, launchers }),
+      }));
+      nodes.push({
+        level,
+        index,
+        threadId: node.threadId,
+        provider: node.info?.provider ?? node.link?.provider ?? null,
+        status: node.link?.status ?? null,
+        command: node.link?.command ?? null,
+        modelFromT3: node.modelFromT3 ?? node.info?.model ?? null,
+        sessions,
+      });
       node.children.forEach((c, i) => visit(c, level + 1, i + 1));
     };
     visit(tree, 0, 0);
@@ -49,11 +68,15 @@ export function coverageRow(node) {
     phases_in_log: phases,
     counters: availability(usage),
     events: events.length,
-    event_kinds: Object.fromEntries(['tool_call', 'handoff', 'handback', 'final'].map((k) => [k, events.filter((e) => e.kind === k).length])),
+    event_kinds: Object.fromEntries(
+      ['tool_call', 'handoff', 'handback', 'final'].map((k) => [k, events.filter((e) => e.kind === k).length]),
+    ),
     edit_events: events.filter((e) => e.class === 'edit').length,
-    totals: Object.fromEntries(['uncached_input', 'cache_read', 'cache_write', 'output', 'reasoning_output'].map((c) => {
-      const v = usage.map((u) => u[c]).filter((x) => x != null);
-      return [c, v.length ? v.reduce((a, b) => a + b, 0) : null];
-    })),
+    totals: Object.fromEntries(
+      ['uncached_input', 'cache_read', 'cache_write', 'output', 'reasoning_output'].map((c) => {
+        const v = usage.map((u) => u[c]).filter((x) => x != null);
+        return [c, v.length ? v.reduce((a, b) => a + b, 0) : null];
+      }),
+    ),
   };
 }

@@ -41,7 +41,11 @@ export function scrubRecord(record, drop = DROP) {
 export function scrubJsonl(input, opts = {}) {
   const records = parseJsonl(input, { strict: true }).map((r) => scrubRecord(r, opts.drop));
   const leaks = records.flatMap((r) => findLeaks(r, opts));
-  return { text: leaks.length ? null : records.map((r) => JSON.stringify(r)).join('\n') + '\n', leaks, count: records.length };
+  return {
+    text: leaks.length ? null : records.map((r) => JSON.stringify(r)).join('\n') + '\n',
+    leaks,
+    count: records.length,
+  };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

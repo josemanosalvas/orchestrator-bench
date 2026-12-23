@@ -15,17 +15,24 @@ export function collectChanges(runDir, baseCommit) {
     const path = rest.join('\t');
     touched.set(path, (a === '-' ? 0 : Number(a)) + (d === '-' ? 0 : Number(d)));
   }
-  const untracked = git(runDir, ['ls-files', '--others', '--exclude-standard', '-z']).stdout.split('\0').filter(Boolean);
+  const untracked = git(runDir, ['ls-files', '--others', '--exclude-standard', '-z'])
+    .stdout.split('\0')
+    .filter(Boolean);
   for (const path of untracked) {
     let lines = 0;
-    try { lines = readFileSync(join(runDir, path), 'utf8').split('\n').length; } catch { /* unreadable */ }
+    try {
+      lines = readFileSync(join(runDir, path), 'utf8').split('\n').length;
+    } catch {
+      /* unreadable */
+    }
     touched.set(path, lines);
   }
   const head = git(runDir, ['rev-parse', 'HEAD']).stdout.trim();
   return {
     touched: [...touched.keys()].sort(),
     diffLines: [...touched.values()].reduce((a, b) => a + b, 0),
-    commitsAdded: head === baseCommit ? 0 : Number(git(runDir, ['rev-list', '--count', `${baseCommit}..HEAD`]).stdout.trim()),
+    commitsAdded:
+      head === baseCommit ? 0 : Number(git(runDir, ['rev-list', '--count', `${baseCommit}..HEAD`]).stdout.trim()),
   };
 }
 

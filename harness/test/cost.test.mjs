@@ -11,7 +11,17 @@ test('price table is pinned and covers the arm models', () => {
 });
 
 test('cost uses separate 5m and 1h cache-write rates', () => {
-  const c = estimateCost({ model: 'claude-opus-5-5', uncached_input: 1e6, cache_read: 1e6, cache_write: 2e6, cache_write_1h: 1e6, output: 1e6 }, table);
+  const c = estimateCost(
+    {
+      model: 'claude-opus-5-5',
+      uncached_input: 1e6,
+      cache_read: 1e6,
+      cache_write: 2e6,
+      cache_write_1h: 1e6,
+      output: 1e6,
+    },
+    table,
+  );
   // 4 + 0.2 + 5 (5m) + 8 (1h) + 20
   assert.equal(c.usd, 37.2);
   assert.deepEqual(c.missing, []);
@@ -21,7 +31,10 @@ test('aliases are flagged as assumed; unknown models get no cost', () => {
   assert.equal(priceFor(table, 'gemini-4-neon-high').assumed, true);
   const c = estimateCost({ model: 'unknown-model', uncached_input: 10, output: 10 }, table);
   assert.equal(c.usd, null);
-  const g = estimateCost({ model: 'gemini-pro-orchestrator-neon', uncached_input: 1e6, cache_read: 0, cache_write: null, output: 0 }, table);
+  const g = estimateCost(
+    { model: 'gemini-pro-orchestrator-neon', uncached_input: 1e6, cache_read: 0, cache_write: null, output: 0 },
+    table,
+  );
   assert.equal(g.usd, 3);
   assert.deepEqual(g.missing, ['cache_write']);
 });

@@ -13,8 +13,14 @@ import { mean, median } from './stats.mjs';
 
 /** Tie-break order of units when a configuration is judged in several with equally many sets. */
 export const UNIT_ORDER = [
-  'swebench-pro-hard51', 'swebench-pro-thinking-screen', 'swebench-pro-hard51-noref', 'swe-rebench',
-  'long-vague-session/r1', 'long-vague-session/r2', 'long-vague-session/r3', 'long-vague-session/r4',
+  'swebench-pro-hard51',
+  'swebench-pro-thinking-screen',
+  'swebench-pro-hard51-noref',
+  'swe-rebench',
+  'long-vague-session/r1',
+  'long-vague-session/r2',
+  'long-vague-session/r3',
+  'long-vague-session/r4',
 ];
 
 /**
@@ -25,16 +31,31 @@ export const UNIT_ORDER = [
 export function loadJudging(root = BENCH_ROOT) {
   const dir = join(root, 'records', 'judging');
   const units = new Map();
-  for (const f of readdirSync(dir).filter((x) => x.endsWith('.jsonl')).sort()) {
+  for (const f of readdirSync(dir)
+    .filter((x) => x.endsWith('.jsonl'))
+    .sort()) {
     const rel = `records/judging/${f}`;
     const scores = new Map(); // unit -> set -> run_id -> [overall]
     for (const j of readRows(rel, root)) {
       const unit = j.round ? `${j.council}/${j.round}` : j.council;
-      if (!units.has(unit)) units.set(unit, { unit, file: rel, reference_fix_shown: j.rubric.reference_fix_shown, judges: new Set(), judgements: 0, judgements_total: 0, tasks: new Map(), sets: new Map(), rankings: new Map() });
+      if (!units.has(unit))
+        units.set(unit, {
+          unit,
+          file: rel,
+          reference_fix_shown: j.rubric.reference_fix_shown,
+          judges: new Set(),
+          judgements: 0,
+          judgements_total: 0,
+          tasks: new Map(),
+          sets: new Map(),
+          rankings: new Map(),
+        });
       const u = units.get(unit);
       u.judgements_total++;
       if (!j.valid) continue;
-      u.judgements++; u.judges.add(j.judge); u.tasks.set(j.set, j.task);
+      u.judgements++;
+      u.judges.add(j.judge);
+      u.tasks.set(j.set, j.task);
       if (!scores.has(unit)) scores.set(unit, new Map());
       const bySet = scores.get(unit);
       if (!bySet.has(j.set)) bySet.set(j.set, new Map());
@@ -104,7 +125,10 @@ export function perTask(values, tasks) {
   return new Map([...by].map(([t, xs]) => [t, mean(xs)]));
 }
 
-const unitRank = (u) => { const i = UNIT_ORDER.indexOf(u); return i === -1 ? UNIT_ORDER.length : i; };
+const unitRank = (u) => {
+  const i = UNIT_ORDER.indexOf(u);
+  return i === -1 ? UNIT_ORDER.length : i;
+};
 
 /** The unit with the most sets, ties broken by UNIT_ORDER. `sizes` is Map unit -> count. */
 export function primaryUnit(sizes) {
@@ -115,10 +139,19 @@ export function primaryUnit(sizes) {
 export function judgedSummary(units, runIds) {
   const by = scoresFor(units, runIds);
   if (!by.size) return null;
-  const list = [...by].map(([unit, m]) => {
-    const u = units.get(unit);
-    return { unit, file: u.file, sets: m.size, mean: mean([...m.values()]), judges: u.judges, reference_fix_shown: u.reference_fix_shown };
-  }).sort((a, b) => unitRank(a.unit) - unitRank(b.unit));
+  const list = [...by]
+    .map(([unit, m]) => {
+      const u = units.get(unit);
+      return {
+        unit,
+        file: u.file,
+        sets: m.size,
+        mean: mean([...m.values()]),
+        judges: u.judges,
+        reference_fix_shown: u.reference_fix_shown,
+      };
+    })
+    .sort((a, b) => unitRank(a.unit) - unitRank(b.unit));
   const primary = primaryUnit(new Map(list.map((x) => [x.unit, x.sets])));
   return { primary, units: list };
 }
