@@ -32,7 +32,7 @@ PRICES = {
 }
 THINKING = 'high'
 WEEK_STOP = 70      # percent of the Claude week
-BUDGET_STOP = 17.0  # study total; this step adds at most about $4 to the $12.00 before it  # USD at list prices, all recorded calls
+BUDGET_STOP = 17.0  # USD at list prices, summed over all recorded calls
 
 SYSTEM = """You are a model selector for a coding agent. You are given the text of one software task: an issue to resolve in a code repository. You cannot see the repository; judge from the text alone.
 
