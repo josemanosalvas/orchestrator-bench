@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
 - Added five arms for a test of when the planner reviews to the [SWE arms](harness/swebench/arms.json): Opus 5.6 high planning for Luna 6 max with review set to `never`, `stuck` and `final`, and each model alone. The test moved to [pi-orchestrator-mode#10](https://github.com/josemanosalvas/pi-orchestrator-mode/issues/10) when [issue #36](https://github.com/josemanosalvas/orchestrator-bench/issues/36) was closed as out of scope, so its runs stay off the leaderboard. ([#42](https://github.com/josemanosalvas/orchestrator-bench/pull/42))
 - Updated the pinned extension to `37b14ef`, which adds the `review` setting. Its default prompts are those of `c8260c5`, so runs of plans that name `c8260c5` stay comparable and should keep that commit. ([#42](https://github.com/josemanosalvas/orchestrator-bench/pull/42))
 - An arm's `extension` block can set [when the planner reviews the executor's work](docs/guides/configurations.md): never, when the executor hands back, or then and once more at the end. In runs with a final review, the [SWE runner](harness/swebench/README.md) also grades the patch from before it when the two differ. ([#39](https://github.com/josemanosalvas/orchestrator-bench/pull/39))

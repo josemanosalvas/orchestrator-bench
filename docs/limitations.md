@@ -6,7 +6,7 @@ Compare configurations on the same tasks. Matching letters identify identical su
 
 ## Known limitations
 
-- **Coverage.** Every ranked HARD-51 configuration in version 0.1.0 had fewer than five trials per task. Unequal trial counts give some tasks more weight in the run rate. Rankings weight tasks equally.
+- **Coverage.** Every ranked HARD-51 configuration had fewer than five trials per task. Unequal trial counts give some tasks more weight in the run rate. Rankings weight tasks equally.
 - **Selection.** The [17 SWE-rebench tasks](../tasks/sets/swe-rebench-hard17.json) were the ones all three original configurations missed. Their results cannot estimate performance on the full suite.
 - **Reproducibility.** All ranked HARD-51 configurations used [uncommitted changes](../records/README.md#what-versionsrepodirty-true-means). One machine's changes were lost. Public hashes cannot substitute for the private patches and transcripts needed to regrade runs or check memorisation.
 - **Machines.** Some configurations on SWE-rebench ran on different machines. Opus 5.5 at high resolved 57.3% on one and 61.4% on the other, which had one trial per task ([details](reports/2026-12-22-opus-5-6/README.md#limits)). Its entry [pools both](../records/SELECTION.md#batches-of-one-configuration). Comparisons with pairs use one batch.

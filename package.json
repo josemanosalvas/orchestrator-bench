@@ -1,6 +1,6 @@
 {
   "name": "orchestrator-bench",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "description": "Benchmark: does a planner model paired with an executor beat one model alone on agentic coding tasks?",
