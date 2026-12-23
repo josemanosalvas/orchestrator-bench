@@ -14,7 +14,7 @@ import { piEndedOn } from '../../lib/telemetry/pi.mjs';
 import { validateRecord } from '../../lib/record-schemas.mjs';
 import { commonRules } from '../../lib/rules.mjs';
 import { BENCHMARK_NAMES, SANDBOX_NOTE, loadSet, loadTask, parseTaskToml, taskPrompt } from '../tasks.mjs';
-import { SBX_CONFIG, SBX_SCRIPT, collectPatch, writeTree as seededTree } from '../workspace.mjs';
+import { RELEASE_SCRIPT, SBX_CONFIG, SBX_SCRIPT, collectPatch, releaseWorkTree, setupTask, writeTree as seededTree } from '../workspace.mjs';
 import { graderDidNotRun, replayPatch, testSummary } from '../replay.mjs';
 import { recordVersions, repoVersion, runVersions } from '../versions.mjs';
 import { EXTENSION_DIR_ENV, ExtensionNotFound } from '../../lib/extension.mjs';
@@ -391,13 +391,20 @@ test('rerule: re-derives a Pi run\'s rules from its saved session and appends a 
 //   img-ran-<n>      writes /logs/apply_rc as the container's script does, then exits <n> with no reward
 // `docker cp <ctr>:<dir> <dest>` copies $FAKE_DOCKER_REPO to <dest>.
 const FAKE_DOCKER = `#!/usr/bin/env bash
+here=$(dirname "$0")
+echo "$*" | tr '\\n' ' ' | cut -c1-60 >> "$here/calls"
 case "$1" in
-  image|tag|rm|create|rmi|exec) exit 0 ;;
+  exec)
+    # The step that makes the work tree readable, on the directory \`run -d\` mounted.
+    case " $* " in *" release "*) [ -n "\${FAKE_DOCKER_NO_RELEASE:-}" ] || chmod -R u+rwX "$(cat "$here/mount")" ;; esac
+    exit 0 ;;
+  image|tag|rm|create|rmi) exit 0 ;;
   cp) cp -a "$FAKE_DOCKER_REPO" "$3"; exit 0 ;;
 esac
 case " $* " in
   *" /bin/bash "*) ;;
   *" /bin/sh "*) echo /app; exit 0 ;;
+  *" -d "*) for arg in "$@"; do case "$arg" in *:/app) echo "\${arg%:/app}" > "$here/mount" ;; esac; done; exit 0 ;;
   *) exit 0 ;;
 esac
 logs=; patch=; image=; prev=
@@ -519,12 +526,16 @@ test('rerule: repeated --run-id handles every run named', () => {
   } finally { rmSync(home, { recursive: true, force: true }); }
 });
 
-// A stand-in for `pi --mode rpc` that finishes every task at once (nothing is edited).
+// A stand-in for `pi --mode rpc` that finishes every task at once. Nothing is edited, unless
+// FAKE_PI_UNREADABLE names a file it leaves in the project that only root could read.
+// With FAKE_PI_HANG it never finishes.
 const FAKE_PI = `#!/usr/bin/env node
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 if (process.argv.includes('--version')) { console.log('0.0.0-fake'); process.exit(0); }
 const telemetry = process.argv[process.argv.indexOf('--plan-execute-telemetry') + 1];
+const leave = process.env.FAKE_PI_UNREADABLE;
+if (leave) { writeFileSync(leave, 'x\\n'); chmodSync(leave, 0); }
 const out = (r) => process.stdout.write(JSON.stringify(r) + '\\n');
 createInterface({ input: process.stdin }).on('line', (line) => {
   const r = JSON.parse(line);
@@ -532,7 +543,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   if (r.type === 'get_state') return out({ type: 'response', id: r.id, success: true, data: { sessionFile: null } });
   if (r.type !== 'prompt') return;
   out({ type: 'response', id: r.id, success: true, data: {} });
-  setTimeout(() => { appendFileSync(telemetry, JSON.stringify({ type: 'workflow_done', reason: 'completed' }) + '\\n'); out({ type: 'agent_settled' }); }, 20);
+  if (!process.env.FAKE_PI_HANG) setTimeout(() => { appendFileSync(telemetry, JSON.stringify({ type: 'workflow_done', reason: 'completed' }) + '\\n'); out({ type: 'agent_settled' }); }, 20);
 });
 `;
 
@@ -559,12 +570,12 @@ function runPiCell(root, { image, harbor = false, name = null }) {
   writeFileSync(join(root, 'faux.json'), '[]');
   const home = join(root, 'home');
   const out = join(root, 'results.jsonl');
-  const sbp = fileURLToPath(new URL('../sbp.mjs', import.meta.url));
-  const run = (args = ['run-pi', '--arm', 'base-pi', '--task', 'instance_t__t-1', '--run-id', 'sbp-t-r1', '--faux', join(root, 'faux.json'), '--pi', pi, '--timeout', '30', '--out', out]) => withFakeDocker(root, (PATH) => spawnSync(process.execPath, [sbp, ...args], {
+  const script = (name) => fileURLToPath(new URL(`../${name}.mjs`, import.meta.url));
+  const run = (args = ['run-pi', '--arm', 'base-pi', '--task', 'instance_t__t-1', '--run-id', 'sbp-t-r1', '--faux', join(root, 'faux.json'), '--pi', pi, '--timeout', '30', '--out', out], extraEnv = {}, runner = 'sbp') => withFakeDocker(root, (PATH) => spawnSync(process.execPath, [script(runner), ...args], {
     encoding: 'utf8', timeout: 90_000,
-    env: { ...process.env, PATH, FAKE_DOCKER_REPO: repo, PLAN_EXECUTE_EVALS_HOME: home, PLAN_EXECUTE_SBP_ROOT: tasks, PI_ORCHESTRATOR_MODE_DIR: ext },
+    env: { ...process.env, PATH, FAKE_DOCKER_REPO: repo, PLAN_EXECUTE_EVALS_HOME: home, PLAN_EXECUTE_SBP_ROOT: tasks, PI_ORCHESTRATOR_MODE_DIR: ext, ...extraEnv },
   }));
-  return { run, out, home, taskToml: join(tasks, 'instance_t__t-1', 'task.toml') };
+  return { run, out, home, pi, taskDir: join(tasks, 'instance_t__t-1'), calls: () => readFileSync(join(root, 'bin', 'calls'), 'utf8').split('\n'), taskToml: join(tasks, 'instance_t__t-1', 'task.toml') };
 }
 
 test('run-pi: a grading container that never starts records nothing, keeps the workspace and the patch, and exits 3', () => {
@@ -767,4 +778,182 @@ test('grade-saved: an explicit --out wins; a grading container that still does n
     assert.match(cell.run(['grade-saved', '--run-id', 'sbp-t-r1']).stderr, /no grade-inputs\.json/);
     assert.equal(cell.run(['grade-saved', '--run-id', 'sbp-never-ran']).status, 3);
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+// ---- unreadable files and core dumps (issue #29) ----------------------------
+
+/** The first bytes of an ELF file: e_type 4 is a core dump, 2 an executable. */
+function elf(type, { big = false, pid = 0 } = {}) {
+  const b = Buffer.alloc(64);
+  b.writeUInt32BE(0x7f454c46, 0); b[4] = 2; b[5] = big ? 2 : 1; b[6] = 1;
+  if (big) b.writeUInt16BE(type, 16); else b.writeUInt16LE(type, 16);
+  b[63] = pid;
+  return b;
+}
+
+test('collectPatch: new core dumps are left out and counted, whatever their name, committed or not; other files stay', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    const { run, tools } = ignoredTrackedRepo(root);
+    writeFileSync(join(run, 'fixture.core'), elf(4));
+    git(run, 'add', '-A'); git(run, 'commit', '-q', '-m', 'a core dump the repository ships');
+    const baseCommit = git(run, 'rev-parse', 'HEAD');
+    const manifest = { runDir: run, toolDir: tools, baseTree: seededTree(run, join(tools, 'base.index')), baseCommit };
+    assert.equal(manifest.baseTree, git(run, 'rev-parse', 'HEAD^{tree}'), 'the base tree keeps the repository\'s own');
+
+    writeFileSync(join(run, 'src', 'core.7'), elf(4, { pid: 7 }));
+    git(run, 'add', '-A'); git(run, 'commit', '-q', '-m', 'agent');
+    writeFileSync(join(run, 'core.123'), elf(4, { pid: 123 }));
+    writeFileSync(join(run, 'src', 'odd "näme"\n'), elf(4, { big: true, pid: 9 }));
+    const only = collectPatch(manifest);
+    assert.deepEqual([only.patch, only.stats.files, only.stats.core_dumps_left_out], ['', [], 3], 'nothing but core dumps is an empty patch');
+
+    writeFileSync(join(run, 'fixture.core'), Buffer.concat([elf(4), Buffer.from('edited')]));
+    writeFileSync(join(run, 'program'), elf(2));
+    writeFileSync(join(run, 'core'), 'a text file\n');
+    writeFileSync(join(run, 'src', 'core.py'), 'x = 1\n');
+    writeFileSync(join(run, 'empty'), '');
+    const { stats } = collectPatch(manifest);
+    assert.deepEqual(stats.files.sort(), ['core', 'empty', 'fixture.core', 'program', 'src/core.py']);
+    assert.equal(stats.core_dumps_left_out, 3);
+    assert.ok(existsSync(join(run, 'core.123')), 'the work tree itself is not changed');
+
+    git(run, 'checkout', '-q', '--', 'fixture.core');
+    git(run, 'mv', 'fixture.core', 'src/moved.core');
+    const moved = collectPatch(manifest);
+    assert.match(moved.patch, /^rename from fixture\.core\nrename to src\/moved\.core$/m, 'a core dump the repository ships can be moved');
+    assert.equal(moved.stats.core_dumps_left_out, 3);
+
+    for (const f of ['core.123', 'src/core.7', 'src/odd "näme"\n']) rmSync(join(run, f));
+    assert.ok(!('core_dumps_left_out' in collectPatch(manifest).stats), 'no note without core dumps');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('buildRecord: the record notes left-out core dumps only when there were some', () => {
+  const build = (extra) => buildRecord({
+    manifest: { runId: 'r1', arm: 'ext-pi', baseDirty: false }, armDef: { id: 'ext-pi' }, task: { id: 'instance_a__b-1', repo: 'a', hard: false },
+    patchStats: { files: [], added: 0, removed: 0, bytes: 0, sha256: 'h', commits_added: 0, ...extra },
+    replay: { resolved: false, reward: 0, apply: 'empty', verifier_exit: 0, duration_ms: 5, timed_out: false }, sbpCommit: 'c'.repeat(40),
+  }).patch;
+  assert.equal(build({ core_dumps_left_out: 2 }).core_dumps_left_out, 2);
+  assert.ok(!('core_dumps_left_out' in build({})));
+});
+
+test('releaseWorkTree: makes the tree readable without changing it, stops the container first when asked, and logs a failure', { skip: process.getuid() === 0 && 'root reads every file' }, () => {
+  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    const { run, tools } = ignoredTrackedRepo(root);
+    chmodSync(join(run, 'src', 'a.js'), 0o755);
+    git(run, 'commit', '-q', '-am', 'executable');
+    const manifest = { runId: 'r', runKey: 'k', workdir: run, runDir: run, toolDir: tools, baseTree: seededTree(run, join(tools, 'base.index')), baseCommit: git(run, 'rev-parse', 'HEAD') };
+    mkdirSync(join(run, 'closed'));
+    writeFileSync(join(run, 'closed', 'x.txt'), 'x\n');
+    writeFileSync(join(run, 'core.1'), elf(4));
+    chmodSync(join(run, 'closed'), 0); chmodSync(join(run, 'core.1'), 0); chmodSync(join(run, 'src', 'a.js'), 0o311);
+    assert.throws(() => collectPatch(manifest), /git add -A failed in the run dir: .*Permission denied/s);
+    // In the container root runs it. This user cannot enter closed/ until its mode is fixed, so only the second pass is clean.
+    const release = () => spawnSync('/bin/sh', ['-c', RELEASE_SCRIPT, 'release', run, String(process.getuid()), String(process.getgid()), 'all'], { encoding: 'utf8' });
+    release();
+    const second = release();
+    assert.equal(second.status, 0, second.stderr);
+    const { stats } = collectPatch(manifest);
+    assert.deepEqual([stats.files, stats.core_dumps_left_out], [['closed/x.txt'], 1]);
+
+    // The calls to Docker, in order.
+    const calls = join(root, 'calls');
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    const docker = (exit) => { writeFileSync(join(bin, 'docker'), `#!/bin/sh\necho "$1 $2" >> "${calls}"\necho broken >&2\nexit ${exit}\n`); chmodSync(join(bin, 'docker'), 0o755); };
+    const path = process.env.PATH;
+    process.env.PATH = `${bin}:${path}`;
+    try {
+      const logged = [];
+      writeFileSync(join(run, SBX_CONFIG), 'x\n');
+      docker(0);
+      releaseWorkTree(manifest, { log: (m) => logged.push(m) });
+      assert.ok(existsSync(join(run, SBX_CONFIG)), 'sbx keeps working between turns');
+      releaseWorkTree(manifest, { stop: true, log: (m) => logged.push(m) });
+      assert.equal(existsSync(join(run, SBX_CONFIG)), false, 'a loop left on the host starts nothing in the container');
+      assert.deepEqual(readFileSync(calls, 'utf8').trim().split('\n'), ['start pe-sbx-k', 'exec --user', 'restart -t', 'exec --user']);
+      assert.deepEqual(logged, []);
+      docker(1);
+      releaseWorkTree(manifest, { stop: true, log: (m) => logged.push(m) });
+      assert.equal(logged.length, 2);
+      assert.match(logged[0], /^r: could not stop what still runs in the container \(1\): broken/);
+    } finally { process.env.PATH = path; }
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('run-pi: a patch that cannot be collected records nothing, keeps the inputs, and grade-saved finishes the run', { skip: process.getuid() === 0 && 'root reads every file' }, () => {
+  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    const cell = runPiCell(root, { image: 'img-ok' });
+    const stale = join(cell.home, 'results', 'sbp-t-r1', 'grade-inputs.json');
+    // The fake docker cannot make the file readable, as when the container is gone.
+    const r = cell.run(undefined, { FAKE_PI_UNREADABLE: 'left.txt', FAKE_DOCKER_NO_RELEASE: '1' });
+    assert.equal(r.status, 3, r.stderr);
+    assert.match(r.stderr, /sbp-t-r1: the patch could not be collected \(git add -A failed.*Permission denied/s);
+    assert.match(r.stderr, /grade-saved --run-id sbp-t-r1/);
+    assert.equal(existsSync(cell.out), false, 'no record appended');
+    assert.ok(existsSync(stale), 'the inputs are kept');
+    const manifest = JSON.parse(readFileSync(join(cell.home, 'manifests', 'sbp-t-r1.json'), 'utf8'));
+    chmodSync(join(manifest.runDir, 'left.txt'), 0o644);
+    const done = cell.run(['grade-saved', '--run-id', 'sbp-t-r1']);
+    assert.equal(done.status, 0, done.stderr);
+    const [record] = readFileSync(cell.out, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.deepEqual([record.resolved, record.patch.files], [true, 1]);
+    assert.equal(existsSync(stale), false);
+    assert.equal(existsSync(manifest.runDir), false);
+
+    // A new attempt under the same run id, even one that stops during setup, drops the old one's inputs.
+    writeFileSync(stale, '{}');
+    withFakeDocker(root, () => {
+      writeFileSync(join(root, 'bin', 'docker'), '#!/bin/sh\nexit 1\n');
+      const env = { PLAN_EXECUTE_EVALS_HOME: cell.home };
+      assert.throws(() => setupTask({ task: { id: 'instance_t__t-1', image: 'img-ok' }, runId: 'sbp-t-r1', env }), /docker pull/);
+    });
+    assert.equal(existsSync(stale), false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('run-pi: a run that leaves an unreadable file is graded: the container is stopped, then the file is made readable', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    const cell = runPiCell(root, { image: 'img-ok' });
+    const r = cell.run(undefined, { FAKE_PI_UNREADABLE: 'left.txt' });
+    assert.equal(r.status, 0, r.stderr);
+    const [record] = readFileSync(cell.out, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.deepEqual([record.resolved, record.patch.files], [true, 1]);
+    const calls = cell.calls();
+    const stopped = calls.findIndex((c) => c.startsWith('restart -t 0 pe-sbx-'));
+    assert.ok(stopped > 0 && calls[stopped + 1].startsWith('exec --user 0 pe-sbx-'), calls.join('\n'));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('sbp-session: unreadable files are freed after a finished turn without stopping the container, and after a timeout with it', () => {
+  for (const [hang, status] of [[false, 0], [true, 2]]) {
+    const root = mkdtempSync(join(tmpdir(), 'sbp-'));
+    try {
+      const cell = runPiCell(root, { image: 'img-ok' });
+      writeFileSync(join(cell.taskDir, 'session.json'), JSON.stringify({ kind: 'vague', turns: [{ id: 't1', text: 'Fix it.' }] }));
+      const r = cell.run(['run', '--arm', 'base-pi', '--task', 'instance_t__t-1', '--run-id', 'sess-r1', '--faux', join(root, 'faux.json'), '--pi', cell.pi, '--turn-timeout', hang ? '2' : '30', '--out', cell.out],
+        { FAKE_PI_UNREADABLE: 'left.txt', ...(hang ? { FAKE_PI_HANG: '1' } : {}) }, 'sbp-session');
+      assert.equal(r.status, status, r.stderr);
+      const [record] = readFileSync(cell.out, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+      assert.deepEqual(record.turns.map((t) => [t.exit, t.patch.files]), [[hang ? 'timeout' : 'done', 1]]);
+      const calls = cell.calls();
+      assert.equal(calls.some((c) => c.startsWith('restart ')), hang);
+      assert.equal(calls.some((c) => c.startsWith('start ')), !hang);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  }
+});
+
+test('record schema: core_dumps_left_out validates in a run and in a session turn, and is never 0', () => {
+  const first = (suite) => JSON.parse(readFileSync(new URL(`../../../records/${suite}/results.jsonl`, import.meta.url), 'utf8').split('\n')[0]);
+  for (const n of [2, 0]) {
+    const run = first('swe-rebench'), session = first('session');
+    run.patch.core_dumps_left_out = n;
+    session.turns[0].patch.core_dumps_left_out = n;
+    for (const r of [run, session]) assert.equal(validateRecord(r).length, n ? 0 : 1);
+  }
 });

@@ -94,6 +94,11 @@ test('snapshotTree: the tree and patch after a turn, without touching the index 
     assert.match(s1.patch, /new\.txt/);
     assert.equal(git('status', '--porcelain').split('\n').length, 2, 'the model\'s index still shows both changes as unstaged');
     assert.equal(snapshotTree(manifest, 'turn-2').tree, s1.tree, 'an unchanged tree snapshots to the same id');
+    const core = Buffer.alloc(64);
+    core.write('7f454c46020101', 'hex'); core.writeUInt16LE(4, 16);
+    writeFileSync(join(root, 'run', 'core.9'), core);
+    const s3 = snapshotTree(manifest, 'turn-3');
+    assert.deepEqual([s3.tree, s3.patch, s3.stats.core_dumps_left_out], [s1.tree, s1.patch, 1], 'a core dump is not part of the turn');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

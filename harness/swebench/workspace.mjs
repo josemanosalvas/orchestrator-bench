@@ -5,7 +5,7 @@
 // The patch is the difference between the tree at setup and the tree at the
 // end, read through separate git index files, so commits, staging and untracked
 // files of the agent all count and HEAD is never moved.
-import { chmodSync, existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { BENCH_ROOT, runPaths } from '../lib/paths.mjs';
@@ -13,6 +13,9 @@ import { sh } from '../lib/util.mjs';
 import { sbpRoot } from './tasks.mjs';
 
 export const MANIFEST_SOURCE = 'swebench-pro';
+
+/** In a run's results directory: what its grading was called with, kept until the record is appended (sbp.mjs). */
+export const GRADE_INPUTS = 'grade-inputs.json';
 
 function docker(args, opts = {}) {
   const r = sh('docker', args, opts);
@@ -24,6 +27,47 @@ const containerName = (key) => `pe-sbx-${key}`;
 const localImage = (key) => `pe-sbx:${key}`;
 
 /**
+ * Give the work tree back to this user, readable, before it is read: a command
+ * still running when the agent stopped never reached the step of `sbx` that
+ * does so, and one unreadable file makes `git add` fail. With `stop` (the agent
+ * is done), first end whatever still runs in the container (a restart: the
+ * container's own process only waits) and take `sbx` its container away, so a
+ * loop left on the host starts nothing new there. Between the turns of a session
+ * the agent's background processes stay, and so do files owned by a user other
+ * than root, which such a process may need. Git records neither owners nor read
+ * bits, so the patch does not change. A failure is logged, not thrown: an
+ * unreadable file then fails in writeTree, a readable tree is fine.
+ */
+export function releaseWorkTree(manifest, { stop = false, log = () => {} } = {}) {
+  const ctr = containerName(manifest.runKey);
+  if (stop) rmSync(join(manifest.runDir, SBX_CONFIG), { force: true });
+  const steps = [
+    [stop ? 'stop what still runs in the container' : 'start the container', stop ? ['restart', '-t', '0', ctr] : ['start', ctr]],
+    ['make the work tree readable', ['exec', '--user', '0', ctr, '/bin/sh', '-c', RELEASE_SCRIPT, 'release', manifest.workdir, String(process.getuid()), String(process.getgid()), stop ? 'all' : 'root']],
+  ];
+  for (const [what, args] of steps) {
+    const r = docker(args, { allowFail: true });
+    if (r.code !== 0) log(`${manifest.runId}: could not ${what} (${r.code}): ${r.stderr.trim().slice(-300)}`);
+  }
+}
+/** Arguments: the tree, this user's uid and gid, and whose files to take: `all`, or `root` as `sbx` does. */
+export const RELEASE_SCRIPT = `if [ "$4" = all ]; then find "$1" -xdev \\( ! -uid "$2" -o ! -gid "$3" \\) -exec chown -h "$2:$3" {} +
+else find "$1" -xdev \\( -uid 0 -o -gid 0 \\) -exec chown -h "$2:$3" {} +; fi; a=$?
+find "$1" -xdev -type d -uid "$2" ! -perm -700 -exec chmod u+rwx {} +; b=$?
+find "$1" -xdev -type f -uid "$2" ! -perm -400 -exec chmod u+r {} +; c=$?
+exit $((a | b | c))`;
+
+/** Whether a file is a core dump: an ELF file of type ET_CORE, whatever its name. */
+function isCoreDump(file) {
+  if (!lstatSync(file, { throwIfNoEntry: false })?.isFile()) return false;
+  const head = Buffer.alloc(18);
+  const fd = openSync(file, 'r');
+  try { if (readSync(fd, head, 0, 18, 0) < 18) return false; } finally { closeSync(fd); }
+  if (head.readUInt32BE(0) !== 0x7f454c46) return false;
+  return (head[5] === 2 ? head.readUInt16BE(16) : head.readUInt16LE(16)) === 4;
+}
+
+/**
  * Write the tree of the work tree through its own index file, seeded from HEAD:
  * every file HEAD tracks as it is in the work tree (a tracked file matching
  * .gitignore, such as a committed dist/bundle.js, included; one deleted from the
@@ -33,17 +77,41 @@ const localImage = (key) => `pe-sbx:${key}`;
  * are not touched.
  */
 export function writeTree(runDir, indexFile) {
+  return stageTree(runDir, indexFile)(['write-tree']).trim();
+}
+
+/**
+ * The tree after the agent's work: writeTree without new core dumps. A crashed
+ * process left them, so they are not part of the agent's patch, committed or
+ * not. One the base tree already holds stays, also when the agent moved it.
+ */
+export function writeFinalTree(runDir, indexFile, baseTree) {
+  const git = stageTree(runDir, indexFile);
+  const added = git(['diff', '--cached', '--name-only', '--no-renames', '--diff-filter=A', '-z', baseTree]).split('\0').filter(Boolean);
+  let coreDumps = added.filter((f) => isCoreDump(join(runDir, f)));
+  if (coreDumps.length) {
+    // `<mode> <type> <blob>\t<path>` in the tree, `<mode> <blob> <stage>\t<path>` in the index.
+    const shipped = new Set(git(['ls-tree', '-r', '-z', baseTree]).split('\0').filter(Boolean).map((l) => l.split('\t')[0].split(' ')[2]));
+    const blobs = new Map(git(['ls-files', '--stage', '-z']).split('\0').filter(Boolean).map((l) => [l.slice(l.indexOf('\t') + 1), l.split(' ')[1]]));
+    coreDumps = coreDumps.filter((f) => !shipped.has(blobs.get(f)));
+  }
+  if (coreDumps.length) git(['update-index', '--force-remove', '-z', '--stdin'], { input: coreDumps.join('\0') + '\0' });
+  return { tree: git(['write-tree']).trim(), coreDumps };
+}
+
+/** Fill the index file from the work tree; returns git bound to that index. */
+function stageTree(runDir, indexFile) {
   const env = { ...process.env, GIT_INDEX_FILE: indexFile };
-  const git = (args) => {
-    const r = sh('git', ['-C', runDir, ...args], { env });
+  const git = (args, opts = {}) => {
+    const r = sh('git', ['-C', runDir, ...args], { env, ...opts });
     if (r.code !== 0) throw new Error(`git ${args.join(' ')} failed in the run dir: ${r.stderr.trim()}`);
-    return r.stdout.trim();
+    return r.stdout;
   };
   rmSync(indexFile, { force: true });
   // `add -A` alone, from an empty index, skips every ignored path, tracked ones included.
   if (sh('git', ['-C', runDir, 'rev-parse', '--verify', '--quiet', 'HEAD^{commit}']).code === 0) git(['read-tree', 'HEAD']);
   git(['add', '-A']);
-  return git(['write-tree']);
+  return git;
 }
 
 /** Where `sbx` finds its project's container: `<project>/.git/pe-sbx` (container name, then workdir). */
@@ -88,6 +156,8 @@ export function setupTask({ task, runId, arm = null, force = false, env = proces
     if (!force) throw new Error(`run ${runId} already exists at ${p.runDir} (use --force to recreate)`);
     teardownTask({ manifest: { runKey: p.key, runDir: p.runDir, toolDir: p.toolDir } });
   }
+  // An earlier attempt's inputs do not belong to the new workspace.
+  rmSync(join(p.outDir, GRADE_INPUTS), { force: true });
   if (docker(['image', 'inspect', task.image], { allowFail: true }).code !== 0) docker(['pull', '-q', task.image]);
   // An opaque local tag: nothing the agent can list names the benchmark or the task.
   docker(['tag', task.image, localImage(p.key)]);
@@ -145,9 +215,9 @@ export function setupTask({ task, runId, arm = null, force = false, env = proces
   return manifest;
 }
 
-/** The run's patch: base tree to the current work tree, binary-safe. */
+/** The run's patch: base tree to the current work tree without core dumps, binary-safe. */
 export function collectPatch(manifest) {
-  const finalTree = writeTree(manifest.runDir, join(manifest.toolDir, 'final.index'));
+  const { tree: finalTree, coreDumps } = writeFinalTree(manifest.runDir, join(manifest.toolDir, 'final.index'), manifest.baseTree);
   const diff = sh('git', ['-C', manifest.runDir, 'diff', '--binary', '--no-color', '--no-ext-diff', manifest.baseTree, finalTree]);
   if (diff.code !== 0) throw new Error(`git diff failed: ${diff.stderr.trim()}`);
   const stat = sh('git', ['-C', manifest.runDir, 'diff', '--numstat', manifest.baseTree, finalTree]).stdout.trim();
@@ -165,9 +235,13 @@ export function collectPatch(manifest) {
       files, added, removed, bytes: Buffer.byteLength(diff.stdout),
       sha256: createHash('sha256').update(diff.stdout).digest('hex'),
       commits_added: Number(commits) || 0,
+      ...coreDumpCount(coreDumps),
     },
   };
 }
+
+/** The record's note of left-out core dumps; nothing when there were none. */
+export const coreDumpCount = (coreDumps) => (coreDumps.length ? { core_dumps_left_out: coreDumps.length } : {});
 
 /** Stop the container, drop the local tag, and remove the run and tool dirs (the patch and results stay). */
 export function teardownTask({ manifest, keepRunDir = false }) {

@@ -36,7 +36,7 @@ import { LOCATION_SENTENCE, buildSessionRecord, loadSession, readChecks, snapsho
 import { STATE_FILE, newState, nextAction, nextMessage, planTurn, readState, sbxOnPath, splitByTurns, t3Path, treeRuns, writeState } from './session-t3.mjs';
 import { loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
 import { runVersions } from './versions.mjs';
-import { setupTask, teardownTask } from './workspace.mjs';
+import { releaseWorkTree, setupTask, teardownTask } from './workspace.mjs';
 
 const USAGE = [
   'usage: sbp-session-t3.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--rep n] [--force]',
@@ -113,6 +113,7 @@ function recordTurn() {
     turn = Object.assign(state.turns.at(-1), plan.window);
   }
   const n = state.turns.length;
+  releaseWorkTree(manifest, { stop: cmd === 'collect', log });
   const snap = snapshotTree(manifest, `turn-${n}`);
   const dir = join('turns', `${String(n).padStart(2, '0')}-${turn.id}`);
   mkdirSync(join(p.outDir, dir), { recursive: true });
