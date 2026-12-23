@@ -13,8 +13,8 @@ import { normalisePi, normalisePiSession, piLoopSummary, piPromptFingerprint, pi
 import { validateEvent } from '../lib/events.mjs';
 import { commonRules, protocolRules, afterConflict } from '../lib/rules.mjs';
 import { extraModelsFile, piArgs, piEnv, piVariant, prepareAgentDir, redactPiSession, searchToolsOnPath, sha256, PI_ENV_REMOVED } from '../lib/pi-runner.mjs';
-import { EXTENSION_DIR_ENV, ExtensionNotFound, extensionPaths, extensionProblem, failWhenExtensionSet, skipWithoutExtension } from '../lib/extension.mjs';
-import { ARMS_FILE_ENV, loadArms } from '../lib/arms.mjs';
+import { EXTENSION_DIR_ENV, ExtensionNotFound, extensionPaths, extensionProblem, extensionReviewModes, failWhenExtensionSet, skipWithoutExtension } from '../lib/extension.mjs';
+import { ARMS_FILE_ENV, REVIEW_MODES, loadArms } from '../lib/arms.mjs';
 import { hashId } from '../lib/telemetry/schema.mjs';
 import { EVALS_ROOT } from '../lib/paths.mjs';
 
@@ -241,6 +241,8 @@ test('arms: an external file adds arms; prompt paths are relative to it; public 
     const bad = (arms, re) => { writeFileSync(v.file, JSON.stringify(arms)); assert.throws(() => loadArms(undefined, { armsFile: v.file }), re); };
     bad({ arms: [{ id: 'ext-pi', harness: 'pi' }] }, /already defined/);
     bad({ arms: [{ id: 'x', harness: 'pi', extension: { bashGuard: 'loose' } }] }, /bashGuard must be/);
+    bad({ arms: [{ id: 'x', harness: 'pi', protocol: true, extension: { review: 'always' } }] }, /review must be one of never, stuck, final/);
+    bad({ arms: [{ id: 'x', harness: 'pi', protocol: false, extension: { review: 'never' } }] }, /review needs protocol: true/);
     bad({ arms: [{ id: 'x', harness: 'pi', extension: { observeCommands: [] } }] }, /unknown extension setting observeCommands/);
     bad({ arms: [{ id: 'x', harness: 't3', extension: { bashGuard: 'off' } }] }, /Pi arms only/);
     bad({ arms: [{ id: 'x', harness: 'pi', prompt_version: 'v2' }] }, /positive integer/);
@@ -270,6 +272,7 @@ test('pi runner: an arm\'s extension settings go into the agent dir config', () 
     const pp = JSON.parse(readFileSync(plain.configFile, 'utf8'));
     assert.equal(pp.bashGuard, cfg.pi.bashGuard);
     assert.ok(!('plannerPromptPath' in pp));
+    assert.ok(!('review' in pp), 'an arm without the setting leaves the extension its default');
   } finally {
     rmSync(v.dir, { recursive: true, force: true });
   }
@@ -284,6 +287,9 @@ test('pi runner: variant block from session_config telemetry; session redaction 
   assert.deepEqual(piVariant({ arm: { id: 'b' }, settings: { bashGuard: 'allowlist', plannerPromptPath: '/p' }, telemetryText: '' }), {
     arm: 'b', bash_guard: 'allowlist', planner_prompt: { custom: true, sha256: null }, executor_prompt: { custom: false, sha256: null }, prompt_version: null, env_version: null, reported: false,
   });
+  const reviewOf = (settings, reported) => piVariant({ arm, settings, telemetryText: JSON.stringify({ type: 'session_config', ...reported }) }).review;
+  assert.equal(reviewOf({}, { review: 'stuck' }), 'stuck', 'as the extension reported it');
+  assert.equal(reviewOf({ review: 'never' }, {}), 'never');
   const secret = 'Secret planner\nwith "quotes"';
   const session = `${JSON.stringify({ type: 'message', message: { role: 'system', sections: { plan_execute_protocol: secret, other: `before ${secret} after` } } })}\n`;
   const red = redactPiSession(session, [secret]);
@@ -469,6 +475,7 @@ test('pi runner end to end with an external arms file: custom planner prompt, gu
       planner_prompt: { custom: true, sha256: sha256(v.promptText) },
       executor_prompt: { custom: false, sha256: rec.variant.executor_prompt.sha256 },
       prompt_version: 7, env_version: null, reported: true,
+      ...(extensionReviewModes(e2e.ext).length ? { review: 'stuck' } : {}), // reported by an extension that has the setting
     });
     assert.match(rec.variant.executor_prompt.sha256, /^[0-9a-f]{64}$/);
     assert.equal(rec.runner.loop.bash_blocked, 0, 'guard off: the planner\'s `date` ran');
@@ -490,6 +497,40 @@ test('pi runner end to end with an external arms file: custom planner prompt, gu
     rmSync(home, { recursive: true, force: true });
     rmSync(v.dir, { recursive: true, force: true });
   }
+});
+
+const reviewModes = e2e.ext ? extensionReviewModes(e2e.ext) : [];
+test('pi runner end to end: review never has no review, review final has one', { skip: e2eSkip || (!e2e.reason && !reviewModes.length && 'the extension checkout has no review setting') }, () => {
+  failWhenExtensionSet(e2e.reason);
+  assert.deepEqual(reviewModes, REVIEW_MODES, 'the harness and the extension name the same settings');
+  const home = mkdtempSync(join(tmpdir(), 'pe-pi-review-'));
+  try {
+    const armsFile = join(home, 'arms.json');
+    writeFileSync(armsFile, JSON.stringify({ arms: ['never', 'final'].map((review) => ({
+      id: `ext-pi-${review}`, harness: 'pi', protocol: true, baseline: 'base-pi', planner: '$planner', executor: '$executor',
+      activation: { type: 'command', text: '/plan-execute on' }, telemetry: ['pi'], extension: { review },
+    })) }));
+    const steps = JSON.parse(readFileSync(join(EVALS_ROOT, 'test', 'pi-faux', 'bytefmt-ext-pi.json'), 'utf8'));
+    const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
+    delete env.NODE_TEST_CONTEXT;
+    delete env[ARMS_FILE_ENV];
+    for (const review of ['never', 'final']) {
+      const script = join(home, `${review}.json`);
+      writeFileSync(script, JSON.stringify(review === 'final' ? [...steps, { expectModel: 'planner-model', text: 'Right and complete.' }] : steps));
+      const r = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'run-pi-cell.mjs'), '--arm', `ext-pi-${review}`, '--arms-file', armsFile,
+        '--fixture', 'bytefmt', '--run-id', `t-bytefmt-${review}`, '--faux', script, '--timeout', '60', '--pi', e2e.pi], { env, encoding: 'utf8', timeout: 120_000 });
+      assert.equal(r.status, 0, r.stderr);
+    }
+    const [never, final] = readFileSync(join(home, 'results.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.deepEqual([never.variant.review, final.variant.review], ['never', 'final']);
+    const kinds = (x) => x.runner.loop.segments.map((s) => s.kind);
+    assert.deepEqual(kinds(never), ['plan', 'execute']);
+    assert.deepEqual(kinds(final), ['plan', 'execute', 'review']);
+    assert.deepEqual(final.runner.loop.transitions.map((t) => t.trigger), ['plan', 'final']);
+    assert.notEqual(never.variant.executor_prompt.sha256, final.variant.executor_prompt.sha256);
+    assert.equal(final.variant.executor_prompt.sha256, final.versions.extension.prompts.executor, 'final runs the default prompts');
+    assert.equal(final.rules.protocol.handbacks, 0, 'a final review is not a hand-back');
+  } finally { rmSync(home, { recursive: true, force: true }); }
 });
 
 test('pi session: an internals access counts as seen only when its output could show evaluation data', () => {

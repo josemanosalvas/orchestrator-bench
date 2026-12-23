@@ -3,7 +3,7 @@
 // fixture benchmark grades the workspace, SWE-bench Pro replays the patch.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ExtensionNotFound, extensionPaths } from './extension.mjs';
+import { ExtensionNotFound, extensionPaths, extensionReviewModes } from './extension.mjs';
 import { armExtensionSettings, armPromptTexts, authReady, piArgs, piEnv, prepareAgentDir, redactPiSession, redactText, runPiRpc, searchToolsOnPath } from './pi-runner.mjs';
 import { pathOptsFor } from './telemetry/internals.mjs';
 import { estimateCost, loadPrices } from './telemetry/cost.mjs';
@@ -36,10 +36,15 @@ export function requireSearchTools() {
  * Rebuild the agent dir for one cell (shared unless `dir` names one of its own, which
  * cells running at the same time need) and check credentials for every provider the
  * arm uses. Throws NotRunnable when one is not signed in, or when there is no
- * extension checkout to load (PI_ORCHESTRATOR_MODE_DIR).
+ * extension checkout to load (PI_ORCHESTRATOR_MODE_DIR) or it lacks the arm's review
+ * setting: the extension ignores a setting it does not know, so the cell would run on the default.
  */
 export function preparePiAgent({ home, cfg, arm, faux = false, pi = 'pi', observeCommands = [], dir = join(home, 'pi-agent') }) {
-  requireExtension();
+  const extension = requireExtension();
+  const review = arm.extension?.review;
+  if (review && !extensionReviewModes(extension).includes(review)) {
+    throw new NotRunnable(`arm ${arm.id}: the extension checkout has no review setting "${review}"; not running (it needs a newer pi-orchestrator-mode)`);
+  }
   const agent = prepareAgentDir({ dir, cfg, faux, arm, observeCommands });
   if (!faux) {
     const providers = [...new Set([agent.models.planner.provider, ...(arm.protocol ? [agent.models.executor.provider] : [])])];
@@ -54,9 +59,9 @@ export function preparePiAgent({ home, cfg, arm, faux = false, pi = 'pi', observ
 /**
  * Run Pi headless in `manifest.runDir` with `message`, and write the run's files
  * to `outDir`: final.md, usage.jsonl, events.jsonl, runner.json and Pi's own
- * telemetry and session. Returns what grading needs.
+ * telemetry and session. Returns what grading needs. `onFinalReview`: see runPiRpc.
  */
-export async function runPiSession({ cfg, arm, agent, manifest, message, pathPrepend = null, outDir, faux = null, pi = 'pi', timeoutSec = 1800, promptTexts = {}, log = () => {} }) {
+export async function runPiSession({ cfg, arm, agent, manifest, message, pathPrepend = null, outDir, faux = null, pi = 'pi', timeoutSec = 1800, promptTexts = {}, onFinalReview = null, log = () => {} }) {
   mkdirSync(outDir, { recursive: true });
   const files = {
     telemetry: join(outDir, 'pi-telemetry.jsonl'),
@@ -77,7 +82,7 @@ export async function runPiSession({ cfg, arm, agent, manifest, message, pathPre
   const run = await runPiRpc({
     pi, args, cwd: manifest.runDir, env,
     activation, message, telemetryPath: files.telemetry,
-    timeoutMs: timeoutSec * 1000, log,
+    timeoutMs: timeoutSec * 1000, onFinalReview, log,
   });
   // A custom prompt's text stays out of the results directory (here and in the saved session file below).
   const secrets = Object.values(promptTexts);

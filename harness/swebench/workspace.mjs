@@ -17,6 +17,9 @@ export const MANIFEST_SOURCE = 'swebench-pro';
 /** In a run's results directory: what its grading was called with, kept until the record is appended (sbp.mjs). */
 export const GRADE_INPUTS = 'grade-inputs.json';
 
+/** In a run's results directory: the patch as it stood when the final review started (`<name>.patch`), and the logs of grading it (`<name>/`). */
+export const BEFORE_FINAL_REVIEW = 'before-final-review';
+
 function docker(args, opts = {}) {
   const r = sh('docker', args, opts);
   if (r.code !== 0 && !opts.allowFail) throw new Error(`docker ${args.slice(0, 3).join(' ')} … failed (${r.code}): ${r.stderr.trim().slice(-500)}`);
@@ -215,9 +218,9 @@ export function setupTask({ task, runId, arm = null, force = false, env = proces
   return manifest;
 }
 
-/** The run's patch: base tree to the current work tree without core dumps, binary-safe. */
-export function collectPatch(manifest) {
-  const { tree: finalTree, coreDumps } = writeFinalTree(manifest.runDir, join(manifest.toolDir, 'final.index'), manifest.baseTree);
+/** The run's patch: base tree to the current work tree without core dumps, binary-safe. `index` names the index file to use in the tool directory. */
+export function collectPatch(manifest, { index = 'final.index' } = {}) {
+  const { tree: finalTree, coreDumps } = writeFinalTree(manifest.runDir, join(manifest.toolDir, index), manifest.baseTree);
   const diff = sh('git', ['-C', manifest.runDir, 'diff', '--binary', '--no-color', '--no-ext-diff', manifest.baseTree, finalTree]);
   if (diff.code !== 0) throw new Error(`git diff failed: ${diff.stderr.trim()}`);
   const stat = sh('git', ['-C', manifest.runDir, 'diff', '--numstat', manifest.baseTree, finalTree]).stdout.trim();

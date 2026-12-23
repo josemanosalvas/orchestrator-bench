@@ -20,7 +20,7 @@ An arm is a named configuration. Runners load [shared settings](../../harness/co
 | `plannerThinking`, `executorThinking` | Pi defaults to `high` for planning and `medium` for execution. T3 uses the target settings. |
 | `activation` | `/plan-execute on`, a prompt line or the model ID |
 | `prompt_version`, `skill_version` | Prompt or skill revision |
-| `extension` | Pi prompt paths and `bashGuard` (`allowlist` or `off`) |
+| `extension` | Pi prompt paths, `bashGuard` (`allowlist` or `off`) and `review`: `never`, `stuck` (when the executor hands back; the default) or `final` (then and once more at the end). `review` needs an extension checkout that has the setting. |
 | `scout` | ProgramBench model that probes the reference first |
 | `baseline` | Optional comparison arm ID. The leaderboard matches baselines independently. |
 

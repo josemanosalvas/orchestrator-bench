@@ -125,6 +125,7 @@ export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
     ...(scout ? { scout } : {}),
     ...(session ? { session } : {}),
     bash_guard: bashGuard, ...(observedGuard.length ? { bash_guard_observed: observedGuard } : {}),
+    ...(def.extension?.review ? { review: def.extension.review } : {}),
     prompt_version: def.prompt_version ?? null,
     ...(def.skill_version != null ? { skill_version_defined: def.skill_version, skill_version_observed: uniq(rows.map((r) => r.skill_version).filter((v) => v != null)) } : {}),
     setup: def.setup ?? null,
@@ -142,6 +143,7 @@ export function configurationSlug(c) {
   const part = (r) => `${r.model.replace(/[^a-z0-9.]+/gi, '-')}${r.thinking ? `-${r.thinking}` : ''}`;
   const bits = [c.scaffold, part(c.planner)];
   if (c.executor) bits.push(part(c.executor));
+  if (c.review) bits.push(`review-${c.review}`);
   if (c.scout) bits.push(`scout-${part(c.scout)}`);
   if (c.session) bits.push(`${c.session.kind}-${c.session.user}`);
   return bits.join('_').toLowerCase();
