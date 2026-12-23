@@ -51,6 +51,6 @@ Use a clean working directory for `key/`, `sets/` and `stage/`. Configure paths 
 | `TASKS_TSV` | Defaults to `<EVALS_HOME>/sbp-long/tasks.tsv`. |
 | `COUNCIL_HARD51_DIR` | Used by `noref/compare.py`: the work directory of the hard51 council. |
 
-1. Build sets with `build_sets.py`. Long rounds use `long/build.py` and `long/build2.py`.
+1. Build sets with `build_sets.py`. Long rounds use `long/build.py` and `long/build_session_sets.py`.
 2. Start `run_full.py`, `settings/run.py` or `long/run.py <round>`. All skip finished judgements.
-3. Use `final.py` for HARD-51, `compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judge-preference). The published `settings/` judgements need no private file: see the [study command](../README.md#planner-prompts-against-the-planner-alone).
+3. Use `noref/compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judge-preference). The published `settings/` judgements need no private file: see the [study command](../README.md#planner-prompts-against-the-planner-alone).
