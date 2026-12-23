@@ -2,6 +2,8 @@
 
 Each JSON line describes a grade or a judgement. Files preserve source order, including failures, retries and superseded grades. Apply the [selection rules](SELECTION.md) before computing results.
 
+The prefix `plan-execute-evals` dates from when this harness was the `evals/` folder of [pi-orchestrator-mode](https://github.com/josemanosalvas/pi-orchestrator-mode). Schema IDs keep it so published records stay valid, and some environment variables keep it as `PLAN_EXECUTE_`. Newer names start with `orchestrator-bench`.
+
 ## Verify the records
 
 ```sh
