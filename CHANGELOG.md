@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - The notes on the [results page](site/index.html), the [leaderboard](docs/leaderboard.md) and the entry pages are shorter. No published number changes.
+- The reasoning-effort grid of [issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) runs one trial, cut from two before any score was read.
 
 ## [0.3.0] - 2026-12-23
 

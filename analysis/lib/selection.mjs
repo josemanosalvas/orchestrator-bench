@@ -186,11 +186,11 @@ export const PLANNED_RUNS = [
       'base-pi-sonnet56-high-g',
       'base-pi-sonnet56-xhigh-g',
     ],
-    trials: 2,
+    trials: 1,
     fixedAt: '2026-12-23T11:16:10Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/34',
     description:
-      'Opus 5.6 planning at low, medium, high and xhigh with Sonnet 5.6 and with Opus 5.6 executing at the same four levels, and both models alone at each level, 2 trials on each of the 44 tasks',
+      'Opus 5.6 planning at low, medium, high and xhigh with Sonnet 5.6 and with Opus 5.6 executing at the same four levels, and both models alone at each level, 1 trial on each of the 44 tasks (2 were planned; cut to 1 before any score was read)',
   },
 ];
 /** The planned run an arm belongs to, or null. */
