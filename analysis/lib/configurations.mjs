@@ -134,6 +134,30 @@ export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
   };
 }
 
+/** The hashes of the prompts one role was sent in `rows`. Records that only repeat the arm's settings are left out. */
+export const promptHashes = (rows, role) => uniq(rows.filter((r) => r.variant?.reported !== false).map((r) => r.variant?.[`${role}_prompt`]?.sha256).filter(Boolean));
+
+/**
+ * What makes two arms of one suite the same configuration, as a string: everything that defines what ran except the
+ * arm's id, its prose (`note`, `setup`) and when, where and at which commit it ran. Arms with equal identities are
+ * batches of one configuration, and the leaderboard pools them (analysis/lib/model.mjs).
+ * Two batches of a pair can run prompts of one version whose wording changed between extension commits. Those pool too,
+ * and the entry's `batches` flag says that the wording differs. A prompt of the arm's own is one of its settings, so it
+ * keeps the arm apart.
+ */
+export function configurationIdentity(c, { def, rows }) {
+  const role = (r) => (r ? { provider: r.provider, model: r.model, thinking: r.thinking } : null);
+  // The definition's fields that are resolved into the fields below, or that change nothing that runs.
+  const { id, note, setup, baseline, telemetry, planner, executor, plannerThinking, executorThinking, scout, prompt_version, ...settings } = def;
+  return JSON.stringify({
+    scaffold: c.scaffold, harness: c.harness, mode: c.mode, planner: role(c.planner), executor: role(c.executor),
+    scout: c.scout ?? null, session: c.session ?? null,
+    bash_guard: c.bash_guard, bash_guard_observed: c.bash_guard_observed ?? [], prompt_version: c.prompt_version,
+    environment: uniq(rows.map((r) => r.variant?.env_version ?? null)), skill_version: c.skill_version_observed ?? null,
+    settings: Object.fromEntries(Object.entries(settings).sort(([a], [b]) => (a < b ? -1 : 1))),
+  });
+}
+
 /** `claude-opus-5-5 high` style label of one role. */
 export const roleLabel = (r) => (r ? `${r.model}${r.thinking ? ` ${r.thinking}` : ''}` : null);
 

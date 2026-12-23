@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { BASELINE_SCAFFOLD, configurationOf, configurationSlug, loadDefinitions } from './configurations.mjs';
+import { BASELINE_SCAFFOLD, configurationIdentity, configurationOf, configurationSlug, loadDefinitions, promptHashes } from './configurations.mjs';
 import { judgedSummary, loadJudging, perTask, preferencesFor, primaryUnit, scoresFor } from './judged.mjs';
 import {
   EXCLUDED, REBENCH_HARD17, REBENCH_VARYING14, SUITES, configKeyOf, isEmptyPatch, isError, isResolved, isTimeout, planOf, readRows, selectSuite, taskOf,
 } from './selection.mjs';
 import { mean, median, pairedDiff, preference, resolvedRate, round, sum } from './stats.mjs';
 import { recordVersions } from '../../harness/swebench/versions.mjs';
-import { manifestFor, rankGroup, setFileAt, taskGroups } from './ranking.mjs';
+import { batchesOf, manifestFor, rankGroup, setFileAt, taskGroups } from './ranking.mjs';
 
 /** Flag thresholds (analysis/README.md, "Flags"). */
 export const MIN_TRIALS = 5; // Terminal-Bench's minimum trials per task
@@ -125,12 +125,48 @@ export function harnessVersions(rows) {
   return { dirty, noVersions, repoCommits, split, extensionCommits };
 }
 
-function entryOf(suite, key, sel, ctx) {
+/**
+ * Where and when one batch's runs were made: { arm, defined_in, runs, first_run, last_run, machines, plan, extension_commits },
+ * and for a pair the hashes of its prompts, `prompt_sha256`. A single model runs with the loop off and is never sent them.
+ */
+function batchInfo(b) {
+  const starts = b.rows.map((r) => r.started_at).sort();
+  return {
+    arm: b.configuration.arm, defined_in: b.configuration.defined_in, runs: b.rows.length, trials_per_task: b.stats.trials_per_task,
+    first_run: ymd(starts[0]), last_run: b.date, machines: [...new Set(b.rows.map((r) => r.provenance?.machine).filter(Boolean))].sort(),
+    plan: planOf(b.configuration.arm)?.plan ?? null,
+    extension_commits: counts(b.rows.map((r) => recordVersions(r)?.extension?.commit).filter(Boolean)).map(([commit]) => commit),
+    ...(b.configuration.scaffold === 'pi-plan-execute' ? { prompt_sha256: { planner: promptHashes(b.rows, 'planner'), executor: promptHashes(b.rows, 'executor') } } : {}),
+  };
+}
+
+/** The roles whose prompt is not worded the same in every batch that records its hash. */
+export const rewordedPrompts = (infos) => ['planner', 'executor'].filter((role) => new Set(infos.map((b) => (b.prompt_sha256?.[role] ?? []).join(' ')).filter(Boolean)).size > 1);
+
+function batchesFlag(infos, batches) {
+  const reworded = rewordedPrompts(infos);
+  const wording = reworded.length ? `, with the ${reworded.join(' and ')} prompt${reworded.length > 1 ? 's' : ''} worded differently` : '';
+  const commits = infos.map((b) => b.extension_commits.join(' '));
+  const one = (b) => `${b.runs} of ${b.arm} (${b.first_run === b.last_run ? b.first_run : `${b.first_run} to ${b.last_run}`}${b.machines.length ? `, machine ${b.machines.join(' and ')}` : ''}${b.extension_commits.length ? `, extension ${b.extension_commits.map((c) => c.slice(0, 7)).join(' and ')}` : ''})`;
+  const judged = batches.filter((b) => b.stats.judged).map((b) => b.configuration.arm);
+  const scores = judged.length && judged.length < batches.length ? `; judge scores from ${judged.join(' and ')} only` : '';
+  return { code: 'batches', short: `${infos.length} batches${reworded.length ? ' · prompt wording differs' : ''}`, text: `pools ${infos.length} batches${new Set(commits).size > 1 ? ' on different extension commits' : ''}${wording}: ${infos.map(one).join('; ')}${scores}` };
+}
+
+/**
+ * One entry: the counted runs of `keys`, which is one configuration key, or the keys of several batches of one
+ * configuration, oldest first (`batches` then holds the entry of each).
+ */
+function entryOf(suite, keys, sel, ctx, batches = null) {
   const { counted, considered: all, voided, superseded } = sel;
-  const rows = counted.filter((r) => configKeyOf(r) === key);
-  const arm = rows[0]?.arm ?? all.find((r) => configKeyOf(r) === key).arm;
+  const has = (r) => keys.includes(configKeyOf(r));
+  const key = keys.join('+');
+  const rows = counted.filter(has);
+  const arm = batches ? batches.at(-1).configuration.arm : rows[0].arm;
   const session = rows[0]?.kind ? { kind: rows[0].kind, user: rows[0].user } : null;
   const configuration = configurationOf({ key, arm, rows, defs: ctx.defs, cfg: ctx.cfg, session });
+  const infos = batches?.map(batchInfo);
+  if (infos) configuration.arms = infos.map((b) => ({ arm: b.arm, defined_in: b.defined_in }));
   const date = ymd(rows.map((r) => r.ended_at ?? r.graded_at).sort().at(-1));
   const id = `${date.replace(/-/g, '')}_${configurationSlug(configuration)}`;
 
@@ -158,10 +194,10 @@ function entryOf(suite, key, sel, ctx) {
   // Judges saw the last row of each run id; a run id whose counted row is an earlier attempt has no judgement of its own.
   const judged = judgedSummary(ctx.judging, new Set([...runIds].filter((id) => sel.judgeable.has(id))));
   const primary = judged ? judged.units.find((u) => u.unit === judged.primary) : null;
-  const allRows = all.filter((r) => configKeyOf(r) === key);
-  const voidRows = voided.filter((r) => configKeyOf(r) === key);
-  const supRows = superseded.filter((r) => configKeyOf(r) === key);
-  const mine = (x) => configKeyOf(x.row) === key;
+  const allRows = all.filter(has);
+  const voidRows = voided.filter(has);
+  const supRows = superseded.filter(has);
+  const mine = (x) => has(x.row);
   const setAside = {
     infrastructure: sel.rerunRows.filter((x) => mine(x) && x.kind === 'infrastructure').map((x) => x.row),
     rerunAfterAttempt: sel.rerunRows.filter((x) => mine(x) && x.kind === 'rerun-after-attempt').map((x) => x.row),
@@ -173,6 +209,7 @@ function entryOf(suite, key, sel, ctx) {
   if (Math.min(...trials) < MIN_TRIALS) flags.push({ code: 'trials', short: `${Math.min(...trials) === Math.max(...trials) ? Math.min(...trials) : `${Math.min(...trials)}–${Math.max(...trials)}`} trial${Math.max(...trials) > 1 ? 's' : ''}/task`, text: Math.min(...trials) === Math.max(...trials) ? `fewer than ${MIN_TRIALS} trials per task: ${trials[0]} on every task` : `fewer than ${MIN_TRIALS} trials per task: ${Math.min(...trials)} to ${Math.max(...trials)} (median ${median(trials)})` });
   if (Math.min(...trials) !== Math.max(...trials)) flags.push({ code: 'unequal-trials', short: 'unequal trials', text: `tasks have different numbers of counted runs (${Math.min(...trials)} to ${Math.max(...trials)}), so the run-level rate weights some tasks more than others; the task-averaged rate is ${pct(rate.macro.value)}` });
   if (perTask.length < SMALL_TASKS) flags.push({ code: 'tasks', short: `${perTask.length} task${perTask.length === 1 ? '' : 's'}`, text: `${perTask.length} task${perTask.length === 1 ? '' : 's'} (fewer than ${SMALL_TASKS})` });
+  if (infos) flags.push(batchesFlag(infos, batches));
   if (dirty) flags.push({ code: 'dirty', short: `dirty ${Math.round((dirty / rows.length) * 100)}%`, text: `${dirty} of ${rows.length} counted runs ran from a harness checkout with uncommitted changes (${split.length === 0 ? 'versions.repo.dirty' : split.length === rows.length ? 'versions.harness.dirty' : 'versions.repo.dirty or versions.harness.dirty'})` });
   if (noVersions) flags.push({ code: 'no-commit', short: `${noVersions} runs no commit`, text: `${noVersions} of ${rows.length} counted runs record no harness commit (no versions.repo)` });
   if (assumedRuns.length) flags.push({ code: 'price', short: 'price assumed', text: `price assumed for ${assumedRuns.length} of ${rows.length} runs (${aliases.join('; ')})${basisMissing.length ? `; not counted in the cost: ${basisMissing.join(', ')}` : ''}` });
@@ -202,10 +239,26 @@ function entryOf(suite, key, sel, ctx) {
   };
   return {
     suite: suite.id, id, dir: `experiments/${suite.id}/${id}`, date, key, configuration, rows, perTask, stats: st, flags,
-    allRows, voidRows, supRows, runIds, setAside,
+    allRows, voidRows, supRows, runIds, setAside, ...(batches ? { batches, batchInfo: infos } : {}),
+    identity: configurationIdentity(configuration, { def: ctx.defs.get(arm).def, rows }),
     harness: { programs, repoCommits, dirty, noVersions, splitRuns: split.length, extensionCommits },
     price: { tables, assumedRuns: assumedRuns.length, aliases, basisMissing },
   };
+}
+
+/**
+ * The entries of a suite: one per configuration. Arms with the same identity (configurationIdentity) are batches of one
+ * configuration, and one entry pools their counted runs, each run once.
+ */
+function entriesOf(suite, keys, sel, ctx) {
+  const by = new Map();
+  for (const e of keys.map((k) => entryOf(suite, [k], sel, ctx))) by.set(e.identity, [...(by.get(e.identity) ?? []), e]);
+  const started = (e) => e.rows.map((r) => r.started_at).sort()[0];
+  return [...by.values()].map((batches) => {
+    if (batches.length === 1) return batches[0];
+    batches.sort((a, b) => a.date.localeCompare(b.date, 'en') || started(a).localeCompare(started(b), 'en'));
+    return entryOf(suite, batches.map((b) => b.key), sel, ctx, batches);
+  });
 }
 
 function nearMatches(entries, pair, role, scaffold) {
@@ -241,7 +294,7 @@ function conditionNotes(pair, b, units) {
 }
 
 /**
- * The baseline of a pair when more than one single-model configuration matches
+ * The baseline of a pair when more than one batch of single-model runs matches
  * it: the one from the pair's own planned run (records/SELECTION.md, rule 4), or,
  * for a pair outside any planned run, the one outside any planned run. The
  * configurations of one planned run ran together under one plan. Returns the
@@ -255,17 +308,24 @@ export function pickBaseline(pair, matched) {
   return { found, passedOver: matched.filter((e) => !found.includes(e)) };
 }
 
-/** One pair-versus-single comparison, or a statement that there is no proper baseline. */
-function compare(suite, entries, pair, role, judging) {
+/** Which of a pooled entry's runs a comparison uses: { arm, runs, entry_runs }. */
+const batchUsed = (owner, batch) => ({ arm: batch.configuration.arm, runs: batch.rows.length, entry_runs: owner.rows.length });
+
+/**
+ * One pair-versus-single comparison, or a statement that there is no proper baseline. It uses runs made together: `pair`
+ * is one batch of the entry `owner`, and the baseline is one batch of a single-model entry (pickBaseline). Where an entry
+ * pools several batches the comparison names the entry, for its link, and the batch.
+ */
+function compare(suite, entries, owner, pair, role, judging) {
   const want = pair.configuration[role];
   const scaffold = BASELINE_SCAFFOLD[pair.configuration.scaffold];
   const label = role === 'planner' ? 'planner alone' : 'executor alone';
   const base = {
-    suite: suite.id, pair: pair.id, pair_arm: pair.configuration.arm, baseline_role: label,
+    suite: suite.id, pair: owner.id, pair_arm: pair.configuration.arm, ...(owner === pair ? {} : { pair_batch: batchUsed(owner, pair) }), baseline_role: label,
     pair_ranked: pair.ranked, pair_coverage: pair.coverage.text,
     wanted: `${want.model} at ${want.thinking ?? 'an unrecorded level'}, alone, in ${scaffold}${pair.configuration.session ? `, ${pair.configuration.session.kind} with a ${pair.configuration.session.user} user` : ''}`,
   };
-  const matched = want.thinking == null ? [] : entries.filter((e) => e.configuration.mode === 'single' && e.configuration.scaffold === scaffold && !e.configuration.scout
+  const matched = want.thinking == null ? [] : entries.flatMap(batchesOf).filter((e) => e.configuration.mode === 'single' && e.configuration.scaffold === scaffold && !e.configuration.scout
     && sameSession(e, pair) && e.configuration.planner.model === want.model && e.configuration.planner.thinking === want.thinking);
   const { found, passedOver } = pickBaseline(pair, matched);
   if (found.length > 1) throw new Error(`${suite.id}: ${found.length} baselines for ${pair.id} (${label})`);
@@ -278,6 +338,7 @@ function compare(suite, entries, pair, role, judging) {
     };
   }
   const b = found[0];
+  const baselineOwner = entries.find((e) => batchesOf(e).includes(b));
   const pt = new Map(pair.perTask.map((t) => [t.task, t]));
   const common = b.perTask.filter((t) => pt.has(t.task)).map((t) => t.task).sort();
   const costOf = (e, task) => mean(e.rows.filter((r) => taskOf(r) === task).map((r) => r.usage?.cost_usd_est).filter((x) => x != null));
@@ -305,7 +366,13 @@ function compare(suite, entries, pair, role, judging) {
   const primary = primaryUnit(new Map(units.map((u) => [u.unit, u.sets])));
   units.sort((x, y) => (x.unit === primary ? -1 : y.unit === primary ? 1 : 0));
   const notes = conditionNotes(pair, b, units);
-  if (passedOver.length) notes.push(`baseline from ${planOf(pair.configuration.arm) ? `the pair's planned run (${planOf(pair.configuration.arm).id})` : 'outside any planned run, as the pair is'}; also matching, not used: ${passedOver.map((e) => e.id).join(', ')}`);
+  const plan = planOf(pair.configuration.arm);
+  if (owner !== pair) notes.push(`pair: only the ${pair.rows.length} runs of ${pair.configuration.arm}, of the entry's ${owner.rows.length}`);
+  if (passedOver.length) {
+    const why = plan ? `from the pair's planned run (${plan.id})` : 'from outside any planned run, as the pair is';
+    const others = passedOver.filter((e) => !batchesOf(baselineOwner).includes(e)).map((e) => entries.find((x) => batchesOf(x).includes(e)).id);
+    notes.push(`${baselineOwner === b ? `baseline ${why}` : `baseline: only the ${b.rows.length} runs of ${b.configuration.arm}, of the entry's ${baselineOwner.rows.length}, ${why}`}${others.length ? `; also matching, not used: ${others.join(', ')}` : ''}`);
+  }
   if (common.length < 2) notes.push('fewer than two common tasks: no interval');
   // Post-hoc task sets (records/SELECTION.md, "Outcome-dependent runs"): a comparison must never include runs whose outcomes chose its tasks.
   for (const f of pair.group.flagged ?? []) {
@@ -319,7 +386,7 @@ function compare(suite, entries, pair, role, judging) {
     for (const [side, e] of [['pair', pair], ['single', b]]) if (e.configuration.arm === n.arm) notes.push(`${side} ran only the tasks on which ${n.selectedBy} did not resolve its run ${n.rep}`);
   }
   return {
-    ...base, baseline: b.id, baseline_arm: b.configuration.arm, baseline_ranked: b.ranked, baseline_coverage: b.coverage.text,
+    ...base, baseline: baselineOwner.id, baseline_arm: b.configuration.arm, ...(baselineOwner === b ? {} : { baseline_batch: batchUsed(baselineOwner, b) }), baseline_ranked: b.ranked, baseline_coverage: b.coverage.text,
     common_tasks: common.length,
     runs_pair: pair.rows.filter((r) => common.includes(taskOf(r))).length,
     runs_baseline: b.rows.filter((r) => common.includes(taskOf(r))).length,
@@ -343,14 +410,14 @@ export function buildModel() {
     const keys = [...new Set(sel.counted.map(configKeyOf))];
     const uncounted = [...new Set(sel.considered.map(configKeyOf))].filter((k) => !keys.includes(k));
     if (uncounted.length) throw new Error(`${suite.id}: configurations with no counted run: ${uncounted.join(', ')}`);
-    const entries = keys.map((k) => entryOf(suite, k, sel, ctx));
+    const entries = entriesOf(suite, keys, sel, ctx);
     const ids = new Set();
     for (const e of entries) { if (ids.has(e.id)) throw new Error(`${suite.id}: two entries named ${e.id}`); ids.add(e.id); }
     const info = SUITE_INFO[suite.id](sel.rows);
     const groups = taskGroups(suite, info, sel.considered, entries);
     entries.splice(0, entries.length, ...groups.flatMap((g) => rankGroup(g)));
     const comparisons = entries.filter((e) => e.configuration.mode === 'pair')
-      .flatMap((p) => ['planner', 'executor'].map((role) => compare(suite, entries, p, role, judging)));
+      .flatMap((e) => batchesOf(e).flatMap((p) => ['planner', 'executor'].map((role) => compare(suite, entries, e, p, role, judging))));
     // Comparisons where both sides ran every task come first, then those where the pair did; order is otherwise kept.
     const tier = (c) => (!c.pair_ranked ? 2 : c.baseline && c.baseline_ranked ? 0 : 1);
     comparisons.sort((a, b) => tier(a) - tier(b));

@@ -1,0 +1,96 @@
+/* Pair vs single: the names take the leaderboard's first columns, so the axes start where its bars do. */
+.cp-row,.cp-head,.cp-scale{display:grid;grid-template-columns:388px var(--axes)}
+.cp-set+.cp-set{margin-top:36px}
+.cp-head .group{align-self:end;padding:0 0 10px}
+/* A header spans its plot and that plot's numbers, so the rule under it ties the two together. */
+.cp-h{grid-column:calc(2*var(--i) + 2)/span 2;margin-right:28px;border-bottom:1px solid var(--line)}
+.cp-h:last-child{margin-right:0}
+.cp-ticks{grid-column:calc(2*var(--i) + 2)}
+.cp-title{font-size:13px;line-height:1.3;white-space:nowrap}
+.cp-ends,.cp-ticks{display:flex;justify-content:space-between;font:400 11px/1 var(--mono);color:var(--muted)}
+.cp-ends{padding:8px 0 9px;margin-right:calc(var(--num) + 8px)}
+.cp-ticks{padding-top:8px}
+/* Three equal boxes keep the middle label on the middle line whatever the others' widths. */
+.cp-ticks span{flex:1 1 0;white-space:nowrap}
+.cp-ticks span:nth-child(2){text-align:center}
+.cp-ticks span:nth-child(3){text-align:right}
+
+.cp{position:relative;z-index:0}
+.cp-row{position:relative;min-height:54px;font-size:13px;--bg:var(--page)}
+.cp-row::before{content:"";position:absolute;inset:0 -10px;border-radius:3px;z-index:-1}
+.cp-row.is-on{--bg:var(--wash)}
+.cp-row.is-on::before{background:var(--wash)}
+.cp-name{align-self:center;padding:8px 0 8px 58px;margin-right:14px;line-height:1.45}
+.cp-name>.cfg{display:block}
+.cp-vs{display:flex;align-items:baseline;color:var(--muted);font-size:12px}
+/* "vs" stands in the column where the leaderboard has its ranks. */
+.cp-vs>:first-child{flex:none;width:44px;margin:0 14px 0 -58px;text-align:right}
+.cp-vs .mark{opacity:.6}
+.cp-vs .note{margin-left:4px}
+.cp-vs .cp-cov{margin-left:10px;line-height:inherit}
+
+.cp-more{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.cp-more.first{margin-top:0;padding-top:0;border-top:0}
+
+.cp-cell{display:contents}
+/* One line per plot runs through every row: no difference. */
+.cp-axis{position:relative;align-self:stretch}
+.cp-axis::before{content:"";position:absolute;inset:0 auto 0 50%;width:1px;margin-left:-.5px;background:var(--faint)}
+.cp-in{position:absolute;inset:0 4px;color:var(--c)}
+/* A thin line with caps taller than the dot. Where the interval is shorter than the dot, the caps touch the dot's edges. */
+.cp-ci{position:absolute;top:50%;height:11px;margin-top:-5.5px;border-inline:1px solid currentColor;left:min(var(--from),var(--x) - 4.5px);right:min(100% - var(--to),100% - var(--x) - 4.5px)}
+.cp-ci::before{content:"";position:absolute;inset:4px 0 auto;height:1px;background:currentColor}
+.cp-dot{position:absolute;z-index:1;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;border:1.5px solid currentColor;background:var(--bg)}
+.sure .cp-dot{background:currentColor}
+/* Past the axis: a chevron ends the interval there, a triangle stands for the estimate. */
+.cp-ci.ol{border-left-width:0}
+.cp-ci.or{border-right-width:0}
+.cp-end,.cp-off{position:absolute;top:50%;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}
+.cp-end{margin-top:-4.5px}
+.cp-off{margin-top:-5px;fill:var(--bg);stroke-width:1.25}
+.sure .cp-off{fill:currentColor}
+.cp-end.r,.cp-off.r{right:-1px}
+.cp-end.l,.cp-off.l{left:-1px;transform:scaleX(-1)}
+/* A dot at the very edge would cover the chevron. */
+.cp-end.r.beside{right:-7px}
+.cp-end.l.beside{left:-7px}
+.cp-v{align-self:center;margin:0 28px 0 8px;font:400 12px/1 var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+.cp-cell:last-child .cp-v{margin-right:0}
+.sure .cp-v{font-weight:500;color:var(--ink)}
+.cp-row.part{min-height:46px}
+.cp-row.part .cfg{color:var(--muted)}
+.cp-row.part .mark,.cp-row.part .cp-in{opacity:.55}
+.cp-row.part .cp-v{color:var(--muted)}
+
+.cp-tip .tip-t span{display:block;font-weight:400}
+.cp-tip table{border-collapse:collapse;width:100%}
+.cp-tip th{font-weight:400;color:var(--muted);text-align:left;vertical-align:top;padding:2px 4px 2px 0;white-space:nowrap}
+.cp-tip thead th{text-align:right;padding-right:0;padding-left:10px}
+.cp-tip tbody td{font:400 11.5px/1.5 var(--mono);text-align:right;vertical-align:top;padding:2px 0 2px 10px;white-space:nowrap}
+.cp-tip small{display:block;font-size:10.5px;color:var(--muted)}
+
+@media (min-width:1081px){.cp-row.part .cp-name{padding-block:4px}}
+@media (max-width:1080px){
+  .cp-row,.cp-head,.cp-scale{grid-template-columns:var(--axes)}
+  .cp-h{grid-column:calc(2*var(--i) + 1)/span 2}
+  .cp-ticks{grid-column:calc(2*var(--i) + 1)}
+  .cp-head .group{grid-column:1/-1;padding-bottom:18px}
+  .cp-name{grid-column:1/-1;padding:14px 0 0;margin-right:0}
+  .cp-vs>:first-child{width:21px;margin:0;text-align:left}
+  .cp-row .cp-axis{min-height:30px}
+}
+@media (max-width:760px){
+  #compare .sec-controls{display:contents}
+  #compare .switch{margin-left:auto}
+  .cp-row,.cp-head,.cp-scale{grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:16px}
+  .cp-h,.cp-ticks{grid-column:auto;margin-right:0}
+  .cp-ends{margin-right:0}
+  .cp-title{font-size:12px}
+  .cp-title .note{font-size:10px}
+  .cp-ends,.cp-ticks{font-size:10px}
+  .cp-cell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;row-gap:4px;padding-top:8px}
+  .cp-cell.none{visibility:hidden}
+  /* No gutter follows the last plot here, so a mark beside its edge needs the room inside. */
+  .cp-cell .cp-in{inset:0 7px}
+  .cp-v{grid-row:1;margin:0;text-align:center;font-size:11.5px}
+}

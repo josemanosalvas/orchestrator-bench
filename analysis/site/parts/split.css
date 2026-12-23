@@ -1,0 +1,35 @@
+/* Bars divided by role: solid planner, striped executor, dotted scout. The stripes are a vector mask, so they stay sharp
+   at any pixel ratio, over a pale tint of the same colour that keeps the bar's shape. */
+.sb{display:flex;gap:2px;width:100%;height:100%;border-radius:2px;overflow:hidden}
+.sb>i{flex:1 1 0;min-width:1px}
+.sb-planner,.sb-solo,.sb-executor,.sb-scout{position:relative;background:var(--c)}
+.sb-executor,.sb-scout{background:color-mix(in srgb,var(--c) 22%,var(--page))}
+.sb-executor::before,.sb-scout::before{content:"";position:absolute;inset:0;background:var(--c)}
+.sb-executor::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 1L1-1M-1 7L7-1M5 7L7 5' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") 0 0/6px 6px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 1L1-1M-1 7L7-1M5 7L7 5' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") 0 0/6px 6px}
+.sb-scout::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Ccircle cx='2.5' cy='2.5' r='1.25'/%3E%3C/svg%3E") 0 0/5px 5px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5'%3E%3Ccircle cx='2.5' cy='2.5' r='1.25'/%3E%3C/svg%3E") 0 0/5px 5px}
+.sb-key{display:inline-block;width:14px;height:8px;border-radius:1px;overflow:hidden;margin-right:6px;vertical-align:0}
+.sb-key.sb-scout{height:10px;vertical-align:-1px}
+.sb-legend{--c:var(--muted);display:inline-flex;gap:14px;font:400 11px/1 var(--mono);color:var(--muted)}
+.sb-legend span{white-space:nowrap}
+
+/* The spending part of a configuration's tooltip. */
+.sp .sb-key{width:10px}
+/* The planner's part drawn out, under its name: three strengths of its colour. A name starts under its piece, or ends with the strip where the piece is too short for it. */
+.tip .sp-plan{grid-column:1/-1;min-width:min(288px,100vw - 60px);padding:4px 0 8px 16px;text-align:left;white-space:normal;font-size:11px;line-height:1.35}
+.sp-strip{display:flex;gap:2px;height:8px;border-radius:2px;overflow:hidden}
+.sp-strip i{flex:1 1 0;min-width:2px}
+.ph-reading{background:var(--c)}
+.ph-plan{background:color-mix(in srgb,var(--c) 62%,var(--page))}
+.ph-review{background:color-mix(in srgb,var(--c) 34%,var(--page))}
+.sp-names{display:flex;margin-top:5px;color:var(--muted)}
+.sp-names span{flex:0 1000 auto;min-width:max-content;padding-right:7px}
+.sp-names span:first-child{flex-shrink:1}
+.sp-names span:last-child{flex-shrink:0;padding-right:0}
+.sp-names .end{text-align:right}
+.sp-names b{display:block;font-weight:500;color:var(--ink)}
+.sp-runs{display:block;margin-top:4px;color:var(--muted)}
+.sp-mix{height:6px;margin:2px 0 8px;gap:1px}
+.mix-cache_read{background:color-mix(in srgb,var(--faint) 45%,var(--page))}
+.mix-cache_write{background:color-mix(in srgb,var(--faint) 80%,var(--page))}
+.mix-uncached_input{background:var(--muted)}
+.mix-output{background:var(--ink)}

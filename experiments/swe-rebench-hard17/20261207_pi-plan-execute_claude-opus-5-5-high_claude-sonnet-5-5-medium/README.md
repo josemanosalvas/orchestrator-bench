@@ -25,7 +25,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against the planner alone
 
-| 17 shared tasks | Pair | [Baseline](../20261207_pi_claude-opus-5-5-high/README.md) | Difference [95%] |
+| 17 shared tasks | Pair | [Baseline](../20261210_pi_claude-opus-5-5-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 17 | 17 | — |
 | Resolved | 11.8% | 5.9% | +5.9 pts [-11.8, 23.5] |
@@ -33,7 +33,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 No shared judged sets.
 
-- baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high
+- baseline: only the 17 runs of base-pi, of the entry's 102, from outside any planned run, as the pair is
 
 ### Against the executor alone
 

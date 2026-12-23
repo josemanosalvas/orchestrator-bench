@@ -1,0 +1,55 @@
+/* The full table. */
+.scroll{container-type:inline-size;scrollbar-width:thin;margin-right:-10px;padding-right:10px}
+/* The first columns stay in place, so only the right edge fades. */
+.scroll[data-more-left]{--l:0px}
+.res{border-collapse:separate;border-spacing:0;width:100%;font:400 12px/16px var(--mono);font-variant-numeric:tabular-nums}
+.res th,.res td{padding:7px 0 7px 14px;text-align:right;white-space:nowrap;font-weight:400;border-bottom:1px solid var(--grid)}
+.res thead th{padding-block:0 8px;border-bottom:1px solid var(--ink);color:var(--muted);font-size:11px;vertical-align:bottom}
+.res .c-rank{padding-left:0;color:var(--muted);width:24px;min-width:24px}
+.res .c-name{text-align:left}
+/* Whole pixels: a fraction would part the borders of the columns that stay from the others'. */
+.res .c-name{font-family:var(--sans);font-size:13px;line-height:18px;font-variant-numeric:normal}
+.res tbody .c-name{white-space:normal;min-width:285px}
+.res thead .c-name{font-family:var(--mono);font-size:11px}
+.res small{display:inline-block;min-width:42px;margin-left:8px;font-size:11px;color:var(--muted)}
+.res .c-runs small{min-width:30px;margin-left:6px;text-align:left}
+.res td.c-coverage,.res td.c-median{color:var(--muted)}
+.res thead button{position:relative}
+.res thead button:hover,.res [aria-sort] button{color:var(--ink)}
+/* On the side where the column has room. */
+.res thead .icon{position:absolute;left:-11px;top:3px;opacity:0}
+.res thead .c-name .icon{left:auto;right:-12px}
+.res [aria-sort] .icon{opacity:1}
+.res [aria-sort="ascending"] .icon{transform:rotate(180deg)}
+.res tbody:has(+tbody) tr:last-child>*{border-bottom-color:var(--faint)}
+.res tbody:has(+tbody>.set) tr:last-child>*{border-bottom-color:var(--grid)}
+.res .set th{text-align:left;color:var(--muted);padding:22px 0 8px}
+.res tr.is-on>*{background:var(--wash)}
+.res .part .cfg,.res .part td{color:var(--muted)}
+.res .part .mark{opacity:.55}
+.res .part .split{opacity:.7}
+.res .split{cursor:help;display:inline-block;width:44px;height:8px}
+.flag-btn{color:var(--muted);padding:2px 0}
+.flag-btn:hover{color:var(--ink)}
+.flag-btn .icon{margin-left:3px;vertical-align:-1px}
+.flag-btn[aria-expanded="true"] .icon{transform:rotate(180deg)}
+.res .flag-row td{white-space:normal;text-align:left;padding:10px 0 14px;font:400 12.5px/1.5 var(--sans);color:var(--ink-2)}
+/* As wide as what is visible of the table, wherever it is scrolled to. */
+.flag-row ul{position:sticky;left:0;width:100cqw;padding:0 12px 0 38px}
+.flag-row li{max-width:78ch;padding-left:14px;position:relative}
+.flag-row li::before{content:"·";position:absolute;left:2px}
+@media screen and (max-width:1100px){
+  .res :is(.c-rank,.c-name){position:sticky;left:0;z-index:1;background:var(--page)}
+  .res .c-name{left:24px}
+  /* Scrolled: the names end in a hairline with a short shade, so what runs under them looks covered. */
+  .res .c-name::after{content:"";position:absolute;inset:0 -14px -1px 100%;pointer-events:none;border-left:1px solid var(--line);background:linear-gradient(to right,color-mix(in srgb,var(--ink) 9%,transparent),transparent);opacity:0}
+  .scroll[data-more-left] .c-name::after{opacity:1}
+  .res .covered,.res .part .covered{color:transparent}
+  .res .covered>*{visibility:hidden}
+}
+@media (max-width:760px){
+  .res tbody .c-name{min-width:206px;max-width:206px;padding-right:6px;overflow-wrap:anywhere}
+  .res .c-name .nw{display:inline-block;max-width:100%;white-space:normal}
+  .flag-row ul{padding-left:2px}
+}
+@media print{.res{zoom:.68}}

@@ -2889,7 +2889,6 @@
           "ranked": [
             "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
             "20261210_pi_claude-fable-5-2-medium",
-            "20261206_pi_claude-opus-5-5-high",
             "20261222_pi_claude-opus-5-6-high",
             "20261210_pi_claude-opus-5-5-high",
             "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
@@ -3003,58 +3002,6 @@
           "rank": 3,
           "coverage": "44/44",
           "task_set": "swe-rebench",
-          "entry": "20261206_pi_claude-opus-5-5-high",
-          "path": "experiments/swe-rebench/20261206_pi_claude-opus-5-5-high",
-          "arm": "base-pi",
-          "scaffold": "pi",
-          "mode": "single",
-          "planner": "claude-opus-5-5 high",
-          "executor": null,
-          "tasks": 44,
-          "runs": 44,
-          "trials_per_task": {
-            "min": 1,
-            "median": 1,
-            "max": 1
-          },
-          "resolved_runs": 27,
-          "resolved_rate_runs": {
-            "value": 0.6136,
-            "ci95": [
-              0.4662,
-              0.7428
-            ],
-            "method": "wilson"
-          },
-          "resolved_rate_tasks": {
-            "value": 0.6136,
-            "ci95": [
-              0.4662,
-              0.7428
-            ],
-            "method": "wilson"
-          },
-          "mean_cost_usd": 0.5372,
-          "price_tables": [
-            "sbp-2026-12-05"
-          ],
-          "price_assumed": false,
-          "judged": {
-            "mean": 7.89,
-            "sets": 18,
-            "unit": "swe-rebench"
-          },
-          "date": "2026-12-06",
-          "flags": [
-            "trials",
-            "dirty"
-          ]
-        },
-        {
-          "ranked": true,
-          "rank": 4,
-          "coverage": "44/44",
-          "task_set": "swe-rebench",
           "entry": "20261222_pi_claude-opus-5-6-high",
           "path": "experiments/swe-rebench/20261222_pi_claude-opus-5-6-high",
           "arm": "base-pi-opus56-high",
@@ -3099,54 +3046,100 @@
         },
         {
           "ranked": true,
-          "rank": 5,
+          "rank": 4,
           "coverage": "44/44",
           "task_set": "swe-rebench",
           "entry": "20261210_pi_claude-opus-5-5-high",
           "path": "experiments/swe-rebench/20261210_pi_claude-opus-5-5-high",
           "arm": "base-pi-r2",
+          "batches": [
+            {
+              "arm": "base-pi",
+              "defined_in": "harness/config/arms.json",
+              "runs": 44,
+              "trials_per_task": {
+                "min": 1,
+                "median": 1,
+                "max": 1
+              },
+              "first_run": "2026-12-06",
+              "last_run": "2026-12-06",
+              "machines": [
+                "A"
+              ],
+              "plan": null,
+              "extension_commits": [
+                "93c1108251d108c432d1cd676a2e312acbfd1018",
+                "f338e00577e4d60434d321001776b097f80ecc1a"
+              ]
+            },
+            {
+              "arm": "base-pi-r2",
+              "defined_in": "harness/swebench/arms.json",
+              "runs": 220,
+              "trials_per_task": {
+                "min": 5,
+                "median": 5,
+                "max": 5
+              },
+              "first_run": "2026-12-09",
+              "last_run": "2026-12-10",
+              "machines": [
+                "C"
+              ],
+              "plan": "https://github.com/josemanosalvas/orchestrator-bench/issues/2",
+              "extension_commits": [
+                "e246eb328fb49e5b6a845633e5ff669b568549e6"
+              ]
+            }
+          ],
           "scaffold": "pi",
           "mode": "single",
           "planner": "claude-opus-5-5 high",
           "executor": null,
           "tasks": 44,
-          "runs": 220,
+          "runs": 264,
           "trials_per_task": {
-            "min": 5,
-            "median": 5,
-            "max": 5
+            "min": 6,
+            "median": 6,
+            "max": 6
           },
-          "resolved_runs": 126,
+          "resolved_runs": 153,
           "resolved_rate_runs": {
-            "value": 0.5727,
+            "value": 0.5795,
             "ci95": [
-              0.4364,
-              0.7091
+              0.4394,
+              0.7159
             ],
             "method": "task-bootstrap"
           },
           "resolved_rate_tasks": {
-            "value": 0.5727,
+            "value": 0.5795,
             "ci95": [
-              0.4364,
-              0.7091
+              0.4394,
+              0.7159
             ],
             "method": "task-bootstrap"
           },
-          "mean_cost_usd": 0.5403,
+          "mean_cost_usd": 0.5398,
           "price_tables": [
             "sbp-2026-12-05"
           ],
           "price_assumed": false,
-          "judged": null,
+          "judged": {
+            "mean": 7.89,
+            "sets": 18,
+            "unit": "swe-rebench"
+          },
           "date": "2026-12-10",
           "flags": [
-            "judged"
+            "batches",
+            "dirty"
           ]
         },
         {
           "ranked": true,
-          "rank": 6,
+          "rank": 5,
           "coverage": "44/44",
           "task_set": "swe-rebench",
           "entry": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
@@ -3198,7 +3191,7 @@
         },
         {
           "ranked": true,
-          "rank": 7,
+          "rank": 6,
           "coverage": "44/44",
           "task_set": "swe-rebench",
           "entry": "20261206_pi_claude-sonnet-5-5-medium",
@@ -3300,6 +3293,11 @@
           "wanted": "claude-opus-5-5 at high, alone, in pi",
           "baseline": "20261210_pi_claude-opus-5-5-high",
           "baseline_arm": "base-pi-r2",
+          "baseline_batch": {
+            "arm": "base-pi-r2",
+            "runs": 220,
+            "entry_runs": 264
+          },
           "baseline_ranked": true,
           "baseline_coverage": "44/44",
           "common_tasks": 44,
@@ -3329,7 +3327,7 @@
           },
           "judged": [],
           "notes": [
-            "baseline from the pair's planned run (swe-rebench-r2); also matching, not used: 20261206_pi_claude-opus-5-5-high"
+            "baseline: only the 220 runs of base-pi-r2, of the entry's 264, from the pair's planned run (swe-rebench-r2)"
           ]
         },
         {
@@ -3340,8 +3338,13 @@
           "pair_ranked": true,
           "pair_coverage": "44/44",
           "wanted": "claude-opus-5-5 at high, alone, in pi",
-          "baseline": "20261206_pi_claude-opus-5-5-high",
+          "baseline": "20261210_pi_claude-opus-5-5-high",
           "baseline_arm": "base-pi",
+          "baseline_batch": {
+            "arm": "base-pi",
+            "runs": 44,
+            "entry_runs": 264
+          },
           "baseline_ranked": true,
           "baseline_coverage": "44/44",
           "common_tasks": 44,
@@ -3394,7 +3397,7 @@
           ],
           "notes": [
             "harness checkout with uncommitted changes: pair 70% of runs, single 68%",
-            "baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high"
+            "baseline: only the 44 runs of base-pi, of the entry's 264, from outside any planned run, as the pair is"
           ]
         },
         {
@@ -3502,9 +3505,6 @@
           "ranked": [],
           "partial": [
             "20261207_pi_claude-fable-5-2-low",
-            "20261207_pi_claude-fable-5-2-medium",
-            "20261207_pi_claude-opus-5-5-high",
-            "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
             "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high",
             "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
             "20261210_pi_claude-fable-5-2-medium",
@@ -3524,9 +3524,6 @@
               "description": "17 tasks",
               "entries": [
                 "20261207_pi_claude-fable-5-2-low",
-                "20261207_pi_claude-fable-5-2-medium",
-                "20261207_pi_claude-opus-5-5-high",
-                "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
                 "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high",
                 "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
                 "20261210_pi_claude-fable-5-2-medium",
@@ -3597,162 +3594,6 @@
             "method": "wilson"
           },
           "mean_cost_usd": 0.3319,
-          "price_tables": [
-            "sbp-2026-12-05"
-          ],
-          "price_assumed": false,
-          "judged": null,
-          "date": "2026-12-07",
-          "flags": [
-            "trials",
-            "tasks",
-            "dirty",
-            "judged",
-            "posthoc"
-          ]
-        },
-        {
-          "ranked": false,
-          "rank": null,
-          "coverage": "17/17",
-          "task_set": "swe-rebench-hard17",
-          "partial_task_set": "A",
-          "entry": "20261207_pi_claude-fable-5-2-medium",
-          "path": "experiments/swe-rebench-hard17/20261207_pi_claude-fable-5-2-medium",
-          "arm": "base-pi-fable-medium",
-          "scaffold": "pi",
-          "mode": "single",
-          "planner": "claude-fable-5-2 medium",
-          "executor": null,
-          "tasks": 17,
-          "runs": 34,
-          "trials_per_task": {
-            "min": 2,
-            "median": 2,
-            "max": 2
-          },
-          "resolved_runs": 3,
-          "resolved_rate_runs": {
-            "value": 0.0882,
-            "ci95": [
-              0,
-              0.1765
-            ],
-            "method": "task-bootstrap"
-          },
-          "resolved_rate_tasks": {
-            "value": 0.0882,
-            "ci95": [
-              0,
-              0.1765
-            ],
-            "method": "task-bootstrap"
-          },
-          "mean_cost_usd": 0.4879,
-          "price_tables": [
-            "sbp-2026-12-05"
-          ],
-          "price_assumed": false,
-          "judged": null,
-          "date": "2026-12-07",
-          "flags": [
-            "trials",
-            "tasks",
-            "dirty",
-            "judged",
-            "posthoc"
-          ]
-        },
-        {
-          "ranked": false,
-          "rank": null,
-          "coverage": "17/17",
-          "task_set": "swe-rebench-hard17",
-          "partial_task_set": "A",
-          "entry": "20261207_pi_claude-opus-5-5-high",
-          "path": "experiments/swe-rebench-hard17/20261207_pi_claude-opus-5-5-high",
-          "arm": "base-pi",
-          "scaffold": "pi",
-          "mode": "single",
-          "planner": "claude-opus-5-5 high",
-          "executor": null,
-          "tasks": 17,
-          "runs": 17,
-          "trials_per_task": {
-            "min": 1,
-            "median": 1,
-            "max": 1
-          },
-          "resolved_runs": 1,
-          "resolved_rate_runs": {
-            "value": 0.0588,
-            "ci95": [
-              0.0105,
-              0.2698
-            ],
-            "method": "wilson"
-          },
-          "resolved_rate_tasks": {
-            "value": 0.0588,
-            "ci95": [
-              0.0105,
-              0.2698
-            ],
-            "method": "wilson"
-          },
-          "mean_cost_usd": 0.4179,
-          "price_tables": [
-            "sbp-2026-12-05"
-          ],
-          "price_assumed": false,
-          "judged": null,
-          "date": "2026-12-07",
-          "flags": [
-            "trials",
-            "tasks",
-            "dirty",
-            "judged",
-            "posthoc"
-          ]
-        },
-        {
-          "ranked": false,
-          "rank": null,
-          "coverage": "17/17",
-          "task_set": "swe-rebench-hard17",
-          "partial_task_set": "A",
-          "entry": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
-          "path": "experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
-          "arm": "ext-pi-fable-medium-opus-high",
-          "scaffold": "pi-plan-execute",
-          "mode": "pair",
-          "planner": "claude-fable-5-2 medium",
-          "executor": "claude-opus-5-5 high",
-          "tasks": 17,
-          "runs": 17,
-          "trials_per_task": {
-            "min": 1,
-            "median": 1,
-            "max": 1
-          },
-          "resolved_runs": 4,
-          "resolved_rate_runs": {
-            "value": 0.2353,
-            "ci95": [
-              0.0956,
-              0.4726
-            ],
-            "method": "wilson"
-          },
-          "resolved_rate_tasks": {
-            "value": 0.2353,
-            "ci95": [
-              0.0956,
-              0.4726
-            ],
-            "method": "wilson"
-          },
-          "mean_cost_usd": 0.8566,
           "price_tables": [
             "sbp-2026-12-05"
           ],
@@ -3880,35 +3721,75 @@
           "entry": "20261210_pi_claude-fable-5-2-medium",
           "path": "experiments/swe-rebench-hard17/20261210_pi_claude-fable-5-2-medium",
           "arm": "base-pi-fable-medium-r2",
+          "batches": [
+            {
+              "arm": "base-pi-fable-medium",
+              "defined_in": "harness/swebench/arms.json",
+              "runs": 34,
+              "trials_per_task": {
+                "min": 2,
+                "median": 2,
+                "max": 2
+              },
+              "first_run": "2026-12-07",
+              "last_run": "2026-12-07",
+              "machines": [
+                "A"
+              ],
+              "plan": null,
+              "extension_commits": [
+                "93c1108251d108c432d1cd676a2e312acbfd1018"
+              ]
+            },
+            {
+              "arm": "base-pi-fable-medium-r2",
+              "defined_in": "harness/swebench/arms.json",
+              "runs": 84,
+              "trials_per_task": {
+                "min": 4,
+                "median": 5,
+                "max": 5
+              },
+              "first_run": "2026-12-09",
+              "last_run": "2026-12-10",
+              "machines": [
+                "C"
+              ],
+              "plan": "https://github.com/josemanosalvas/orchestrator-bench/issues/2",
+              "extension_commits": [
+                "e246eb328fb49e5b6a845633e5ff669b568549e6"
+              ]
+            }
+          ],
           "scaffold": "pi",
           "mode": "single",
           "planner": "claude-fable-5-2 medium",
           "executor": null,
           "tasks": 17,
-          "runs": 84,
+          "runs": 118,
           "trials_per_task": {
-            "min": 4,
-            "median": 5,
-            "max": 5
+            "min": 6,
+            "median": 7,
+            "max": 7
           },
-          "resolved_runs": 18,
+          "resolved_runs": 21,
           "resolved_rate_runs": {
-            "value": 0.2143,
+            "value": 0.178,
             "ci95": [
-              0.0617,
-              0.3882
+              0.0508,
+              0.3276
             ],
             "method": "task-bootstrap"
           },
           "resolved_rate_tasks": {
-            "value": 0.2118,
+            "value": 0.1765,
             "ci95": [
-              0.0706,
-              0.3882
+              0.0504,
+              0.3193
             ],
             "method": "task-bootstrap"
           },
-          "mean_cost_usd": 0.4437,
+          "mean_cost_usd": 0.4564,
           "price_tables": [
             "sbp-2026-12-05"
           ],
@@ -3916,9 +3797,10 @@
           "judged": null,
           "date": "2026-12-10",
           "flags": [
-            "trials",
             "unequal-trials",
             "tasks",
+            "batches",
+            "dirty",
             "judged",
             "posthoc"
           ]
@@ -3932,35 +3814,75 @@
           "entry": "20261210_pi_claude-opus-5-5-high",
           "path": "experiments/swe-rebench-hard17/20261210_pi_claude-opus-5-5-high",
           "arm": "base-pi-r2",
+          "batches": [
+            {
+              "arm": "base-pi",
+              "defined_in": "harness/config/arms.json",
+              "runs": 17,
+              "trials_per_task": {
+                "min": 1,
+                "median": 1,
+                "max": 1
+              },
+              "first_run": "2026-12-07",
+              "last_run": "2026-12-07",
+              "machines": [
+                "A"
+              ],
+              "plan": null,
+              "extension_commits": [
+                "93c1108251d108c432d1cd676a2e312acbfd1018"
+              ]
+            },
+            {
+              "arm": "base-pi-r2",
+              "defined_in": "harness/swebench/arms.json",
+              "runs": 85,
+              "trials_per_task": {
+                "min": 5,
+                "median": 5,
+                "max": 5
+              },
+              "first_run": "2026-12-09",
+              "last_run": "2026-12-10",
+              "machines": [
+                "C"
+              ],
+              "plan": "https://github.com/josemanosalvas/orchestrator-bench/issues/2",
+              "extension_commits": [
+                "e246eb328fb49e5b6a845633e5ff669b568549e6"
+              ]
+            }
+          ],
           "scaffold": "pi",
           "mode": "single",
           "planner": "claude-opus-5-5 high",
           "executor": null,
           "tasks": 17,
-          "runs": 85,
+          "runs": 102,
           "trials_per_task": {
-            "min": 5,
-            "median": 5,
-            "max": 5
+            "min": 6,
+            "median": 6,
+            "max": 6
           },
-          "resolved_runs": 1,
+          "resolved_runs": 2,
           "resolved_rate_runs": {
-            "value": 0.0118,
+            "value": 0.0196,
             "ci95": [
               0,
-              0.0353
+              0.049
             ],
             "method": "task-bootstrap"
           },
           "resolved_rate_tasks": {
-            "value": 0.0118,
+            "value": 0.0196,
             "ci95": [
               0,
-              0.0353
+              0.049
             ],
             "method": "task-bootstrap"
           },
-          "mean_cost_usd": 0.4815,
+          "mean_cost_usd": 0.4709,
           "price_tables": [
             "sbp-2026-12-05"
           ],
@@ -3969,6 +3891,8 @@
           "date": "2026-12-10",
           "flags": [
             "tasks",
+            "batches",
+            "dirty",
             "judged",
             "posthoc"
           ]
@@ -3982,35 +3906,91 @@
           "entry": "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
           "path": "experiments/swe-rebench-hard17/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
           "arm": "ext-pi-fable-medium-opus-high-r2",
+          "batches": [
+            {
+              "arm": "ext-pi-fable-medium-opus-high",
+              "defined_in": "harness/swebench/arms.json",
+              "runs": 17,
+              "trials_per_task": {
+                "min": 1,
+                "median": 1,
+                "max": 1
+              },
+              "first_run": "2026-12-07",
+              "last_run": "2026-12-07",
+              "machines": [
+                "A"
+              ],
+              "plan": null,
+              "extension_commits": [
+                "93c1108251d108c432d1cd676a2e312acbfd1018"
+              ],
+              "prompt_sha256": {
+                "planner": [
+                  "bc83b32d72533725c7ff5cfae3bbd7435371573958e4a2d8cdecd35a6a697a98"
+                ],
+                "executor": [
+                  "72cbe336d843300812545efcf08f0db63804b7c437de914d0dd7ff7fc13b2f56"
+                ]
+              }
+            },
+            {
+              "arm": "ext-pi-fable-medium-opus-high-r2",
+              "defined_in": "harness/swebench/arms.json",
+              "runs": 84,
+              "trials_per_task": {
+                "min": 4,
+                "median": 5,
+                "max": 5
+              },
+              "first_run": "2026-12-09",
+              "last_run": "2026-12-10",
+              "machines": [
+                "C"
+              ],
+              "plan": "https://github.com/josemanosalvas/orchestrator-bench/issues/2",
+              "extension_commits": [
+                "e246eb328fb49e5b6a845633e5ff669b568549e6"
+              ],
+              "prompt_sha256": {
+                "planner": [
+                  "42b4d5acbad2c2fa6d87dac9cc0b4fb2b278530c8a2c1e43b0c30aec7df1b137"
+                ],
+                "executor": [
+                  "fed8e8b55cd3054b49a4bb831d6ca7dff2f59dd8b1a28b10e0534cd72042c2b4"
+                ]
+              }
+            }
+          ],
           "scaffold": "pi-plan-execute",
           "mode": "pair",
           "planner": "claude-fable-5-2 medium",
           "executor": "claude-opus-5-5 high",
           "tasks": 17,
-          "runs": 84,
+          "runs": 101,
           "trials_per_task": {
-            "min": 4,
-            "median": 5,
-            "max": 5
+            "min": 5,
+            "median": 6,
+            "max": 6
           },
-          "resolved_runs": 19,
+          "resolved_runs": 23,
           "resolved_rate_runs": {
-            "value": 0.2262,
+            "value": 0.2277,
             "ci95": [
-              0.0602,
-              0.4118
+              0.0686,
+              0.42
             ],
             "method": "task-bootstrap"
           },
           "resolved_rate_tasks": {
-            "value": 0.2235,
+            "value": 0.2255,
             "ci95": [
-              0.0588,
+              0.0686,
               0.4118
             ],
             "method": "task-bootstrap"
           },
-          "mean_cost_usd": 0.8124,
+          "mean_cost_usd": 0.8199,
           "price_tables": [
             "sbp-2026-12-05"
           ],
@@ -4018,9 +3998,10 @@
           "judged": null,
           "date": "2026-12-10",
           "flags": [
-            "trials",
             "unequal-trials",
             "tasks",
+            "batches",
+            "dirty",
             "judged",
             "posthoc"
           ]
@@ -4286,98 +4267,19 @@
       "comparisons": [
         {
           "suite": "swe-rebench-hard17",
-          "pair": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
-          "pair_arm": "ext-pi-fable-medium-opus-high",
-          "baseline_role": "planner alone",
-          "pair_ranked": false,
-          "pair_coverage": "17/17",
-          "wanted": "claude-fable-5-2 at medium, alone, in pi",
-          "baseline": "20261207_pi_claude-fable-5-2-medium",
-          "baseline_arm": "base-pi-fable-medium",
-          "baseline_ranked": false,
-          "baseline_coverage": "17/17",
-          "common_tasks": 17,
-          "runs_pair": 17,
-          "runs_baseline": 34,
-          "resolved_rate": {
-            "pair": 0.2353,
-            "baseline": 0.0882,
-            "diff": 0.1471,
-            "ci95": [
-              0.0294,
-              0.2941
-            ],
-            "excludes_zero": true,
-            "identical_on_every_task": false
-          },
-          "cost_usd": {
-            "pair": 0.8566,
-            "baseline": 0.4879,
-            "diff": 0.3687,
-            "ci95": [
-              0.286,
-              0.4544
-            ],
-            "excludes_zero": true,
-            "tasks": 17
-          },
-          "judged": [],
-          "notes": [
-            "baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-fable-5-2-medium"
-          ]
-        },
-        {
-          "suite": "swe-rebench-hard17",
-          "pair": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
-          "pair_arm": "ext-pi-fable-medium-opus-high",
-          "baseline_role": "executor alone",
-          "pair_ranked": false,
-          "pair_coverage": "17/17",
-          "wanted": "claude-opus-5-5 at high, alone, in pi",
-          "baseline": "20261207_pi_claude-opus-5-5-high",
-          "baseline_arm": "base-pi",
-          "baseline_ranked": false,
-          "baseline_coverage": "17/17",
-          "common_tasks": 17,
-          "runs_pair": 17,
-          "runs_baseline": 17,
-          "resolved_rate": {
-            "pair": 0.2353,
-            "baseline": 0.0588,
-            "diff": 0.1765,
-            "ci95": [
-              -0.0588,
-              0.4118
-            ],
-            "excludes_zero": false,
-            "identical_on_every_task": false
-          },
-          "cost_usd": {
-            "pair": 0.8566,
-            "baseline": 0.4179,
-            "diff": 0.4387,
-            "ci95": [
-              0.3015,
-              0.6318
-            ],
-            "excludes_zero": true,
-            "tasks": 17
-          },
-          "judged": [],
-          "notes": [
-            "baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high"
-          ]
-        },
-        {
-          "suite": "swe-rebench-hard17",
           "pair": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high",
           "pair_arm": "ext-pi-fable-medium-sonnet-high",
           "baseline_role": "planner alone",
           "pair_ranked": false,
           "pair_coverage": "17/17",
           "wanted": "claude-fable-5-2 at medium, alone, in pi",
-          "baseline": "20261207_pi_claude-fable-5-2-medium",
+          "baseline": "20261210_pi_claude-fable-5-2-medium",
           "baseline_arm": "base-pi-fable-medium",
+          "baseline_batch": {
+            "arm": "base-pi-fable-medium",
+            "runs": 34,
+            "entry_runs": 118
+          },
           "baseline_ranked": false,
           "baseline_coverage": "17/17",
           "common_tasks": 17,
@@ -4407,7 +4309,7 @@
           },
           "judged": [],
           "notes": [
-            "baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-fable-5-2-medium"
+            "baseline: only the 34 runs of base-pi-fable-medium, of the entry's 118, from outside any planned run, as the pair is"
           ]
         },
         {
@@ -4431,8 +4333,13 @@
           "pair_ranked": false,
           "pair_coverage": "17/17",
           "wanted": "claude-opus-5-5 at high, alone, in pi",
-          "baseline": "20261207_pi_claude-opus-5-5-high",
+          "baseline": "20261210_pi_claude-opus-5-5-high",
           "baseline_arm": "base-pi",
+          "baseline_batch": {
+            "arm": "base-pi",
+            "runs": 17,
+            "entry_runs": 102
+          },
           "baseline_ranked": false,
           "baseline_coverage": "17/17",
           "common_tasks": 17,
@@ -4462,7 +4369,7 @@
           },
           "judged": [],
           "notes": [
-            "baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high"
+            "baseline: only the 17 runs of base-pi, of the entry's 102, from outside any planned run, as the pair is"
           ]
         },
         {
@@ -4481,13 +4388,129 @@
         {
           "suite": "swe-rebench-hard17",
           "pair": "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
+          "pair_arm": "ext-pi-fable-medium-opus-high",
+          "pair_batch": {
+            "arm": "ext-pi-fable-medium-opus-high",
+            "runs": 17,
+            "entry_runs": 101
+          },
+          "baseline_role": "planner alone",
+          "pair_ranked": false,
+          "pair_coverage": "17/17",
+          "wanted": "claude-fable-5-2 at medium, alone, in pi",
+          "baseline": "20261210_pi_claude-fable-5-2-medium",
+          "baseline_arm": "base-pi-fable-medium",
+          "baseline_batch": {
+            "arm": "base-pi-fable-medium",
+            "runs": 34,
+            "entry_runs": 118
+          },
+          "baseline_ranked": false,
+          "baseline_coverage": "17/17",
+          "common_tasks": 17,
+          "runs_pair": 17,
+          "runs_baseline": 34,
+          "resolved_rate": {
+            "pair": 0.2353,
+            "baseline": 0.0882,
+            "diff": 0.1471,
+            "ci95": [
+              0.0294,
+              0.2941
+            ],
+            "excludes_zero": true,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 0.8566,
+            "baseline": 0.4879,
+            "diff": 0.3687,
+            "ci95": [
+              0.286,
+              0.4544
+            ],
+            "excludes_zero": true,
+            "tasks": 17
+          },
+          "judged": [],
+          "notes": [
+            "pair: only the 17 runs of ext-pi-fable-medium-opus-high, of the entry's 101",
+            "baseline: only the 34 runs of base-pi-fable-medium, of the entry's 118, from outside any planned run, as the pair is"
+          ]
+        },
+        {
+          "suite": "swe-rebench-hard17",
+          "pair": "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
+          "pair_arm": "ext-pi-fable-medium-opus-high",
+          "pair_batch": {
+            "arm": "ext-pi-fable-medium-opus-high",
+            "runs": 17,
+            "entry_runs": 101
+          },
+          "baseline_role": "executor alone",
+          "pair_ranked": false,
+          "pair_coverage": "17/17",
+          "wanted": "claude-opus-5-5 at high, alone, in pi",
+          "baseline": "20261210_pi_claude-opus-5-5-high",
+          "baseline_arm": "base-pi",
+          "baseline_batch": {
+            "arm": "base-pi",
+            "runs": 17,
+            "entry_runs": 102
+          },
+          "baseline_ranked": false,
+          "baseline_coverage": "17/17",
+          "common_tasks": 17,
+          "runs_pair": 17,
+          "runs_baseline": 17,
+          "resolved_rate": {
+            "pair": 0.2353,
+            "baseline": 0.0588,
+            "diff": 0.1765,
+            "ci95": [
+              -0.0588,
+              0.4118
+            ],
+            "excludes_zero": false,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 0.8566,
+            "baseline": 0.4179,
+            "diff": 0.4387,
+            "ci95": [
+              0.3015,
+              0.6318
+            ],
+            "excludes_zero": true,
+            "tasks": 17
+          },
+          "judged": [],
+          "notes": [
+            "pair: only the 17 runs of ext-pi-fable-medium-opus-high, of the entry's 101",
+            "baseline: only the 17 runs of base-pi, of the entry's 102, from outside any planned run, as the pair is"
+          ]
+        },
+        {
+          "suite": "swe-rebench-hard17",
+          "pair": "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
           "pair_arm": "ext-pi-fable-medium-opus-high-r2",
+          "pair_batch": {
+            "arm": "ext-pi-fable-medium-opus-high-r2",
+            "runs": 84,
+            "entry_runs": 101
+          },
           "baseline_role": "planner alone",
           "pair_ranked": false,
           "pair_coverage": "17/17",
           "wanted": "claude-fable-5-2 at medium, alone, in pi",
           "baseline": "20261210_pi_claude-fable-5-2-medium",
           "baseline_arm": "base-pi-fable-medium-r2",
+          "baseline_batch": {
+            "arm": "base-pi-fable-medium-r2",
+            "runs": 84,
+            "entry_runs": 118
+          },
           "baseline_ranked": false,
           "baseline_coverage": "17/17",
           "common_tasks": 17,
@@ -4517,19 +4540,30 @@
           },
           "judged": [],
           "notes": [
-            "baseline from the pair's planned run (swe-rebench-r2); also matching, not used: 20261207_pi_claude-fable-5-2-medium"
+            "pair: only the 84 runs of ext-pi-fable-medium-opus-high-r2, of the entry's 101",
+            "baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 118, from the pair's planned run (swe-rebench-r2)"
           ]
         },
         {
           "suite": "swe-rebench-hard17",
           "pair": "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
           "pair_arm": "ext-pi-fable-medium-opus-high-r2",
+          "pair_batch": {
+            "arm": "ext-pi-fable-medium-opus-high-r2",
+            "runs": 84,
+            "entry_runs": 101
+          },
           "baseline_role": "executor alone",
           "pair_ranked": false,
           "pair_coverage": "17/17",
           "wanted": "claude-opus-5-5 at high, alone, in pi",
           "baseline": "20261210_pi_claude-opus-5-5-high",
           "baseline_arm": "base-pi-r2",
+          "baseline_batch": {
+            "arm": "base-pi-r2",
+            "runs": 85,
+            "entry_runs": 102
+          },
           "baseline_ranked": false,
           "baseline_coverage": "17/17",
           "common_tasks": 17,
@@ -4559,7 +4593,8 @@
           },
           "judged": [],
           "notes": [
-            "baseline from the pair's planned run (swe-rebench-r2); also matching, not used: 20261207_pi_claude-opus-5-5-high"
+            "pair: only the 84 runs of ext-pi-fable-medium-opus-high-r2, of the entry's 101",
+            "baseline: only the 85 runs of base-pi-r2, of the entry's 102, from the pair's planned run (swe-rebench-r2)"
           ]
         },
         {

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Generates the results page from records/ (no archive needed):
 //   site/index.html, one self-contained file: analysis/site/page.html with
-//   page.css, page.js and the leaderboard's data written into it.
+//   its parts, its fonts and the leaderboard's data written into it.
 //
-//   node analysis/scripts/build-site.mjs (--write | --check | --data)
+//   node analysis/scripts/build-site.mjs (--write | --check | --data | --out <file>)
 //
 // --write  writes site/index.html when its content changed.
 // --check  writes nothing; exits 1 if the committed page differs or is missing.
 // --data   prints the page's data as JSON, for inspection.
+// --out    writes the page to <file> and leaves site/index.html alone.
 // The numbers are the leaderboard's (analysis/lib/leaderboard.mjs); the page
 // adds per-task outcomes and the cost split (analysis/lib/site.mjs).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -27,6 +28,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const mode = process.argv[2];
   if (mode === '--data') {
     console.log(JSON.stringify(siteData(), null, 2));
+  } else if (mode === '--out' && process.argv[3]) {
+    writeFileSync(process.argv[3], renderSite());
+    console.log(`${process.argv[3]}: written`);
   } else if (mode === '--write' || mode === '--check') {
     const text = renderSite();
     const state = compareSite(text);
@@ -41,7 +45,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       console.log(`${SITE_FILE}: ${state === 'same' ? 'unchanged' : 'written'} (${(Buffer.byteLength(text) / 1024).toFixed(0)} KiB)`);
     }
   } else {
-    console.error('usage: build-site.mjs (--write | --check | --data)');
+    console.error('usage: build-site.mjs (--write | --check | --data | --out <file>)');
     process.exit(64);
   }
 }

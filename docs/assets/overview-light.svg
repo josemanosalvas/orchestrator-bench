@@ -40,16 +40,20 @@
 <rect x="30" y="363.5" width="116" height="30" rx="6" fill="#ffffff" stroke="#d1d9e0" stroke-width="1"/>
 <text x="88" y="383.5" text-anchor="middle"><tspan>fixtures</tspan></text>
 <!-- 2 Configuration: the single lane and the pair lane receive the same task -->
-<rect x="172" y="104" width="300" height="96" rx="8" fill="#f3f7fb" stroke="#4f6f8f" stroke-width="1.25"/>
-<text x="322" y="138.5" text-anchor="middle">
-  <tspan font-size="14" font-weight="600" fill="#3f5f7f">Single</tspan>
-  <tspan x="322" dy="20">One model reads the task and the code,</tspan>
+<rect x="172" y="104" width="300" height="96" rx="8" fill="#f6f8fa" stroke="#59636e" stroke-width="1.25"/>
+<circle cx="193" cy="123" r="4.5" fill="#1f2328"/>
+<text x="206" y="128" font-size="14" font-weight="600">Single</text>
+<text x="322" y="157" text-anchor="middle">
+  <tspan>One model reads the task and the code,</tspan>
   <tspan x="322" dy="17">plans and edits.</tspan>
 </text>
-<rect x="172" y="220" width="300" height="216" rx="8" fill="#fdf2f8" stroke="#db2777" stroke-width="1.25"/>
-<text x="186" y="244" font-size="14" font-weight="600" fill="#be185d">Pair</text>
-<rect x="180" y="258" width="106" height="166" rx="6" fill="#ffffff" stroke="#db2777" stroke-width="1"/>
-<rect x="358" y="258" width="106" height="166" rx="6" fill="#ffffff" stroke="#db2777" stroke-width="1"/>
+<rect x="172" y="220" width="300" height="216" rx="8" fill="#f6f8fa" stroke="#59636e" stroke-width="1.25"/>
+<!-- The project's mark: the planner is the ring, the executor the dot -->
+<circle cx="193" cy="239" r="6.1" fill="none" stroke="#1f2328" stroke-width="1.8"/>
+<circle cx="193" cy="239" r="2.6" fill="#1f2328"/>
+<text x="206" y="244" font-size="14" font-weight="600">Pair</text>
+<rect x="180" y="258" width="106" height="166" rx="6" fill="#ffffff" stroke="#59636e" stroke-width="1"/>
+<rect x="358" y="258" width="106" height="166" rx="6" fill="#ffffff" stroke="#59636e" stroke-width="1"/>
 <text x="233" y="306" text-anchor="middle">
   <tspan font-size="14" font-weight="600">Planner</tspan>
   <tspan x="233" dy="20" fill="#59636e">large model</tspan>
@@ -63,7 +67,7 @@
   <tspan x="411" dy="26">carries the</tspan>
   <tspan x="411" dy="17">plan out</tspan>
 </text>
-<rect x="302" y="326" width="40" height="30" rx="5" fill="#db2777" stroke="#db2777" stroke-width="1"/>
+<rect x="302" y="326" width="40" height="30" rx="5" fill="#1f2328" stroke="#1f2328" stroke-width="1"/>
 <text x="322" y="345.5" font-weight="600" fill="#ffffff" text-anchor="middle">plan</text>
 <line x1="286" y1="341" x2="302" y2="341" stroke="#818b98" stroke-width="1.5" marker-end="url(#head)"/>
 <line x1="342" y1="341" x2="358" y2="341" stroke="#818b98" stroke-width="1.5" marker-end="url(#head)"/>

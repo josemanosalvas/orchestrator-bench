@@ -691,8 +691,13 @@
       "pair_ranked": true,
       "pair_coverage": "44/44",
       "wanted": "claude-opus-5-5 at high, alone, in pi",
-      "baseline": "20261206_pi_claude-opus-5-5-high",
+      "baseline": "20261210_pi_claude-opus-5-5-high",
       "baseline_arm": "base-pi",
+      "baseline_batch": {
+        "arm": "base-pi",
+        "runs": 44,
+        "entry_runs": 264
+      },
       "baseline_ranked": true,
       "baseline_coverage": "44/44",
       "common_tasks": 44,
@@ -745,7 +750,7 @@
       ],
       "notes": [
         "harness checkout with uncommitted changes: pair 70% of runs, single 68%",
-        "baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-opus-5-5-high"
+        "baseline: only the 44 runs of base-pi, of the entry's 264, from outside any planned run, as the pair is"
       ]
     },
     {

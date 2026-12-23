@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#db2777"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">OB</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>:root{color:#1a1a1a}@media(prefers-color-scheme:dark){:root{color:#edebe4}}</style>
+  <circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="3.5"/>
+  <circle cx="16" cy="16" r="5" fill="currentColor"/>
 </svg>

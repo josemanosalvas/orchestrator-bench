@@ -10,10 +10,12 @@ import { tmpdir } from 'node:os';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { rankGroup, taskGroups } from '../lib/ranking.mjs';
+import { configurationIdentity } from '../lib/configurations.mjs';
+import { batchesOf, rankGroup, taskGroups } from '../lib/ranking.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
-import { perTask } from '../lib/judged.mjs';
+import { loadJudging, perTask, scoresFor } from '../lib/judged.mjs';
 import { round } from '../lib/stats.mjs';
+import { rewordedPrompts } from '../lib/model.mjs';
 import { README_END, README_START, README_SUITE, buildModel, harnessVersions, pickBaseline, readmeBlock, renderAll, spliceReadme } from '../lib/leaderboard.mjs';
 
 const model = buildModel();
@@ -27,7 +29,7 @@ test('the committed leaderboard equals what records/ generate (run `npm run buil
 test('every pair has a planner-alone and an executor-alone comparison; a baseline matches model and thinking exactly', () => {
   for (const s of model.suites) {
     for (const e of s.entries.filter((x) => x.configuration.mode === 'pair')) {
-      assert.deepEqual(e.comparisons.map((c) => c.baseline_role), ['planner alone', 'executor alone'], e.id);
+      assert.deepEqual(e.comparisons.map((c) => `${c.pair_arm} ${c.baseline_role}`).sort(), batchesOf(e).flatMap((b) => [`${b.configuration.arm} executor alone`, `${b.configuration.arm} planner alone`]).sort(), e.id);
       for (const c of e.comparisons) {
         const role = c.baseline_role === 'planner alone' ? 'planner' : 'executor';
         if (!c.baseline) { assert.match(c.reason, /^no proper baseline: /); continue; }
@@ -91,10 +93,10 @@ test('only configurations that completed every task of their task set are ranked
   const session = model.suites.find((s) => s.suite.id === 'session');
   assert.deepEqual(session.groups.map((g) => [g.id, g.tasks.size, g.ranked.length, g.partial.length]), [['session/vague', 6, 4, 0], ['session/session', 3, 5, 0]]);
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 7, 0]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 6, 0]);
   assert.deepEqual(reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]), [[1, 'ext-pi-fable-medium-opus-high-r2'], [2, 'base-pi-fable-medium-r2']]);
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
-  assert.deepEqual([sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length], [17, 0, 14], 'ten configurations run on the subset, and the four of the two planned runs');
+  assert.deepEqual([sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length], [17, 0, 11], 'ten configurations of the first batch, three of them pooled with planned trials, and one more of the planned runs');
   assert.ok(!sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'), 'no post-selection run of Sonnet alone');
 });
 
@@ -112,6 +114,131 @@ test('pair-versus-single: full-coverage comparisons first, and known differences
   }
   const pb = model.suites.find((s) => s.suite.id === 'programbench');
   assert.ok(pb.comparisons.every((c) => c.notes.includes('bash guard: pair off, single allowlist')));
+});
+
+// --- batches: one entry per configuration ----------------------------------------
+
+const pooled = model.suites.flatMap((s) => s.entries.filter((e) => e.batches).map((e) => ({ s, e })));
+
+test('arms that define one configuration are pooled into one entry, and no two entries of a suite share a configuration', () => {
+  assert.deepEqual(pooled.map(({ s, e }) => [s.suite.id, e.batches.map((b) => [b.configuration.arm, b.rows.length])]), [
+    ['swe-rebench', [['base-pi', 44], ['base-pi-r2', 220]]],
+    ['swe-rebench-hard17', [['base-pi-fable-medium', 34], ['base-pi-fable-medium-r2', 84]]],
+    ['swe-rebench-hard17', [['base-pi', 17], ['base-pi-r2', 85]]],
+    ['swe-rebench-hard17', [['ext-pi-fable-medium-opus-high', 17], ['ext-pi-fable-medium-opus-high-r2', 84]]],
+  ]);
+  for (const s of model.suites) assert.equal(new Set(s.entries.map((e) => e.identity)).size, s.entries.length, s.suite.id);
+});
+
+test('of every two arms of every suite, only the four known cases share an identity, and no two entries share a name without its date', () => {
+  const same = [];
+  for (const s of model.suites) {
+    const arms = s.entries.flatMap(batchesOf);
+    arms.forEach((a, i) => { for (const b of arms.slice(i + 1)) if (a.identity === b.identity) same.push([s.suite.id, ...[a, b].map((e) => e.configuration.arm).sort()].join(' ')); });
+    const names = s.entries.map((e) => e.id.replace(/^\d{8}_/, ''));
+    assert.equal(new Set(names).size, names.length, `${s.suite.id}: a configuration is listed twice`);
+  }
+  assert.deepEqual(same.sort(), [
+    'swe-rebench base-pi base-pi-r2',
+    'swe-rebench-hard17 base-pi base-pi-r2',
+    'swe-rebench-hard17 base-pi-fable-medium base-pi-fable-medium-r2',
+    'swe-rebench-hard17 ext-pi-fable-medium-opus-high ext-pi-fable-medium-opus-high-r2',
+  ]);
+});
+
+test('an entry whose batches ran differently worded prompts says so: only the Fable medium pair on the hard subset', () => {
+  const reworded = pooled.filter(({ e }) => rewordedPrompts(e.batchInfo).length).map(({ e }) => e);
+  assert.deepEqual(reworded.map((e) => e.configuration.arm), ['ext-pi-fable-medium-opus-high-r2']);
+  for (const e of model.suites.flatMap((s) => s.entries)) {
+    assert.ok(!e.flags.some((f) => f.code === 'prompts'), e.id);
+    assert.equal(e.flags.some((f) => /prompt/.test(`${f.short} ${f.text}`)), reworded.includes(e), e.id);
+  }
+  const [e] = reworded, flag = e.flags.find((f) => f.code === 'batches'), page = files.get(`${e.dir}/README.md`);
+  assert.equal(flag.short, '2 batches · prompt wording differs');
+  assert.match(flag.text, /^pools 2 batches on different extension commits, with the planner and executor prompts worded differently: 17 of /);
+  assert.ok(files.get('docs/leaderboard.md').includes(flag.short) && page.includes(flag.text.slice(1)));
+  // Its page has each batch's comparisons under their own heading.
+  const headings = page.split('\n').filter((l) => l.startsWith('### '));
+  assert.equal(new Set(headings).size, 4);
+  for (const b of e.batches) assert.equal(headings.filter((l) => l.includes(`\`${b.configuration.arm}\``)).length, 2);
+});
+
+test('only the prompts whose recorded wording differs are named', () => {
+  const batch = (planner, executor) => ({ prompt_sha256: { planner, executor } });
+  assert.deepEqual(rewordedPrompts([batch(['a'], ['x']), batch(['b'], ['x'])]), ['planner']);
+  assert.deepEqual(rewordedPrompts([batch(['a'], ['x']), batch(['a'], ['x'])]), []);
+  assert.deepEqual(rewordedPrompts([batch(['a'], ['x']), batch([], ['y'])]), ['executor'], 'a batch that recorded no hash says nothing');
+  assert.deepEqual(rewordedPrompts([{}, {}]), [], 'a single model is sent no prompts');
+});
+
+test('a pooled entry counts every run of its batches once, is dated by the last one, and says so', () => {
+  const judging = loadJudging();
+  for (const { s, e } of pooled) {
+    const ids = e.batches.flatMap((b) => b.rows.map((r) => r.run_id));
+    assert.equal(new Set(ids).size, ids.length, e.id);
+    assert.deepEqual(e.rows.map((r) => r.run_id).sort(), ids.sort(), e.id);
+    assert.equal(e.stats.resolved_runs, e.batches.reduce((n, b) => n + b.stats.resolved_runs, 0));
+    assert.equal(e.date, e.batches.map((b) => b.date).sort().at(-1));
+    // Judged in the sets of its batches, one run per set.
+    for (const [unit, sets] of scoresFor(judging, e.runIds)) assert.equal(sets.size, e.batches.reduce((n, b) => n + (scoresFor(judging, b.runIds).get(unit)?.size ?? 0), 0), unit);
+    const flag = e.flags.find((f) => f.code === 'batches');
+    assert.match(flag.short, /^2 batches( · prompt wording differs)?$/);
+    assert.match(flag.text, /on different extension commits/);
+    // A judge score that rests on some of the batches only names them.
+    const judged = e.batches.filter((b) => b.stats.judged).map((b) => b.configuration.arm), partly = judged.length > 0 && judged.length < e.batches.length;
+    assert.equal(flag.text.includes('judge scores from'), partly, e.id);
+    if (partly) assert.ok(flag.text.endsWith(`; judge scores from ${judged.join(' and ')} only`));
+    const page = files.get(`${e.dir}/README.md`);
+    for (const b of e.batches) { assert.ok(flag.text.includes(`${b.rows.length} of ${b.configuration.arm} (`)); assert.ok(page.includes(`[\`${b.configuration.arm}\`]`)); }
+    const published = JSON.parse(files.get('experiments/leaderboard.json')).suites.find((x) => x.id === s.suite.id).entries.find((x) => x.entry === e.id);
+    assert.deepEqual(published.batches.map((b) => [b.arm, b.runs]), e.batches.map((b) => [b.configuration.arm, b.rows.length]));
+  }
+  assert.ok(pooled.some(({ e }) => e.flags.some((f) => f.text.endsWith('; judge scores from base-pi only'))), 'the data has such an entry');
+});
+
+test('a comparison with a pooled entry uses the runs of one batch, links to the entry and names the batch', () => {
+  const uses = model.suites.flatMap((s) => s.comparisons.filter((c) => c.baseline_batch).map((c) => [s.suite.id, c.pair_arm, c.baseline_arm, c.runs_baseline, Number(c.resolved_rate.baseline.toFixed(4))]));
+  assert.deepEqual(uses, [
+    ['swe-rebench', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 220, 0.5727],
+    ['swe-rebench', 'ext-pi', 'base-pi', 44, 0.6136],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-sonnet-high', 'base-pi-fable-medium', 34, 0.0882],
+    ['swe-rebench-hard17', 'ext-pi', 'base-pi', 17, 0.0588],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'base-pi-fable-medium', 34, 0.0882],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'base-pi', 17, 0.0588],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-fable-medium-r2', 84, 0.2118],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 85, 0.0118],
+  ]);
+  // The pair's side too: each batch of the pooled pair keeps its own runs and rate.
+  assert.deepEqual(model.suites.flatMap((s) => s.comparisons.filter((c) => c.pair_batch).map((c) => [s.suite.id, c.pair_arm, c.baseline_role, c.runs_pair, Number(c.resolved_rate.pair.toFixed(4)), c.pair_batch.entry_runs])), [
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'planner alone', 17, 0.2353, 101],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'executor alone', 17, 0.2353, 101],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'planner alone', 84, 0.2235, 101],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'executor alone', 84, 0.2235, 101],
+  ]);
+  for (const s of model.suites) for (const c of s.comparisons) {
+    const owner = s.entries.find((e) => e.id === c.baseline);
+    assert.equal(Boolean(c.baseline_batch), Boolean(owner?.batches), c.pair);
+    assert.ok(!c.notes.some((n) => n.includes('also matching, not used')), 'every matching batch is in the entry the comparison links to');
+    if (!c.baseline_batch) continue;
+    assert.deepEqual(c.baseline_batch, { arm: c.baseline_arm, runs: batchesOf(owner).find((b) => b.configuration.arm === c.baseline_arm).rows.length, entry_runs: owner.rows.length });
+    assert.ok(c.notes.some((n) => n.startsWith(`baseline: only the ${c.baseline_batch.runs} runs of ${c.baseline_arm}, of the entry's ${owner.rows.length}, from `)), c.pair);
+  }
+});
+
+test('the identity ignores the arm name, its prose and the wording of prompts of one version, and nothing else', () => {
+  const role = (model, thinking) => ({ provider: 'p', model, thinking, thinking_source: 'anywhere' });
+  const c = { scaffold: 'pi-plan-execute', harness: 'pi', mode: 'pair', planner: role('big', 'high'), executor: role('small', 'medium'), bash_guard: 'allowlist', bash_guard_observed: ['allowlist'], prompt_version: 2 };
+  const def = { id: 'a', harness: 'pi', protocol: true, activation: { text: 'on' } };
+  const row = (sha, env = 2) => ({ variant: { planner_prompt: { sha256: sha }, executor_prompt: { sha256: 'x' }, env_version: env } });
+  const of = (cc = {}, dd = {}, rows = [row('s')]) => configurationIdentity({ ...c, ...cc }, { def: { ...def, ...dd }, rows });
+  assert.equal(of({ arm: 'b', key: 'b' }, { id: 'b', note: 'a copy', setup: 'prose' }), of());
+  assert.equal(of({}, {}, [row('s'), row('s')]), of());
+  for (const [what, other] of Object.entries({
+    scaffold: of({ scaffold: 'pi' }), planner: of({ planner: role('big', 'low') }), executor: of({ executor: role('other', 'medium') }), scout: of({ scout: { model: 'tiny' } }),
+    session: of({ session: { kind: 'vague', user: 'direct' } }), guard: of({ bash_guard: 'off' }), 'prompt version': of({ prompt_version: 3 }),
+    activation: of({}, { activation: { text: 'off' } }), extension: of({}, { extension: { reviewEvery: 5 } }), 'own prompt': of({}, { extension: { plannerPromptPath: 'own.md' } }), environment: of({}, {}, [row('s', 1)]),
+  })) assert.notEqual(other, of(), what);
+  assert.equal(of({}, {}, [row('t')]), of(), 'the flag of the pooled entry states the wording instead');
 });
 
 // --- README.md: a generated block inside a hand-written file ------------------
@@ -196,7 +323,7 @@ test('the README names every suite with its task count', () => {
   }
 });
 
-test('a pair whose model alone matches two configurations takes the one from its own planned run, or the one outside any', () => {
+test('a pair whose model alone matches two batches takes the one from its own planned run, or the one outside any', () => {
   const e = (id, arm) => ({ id, configuration: { arm } });
   const old = e('old', 'base-pi'); const planned = e('planned', 'base-pi-r2');
   assert.deepEqual(pickBaseline(e('p', 'ext-pi-fable-medium-opus-high-r2'), [old, planned]), { found: [planned], passedOver: [old] });
