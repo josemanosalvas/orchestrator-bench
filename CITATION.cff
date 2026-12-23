@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: If you use this benchmark or its results, please cite it as below.
-title: "Orchestrator-Bench: Can a Large–Small LLM Pair Outperform a Single Large Model on Agentic Coding Tasks?"
+title: "Orchestrator-Bench: Does a Planner–Executor Model Pair Beat One Model Alone on Agentic Coding Tasks?"
 type: software
 authors:
   - family-names: Manosalvas
@@ -11,7 +11,7 @@ license: MIT
 repository-code: https://github.com/josemanosalvas/orchestrator-bench
 abstract: >-
   A benchmark and a set of published run records that compare a planner model
-  paired with a smaller executor model against a single model on agentic coding
+  paired with an executor model against each model alone on agentic coding
   tasks. The unit on the leaderboard is a configuration: scaffold, mode,
   planner model and thinking level, executor model and thinking level.
 keywords:
