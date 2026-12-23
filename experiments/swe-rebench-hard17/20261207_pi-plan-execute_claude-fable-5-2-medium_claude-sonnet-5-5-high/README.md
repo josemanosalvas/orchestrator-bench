@@ -24,7 +24,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against the planner alone
 
-| 17 shared tasks | Pair | [Baseline](../20261207_pi_claude-fable-5-2-medium/README.md) | Difference [95%] |
+| 17 shared tasks | Pair | [Baseline](../20261210_pi_claude-fable-5-2-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 34 | 34 | — |
 | Resolved | 20.6% | 8.8% | +11.8 pts [2.9, 23.5] |
@@ -32,7 +32,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 No shared judged sets.
 
-- baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-fable-5-2-medium
+- baseline: only the 34 runs of base-pi-fable-medium, of the entry's 118, from outside any planned run, as the pair is
 
 ### Against the executor alone
 

@@ -1476,6 +1476,11 @@
       "wanted": "claude-opus-5-5 at high, alone, in pi",
       "baseline": "20261210_pi_claude-opus-5-5-high",
       "baseline_arm": "base-pi-r2",
+      "baseline_batch": {
+        "arm": "base-pi-r2",
+        "runs": 220,
+        "entry_runs": 264
+      },
       "baseline_ranked": true,
       "baseline_coverage": "44/44",
       "common_tasks": 44,
@@ -1505,7 +1510,7 @@
       },
       "judged": [],
       "notes": [
-        "baseline from the pair's planned run (swe-rebench-r2); also matching, not used: 20261206_pi_claude-opus-5-5-high"
+        "baseline: only the 220 runs of base-pi-r2, of the entry's 264, from the pair's planned run (swe-rebench-r2)"
       ]
     }
   ]

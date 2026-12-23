@@ -1,0 +1,11 @@
+/* Method: closed disclosures. */
+.notes{border-top:2px solid var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+@media (max-width:760px){.notes{grid-template-columns:1fr}}
+.notes details{border-bottom:1px solid var(--line)}
+.notes summary{display:flex;justify-content:space-between;align-items:center;padding:12px 0;cursor:pointer;list-style:none;font-size:14px}
+.notes summary::-webkit-details-marker{display:none}
+.notes summary .icon{color:var(--muted)}
+.notes [open] summary .icon{transform:rotate(180deg)}
+.notes p,.notes li{max-width:76ch;color:var(--ink-2);overflow-wrap:anywhere}
+.notes p,.notes ul{padding-bottom:18px}
+.notes li+li{margin-top:6px}

@@ -90,7 +90,7 @@ function entryMetadata(s, e) {
     suite: { id: s.suite.id, title: s.suite.title, ...s.info, records_file: s.suite.records },
     leaderboard: leaderboardPlace(e),
     configuration: {
-      arm: c.arm, defined_in: c.defined_in, scaffold: c.scaffold, scaffold_display: c.scaffold_display, harness: c.harness, mode: c.mode,
+      ...(c.arms ? { arms: c.arms } : { arm: c.arm, defined_in: c.defined_in }), scaffold: c.scaffold, scaffold_display: c.scaffold_display, harness: c.harness, mode: c.mode,
       model: c.model, planner: c.planner, executor: c.executor, ...(c.scout ? { scout: c.scout } : {}), ...(c.session ? { session: c.session } : {}),
       bash_guard: c.bash_guard, ...(c.bash_guard_observed ? { bash_guard_observed: c.bash_guard_observed } : {}), ...(c.review ? { review: c.review } : {}), prompt_version: c.prompt_version,
       ...(c.skill_version_defined != null ? { skill_version_defined: c.skill_version_defined, skill_version_observed: c.skill_version_observed } : {}),
@@ -98,6 +98,7 @@ function entryMetadata(s, e) {
     },
     attempts: 'pass@1: each run is one attempt; repeated runs of a task are independent trials, never best-of-k',
     trials_per_task: e.stats.trials_per_task,
+    ...(e.batchInfo ? { batches: e.batchInfo } : {}),
     grading: s.info.grading,
     harness: {
       repo_commits_note: e.harness.splitRuns === 0 ? 'versions.repo of the records: the repository that held both the harness and the extension when the run was made'
@@ -193,7 +194,8 @@ function entryResults(s, e) {
 }
 
 function comparisonMarkdown(c) {
-  const heading = `### Against the ${c.baseline_role}`;
+  // A pair that pools several batches has one comparison per batch and role.
+  const heading = c.pair_batch ? `### \`${c.pair_arm}\` against the ${c.baseline_role}` : `### Against the ${c.baseline_role}`;
   if (!c.baseline) {
     const near = c.near_matches_not_used.map((n) => `- ${n.entry} (${n.why})`);
     return [heading, '', `No match for ${c.wanted}. ${c.reason.replace(/^no proper baseline: /, '').replace(/^./, (s) => s.toUpperCase())}.`,
@@ -219,7 +221,7 @@ function entryReadme(s, e) {
   const root = '../'.repeat(3); // Entries live in experiments/<suite>/<configuration>.
   const models = c.executor ? pairLabel(c) : roleLabel(c.planner);
   L.push(`# ${s.suite.title}: ${models}`, '');
-  L.push(`${c.scaffold_display} · [\`${c.arm}\`](${root}${c.defined_in}) · ${c.mode}`, '');
+  L.push(`${c.scaffold_display} · ${(c.arms ?? [c]).map((a) => `[\`${a.arm}\`](${root}${a.defined_in})`).join(', ')} · ${c.mode}`, '');
   if (!c.planner.thinking || (c.executor && !c.executor.thinking)) L.push('- The records omit one or more thinking levels.');
   if (c.scout) L.push(`- Scout phase first: \`${c.scout.model}\`, thinking ${c.scout.thinking}, at most ${c.scout.timeout_sec} s.`);
   if (c.session) L.push(`- Session kind: ${c.session.kind}; scripted user: ${c.session.user}.`);
@@ -283,7 +285,7 @@ export function leaderboardJson(model) {
       })),
       entries: s.entries.map((e) => [e, publishStats(e.stats)]).map(([e, published]) => ({
         ranked: e.ranked, rank: e.rank, coverage: e.coverage.text, task_set: e.group.id, ...(e.ranked ? {} : { partial_task_set: e.taskSet }),
-        entry: e.id, path: e.dir, arm: e.configuration.arm, scaffold: e.configuration.scaffold, mode: e.configuration.mode,
+        entry: e.id, path: e.dir, arm: e.configuration.arm, ...(e.batchInfo ? { batches: e.batchInfo } : {}), scaffold: e.configuration.scaffold, mode: e.configuration.mode,
         planner: roleLabel(e.configuration.planner), executor: roleLabel(e.configuration.executor),
         ...(e.configuration.review ? { review: e.configuration.review } : {}),
         ...(e.configuration.session ? { session: e.configuration.session } : {}),
@@ -357,7 +359,7 @@ function setAsideText(s) {
 /** The planned runs counted in a suite (records/SELECTION.md, rule 4), with their counted trials. */
 function plannedRunsOf(s) {
   return PLANNED_RUNS.filter((p) => s.sel.planned.some((r) => p.arms.includes(configKeyOf(r)))).map((p) => ({
-    id: p.id, plan: p.plan, fixed_at: p.fixedAt, trials_per_task: p.trials, arms: p.arms,
+    id: p.id, plan: p.plan, fixed_at: p.fixedAt, ...(p.armsFixedAt ? { arms_fixed_at: p.armsFixedAt } : {}), trials_per_task: p.trials, arms: p.arms,
     counted_runs: s.sel.planned.filter((r) => p.arms.includes(configKeyOf(r))).length,
   }));
 }
@@ -443,6 +445,7 @@ function leaderboardMd(model) {
   }
   L.push('', '## Flags', '');
   L.push(`- Trial and task counts flag fewer than ${MIN_TRIALS} trials per task or fewer than ${SMALL_TASKS} tasks. With uneven trials, the run rate weights some tasks more heavily.`);
+  L.push('- `N batches` pools runs of one configuration made at different times. Each comparison above uses one batch and names it in its notes. `prompt wording differs` means the batches of a pair ran differently worded planner or executor prompts.');
   L.push('- `dirty N%` gives the share of runs with uncommitted harness changes. `runs no commit` counts missing revisions.');
   L.push('- `price assumed` uses rates from another model. Antigravity also omits cache writes.');
   L.push(`- Judging flags mark missing scores or fewer than ${FEW_JUDGED_SETS} judged sets.`);

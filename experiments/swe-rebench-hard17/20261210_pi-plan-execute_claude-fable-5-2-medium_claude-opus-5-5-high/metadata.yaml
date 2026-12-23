@@ -26,8 +26,11 @@ leaderboard:
   partial_task_set: A
   rule: "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked."
 configuration:
-  arm: ext-pi-fable-medium-opus-high-r2
-  defined_in: harness/swebench/arms.json
+  arms:
+    - arm: ext-pi-fable-medium-opus-high
+      defined_in: harness/swebench/arms.json
+    - arm: ext-pi-fable-medium-opus-high-r2
+      defined_in: harness/swebench/arms.json
   scaffold: pi-plan-execute
   scaffold_display: "Pi + plan-execute extension (loop on)"
   harness: pi
@@ -62,32 +65,74 @@ configuration:
   mismatches: []
 attempts: "pass@1: each run is one attempt; repeated runs of a task are independent trials, never best-of-k"
 trials_per_task:
-  min: 4
-  median: 5
-  max: 5
+  min: 5
+  median: 6
+  max: 6
+batches:
+  - arm: ext-pi-fable-medium-opus-high
+    defined_in: harness/swebench/arms.json
+    runs: 17
+    trials_per_task:
+      min: 1
+      median: 1
+      max: 1
+    first_run: "2026-12-07"
+    last_run: "2026-12-07"
+    machines:
+      - A
+    plan: null
+    extension_commits:
+      - "93c1108251d108c432d1cd676a2e312acbfd1018"
+    prompt_sha256:
+      planner:
+        - bc83b32d72533725c7ff5cfae3bbd7435371573958e4a2d8cdecd35a6a697a98
+      executor:
+        - "72cbe336d843300812545efcf08f0db63804b7c437de914d0dd7ff7fc13b2f56"
+  - arm: ext-pi-fable-medium-opus-high-r2
+    defined_in: harness/swebench/arms.json
+    runs: 84
+    trials_per_task:
+      min: 4
+      median: 5
+      max: 5
+    first_run: "2026-12-09"
+    last_run: "2026-12-10"
+    machines:
+      - C
+    plan: "https://github.com/josemanosalvas/orchestrator-bench/issues/2"
+    extension_commits:
+      - e246eb328fb49e5b6a845633e5ff669b568549e6
+    prompt_sha256:
+      planner:
+        - "42b4d5acbad2c2fa6d87dac9cc0b4fb2b278530c8a2c1e43b0c30aec7df1b137"
+      executor:
+        - fed8e8b55cd3054b49a4bb831d6ca7dff2f59dd8b1a28b10e0534cd72042c2b4
 grading: "Patch replay in the task image with the task's tests, as for SWE-bench Pro. Resolved: reward 1 and not void."
 harness:
-  repo_commits_note: "versions.harness of the records: this repository; the extension's commits are under extension_commits (versions.extension)"
+  repo_commits_note: "versions.repo of the records written while one repository held both the harness and the extension, versions.harness of the later ones; the later ones' extension commits are under extension_commits"
   repo_commits:
     - commit: "36a8dab59bec5d6200c8bcf5814452e972d56887"
       runs: 84
       dirty_runs: 0
-  runs_dirty: 0
+    - commit: "93c1108251d108c432d1cd676a2e312acbfd1018"
+      runs: 17
+      dirty_runs: 17
+  runs_dirty: 17
   runs_without_commit: 0
-  runs: 84
+  runs: 101
   extension_commits:
     - commit: e246eb328fb49e5b6a845633e5ff669b568549e6
       runs: 84
       dirty_runs: 0
   program_versions:
     pi:
-      "1.7.0": 84
+      "1.7.0": 101
 price_basis:
   label: "estimate at list prices, USD per million tokens"
   tables:
     - version: sbp-2026-12-05
       file: harness/swebench/prices.json
-      runs: 84
+      runs: 101
   price_assumed: false
   price_assumed_runs: 0
   assumed_prices: []
@@ -104,8 +149,9 @@ assets:
   trajectories: "none published"
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:
-  - "fewer than 5 trials per task: 4 to 5 (median 5)"
-  - "tasks have different numbers of counted runs (4 to 5), so the run-level rate weights some tasks more than others; the task-averaged rate is 22.4%"
+  - "tasks have different numbers of counted runs (5 to 6), so the run-level rate weights some tasks more than others; the task-averaged rate is 22.5%"
   - "17 tasks (fewer than 20)"
+  - "pools 2 batches on different extension commits, with the planner and executor prompts worded differently: 17 of ext-pi-fable-medium-opus-high (2026-12-07, machine A, extension 93c1108); 84 of ext-pi-fable-medium-opus-high-r2 (2026-12-09 to 2026-12-10, machine C, extension e246eb3)"
+  - "17 of 101 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty or versions.harness.dirty)"
   - "no judge scores"
   - "on a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count"

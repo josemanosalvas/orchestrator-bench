@@ -8,7 +8,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { buildModel, leaderboardJson, readmeBlock } from '../lib/leaderboard.mjs';
-import { SITE_FILE, SITE_GENERATOR, SITE_SCHEMA, limitations, renderSite, siteData, taskLabel } from '../lib/site.mjs';
+import { SITE_FILE, SITE_FONTS, SITE_GENERATOR, SITE_MARKS, SITE_SCHEMA, limitations, perTaskMean, renderSite, siteData, taskLabel } from '../lib/site.mjs';
+import { pct } from '../lib/model.mjs';
+import { round } from '../lib/stats.mjs';
 import { compareSite } from '../scripts/build-site.mjs';
 
 const model = buildModel();
@@ -25,7 +27,7 @@ test('the page embeds its data once, as JSON that parses back to the same object
   assert.deepEqual(JSON.parse(m[0][1]), JSON.parse(JSON.stringify(data)));
   assert.equal(data.schema, SITE_SCHEMA);
   assert.equal(data.generated_by, SITE_GENERATOR);
-  for (const marker of ['/*@css*/', '/*@js*/', '/*@data*/']) assert.ok(!html.includes(marker), `${marker} was not filled`);
+  for (const marker of ['/*@fonts*/', '<!--@marks-->', '/*@css*/', '/*@js*/', '/*@data*/']) assert.ok(!html.includes(marker), `${marker} was not filled`);
 });
 
 test('the page is self-contained: no script, style sheet, image, font or request from another origin', () => {
@@ -33,6 +35,8 @@ test('the page is self-contained: no script, style sheet, image, font or request
   assert.doesNotMatch(html, /<link[^>]*\srel=["']?stylesheet/i);
   assert.doesNotMatch(html, /<(img|iframe|video|audio|source|object|embed)[^>]*\ssrc=["']?(https?:)?\/\//i);
   assert.doesNotMatch(html, /@import|url\(\s*["']?(https?:)?\/\//i);
+  assert.equal(html.match(/url\(data:font\/woff2;base64,/g).length, SITE_FONTS.length);
+  for (const id of Object.keys(SITE_MARKS)) assert.equal(html.split(`<symbol id="mark-${id}" viewBox=`).length, 2, `the ${id} mark`);
   assert.doesNotMatch(html, /\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\s*\(/);
 });
 
@@ -48,7 +52,11 @@ test('every number of the leaderboard is on the page unchanged', () => {
     for (const [k, e] of s.entries.entries()) {
       const q = p.entries[k];
       for (const f of ['entry', 'ranked', 'rank', 'coverage', 'task_set', 'partial_task_set', 'mode', 'tasks', 'runs', 'resolved_runs', 'mean_cost_usd', 'date']) assert.deepEqual(q[f], e[f], `${s.id} ${e.entry} ${f}`);
-      for (const f of ['trials_per_task', 'resolved_rate_runs', 'resolved_rate_tasks', 'judged']) assert.deepEqual(q[f], e[f], `${s.id} ${e.entry} ${f}`);
+      for (const f of ['trials_per_task', 'resolved_rate_runs', 'judged']) assert.deepEqual(q[f], e[f], `${s.id} ${e.entry} ${f}`);
+      // The page has two decimals more, so that it prints the percentage that the leaderboard's own table prints.
+      const share = model.suites[i].entries[k].stats.resolved_rate_tasks.value;
+      assert.deepEqual({ ...q.resolved_rate_tasks, value: round(share) }, e.resolved_rate_tasks, `${s.id} ${e.entry} resolved_rate_tasks`);
+      assert.equal(pct(q.resolved_rate_tasks.value), pct(share), `${s.id} ${e.entry} printed share`);
       assert.deepEqual(q.flags.map((x) => x.code), e.flags);
     }
     assert.deepEqual(p.comparisons.map(({ posthoc, pair_posthoc, pair_full_coverage, baseline_posthoc, baseline_full_coverage, ...c }) => c), s.comparisons);
@@ -57,6 +65,32 @@ test('every number of the leaderboard is on the page unchanged', () => {
       // A ranked side ran every task; the reverse does not hold on a post-hoc subset.
       if (c.pair_ranked) assert.ok(c.pair_full_coverage && !c.pair_posthoc, `${s.id} ${c.pair}`);
       if (c.baseline_ranked) assert.ok(c.baseline_full_coverage && !c.baseline_posthoc, `${s.id} ${c.pair} baseline`);
+    }
+  }
+});
+
+test('a cost per task is the cost that the pair-versus-single comparisons use', () => {
+  let checked = 0, unequal = 0;
+  for (const s of data.suites) for (const c of s.comparisons.filter((x) => x.baseline)) for (const [id, cost, batch] of [[c.pair, c.cost_usd.pair, c.pair_batch], [c.baseline, c.cost_usd.baseline, c.baseline_batch]]) {
+    const e = s.entries.find((x) => x.entry === id);
+    if (c.cost_usd.tasks !== e.tasks) continue; // The comparison rests on the tasks both sides ran.
+    if (batch) { assert.ok(batch.runs < e.runs && batch.entry_runs === e.runs, id); continue; } // One batch of the entry's runs.
+    assert.ok(Math.abs(e.cost_per_task_usd - cost) < 1.01e-4, `${s.id} ${id}: ${e.cost_per_task_usd}, ${cost}`);
+    checked++; unequal += e.trials_per_task.min !== e.trials_per_task.max;
+  }
+  assert.ok(checked && unequal);
+  for (const s of data.suites) for (const e of s.entries) if (e.trials_per_task.min === e.trials_per_task.max) assert.ok(Math.abs(e.cost_per_task_usd - e.mean_cost_usd) < 1.01e-4, e.entry);
+  // Two cheap runs of one task and one dear run of another: the tasks weigh the same.
+  assert.equal(perTaskMean([{ task: 'a', v: 1 }, { task: 'a', v: 3 }, { task: 'b', v: 10 }], (r) => r.v), 6);
+});
+
+test('the judge scores of a task set are from one unit, the one that scored most of its ranked rows', () => {
+  for (const s of data.suites) for (const g of s.task_sets) {
+    const rows = s.entries.filter((e) => e.task_set === g.id), ranked = rows.filter((e) => e.ranked), of = (unit) => ranked.filter((e) => e.judged_units.some((u) => u.unit === unit)).length;
+    for (const e of rows) {
+      const u = e.judged_units.find((x) => x.unit === g.judged_unit);
+      assert.deepEqual(e.judged_score, u ? { unit: u.unit, sets: u.sets, mean: Number(u.mean.toFixed(2)) } : null, e.entry);
+      for (const x of e.judged_units) if (e.ranked) assert.ok(of(x.unit) <= of(g.judged_unit), `${g.id}: ${x.unit}`);
     }
   }
 });

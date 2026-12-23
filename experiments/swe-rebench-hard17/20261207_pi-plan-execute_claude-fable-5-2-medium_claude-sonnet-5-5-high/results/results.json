@@ -405,8 +405,13 @@
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "claude-fable-5-2 at medium, alone, in pi",
-      "baseline": "20261207_pi_claude-fable-5-2-medium",
+      "baseline": "20261210_pi_claude-fable-5-2-medium",
       "baseline_arm": "base-pi-fable-medium",
+      "baseline_batch": {
+        "arm": "base-pi-fable-medium",
+        "runs": 34,
+        "entry_runs": 118
+      },
       "baseline_ranked": false,
       "baseline_coverage": "17/17",
       "common_tasks": 17,
@@ -436,7 +441,7 @@
       },
       "judged": [],
       "notes": [
-        "baseline from outside any planned run, as the pair is; also matching, not used: 20261210_pi_claude-fable-5-2-medium"
+        "baseline: only the 34 runs of base-pi-fable-medium, of the entry's 118, from outside any planned run, as the pair is"
       ]
     },
     {

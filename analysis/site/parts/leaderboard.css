@@ -1,0 +1,55 @@
+/* One 30px row per configuration: rank, name, bar, value, interval. */
+.lb-row{display:grid;grid-template-columns:44px minmax(0,316px) minmax(0,1fr) 72px;align-items:center;column-gap:14px;min-height:30px;padding-block:3px;font-size:13px;position:relative;cursor:help}
+.has-ci .lb-row{grid-template-columns:44px minmax(0,316px) minmax(0,1fr) 58px 48px}
+.lb-row::before{content:"";position:absolute;inset:0 -10px;border-radius:3px;z-index:-1}
+.lb{position:relative;z-index:0}
+.lb-row.is-on::before{background:var(--wash)}
+/* The focus ring goes around the highlight. */
+.lb-row:focus-visible{outline:none}
+.lb-row:focus-visible::before{outline:2px solid var(--ink);outline-offset:-1px}
+.lb-rank{font:400 11.5px/1 var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+.lb-bar{display:block;position:relative;height:10px;border-radius:2px;background:var(--track)}
+.lb-fill{display:block;height:100%;border-radius:2px;background:var(--c);overflow:hidden}
+.lb-fill.split{background:none}
+/* The interval is ink with a pale rim, so one line reads on every fill and on the track. */
+.lb-ci{position:absolute;top:calc(50% - 3px);height:6px}
+.lb-ci::before{content:"";position:absolute;inset:2.5px 0;background:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--page) 55%,transparent)}
+.lb-ci::after{content:"";position:absolute;inset:0;border:solid var(--ink);border-width:0 1px}
+.lb-v{font:500 13px/1 var(--mono);text-align:right;white-space:nowrap}
+.lb-i{font:400 11px/1 var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+/* A bar too long for the track is broken before its end; its value is printed beside it. The break leans against the stripes. */
+.lb-bar.cut::after{content:"";position:absolute;top:-1px;bottom:-1px;right:12px;width:6px;background:var(--page);transform:skewX(24deg)}
+.lb-bar.none{background:none}
+.lb-more{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.lb-missing{margin-top:14px;padding-left:58px}
+.lb-missing.first{margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
+.lb-more .lb-row{min-height:25px;padding-block:1px}
+.lb-more .lb-bar{height:8px}
+.lb-row.part .cfg,.lb-row.part .lb-v{color:var(--muted)}
+.lb-row.part .lb-fill{opacity:.7}
+.lb-row.part .mark{opacity:.5}
+.lb-row.part .lb-ci{opacity:.65}
+/* The bar that the tooltip is about has its full colour. */
+.lb-row.part.is-on .lb-fill,.lb-row.part.is-on .mark{opacity:1}
+/* The key takes the line under the controls. */
+@media (max-width:860px){
+  #leaderboard .sec-controls{display:contents}
+  .lb-key{order:9;width:100%}
+  .lb-key:empty{display:none}
+  #leaderboard .switch{margin-left:auto}
+  #leaderboard .sb-legend{flex-wrap:wrap;row-gap:8px}
+}
+@media (max-width:760px){
+  .lb-row,.has-ci .lb-row{grid-template-columns:34px minmax(0,1fr) auto;column-gap:10px;padding-block:7px;row-gap:7px}
+  .has-ci .lb-row{grid-template-columns:34px minmax(0,1fr) auto auto}
+  .lb-rank.cov{font-size:11px}
+  .lb-row .cfg{grid-column:2}
+  .lb-row .lb-v{grid-column:3;grid-row:1}
+  .lb-row .lb-i{grid-column:4;grid-row:1;min-width:42px}
+  .lb-row .lb-bar{grid-column:2/-1;grid-row:2}
+  .lb-row .lb-rank{grid-row:1}
+  .lb-missing{padding-left:44px}
+  .lb-more .lb-row{padding-block:5px;row-gap:5px}
+  .lb-more .lb-bar{height:6px}
+  .lb-row .lb-bar.none{display:none}
+}

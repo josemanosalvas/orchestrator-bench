@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-medium-opus-high-r2`](..
 - Task average: 65.0% [51.4, 78.2].
 - Mean cost per run: $0.870.
 - Time per run: median 178.4 s, mean 279.5 s.
-- Leaderboard: ranked 1 of 7 by task-average resolution rate.
+- Leaderboard: ranked 1 of 6 by task-average resolution rate.
 - Void runs left out: 1.
 - Retried infrastructure failures: 75.
 
@@ -43,6 +43,6 @@ No shared judged sets.
 
 No shared judged sets.
 
-- baseline from the pair's planned run (swe-rebench-r2); also matching, not used: 20261206_pi_claude-opus-5-5-high
+- baseline: only the 220 runs of base-pi-r2, of the entry's 264, from the pair's planned run (swe-rebench-r2)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

@@ -12,15 +12,28 @@ The [leaderboard](../docs/leaderboard.md) uses [selection.mjs](../analysis/lib/s
 
 ### Planned trials
 
-A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number falls within the plan and it started after publication. Count it in the full suite and any applicable subset selected earlier. For duplicate baselines, match the pair's plan. Unplanned pairs use unplanned baselines.
+A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number falls within the plan and it started after publication. Count it in the full suite and any applicable subset selected earlier. Where a baseline ran in several batches, match the pair's plan. Unplanned pairs use unplanned baselines.
 
 [Issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) registered `swe-rebench-r2` on December 8, 2026 at 17:39 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2` and `base-pi-r2`.
 
 [Issue #26](https://github.com/josemanosalvas/orchestrator-bench/issues/26) registered `swe-rebench-opus56` on December 21, 2026 at 21:09 UTC. It specifies five trials on all 44 tasks for `base-pi-opus56-high`.
 
-[Issue #30](https://github.com/josemanosalvas/orchestrator-bench/issues/30) registered `swe-rebench-opus56-sonnet56` on December 22, 2026 at 20:05 UTC. It specifies five trials on all 44 tasks for `ext-pi-opus56-high-sonnet56-medium`, `ext-pi-opus56-high-sonnet56-high`, `base-pi-sonnet56-medium` and `base-pi-sonnet56-high`. A [comment of December 23 at 09:17 UTC](https://github.com/josemanosalvas/orchestrator-bench/issues/30#issuecomment-7986916967) added `base-pi-opus56-high-r2`, before any counted run. The plan counts from that time.
+[Issue #30](https://github.com/josemanosalvas/orchestrator-bench/issues/30) registered `swe-rebench-opus56-sonnet56` on December 22, 2026 at 20:05 UTC. It specifies five trials on all 44 tasks for `ext-pi-opus56-high-sonnet56-medium`, `ext-pi-opus56-high-sonnet56-high`, `base-pi-sonnet56-medium` and `base-pi-sonnet56-high`. A [comment of December 23 at 09:17 UTC](https://github.com/josemanosalvas/orchestrator-bench/issues/30#issuecomment-7986916967) added `base-pi-opus56-high-r2`, after 190 runs of the four arms had started. Those four count from the issue's time, and the added arm from the comment's. None of the 190 outcomes had been tallied or shared when the arm was added. Pair runs made from the commit the plan started with record prompt version 2 and later ones 3: both ran the prompts of extension `c8260c5`, and both count.
 
 [Issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) registered `swe-rebench-opus56-grid` on December 23, 2026 at 11:16 UTC. It specifies two trials on all 44 tasks for 40 arms: Opus 5.6 planning at `low`, `medium`, `high` and `xhigh` for Sonnet 5.6 and for Opus 5.6 at the same four levels (`ext-pi-opus56-<P>-sonnet56-<E>-g` and `ext-pi-opus56-<P>-opus56-<E>-g`, 16 pairs each), and each model alone at each level (`base-pi-opus56-<L>-g`, `base-pi-sonnet56-<L>-g`). The issue fixes the order of the runs and the comparisons.
+
+### Batches of one configuration
+
+An arm can be a copy of another under a new name, as the `-r2` arms are. Within a suite, arms that define the same configuration share one leaderboard entry, which pools every run these rules count. The [identity](../analysis/lib/configurations.mjs) covers scaffold, models, thinking levels, scout, session, Bash guard, review setting, environment and prompt version. Machine, commit, date and the exact wording of the prompts do not separate arms. Comparisons still use a single batch per side.
+
+| Suite | Pooled arms | Runs |
+|---|---|---|
+| swe-rebench | `base-pi`, `base-pi-r2` | 44 + 220 |
+| swe-rebench-hard17 | `base-pi`, `base-pi-r2` | 17 + 85 |
+| swe-rebench-hard17 | `base-pi-fable-medium`, `base-pi-fable-medium-r2` | 34 + 84 |
+| swe-rebench-hard17 | `ext-pi-fable-medium-opus-high`, `ext-pi-fable-medium-opus-high-r2` | 17 + 84 |
+
+The two batches of the pair ran slightly differently worded prompts. The records give both as version 2, but the extension commit of the second batch numbers its wording 3. The second drops "as the only tool call" from both prompts and a paragraph about checkpoints from the executor's. Its extension also blocks the executor's other tools at a checkpoint until it asks for a review, but no run of either batch reached one. The entry is flagged `prompt wording differs`, and its `metadata.yaml` lists the prompt hashes of each batch.
 
 ### Tasks whose outcome varies
 
