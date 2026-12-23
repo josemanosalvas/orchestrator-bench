@@ -29,13 +29,13 @@ The benchmark accesses these projects through external checkouts or images. Clau
 
 | Upstream | What the benchmark uses | Licence | How it was established |
 |---|---|---|---|
-| [SWE-bench Pro](https://github.com/scaleapi/SWE-bench_Pro-os) (Scale AI), V2 | Task directories and task images for HARD-51 and the pilot set; the patch-replay protocol the grader follows. Checkout at `66f9276`. | Tooling: MIT, copyright 2026 Scale AI, Inc. Task content (problem statements, patches, tests): the licences of the upstream open-source repositories it is derived from, per the dataset card. | `LICENSE` read in the checkout. The task-content statement is from the dataset card of `ScaleAI/SWE-bench_Pro` on Hugging Face (earlier research, 2026-12-08). |
+| [SWE-bench Pro](https://github.com/scaleapi/SWE-bench_Pro-os) (Scale AI), V2 | Task directories and task images for HARD-51 and the pilot set; the patch-replay protocol the grader follows. Checkout at `66f9276`. | Tooling: MIT, copyright 2026 Scale AI, Inc. Task content (problem statements, patches, tests): the licences of the upstream open-source repositories it is derived from, per the dataset card. | `LICENSE` read in the checkout. The task-content statement is from the dataset card of `ScaleAI/SWE-bench_Pro` on Hugging Face (read 2026-12-08). |
 | Repositories behind SWE-bench Pro's public tasks | The code under test in HARD-51, and in the long and session tasks. | Per repository, at the tasks' base commits: see the table below this one. | Read from the task images, as described below the table. |
 | SWE-rebench, as downloaded through Harbor (`swe-rebench-leaderboard`) | 44 task instances of the SWE-rebench suite. The download carries no version. | **Not verified.** The copy used contains no licence file, and the dataset's licence terms were not read. Each task's repository carries its own licence. | A search of the local copy for licence files found none. |
 | [ProgramBench](https://github.com/facebookresearch/ProgramBench) (Meta) | The task list, task images and grader of the ProgramBench suite (commit `895f659`). | MIT, copyright Meta Platforms, Inc. and affiliates. The programs the tasks ask to rebuild (tty-clock, dupl, code-minimap) have their own licences: **not verified**. | `LICENSE` read in the checkout. |
 | [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) | The baseline task text of the ProgramBench suite (commit `04d809c`), read at run time. | MIT, copyright 2025 Kilian A. Lieret and Carlos E. Jimenez. | `LICENSE.md` read in the checkout. |
-| [Harbor](https://github.com/harbor-framework/harbor) | The task-directory format the benchmark adopts for new tasks. Not used as a runner. | Apache-2.0. | `LICENSE` and the GitHub API, read in the earlier research (v0.28.0, 2026-12-08). |
-| Pi (`@earendil-works/pi-coding-agent`) | The scaffold the Pi configurations run in. Installed with the extension under test. | MIT, copyright 2026 Earendil Inc. | The notice in the extension repository; see section 1. |
+| [Harbor](https://github.com/harbor-framework/harbor) | The task-directory format the benchmark adopts for new tasks. Not used as a runner. | Apache-2.0. | `LICENSE` and the GitHub API (v0.28.0, read 2026-12-08). |
+| Pi (`@earendil-works/pi-coding-agent`) | The scaffold the Pi configurations run in. Installed with the extension under test. | MIT, copyright 2026 Earendil Inc. | The notice in the extension repository; see [Archived extension code](#archived-extension-code). |
 
 ## Task repository licences
 
@@ -46,7 +46,7 @@ We read the top-level licence at `/app` in each of 51 HARD-51 images and six lon
 | NodeBB | 1 | 3 | GPL-3.0 | `LICENSE` and `package.json` in the task image |
 | ansible | 8 | 2 | GPL-3.0 | `COPYING` in the task image. The repository also bundles files under other licences in `licenses/`, which were not reviewed. |
 | element-web | 4 | 2 | **Apache-2.0** | `LICENSE` and `package.json` in the task images. At the long and session base commit (`7a33818`) the long-task work checkout of element-web says the same. |
-| flipt | 7 | 3 | **GPL-3.0** | `LICENSE` in the task images. At the long and session base commit (`190b3cd`) the checkout says the same. The earlier "not verified" is withdrawn. |
+| flipt | 7 | 3 | **GPL-3.0** | `LICENSE` in the task images. At the long and session base commit (`190b3cd`) the checkout says the same. |
 | vuls | 4 | 2 | GPL-3.0 | `LICENSE` in the task images |
 | teleport | 6 | 0 | **Apache-2.0** | `LICENSE` in the task images |
 | openlibrary | 8 | 3 | AGPL-3.0 | `LICENSE` and `package.json` in the task images |
@@ -61,7 +61,7 @@ Harbor's adapter labels the benchmark and dataset Apache 2.0. We follow Scale AI
 
 ## Design references
 
-We used these projects as references without copying text, logos or templates. Except where marked as checked locally, licence information comes from December 8 research notes based on licence files or GitHub metadata.
+We used these projects as references without copying text, logos or templates. Except where marked as checked locally, licence information was read from licence files or GitHub metadata on December 8.
 
 | Project | What the benchmark borrows | Licence |
 |---|---|---|
