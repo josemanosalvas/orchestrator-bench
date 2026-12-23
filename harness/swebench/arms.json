@@ -944,6 +944,24 @@
       ],
       "setup": "base-pi with Sonnet 5.6 as the only model, at high reasoning.",
       "plannerThinking": "high"
+    },
+    {
+      "id": "base-pi-opus56-high-r2",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Opus 5.6 as the only model, at high reasoning.",
+      "plannerThinking": "high",
+      "note": "Copy of base-pi-opus56-high for the 5-trial SWE-rebench run of issue #30 (josemanosalvas/orchestrator-bench), extension c8260c5; a separate id so its rows do not join the base-pi-opus56-high rows of issue #26, which ran on another machine with extension e246eb3."
     }
   ],
   "t3": {
