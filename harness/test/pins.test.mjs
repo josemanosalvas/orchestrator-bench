@@ -17,7 +17,10 @@ test('stimuli: every fixture file matches the manifest the published results wer
 
 test('stimuli: a changed, added or removed fixture file is named', () => {
   const actual = stimulusHashes();
-  assert.ok(Object.keys(actual).some((k) => k.endsWith('/prompt.md')) && Object.keys(actual).some((k) => k.includes('/hidden/')));
+  assert.ok(
+    Object.keys(actual).some((k) => k.endsWith('/prompt.md')) &&
+      Object.keys(actual).some((k) => k.includes('/hidden/')),
+  );
   const k = Object.keys(actual).find((x) => x.endsWith('bytefmt/prompt.md'));
   const pinned = { ...actual, [k]: '0'.repeat(64), 'fixtures/gone.txt': '1'.repeat(64) };
   const extra = { ...actual, 'fixtures/new.txt': '2'.repeat(64) };
@@ -30,7 +33,9 @@ test('stimuli: a changed, added or removed fixture file is named', () => {
 });
 
 test('pin-stimuli: --check passes on the committed pins; no mode is a usage error', () => {
-  const ok = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'pin-stimuli.mjs'), '--check'], { encoding: 'utf8' });
+  const ok = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'pin-stimuli.mjs'), '--check'], {
+    encoding: 'utf8',
+  });
   assert.equal(ok.status, 0, ok.stderr);
   const usage = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'pin-stimuli.mjs')], { encoding: 'utf8' });
   assert.equal(usage.status, 64);

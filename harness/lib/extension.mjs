@@ -20,9 +20,11 @@ export class ExtensionNotFound extends Error {}
 /** Why the extension cannot be located from `env`, or null when it can. */
 export function extensionProblem(env = process.env) {
   const value = env[EXTENSION_DIR_ENV];
-  if (!value) return `${EXTENSION_DIR_ENV} is not set; set it to a checkout of ${EXTENSION_REPO}, the extension under test`;
+  if (!value)
+    return `${EXTENSION_DIR_ENV} is not set; set it to a checkout of ${EXTENSION_REPO}, the extension under test`;
   const root = resolve(value);
-  if (!existsSync(join(root, ...ENTRY))) return `${EXTENSION_DIR_ENV} does not point at a checkout of ${EXTENSION_REPO}: no ${ENTRY.join('/')} under ${root}`;
+  if (!existsSync(join(root, ...ENTRY)))
+    return `${EXTENSION_DIR_ENV} does not point at a checkout of ${EXTENSION_REPO}: no ${ENTRY.join('/')} under ${root}`;
   return null;
 }
 
@@ -40,7 +42,8 @@ export function skipWithoutExtension(reason, env = process.env) {
 
 /** The failure that replaces a skip when PI_ORCHESTRATOR_MODE_DIR is set: call it as the first line of a test given skipWithoutExtension(reason). */
 export function failWhenExtensionSet(reason, env = process.env) {
-  if (reason && env[EXTENSION_DIR_ENV]) throw new Error(`${EXTENSION_DIR_ENV} is set, so this test must run, but it cannot: ${reason}`);
+  if (reason && env[EXTENSION_DIR_ENV])
+    throw new Error(`${EXTENSION_DIR_ENV} is set, so this test must run, but it cannot: ${reason}`);
 }
 
 /**
@@ -67,7 +70,11 @@ export function extensionPaths(env = process.env, { need = null } = {}) {
 /** The values the checkout's `review` setting takes (`REVIEW_MODES` in its config.ts); [] when it has no such setting. */
 export function extensionReviewModes(paths) {
   let source;
-  try { source = readFileSync(paths.config, 'utf8'); } catch { return []; }
+  try {
+    source = readFileSync(paths.config, 'utf8');
+  } catch {
+    return [];
+  }
   const list = source.match(/\bREVIEW_MODES\s*=[^[]*\[([^\]]*)\]/)?.[1] ?? '';
   return [...list.matchAll(/["']([^"']+)["']/g)].map((m) => m[1]);
 }
@@ -77,21 +84,35 @@ const sha256Text = (text) => createHash('sha256').update(text, 'utf8').digest('h
 const posix = (p) => p.split(sep).join('/');
 
 function walk(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
+  return readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+    d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)],
+  );
 }
 
-const isDir = (p) => { try { return statSync(p).isDirectory(); } catch { return false; } };
+const isDir = (p) => {
+  try {
+    return statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+};
 
 /** { '<path under prompts/>': sha256 } for every file of the extension's prompts ({} when there is no prompts directory). */
 export function promptFileHashes(dir) {
   if (!isDir(dir)) return {};
-  return Object.fromEntries(walk(dir).sort().map((f) => [posix(relative(dir, f)), sha256File(f)]));
+  return Object.fromEntries(
+    walk(dir)
+      .sort()
+      .map((f) => [posix(relative(dir, f)), sha256File(f)]),
+  );
 }
 
 /** { 'SKILL.md': sha256, ... } for the skill's files that exist (null when there is no skill directory). */
 export function skillFileHashes(dir) {
   if (!isDir(dir)) return null;
-  return Object.fromEntries(SKILL_FILES.filter((f) => existsSync(join(dir, f))).map((f) => [f, sha256File(join(dir, f))]));
+  return Object.fromEntries(
+    SKILL_FILES.filter((f) => existsSync(join(dir, f))).map((f) => [f, sha256File(join(dir, f))]),
+  );
 }
 
 /**
@@ -104,9 +125,17 @@ export function skillFileHashes(dir) {
 export function builtinPromptHashes(dir) {
   try {
     const load = (name) => readFileSync(join(dir, name), 'utf8').trim();
-    const guards = readdirSync(join(dir, 'bash-guard')).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)).sort();
+    const guards = readdirSync(join(dir, 'bash-guard'))
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => f.slice(0, -3))
+      .sort();
     return {
-      planner: Object.fromEntries(guards.map((g) => [g, sha256Text(load('planner.md').replace('{{bash_guard}}', load(`bash-guard/${g}.md`).replace(/\n/g, '\n  ')))])),
+      planner: Object.fromEntries(
+        guards.map((g) => [
+          g,
+          sha256Text(load('planner.md').replace('{{bash_guard}}', load(`bash-guard/${g}.md`).replace(/\n/g, '\n  '))),
+        ]),
+      ),
       executor: sha256Text(load('executor.md')),
     };
   } catch {
@@ -134,7 +163,11 @@ export function extensionVersion(paths) {
     repo: EXTENSION_REPO,
     commit,
     dirty,
-    prompts: { files: promptFileHashes(paths.promptsDir), planner: builtin?.planner ?? null, executor: builtin?.executor ?? null },
+    prompts: {
+      files: promptFileHashes(paths.promptsDir),
+      planner: builtin?.planner ?? null,
+      executor: builtin?.executor ?? null,
+    },
     skill: skillFileHashes(paths.skillDir),
   };
 }

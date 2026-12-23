@@ -11,7 +11,9 @@ import { parseArgs } from '../lib/util.mjs';
 
 const a = parseArgs(process.argv.slice(2), { archive: 'bool', compact: 'bool' });
 if (!a['run-id']) {
-  console.error('usage: grade-run.mjs --run-id <id> [--final f] [--events f] [--usage f] [--arm a] [--out results.jsonl] [--archive]');
+  console.error(
+    'usage: grade-run.mjs --run-id <id> [--final f] [--events f] [--usage f] [--arm a] [--out results.jsonl] [--archive]',
+  );
   process.exit(64);
 }
 const p = runPaths(a['run-id']);

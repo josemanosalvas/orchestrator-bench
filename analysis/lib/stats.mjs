@@ -25,7 +25,8 @@ export function median(xs) {
 /** Wilson score interval for k successes in n trials, [lo, hi]. */
 export function wilson(k, n, z = Z) {
   if (!n) return null;
-  const p = k / n; const z2 = z * z;
+  const p = k / n;
+  const z2 = z * z;
   const centre = (p + z2 / (2 * n)) / (1 + z2 / n);
   const half = (z / (1 + z2 / n)) * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n));
   return [Math.max(0, centre - half), Math.min(1, centre + half)];
@@ -34,7 +35,10 @@ export function wilson(k, n, z = Z) {
 /** 32-bit FNV-1a of a string. */
 export function fnv1a(s) {
   let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
   return h >>> 0;
 }
 
@@ -98,17 +102,34 @@ export function resolvedRate(perTask, label) {
   const single = perTask.every((t) => t.trials === 1);
   if (single) {
     const ci = wilson(resolved, runs);
-    return { runs, resolved, micro: { value: micro, ci, method: 'wilson' }, macro: { value: macro, ci, method: 'wilson' } };
+    return {
+      runs,
+      resolved,
+      micro: { value: micro, ci, method: 'wilson' },
+      macro: { value: macro, ci, method: 'wilson' },
+    };
   }
   if (resolved === 0 || resolved === runs) {
     const ci = wilson(resolved === 0 ? 0 : n, n);
-    return { runs, resolved, micro: { value: micro, ci, method: 'wilson-over-tasks' }, macro: { value: macro, ci, method: 'wilson-over-tasks' } };
+    return {
+      runs,
+      resolved,
+      micro: { value: micro, ci, method: 'wilson-over-tasks' },
+      macro: { value: macro, ci, method: 'wilson-over-tasks' },
+    };
   }
   const macroCi = bootstrap(perTask, (s) => mean(s.map((t) => t.resolved / t.trials)), `${label}/macro`);
   // With equal trials per task the two rates are one number; publish one interval for it (the task average's).
   const equalTrials = perTask.every((t) => t.trials === perTask[0].trials);
-  const microCi = equalTrials ? macroCi : bootstrap(perTask, (s) => sum(s.map((t) => t.resolved)) / sum(s.map((t) => t.trials)), `${label}/micro`);
-  return { runs, resolved, micro: { value: micro, ci: microCi, method: 'task-bootstrap' }, macro: { value: macro, ci: macroCi, method: 'task-bootstrap' } };
+  const microCi = equalTrials
+    ? macroCi
+    : bootstrap(perTask, (s) => sum(s.map((t) => t.resolved)) / sum(s.map((t) => t.trials)), `${label}/micro`);
+  return {
+    runs,
+    resolved,
+    micro: { value: micro, ci: microCi, method: 'task-bootstrap' },
+    macro: { value: macro, ci: macroCi, method: 'task-bootstrap' },
+  };
 }
 
 /**
@@ -144,7 +165,11 @@ export function pairedDiff(pairs, label, { range = null } = {}) {
   const d = pairs.map((p) => p.a - p.b);
   const ci = range ? meanInterval(d, label, range) : bootstrap(d, mean, label);
   return {
-    n, a: mean(pairs.map((p) => p.a)), b: mean(pairs.map((p) => p.b)), diff: mean(d), ci,
+    n,
+    a: mean(pairs.map((p) => p.a)),
+    b: mean(pairs.map((p) => p.b)),
+    diff: mean(d),
+    ci,
     excludes_zero: ci ? ci[0] > 0 || ci[1] < 0 : null,
     identical: d.every((x) => x === 0),
   };
@@ -177,6 +202,6 @@ export function reportRoundedCost(rows) {
 export function round(x, dp = 4) {
   if (x == null || Number.isNaN(x)) return null;
   const f = 10 ** dp;
-  const v = Math.sign(x) * Math.round(Math.abs(x) * f + 1e-9) / f;
+  const v = (Math.sign(x) * Math.round(Math.abs(x) * f + 1e-9)) / f;
   return Object.is(v, -0) ? 0 : v;
 }

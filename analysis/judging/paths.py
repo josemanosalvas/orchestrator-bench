@@ -20,6 +20,7 @@ error that names the variable.
 The councils keep their working state (key/, sets/, stage/) in the current
 working directory; run each script from a work directory.
 """
+
 import os
 
 

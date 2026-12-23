@@ -29,13 +29,21 @@ test('data directory: a script spawned by a test without PLAN_EXECUTE_EVALS_HOME
   assert.equal(cleaned.NODE_TEST_CONTEXT, undefined, 'cleanEnv strips the runner context');
   assert.equal(cleaned[UNDER_TEST_ENV], '1', 'and marks the child instead');
   for (const env of [inherited, cleaned]) {
-    const r = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'setup-run.mjs'), '--fixture', 'bytefmt', '--run-id', 'guard-check'], { encoding: 'utf8', env, timeout: 30000 });
+    const r = spawnSync(
+      process.execPath,
+      [join(EVALS_ROOT, 'scripts', 'setup-run.mjs'), '--fixture', 'bytefmt', '--run-id', 'guard-check'],
+      { encoding: 'utf8', env, timeout: 30000 },
+    );
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, REFUSED);
   }
   const home = mkdtempSync(join(tmpdir(), 'pe-home-'));
   try {
-    const r = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'setup-run.mjs'), '--fixture', 'bytefmt', '--run-id', 'guard-check'], { encoding: 'utf8', env: cleanEnv({ PLAN_EXECUTE_EVALS_HOME: home }), timeout: 60000 });
+    const r = spawnSync(
+      process.execPath,
+      [join(EVALS_ROOT, 'scripts', 'setup-run.mjs'), '--fixture', 'bytefmt', '--run-id', 'guard-check'],
+      { encoding: 'utf8', env: cleanEnv({ PLAN_EXECUTE_EVALS_HOME: home }), timeout: 60000 },
+    );
     assert.equal(r.status, 0, r.stderr);
     assert.ok(r.stdout.includes(home), 'with the variable set, the run goes where it names');
   } finally {

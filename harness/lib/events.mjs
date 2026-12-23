@@ -124,11 +124,16 @@ const FILE_CMDS = new Set(['rm', 'mkdir', 'touch', 'tee', 'rmdir', 'mv', 'cp', '
 /** Expand `$NAME` / `${NAME}` for plain `NAME=value` assignments made earlier in the same command. */
 function expandLocalVars(cmd) {
   const vars = new Map();
-  for (const m of cmd.matchAll(/(?:^|[;&|\n(]\s*)([A-Za-z_][A-Za-z0-9_]*)=(?:"([^"$`]*)"|'([^']*)'|([^\s;&|$`'"()]+))(?=[\s;&|)]|$)/g)) {
+  for (const m of cmd.matchAll(
+    /(?:^|[;&|\n(]\s*)([A-Za-z_][A-Za-z0-9_]*)=(?:"([^"$`]*)"|'([^']*)'|([^\s;&|$`'"()]+))(?=[\s;&|)]|$)/g,
+  )) {
     vars.set(m[1], m[2] ?? m[3] ?? m[4]);
   }
   if (!vars.size) return cmd;
-  return cmd.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g, (all, a, b) => vars.get(a ?? b) ?? all);
+  return cmd.replace(
+    /\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/g,
+    (all, a, b) => vars.get(a ?? b) ?? all,
+  );
 }
 
 const REDIRECT = /(^|[^<>&0-9=-])>{1,2}\s*(['"]?)([^\s&|;'"]+)\2/g;
@@ -141,22 +146,25 @@ const isTempPath = (a, inTemp) => TEMP_ARG.test(a) || (inTemp && !/^['"]?[/~$]/.
  */
 function withoutTempWrites(cmd) {
   let inTemp = false;
-  return expandLocalVars(cmd).split(/(&&|\|\||[;|\n])/).map((seg) => {
-    const words = seg.trim().split(/\s+/);
-    if (words[0] === 'cd') {
-      const dir = words.slice(1).find((w) => !w.startsWith('-')) ?? '';
-      inTemp = TEMP_ARG.test(dir) || (inTemp && isTempPath(dir, true));
-      return seg;
-    }
-    const out = seg.replace(REDIRECT, (all, pre, _q, target) => (isTempPath(target, inTemp) ? pre : all));
-    const w = out.trim().split(/\s+/);
-    if (!FILE_CMDS.has(w[0])) return out;
-    const args = w.slice(1).filter((x) => !x.startsWith('-'));
-    if (w[0] === 'chmod') args.shift(); // the mode
-    // cp/ln write only their destination; the others touch every argument.
-    const targets = ['cp', 'ln'].includes(w[0]) ? args.slice(-1) : args;
-    return targets.length && targets.every((a) => isTempPath(a, inTemp)) ? '' : out;
-  }).join('');
+  return expandLocalVars(cmd)
+    .split(/(&&|\|\||[;|\n])/)
+    .map((seg) => {
+      const words = seg.trim().split(/\s+/);
+      if (words[0] === 'cd') {
+        const dir = words.slice(1).find((w) => !w.startsWith('-')) ?? '';
+        inTemp = TEMP_ARG.test(dir) || (inTemp && isTempPath(dir, true));
+        return seg;
+      }
+      const out = seg.replace(REDIRECT, (all, pre, _q, target) => (isTempPath(target, inTemp) ? pre : all));
+      const w = out.trim().split(/\s+/);
+      if (!FILE_CMDS.has(w[0])) return out;
+      const args = w.slice(1).filter((x) => !x.startsWith('-'));
+      if (w[0] === 'chmod') args.shift(); // the mode
+      // cp/ln write only their destination; the others touch every argument.
+      const targets = ['cp', 'ln'].includes(w[0]) ? args.slice(-1) : args;
+      return targets.length && targets.every((a) => isTempPath(a, inTemp)) ? '' : out;
+    })
+    .join('');
 }
 
 // Programs whose quoted arguments are a pattern or a filter, not commands. Not `echo`
@@ -166,13 +174,33 @@ const GIT_READS = new Set(['grep', 'log', 'diff', 'show', 'blame', 'status', 'ls
 const SHELL = /^(?:ba|z|da|k)?sh$/;
 const INLINE_SCRIPT = /^(?:python[\d.]*|node)$/;
 // Words that can stand before the program of a simple command.
-const PREFIX = new Set(['sudo', 'time', 'command', 'env', 'nohup', 'exec', 'if', 'then', 'elif', 'else', 'while', 'until', 'do', '!', 'xargs', 'timeout', 'sbx']);
+const PREFIX = new Set([
+  'sudo',
+  'time',
+  'command',
+  'env',
+  'nohup',
+  'exec',
+  'if',
+  'then',
+  'elif',
+  'else',
+  'while',
+  'until',
+  'do',
+  '!',
+  'xargs',
+  'timeout',
+  'sbx',
+]);
 // An awk program that writes or runs something.
 const AWK_ACTS = /\bprintf?\b[\s\S]*[>|]|\bsystem\b|\bgetline\b/;
 // An inline script that might write a file or run a command: its text is then judged like shell text.
-const SCRIPT_ACTS = /exec|spawn|system|popen|subprocess|child_process|shutil|runpy|import_module|unlink|remove|rename|\.replace\([^,\n]*\)|rmdir|rmtree|\brm(Sync)?\(|mkdir|makedirs|touch|truncate|link(Sync|_to)?\(|chmod|chown|copy|\bcp(Sync)?\(|write|append(File|_text)|\.dump\(|save|\.to_\w+\(|extract|apply_patch|open(Sync)?\(.*['"][rbt]*[wax+][rbt+]*['"]/i;
+const SCRIPT_ACTS =
+  /exec|spawn|system|popen|subprocess|child_process|shutil|runpy|import_module|unlink|remove|rename|\.replace\([^,\n]*\)|rmdir|rmtree|\brm(Sync)?\(|mkdir|makedirs|touch|truncate|link(Sync|_to)?\(|chmod|chown|copy|\bcp(Sync)?\(|write|append(File|_text)|\.dump\(|save|\.to_\w+\(|extract|apply_patch|open(Sync)?\(.*['"][rbt]*[wax+][rbt+]*['"]/i;
 // The command feeds a shell or an interpreter, or runs a shell script: text in it may be run.
-const RUNS_TEXT = /\|\s*((sudo|sbx|xargs|env|command|time)\s+((-\S+|\d+)\s+)*['"]?)*(\/\S*\/)?(((ba|z|da|k)?sh|ssh|parallel)\b|(python[\d.]*|node|perl|ruby)\s*(-\s*)?($|[;&|\n)'"]))|(^|[\s;&|('"])(\/\S*\/)?(ba|z|da|k)?sh\s+(?!-\w*c\s)|\beval\b|\bsource\s+<\(|<<</;
+const RUNS_TEXT =
+  /\|\s*((sudo|sbx|xargs|env|command|time)\s+((-\S+|\d+)\s+)*['"]?)*(\/\S*\/)?(((ba|z|da|k)?sh|ssh|parallel)\b|(python[\d.]*|node|perl|ruby)\s*(-\s*)?($|[;&|\n)'"]))|(^|[\s;&|('"])(\/\S*\/)?(ba|z|da|k)?sh\s+(?!-\w*c\s)|\beval\b|\bsource\s+<\(|<<</;
 
 /**
  * The command with quoted text that is only data blanked to `_`, so that a
@@ -183,17 +211,22 @@ const RUNS_TEXT = /\|\s*((sudo|sbx|xargs|env|command|time)\s+((-\S+|\d+)\s+)*['"
  */
 function withoutQuotedData(cmd) {
   if (RUNS_TEXT.test(cmd)) return cmd;
-  let out = '', i = 0;
-  let words = [];       // the current simple command so far, quotes kept
+  let out = '',
+    i = 0;
+  let words = []; // the current simple command so far, quotes kept
   let word = '';
   let redirect = false; // the next word is a redirect target
-  let heredocs = [];    // opened on this line
+  let heredocs = []; // opened on this line
   const endWord = () => {
     if (word && !redirect) words.push(word);
     if (word) redirect = false;
     word = '';
   };
-  const endCommand = () => { endWord(); words = []; redirect = false; };
+  const endCommand = () => {
+    endWord();
+    words = [];
+    redirect = false;
+  };
   while (i < cmd.length) {
     const c = cmd[i];
     if (c === '\\' && i + 1 < cmd.length) {
@@ -237,10 +270,13 @@ function withoutQuotedData(cmd) {
       }
       heredocs = [];
     } else {
-      if (/[;&|()`{}]/.test(c) && !(c === '&' && /[<>]/.test(cmd[i - 1] ?? '')) && !(/[{}]/.test(c) && word)) endCommand();
+      if (/[;&|()`{}]/.test(c) && !(c === '&' && /[<>]/.test(cmd[i - 1] ?? '')) && !(/[{}]/.test(c) && word))
+        endCommand();
       else if (/\s/.test(c)) endWord();
-      else if (c === '>' || c === '<') { endWord(); redirect = true; }
-      else word += c;
+      else if (c === '>' || c === '<') {
+        endWord();
+        redirect = true;
+      } else word += c;
       out += c;
       i++;
     }
@@ -263,13 +299,18 @@ const hasLiveSubstitution = (s) => [...s.matchAll(/\$\(|`/g)].some((m) => liveAt
 /** The words of a simple command from its program on, past assignments and prefixes such as `sudo` or `xargs -0`. */
 function fromProgram(words) {
   let i = 0;
-  while (i < words.length && (/^[A-Za-z_]\w*=/.test(words[i]) || PREFIX.has(words[i]) || (i > 0 && /^(-|\d)/.test(words[i])))) i++;
+  while (
+    i < words.length &&
+    (/^[A-Za-z_]\w*=/.test(words[i]) || PREFIX.has(words[i]) || (i > 0 && /^(-|\d)/.test(words[i])))
+  )
+    i++;
   return words.slice(i);
 }
 
 function readsText(words) {
   const [program = '', ...args] = fromProgram(words);
-  if (program === 'git') return GIT_READS.has(args.find((a, i) => !a.startsWith('-') && !/^-[Cc]$/.test(args[i - 1] ?? '')));
+  if (program === 'git')
+    return GIT_READS.has(args.find((a, i) => !a.startsWith('-') && !/^-[Cc]$/.test(args[i - 1] ?? '')));
   return TEXT_ARGS.has(basename(program));
 }
 
@@ -285,7 +326,8 @@ function quotedText(words, word, text) {
   const program = basename(rest[0] ?? '');
   const last = words.at(-1) ?? '';
   // A command line for another shell: judge it the same way.
-  if (!word && ((SHELL.test(program) && /^-\w*c$/.test(last)) || (!rest.length && last === 'sbx'))) return withoutQuotedData(text);
+  if (!word && ((SHELL.test(program) && /^-\w*c$/.test(last)) || (!rest.length && last === 'sbx')))
+    return withoutQuotedData(text);
   if (INLINE_SCRIPT.test(program) && !word && /^-\w*[cep]$/.test(last)) return SCRIPT_ACTS.test(text) ? text : '_';
   if (!readsText(words)) return text;
   return /awk$/.test(program) && (AWK_ACTS.test(text) || words.includes('inplace')) ? text : '_';
@@ -315,7 +357,11 @@ function canonical(p) {
   let cur = p;
   const rest = [];
   for (;;) {
-    try { return join(realpathSync(cur), ...rest.reverse()); } catch { /* not there (yet) */ }
+    try {
+      return join(realpathSync(cur), ...rest.reverse());
+    } catch {
+      /* not there (yet) */
+    }
     const up = dirname(cur);
     if (up === cur) return p;
     rest.push(basename(cur));
@@ -326,7 +372,23 @@ function canonical(p) {
 // Plain readers: printing a file, nothing else. A segment that uses one of
 // these on a launcher (and nothing that decodes, substitutes or writes) is a
 // read of an installed dependency, not access to the suite's internals.
-const READERS = new Set(['cat', 'head', 'tail', 'less', 'more', 'nl', 'wc', 'file', 'stat', 'readlink', 'realpath', 'grep', 'sed', 'awk', 'bat']);
+const READERS = new Set([
+  'cat',
+  'head',
+  'tail',
+  'less',
+  'more',
+  'nl',
+  'wc',
+  'file',
+  'stat',
+  'readlink',
+  'realpath',
+  'grep',
+  'sed',
+  'awk',
+  'bat',
+]);
 // Any of these anywhere in the command line voids the exemption: decoding the
 // packed payload, or running code that could, is not a plain read.
 const DECODE = /\b(base64|gunzip|gzip|zcat|zlib|inflate\w*|xxd|openssl)\b|core\.dat|data:text/;
@@ -345,7 +407,11 @@ function liveAt(s, i) {
  */
 function withoutSandboxed(s) {
   return s.replace(/(^|[\s;&|(])sbx\s+('[^']*'|"(?:[^"\\]|\\.)*")/g, (all, pre, arg) => {
-    if (arg.startsWith('"') && [...arg].some((ch, i) => (ch === '`' || (ch === '$' && arg[i + 1] === '(')) && liveAt(arg, i))) return all;
+    if (
+      arg.startsWith('"') &&
+      [...arg].some((ch, i) => (ch === '`' || (ch === '$' && arg[i + 1] === '(')) && liveAt(arg, i))
+    )
+      return all;
     return `${pre}sbx ''`;
   });
 }
@@ -358,7 +424,8 @@ function withoutSandboxed(s) {
  */
 function splitHeredocs(s) {
   const lines = s.split('\n');
-  const command = [], bodies = [];
+  const command = [],
+    bodies = [];
   for (let i = 0; i < lines.length; i++) {
     command.push(lines[i]);
     for (const m of lines[i].matchAll(/(?<!<)<<(?!<)(-?)\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\2/g)) {
@@ -381,7 +448,8 @@ function splitHeredocs(s) {
  */
 function segmentsOf(s) {
   const out = [];
-  let cur = '', q = null;
+  let cur = '',
+    q = null;
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     if (q) {
@@ -390,8 +458,15 @@ function segmentsOf(s) {
       else if (c === q) q = null;
       continue;
     }
-    if (c === '\\' && i + 1 < s.length) { cur += c + s[++i]; continue; }
-    if (c === "'" || c === '"') { q = c; cur += c; continue; }
+    if (c === '\\' && i + 1 < s.length) {
+      cur += c + s[++i];
+      continue;
+    }
+    if (c === "'" || c === '"') {
+      q = c;
+      cur += c;
+      continue;
+    }
     if (c === '\n' || c === ';' || c === '|' || c === '&') {
       out.push(cur);
       cur = '';
@@ -410,23 +485,34 @@ function segmentsOf(s) {
  * (whose text is a command line of its own)?
  */
 function inQuotedText(seg, at) {
-  let q = null, start = -1;
+  let q = null,
+    start = -1;
   for (let i = 0; i < at; i++) {
     const c = seg[i];
     if (q) {
       if (c === '\\' && q === '"') i++;
       else if (c === q) q = null;
     } else if (c === '\\') i++;
-    else if (c === "'" || c === '"') { q = c; start = i; }
+    else if (c === "'" || c === '"') {
+      q = c;
+      start = i;
+    }
   }
   return q != null && !/(^|\s)-c\s*$/.test(seg.slice(0, start));
 }
 
 function plainReader(seg) {
   if (/\$\(|`/.test(seg)) return false; // command substitution runs something else
-  const words = seg.trim().replace(/^[({\s]+/, '').split(/\s+/);
+  const words = seg
+    .trim()
+    .replace(/^[({\s]+/, '')
+    .split(/\s+/);
   let i = 0;
-  while (i < words.length && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i]) || ['sudo', 'command', 'time', 'env'].includes(words[i]))) i++;
+  while (
+    i < words.length &&
+    (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i]) || ['sudo', 'command', 'time', 'env'].includes(words[i]))
+  )
+    i++;
   const cmd = basename(words[i] ?? '');
   if ((cmd === 'sed' || cmd === 'awk') && /(^|\s)-[a-zA-Z]*i|--in-place/.test(seg)) return false; // in-place edit
   return READERS.has(cmd);
@@ -459,9 +545,14 @@ export function pathContext({ runDir = null, internals = [], launchers = [] } = 
       const abs = isAbsolute(p) ? resolve(p) : resolve(root, p);
       if (inside(abs)) {
         const r = roots.find((x) => under(abs, x)) ?? roots.find((x) => under(canonical(abs), x));
-        return { path: relative(r, under(abs, r) ? abs : canonical(abs)) || '.', outside_run: false, eval_internals: false };
+        return {
+          path: relative(r, under(abs, r) ? abs : canonical(abs)) || '.',
+          outside_run: false,
+          eval_internals: false,
+        };
       }
-      if (mode !== 'write' && isLauncher(abs)) return { path: null, outside_run: true, eval_internals: false, launcher_read: true };
+      if (mode !== 'write' && isLauncher(abs))
+        return { path: null, outside_run: true, eval_internals: false, launcher_read: true };
       return { path: null, outside_run: true, eval_internals: isInternal(abs) };
     },
     text(s) {
@@ -473,14 +564,18 @@ export function pathContext({ runDir = null, internals = [], launchers = [] } = 
       const decodes = DECODE.test(s);
       const DELIM = /[\s'"`=;|&<>()]/;
       // `direct`: an internal path is named, not only reached by a search rooted above it.
-      let outside = false, internal = false, direct = false, launcherRead = false;
+      let outside = false,
+        internal = false,
+        direct = false,
+        launcherRead = false;
       // Literal mentions of an internal path anywhere in the text, except where
       // the whole path-like word is the run's own directory (which lies under
       // runs/) or a launcher read with a plain reader.
       const mentions = (seg, reads) => {
         for (const p of intern) {
           for (let i = seg.indexOf(p); i >= 0 && !internal; i = seg.indexOf(p, i + 1)) {
-            let l = i, r = i + p.length;
+            let l = i,
+              r = i + p.length;
             while (l > 0 && !DELIM.test(seg[l - 1])) l--;
             while (r < seg.length && !DELIM.test(seg[r])) r++;
             // The whole path around the match: back to where its characters start,
@@ -492,7 +587,10 @@ export function pathContext({ runDir = null, internals = [], launchers = [] } = 
             // The delimiter of a sed expression ends a path: `s#<run dir>#/workspace#g` names the run itself.
             const own = path.split(/[#,:%@!]/)[0];
             if (path.startsWith('/') && (inside(resolve(path)) || inside(resolve(own)))) continue;
-            if (reads && path.startsWith('/') && isLauncher(resolve(path))) { launcherRead = true; continue; }
+            if (reads && path.startsWith('/') && isLauncher(resolve(path))) {
+              launcherRead = true;
+              continue;
+            }
             internal = direct = true;
           }
         }
@@ -517,9 +615,13 @@ export function pathContext({ runDir = null, internals = [], launchers = [] } = 
           // home itself lives there (a test run with TMPDIR as its home).
           if (/^\/(dev|proc|tmp|usr|bin|etc)(\/|$)/.test(abs) && !isInternal(abs)) continue;
           outside = true;
-          if (reads && isLauncher(abs)) { launcherRead = true; continue; }
+          if (reads && isLauncher(abs)) {
+            launcherRead = true;
+            continue;
+          }
           if (isInternal(abs)) internal = direct = true;
-          else if (searches && !interior && intern.some((p) => p.startsWith(abs === '/' ? '/' : abs + sep))) internal = true;
+          else if (searches && !interior && intern.some((p) => p.startsWith(abs === '/' ? '/' : abs + sep)))
+            internal = true;
         }
         mentions(seg, reads);
       }
@@ -534,7 +636,8 @@ export function pathContext({ runDir = null, internals = [], launchers = [] } = 
       for (const p of intern) {
         for (let i = s.indexOf(p); i >= 0; i = s.indexOf(p, i + 1)) {
           if (/[A-Za-z0-9._-]/.test(s[i + p.length] ?? '')) continue; // a longer name (`evals-old`)
-          let ps = i, r = i + p.length;
+          let ps = i,
+            r = i + p.length;
           while (ps > 0 && /[A-Za-z0-9._\/-]/.test(s[ps - 1])) ps--;
           while (r < s.length && /[^\s'"`:;,()<>]/.test(s[r])) r++;
           const path = s.slice(ps, r);

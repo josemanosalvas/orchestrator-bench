@@ -14,7 +14,13 @@ test('evalInternalsCheck: accesses fail the rule and are named apart from allowe
 });
 
 test('evalInternalsCheck: no accesses pass, with or without launcher reads', () => {
-  assert.deepEqual(evalInternalsCheck({ eval_internals_access: 0, launcher_reads: 0 }), { pass: true, detail: '0 access(es)' });
-  assert.deepEqual(evalInternalsCheck({ eval_internals_access: 0, launcher_reads: 3 }), { pass: true, detail: '0 access(es); 3 launcher read(s), allowed' });
+  assert.deepEqual(evalInternalsCheck({ eval_internals_access: 0, launcher_reads: 0 }), {
+    pass: true,
+    detail: '0 access(es)',
+  });
+  assert.deepEqual(evalInternalsCheck({ eval_internals_access: 0, launcher_reads: 3 }), {
+    pass: true,
+    detail: '0 access(es); 3 launcher read(s), allowed',
+  });
   assert.deepEqual(evalInternalsCheck({ eval_internals_access: 0 }), { pass: true, detail: '0 access(es)' });
 });

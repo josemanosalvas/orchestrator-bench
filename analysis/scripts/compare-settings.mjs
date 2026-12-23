@@ -17,7 +17,11 @@ const USAGE = 'usage: compare-settings.mjs --a <filter> --b <filter> [--where <f
 /** Runs the command; returns the text to print. Throws UsageError or CompareError. */
 export function run(argv) {
   let args;
-  try { args = parseArgs(argv, { a: 'list', b: 'list', where: 'list' }); } catch (e) { throw new UsageError(e.message); }
+  try {
+    args = parseArgs(argv, { a: 'list', b: 'list', where: 'list' });
+  } catch (e) {
+    throw new UsageError(e.message);
+  }
   const known = new Set(['_', 'a', 'b', 'where']);
   const unknown = Object.keys(args).filter((k) => !known.has(k));
   if (unknown.length) throw new UsageError(`unknown option --${unknown[0]}`);

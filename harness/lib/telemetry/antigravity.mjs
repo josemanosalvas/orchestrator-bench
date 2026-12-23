@@ -15,17 +15,33 @@ import { parseJsonl } from '../util.mjs';
 
 const READ = new Set(['read_file', 'view_file', 'list_dir', 'view_file_outline']);
 const SEARCH = new Set(['grep_search', 'find_by_name', 'codebase_search']);
-const EDIT = new Set(['edit_file', 'write_file', 'write_to_file', 'replace_file_content', 'multi_replace_file_content', 'create_file', 'delete_file']);
+const EDIT = new Set([
+  'edit_file',
+  'write_file',
+  'write_to_file',
+  'replace_file_content',
+  'multi_replace_file_content',
+  'create_file',
+  'delete_file',
+]);
 
 // Real transcripts store each argument as a JSON-encoded string literal
 // (`"\"/abs/path\""`); decode those so paths and commands are seen as given.
 function decodeArg(v) {
   if (typeof v !== 'string' || v.length < 2 || v[0] !== '"' || v.at(-1) !== '"') return v;
-  try { const d = JSON.parse(v); return typeof d === 'string' ? d : v; } catch { return v; }
+  try {
+    const d = JSON.parse(v);
+    return typeof d === 'string' ? d : v;
+  } catch {
+    return v;
+  }
 }
 
 export function classifyTool(name, rawArgs, ctx) {
-  const args = rawArgs && typeof rawArgs === 'object' ? Object.fromEntries(Object.entries(rawArgs).map(([k, v]) => [k, decodeArg(v)])) : rawArgs;
+  const args =
+    rawArgs && typeof rawArgs === 'object'
+      ? Object.fromEntries(Object.entries(rawArgs).map(([k, v]) => [k, decodeArg(v)]))
+      : rawArgs;
   if (name === 'exit_plan_mode' || /delegate_task$/.test(name)) return { kind: 'handoff', class: 'delegate' };
   if (name === 'request_plan_review') return { kind: 'handback', class: 'other' };
   if (READ.has(name)) return { class: 'read', ...ctx.file(args?.Path ?? args?.path) };
@@ -51,29 +67,64 @@ export function normaliseAntigravity(text, opts = {}) {
   const ctx = pathContext(opts);
   const phaseOf = opts.phaseOf ?? defaultPhaseOf;
   const session = hashId(opts.conversationId ?? null);
-  const usage = [], events = [];
-  let prevPhase = null, lastFinal = null;
+  const usage = [],
+    events = [];
+  let prevPhase = null,
+    lastFinal = null;
 
   for (const r of parseJsonl(text)) {
     if (r.source !== 'MODEL' || !r.model) continue;
     const ts = r.created_at ? new Date(r.created_at).toISOString() : null;
     const phase = phaseOf(r.model);
     if (prevPhase === 'executor' && phase === 'planner') {
-      events.push(makeEvent({ ts, source: 'antigravity', provider: 'google', model: r.model, phase, kind: 'handback', inferred: true }));
+      events.push(
+        makeEvent({
+          ts,
+          source: 'antigravity',
+          provider: 'google',
+          model: r.model,
+          phase,
+          kind: 'handback',
+          inferred: true,
+        }),
+      );
     }
     prevPhase = phase;
     if (r.input_tokens != null || r.output_tokens != null) {
-      usage.push(makeUsage({
-        source: 'antigravity', session, ts, provider: 'google', model: r.model, phase,
-        uncached_input: r.input_tokens, cache_read: r.cache_read_tokens ?? null, cache_write: null, output: r.output_tokens, reasoning_output: null,
-      }));
+      usage.push(
+        makeUsage({
+          source: 'antigravity',
+          session,
+          ts,
+          provider: 'google',
+          model: r.model,
+          phase,
+          uncached_input: r.input_tokens,
+          cache_read: r.cache_read_tokens ?? null,
+          cache_write: null,
+          output: r.output_tokens,
+          reasoning_output: null,
+        }),
+      );
     }
     const calls = Array.isArray(r.tool_calls) ? r.tool_calls : [];
     for (const c of calls) {
       const cls = classifyTool(c.name, c.args, ctx);
-      events.push(makeEvent({ ts, source: 'antigravity', provider: 'google', model: r.model, phase, kind: cls.kind ?? 'tool_call', tool: c.name, ...cls }));
+      events.push(
+        makeEvent({
+          ts,
+          source: 'antigravity',
+          provider: 'google',
+          model: r.model,
+          phase,
+          kind: cls.kind ?? 'tool_call',
+          tool: c.name,
+          ...cls,
+        }),
+      );
     }
-    if (calls.length === 0 && typeof r.content === 'string' && r.content.trim()) lastFinal = { ts, model: r.model, phase };
+    if (calls.length === 0 && typeof r.content === 'string' && r.content.trim())
+      lastFinal = { ts, model: r.model, phase };
     else if (calls.length) lastFinal = null;
   }
   if (lastFinal) events.push(makeEvent({ ...lastFinal, source: 'antigravity', provider: 'google', kind: 'final' }));

@@ -48,7 +48,10 @@ const RECORD_EMAIL = ['e-mail address', /[\w.+-]+@[\w-]+\.[\w.-]+/];
 const SSH_TARGET = ['user@address', /[\w.+-]+@(?:\d{1,3}\.){3}\d{1,3}/];
 const UUID = ['UUID', /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i];
 export const RECORD_PATTERNS = [
-  ['absolute path', /(?:^|[\s"'`(=:])(?:\/(?:home|Users|var|tmp|root|private|mnt|media|run|opt|srv|etc)\/|~\/|[A-Za-z]:\\)/],
+  [
+    'absolute path',
+    /(?:^|[\s"'`(=:])(?:\/(?:home|Users|var|tmp|root|private|mnt|media|run|opt|srv|etc)\/|~\/|[A-Za-z]:\\)/,
+  ],
   RECORD_EMAIL,
   UUID,
   ...KEY_PATTERNS,
@@ -62,7 +65,11 @@ export const TEXT_PATTERNS = [
 ];
 export const CREDENTIAL_PATTERNS = KEY_PATTERNS;
 
-const splitNames = (s) => (s ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+const splitNames = (s) =>
+  (s ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
 
 /**
  * The private names to check: { explicit, machine }. `explicit` come from
@@ -75,12 +82,17 @@ export function privateNames({ env = process.env, machine = true } = {}) {
   const local = [];
   if (machine) {
     let user = '';
-    try { user = userInfo().username; } catch { /* no passwd entry */ }
+    try {
+      user = userInfo().username;
+    } catch {
+      /* no passwd entry */
+    }
     const host = hostname();
     local.push(user, host, host.split('.')[0]);
   }
-  const machineNames = [...new Set(local.filter((n) => n && n.length >= MIN_MACHINE_NAME).map((n) => n.toLowerCase()))]
-    .filter((n) => !explicit.includes(n));
+  const machineNames = [
+    ...new Set(local.filter((n) => n && n.length >= MIN_MACHINE_NAME).map((n) => n.toLowerCase())),
+  ].filter((n) => !explicit.includes(n));
   return { explicit, machine: machineNames };
 }
 
@@ -93,7 +105,11 @@ export function hasExplicitName(text, name) {
 /** Normalises the `names` option: an array means machine-derived names (old callers), an object { explicit, machine }. */
 function nameSets(names) {
   if (!names) return { explicit: [], machine: [] };
-  if (Array.isArray(names)) return { explicit: [], machine: names.filter((n) => n && n.length >= MIN_MACHINE_NAME).map((n) => n.toLowerCase()) };
+  if (Array.isArray(names))
+    return {
+      explicit: [],
+      machine: names.filter((n) => n && n.length >= MIN_MACHINE_NAME).map((n) => n.toLowerCase()),
+    };
   return {
     explicit: (names.explicit ?? []).filter(Boolean).map((n) => n.toLowerCase()),
     machine: (names.machine ?? []).filter((n) => n && n.length >= MIN_MACHINE_NAME).map((n) => n.toLowerCase()),
@@ -122,7 +138,8 @@ export function findLeaks(record, { names, maxString = MAX_STRING } = {}) {
     if (s.length > maxString) leaks.push({ at, why: `string longer than ${maxString} characters` });
     for (const [why, re] of RECORD_PATTERNS) if (re.test(s)) leaks.push({ at, why });
     for (const n of sets.explicit) if (hasExplicitName(s, n)) leaks.push({ at, why: 'private name' });
-    for (const n of sets.machine) if (hasNameToken(s, n) && !(isKey && s.toLowerCase() === n)) leaks.push({ at, why: 'local user or host name' });
+    for (const n of sets.machine)
+      if (hasNameToken(s, n) && !(isKey && s.toLowerCase() === n)) leaks.push({ at, why: 'local user or host name' });
   };
   const walk = (v, at) => {
     if (typeof v === 'string') check(v, at);
@@ -144,7 +161,18 @@ export function findLeaks(record, { names, maxString = MAX_STRING } = {}) {
  * Machine-derived names that are ordinary words in source text (CI accounts and
  * hosts). The tree scan skips them; the record check does not.
  */
-export const GENERIC_MACHINE_NAMES = ['runner', 'ubuntu', 'root', 'user', 'admin', 'localhost', 'docker', 'vagrant', 'codespace', 'node'];
+export const GENERIC_MACHINE_NAMES = [
+  'runner',
+  'ubuntu',
+  'root',
+  'user',
+  'admin',
+  'localhost',
+  'docker',
+  'vagrant',
+  'codespace',
+  'node',
+];
 
 /** Synthetic values the tracked tree may hold: test fixtures, upstream test data, examples. */
 export const SYNTHETIC = {
@@ -164,21 +192,27 @@ export function lineLeaks(line, { names } = {}) {
   const { explicit, machine } = nameSets(names);
   const why = new Set();
   for (const [w, re] of KEY_PATTERNS) if (re.test(line)) why.add(w);
-  for (const m of line.matchAll(/(?:\/var)?\/home\/([A-Za-z0-9._-]+)|\/Users\/([A-Za-z0-9._-]+)|[A-Za-z]:\\Users\\([A-Za-z0-9._-]*)/g)) {
+  for (const m of line.matchAll(
+    /(?:\/var)?\/home\/([A-Za-z0-9._-]+)|\/Users\/([A-Za-z0-9._-]+)|[A-Za-z]:\\Users\\([A-Za-z0-9._-]*)/g,
+  )) {
     const user = (m[1] ?? m[2] ?? m[3] ?? '').toLowerCase();
     if (!SYNTHETIC.homeUsers.includes(user)) why.add('home path');
   }
-  for (const m of line.matchAll(g(EMAIL[1]))) if (!SYNTHETIC.emailDomain.test(m[0].split('@')[1])) why.add('e-mail address');
+  for (const m of line.matchAll(g(EMAIL[1])))
+    if (!SYNTHETIC.emailDomain.test(m[0].split('@')[1])) why.add('e-mail address');
   if (SSH_TARGET[1].test(line)) why.add(SSH_TARGET[0]);
   for (const m of line.matchAll(g(UUID[1]))) if (!SYNTHETIC.uuids.includes(m[0].toLowerCase())) why.add('UUID');
   for (const n of explicit) if (hasExplicitName(line, n)) why.add('private name');
-  for (const n of machine) if (!GENERIC_MACHINE_NAMES.includes(n) && hasNameToken(line, n)) why.add('local user or host name');
+  for (const n of machine)
+    if (!GENERIC_MACHINE_NAMES.includes(n) && hasNameToken(line, n)) why.add('local user or host name');
   return [...why];
 }
 
 /** Every leak in a text, as { line, why } (1-based lines). */
 export function scanText(text, opts = {}) {
   const out = [];
-  text.split('\n').forEach((l, i) => { for (const why of lineLeaks(l, opts)) out.push({ line: i + 1, why }); });
+  text.split('\n').forEach((l, i) => {
+    for (const why of lineLeaks(l, opts)) out.push({ line: i + 1, why });
+  });
   return out;
 }

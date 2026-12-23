@@ -26,15 +26,25 @@ import { cleanEnv, parseArgs } from '../lib/util.mjs';
 
 const a = parseArgs(process.argv.slice(2), { keep: 'bool', force: 'bool' });
 if (!a.arm || !a.fixture || !a['run-id']) {
-  console.error('usage: run-pi-cell.mjs --arm <pi arm> --fixture <id> --run-id <id> [--arms-file arms.json] [--out results.jsonl] [--timeout sec] [--faux script.json] [--keep] [--force]');
+  console.error(
+    'usage: run-pi-cell.mjs --arm <pi arm> --fixture <id> --run-id <id> [--arms-file arms.json] [--out results.jsonl] [--timeout sec] [--faux script.json] [--keep] [--force]',
+  );
   process.exit(64);
 }
 // Named in the environment so setup-run and grading (child process and library) see the same arms.
 if (a['arms-file']) process.env[ARMS_FILE_ENV] = resolve(a['arms-file']);
 let cfg;
-try { cfg = loadArms(); } catch (e) { console.error(`arms: ${e.message}`); process.exit(64); }
+try {
+  cfg = loadArms();
+} catch (e) {
+  console.error(`arms: ${e.message}`);
+  process.exit(64);
+}
 const arm = cfg.arms.find((x) => x.id === a.arm);
-if (!arm || arm.harness !== 'pi') { console.error(`not a Pi arm: ${a.arm}`); process.exit(64); }
+if (!arm || arm.harness !== 'pi') {
+  console.error(`not a Pi arm: ${a.arm}`);
+  process.exit(64);
+}
 const faux = a.faux ? resolve(a.faux) : null;
 const pi = a.pi ?? 'pi';
 const home = evalsHome();
@@ -48,15 +58,29 @@ try {
   if (!faux) requireSearchTools();
   agent = preparePiAgent({ home, cfg, arm, faux: !!faux, pi });
 } catch (e) {
-  if (e instanceof NotRunnable) { console.error(e.message); process.exit(3); }
+  if (e instanceof NotRunnable) {
+    console.error(e.message);
+    process.exit(3);
+  }
   throw e;
 }
 
 // 2. Fresh run directory and the exact message, as setup-run prints it.
-const setupArgs = [join(EVALS_ROOT, 'scripts', 'setup-run.mjs'), '--fixture', a.fixture, '--run-id', a['run-id'], '--arm', a.arm];
+const setupArgs = [
+  join(EVALS_ROOT, 'scripts', 'setup-run.mjs'),
+  '--fixture',
+  a.fixture,
+  '--run-id',
+  a['run-id'],
+  '--arm',
+  a.arm,
+];
 if (a.force) setupArgs.push('--force');
 const setup = spawnSync(process.execPath, setupArgs, { encoding: 'utf8', env: cleanEnv() });
-if (setup.status !== 0) { console.error(setup.stderr.trim()); process.exit(3); }
+if (setup.status !== 0) {
+  console.error(setup.stderr.trim());
+  process.exit(3);
+}
 const printed = JSON.parse(setup.stdout);
 const p = runPaths(a['run-id']);
 const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
@@ -64,18 +88,39 @@ const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
 // 3-4. Run Pi headless in the run directory; normalise its telemetry.
 log(`${a['run-id']}: ${a.arm} on ${a.fixture}${faux ? ' (faux provider)' : ''}`);
 const { run, usage, events, runner, telemetryText } = await runPiSession({
-  cfg, arm, agent, manifest, message: printed.message, pathPrepend: printed.pathPrepend,
-  outDir: p.outDir, faux, pi, timeoutSec: Number(a.timeout ?? 1800), promptTexts, log,
+  cfg,
+  arm,
+  agent,
+  manifest,
+  message: printed.message,
+  pathPrepend: printed.pathPrepend,
+  outDir: p.outDir,
+  faux,
+  pi,
+  timeoutSec: Number(a.timeout ?? 1800),
+  promptTexts,
+  log,
 });
 
 // 5. Grade, record, archive.
 const record = await gradeRun({
-  manifest, finalText: run.final_text, events, usage, arm: a.arm, armDef: arm,
-  rep: a.rep ? Number(a.rep) : 1, timing: { started_at: run.started_at, ended_at: run.ended_at },
+  manifest,
+  finalText: run.final_text,
+  events,
+  usage,
+  arm: a.arm,
+  armDef: arm,
+  rep: a.rep ? Number(a.rep) : 1,
+  timing: { started_at: run.started_at, ended_at: run.ended_at },
 });
 record.runner = runner;
 // A faux run skips the rg/fd check, so it carries no environment label.
-record.variant = piVariant({ arm, settings: agent.extension, telemetryText, envVersion: faux ? null : (cfg.pi?.env_version ?? null) });
+record.variant = piVariant({
+  arm,
+  settings: agent.extension,
+  telemetryText,
+  envVersion: faux ? null : (cfg.pi?.env_version ?? null),
+});
 // This repository's and the extension's commits and the extension's prompt hashes, as they are now.
 record.versions = runVersions({ harness: 'pi', pi });
 mkdirSync(dirname(out), { recursive: true });
@@ -88,6 +133,8 @@ const tok = (k) => {
   const rows = record.usage?.by_model_phase ?? [];
   return rows.some((r) => r[k] != null) ? rows.reduce((s, r) => s + (r[k] ?? 0), 0) : '-';
 };
-log(`${record.run_id}: ${record.pass ? 'PASS' : 'FAIL'}${failed.length ? ` (${failed.join(', ')})` : ''}; exit ${run.exit}; ${Math.round((record.wall_clock_ms ?? 0) / 1000)}s; tokens in ${tok('uncached_input')} cr ${tok('cache_read')} cw ${tok('cache_write')} out ${tok('output')}; est $${record.usage?.cost_usd_est ?? '?'}`);
+log(
+  `${record.run_id}: ${record.pass ? 'PASS' : 'FAIL'}${failed.length ? ` (${failed.join(', ')})` : ''}; exit ${run.exit}; ${Math.round((record.wall_clock_ms ?? 0) / 1000)}s; tokens in ${tok('uncached_input')} cr ${tok('cache_read')} cw ${tok('cache_write')} out ${tok('output')}; est $${record.usage?.cost_usd_est ?? '?'}`,
+);
 log(`record appended to ${out}`);
 process.exit(run.exit === 'done' ? 0 : 2);

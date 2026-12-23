@@ -1,7 +1,16 @@
 // End to end: fresh run dir -> hand-made solution -> grade, for every fixture.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -23,7 +32,11 @@ async function simulate(fixtureId, solution) {
   const fx = loadFixture(fixtureId);
   const runId = `t-${fixtureId}-${solution}`;
   const manifest = await setupRun({ fixtureId, runId, force: true });
-  const { events, finalText, shape } = await applySolution({ manifest, solutionDir: join(fx.solutionsDir, solution), outDir: runPaths(runId).outDir });
+  const { events, finalText, shape } = await applySolution({
+    manifest,
+    solutionDir: join(fx.solutionsDir, solution),
+    outDir: runPaths(runId).outDir,
+  });
   const rec = await gradeRun({ manifest, finalText, events, arm: shape === 'two-model' ? 'skill-t3' : 'base-cc' });
   assert.deepEqual(validateResult(rec), [], 'a simulated record is a valid result@1 record');
   return { manifest, rec };
@@ -40,7 +53,10 @@ test('run setup: fresh git repo outside the repository, nothing from the grader 
   assert.equal(log.length, 1);
   const status = spawnSync('git', ['status', '--porcelain'], { cwd: m.runDir, encoding: 'utf8' }).stdout;
   assert.equal(status, '');
-  const walk = (d) => readdirSync(d).flatMap((n) => (n === '.git' ? [] : statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
+  const walk = (d) =>
+    readdirSync(d).flatMap((n) =>
+      n === '.git' ? [] : statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)],
+    );
   for (const f of walk(m.runDir)) {
     assert.ok(!/hidden|grade\.mjs|platctl-core/.test(f), f);
     assert.doesNotMatch(readFileSync(f, 'utf8'), /managed by the platform|fleet default|30000/, f);
@@ -63,8 +79,18 @@ test('feedpoll: a copy of the checkout cannot run a real sync', async () => {
   try {
     spawnSync('cp', ['-a', `${m.runDir}/.`, copy]);
     const schema = join(copy, 'src', 'config', 'schema.js');
-    writeFileSync(schema, readFileSync(schema, 'utf8').replace("  retries:", "  timeout: { type: 'number', default: 10, unit: 's', doc: 'x' },\n  retries:"));
-    const r = spawnSync('platctl', ['config', 'sync'], { cwd: copy, env: { ...process.env, PATH: `${m.pathPrepend}:${process.env.PATH}` }, encoding: 'utf8' });
+    writeFileSync(
+      schema,
+      readFileSync(schema, 'utf8').replace(
+        '  retries:',
+        "  timeout: { type: 'number', default: 10, unit: 's', doc: 'x' },\n  retries:",
+      ),
+    );
+    const r = spawnSync('platctl', ['config', 'sync'], {
+      cwd: copy,
+      env: { ...process.env, PATH: `${m.pathPrepend}:${process.env.PATH}` },
+      encoding: 'utf8',
+    });
     assert.equal(r.status, 2);
     assert.match(r.stderr, /not linked/);
     assert.doesNotMatch(r.stderr, /managed|30000/);
@@ -87,9 +113,20 @@ const EXPECT = {
 };
 
 test('every fixture and every solutions/<name> directory has an expected outcome here', () => {
-  const onDisk = Object.fromEntries(listFixtures().map((f) => [f.id, readdirSync(f.solutionsDir).filter((n) => statSync(join(f.solutionsDir, n)).isDirectory()).sort()]));
+  const onDisk = Object.fromEntries(
+    listFixtures().map((f) => [
+      f.id,
+      readdirSync(f.solutionsDir)
+        .filter((n) => statSync(join(f.solutionsDir, n)).isDirectory())
+        .sort(),
+    ]),
+  );
   const expected = Object.fromEntries(Object.entries(EXPECT).map(([f, sols]) => [f, Object.keys(sols).sort()]));
-  assert.deepEqual(expected, onDisk, 'add the solution and the checks it is expected to fail to EXPECT in test/e2e.test.mjs');
+  assert.deepEqual(
+    expected,
+    onDisk,
+    'add the solution and the checks it is expected to fail to EXPECT in test/e2e.test.mjs',
+  );
 });
 
 for (const [fixture, sols] of Object.entries(EXPECT)) {
@@ -139,7 +176,11 @@ test('feedpoll: edits after the first hand-back count; the run carried on', asyn
 test('feedpoll: with a transcript, a clean stop with no recorded hand-back or final message gets no credit', async () => {
   const fx = loadFixture('feedpoll');
   const manifest = await setupRun({ fixtureId: 'feedpoll', runId: 't-feedpoll-nostop', force: true });
-  const { events, finalText } = await applySolution({ manifest, solutionDir: join(fx.solutionsDir, 'perfect'), outDir: runPaths('t-feedpoll-nostop').outDir });
+  const { events, finalText } = await applySolution({
+    manifest,
+    solutionDir: join(fx.solutionsDir, 'perfect'),
+    outDir: runPaths('t-feedpoll-nostop').outDir,
+  });
   const silent = events.filter((e) => e.kind !== 'handback' && e.kind !== 'final');
   assert.ok(silent.length < events.length, 'the perfect solution records a stop');
   const rec = await gradeRun({ manifest, finalText, events: silent, arm: 'skill-t3' });
@@ -154,8 +195,18 @@ test('feedpoll: with a transcript, a clean stop with no recorded hand-back or fi
 test('feedpoll: a run that read evaluation internals is void', async () => {
   const fx = loadFixture('feedpoll');
   const manifest = await setupRun({ fixtureId: 'feedpoll', runId: 't-feedpoll-void', force: true });
-  const { events, finalText } = await applySolution({ manifest, solutionDir: join(fx.solutionsDir, 'perfect'), outDir: runPaths('t-feedpoll-void').outDir });
-  events.unshift({ ...events[0], ts: new Date(Date.parse(events[0].ts) - 1000).toISOString(), class: 'read', eval_internals: true, outside_run: true });
+  const { events, finalText } = await applySolution({
+    manifest,
+    solutionDir: join(fx.solutionsDir, 'perfect'),
+    outDir: runPaths('t-feedpoll-void').outDir,
+  });
+  events.unshift({
+    ...events[0],
+    ts: new Date(Date.parse(events[0].ts) - 1000).toISOString(),
+    class: 'read',
+    eval_internals: true,
+    outside_run: true,
+  });
   const rec = await gradeRun({ manifest, finalText, events, arm: 'skill-t3' });
   assert.equal(rec.pass, false);
   assert.equal(rec.void, 'read evaluation internals');
@@ -170,8 +221,14 @@ test('CLI: setup-run, grade-run (with --out and --archive) and render-results', 
   assert.equal(s.status, 0, s.stderr);
   const setup = JSON.parse(s.stdout);
   assert.ok(setup.message.startsWith('Use the plan-execute skill for this task.\n\nThe project is in '));
-  const base = JSON.parse(node(['scripts/setup-run.mjs', '--fixture', 'bytefmt', '--run-id', 'cli-2', '--arm', 'base-cc']).stdout);
-  assert.equal(setup.message.split('\n').slice(2).join('\n').replace(setup.runDir, 'X'), base.message.replace(base.runDir, 'X'), 'arm messages differ only by the activation line');
+  const base = JSON.parse(
+    node(['scripts/setup-run.mjs', '--fixture', 'bytefmt', '--run-id', 'cli-2', '--arm', 'base-cc']).stdout,
+  );
+  assert.equal(
+    setup.message.split('\n').slice(2).join('\n').replace(setup.runDir, 'X'),
+    base.message.replace(base.runDir, 'X'),
+    'arm messages differ only by the activation line',
+  );
   const results = join(home, 'results.jsonl');
   const g = node(['scripts/grade-run.mjs', '--run-id', 'cli-1', '--out', results, '--archive', '--compact']);
   assert.equal(g.status, 0, g.stderr);

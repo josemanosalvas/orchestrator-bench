@@ -1,10 +1,29 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { BASELINE_SCAFFOLD, configurationIdentity, configurationOf, configurationSlug, loadDefinitions, promptHashes } from './configurations.mjs';
+import {
+  BASELINE_SCAFFOLD,
+  configurationIdentity,
+  configurationOf,
+  configurationSlug,
+  loadDefinitions,
+  promptHashes,
+} from './configurations.mjs';
 import { judgedSummary, loadJudging, perTask, preferencesFor, primaryUnit, scoresFor } from './judged.mjs';
 import {
-  EXCLUDED, REBENCH_HARD17, REBENCH_VARYING14, SUITES, configKeyOf, isEmptyPatch, isError, isResolved, isTimeout, planOf, readRows, selectSuite, taskOf,
+  EXCLUDED,
+  REBENCH_HARD17,
+  REBENCH_VARYING14,
+  SUITES,
+  configKeyOf,
+  isEmptyPatch,
+  isError,
+  isResolved,
+  isTimeout,
+  planOf,
+  readRows,
+  selectSuite,
+  taskOf,
 } from './selection.mjs';
 import { mean, median, pairedDiff, preference, resolvedRate, round, sum } from './stats.mjs';
 import { recordVersions } from '../../harness/swebench/versions.mjs';
@@ -21,12 +40,16 @@ const PRICE_FILES = ['harness/config/prices.json', 'harness/swebench/prices.json
 function rebenchSubset(name, spec) {
   return (rows) => ({
     task_source: {
-      benchmark: 'SWE-rebench', repository: 'swe-rebench-leaderboard, as downloaded through Harbor', version: null,
-      version_note: 'the download carries no version; records have benchmark.commit null', records_label: labels(rows),
+      benchmark: 'SWE-rebench',
+      repository: 'swe-rebench-leaderboard, as downloaded through Harbor',
+      version: null,
+      version_note: 'the download carries no version; records have benchmark.commit null',
+      records_label: labels(rows),
       subset: `post-hoc ${name} subset: ${spec.selection} (${spec.tasksFile})`,
     },
     tasks_in_suite: setFileAt(spec.tasksFile).tasks.length,
-    grading: 'Patch replay in the task image with the task\'s tests, as for SWE-bench Pro. Resolved: reward 1 and not void.',
+    grading:
+      "Patch replay in the task image with the task's tests, as for SWE-bench Pro. Resolved: reward 1 and not void.",
   });
 }
 
@@ -34,52 +57,77 @@ function rebenchSubset(name, spec) {
 const SUITE_INFO = {
   'swebench-pro-hard51': (rows) => ({
     task_source: {
-      benchmark: 'SWE-bench Pro V2', repository: 'https://github.com/scaleapi/SWE-bench_Pro-os',
-      version: manifestFor('swebench-pro-hard51').source.commit, subset: `HARD-51: the upstream list ${manifestFor('swebench-pro-hard51').source.list}, copied to tasks/sets/hard-51.json`,
+      benchmark: 'SWE-bench Pro V2',
+      repository: 'https://github.com/scaleapi/SWE-bench_Pro-os',
+      version: manifestFor('swebench-pro-hard51').source.commit,
+      subset: `HARD-51: the upstream list ${manifestFor('swebench-pro-hard51').source.list}, copied to tasks/sets/hard-51.json`,
       records_label: labels(rows),
     },
     tasks_in_suite: manifestFor('swebench-pro-hard51').tasks.length,
-    grading: 'Patch replay: the run\'s patch is applied to a fresh container of the task image and the task\'s own tests/test.sh runs unchanged (local Docker, not Modal). Resolved: reward 1 and not void. harness/swebench/README.md lists the differences from the benchmark\'s locked protocol.',
+    grading:
+      "Patch replay: the run's patch is applied to a fresh container of the task image and the task's own tests/test.sh runs unchanged (local Docker, not Modal). Resolved: reward 1 and not void. harness/swebench/README.md lists the differences from the benchmark's locked protocol.",
   }),
   'swe-rebench': (rows) => ({
     task_source: {
-      benchmark: 'SWE-rebench', repository: 'swe-rebench-leaderboard, as downloaded through Harbor',
-      version: null, version_note: 'the download carries no version; records have benchmark.commit null', records_label: labels(rows),
+      benchmark: 'SWE-rebench',
+      repository: 'swe-rebench-leaderboard, as downloaded through Harbor',
+      version: null,
+      version_note: 'the download carries no version; records have benchmark.commit null',
+      records_label: labels(rows),
     },
     tasks_in_suite: manifestFor('swe-rebench').tasks.length,
-    grading: 'Patch replay in the task image with the task\'s tests, as for SWE-bench Pro. Resolved: reward 1 and not void.',
+    grading:
+      "Patch replay in the task image with the task's tests, as for SWE-bench Pro. Resolved: reward 1 and not void.",
   }),
   'swe-rebench-hard17': rebenchSubset('hard', REBENCH_HARD17),
   'swe-rebench-varying14': rebenchSubset('varying', REBENCH_VARYING14),
   long: (rows) => ({
     task_source: {
-      benchmark: 'orchestrator-bench long tasks (this repository, tasks/long/)', repository: 'tasks/long/', version: commits(rows),
-      version_note: 'benchmark.commit of the records: the long-tasks repository the tasks were written in', records_label: labels(rows),
+      benchmark: 'orchestrator-bench long tasks (this repository, tasks/long/)',
+      repository: 'tasks/long/',
+      version: commits(rows),
+      version_note: 'benchmark.commit of the records: the long-tasks repository the tasks were written in',
+      records_label: labels(rows),
       environment: 'each task runs in a SWE-bench Pro V2 task image (task.toml)',
     },
     tasks_in_suite: new Set(rows.map(taskOf)).size,
-    grading: 'Patch replay in the task image with the task\'s own tests (tasks/long/<task>/tests). Resolved: reward 1 and not void.',
+    grading:
+      "Patch replay in the task image with the task's own tests (tasks/long/<task>/tests). Resolved: reward 1 and not void.",
   }),
   session: (rows) => ({
     task_source: {
-      benchmark: 'orchestrator-bench vague requests and scripted sessions (this repository, tasks/session/)', repository: 'tasks/session/', version: commits(rows),
-      version_note: 'benchmark.commit of the records', records_label: labels(rows),
+      benchmark: 'orchestrator-bench vague requests and scripted sessions (this repository, tasks/session/)',
+      repository: 'tasks/session/',
+      version: commits(rows),
+      version_note: 'benchmark.commit of the records',
+      records_label: labels(rows),
     },
     tasks_in_suite: new Set(rows.map(taskOf)).size,
-    grading: 'End-state grade after the last scripted user turn: the task\'s hidden checks (tasks/session/<task>/tests). Resolved: final reward 1 and not void.',
+    grading:
+      "End-state grade after the last scripted user turn: the task's hidden checks (tasks/session/<task>/tests). Resolved: final reward 1 and not void.",
   }),
   programbench: (rows) => ({
     task_source: {
-      benchmark: 'ProgramBench', repository: 'https://github.com/facebookresearch/ProgramBench', version: commits(rows),
-      image_tag: [...new Set(rows.map((r) => r.benchmark?.image_tag))].join(', '), records_label: labels(rows),
+      benchmark: 'ProgramBench',
+      repository: 'https://github.com/facebookresearch/ProgramBench',
+      version: commits(rows),
+      image_tag: [...new Set(rows.map((r) => r.benchmark?.image_tag))].join(', '),
+      records_label: labels(rows),
     },
     tasks_in_suite: new Set(rows.map(taskOf)).size,
-    grading: 'programbench eval on the submitted tree: score is the share of hidden tests passed. Resolved: every hidden test passed (score 1) and not void. harness/programbench/README.md lists the differences from the baseline.',
+    grading:
+      'programbench eval on the submitted tree: score is the share of hidden tests passed. Resolved: every hidden test passed (score 1) and not void. harness/programbench/README.md lists the differences from the baseline.',
   }),
   fixtures: (rows) => ({
-    task_source: { benchmark: 'orchestrator-bench fixtures (this repository, tasks/fixtures/)', repository: 'tasks/fixtures/', version: null, version_note: 'see docs/reports/2026-11-29-fixture-study/' },
+    task_source: {
+      benchmark: 'orchestrator-bench fixtures (this repository, tasks/fixtures/)',
+      repository: 'tasks/fixtures/',
+      version: null,
+      version_note: 'see docs/reports/2026-11-29-fixture-study/',
+    },
     tasks_in_suite: new Set(rows.map(taskOf)).size,
-    grading: 'harness/lib/grade.mjs: a run passes when every primary check of its fixture passes (answer, scope, tests, protocol rules). Void: the run read evaluation internals.',
+    grading:
+      'harness/lib/grade.mjs: a run passes when every primary check of its fixture passes (answer, scope, tests, protocol rules). Void: the run read evaluation internals.',
   }),
 };
 
@@ -115,12 +163,20 @@ export function harnessVersions(rows) {
   const harnessOf = (r) => recordVersions(r)?.harness ?? null;
   const dirty = rows.filter((r) => harnessOf(r)?.dirty === true).length;
   const noVersions = rows.filter((r) => !harnessOf(r)?.commit).length;
-  const repoCommits = counts(rows.filter((r) => harnessOf(r)?.commit).map((r) => harnessOf(r).commit)).map(([commit, n]) => ({
-    commit, runs: n, dirty_runs: rows.filter((r) => harnessOf(r)?.commit === commit && harnessOf(r).dirty === true).length,
-  }));
+  const repoCommits = counts(rows.filter((r) => harnessOf(r)?.commit).map((r) => harnessOf(r).commit)).map(
+    ([commit, n]) => ({
+      commit,
+      runs: n,
+      dirty_runs: rows.filter((r) => harnessOf(r)?.commit === commit && harnessOf(r).dirty === true).length,
+    }),
+  );
   const split = rows.filter((r) => recordVersions(r)?.layout === 'split');
   const extensionCommits = counts(split.map((r) => recordVersions(r).extension?.commit ?? null)).map(([commit, n]) => ({
-    commit, runs: n, dirty_runs: split.filter((r) => recordVersions(r).extension?.commit === commit && recordVersions(r).extension.dirty === true).length,
+    commit,
+    runs: n,
+    dirty_runs: split.filter(
+      (r) => recordVersions(r).extension?.commit === commit && recordVersions(r).extension.dirty === true,
+    ).length,
   }));
   return { dirty, noVersions, repoCommits, split, extensionCommits };
 }
@@ -132,25 +188,45 @@ export function harnessVersions(rows) {
 function batchInfo(b) {
   const starts = b.rows.map((r) => r.started_at).sort();
   return {
-    arm: b.configuration.arm, defined_in: b.configuration.defined_in, runs: b.rows.length, trials_per_task: b.stats.trials_per_task,
-    first_run: ymd(starts[0]), last_run: b.date, machines: [...new Set(b.rows.map((r) => r.provenance?.machine).filter(Boolean))].sort(),
+    arm: b.configuration.arm,
+    defined_in: b.configuration.defined_in,
+    runs: b.rows.length,
+    trials_per_task: b.stats.trials_per_task,
+    first_run: ymd(starts[0]),
+    last_run: b.date,
+    machines: [...new Set(b.rows.map((r) => r.provenance?.machine).filter(Boolean))].sort(),
     plan: planOf(b.configuration.arm)?.plan ?? null,
-    extension_commits: counts(b.rows.map((r) => recordVersions(r)?.extension?.commit).filter(Boolean)).map(([commit]) => commit),
-    ...(b.configuration.scaffold === 'pi-plan-execute' ? { prompt_sha256: { planner: promptHashes(b.rows, 'planner'), executor: promptHashes(b.rows, 'executor') } } : {}),
+    extension_commits: counts(b.rows.map((r) => recordVersions(r)?.extension?.commit).filter(Boolean)).map(
+      ([commit]) => commit,
+    ),
+    ...(b.configuration.scaffold === 'pi-plan-execute'
+      ? { prompt_sha256: { planner: promptHashes(b.rows, 'planner'), executor: promptHashes(b.rows, 'executor') } }
+      : {}),
   };
 }
 
 /** The roles whose prompt is not worded the same in every batch that records its hash. */
-export const rewordedPrompts = (infos) => ['planner', 'executor'].filter((role) => new Set(infos.map((b) => (b.prompt_sha256?.[role] ?? []).join(' ')).filter(Boolean)).size > 1);
+export const rewordedPrompts = (infos) =>
+  ['planner', 'executor'].filter(
+    (role) => new Set(infos.map((b) => (b.prompt_sha256?.[role] ?? []).join(' ')).filter(Boolean)).size > 1,
+  );
 
 function batchesFlag(infos, batches) {
   const reworded = rewordedPrompts(infos);
-  const wording = reworded.length ? `, with the ${reworded.join(' and ')} prompt${reworded.length > 1 ? 's' : ''} worded differently` : '';
+  const wording = reworded.length
+    ? `, with the ${reworded.join(' and ')} prompt${reworded.length > 1 ? 's' : ''} worded differently`
+    : '';
   const commits = infos.map((b) => b.extension_commits.join(' '));
-  const one = (b) => `${b.runs} of ${b.arm} (${b.first_run === b.last_run ? b.first_run : `${b.first_run} to ${b.last_run}`}${b.machines.length ? `, machine ${b.machines.join(' and ')}` : ''}${b.extension_commits.length ? `, extension ${b.extension_commits.map((c) => c.slice(0, 7)).join(' and ')}` : ''})`;
+  const one = (b) =>
+    `${b.runs} of ${b.arm} (${b.first_run === b.last_run ? b.first_run : `${b.first_run} to ${b.last_run}`}${b.machines.length ? `, machine ${b.machines.join(' and ')}` : ''}${b.extension_commits.length ? `, extension ${b.extension_commits.map((c) => c.slice(0, 7)).join(' and ')}` : ''})`;
   const judged = batches.filter((b) => b.stats.judged).map((b) => b.configuration.arm);
-  const scores = judged.length && judged.length < batches.length ? `; judge scores from ${judged.join(' and ')} only` : '';
-  return { code: 'batches', short: `${infos.length} batches${reworded.length ? ' · prompt wording differs' : ''}`, text: `pools ${infos.length} batches${new Set(commits).size > 1 ? ' on different extension commits' : ''}${wording}: ${infos.map(one).join('; ')}${scores}` };
+  const scores =
+    judged.length && judged.length < batches.length ? `; judge scores from ${judged.join(' and ')} only` : '';
+  return {
+    code: 'batches',
+    short: `${infos.length} batches${reworded.length ? ' · prompt wording differs' : ''}`,
+    text: `pools ${infos.length} batches${new Set(commits).size > 1 ? ' on different extension commits' : ''}${wording}: ${infos.map(one).join('; ')}${scores}`,
+  };
 }
 
 /**
@@ -167,22 +243,38 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
   const configuration = configurationOf({ key, arm, rows, defs: ctx.defs, cfg: ctx.cfg, session });
   const infos = batches?.map(batchInfo);
   if (infos) configuration.arms = infos.map((b) => ({ arm: b.arm, defined_in: b.defined_in }));
-  const date = ymd(rows.map((r) => r.ended_at ?? r.graded_at).sort().at(-1));
+  const date = ymd(
+    rows
+      .map((r) => r.ended_at ?? r.graded_at)
+      .sort()
+      .at(-1),
+  );
   const id = `${date.replace(/-/g, '')}_${configurationSlug(configuration)}`;
 
   const tasks = new Map();
   for (const r of rows) {
     const t = taskOf(r);
     if (!tasks.has(t)) tasks.set(t, { task: t, trials: 0, resolved: 0, run_ids: [] });
-    const o = tasks.get(t); o.trials++; o.run_ids.push(r.run_id); if (isResolved(suite, r)) o.resolved++;
+    const o = tasks.get(t);
+    o.trials++;
+    o.run_ids.push(r.run_id);
+    if (isResolved(suite, r)) o.resolved++;
   }
   const perTask = [...tasks.values()].sort((a, b) => a.task.localeCompare(b.task, 'en'));
   const trials = perTask.map((t) => t.trials);
   const rate = resolvedRate(perTask, `${suite.id}/${key}/resolved`);
   const costs = rows.map((r) => r.usage?.cost_usd_est).filter((x) => x != null);
   const assumedRuns = rows.filter((r) => (r.usage?.by_model_phase ?? []).some((m) => m.price_assumed));
-  const aliases = [...new Set(assumedRuns.flatMap((r) => r.usage.by_model_phase.filter((m) => m.price_assumed).map((m) => `${m.model} priced as ${m.price_key}`)))].sort();
-  const basisMissing = [...new Set(rows.flatMap((r) => (r.usage?.by_model_phase ?? []).flatMap((m) => m.cost_basis_missing ?? [])))].sort();
+  const aliases = [
+    ...new Set(
+      assumedRuns.flatMap((r) =>
+        r.usage.by_model_phase.filter((m) => m.price_assumed).map((m) => `${m.model} priced as ${m.price_key}`),
+      ),
+    ),
+  ].sort();
+  const basisMissing = [
+    ...new Set(rows.flatMap((r) => (r.usage?.by_model_phase ?? []).flatMap((m) => m.cost_basis_missing ?? []))),
+  ].sort();
   const tables = counts(rows.map((r) => r.usage?.price_table ?? null));
   const { dirty, noVersions, repoCommits, split, extensionCommits } = harnessVersions(rows);
   const programs = {};
@@ -208,40 +300,122 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
   const flags = [];
   const minTrials = Math.min(...trials);
   const maxTrials = Math.max(...trials);
-  if (minTrials < MIN_TRIALS) flags.push({ code: 'trials', short: `${minTrials === maxTrials ? minTrials : `${minTrials}–${maxTrials}`} trial${maxTrials > 1 ? 's' : ''}/task`, text: minTrials === maxTrials ? `fewer than ${MIN_TRIALS} trials per task: ${trials[0]} on every task` : `fewer than ${MIN_TRIALS} trials per task: ${minTrials} to ${maxTrials} (median ${median(trials)})` });
-  if (minTrials !== maxTrials) flags.push({ code: 'unequal-trials', short: 'unequal trials', text: `tasks have different numbers of counted runs (${minTrials} to ${maxTrials}), so the run-level rate weights some tasks more than others; the task-averaged rate is ${pct(rate.macro.value)}` });
-  if (perTask.length < SMALL_TASKS) flags.push({ code: 'tasks', short: `${perTask.length} task${perTask.length === 1 ? '' : 's'}`, text: `${perTask.length} task${perTask.length === 1 ? '' : 's'} (fewer than ${SMALL_TASKS})` });
+  if (minTrials < MIN_TRIALS)
+    flags.push({
+      code: 'trials',
+      short: `${minTrials === maxTrials ? minTrials : `${minTrials}–${maxTrials}`} trial${maxTrials > 1 ? 's' : ''}/task`,
+      text:
+        minTrials === maxTrials
+          ? `fewer than ${MIN_TRIALS} trials per task: ${trials[0]} on every task`
+          : `fewer than ${MIN_TRIALS} trials per task: ${minTrials} to ${maxTrials} (median ${median(trials)})`,
+    });
+  if (minTrials !== maxTrials)
+    flags.push({
+      code: 'unequal-trials',
+      short: 'unequal trials',
+      text: `tasks have different numbers of counted runs (${minTrials} to ${maxTrials}), so the run-level rate weights some tasks more than others; the task-averaged rate is ${pct(rate.macro.value)}`,
+    });
+  if (perTask.length < SMALL_TASKS)
+    flags.push({
+      code: 'tasks',
+      short: `${perTask.length} task${perTask.length === 1 ? '' : 's'}`,
+      text: `${perTask.length} task${perTask.length === 1 ? '' : 's'} (fewer than ${SMALL_TASKS})`,
+    });
   if (infos) flags.push(batchesFlag(infos, batches));
-  if (dirty) flags.push({ code: 'dirty', short: `dirty ${Math.round((dirty / rows.length) * 100)}%`, text: `${dirty} of ${rows.length} counted runs ran from a harness checkout with uncommitted changes (${split.length === 0 ? 'versions.repo.dirty' : split.length === rows.length ? 'versions.harness.dirty' : 'versions.repo.dirty or versions.harness.dirty'})` });
-  if (noVersions) flags.push({ code: 'no-commit', short: `${noVersions} runs no commit`, text: `${noVersions} of ${rows.length} counted runs record no harness commit (no versions.repo)` });
-  if (assumedRuns.length) flags.push({ code: 'price', short: 'price assumed', text: `price assumed for ${assumedRuns.length} of ${rows.length} runs (${aliases.join('; ')})${basisMissing.length ? `; not counted in the cost: ${basisMissing.join(', ')}` : ''}` });
+  if (dirty)
+    flags.push({
+      code: 'dirty',
+      short: `dirty ${Math.round((dirty / rows.length) * 100)}%`,
+      text: `${dirty} of ${rows.length} counted runs ran from a harness checkout with uncommitted changes (${split.length === 0 ? 'versions.repo.dirty' : split.length === rows.length ? 'versions.harness.dirty' : 'versions.repo.dirty or versions.harness.dirty'})`,
+    });
+  if (noVersions)
+    flags.push({
+      code: 'no-commit',
+      short: `${noVersions} runs no commit`,
+      text: `${noVersions} of ${rows.length} counted runs record no harness commit (no versions.repo)`,
+    });
+  if (assumedRuns.length)
+    flags.push({
+      code: 'price',
+      short: 'price assumed',
+      text: `price assumed for ${assumedRuns.length} of ${rows.length} runs (${aliases.join('; ')})${basisMissing.length ? `; not counted in the cost: ${basisMissing.join(', ')}` : ''}`,
+    });
   if (!judged) flags.push({ code: 'judged', short: 'not judged', text: 'no judge scores' });
-  else if (primary.sets < FEW_JUDGED_SETS) flags.push({ code: 'judged', short: `judged ${primary.sets} sets`, text: `judged on ${primary.sets} sets (fewer than ${FEW_JUDGED_SETS})` });
+  else if (primary.sets < FEW_JUDGED_SETS)
+    flags.push({
+      code: 'judged',
+      short: `judged ${primary.sets} sets`,
+      text: `judged on ${primary.sets} sets (fewer than ${FEW_JUDGED_SETS})`,
+    });
   for (const m of configuration.mismatches) flags.push({ code: 'mismatch', short: 'model/level mismatch', text: m });
-  if (configuration.inferred.length) flags.push({ code: 'inferred', short: 'inferred field', text: `inferred: ${configuration.inferred.map((i) => i.field).join(', ')}` });
+  if (configuration.inferred.length)
+    flags.push({
+      code: 'inferred',
+      short: 'inferred field',
+      text: `inferred: ${configuration.inferred.map((i) => i.field).join(', ')}`,
+    });
 
   const st = {
-    tasks: perTask.length, runs: rows.length,
+    tasks: perTask.length,
+    runs: rows.length,
     trials_per_task: { min: minTrials, median: median(trials), max: maxTrials },
     resolved_runs: rate.resolved,
     resolved_rate_runs: { value: rate.micro.value, ci95: rate.micro.ci ?? null, method: rate.micro.method },
     resolved_rate_tasks: { value: rate.macro.value, ci95: rate.macro.ci ?? null, method: rate.macro.method },
     cost_usd: {
-      mean_per_run: mean(costs), median_per_run: round(median(costs), 4), total: round(sum(costs), 2), runs_with_cost: costs.length,
+      mean_per_run: mean(costs),
+      median_per_run: round(median(costs), 4),
+      total: round(sum(costs), 2),
+      runs_with_cost: costs.length,
       price_tables: tables.map(([v, n]) => ({ version: v, file: ctx.prices.get(v) ?? null, runs: n })),
       price_assumed_runs: assumedRuns.length,
     },
-    wall_clock_s: { median: round(median(rows.map((r) => r.wall_clock_ms / 1000)), 1), mean: round(mean(rows.map((r) => r.wall_clock_ms / 1000)), 1) },
-    ...(suite.id === 'programbench' ? { score: { mean: mean(rows.map((r) => r.score)), definition: 'share of hidden tests passed, mean over counted runs' } } : {}),
-    judged: judged ? {
-      rule: 'median overall score across the valid judgements of each set, then the mean over sets',
-      primary: judged.primary, sets: primary.sets, mean: primary.mean,
-      units: judged.units.map((u) => ({ unit: u.unit, file: u.file, sets: u.sets, mean: u.mean, judges: u.judges, reference_fix_shown: u.reference_fix_shown })),
-    } : null,
+    wall_clock_s: {
+      median: round(median(rows.map((r) => r.wall_clock_ms / 1000)), 1),
+      mean: round(mean(rows.map((r) => r.wall_clock_ms / 1000)), 1),
+    },
+    ...(suite.id === 'programbench'
+      ? {
+          score: {
+            mean: mean(rows.map((r) => r.score)),
+            definition: 'share of hidden tests passed, mean over counted runs',
+          },
+        }
+      : {}),
+    judged: judged
+      ? {
+          rule: 'median overall score across the valid judgements of each set, then the mean over sets',
+          primary: judged.primary,
+          sets: primary.sets,
+          mean: primary.mean,
+          units: judged.units.map((u) => ({
+            unit: u.unit,
+            file: u.file,
+            sets: u.sets,
+            mean: u.mean,
+            judges: u.judges,
+            reference_fix_shown: u.reference_fix_shown,
+          })),
+        }
+      : null,
   };
   return {
-    suite: suite.id, id, dir: `experiments/${suite.id}/${id}`, date, key, configuration, rows, perTask, stats: st, flags,
-    allRows, voidRows, supRows, runIds, setAside, ...(batches ? { batches, batchInfo: infos } : {}),
+    suite: suite.id,
+    id,
+    dir: `experiments/${suite.id}/${id}`,
+    date,
+    key,
+    configuration,
+    rows,
+    perTask,
+    stats: st,
+    flags,
+    allRows,
+    voidRows,
+    supRows,
+    runIds,
+    setAside,
+    ...(batches ? { batches, batchInfo: infos } : {}),
     identity: configurationIdentity(configuration, { def: ctx.defs.get(arm).def, rows }),
     harness: { programs, repoCommits, dirty, noVersions, splitRuns: split.length, extensionCommits },
     price: { tables, assumedRuns: assumedRuns.length, aliases, basisMissing },
@@ -254,22 +428,45 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
  */
 function entriesOf(suite, keys, sel, ctx) {
   const by = new Map();
-  for (const e of keys.map((k) => entryOf(suite, [k], sel, ctx))) by.set(e.identity, [...(by.get(e.identity) ?? []), e]);
+  for (const e of keys.map((k) => entryOf(suite, [k], sel, ctx)))
+    by.set(e.identity, [...(by.get(e.identity) ?? []), e]);
   const started = (e) => e.rows.map((r) => r.started_at).sort()[0];
   return [...by.values()].map((batches) => {
     if (batches.length === 1) return batches[0];
     batches.sort((a, b) => a.date.localeCompare(b.date, 'en') || started(a).localeCompare(started(b), 'en'));
-    return entryOf(suite, batches.map((b) => b.key), sel, ctx, batches);
+    return entryOf(
+      suite,
+      batches.map((b) => b.key),
+      sel,
+      ctx,
+      batches,
+    );
   });
 }
 
 function nearMatches(entries, pair, role, scaffold) {
   const want = pair.configuration[role];
-  return entries.filter((e) => e.configuration.mode === 'single' && e.configuration.scaffold === scaffold && !e.configuration.scout
-    && sameSession(e, pair) && (e.configuration.planner.model === want.model ? e.configuration.planner.thinking !== want.thinking : scaffold !== 'pi'))
-    .map((e) => ({ entry: e.id, why: e.configuration.planner.model === want.model ? `same model at ${e.configuration.planner.thinking ?? 'an unset level'}, not ${want.thinking ?? 'the pair\'s level'}` : `another model (${e.configuration.planner.model}) in the same scaffold` }));
+  return entries
+    .filter(
+      (e) =>
+        e.configuration.mode === 'single' &&
+        e.configuration.scaffold === scaffold &&
+        !e.configuration.scout &&
+        sameSession(e, pair) &&
+        (e.configuration.planner.model === want.model
+          ? e.configuration.planner.thinking !== want.thinking
+          : scaffold !== 'pi'),
+    )
+    .map((e) => ({
+      entry: e.id,
+      why:
+        e.configuration.planner.model === want.model
+          ? `same model at ${e.configuration.planner.thinking ?? 'an unset level'}, not ${want.thinking ?? "the pair's level"}`
+          : `another model (${e.configuration.planner.model}) in the same scaffold`,
+    }));
 }
-const sameSession = (a, b) => JSON.stringify(a.configuration.session ?? null) === JSON.stringify(b.configuration.session ?? null);
+const sameSession = (a, b) =>
+  JSON.stringify(a.configuration.session ?? null) === JSON.stringify(b.configuration.session ?? null);
 
 /**
  * Differences in conditions between a pair and its baseline that the model
@@ -278,20 +475,37 @@ const sameSession = (a, b) => JSON.stringify(a.configuration.session ?? null) ==
  * and judged units beyond the one shown.
  */
 function conditionNotes(pair, b, units) {
-  const P = pair.configuration; const B = b.configuration;
+  const P = pair.configuration;
+  const B = b.configuration;
   const notes = [];
   // Pi baselines run the same program with the extension loaded and its loop off; any other baseline lacks the pair's addition.
-  if (!(P.scaffold === 'pi-plan-execute' && B.scaffold === 'pi')) notes.push(`scaffolds differ: pair ${P.scaffold_display}, single ${B.scaffold_display}`);
+  if (!(P.scaffold === 'pi-plan-execute' && B.scaffold === 'pi'))
+    notes.push(`scaffolds differ: pair ${P.scaffold_display}, single ${B.scaffold_display}`);
   const guard = (c) => c.bash_guard ?? 'none recorded';
   if (guard(P) !== guard(B)) notes.push(`bash guard: pair ${guard(P)}, single ${guard(B)}`);
-  for (const [side, c] of [['pair', P], ['single', B]]) {
+  for (const [side, c] of [
+    ['pair', P],
+    ['single', B],
+  ]) {
     for (const m of c.mismatches) notes.push(`${side}: ${m}`);
-    for (const i of c.inferred) notes.push(`${side}: ${i.field} inferred, not recorded (source in the entry's metadata.yaml)`);
+    for (const i of c.inferred)
+      notes.push(`${side}: ${i.field} inferred, not recorded (source in the entry's metadata.yaml)`);
   }
-  for (const [s, e] of [['pair', pair], ['single', b]]) if (e.price.assumedRuns) notes.push(`${s}: price assumed for ${e.price.assumedRuns} of ${e.rows.length} runs`);
+  for (const [s, e] of [
+    ['pair', pair],
+    ['single', b],
+  ])
+    if (e.price.assumedRuns) notes.push(`${s}: price assumed for ${e.price.assumedRuns} of ${e.rows.length} runs`);
   const dirty = (e) => Math.round((100 * e.harness.dirty) / e.rows.length);
-  if (dirty(pair) !== dirty(b)) notes.push(`harness checkout with uncommitted changes: pair ${dirty(pair)}% of runs, single ${dirty(b)}%`);
-  if (units.length > 1) notes.push(`judged also on ${units.slice(1).map((u) => `${u.sets} set${u.sets === 1 ? '' : 's'} of ${u.unit} (pair preferred ${pct(u.preference.pair)})`).join(', ')}`);
+  if (dirty(pair) !== dirty(b))
+    notes.push(`harness checkout with uncommitted changes: pair ${dirty(pair)}% of runs, single ${dirty(b)}%`);
+  if (units.length > 1)
+    notes.push(
+      `judged also on ${units
+        .slice(1)
+        .map((u) => `${u.sets} set${u.sets === 1 ? '' : 's'} of ${u.unit} (pair preferred ${pct(u.preference.pair)})`)
+        .join(', ')}`,
+    );
   return notes;
 }
 
@@ -313,7 +527,11 @@ export function pickBaseline(pair, matched) {
 }
 
 /** Which of a pooled entry's runs a comparison uses: { arm, runs, entry_runs }. */
-const batchUsed = (owner, batch) => ({ arm: batch.configuration.arm, runs: batch.rows.length, entry_runs: owner.rows.length });
+const batchUsed = (owner, batch) => ({
+  arm: batch.configuration.arm,
+  runs: batch.rows.length,
+  entry_runs: owner.rows.length,
+});
 
 /**
  * One pair-versus-single comparison, or a statement that there is no proper baseline. It uses runs made together: `pair`
@@ -325,37 +543,80 @@ function compare(suite, entries, owner, pair, role, judging) {
   const scaffold = BASELINE_SCAFFOLD[pair.configuration.scaffold];
   const label = role === 'planner' ? 'planner alone' : 'executor alone';
   const base = {
-    suite: suite.id, pair: owner.id, pair_arm: pair.configuration.arm, ...(owner === pair ? {} : { pair_batch: batchUsed(owner, pair) }), baseline_role: label,
-    pair_ranked: pair.ranked, pair_coverage: pair.coverage.text,
+    suite: suite.id,
+    pair: owner.id,
+    pair_arm: pair.configuration.arm,
+    ...(owner === pair ? {} : { pair_batch: batchUsed(owner, pair) }),
+    baseline_role: label,
+    pair_ranked: pair.ranked,
+    pair_coverage: pair.coverage.text,
     wanted: `${want.model} at ${want.thinking ?? 'an unrecorded level'}, alone, in ${scaffold}${pair.configuration.session ? `, ${pair.configuration.session.kind} with a ${pair.configuration.session.user} user` : ''}`,
   };
-  const matched = want.thinking == null ? [] : entries.flatMap(batchesOf).filter((e) => e.configuration.mode === 'single' && e.configuration.scaffold === scaffold && !e.configuration.scout
-    && sameSession(e, pair) && e.configuration.planner.model === want.model && e.configuration.planner.thinking === want.thinking);
+  const matched =
+    want.thinking == null
+      ? []
+      : entries
+          .flatMap(batchesOf)
+          .filter(
+            (e) =>
+              e.configuration.mode === 'single' &&
+              e.configuration.scaffold === scaffold &&
+              !e.configuration.scout &&
+              sameSession(e, pair) &&
+              e.configuration.planner.model === want.model &&
+              e.configuration.planner.thinking === want.thinking,
+          );
   const { found, passedOver } = pickBaseline(pair, matched);
   if (found.length > 1) throw new Error(`${suite.id}: ${found.length} baselines for ${pair.id} (${label})`);
   if (!found.length) {
     return {
-      ...base, baseline: null,
-      reason: want.thinking == null ? `no proper baseline: the ${role}'s thinking level is not set or not recorded, so no single-model configuration can be matched to it`
-        : passedOver.length ? `no proper baseline yet: the pair's planned run (${planOf(pair.configuration.arm).id}) has no counted run of ${want.model} at ${want.thinking} alone; matching runs of other plans, not used: ${passedOver.map((e) => e.id).join(', ')}`
-          : `no proper baseline: no single-model configuration of ${want.model} at ${want.thinking} in ${scaffold} ran in this suite`,
+      ...base,
+      baseline: null,
+      reason:
+        want.thinking == null
+          ? `no proper baseline: the ${role}'s thinking level is not set or not recorded, so no single-model configuration can be matched to it`
+          : passedOver.length
+            ? `no proper baseline yet: the pair's planned run (${planOf(pair.configuration.arm).id}) has no counted run of ${want.model} at ${want.thinking} alone; matching runs of other plans, not used: ${passedOver.map((e) => e.id).join(', ')}`
+            : `no proper baseline: no single-model configuration of ${want.model} at ${want.thinking} in ${scaffold} ran in this suite`,
       near_matches_not_used: nearMatches(entries, pair, role, scaffold),
-      notes: [...pair.configuration.mismatches.map((m) => `pair: ${m}`), ...pair.configuration.inferred.map((i) => `pair: ${i.field} inferred, not recorded (source in the entry\'s metadata.yaml)`)],
+      notes: [
+        ...pair.configuration.mismatches.map((m) => `pair: ${m}`),
+        ...pair.configuration.inferred.map(
+          (i) => `pair: ${i.field} inferred, not recorded (source in the entry\'s metadata.yaml)`,
+        ),
+      ],
     };
   }
   const b = found[0];
   const baselineOwner = entries.find((e) => batchesOf(e).includes(b));
   const pt = new Map(pair.perTask.map((t) => [t.task, t]));
-  const common = b.perTask.filter((t) => pt.has(t.task)).map((t) => t.task).sort();
-  const costOf = (e, task) => mean(e.rows.filter((r) => taskOf(r) === task).map((r) => r.usage?.cost_usd_est).filter((x) => x != null));
+  const common = b.perTask
+    .filter((t) => pt.has(t.task))
+    .map((t) => t.task)
+    .sort();
+  const costOf = (e, task) =>
+    mean(
+      e.rows
+        .filter((r) => taskOf(r) === task)
+        .map((r) => r.usage?.cost_usd_est)
+        .filter((x) => x != null),
+    );
   const bt = new Map(b.perTask.map((t) => [t.task, t]));
   const id = `${suite.id}/${pair.key}/${role}`;
-  const res = pairedDiff(common.map((t) => ({ a: pt.get(t).resolved / pt.get(t).trials, b: bt.get(t).resolved / bt.get(t).trials })), `${id}/resolved`, { range: [-1, 1] });
-  const cost = pairedDiff(common.map((t) => ({ a: costOf(pair, t), b: costOf(b, t) })).filter((p) => p.a != null && p.b != null), `${id}/cost`);
+  const res = pairedDiff(
+    common.map((t) => ({ a: pt.get(t).resolved / pt.get(t).trials, b: bt.get(t).resolved / bt.get(t).trials })),
+    `${id}/resolved`,
+    { range: [-1, 1] },
+  );
+  const cost = pairedDiff(
+    common.map((t) => ({ a: costOf(pair, t), b: costOf(b, t) })).filter((p) => p.a != null && p.b != null),
+    `${id}/cost`,
+  );
   // Judged: per unit, the sets where both are candidates; the unit with most such sets is shown first. A task judged
   // in several sets counts once, by the mean over its sets. The tables show
   // the preference, how often judges rank the pair's patch above the baseline's; the score difference is published in JSON.
-  const sa = scoresFor(judging, pair.runIds); const sb = scoresFor(judging, b.runIds);
+  const sa = scoresFor(judging, pair.runIds);
+  const sb = scoresFor(judging, b.runIds);
   const prefs = preferencesFor(judging, pair.runIds, b.runIds);
   const units = [];
   for (const [unit, ma] of sa) {
@@ -364,41 +625,93 @@ function compare(suite, entries, owner, pair, role, judging) {
     const sets = [...ma.keys()].filter((s) => mb.has(s)).sort();
     if (!sets.length) continue;
     const byTask = (m) => perTask(new Map(sets.map((s) => [s, m.get(s)])), judging.get(unit).tasks);
-    const ta = byTask(ma); const tb = byTask(mb);
-    const d = pairedDiff([...ta].map(([t, a]) => ({ a, b: tb.get(t) })), `${id}/judged/${unit}`);
+    const ta = byTask(ma);
+    const tb = byTask(mb);
+    const d = pairedDiff(
+      [...ta].map(([t, a]) => ({ a, b: tb.get(t) })),
+      `${id}/judged/${unit}`,
+    );
     const p = preference([...byTask(prefs.get(unit)).values()], `${id}/preference/${unit}`);
-    units.push({ unit, sets: sets.length, tasks: d.n, preference: { pair: p.share, ci95: p.ci, excludes_half: p.excludes_half }, pair: d.a, baseline: d.b, diff: d.diff, ci95: d.ci ?? null, excludes_zero: d.excludes_zero });
+    units.push({
+      unit,
+      sets: sets.length,
+      tasks: d.n,
+      preference: { pair: p.share, ci95: p.ci, excludes_half: p.excludes_half },
+      pair: d.a,
+      baseline: d.b,
+      diff: d.diff,
+      ci95: d.ci ?? null,
+      excludes_zero: d.excludes_zero,
+    });
   }
   const primary = primaryUnit(new Map(units.map((u) => [u.unit, u.sets])));
   units.sort((x, y) => (x.unit === primary ? -1 : y.unit === primary ? 1 : 0));
   const notes = conditionNotes(pair, b, units);
   const plan = planOf(pair.configuration.arm);
-  if (owner !== pair) notes.push(`pair: only the ${pair.rows.length} runs of ${pair.configuration.arm}, of the entry's ${owner.rows.length}`);
+  if (owner !== pair)
+    notes.push(
+      `pair: only the ${pair.rows.length} runs of ${pair.configuration.arm}, of the entry's ${owner.rows.length}`,
+    );
   if (passedOver.length) {
     const why = plan ? `from the pair's planned run (${plan.id})` : 'from outside any planned run, as the pair is';
-    const others = passedOver.filter((e) => !batchesOf(baselineOwner).includes(e)).map((e) => entries.find((x) => batchesOf(x).includes(e)).id);
-    notes.push(`${baselineOwner === b ? `baseline ${why}` : `baseline: only the ${b.rows.length} runs of ${b.configuration.arm}, of the entry's ${baselineOwner.rows.length}, ${why}`}${others.length ? `; also matching, not used: ${others.join(', ')}` : ''}`);
-  }
-  else if (plan && planOf(b.configuration.arm)?.id !== plan.id) notes.push(`baseline from outside the pair's planned run (${plan.id}), which has no counted run of this model alone yet`);
+    const others = passedOver
+      .filter((e) => !batchesOf(baselineOwner).includes(e))
+      .map((e) => entries.find((x) => batchesOf(x).includes(e)).id);
+    notes.push(
+      `${baselineOwner === b ? `baseline ${why}` : `baseline: only the ${b.rows.length} runs of ${b.configuration.arm}, of the entry's ${baselineOwner.rows.length}, ${why}`}${others.length ? `; also matching, not used: ${others.join(', ')}` : ''}`,
+    );
+  } else if (plan && planOf(b.configuration.arm)?.id !== plan.id)
+    notes.push(
+      `baseline from outside the pair's planned run (${plan.id}), which has no counted run of this model alone yet`,
+    );
   if (common.length < 2) notes.push('fewer than two common tasks: no interval');
   // Post-hoc task sets (records/SELECTION.md, "Outcome-dependent runs"): a comparison must never include runs whose outcomes chose its tasks.
   for (const f of pair.group.flagged ?? []) {
     if (!common.length || !common.every((t) => f.tasks.has(t))) continue;
-    for (const e of [pair, b]) if (f.selectedBy.includes(e.configuration.arm)) throw new Error(`${pair.id} vs ${b.id}: ${e.configuration.arm} chose the post-hoc set ${f.id}`);
-    notes.push(`common tasks are the post-hoc ${f.id} set, chosen from outcomes of ${f.selectedBy.join(' and ')} (neither side)`);
+    for (const e of [pair, b])
+      if (f.selectedBy.includes(e.configuration.arm))
+        throw new Error(`${pair.id} vs ${b.id}: ${e.configuration.arm} chose the post-hoc set ${f.id}`);
+    notes.push(
+      `common tasks are the post-hoc ${f.id} set, chosen from outcomes of ${f.selectedBy.join(' and ')} (neither side)`,
+    );
   }
   for (const n of pair.group.posthoc?.nested ?? []) {
     const arms = [pair.configuration.arm, b.configuration.arm];
-    if (arms.includes(n.arm) && arms.includes(n.selectedBy)) throw new Error(`${pair.id} vs ${b.id}: ${n.selectedBy} chose the tasks of ${n.arm}`);
-    for (const [side, e] of [['pair', pair], ['single', b]]) if (e.configuration.arm === n.arm) notes.push(`${side} ran only the tasks on which ${n.selectedBy} did not resolve its run ${n.rep}`);
+    if (arms.includes(n.arm) && arms.includes(n.selectedBy))
+      throw new Error(`${pair.id} vs ${b.id}: ${n.selectedBy} chose the tasks of ${n.arm}`);
+    for (const [side, e] of [
+      ['pair', pair],
+      ['single', b],
+    ])
+      if (e.configuration.arm === n.arm)
+        notes.push(`${side} ran only the tasks on which ${n.selectedBy} did not resolve its run ${n.rep}`);
   }
   return {
-    ...base, baseline: baselineOwner.id, baseline_arm: b.configuration.arm, ...(baselineOwner === b ? {} : { baseline_batch: batchUsed(baselineOwner, b) }), baseline_ranked: b.ranked, baseline_coverage: b.coverage.text,
+    ...base,
+    baseline: baselineOwner.id,
+    baseline_arm: b.configuration.arm,
+    ...(baselineOwner === b ? {} : { baseline_batch: batchUsed(baselineOwner, b) }),
+    baseline_ranked: b.ranked,
+    baseline_coverage: b.coverage.text,
     common_tasks: common.length,
     runs_pair: pair.rows.filter((r) => common.includes(taskOf(r))).length,
     runs_baseline: b.rows.filter((r) => common.includes(taskOf(r))).length,
-    resolved_rate: { pair: res.a, baseline: res.b, diff: res.diff, ci95: res.ci ?? null, excludes_zero: res.excludes_zero, identical_on_every_task: res.identical },
-    cost_usd: { pair: cost.a, baseline: cost.b, diff: cost.diff, ci95: cost.ci ?? null, excludes_zero: cost.excludes_zero, tasks: cost.n },
+    resolved_rate: {
+      pair: res.a,
+      baseline: res.b,
+      diff: res.diff,
+      ci95: res.ci ?? null,
+      excludes_zero: res.excludes_zero,
+      identical_on_every_task: res.identical,
+    },
+    cost_usd: {
+      pair: cost.a,
+      baseline: cost.b,
+      diff: cost.diff,
+      ci95: cost.ci ?? null,
+      excludes_zero: cost.excludes_zero,
+      tasks: cost.n,
+    },
     judged: units,
     notes,
   };
@@ -408,10 +721,14 @@ function compare(suite, entries, owner, pair, role, judging) {
 export function buildModel() {
   const judging = loadJudging();
   const prices = priceTables();
-  const suites = []; const waiting = [];
+  const suites = [];
+  const waiting = [];
   for (const suite of SUITES) {
     const sel = selectSuite(suite);
-    if (suite.posthoc && !sel.considered.length) { waiting.push(suite); continue; }
+    if (suite.posthoc && !sel.considered.length) {
+      waiting.push(suite);
+      continue;
+    }
     const { cfg, defs } = loadDefinitions(suite);
     const ctx = { cfg, defs, judging, prices };
     const keys = [...new Set(sel.counted.map(configKeyOf))];
@@ -419,12 +736,20 @@ export function buildModel() {
     if (uncounted.length) throw new Error(`${suite.id}: configurations with no counted run: ${uncounted.join(', ')}`);
     const entries = entriesOf(suite, keys, sel, ctx);
     const ids = new Set();
-    for (const e of entries) { if (ids.has(e.id)) throw new Error(`${suite.id}: two entries named ${e.id}`); ids.add(e.id); }
+    for (const e of entries) {
+      if (ids.has(e.id)) throw new Error(`${suite.id}: two entries named ${e.id}`);
+      ids.add(e.id);
+    }
     const info = SUITE_INFO[suite.id](sel.rows);
     const groups = taskGroups(suite, info, sel.considered, entries);
     entries.splice(0, entries.length, ...groups.flatMap((g) => rankGroup(g)));
-    const comparisons = entries.filter((e) => e.configuration.mode === 'pair')
-      .flatMap((e) => batchesOf(e).flatMap((p) => ['planner', 'executor'].map((role) => compare(suite, entries, e, p, role, judging))));
+    const comparisons = entries
+      .filter((e) => e.configuration.mode === 'pair')
+      .flatMap((e) =>
+        batchesOf(e).flatMap((p) =>
+          ['planner', 'executor'].map((role) => compare(suite, entries, e, p, role, judging)),
+        ),
+      );
     // Comparisons where both sides ran every task come first, then those where the pair did; order is otherwise kept.
     const tier = (c) => (!c.pair_ranked ? 2 : c.baseline && c.baseline_ranked ? 0 : 1);
     comparisons.sort((a, b) => tier(a) - tier(b));
@@ -433,7 +758,15 @@ export function buildModel() {
   }
   const excluded = EXCLUDED.map((x) => {
     const rows = readRows(x.records).filter(x.include);
-    return { id: x.id, records: x.records, rows: rows.length, run_ids: new Set(rows.map((r) => r.run_id)).size, tasks: new Set(rows.map(taskOf)).size, arms: [...new Set(rows.map((r) => r.arm))].sort(), reason: x.reason };
+    return {
+      id: x.id,
+      records: x.records,
+      rows: rows.length,
+      run_ids: new Set(rows.map((r) => r.run_id)).size,
+      tasks: new Set(rows.map(taskOf)).size,
+      arms: [...new Set(rows.map((r) => r.arm))].sort(),
+      reason: x.reason,
+    };
   });
   return { suites, waiting, excluded };
 }

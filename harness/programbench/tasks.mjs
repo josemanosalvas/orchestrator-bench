@@ -46,13 +46,24 @@ export function parseTaskYaml(text) {
 export function loadTask(id, { env = process.env } = {}) {
   if (!ID.test(id)) throw new Error(`invalid task id: ${id}`);
   const file = join(tasksDir(env), id, 'task.yaml');
-  if (!existsSync(file)) throw new Error(`task ${id} not found under ${tasksDir(env)} (set ${PB_HOME_ENV} to the directory holding the ProgramBench checkout)`);
+  if (!existsSync(file))
+    throw new Error(
+      `task ${id} not found under ${tasksDir(env)} (set ${PB_HOME_ENV} to the directory holding the ProgramBench checkout)`,
+    );
   const y = parseTaskYaml(readFileSync(file, 'utf8'));
-  return { id, repo: y.repository ?? null, language: y.language ?? null, difficulty: y.difficulty ?? null, image: imageName(id) };
+  return {
+    id,
+    repo: y.repository ?? null,
+    language: y.language ?? null,
+    difficulty: y.difficulty ?? null,
+    image: imageName(id),
+  };
 }
 
 export function listTaskIds({ env = process.env } = {}) {
-  return readdirSync(tasksDir(env)).filter((d) => ID.test(d)).sort();
+  return readdirSync(tasksDir(env))
+    .filter((d) => ID.test(d))
+    .sort();
 }
 
 /** The text of a YAML literal block (`key: |`), dedented. Throws when the key is not there exactly once. */
@@ -67,17 +78,29 @@ export function yamlBlock(text, key) {
     body.push(l);
   }
   const indent = Math.min(...body.filter((l) => l.trim() !== '').map(indentOf));
-  return body.map((l) => l.slice(indent)).join('\n').trim() + '\n';
+  return (
+    body
+      .map((l) => l.slice(indent))
+      .join('\n')
+      .trim() + '\n'
+  );
 }
 
 /** The baseline agent's task text and wall-clock limit, from the mini-swe-agent checkout. */
 export function loadBaseline({ env = process.env } = {}) {
   const file = join(promptRoot(env), BASELINE_CONFIG);
-  if (!existsSync(file)) throw new Error(`baseline config not found: ${file} (set ${PB_HOME_ENV} to the directory holding the mini-swe-agent checkout)`);
+  if (!existsSync(file))
+    throw new Error(
+      `baseline config not found: ${file} (set ${PB_HOME_ENV} to the directory holding the mini-swe-agent checkout)`,
+    );
   const text = readFileSync(file, 'utf8');
   const wall = text.match(/^\s*wall_time_limit_seconds:\s*(\d+)\s*$/m);
   if (!wall) throw new Error(`${file}: no wall_time_limit_seconds`);
-  return { system: yamlBlock(text, 'system_template'), instance: yamlBlock(text, 'instance_template'), wallTimeSec: Number(wall[1]) };
+  return {
+    system: yamlBlock(text, 'system_template'),
+    instance: yamlBlock(text, 'instance_template'),
+    wallTimeSec: Number(wall[1]),
+  };
 }
 
 /** Seconds after which `sbx` stops a command: the baseline's per-command timeout. */
@@ -107,7 +130,8 @@ const SCAFFOLD_SECTION = '## Command Execution Rules';
  */
 export function taskPrompt({ system, instance }) {
   const parts = instance.split(SCAFFOLD_SECTION);
-  if (parts.length !== 2) throw new Error(`expected "${SCAFFOLD_SECTION}" once in the baseline task text, found ${parts.length - 1}`);
+  if (parts.length !== 2)
+    throw new Error(`expected "${SCAFFOLD_SECTION}" once in the baseline task text, found ${parts.length - 1}`);
   const text = `${system.trim()}\n\n${parts[0].trim()}\n\n${SANDBOX_NOTE}\n`;
   if (/\{\{|\{%/.test(text)) throw new Error('the baseline task text has a template placeholder left');
   return text;

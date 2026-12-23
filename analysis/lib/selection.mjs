@@ -49,8 +49,11 @@ import { isVoid as fixtureVoid, partitionAll } from '../../harness/lib/render.mj
  * were made on it afterwards and its rows stay in the suite.
  */
 export const REBENCH_HARD17 = {
-  id: 'swe-rebench-hard17', parent: 'swe-rebench', tasksFile: 'tasks/sets/swe-rebench-hard17.json',
-  selectedBy: ['base-pi', 'ext-pi', 'base-pi-sonnet'], definingRep: 1,
+  id: 'swe-rebench-hard17',
+  parent: 'swe-rebench',
+  tasksFile: 'tasks/sets/swe-rebench-hard17.json',
+  selectedBy: ['base-pi', 'ext-pi', 'base-pi-sonnet'],
+  definingRep: 1,
   selection: 'the 17 tasks that none of the three 44-task configurations resolved on its first run',
   // Within the subset, Fable at high ran only where Fable at medium had failed (archive: sbp-rebench/start-fable.sh, stage 2).
   nested: [
@@ -60,16 +63,33 @@ export const REBENCH_HARD17 = {
 };
 /** The rule was fixed in issue #12 before the per-task results it reads were published. */
 export const REBENCH_VARYING14 = {
-  id: 'swe-rebench-varying14', parent: 'swe-rebench', tasksFile: 'tasks/sets/swe-rebench-varying14.json',
-  selectedBy: ['ext-pi-fable-medium-opus-high-r2', 'base-pi-fable-medium-r2', 'base-pi-r2'], definingRep: 5,
+  id: 'swe-rebench-varying14',
+  parent: 'swe-rebench',
+  tasksFile: 'tasks/sets/swe-rebench-varying14.json',
+  selectedBy: ['ext-pi-fable-medium-opus-high-r2', 'base-pi-fable-medium-r2', 'base-pi-r2'],
+  definingRep: 5,
   fixedAt: '2026-12-21T11:30:00Z',
   selection: 'the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once',
 };
 export const HARD51_MIX = {
-  id: 'hard51-mix-6', tasksFile: 'tasks/sets/hard51-mix-6.json', selectedBy: ['base-pi', 'base-pi-sonnet'], definingRep: 3,
+  id: 'hard51-mix-6',
+  tasksFile: 'tasks/sets/hard51-mix-6.json',
+  selectedBy: ['base-pi', 'base-pi-sonnet'],
+  definingRep: 3,
   // The arms the mixed-model screen ran on these tasks (archive: sbp-queue/mix-screen.sh, ARMS_LIST default).
-  arms: ['ext-pi-sonnet-luna-max', 'ext-pi-sol-luna-max', 'ext-pi-opus-medium-luna-max', 'base-pi-terra', 'ext-pi-opus-medium-terra-high', 'ext-pi-sol-sonnet-high', 'base-pi-luna-max', 'ext-pi-terra-luna-max', 'base-pi-sol'],
-  selection: 'the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium',
+  arms: [
+    'ext-pi-sonnet-luna-max',
+    'ext-pi-sol-luna-max',
+    'ext-pi-opus-medium-luna-max',
+    'base-pi-terra',
+    'ext-pi-opus-medium-terra-high',
+    'ext-pi-sol-sonnet-high',
+    'base-pi-luna-max',
+    'ext-pi-terra-luna-max',
+    'base-pi-sol',
+  ],
+  selection:
+    'the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium',
 };
 
 /**
@@ -84,42 +104,94 @@ export const HARD51_MIX = {
  */
 export const PLANNED_RUNS = [
   {
-    id: 'swe-rebench-r2', suite: 'swe-rebench',
+    id: 'swe-rebench-r2',
+    suite: 'swe-rebench',
     arms: ['ext-pi-fable-medium-opus-high-r2', 'base-pi-fable-medium-r2', 'base-pi-r2'],
-    trials: 5, fixedAt: '2026-12-08T17:39:33Z',
+    trials: 5,
+    fixedAt: '2026-12-08T17:39:33Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/2',
-    description: 'Fable 5.2 (medium) planning with Opus 5.5 (high) executing, and both models alone, 5 trials on each of the 44 tasks',
+    description:
+      'Fable 5.2 (medium) planning with Opus 5.5 (high) executing, and both models alone, 5 trials on each of the 44 tasks',
   },
   {
-    id: 'swe-rebench-opus56', suite: 'swe-rebench',
+    id: 'swe-rebench-opus56',
+    suite: 'swe-rebench',
     arms: ['base-pi-opus56-high'],
-    trials: 5, fixedAt: '2026-12-21T21:09:47Z',
+    trials: 5,
+    fixedAt: '2026-12-21T21:09:47Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/26',
     description: 'Opus 5.6 (high) alone, 5 trials on each of the 44 tasks',
   },
   {
-    id: 'swe-rebench-opus56-sonnet56', suite: 'swe-rebench',
-    arms: ['ext-pi-opus56-high-sonnet56-medium', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-sonnet56-medium', 'base-pi-sonnet56-high', 'base-pi-opus56-high-r2'],
+    id: 'swe-rebench-opus56-sonnet56',
+    suite: 'swe-rebench',
+    arms: [
+      'ext-pi-opus56-high-sonnet56-medium',
+      'ext-pi-opus56-high-sonnet56-high',
+      'base-pi-sonnet56-medium',
+      'base-pi-sonnet56-high',
+      'base-pi-opus56-high-r2',
+    ],
     // The four arms of the issue count from its posting: their runs started a minute later.
     // The fifth arm was added by a comment on the issue, and counts from that comment.
-    trials: 5, fixedAt: '2026-12-22T20:05:06Z',
+    trials: 5,
+    fixedAt: '2026-12-22T20:05:06Z',
     armsFixedAt: { 'base-pi-opus56-high-r2': '2026-12-23T09:17:11Z' },
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/30',
-    description: 'Opus 5.6 (high) planning with Sonnet 5.6 (medium and high) executing, Sonnet 5.6 alone at both levels and Opus 5.6 (high) alone, 5 trials on each of the 44 tasks',
+    description:
+      'Opus 5.6 (high) planning with Sonnet 5.6 (medium and high) executing, Sonnet 5.6 alone at both levels and Opus 5.6 (high) alone, 5 trials on each of the 44 tasks',
   },
   {
-    id: 'swe-rebench-opus56-grid', suite: 'swe-rebench',
+    id: 'swe-rebench-opus56-grid',
+    suite: 'swe-rebench',
     // 32 pairs: Opus 5.6 planning at four levels for Sonnet 5.6 and for Opus 5.6 at four levels; then each model alone at each level.
     arms: [
-      'ext-pi-opus56-low-sonnet56-low-g', 'ext-pi-opus56-low-sonnet56-medium-g', 'ext-pi-opus56-low-sonnet56-high-g', 'ext-pi-opus56-low-sonnet56-xhigh-g', 'ext-pi-opus56-medium-sonnet56-low-g', 'ext-pi-opus56-medium-sonnet56-medium-g', 'ext-pi-opus56-medium-sonnet56-high-g', 'ext-pi-opus56-medium-sonnet56-xhigh-g',
-      'ext-pi-opus56-high-sonnet56-low-g', 'ext-pi-opus56-high-sonnet56-medium-g', 'ext-pi-opus56-high-sonnet56-high-g', 'ext-pi-opus56-high-sonnet56-xhigh-g', 'ext-pi-opus56-xhigh-sonnet56-low-g', 'ext-pi-opus56-xhigh-sonnet56-medium-g', 'ext-pi-opus56-xhigh-sonnet56-high-g', 'ext-pi-opus56-xhigh-sonnet56-xhigh-g',
-      'ext-pi-opus56-low-opus56-low-g', 'ext-pi-opus56-low-opus56-medium-g', 'ext-pi-opus56-low-opus56-high-g', 'ext-pi-opus56-low-opus56-xhigh-g', 'ext-pi-opus56-medium-opus56-low-g', 'ext-pi-opus56-medium-opus56-medium-g', 'ext-pi-opus56-medium-opus56-high-g', 'ext-pi-opus56-medium-opus56-xhigh-g',
-      'ext-pi-opus56-high-opus56-low-g', 'ext-pi-opus56-high-opus56-medium-g', 'ext-pi-opus56-high-opus56-high-g', 'ext-pi-opus56-high-opus56-xhigh-g', 'ext-pi-opus56-xhigh-opus56-low-g', 'ext-pi-opus56-xhigh-opus56-medium-g', 'ext-pi-opus56-xhigh-opus56-high-g', 'ext-pi-opus56-xhigh-opus56-xhigh-g',
-      'base-pi-opus56-low-g', 'base-pi-opus56-medium-g', 'base-pi-opus56-high-g', 'base-pi-opus56-xhigh-g', 'base-pi-sonnet56-low-g', 'base-pi-sonnet56-medium-g', 'base-pi-sonnet56-high-g', 'base-pi-sonnet56-xhigh-g',
+      'ext-pi-opus56-low-sonnet56-low-g',
+      'ext-pi-opus56-low-sonnet56-medium-g',
+      'ext-pi-opus56-low-sonnet56-high-g',
+      'ext-pi-opus56-low-sonnet56-xhigh-g',
+      'ext-pi-opus56-medium-sonnet56-low-g',
+      'ext-pi-opus56-medium-sonnet56-medium-g',
+      'ext-pi-opus56-medium-sonnet56-high-g',
+      'ext-pi-opus56-medium-sonnet56-xhigh-g',
+      'ext-pi-opus56-high-sonnet56-low-g',
+      'ext-pi-opus56-high-sonnet56-medium-g',
+      'ext-pi-opus56-high-sonnet56-high-g',
+      'ext-pi-opus56-high-sonnet56-xhigh-g',
+      'ext-pi-opus56-xhigh-sonnet56-low-g',
+      'ext-pi-opus56-xhigh-sonnet56-medium-g',
+      'ext-pi-opus56-xhigh-sonnet56-high-g',
+      'ext-pi-opus56-xhigh-sonnet56-xhigh-g',
+      'ext-pi-opus56-low-opus56-low-g',
+      'ext-pi-opus56-low-opus56-medium-g',
+      'ext-pi-opus56-low-opus56-high-g',
+      'ext-pi-opus56-low-opus56-xhigh-g',
+      'ext-pi-opus56-medium-opus56-low-g',
+      'ext-pi-opus56-medium-opus56-medium-g',
+      'ext-pi-opus56-medium-opus56-high-g',
+      'ext-pi-opus56-medium-opus56-xhigh-g',
+      'ext-pi-opus56-high-opus56-low-g',
+      'ext-pi-opus56-high-opus56-medium-g',
+      'ext-pi-opus56-high-opus56-high-g',
+      'ext-pi-opus56-high-opus56-xhigh-g',
+      'ext-pi-opus56-xhigh-opus56-low-g',
+      'ext-pi-opus56-xhigh-opus56-medium-g',
+      'ext-pi-opus56-xhigh-opus56-high-g',
+      'ext-pi-opus56-xhigh-opus56-xhigh-g',
+      'base-pi-opus56-low-g',
+      'base-pi-opus56-medium-g',
+      'base-pi-opus56-high-g',
+      'base-pi-opus56-xhigh-g',
+      'base-pi-sonnet56-low-g',
+      'base-pi-sonnet56-medium-g',
+      'base-pi-sonnet56-high-g',
+      'base-pi-sonnet56-xhigh-g',
     ],
-    trials: 2, fixedAt: '2026-12-23T11:16:10Z',
+    trials: 2,
+    fixedAt: '2026-12-23T11:16:10Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/34',
-    description: 'Opus 5.6 planning at low, medium, high and xhigh with Sonnet 5.6 and with Opus 5.6 executing at the same four levels, and both models alone at each level, 2 trials on each of the 44 tasks',
+    description:
+      'Opus 5.6 planning at low, medium, high and xhigh with Sonnet 5.6 and with Opus 5.6 executing at the same four levels, and both models alone at each level, 2 trials on each of the 44 tasks',
   },
 ];
 /** The planned run an arm belongs to, or null. */
@@ -130,7 +202,14 @@ export const fixedAtOf = (plan, arm) => plan.armsFixedAt?.[arm] ?? plan.fixedAt;
 export function isPlanned(suite, r) {
   const arm = configKeyOf(r);
   const p = planOf(arm);
-  return Boolean(p && p.suite === suite.id && Number.isInteger(r.rep) && r.rep >= 1 && r.rep <= p.trials && Date.parse(r.started_at) > Date.parse(fixedAtOf(p, arm)));
+  return Boolean(
+    p &&
+    p.suite === suite.id &&
+    Number.isInteger(r.rep) &&
+    r.rep >= 1 &&
+    r.rep <= p.trials &&
+    Date.parse(r.started_at) > Date.parse(fixedAtOf(p, arm)),
+  );
 }
 
 /**
@@ -141,25 +220,75 @@ export function isPlanned(suite, r) {
  */
 export const SUITES = [
   {
-    id: 'swebench-pro-hard51', title: 'SWE-bench Pro, HARD-51', records: 'records/swebench-pro/results.jsonl',
-    include: (r) => r.hard51 === true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved', flaggedTaskSets: [HARD51_MIX],
+    id: 'swebench-pro-hard51',
+    title: 'SWE-bench Pro, HARD-51',
+    records: 'records/swebench-pro/results.jsonl',
+    include: (r) => r.hard51 === true,
+    armsFile: 'harness/swebench/arms.json',
+    outcome: 'resolved',
+    flaggedTaskSets: [HARD51_MIX],
   },
   {
-    id: 'swe-rebench', title: 'SWE-rebench', records: 'records/swe-rebench/results.jsonl', include: () => true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved',
-    firstRunOnly: true, subsets: [REBENCH_HARD17, REBENCH_VARYING14],
+    id: 'swe-rebench',
+    title: 'SWE-rebench',
+    records: 'records/swe-rebench/results.jsonl',
+    include: () => true,
+    armsFile: 'harness/swebench/arms.json',
+    outcome: 'resolved',
+    firstRunOnly: true,
+    subsets: [REBENCH_HARD17, REBENCH_VARYING14],
   },
   {
-    id: 'swe-rebench-hard17', title: 'SWE-rebench, post-hoc hard subset (17 tasks)', records: 'records/swe-rebench/results.jsonl', include: () => true,
-    armsFile: 'harness/swebench/arms.json', outcome: 'resolved', posthoc: REBENCH_HARD17,
+    id: 'swe-rebench-hard17',
+    title: 'SWE-rebench, post-hoc hard subset (17 tasks)',
+    records: 'records/swe-rebench/results.jsonl',
+    include: () => true,
+    armsFile: 'harness/swebench/arms.json',
+    outcome: 'resolved',
+    posthoc: REBENCH_HARD17,
   },
   {
-    id: 'swe-rebench-varying14', title: 'SWE-rebench, post-hoc varying subset (14 tasks)', records: 'records/swe-rebench/results.jsonl', include: () => true,
-    armsFile: 'harness/swebench/arms.json', outcome: 'resolved', posthoc: REBENCH_VARYING14,
+    id: 'swe-rebench-varying14',
+    title: 'SWE-rebench, post-hoc varying subset (14 tasks)',
+    records: 'records/swe-rebench/results.jsonl',
+    include: () => true,
+    armsFile: 'harness/swebench/arms.json',
+    outcome: 'resolved',
+    posthoc: REBENCH_VARYING14,
   },
-  { id: 'long', title: 'Long tasks', records: 'records/long/results.jsonl', include: () => true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved' },
-  { id: 'session', title: 'Vague requests and sessions', records: 'records/session/results.jsonl', include: () => true, armsFile: 'harness/swebench/arms.json', outcome: 'resolved' },
-  { id: 'programbench', title: 'ProgramBench', records: 'records/programbench/results.jsonl', include: () => true, armsFile: 'harness/programbench/arms.json', outcome: 'resolved' },
-  { id: 'fixtures', title: 'Fixtures (2026-11-29)', records: 'records/fixtures/2026-11-29/results.jsonl', include: () => true, armsFile: null, outcome: 'pass', fixtureRule: true },
+  {
+    id: 'long',
+    title: 'Long tasks',
+    records: 'records/long/results.jsonl',
+    include: () => true,
+    armsFile: 'harness/swebench/arms.json',
+    outcome: 'resolved',
+  },
+  {
+    id: 'session',
+    title: 'Vague requests and sessions',
+    records: 'records/session/results.jsonl',
+    include: () => true,
+    armsFile: 'harness/swebench/arms.json',
+    outcome: 'resolved',
+  },
+  {
+    id: 'programbench',
+    title: 'ProgramBench',
+    records: 'records/programbench/results.jsonl',
+    include: () => true,
+    armsFile: 'harness/programbench/arms.json',
+    outcome: 'resolved',
+  },
+  {
+    id: 'fixtures',
+    title: 'Fixtures (2026-11-29)',
+    records: 'records/fixtures/2026-11-29/results.jsonl',
+    include: () => true,
+    armsFile: null,
+    outcome: 'pass',
+    fixtureRule: true,
+  },
 ];
 
 /**
@@ -168,12 +297,18 @@ export const SUITES = [
  */
 export const EXCLUDED = [
   {
-    id: 'swebench-pro-pilot', records: 'records/swebench-pro/results.jsonl', include: (r) => r.hard51 === false,
-    reason: 'The pilot-1 set (tasks/sets/pilot-1.json): 3 SWE-bench Pro tasks outside HARD-51, one run per arm, run to prove the pipeline end to end, not to compare arms (the set\'s stated purpose). Published in the records; not an entry.',
+    id: 'swebench-pro-pilot',
+    records: 'records/swebench-pro/results.jsonl',
+    include: (r) => r.hard51 === false,
+    reason:
+      "The pilot-1 set (tasks/sets/pilot-1.json): 3 SWE-bench Pro tasks outside HARD-51, one run per arm, run to prove the pipeline end to end, not to compare arms (the set's stated purpose). Published in the records; not an entry.",
   },
   {
-    id: 'fixtures-h2h', records: 'records/fixtures/2026-11-29-h2h/results.jsonl', include: () => true,
-    reason: 'The h2h arms (h2h-ours-open, h2h-ref-guard, h2h-ref-open) are defined in no arms file; their meaning is inferred from each record\'s variant (records/README.md). Published in the records; not an entry.',
+    id: 'fixtures-h2h',
+    records: 'records/fixtures/2026-11-29-h2h/results.jsonl',
+    include: () => true,
+    reason:
+      "The h2h arms (h2h-ours-open, h2h-ref-guard, h2h-ref-open) are defined in no arms file; their meaning is inferred from each record's variant (records/README.md). Published in the records; not an entry.",
   },
 ];
 
@@ -187,7 +322,14 @@ const cache = new Map();
 /** Every row of a published run-record file, in file order. */
 export function readRows(rel, root = BENCH_ROOT) {
   const key = join(root, rel);
-  if (!cache.has(key)) cache.set(key, readFileSync(key, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l)));
+  if (!cache.has(key))
+    cache.set(
+      key,
+      readFileSync(key, 'utf8')
+        .split('\n')
+        .filter((l) => l.trim())
+        .map((l) => JSON.parse(l)),
+    );
   return cache.get(key);
 }
 
@@ -196,7 +338,8 @@ export function readRows(rel, root = BENCH_ROOT) {
 /** The agent session a row grades: rows with the same start and end come from one session (re-grades). */
 export const sessionOf = (r) => `${r.started_at}|${r.ended_at}`;
 const outputTokens = (r) => (r.usage?.by_model_phase ?? []).reduce((n, m) => n + (m.output ?? 0), 0);
-const costOf = (r) => r.usage?.cost_usd_est ?? (r.usage?.by_model_phase ?? []).reduce((n, m) => n + (m.cost_usd_est ?? 0), 0);
+const costOf = (r) =>
+  r.usage?.cost_usd_est ?? (r.usage?.by_model_phase ?? []).reduce((n, m) => n + (m.cost_usd_est ?? 0), 0);
 const patchSha = (r) => r.patch?.sha256 ?? r.submission?.sha256 ?? null;
 
 /**
@@ -225,7 +368,10 @@ export function chooseRow(rows) {
   const attempts = [];
   for (const r of rows) {
     let a = attempts.find((x) => x.session === sessionOf(r));
-    if (!a) { a = { session: sessionOf(r), rows: [] }; attempts.push(a); }
+    if (!a) {
+      a = { session: sessionOf(r), rows: [] };
+      attempts.push(a);
+    }
     a.rows.push(r);
   }
   const setAside = [];
@@ -245,11 +391,17 @@ export function chooseRow(rows) {
 /** The row each run id counts with (rule 1), in order of the run id's first appearance, and the rows set aside. */
 export function chooseRows(rows) {
   const by = new Map();
-  for (const r of rows) { if (!by.has(r.run_id)) by.set(r.run_id, []); by.get(r.run_id).push(r); }
-  const chosen = []; const setAside = []; const neverAttempted = [];
+  for (const r of rows) {
+    if (!by.has(r.run_id)) by.set(r.run_id, []);
+    by.get(r.run_id).push(r);
+  }
+  const chosen = [];
+  const setAside = [];
+  const neverAttempted = [];
   for (const [id, rs] of by) {
     const c = chooseRow(rs);
-    if (c.chosen) chosen.push(c.chosen); else neverAttempted.push(id);
+    if (c.chosen) chosen.push(c.chosen);
+    else neverAttempted.push(id);
     setAside.push(...c.setAside);
   }
   return { chosen, setAside, neverAttempted };
@@ -274,7 +426,12 @@ export function firstRuns(rows) {
   for (const r of rows) {
     const k = `${configKeyOf(r)}\n${taskOf(r)}`;
     const f = first.get(k);
-    if (!f || firstRunKey(r)[0] < firstRunKey(f)[0] || (firstRunKey(r)[0] === firstRunKey(f)[0] && firstRunKey(r)[1] < firstRunKey(f)[1])) first.set(k, r);
+    if (
+      !f ||
+      firstRunKey(r)[0] < firstRunKey(f)[0] ||
+      (firstRunKey(r)[0] === firstRunKey(f)[0] && firstRunKey(r)[1] < firstRunKey(f)[1])
+    )
+      first.set(k, r);
   }
   const keep = new Set(first.values());
   return { first: rows.filter((r) => keep.has(r)), later: rows.filter((r) => !keep.has(r)) };
@@ -284,12 +441,19 @@ export function firstRuns(rows) {
 export function posthocSubset(spec, rows) {
   const file = JSON.parse(readFileSync(join(BENCH_ROOT, spec.tasksFile), 'utf8'));
   const defining = rows.filter((r) => spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep);
-  const chosenAt = spec.fixedAt ?? defining.map((r) => r.ended_at).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1);
+  const chosenAt =
+    spec.fixedAt ??
+    defining
+      .map((r) => r.ended_at)
+      .sort((a, b) => Date.parse(a) - Date.parse(b))
+      .at(-1);
   return { file, tasks: new Set(file.tasks), chosenAt };
 }
 /** Whether a run belongs to a post-hoc subset: on one of its tasks, started after the subset was chosen, and not one of the runs that chose it. */
-export const ownedBySubset = (spec, sub, r) => sub.tasks.has(taskOf(r)) && Date.parse(r.started_at) > Date.parse(sub.chosenAt)
-  && !(spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep);
+export const ownedBySubset = (spec, sub, r) =>
+  sub.tasks.has(taskOf(r)) &&
+  Date.parse(r.started_at) > Date.parse(sub.chosenAt) &&
+  !(spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep);
 
 /**
  * The counted runs of a suite and what was set aside:
@@ -307,14 +471,22 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
   const outside = all.length - inSuite.length;
   const { chosen, setAside: rerunRows, neverAttempted } = chooseRows(inSuite);
   const earlierRows = inSuite.length - chosen.length;
-  let considered = chosen; const outcomeDependent = [];
+  let considered = chosen;
+  const outcomeDependent = [];
   if (suite.posthoc) {
     // A post-hoc subset counts only runs made after it was chosen, never the runs whose outcomes chose it.
-    const spec = suite.posthoc; const sub = posthocSubset(spec, chosen);
+    const spec = suite.posthoc;
+    const sub = posthocSubset(spec, chosen);
     const onTasks = chosen.filter((r) => sub.tasks.has(taskOf(r)));
     for (const r of onTasks) {
       if (ownedBySubset(spec, sub, r)) continue;
-      outcomeDependent.push({ row: r, reason: spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep ? 'chose-subset' : 'before-subset' });
+      outcomeDependent.push({
+        row: r,
+        reason:
+          spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep
+            ? 'chose-subset'
+            : 'before-subset',
+      });
     }
     considered = onTasks.filter((r) => ownedBySubset(spec, sub, r));
   }
@@ -322,8 +494,12 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
     // Runs made on a post-hoc subset after it was chosen are counted there, not in the full suite,
     // unless they are planned trials of the full suite.
     const subs = suite.subsets.map((spec) => ({ spec, sub: posthocSubset(spec, chosen) }));
-    const ownersOf = (x) => (isPlanned(suite, x) ? [] : subs.filter(({ spec, sub }) => ownedBySubset(spec, sub, x)).map(({ spec }) => spec.id));
-    for (const r of considered) { const subsets = ownersOf(r); if (subsets.length) outcomeDependent.push({ row: r, reason: 'on-subset', subsets }); }
+    const ownersOf = (x) =>
+      isPlanned(suite, x) ? [] : subs.filter(({ spec, sub }) => ownedBySubset(spec, sub, x)).map(({ spec }) => spec.id);
+    for (const r of considered) {
+      const subsets = ownersOf(r);
+      if (subsets.length) outcomeDependent.push({ row: r, reason: 'on-subset', subsets });
+    }
     considered = considered.filter((x) => !ownersOf(x).length);
   }
   if (suite.firstRunOnly) {
@@ -333,7 +509,8 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
     for (const r of later) outcomeDependent.push({ row: r, reason: 'later-run' });
     considered = considered.filter((r) => !drop.has(r));
   }
-  let current = considered; let superseded = [];
+  let current = considered;
+  let superseded = [];
   if (suite.fixtureRule) {
     const p = partitionAll(considered);
     const keep = new Set(p.current);
@@ -342,11 +519,26 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
   }
   const voided = current.filter((r) => isVoid(suite, r));
   const counted = current.filter((r) => !isVoid(suite, r));
-  const lastOf = new Map(); for (const r of inSuite) lastOf.set(r.run_id, r);
+  const lastOf = new Map();
+  for (const r of inSuite) lastOf.set(r.run_id, r);
   /** Run ids whose counted row is also their last row: the patch a judge saw (judging read the last row). */
   const judgeable = new Set(counted.filter((r) => lastOf.get(r.run_id) === r).map((r) => r.run_id));
   const planned = counted.filter((r) => isPlanned(suite, r));
-  return { suite, rows: inSuite, considered, counted, voided, superseded, outcomeDependent, rerunRows, neverAttempted, earlierRows, outside, judgeable, planned };
+  return {
+    suite,
+    rows: inSuite,
+    considered,
+    counted,
+    voided,
+    superseded,
+    outcomeDependent,
+    rerunRows,
+    neverAttempted,
+    earlierRows,
+    outside,
+    judgeable,
+    planned,
+  };
 }
 
 /** Rule 3: a counted run's outcome, from its grade (`resolved`, or `pass` for fixtures). Timeouts and empty patches are graded, not dropped. */

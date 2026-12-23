@@ -33,7 +33,19 @@ import { hashId } from '../lib/telemetry/schema.mjs';
 import { parseArgs } from '../lib/util.mjs';
 import { graderDidNotRun, replayPatch } from './replay.mjs';
 import { LOCATION_SENTENCE, buildSessionRecord, loadSession, readChecks, snapshotTree } from './session.mjs';
-import { STATE_FILE, newState, nextAction, nextMessage, planTurn, readState, sbxOnPath, splitByTurns, t3Path, treeRuns, writeState } from './session-t3.mjs';
+import {
+  STATE_FILE,
+  newState,
+  nextAction,
+  nextMessage,
+  planTurn,
+  readState,
+  sbxOnPath,
+  splitByTurns,
+  t3Path,
+  treeRuns,
+  writeState,
+} from './session-t3.mjs';
 import { loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
 import { runVersions } from './versions.mjs';
 import { releaseWorkTree, setupTask, teardownTask } from './workspace.mjs';
@@ -46,10 +58,18 @@ const USAGE = [
 
 const [cmd, ...rest] = process.argv.slice(2);
 const a = parseArgs(rest, { keep: 'bool', force: 'bool' });
-const fail = (msg, code = 64) => { console.error(msg); process.exit(code); };
+const fail = (msg, code = 64) => {
+  console.error(msg);
+  process.exit(code);
+};
 const log = (s) => process.stderr.write(`${s}\n`);
 const home = evalsHome();
-const arms = () => loadArms(undefined, { armsFile: a['arms-file'] ? resolve(a['arms-file']) : process.env[ARMS_FILE_ENV] || join(dirname(fileURLToPath(import.meta.url)), 'arms.json') });
+const arms = () =>
+  loadArms(undefined, {
+    armsFile: a['arms-file']
+      ? resolve(a['arms-file'])
+      : process.env[ARMS_FILE_ENV] || join(dirname(fileURLToPath(import.meta.url)), 'arms.json'),
+  });
 
 if (cmd === 'prepare') {
   if (!a.arm || !a.task || !a['run-id']) fail(USAGE);
@@ -63,11 +83,22 @@ if (cmd === 'prepare') {
   const session = loadSession(task);
   const runId = a['run-id'];
   const p = runPaths(runId);
-  if (existsSync(join(p.outDir, STATE_FILE)) && !a.force) fail(`run ${runId} already has a session state (use --force to start over)`, 3);
+  if (existsSync(join(p.outDir, STATE_FILE)) && !a.force)
+    fail(`run ${runId} already has a session state (use --force to start over)`, 3);
   const manifest = setupTask({ task, runId, arm: arm.id, force: a.force });
-  const state = newState({ runId, arm: arm.id, task: task.id, rep: a.rep ? Number(a.rep) : 1, baseTree: manifest.baseTree });
+  const state = newState({
+    runId,
+    arm: arm.id,
+    task: task.id,
+    rep: a.rep ? Number(a.rep) : 1,
+    baseTree: manifest.baseTree,
+  });
   // The first message names the project directory and how to run code; later ones are the user's words only.
-  const message = composeMessage({ arm, prompt: taskPrompt(`${LOCATION_SENTENCE}\n\n${nextMessage(state, session).text}`), runDir: manifest.runDir });
+  const message = composeMessage({
+    arm,
+    prompt: taskPrompt(`${LOCATION_SENTENCE}\n\n${nextMessage(state, session).text}`),
+    runDir: manifest.runDir,
+  });
   const delegate = delegateArgs({ arm, cfg, message, title: p.key });
   mkdirSync(p.outDir, { recursive: true });
   writeFileSync(join(p.outDir, 't3-delegate.json'), JSON.stringify(delegate, null, 2) + '\n');
@@ -94,8 +125,12 @@ const roots = defaultRoots();
 
 /** Record the turn that just finished (or nothing, if it is already recorded). Exits 2 when the tree is not settled. */
 function recordTurn() {
-  const { cs, runs } = withState(roots.t3State, (db) => ({ cs: cellState(db, a.thread), runs: treeRuns(db, a.thread) }));
-  if (!cs.settled && !a.force) fail(`not settled: ${cs.problems.join('; ')} (wait for the completion wake-up, or --force)`, 2);
+  const { cs, runs } = withState(roots.t3State, (db) => ({
+    cs: cellState(db, a.thread),
+    runs: treeRuns(db, a.thread),
+  }));
+  if (!cs.settled && !a.force)
+    fail(`not settled: ${cs.problems.join('; ')} (wait for the completion wake-up, or --force)`, 2);
   const plan = planTurn(state, runs);
   if (plan.op === 'none') {
     if (!state.turns.length) fail(`no turn to record: ${plan.reason}`, 2);
@@ -118,10 +153,19 @@ function recordTurn() {
   const dir = join('turns', `${String(n).padStart(2, '0')}-${turn.id}`);
   mkdirSync(join(p.outDir, dir), { recursive: true });
   writeFileSync(join(p.outDir, dir, 'model.patch'), snap.patch);
-  Object.assign(turn, { exit, problems: cs.problems, tree: snap.tree, stats: snap.stats, dir, recorded_at: new Date().toISOString() });
+  Object.assign(turn, {
+    exit,
+    problems: cs.problems,
+    tree: snap.tree,
+    stats: snap.stats,
+    dir,
+    recorded_at: new Date().toISOString(),
+  });
   state.thread = a.thread;
   writeState(stateFile, state);
-  log(`${runId}: turn ${n} (${turn.id}) ${plan.op === 'add' ? 'recorded' : 'extended'}, ${exit}; ${turn.root_runs} root run(s), ${turn.child_runs} child run(s); tree +${snap.stats.added} -${snap.stats.removed} in ${snap.stats.files} file(s)`);
+  log(
+    `${runId}: turn ${n} (${turn.id}) ${plan.op === 'add' ? 'recorded' : 'extended'}, ${exit}; ${turn.root_runs} root run(s), ${turn.child_runs} child run(s); tree +${snap.stats.added} -${snap.stats.removed} in ${snap.stats.files} file(s)`,
+  );
 }
 
 if (cmd === 'turn') {
@@ -135,7 +179,9 @@ recordTurn();
 const cfg = arms();
 const armDef = cfg.arms.find((x) => x.id === manifest.arm) ?? null;
 let c;
-try { c = collectT3Cell({ threadId: a.thread, roots, manifest, outDir: p.outDir, force: a.force }); } catch (e) {
+try {
+  c = collectT3Cell({ threadId: a.thread, roots, manifest, outDir: p.outDir, force: a.force });
+} catch (e) {
   if (e instanceof NotSettled) fail(e.message, 2);
   throw e;
 }
@@ -161,13 +207,26 @@ const turns = state.turns.map((x, i) => ({
 const replays = new Map();
 for (const [i, x] of turns.entries()) {
   const dir = join(p.outDir, state.turns[i].dir);
-  if (!x.snapshot.patch) { x.replay = null; continue; }
+  if (!x.snapshot.patch) {
+    x.replay = null;
+    continue;
+  }
   if (!replays.has(x.snapshot.stats.sha256)) {
     log(`${runId}: replaying the tree after turn ${i + 1} (${x.id})`);
     const r = replayPatch({ task, patch: x.snapshot.patch, outDir: dir, name: `pe-grade-${p.key}-${i + 1}` });
     // The container never ran the verifier: not a grade, so no record. Everything collect reads again is on disk (state, turns' patches, the thread's logs).
-    if (graderDidNotRun(r)) fail(`${runId}: the grading container did not start for the tree after turn ${i + 1} (docker run exited ${r.verifier_exit}, no reward written); no record was appended; after fixing Docker, run the same collect command again (it re-reads the saved turns and the thread, and grades them)`, 3);
-    replays.set(x.snapshot.stats.sha256, { reward: r.reward, apply: r.apply, duration_ms: r.duration_ms, timed_out: r.timed_out, checks: readChecks(dir) });
+    if (graderDidNotRun(r))
+      fail(
+        `${runId}: the grading container did not start for the tree after turn ${i + 1} (docker run exited ${r.verifier_exit}, no reward written); no record was appended; after fixing Docker, run the same collect command again (it re-reads the saved turns and the thread, and grades them)`,
+        3,
+      );
+    replays.set(x.snapshot.stats.sha256, {
+      reward: r.reward,
+      apply: r.apply,
+      duration_ms: r.duration_ms,
+      timed_out: r.timed_out,
+      checks: readChecks(dir),
+    });
   }
   x.replay = replays.get(x.snapshot.stats.sha256);
 }
@@ -183,13 +242,28 @@ const runner = {
   events_unplaced: events?.unplaced ?? null,
 };
 const record = {
-  ...buildSessionRecord({ manifest, task, session, sbpCommit: sbpCommit(), armDef, mode: 'direct', rep: state.rep, run, turns, events: c.events, usage: c.usage, runner }),
+  ...buildSessionRecord({
+    manifest,
+    task,
+    session,
+    sbpCommit: sbpCommit(),
+    armDef,
+    mode: 'direct',
+    rep: state.rep,
+    run,
+    turns,
+    events: c.events,
+    usage: c.usage,
+    runner,
+  }),
   versions: runVersions({ harness: 't3', provider: cfg.t3?.targets?.[manifest.arm]?.providerInstanceId }),
 };
 const out = resolve(a.out ?? join(home, 'sbp-session-results.jsonl'));
 mkdirSync(dirname(out), { recursive: true });
 appendFileSync(out, JSON.stringify(record) + '\n');
-log(`${runId}: ${record.resolved ? 'RESOLVED' : 'NOT RESOLVED'}${record.void ? ` (void: ${record.void})` : ''}; ${record.turns.length} turns; ${Math.round((record.wall_clock_ms ?? 0) / 1000)}s; est $${record.usage?.cost_usd_est ?? '?'}`);
+log(
+  `${runId}: ${record.resolved ? 'RESOLVED' : 'NOT RESOLVED'}${record.void ? ` (void: ${record.void})` : ''}; ${record.turns.length} turns; ${Math.round((record.wall_clock_ms ?? 0) / 1000)}s; est $${record.usage?.cost_usd_est ?? '?'}`,
+);
 log(`record appended to ${out}`);
 const complete = c.runner.exit === 'done' && turns.filter((x) => x.kind === 'script').length === session.turns.length;
 process.exit(complete ? 0 : 2);

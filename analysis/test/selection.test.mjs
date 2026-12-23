@@ -12,7 +12,24 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import {
-  HARD51_MIX, PLANNED_RUNS, REBENCH_HARD17, REBENCH_VARYING14, chooseRow, configKeyOf, fixedAtOf, isEmptyPatch, isInfrastructureFailure, isPlanned, isResolved, isTimeout, planOf, posthocSubset, ownedBySubset, selectSuite, suiteById, taskOf,
+  HARD51_MIX,
+  PLANNED_RUNS,
+  REBENCH_HARD17,
+  REBENCH_VARYING14,
+  chooseRow,
+  configKeyOf,
+  fixedAtOf,
+  isEmptyPatch,
+  isInfrastructureFailure,
+  isPlanned,
+  isResolved,
+  isTimeout,
+  planOf,
+  posthocSubset,
+  ownedBySubset,
+  selectSuite,
+  suiteById,
+  taskOf,
 } from '../lib/selection.mjs';
 import { loadJudging, judgedSummary } from '../lib/judged.mjs';
 import { reportRoundedCost } from '../lib/stats.mjs';
@@ -29,13 +46,16 @@ test('HARD-51 resolved, of valid runs: 145/150, 149/152, 48/51, 113/153', () => 
   assert.equal(tally(suite, by('ext-pi-opus-luna-max')), '48/51');
   assert.equal(tally(suite, by('base-pi-sonnet')), '113/153');
   assert.deepEqual(voided.map((r) => r.run_id).sort(), [
-    'sbp-h51-navidrome-874b17b8-ext-pi-r2', 'sbp-h51-openlibrary-53d376b1-base-pi-r2', 'sbp-h51-openlibrary-53d376b1-base-pi-r3', 'sbp-h51-openlibrary-6e889f4a-base-pi-r2',
+    'sbp-h51-navidrome-874b17b8-ext-pi-r2',
+    'sbp-h51-openlibrary-53d376b1-base-pi-r2',
+    'sbp-h51-openlibrary-53d376b1-base-pi-r3',
+    'sbp-h51-openlibrary-6e889f4a-base-pi-r2',
   ]);
 });
 
 // The report gave $0.67 and $0.71 for base-pi and ext-pi; with the first real attempts of the six rerun
 // run ids counted instead of their reruns, the same rounding rule gives $0.66 and $0.70.
-test('HARD-51 cost: the report\'s per-rep rounded means, under the current rule, give $0.66, $0.70, $0.73, $0.10', () => {
+test("HARD-51 cost: the report's per-rep rounded means, under the current rule, give $0.66, $0.70, $0.73, $0.10", () => {
   const { counted } = selectSuite('swebench-pro-hard51');
   const cost = (arm) => reportRoundedCost(counted.filter((r) => r.arm === arm));
   assert.deepEqual(['base-pi', 'ext-pi', 'ext-pi-opus-luna-max', 'base-pi-sonnet'].map(cost), [0.66, 0.7, 0.73, 0.1]);
@@ -45,10 +65,18 @@ test('HARD-51 judged: 7.88, 6.93, 7.49, 4.47 on 44, 44, 35, 44 sets of the hard5
   const { counted, judgeable } = selectSuite('swebench-pro-hard51');
   const units = loadJudging();
   const got = ['base-pi', 'ext-pi', 'ext-pi-opus-luna-max', 'base-pi-sonnet'].map((arm) => {
-    const u = judgedSummary(units, new Set(counted.filter((r) => r.arm === arm && judgeable.has(r.run_id)).map((r) => r.run_id))).units.find((x) => x.unit === 'swebench-pro-hard51');
+    const u = judgedSummary(
+      units,
+      new Set(counted.filter((r) => r.arm === arm && judgeable.has(r.run_id)).map((r) => r.run_id)),
+    ).units.find((x) => x.unit === 'swebench-pro-hard51');
     return [Math.round(u.mean * 100) / 100, u.sets];
   });
-  assert.deepEqual(got, [[7.88, 44], [6.93, 44], [7.49, 35], [4.47, 44]]);
+  assert.deepEqual(got, [
+    [7.88, 44],
+    [6.93, 44],
+    [7.49, 35],
+    [4.47, 44],
+  ]);
 });
 
 test('SWE-rebench counts first runs only outside the planned run: 27/44, 23/44, 19/44; costs $0.54, $0.60, $0.06', () => {
@@ -58,19 +86,33 @@ test('SWE-rebench counts first runs only outside the planned run: 27/44, 23/44, 
   assert.deepEqual([...new Set(counted.map((r) => r.arm))].sort(), ['base-pi', 'base-pi-sonnet', 'ext-pi']);
   assert.equal(counted.length, 132);
   const r1 = (arm) => counted.filter((r) => r.arm === arm && r.rep === 1);
-  assert.deepEqual(['base-pi', 'ext-pi', 'base-pi-sonnet'].map((a) => tally(suite, r1(a))), ['27/44', '23/44', '19/44']);
+  assert.deepEqual(
+    ['base-pi', 'ext-pi', 'base-pi-sonnet'].map((a) => tally(suite, r1(a))),
+    ['27/44', '23/44', '19/44'],
+  );
   const plain = (rs) => Math.round((rs.reduce((s, r) => s + r.usage.cost_usd_est, 0) / rs.length) * 100) / 100;
-  assert.deepEqual(['base-pi', 'ext-pi', 'base-pi-sonnet'].map((a) => plain(r1(a))), [0.54, 0.6, 0.06]);
+  assert.deepEqual(
+    ['base-pi', 'ext-pi', 'base-pi-sonnet'].map((a) => plain(r1(a))),
+    [0.54, 0.6, 0.06],
+  );
 });
 
 test('SWE-rebench counts every planned trial of issue #2: 143/219, 142/218, 126/220, three runs void', () => {
   const { suite, planned, voided } = selectSuite('swe-rebench');
   const of = (arm) => planned.filter((r) => r.arm === arm);
-  assert.deepEqual(PLANNED_RUNS[0].arms.map((a) => tally(suite, of(a))), ['143/219', '142/218', '126/220']);
+  assert.deepEqual(
+    PLANNED_RUNS[0].arms.map((a) => tally(suite, of(a))),
+    ['143/219', '142/218', '126/220'],
+  );
   for (const a of PLANNED_RUNS[0].arms) assert.equal(new Set(of(a).map(taskOf)).size, 44, a);
-  assert.deepEqual(voided.map((r) => [r.run_id, r.void]).sort(), [
-    'sbp-reb-azure-search-openai-demo-3025-base-pi-fable-medium-r2-r3', 'sbp-reb-azure-search-openai-demo-3025-ext-pi-fable-medium-opus-high-r2-r3', 'sbp-reb-hermes-webui-1818-base-pi-fable-medium-r2-r2',
-  ].map((id) => [id, 'ended on a provider limit']));
+  assert.deepEqual(
+    voided.map((r) => [r.run_id, r.void]).sort(),
+    [
+      'sbp-reb-azure-search-openai-demo-3025-base-pi-fable-medium-r2-r3',
+      'sbp-reb-azure-search-openai-demo-3025-ext-pi-fable-medium-opus-high-r2-r3',
+      'sbp-reb-hermes-webui-1818-base-pi-fable-medium-r2-r2',
+    ].map((id) => [id, 'ended on a provider limit']),
+  );
 });
 
 test('the post-hoc subset: Fable rows as in the report, the later runs of Opus and the pair, no Sonnet row', () => {
@@ -78,53 +120,125 @@ test('the post-hoc subset: Fable rows as in the report, the later runs of Opus a
   assert.ok(!counted.some((r) => r.arm === 'base-pi-sonnet'));
   assert.ok(!counted.some((r) => REBENCH_HARD17.selectedBy.includes(r.arm) && r.rep === 1));
   assert.equal(outcomeDependent.filter((x) => x.reason === 'chose-subset').length, 51);
-  const perRep = (arm) => [...new Set(counted.filter((r) => r.arm === arm).map((r) => r.rep))].sort().map((k) => counted.filter((r) => r.arm === arm && r.rep === k && isResolved(suite, r)).length);
+  const perRep = (arm) =>
+    [...new Set(counted.filter((r) => r.arm === arm).map((r) => r.rep))]
+      .sort()
+      .map((k) => counted.filter((r) => r.arm === arm && r.rep === k && isResolved(suite, r)).length);
   assert.deepEqual(perRep('ext-pi-fable-medium-sonnet-high'), [4, 3]);
   assert.deepEqual(perRep('ext-pi-fable-medium-opus-high'), [4]);
   assert.deepEqual(perRep('base-pi-fable-low'), [3]);
   assert.deepEqual(perRep('base-pi-fable-medium'), [1, 2]);
   assert.equal(counted.filter((r) => r.arm === 'ext-pi' && r.rep === 2 && isResolved(suite, r)).length, 2);
   assert.equal(counted.filter((r) => r.arm === 'base-pi' && r.rep === 2 && isResolved(suite, r)).length, 1);
-  assert.equal(tally(suite, counted.filter((r) => r.arm === 'base-pi-fable')), '3/16');
-  assert.equal(tally(suite, counted.filter((r) => r.arm === 'ext-pi-fable-sonnet-high')), '2/13');
+  assert.equal(
+    tally(
+      suite,
+      counted.filter((r) => r.arm === 'base-pi-fable'),
+    ),
+    '3/16',
+  );
+  assert.equal(
+    tally(
+      suite,
+      counted.filter((r) => r.arm === 'ext-pi-fable-sonnet-high'),
+    ),
+    '2/13',
+  );
 });
 
 test('the hard subset counts Astra 6.3 on all 17 tasks, with both runs of the task queued twice', () => {
   const { suite, counted, voided, neverAttempted } = selectSuite('swe-rebench-hard17');
   const of = (arm) => counted.filter((r) => r.arm === arm);
-  assert.deepEqual(['astra63-sol', 'astra63-solo'].map((a) => [tally(suite, of(a)), new Set(of(a).map(taskOf)).size]), [['5/18', 17], ['3/17', 17]]);
-  assert.equal(new Set(of('astra63-sol').filter((r) => isResolved(suite, r)).map(taskOf)).size, 4);
-  assert.deepEqual(voided.map((r) => r.run_id).filter((id) => id.startsWith('h17')).sort(), ['h17a-p02', 'h17as-p04', 'h17as-p17'], 'cut off by a provider limit');
-  assert.deepEqual(neverAttempted.filter((id) => id.startsWith('h17')).sort(), ['h17asb-p04', 'h17asb-p17', 'h17asc-p04'], 'refused before any output');
+  assert.deepEqual(
+    ['astra63-sol', 'astra63-solo'].map((a) => [tally(suite, of(a)), new Set(of(a).map(taskOf)).size]),
+    [
+      ['5/18', 17],
+      ['3/17', 17],
+    ],
+  );
+  assert.equal(
+    new Set(
+      of('astra63-sol')
+        .filter((r) => isResolved(suite, r))
+        .map(taskOf),
+    ).size,
+    4,
+  );
+  assert.deepEqual(
+    voided
+      .map((r) => r.run_id)
+      .filter((id) => id.startsWith('h17'))
+      .sort(),
+    ['h17a-p02', 'h17as-p04', 'h17as-p17'],
+    'cut off by a provider limit',
+  );
+  assert.deepEqual(
+    neverAttempted.filter((id) => id.startsWith('h17')).sort(),
+    ['h17asb-p04', 'h17asb-p17', 'h17asc-p04'],
+    'refused before any output',
+  );
 });
 
 test('the post-hoc subsets were chosen as their files say', () => {
   const read = (rel) => new Set(JSON.parse(readFileSync(join(BENCH_ROOT, rel), 'utf8')).tasks);
   // SWE-rebench: the tasks none of the three configurations resolved on rep 1.
   const reb = selectSuite('swe-rebench');
-  const choosing = reb.counted.filter((r) => REBENCH_HARD17.selectedBy.includes(configKeyOf(r)) && r.rep <= REBENCH_HARD17.definingRep);
-  const unresolved = new Set(choosing.map(taskOf).filter((t) => !choosing.some((r) => taskOf(r) === t && isResolved(reb.suite, r))));
+  const choosing = reb.counted.filter(
+    (r) => REBENCH_HARD17.selectedBy.includes(configKeyOf(r)) && r.rep <= REBENCH_HARD17.definingRep,
+  );
+  const unresolved = new Set(
+    choosing.map(taskOf).filter((t) => !choosing.some((r) => taskOf(r) === t && isResolved(reb.suite, r))),
+  );
   assert.deepEqual([...unresolved].sort(), [...read(REBENCH_HARD17.tasksFile)].sort());
   // The varying subset: resolved at least once and failed at least once by the counted runs that chose it.
-  const chose = reb.counted.filter((r) => REBENCH_VARYING14.selectedBy.includes(configKeyOf(r)) && r.rep <= REBENCH_VARYING14.definingRep);
+  const chose = reb.counted.filter(
+    (r) => REBENCH_VARYING14.selectedBy.includes(configKeyOf(r)) && r.rep <= REBENCH_VARYING14.definingRep,
+  );
   assert.deepEqual(REBENCH_VARYING14.selectedBy, PLANNED_RUNS[0].arms);
-  const share = (t) => { const rs = chose.filter((r) => taskOf(r) === t); return rs.filter((r) => isResolved(reb.suite, r)).length / rs.length; };
+  const share = (t) => {
+    const rs = chose.filter((r) => taskOf(r) === t);
+    return rs.filter((r) => isResolved(reb.suite, r)).length / rs.length;
+  };
   const tasks = [...new Set(chose.map(taskOf))];
-  assert.deepEqual([tasks.length, tasks.filter((t) => share(t) === 1).length, tasks.filter((t) => share(t) === 0).length], [44, 20, 10]);
-  assert.deepEqual(tasks.filter((t) => share(t) > 0 && share(t) < 1).sort(), [...read(REBENCH_VARYING14.tasksFile)].sort());
+  assert.deepEqual(
+    [tasks.length, tasks.filter((t) => share(t) === 1).length, tasks.filter((t) => share(t) === 0).length],
+    [44, 20, 10],
+  );
+  assert.deepEqual(
+    tasks.filter((t) => share(t) > 0 && share(t) < 1).sort(),
+    [...read(REBENCH_VARYING14.tasksFile)].sort(),
+  );
   // Within the hard subset, Fable at high ran exactly where Fable at medium failed its first run.
   const sub = selectSuite('swe-rebench-hard17');
   for (const n of REBENCH_HARD17.nested) {
-    const failed = sub.counted.filter((r) => r.arm === n.selectedBy && r.rep === n.rep && !isResolved(sub.suite, r)).map(taskOf).sort();
-    assert.deepEqual(sub.counted.filter((r) => r.arm === n.arm).map(taskOf).sort(), failed, n.arm);
+    const failed = sub.counted
+      .filter((r) => r.arm === n.selectedBy && r.rep === n.rep && !isResolved(sub.suite, r))
+      .map(taskOf)
+      .sort();
+    assert.deepEqual(
+      sub.counted
+        .filter((r) => r.arm === n.arm)
+        .map(taskOf)
+        .sort(),
+      failed,
+      n.arm,
+    );
   }
   // HARD-51 mix: on each task, Opus alone at high resolved every run and Sonnet alone at medium failed at least one.
   const sbp = selectSuite('swebench-pro-hard51');
   for (const t of read(HARD51_MIX.tasksFile)) {
     const runs = (arm) => sbp.counted.filter((r) => r.arm === arm && taskOf(r) === t);
     assert.ok(runs('base-pi').length === 3 && runs('base-pi').every((r) => isResolved(sbp.suite, r)), t);
-    assert.ok(runs('base-pi-sonnet').some((r) => !isResolved(sbp.suite, r)), t);
-    assert.ok(!sbp.counted.some((r) => HARD51_MIX.selectedBy.includes(configKeyOf(r)) && taskOf(r) === t && r.started_at > '2026-12-06T12:00'), 'no later run of a choosing configuration');
+    assert.ok(
+      runs('base-pi-sonnet').some((r) => !isResolved(sbp.suite, r)),
+      t,
+    );
+    assert.ok(
+      !sbp.counted.some(
+        (r) => HARD51_MIX.selectedBy.includes(configKeyOf(r)) && taskOf(r) === t && r.started_at > '2026-12-06T12:00',
+      ),
+      'no later run of a choosing configuration',
+    );
   }
 });
 test('SWE-rebench counts every planned trial of issue #26: 134/220, in the full suite and in both subsets', () => {
@@ -132,15 +246,30 @@ test('SWE-rebench counts every planned trial of issue #26: 134/220, in the full 
   const of = (rows) => rows.filter((r) => r.arm === arm);
   const reb = selectSuite('swe-rebench');
   assert.equal(tally(reb.suite, of(reb.planned)), '134/220');
-  assert.deepEqual([1, 2, 3, 4, 5].map((k) => tally(reb.suite, of(reb.planned).filter((r) => r.rep === k))), ['26/44', '27/44', '27/44', '26/44', '28/44']);
-  for (const [id, want] of [['swe-rebench-hard17', '11/85'], ['swe-rebench-varying14', '34/70']]) {
+  assert.deepEqual(
+    [1, 2, 3, 4, 5].map((k) =>
+      tally(
+        reb.suite,
+        of(reb.planned).filter((r) => r.rep === k),
+      ),
+    ),
+    ['26/44', '27/44', '27/44', '26/44', '28/44'],
+  );
+  for (const [id, want] of [
+    ['swe-rebench-hard17', '11/85'],
+    ['swe-rebench-varying14', '34/70'],
+  ]) {
     const s = selectSuite(id);
     assert.equal(tally(s.suite, of(s.counted)), want, id);
   }
 });
 
 test('rule 1 on the records: re-grades, infrastructure failures and second real attempts', () => {
-  const kinds = (id) => { const k = {}; for (const x of selectSuite(id).rerunRows) k[x.kind] = (k[x.kind] ?? 0) + 1; return k; };
+  const kinds = (id) => {
+    const k = {};
+    for (const x of selectSuite(id).rerunRows) k[x.kind] = (k[x.kind] ?? 0) + 1;
+    return k;
+  };
   assert.deepEqual(kinds('swebench-pro-hard51'), { regrade: 734, infrastructure: 76, 'rerun-after-attempt': 7 });
   assert.deepEqual(kinds('long'), { regrade: 1 });
   assert.deepEqual(kinds('programbench'), { regrade: 2 });
@@ -148,19 +277,36 @@ test('rule 1 on the records: re-grades, infrastructure failures and second real 
   assert.deepEqual(kinds('swe-rebench'), { infrastructure: 153, regrade: 3 });
   for (const id of ['session', 'fixtures']) assert.deepEqual(kinds(id), {}, id);
   const sbp = selectSuite('swebench-pro-hard51');
-  assert.deepEqual(sbp.rerunRows.filter((x) => x.kind === 'rerun-after-attempt').map((x) => x.row.run_id).sort(), [
-    'sbp-h51-ansible-40ade1f8-ref-agy-high-r1', 'sbp-h51-element-web-5dfde12c-base-pi-r3', 'sbp-h51-qutebrowser-3e21c821-base-pi-r3',
-    'sbp-h51-teleport-1316e672-ext-pi-r3', 'sbp-h51-tutanota-f373ac38-ext-pi-r3', 'sbp-h51-webclients-e65cc5f3-base-pi-r3', 'sbp-h51-webclients-e65cc5f3-ext-pi-r3',
-  ]);
+  assert.deepEqual(
+    sbp.rerunRows
+      .filter((x) => x.kind === 'rerun-after-attempt')
+      .map((x) => x.row.run_id)
+      .sort(),
+    [
+      'sbp-h51-ansible-40ade1f8-ref-agy-high-r1',
+      'sbp-h51-element-web-5dfde12c-base-pi-r3',
+      'sbp-h51-qutebrowser-3e21c821-base-pi-r3',
+      'sbp-h51-teleport-1316e672-ext-pi-r3',
+      'sbp-h51-tutanota-f373ac38-ext-pi-r3',
+      'sbp-h51-webclients-e65cc5f3-base-pi-r3',
+      'sbp-h51-webclients-e65cc5f3-ext-pi-r3',
+    ],
+  );
   assert.ok(sbp.counted.every((r) => !isInfrastructureFailure(r)));
 });
 
 test('rule 3: timeouts and empty patches stay as counted runs; a timeout is graded on its patch, an empty patch never resolves', () => {
-  const sbp = selectSuite('swebench-pro-hard51'); const reb = selectSuite('swe-rebench');
+  const sbp = selectSuite('swebench-pro-hard51');
+  const reb = selectSuite('swe-rebench');
   assert.equal(sbp.counted.filter(isTimeout).length, 6);
   // One first run, eight planned trials of issue #2 and six of issue #26. A Fable run on the post-hoc subset, which is its own suite, also timed out.
   assert.deepEqual([reb.counted.filter(isTimeout).length, reb.planned.filter(isTimeout).length], [15, 14]);
-  assert.deepEqual(selectSuite('swe-rebench-hard17').counted.filter(isTimeout).map((r) => r.run_id), ['sbp-reb-pygraphistry-1277-base-pi-fable-r1']);
+  assert.deepEqual(
+    selectSuite('swe-rebench-hard17')
+      .counted.filter(isTimeout)
+      .map((r) => r.run_id),
+    ['sbp-reb-pygraphistry-1277-base-pi-fable-r1'],
+  );
   // Two in HARD-51: Luna's flipt-c1728053 run, and the first real attempt of tutanota-f373ac38 ext-pi r3 (rule 1).
   assert.equal(sbp.counted.filter(isEmptyPatch).length, 2);
   assert.equal(reb.counted.filter(isEmptyPatch).length, 1);
@@ -175,7 +321,8 @@ test('rule 3: timeouts and empty patches stay as counted runs; a timeout is grad
 });
 
 test('long and session: every counted run resolved; the long regrade counts its last row', () => {
-  const long = selectSuite('long'); const session = selectSuite('session');
+  const long = selectSuite('long');
+  const session = selectSuite('session');
   assert.equal(tally(long.suite, long.counted), '126/126');
   assert.equal(long.rerunRows.length, 1);
   assert.equal(tally(session.suite, session.counted), '102/102');
@@ -183,7 +330,10 @@ test('long and session: every counted run resolved; the long regrade counts its 
 
 test('ProgramBench: the void dupl Sonnet -> Opus r1 is dropped and its r2 counts', () => {
   const pb = selectSuite('programbench');
-  assert.deepEqual(pb.voided.map((r) => r.run_id), ['pb-dupl-ext-pi-sonnet-high-opus-xhigh-r1']);
+  assert.deepEqual(
+    pb.voided.map((r) => r.run_id),
+    ['pb-dupl-ext-pi-sonnet-high-opus-xhigh-r1'],
+  );
   assert.ok(pb.counted.some((r) => r.run_id === 'pb-dupl-ext-pi-sonnet-high-opus-xhigh-r2'));
 });
 
@@ -196,18 +346,42 @@ test('fixtures: 60 counted runs, 2 void, 57 of 58 valid runs pass (fixture study
 });
 
 test('rule 1 on synthetic rows: re-grades keep the attempt, an infrastructure failure is replaced, a second real attempt is set aside', () => {
-  const row = (session, o) => ({ run_id: 'a', started_at: session, ended_at: session, patch: { bytes: 10, sha256: 'p' }, usage: { cost_usd_est: 1, by_model_phase: [{ output: 5 }] }, ...o });
+  const row = (session, o) => ({
+    run_id: 'a',
+    started_at: session,
+    ended_at: session,
+    patch: { bytes: 10, sha256: 'p' },
+    usage: { cost_usd_est: 1, by_model_phase: [{ output: 5 }] },
+    ...o,
+  });
   const infra = { patch: { bytes: 0, sha256: 'e' }, usage: { cost_usd_est: 0, by_model_phase: [{ output: 0 }] } };
   // infrastructure failure, then a real attempt graded twice, then a second real attempt
-  const rows = [row('s0', { ...infra, resolved: false }), row('s1', { resolved: false }), row('s1', { resolved: true }), row('s2', { patch: { bytes: 9, sha256: 'q' }, resolved: false })];
+  const rows = [
+    row('s0', { ...infra, resolved: false }),
+    row('s1', { resolved: false }),
+    row('s1', { resolved: true }),
+    row('s2', { patch: { bytes: 9, sha256: 'q' }, resolved: false }),
+  ];
   const c = chooseRow(rows);
   assert.equal(c.chosen, rows[2]);
-  assert.deepEqual(c.setAside.map((x) => [rows.indexOf(x.row), x.kind]), [[0, 'infrastructure'], [1, 'regrade'], [3, 'rerun-after-attempt']]);
-  assert.throws(() => chooseRow([row('s1', {}), row('s1', { patch: { bytes: 3, sha256: 'other' } })]), /different patches/);
+  assert.deepEqual(
+    c.setAside.map((x) => [rows.indexOf(x.row), x.kind]),
+    [
+      [0, 'infrastructure'],
+      [1, 'regrade'],
+      [3, 'rerun-after-attempt'],
+    ],
+  );
+  assert.throws(
+    () => chooseRow([row('s1', {}), row('s1', { patch: { bytes: 3, sha256: 'other' } })]),
+    /different patches/,
+  );
 });
 
 test('planned runs: every plan names arms defined in the SWE-rebench arms file', () => {
-  const arms = new Set(JSON.parse(readFileSync(join(BENCH_ROOT, suiteById('swe-rebench').armsFile), 'utf8')).arms.map((a) => a.id));
+  const arms = new Set(
+    JSON.parse(readFileSync(join(BENCH_ROOT, suiteById('swe-rebench').armsFile), 'utf8')).arms.map((a) => a.id),
+  );
   for (const p of PLANNED_RUNS) {
     suiteById(p.suite);
     for (const a of p.arms) assert.ok(arms.has(a), a);
@@ -216,19 +390,30 @@ test('planned runs: every plan names arms defined in the SWE-rebench arms file',
   assert.equal(planOf('base-pi'), null);
 });
 
-test('planned runs on synthetic rows: every planned trial counts in the full suite, on the post-hoc subset\'s tasks too; other later runs do not', () => {
+test("planned runs on synthetic rows: every planned trial counts in the full suite, on the post-hoc subset's tasks too; other later runs do not", () => {
   const [p] = PLANNED_RUNS;
   const hard = JSON.parse(readFileSync(join(BENCH_ROOT, REBENCH_HARD17.tasksFile), 'utf8')).tasks[0];
   const other = 'instance_example__not-in-the-subset-1';
   const row = (arm, task, rep, at) => ({
-    run_id: `${arm}-${task}-r${rep}`, arm, task, rep, started_at: at, ended_at: at, resolved: rep % 2 === 1, void: null,
-    patch: { bytes: 10, sha256: `${arm}${task}${rep}` }, usage: { cost_usd_est: 1, by_model_phase: [{ output: 5 }] },
+    run_id: `${arm}-${task}-r${rep}`,
+    arm,
+    task,
+    rep,
+    started_at: at,
+    ended_at: at,
+    resolved: rep % 2 === 1,
+    void: null,
+    patch: { bytes: 10, sha256: `${arm}${task}${rep}` },
+    usage: { cost_usd_est: 1, by_model_phase: [{ output: 5 }] },
   });
   const rows = [
-    row('base-pi', hard, 1, '2026-12-01T00:00:00Z'), row('base-pi', other, 1, '2026-12-01T00:00:00Z'),
-    row('base-pi', hard, 2, '2026-12-05T00:00:00Z'), row('base-pi', other, 2, '2026-12-05T00:00:00Z'),
+    row('base-pi', hard, 1, '2026-12-01T00:00:00Z'),
+    row('base-pi', other, 1, '2026-12-01T00:00:00Z'),
+    row('base-pi', hard, 2, '2026-12-05T00:00:00Z'),
+    row('base-pi', other, 2, '2026-12-05T00:00:00Z'),
   ];
-  for (const task of [hard, other]) for (let rep = 1; rep <= p.trials; rep++) rows.push(row('base-pi-r2', task, rep, '2026-12-09T00:00:00Z'));
+  for (const task of [hard, other])
+    for (let rep = 1; rep <= p.trials; rep++) rows.push(row('base-pi-r2', task, rep, '2026-12-09T00:00:00Z'));
   rows.push(row('base-pi-r2', other, p.trials + 1, '2026-12-09T00:00:00Z'));
   const voidTrial = { ...row('base-pi-fable-medium-r2', other, 1, '2026-12-09T00:00:00Z'), void: 'invalid setup' };
   rows.push(voidTrial);
@@ -237,15 +422,27 @@ test('planned runs on synthetic rows: every planned trial counts in the full sui
   writeFileSync(join(root, 'records', 'reb.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n'));
   const suite = { ...suiteById('swe-rebench'), records: 'records/reb.jsonl' };
   const sel = selectSuite(suite, { root });
-  assert.deepEqual(sel.counted.map((r) => r.run_id), [
-    `base-pi-${hard}-r1`, `base-pi-${other}-r1`,
-    ...[hard, other].flatMap((t) => [1, 2, 3, 4, 5].map((k) => `base-pi-r2-${t}-r${k}`)),
-  ]);
-  assert.deepEqual(sel.voided.map((r) => r.run_id), [voidTrial.run_id]);
+  assert.deepEqual(
+    sel.counted.map((r) => r.run_id),
+    [
+      `base-pi-${hard}-r1`,
+      `base-pi-${other}-r1`,
+      ...[hard, other].flatMap((t) => [1, 2, 3, 4, 5].map((k) => `base-pi-r2-${t}-r${k}`)),
+    ],
+  );
+  assert.deepEqual(
+    sel.voided.map((r) => r.run_id),
+    [voidTrial.run_id],
+  );
   assert.equal(sel.planned.length, 10);
-  assert.deepEqual(sel.outcomeDependent.map((x) => [x.row.run_id, x.reason]), [
-    [`base-pi-${hard}-r2`, 'on-subset'], [`base-pi-${other}-r2`, 'later-run'], [`base-pi-r2-${other}-r6`, 'later-run'],
-  ]);
+  assert.deepEqual(
+    sel.outcomeDependent.map((x) => [x.row.run_id, x.reason]),
+    [
+      [`base-pi-${hard}-r2`, 'on-subset'],
+      [`base-pi-${other}-r2`, 'later-run'],
+      [`base-pi-r2-${other}-r6`, 'later-run'],
+    ],
+  );
   // A row of a planned arm counts as planned only from the time the plan was fixed, and only in its suite.
   assert.equal(isPlanned(suite, row('base-pi-r2', other, 1, p.fixedAt)), false);
   assert.equal(isPlanned(suiteById('swe-rebench-hard17'), row('base-pi-r2', hard, 1, '2026-12-09T00:00:00Z')), false);
@@ -261,7 +458,8 @@ test('issue #30: the four original arms count from the issue, the added arm from
   for (const arm of plan.arms) {
     assert.equal(planOf(arm), plan);
     // 20:06 UTC on December 22 is when the runs started; 09:00 UTC on December 23 is before the arm was added.
-    for (const at of ['2026-12-22T20:06:00Z', '2026-12-23T09:00:00Z']) assert.equal(isPlanned(suite, row(arm, at)), arm !== added, `${arm} at ${at}`);
+    for (const at of ['2026-12-22T20:06:00Z', '2026-12-23T09:00:00Z'])
+      assert.equal(isPlanned(suite, row(arm, at)), arm !== added, `${arm} at ${at}`);
     assert.equal(isPlanned(suite, row(arm, '2026-12-23T09:17:12Z', 5)), true, arm);
     assert.equal(isPlanned(suite, row(arm, '2026-12-22T20:05:06Z')), false, `${arm} at the instant of posting`);
     assert.equal(isPlanned(suite, row(arm, '2026-12-23T12:00:00Z', 6)), false, `${arm}, a sixth trial`);
@@ -277,7 +475,11 @@ test('issue #30: the four original arms count from the issue, the added arm from
 });
 
 test('subset cutoff follows the supplied rows and compares instants across time zones', () => {
-  const subset = (...ends) => posthocSubset(REBENCH_HARD17, ends.map((ended_at) => ({ arm: 'base-pi', rep: 1, ended_at })));
+  const subset = (...ends) =>
+    posthocSubset(
+      REBENCH_HARD17,
+      ends.map((ended_at) => ({ arm: 'base-pi', rep: 1, ended_at })),
+    );
   const early = subset('2026-12-01T00:00:00Z');
   const late = subset('2026-12-02T00:00:00Z', '2026-12-02T01:00:00+02:00');
   const row = { task: [...early.tasks][0], started_at: '2026-12-01T00:00:00.500Z', arm: 'other' };
@@ -289,10 +491,20 @@ test('subset cutoff follows the supplied rows and compares instants across time 
 test('a subset with a publication time counts only runs started after it, whatever the choosing runs say', () => {
   const task = JSON.parse(readFileSync(join(BENCH_ROOT, REBENCH_VARYING14.tasksFile), 'utf8')).tasks[0];
   const sub = posthocSubset(REBENCH_VARYING14, [{ arm: 'base-pi-r2', rep: 1, ended_at: '2026-12-10T00:00:00Z' }]);
-  const owned = (arm, rep, ms) => ownedBySubset(REBENCH_VARYING14, sub, { task, arm, rep, started_at: new Date(Date.parse(REBENCH_VARYING14.fixedAt) + ms).toISOString() });
+  const owned = (arm, rep, ms) =>
+    ownedBySubset(REBENCH_VARYING14, sub, {
+      task,
+      arm,
+      rep,
+      started_at: new Date(Date.parse(REBENCH_VARYING14.fixedAt) + ms).toISOString(),
+    });
   assert.equal(sub.chosenAt, REBENCH_VARYING14.fixedAt);
   assert.deepEqual([owned('base-pi', 1, 0), owned('base-pi', 1, 1)], [false, true]);
-  assert.deepEqual([owned('base-pi-r2', 5, 1), owned('base-pi-r2', 6, 1)], [false, true], 'the runs that chose the subset never count on it');
+  assert.deepEqual(
+    [owned('base-pi-r2', 5, 1), owned('base-pi-r2', 6, 1)],
+    [false, true],
+    'the runs that chose the subset never count on it',
+  );
   const { counted } = selectSuite('swe-rebench-varying14');
   assert.ok(counted.every((r) => Date.parse(r.started_at) > Date.parse(REBENCH_VARYING14.fixedAt)));
 });
@@ -300,10 +512,23 @@ test('a subset with a publication time counts only runs started after it, whatev
 test('a later run on a task of both subsets counts in both and is set aside once in the full suite', () => {
   const read = (spec) => JSON.parse(readFileSync(join(BENCH_ROOT, spec.tasksFile), 'utf8')).tasks;
   const [hard, varying] = [read(REBENCH_HARD17), read(REBENCH_VARYING14)];
-  const both = varying.find((t) => hard.includes(t)); const onlyHard = hard.find((t) => !varying.includes(t)); const onlyVarying = varying.find((t) => !hard.includes(t));
+  const both = varying.find((t) => hard.includes(t));
+  const onlyHard = hard.find((t) => !varying.includes(t));
+  const onlyVarying = varying.find((t) => !hard.includes(t));
   const row = (task, started_at, rep = 1) => ({
-    run_id: `x-${task}-r${rep}`, arm: 'base-pi', task, rep, started_at, ended_at: started_at, graded_at: started_at, resolved: true, void: null,
-    patch: { sha256: task }, usage: { by_model_phase: [{ output: 1 }], cost_usd_est: 1 }, runner: { exit: 'done' }, replay: { apply: '0' },
+    run_id: `x-${task}-r${rep}`,
+    arm: 'base-pi',
+    task,
+    rep,
+    started_at,
+    ended_at: started_at,
+    graded_at: started_at,
+    resolved: true,
+    void: null,
+    patch: { sha256: task },
+    usage: { by_model_phase: [{ output: 1 }], cost_usd_est: 1 },
+    runner: { exit: 'done' },
+    replay: { apply: '0' },
   });
   const late = new Date(Date.parse(REBENCH_VARYING14.fixedAt) + 1000).toISOString();
   const rows = [both, onlyHard, onlyVarying].flatMap((t) => [row(t, '2026-12-05T00:00:00Z'), row(t, late, 2)]);
@@ -314,18 +539,26 @@ test('a later run on a task of both subsets counts in both and is set aside once
   const ids = (rs) => rs.map((r) => r.run_id).sort();
   const full = select('swe-rebench');
   assert.deepEqual(ids(full.counted), ids(rows.filter((r) => r.rep === 1)));
-  assert.deepEqual(full.outcomeDependent.map((x) => [x.row.task, x.reason, x.subsets]), [
-    [both, 'on-subset', ['swe-rebench-hard17', 'swe-rebench-varying14']], [onlyHard, 'on-subset', ['swe-rebench-hard17']], [onlyVarying, 'on-subset', ['swe-rebench-varying14']],
-  ]);
+  assert.deepEqual(
+    full.outcomeDependent.map((x) => [x.row.task, x.reason, x.subsets]),
+    [
+      [both, 'on-subset', ['swe-rebench-hard17', 'swe-rebench-varying14']],
+      [onlyHard, 'on-subset', ['swe-rebench-hard17']],
+      [onlyVarying, 'on-subset', ['swe-rebench-varying14']],
+    ],
+  );
   assert.deepEqual(ids(select('swe-rebench-hard17').counted), ids([row(both, late, 2), row(onlyHard, late, 2)]));
   assert.deepEqual(ids(select('swe-rebench-varying14').counted), ids([row(both, late, 2), row(onlyVarying, late, 2)]));
 });
 
 test('planned trials use a strict cutoff even with fractional seconds', () => {
   const [plan] = PLANNED_RUNS;
-  const planned = (ms) => isPlanned(suiteById(plan.suite), {
-    arm: plan.arms[0], rep: 1, started_at: new Date(Date.parse(plan.fixedAt) + ms).toISOString(),
-  });
+  const planned = (ms) =>
+    isPlanned(suiteById(plan.suite), {
+      arm: plan.arms[0],
+      rep: 1,
+      started_at: new Date(Date.parse(plan.fixedAt) + ms).toISOString(),
+    });
   assert.equal(planned(0), false);
   assert.equal(planned(1), true);
 });

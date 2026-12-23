@@ -9,7 +9,8 @@ import { SITE_SOURCES, siteData } from '../lib/site.mjs';
 
 export function loadPage() {
   const context = vm.createContext({ URLSearchParams });
-  for (const file of SITE_SOURCES.js) vm.runInContext(readFileSync(join(BENCH_ROOT, file), 'utf8'), context, { filename: file });
+  for (const file of SITE_SOURCES.js)
+    vm.runInContext(readFileSync(join(BENCH_ROOT, file), 'utf8'), context, { filename: file });
   return { OB: context.OB, data: JSON.parse(JSON.stringify(siteData())) };
 }
 /** Arrays and objects made in the vm have its prototypes, which deepEqual rejects. */

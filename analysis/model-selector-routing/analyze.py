@@ -7,6 +7,7 @@ SELECTOR_JUDGED, SELECTOR_CURVE_DIR (defaults: beside this script).
 Reads calls.jsonl (selector answers), the result records, prompts/ (text length)
 and judged-reb.json (council scores). Writes nothing but stdout and curve-<set>.csv.
 """
+
 import collections, json, math, os, random, statistics as st, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,7 +42,8 @@ def load_records(path):
     recs = {}
     for l in open(path):
         if l.strip():
-            r = json.loads(l); recs[r['run_id']] = r
+            r = json.loads(l)
+            recs[r['run_id']] = r
     return recs
 
 
@@ -54,10 +56,15 @@ def tasks_reb():
         o, s = recs[f'sbp-reb-{short}-base-pi-r1'], recs[f'sbp-reb-{short}-base-pi-sonnet-r1']
         assert o['task'] == inst and s['task'] == inst and not o['void'] and not s['void']
         j = judged.get(inst, {})
-        T[short] = dict(O=float(o['resolved'] is True), S=float(s['resolved'] is True),
-                        Oc=o['usage']['cost_usd_est'], Sc=s['usage']['cost_usd_est'],
-                        Oj=j.get('base-pi'), Sj=j.get('base-pi-sonnet'),
-                        length=len(open(os.path.join(PROMPTS, 'reb', short + '.txt')).read()))
+        T[short] = dict(
+            O=float(o['resolved'] is True),
+            S=float(s['resolved'] is True),
+            Oc=o['usage']['cost_usd_est'],
+            Sc=s['usage']['cost_usd_est'],
+            Oj=j.get('base-pi'),
+            Sj=j.get('base-pi-sonnet'),
+            length=len(open(os.path.join(PROMPTS, 'reb', short + '.txt')).read()),
+        )
     return T
 
 
@@ -80,8 +87,10 @@ def metrics(T, names, routes, callcost=None):
     """routes: list of dicts task -> True when sent to Opus (one per repeat); averaged over repeats.
     callcost: list of dicts task -> selector cost for that repeat."""
     n = len(names)
-    RO = sum(T[t]['O'] for t in names); RS = sum(T[t]['S'] for t in names)
-    cO = sum(T[t]['Oc'] for t in names) / n; cS = sum(T[t]['Sc'] for t in names) / n
+    RO = sum(T[t]['O'] for t in names)
+    RS = sum(T[t]['S'] for t in names)
+    cO = sum(T[t]['Oc'] for t in names) / n
+    cS = sum(T[t]['Sc'] for t in names) / n
     perfect = sum(T[t]['Sc'] if (T[t]['S'] >= T[t]['O'] and T[t]['S'] > 0) else T[t]['Oc'] for t in names) / n
     out = collections.defaultdict(float)
     for i, route in enumerate(routes):
@@ -90,8 +99,10 @@ def metrics(T, names, routes, callcost=None):
         C = sum(T[t]['Oc'] if route[t] else T[t]['Sc'] for t in names) / n
         if callcost:
             C += sum(callcost[i][t] for t in names) / n
-        out['share'] += q; out['resolved'] += R; out['cost'] += C
-        out['lift'] += R - (RS + q * (RO - RS))             # over random routing at the same Opus share
+        out['share'] += q
+        out['resolved'] += R
+        out['cost'] += C
+        out['lift'] += R - (RS + q * (RO - RS))  # over random routing at the same Opus share
         crand = cS + (R - RS) / (RO - RS) * (cO - cS) if RO != RS else float('nan')
         out['ceil'] += (crand - C) / (cO - perfect) if cO != perfect else float('nan')
         out['caught'] += sum(route[t] for t in names if T[t]['O'] > T[t]['S'])
@@ -117,7 +128,8 @@ def boot(T, routes, callcost, keys=('lift', 'ceil', 'saving', 'resolved')):
                 samples[k].append(m[k])
     ci = {}
     for k, v in samples.items():
-        v.sort(); ci[k] = (v[int(0.025 * len(v))], v[int(0.975 * len(v)) - 1])
+        v.sort()
+        ci[k] = (v[int(0.025 * len(v))], v[int(0.975 * len(v)) - 1])
     return ci
 
 
@@ -140,11 +152,13 @@ def auc_ci(score, label, names):
 
 
 def row(name, m, ci=None, extra=''):
-    c = f"{m['ceil']*100:+.0f}%" + (f" [{ci['ceil'][0]*100:+.0f}, {ci['ceil'][1]*100:+.0f}]" if ci else '')
+    c = f"{m['ceil'] * 100:+.0f}%" + (f" [{ci['ceil'][0] * 100:+.0f}, {ci['ceil'][1] * 100:+.0f}]" if ci else '')
     l = f"{m['lift']:+.1f}" + (f" [{ci['lift'][0]:+.1f}, {ci['lift'][1]:+.1f}]" if ci else '')
     j = f"{m['judged']:.2f}" if 'judged' in m else '-'
-    print(f"{name:34} | {m['share']*100:3.0f}% | {m['resolved']:5.1f} | ${m['cost']:.3f} | {m['saving']*100:+4.0f}% | "
-          f"{m['caught']:.1f} | {m['both_s']:.1f} | {l:18} | {c:18} | {j} {extra}")
+    print(
+        f"{name:34} | {m['share'] * 100:3.0f}% | {m['resolved']:5.1f} | ${m['cost']:.3f} | {m['saving'] * 100:+4.0f}% | "
+        f"{m['caught']:.1f} | {m['both_s']:.1f} | {l:18} | {c:18} | {j} {extra}"
+    )
 
 
 def main():
@@ -156,13 +170,17 @@ def main():
     n = len(names)
     cat = collections.Counter((T[t]['O'], T[t]['S']) for t in names)
     print(f'set {sset}: {n} tasks; (Opus, Sonnet) outcome counts {sorted(cat.items())}')
-    print(f"judged tasks: {sum(T[t]['Oj'] is not None for t in names)}; selector calls ok: {len(calls)}; "
-          f"selector spend ${sum(r['cost_usd'] for r in calls.values()):.2f}")
-    need = {t: T[t]['O'] > T[t]['S'] for t in names}          # Opus does better than Sonnet
-    sres = {t: T[t]['S'] == 1 for t in names}                 # Sonnet (always) resolves
-    print('\npolicy | Opus share | resolved | cost/task | vs Opus | Opus-better tasks sent to Opus (of '
-          f"{sum(need.values())}) | both-pass sent to Sonnet (of {sum(T[t]['O']==1 and T[t]['S']==1 for t in names)}) | "
-          'resolved over random at same share [95%] | share of perfect selector\'s saving at equal resolved [95%] | judged')
+    print(
+        f"judged tasks: {sum(T[t]['Oj'] is not None for t in names)}; selector calls ok: {len(calls)}; "
+        f"selector spend ${sum(r['cost_usd'] for r in calls.values()):.2f}"
+    )
+    need = {t: T[t]['O'] > T[t]['S'] for t in names}  # Opus does better than Sonnet
+    sres = {t: T[t]['S'] == 1 for t in names}  # Sonnet (always) resolves
+    print(
+        '\npolicy | Opus share | resolved | cost/task | vs Opus | Opus-better tasks sent to Opus (of '
+        f"{sum(need.values())}) | both-pass sent to Sonnet (of {sum(T[t]['O'] == 1 and T[t]['S'] == 1 for t in names)}) | "
+        'resolved over random at same share [95%] | share of perfect selector\'s saving at equal resolved [95%] | judged'
+    )
     fixed = {
         'always Opus': {t: True for t in names},
         'always Sonnet': {t: False for t in names},
@@ -183,7 +201,8 @@ def main():
     for sel in SELECTORS:
         have = [rep for rep in reps if all((t, sel, rep) in calls for t in names)]
         if not have:
-            print(f'{sel}: incomplete'); continue
+            print(f'{sel}: incomplete')
+            continue
         routes = [{t: calls[(t, sel, rep)]['pick'] == 'strong' for t in names} for rep in have]
         cc = [{t: calls[(t, sel, rep)]['cost_usd'] for t in names} for rep in have]
         m = metrics(T, names, routes, cc)
@@ -192,10 +211,20 @@ def main():
             K = sum(need.values())
             ps_ = []
             for r in routes:
-                k = sum(r[t] for t in names if need[t]); N = sum(r.values())
-                ps_.append((k, N, sum(math.comb(K, i) * math.comb(n - K, N - i) for i in range(k, min(K, N) + 1)) / math.comb(n, N)))
-            print('      per repeat: Opus-only tasks sent to Opus, tasks sent to Opus, chance of that many or more by luck: '
-                  + '; '.join(f'{k} of {K}, {N}, p={p:.3f}' for k, N, p in ps_))
+                k = sum(r[t] for t in names if need[t])
+                N = sum(r.values())
+                ps_.append(
+                    (
+                        k,
+                        N,
+                        sum(math.comb(K, i) * math.comb(n - K, N - i) for i in range(k, min(K, N) + 1))
+                        / math.comb(n, N),
+                    )
+                )
+            print(
+                '      per repeat: Opus-only tasks sent to Opus, tasks sent to Opus, chance of that many or more by luck: '
+                + '; '.join(f'{k} of {K}, {N}, p={p:.3f}' for k, N, p in ps_)
+            )
         pc = {t: st.mean(calls[(t, sel, rep)]['p_cheap'] for rep in have) for t in names}
         ps = {t: st.mean(calls[(t, sel, rep)]['p_strong'] for rep in have) for t in names}
         gap = {t: ps[t] - pc[t] for t in names}
@@ -211,7 +240,9 @@ def main():
             for th in ths:
                 r = {t: to_opus(score[t], th) for t in names}
                 mm = metrics(T, names, [r], allcost)
-                curve.write(f"{sel},{label},{th:.4f},{mm['share']:.3f},{mm['resolved']:.2f},{mm['cost']:.4f},{mm['saving']:.3f},{mm['lift']:.2f},{mm['ceil']:.3f},{mm['caught']:.0f}\n")
+                curve.write(
+                    f"{sel},{label},{th:.4f},{mm['share']:.3f},{mm['resolved']:.2f},{mm['cost']:.4f},{mm['saving']:.3f},{mm['lift']:.2f},{mm['ceil']:.3f},{mm['caught']:.0f}\n"
+                )
                 if label not in best or mm['ceil'] > best[label][1]['ceil']:
                     best[label] = (th, mm, r)
             th, mm, r = best[label]
@@ -228,13 +259,18 @@ def main():
         scores['mean of three selectors p_cheap'] = {t: st.mean(summary[s]['pc'][t] for s in summary) for t in names}
     for k, sc in scores.items():
         if k.endswith('gap'):
-            a = auc_ci(sc, need, names); b = auc_ci(sc, need, opres)
-            print(f"  {k:34} Opus-better vs rest {a[0]:.2f} [{a[1]:.2f}, {a[2]:.2f}]; Opus-better vs both-pass {b[0]:.2f} [{b[1]:.2f}, {b[2]:.2f}]")
+            a = auc_ci(sc, need, names)
+            b = auc_ci(sc, need, opres)
+            print(
+                f"  {k:34} Opus-better vs rest {a[0]:.2f} [{a[1]:.2f}, {a[2]:.2f}]; Opus-better vs both-pass {b[0]:.2f} [{b[1]:.2f}, {b[2]:.2f}]"
+            )
         else:
             a = auc_ci(sc, sres, names)
             neg = {t: -v for t, v in sc.items()}
             b = auc_ci(neg, need, opres)
-            print(f"  {k:34} Sonnet resolves vs not {a[0]:.2f} [{a[1]:.2f}, {a[2]:.2f}]; Opus-better vs both-pass {b[0]:.2f} [{b[1]:.2f}, {b[2]:.2f}]")
+            print(
+                f"  {k:34} Sonnet resolves vs not {a[0]:.2f} [{a[1]:.2f}, {a[2]:.2f}]; Opus-better vs both-pass {b[0]:.2f} [{b[1]:.2f}, {b[2]:.2f}]"
+            )
 
     print('\nstability across repeats')
     for sel, s in summary.items():
@@ -245,11 +281,19 @@ def main():
         between = st.pstdev(list(s['pc'].values()))
         shares = [sum(r.values()) / n for r in s['routes']]
         rng = (min(s['pc'].values()), max(s['pc'].values()))
-        print(f"  {sel}: all repeats pick the same model on {agree*100:.0f}% of tasks; Opus share per repeat {[round(x, 2) for x in shares]}; "
-              f"p_cheap SD within task {within:.3f}, between tasks {between:.3f}, range of task means {rng[0]:.2f}-{rng[1]:.2f}")
+        print(
+            f"  {sel}: all repeats pick the same model on {agree * 100:.0f}% of tasks; Opus share per repeat {[round(x, 2) for x in shares]}; "
+            f"p_cheap SD within task {within:.3f}, between tasks {between:.3f}, range of task means {rng[0]:.2f}-{rng[1]:.2f}"
+        )
     if len(summary) > 1:
-        print('  agreement between selectors (Pearson r of mean p_cheap):', {f'{a}-{b}': round(st.correlation(list(summary[a]['pc'].values()), list(summary[b]['pc'].values())), 2)
-              for i, a in enumerate(summary) for b in list(summary)[i + 1:]})
+        print(
+            '  agreement between selectors (Pearson r of mean p_cheap):',
+            {
+                f'{a}-{b}': round(st.correlation(list(summary[a]['pc'].values()), list(summary[b]['pc'].values())), 2)
+                for i, a in enumerate(summary)
+                for b in list(summary)[i + 1 :]
+            },
+        )
 
 
 if __name__ == '__main__':

@@ -43,13 +43,17 @@ function observe(rows) {
       if (role && s.thinking) thinking[role].push(s.thinking);
     }
     for (const m of r.usage?.by_model_phase ?? []) {
-      const role = m.phase === 'executor' ? 'executor' : m.phase === 'planner' || m.phase === 'solo' ? 'planner' : 'other';
+      const role =
+        m.phase === 'executor' ? 'executor' : m.phase === 'planner' || m.phase === 'solo' ? 'planner' : 'other';
       models[role].push(m.model);
     }
   }
   return {
-    planner_thinking: uniq(thinking.planner), executor_thinking: uniq(thinking.executor),
-    planner_models: uniq(models.planner), executor_models: uniq(models.executor), other_phase_models: uniq(models.other),
+    planner_thinking: uniq(thinking.planner),
+    executor_thinking: uniq(thinking.executor),
+    planner_models: uniq(models.planner),
+    executor_models: uniq(models.executor),
+    other_phase_models: uniq(models.other),
   };
 }
 
@@ -65,17 +69,21 @@ export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
   const { def, file } = entry;
   const inferred = [];
   const obs = observe(rows);
-  let scaffold; let planner; let executor = null;
+  let scaffold;
+  let planner;
+  let executor = null;
   if (def.harness === 'pi') {
     scaffold = def.protocol ? 'pi-plan-execute' : 'pi';
     planner = {
-      provider: def.planner.provider, model: def.planner.id,
+      provider: def.planner.provider,
+      model: def.planner.id,
       thinking: def.plannerThinking ?? cfg.pi.plannerThinking ?? 'high',
       thinking_source: def.plannerThinking ? `${file} (plannerThinking)` : `${CONFIG_ARMS} (pi.plannerThinking)`,
     };
     if (def.protocol && def.executor) {
       executor = {
-        provider: def.executor.provider, model: def.executor.id,
+        provider: def.executor.provider,
+        model: def.executor.id,
         thinking: def.executorThinking ?? cfg.pi.executorThinking ?? 'medium',
         thinking_source: def.executorThinking ? `${file} (executorThinking)` : `${CONFIG_ARMS} (pi.executorThinking)`,
       };
@@ -86,48 +94,94 @@ export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
     scaffold = provider === 'antigravity' ? 'antigravity' : def.protocol ? 't3-skill' : 'claude-code';
     const t = t3Thinking(target);
     planner = {
-      provider: def.planner?.provider ?? null, model: target?.model ?? def.planner?.id,
-      thinking: t, thinking_source: t ? `t3 target of ${arm} (${target.options.effort ? 'effort' : 'thought_level'})` : `t3 target of ${arm} sets no level (provider default)`,
+      provider: def.planner?.provider ?? null,
+      model: target?.model ?? def.planner?.id,
+      thinking: t,
+      thinking_source: t
+        ? `t3 target of ${arm} (${target.options.effort ? 'effort' : 'thought_level'})`
+        : `t3 target of ${arm} sets no level (provider default)`,
     };
     if (def.executor) {
       executor = { provider: def.executor.provider, model: def.executor.id, thinking: null, thinking_source: null };
       if (scaffold === 't3-skill') {
         executor.thinking = 'medium';
-        executor.thinking_source = 'inferred: docs/reports/2026-11-29-fixture-study/README.md arm list (the skill delegates to claude-sonnet-5-5 at effort medium); no record or arms file states it';
+        executor.thinking_source =
+          'inferred: docs/reports/2026-11-29-fixture-study/README.md arm list (the skill delegates to claude-sonnet-5-5 at effort medium); no record or arms file states it';
         inferred.push({ field: 'executor.thinking', source: executor.thinking_source });
       }
     } else if (obs.executor_models.length) {
       // Antigravity's Orchestrator mode delegates to a worker model of its own; no arms file names it.
       executor = {
-        provider: null, model: obs.executor_models.join(', '), thinking: null,
+        provider: null,
+        model: obs.executor_models.join(', '),
+        thinking: null,
         thinking_source: 'not recorded',
       };
-      inferred.push({ field: 'executor', source: 'inferred from the records: usage rows of phase "executor" name this model; the arm definition has executor null' });
+      inferred.push({
+        field: 'executor',
+        source:
+          'inferred from the records: usage rows of phase "executor" name this model; the arm definition has executor null',
+      });
       inferred.push({ field: 'mode', source: 'pair, because the records show an executor phase' });
     }
   } else throw new Error(`arm ${arm}: unknown harness ${def.harness}`);
 
-  const scout = def.scout ? { provider: def.scout.model.provider, model: def.scout.model.id, thinking: def.scout.thinking, timeout_sec: def.scout.timeoutSec } : null;
+  const scout = def.scout
+    ? {
+        provider: def.scout.model.provider,
+        model: def.scout.model.id,
+        thinking: def.scout.thinking,
+        timeout_sec: def.scout.timeoutSec,
+      }
+    : null;
   const bashGuard = def.harness === 'pi' ? (def.extension?.bashGuard ?? cfg.pi.bashGuard ?? null) : null;
   const observedGuard = uniq(rows.map((r) => r.variant?.bash_guard).filter(Boolean));
   const mismatches = [];
-  if (obs.planner_thinking.length && !(obs.planner_thinking.length === 1 && obs.planner_thinking[0] === planner.thinking)) mismatches.push(`planner thinking in the records: ${obs.planner_thinking.join(', ')}; definition: ${planner.thinking}`);
-  if (executor && obs.executor_thinking.length && !(obs.executor_thinking.length === 1 && obs.executor_thinking[0] === executor.thinking)) mismatches.push(`executor thinking in the records: ${obs.executor_thinking.join(', ')}; definition: ${executor.thinking}`);
+  if (
+    obs.planner_thinking.length &&
+    !(obs.planner_thinking.length === 1 && obs.planner_thinking[0] === planner.thinking)
+  )
+    mismatches.push(
+      `planner thinking in the records: ${obs.planner_thinking.join(', ')}; definition: ${planner.thinking}`,
+    );
+  if (
+    executor &&
+    obs.executor_thinking.length &&
+    !(obs.executor_thinking.length === 1 && obs.executor_thinking[0] === executor.thinking)
+  )
+    mismatches.push(
+      `executor thinking in the records: ${obs.executor_thinking.join(', ')}; definition: ${executor.thinking}`,
+    );
   const t3Mismatch = rows.filter((r) => r.runner?.model_mismatch === true).length;
-  if (t3Mismatch) mismatches.push(`${t3Mismatch} run(s) where the model in the provider's log differs from the one T3 was asked for (runner.model_mismatch): log ${obs.planner_models.join(', ')}`);
+  if (t3Mismatch)
+    mismatches.push(
+      `${t3Mismatch} run(s) where the model in the provider's log differs from the one T3 was asked for (runner.model_mismatch): log ${obs.planner_models.join(', ')}`,
+    );
 
   const mode = executor ? 'pair' : 'single';
   return {
-    key, arm, defined_in: file,
-    scaffold, scaffold_display: SCAFFOLDS[scaffold], harness: def.harness, mode,
+    key,
+    arm,
+    defined_in: file,
+    scaffold,
+    scaffold_display: SCAFFOLDS[scaffold],
+    harness: def.harness,
+    mode,
     model: executor ? `${planner.model} + ${executor.model}` : planner.model,
-    planner, executor,
+    planner,
+    executor,
     ...(scout ? { scout } : {}),
     ...(session ? { session } : {}),
-    bash_guard: bashGuard, ...(observedGuard.length ? { bash_guard_observed: observedGuard } : {}),
+    bash_guard: bashGuard,
+    ...(observedGuard.length ? { bash_guard_observed: observedGuard } : {}),
     ...(def.extension?.review ? { review: def.extension.review } : {}),
     prompt_version: def.prompt_version ?? null,
-    ...(def.skill_version != null ? { skill_version_defined: def.skill_version, skill_version_observed: uniq(rows.map((r) => r.skill_version).filter((v) => v != null)) } : {}),
+    ...(def.skill_version != null
+      ? {
+          skill_version_defined: def.skill_version,
+          skill_version_observed: uniq(rows.map((r) => r.skill_version).filter((v) => v != null)),
+        }
+      : {}),
     setup: def.setup ?? null,
     inferred,
     observed: obs,
@@ -136,7 +190,13 @@ export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
 }
 
 /** The hashes of the prompts one role was sent in `rows`. Records that only repeat the arm's settings are left out. */
-export const promptHashes = (rows, role) => uniq(rows.filter((r) => r.variant?.reported !== false).map((r) => r.variant?.[`${role}_prompt`]?.sha256).filter(Boolean));
+export const promptHashes = (rows, role) =>
+  uniq(
+    rows
+      .filter((r) => r.variant?.reported !== false)
+      .map((r) => r.variant?.[`${role}_prompt`]?.sha256)
+      .filter(Boolean),
+  );
 
 /**
  * What makes two arms of one suite the same configuration, as a string: everything that defines what ran except the
@@ -149,12 +209,33 @@ export const promptHashes = (rows, role) => uniq(rows.filter((r) => r.variant?.r
 export function configurationIdentity(c, { def, rows }) {
   const role = (r) => (r ? { provider: r.provider, model: r.model, thinking: r.thinking } : null);
   // The definition's fields that are resolved into the fields below, or that change nothing that runs.
-  const { id, note, setup, baseline, telemetry, planner, executor, plannerThinking, executorThinking, scout, prompt_version, ...settings } = def;
+  const {
+    id,
+    note,
+    setup,
+    baseline,
+    telemetry,
+    planner,
+    executor,
+    plannerThinking,
+    executorThinking,
+    scout,
+    prompt_version,
+    ...settings
+  } = def;
   return JSON.stringify({
-    scaffold: c.scaffold, harness: c.harness, mode: c.mode, planner: role(c.planner), executor: role(c.executor),
-    scout: c.scout ?? null, session: c.session ?? null,
-    bash_guard: c.bash_guard, bash_guard_observed: c.bash_guard_observed ?? [], prompt_version: c.prompt_version,
-    environment: uniq(rows.map((r) => r.variant?.env_version ?? null)), skill_version: c.skill_version_observed ?? null,
+    scaffold: c.scaffold,
+    harness: c.harness,
+    mode: c.mode,
+    planner: role(c.planner),
+    executor: role(c.executor),
+    scout: c.scout ?? null,
+    session: c.session ?? null,
+    bash_guard: c.bash_guard,
+    bash_guard_observed: c.bash_guard_observed ?? [],
+    prompt_version: c.prompt_version,
+    environment: uniq(rows.map((r) => r.variant?.env_version ?? null)),
+    skill_version: c.skill_version_observed ?? null,
     settings: Object.fromEntries(Object.entries(settings).sort(([a], [b]) => (a < b ? -1 : 1))),
   });
 }

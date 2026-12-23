@@ -22,7 +22,8 @@ const CONTAINER_LIFETIME = '7h';
 
 function docker(args, opts = {}) {
   const r = sh('docker', args, opts);
-  if (r.code !== 0 && !opts.allowFail) throw new Error(`docker ${args.slice(0, 3).join(' ')} … failed (${r.code}): ${r.stderr.trim().slice(-500)}`);
+  if (r.code !== 0 && !opts.allowFail)
+    throw new Error(`docker ${args.slice(0, 3).join(' ')} … failed (${r.code}): ${r.stderr.trim().slice(-500)}`);
   return r;
 }
 
@@ -61,7 +62,12 @@ exit $rc
 /** Directories on this machine that hold the benchmark's hidden tests, task list or published solutions. */
 export function benchmarkInternals(env = process.env) {
   // The grader is installed with uv and downloads the tests through the Hugging Face cache.
-  return [pbHome(env), join(homedir(), '.cache', 'uv'), join(homedir(), '.local', 'share', 'uv'), join(homedir(), '.cache', 'huggingface')];
+  return [
+    pbHome(env),
+    join(homedir(), '.cache', 'uv'),
+    join(homedir(), '.local', 'share', 'uv'),
+    join(homedir(), '.cache', 'huggingface'),
+  ];
 }
 
 /**
@@ -79,27 +85,82 @@ export function setupTask({ task, runId, arm = null, cpus, memoryMb, force = fal
   // An opaque local tag: nothing the agent can list names the benchmark or the task.
   docker(['tag', task.image, localImage(p.key)]);
   // The mounted workspace belongs to this user; the container's agent must be the same one.
-  const probe = docker(['run', '--rm', '--network', 'none', '--entrypoint', '/bin/sh', localImage(p.key), '-c', `id -u ${AGENT_USER}; test -d ${WORKDIR} && echo workspace`]);
+  const probe = docker([
+    'run',
+    '--rm',
+    '--network',
+    'none',
+    '--entrypoint',
+    '/bin/sh',
+    localImage(p.key),
+    '-c',
+    `id -u ${AGENT_USER}; test -d ${WORKDIR} && echo workspace`,
+  ]);
   const [uid, hasWorkspace] = probe.stdout.trim().split('\n');
   if (hasWorkspace !== 'workspace') throw new Error(`task ${task.id}: the image has no ${WORKDIR}`);
-  if (Number(uid) !== process.getuid()) throw new Error(`task ${task.id}: the image's ${AGENT_USER} user has uid ${uid}, this user ${process.getuid()}; the mounted workspace would not be writable`);
+  if (Number(uid) !== process.getuid())
+    throw new Error(
+      `task ${task.id}: the image's ${AGENT_USER} user has uid ${uid}, this user ${process.getuid()}; the mounted workspace would not be writable`,
+    );
 
   // Copied by root in a container, so owners and modes stay as in the image: the reference
   // executable is root's and execute-only, which keeps the agent from reading it.
   mkdirSync(p.runDir, { recursive: true });
-  docker(['run', '--rm', '--network', 'none', '--user', '0', '-v', `${realpathSync(p.runDir)}:/out`, '--entrypoint', '/bin/sh', localImage(p.key), '-c', `cp -a ${WORKDIR}/. /out/`]);
+  docker([
+    'run',
+    '--rm',
+    '--network',
+    'none',
+    '--user',
+    '0',
+    '-v',
+    `${realpathSync(p.runDir)}:/out`,
+    '--entrypoint',
+    '/bin/sh',
+    localImage(p.key),
+    '-c',
+    `cp -a ${WORKDIR}/. /out/`,
+  ]);
 
   mkdirSync(join(p.toolDir, 'bin'), { recursive: true });
   const runDir = realpathSync(p.runDir);
   // The baseline gives the workspace's repository a commit identity before the agent starts.
   const hasGit = existsSync(join(runDir, '.git'));
-  if (hasGit) for (const [k, v] of [['user.name', 'agent'], ['user.email', 'agent@localhost']]) sh('git', ['-C', runDir, 'config', k, v]);
+  if (hasGit)
+    for (const [k, v] of [
+      ['user.name', 'agent'],
+      ['user.email', 'agent@localhost'],
+    ])
+      sh('git', ['-C', runDir, 'config', k, v]);
 
   const container = containerName(p.key);
   docker(['rm', '-f', container], { allowFail: true });
-  docker(['run', '-d', '--name', container, '--network', 'none', '--cpus', String(cpus), '--memory', `${memoryMb}m`, '--memory-swap', `${memoryMb}m`,
-    '--user', AGENT_USER, '--cap-drop', 'SYS_PTRACE', ...Object.entries(CONTAINER_ENV).flatMap(([k, v]) => ['-e', `${k}=${v}`]),
-    '-v', `${runDir}:${WORKDIR}`, '-w', WORKDIR, localImage(p.key), 'sleep', CONTAINER_LIFETIME]);
+  docker([
+    'run',
+    '-d',
+    '--name',
+    container,
+    '--network',
+    'none',
+    '--cpus',
+    String(cpus),
+    '--memory',
+    `${memoryMb}m`,
+    '--memory-swap',
+    `${memoryMb}m`,
+    '--user',
+    AGENT_USER,
+    '--cap-drop',
+    'SYS_PTRACE',
+    ...Object.entries(CONTAINER_ENV).flatMap(([k, v]) => ['-e', `${k}=${v}`]),
+    '-v',
+    `${runDir}:${WORKDIR}`,
+    '-w',
+    WORKDIR,
+    localImage(p.key),
+    'sleep',
+    CONTAINER_LIFETIME,
+  ]);
   const sbx = join(p.toolDir, 'bin', 'sbx');
   writeFileSync(sbx, sbxScript({ container, runDir }));
   chmodSync(sbx, 0o755);
@@ -144,7 +205,8 @@ export function submissionStats(file) {
 /** Pack the workspace into `dest` (submission.tar.gz), inside the container like the baseline. */
 export function packSubmission({ manifest, dest }) {
   const ctr = manifest.container;
-  if (docker(['inspect', '-f', '{{.State.Running}}', ctr], { allowFail: true }).stdout.trim() !== 'true') docker(['start', ctr]);
+  if (docker(['inspect', '-f', '{{.State.Running}}', ctr], { allowFail: true }).stdout.trim() !== 'true')
+    docker(['start', ctr]);
   const inside = '/tmp/_submission.tar.gz';
   // tar reports the files the agent cannot read (the reference executable, when it is still there)
   // and packs the rest; the baseline ignores its exit status too.
@@ -152,7 +214,8 @@ export function packSubmission({ manifest, dest }) {
   mkdirSync(dirname(dest), { recursive: true });
   rmSync(dest, { force: true });
   docker(['cp', `${ctr}:${inside}`, dest]);
-  if (sh('tar', ['-tzf', dest]).code !== 0) throw new Error(`packing the workspace failed (${tar.code}): ${tar.stderr.trim().slice(-300)}`);
+  if (sh('tar', ['-tzf', dest]).code !== 0)
+    throw new Error(`packing the workspace failed (${tar.code}): ${tar.stderr.trim().slice(-300)}`);
   return submissionStats(dest);
 }
 
@@ -162,7 +225,24 @@ export function teardownTask({ manifest, keepRunDir = false }) {
   if (!keepRunDir) {
     // Root's files in the run directory go back to this user, so it can be removed.
     if (existsSync(manifest.runDir)) {
-      docker(['run', '--rm', '--network', 'none', '--user', '0', '-v', `${manifest.runDir}:/out`, '--entrypoint', '/bin/sh', localImage(manifest.runKey), '-c', `chown -R ${process.getuid()}:${process.getgid()} /out`], { allowFail: true });
+      docker(
+        [
+          'run',
+          '--rm',
+          '--network',
+          'none',
+          '--user',
+          '0',
+          '-v',
+          `${manifest.runDir}:/out`,
+          '--entrypoint',
+          '/bin/sh',
+          localImage(manifest.runKey),
+          '-c',
+          `chown -R ${process.getuid()}:${process.getgid()} /out`,
+        ],
+        { allowFail: true },
+      );
     }
     rmSync(manifest.runDir, { recursive: true, force: true });
     rmSync(manifest.toolDir, { recursive: true, force: true });

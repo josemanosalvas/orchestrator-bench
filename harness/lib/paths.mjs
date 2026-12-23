@@ -23,7 +23,9 @@ export function evalsHome(env = process.env) {
   // every test process and in the scripts a test spawns with its environment;
   // cleanEnv (lib/util.mjs) replaces it with PLAN_EXECUTE_EVALS_UNDER_TEST.
   if (!env.PLAN_EXECUTE_EVALS_HOME && (env.NODE_TEST_CONTEXT || env.PLAN_EXECUTE_EVALS_UNDER_TEST)) {
-    throw new Error(`PLAN_EXECUTE_EVALS_HOME is not set under the test runner; a test must point it at a temporary directory, never the default ${DEFAULT_EVALS_HOME}`);
+    throw new Error(
+      `PLAN_EXECUTE_EVALS_HOME is not set under the test runner; a test must point it at a temporary directory, never the default ${DEFAULT_EVALS_HOME}`,
+    );
   }
   const home = resolve(env.PLAN_EXECUTE_EVALS_HOME || DEFAULT_EVALS_HOME);
   // The repository must never contain run state.

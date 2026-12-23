@@ -11,8 +11,17 @@ import { SBX_SCRIPT } from './workspace.mjs';
 export const T3_SESSION_STATE_SCHEMA = 'plan-execute-evals/sbp-session-t3-state@1';
 export const STATE_FILE = 't3-session.json';
 
-const json = (s) => { try { return JSON.parse(s); } catch { return null; } };
-const t = (iso) => { const v = Date.parse(iso ?? ''); return Number.isNaN(v) ? null : v; };
+const json = (s) => {
+  try {
+    return JSON.parse(s);
+  } catch {
+    return null;
+  }
+};
+const t = (iso) => {
+  const v = Date.parse(iso ?? '');
+  return Number.isNaN(v) ? null : v;
+};
 const iso = (ms) => (ms == null ? null : new Date(ms).toISOString());
 
 /**
@@ -22,14 +31,23 @@ const iso = (ms) => (ms == null ? null : new Date(ms).toISOString());
  * (delegate_task's first message, a t3_thread_send), null when unknown.
  */
 export function treeRuns(db, threadId, depth = 3) {
-  const runsQ = db.prepare('SELECT ordinal, status, requested_at, completed_at, payload_json FROM orchestration_v2_projection_runs WHERE thread_id = ? ORDER BY ordinal');
+  const runsQ = db.prepare(
+    'SELECT ordinal, status, requested_at, completed_at, payload_json FROM orchestration_v2_projection_runs WHERE thread_id = ? ORDER BY ordinal',
+  );
   const msgQ = db.prepare('SELECT payload_json FROM orchestration_v2_projection_messages WHERE message_id = ?');
   const out = [];
   const visit = (id, level) => {
     for (const r of runsQ.all(id)) {
       const msgId = json(r.payload_json)?.userMessageId ?? null;
       const msg = msgId ? json(msgQ.get(msgId)?.payload_json ?? '') : null;
-      out.push({ level, ordinal: r.ordinal, status: r.status, requested_at: r.requested_at, completed_at: r.completed_at ?? null, trigger: msg ? (msg.delegatedCompletion ? 'wake' : 'message') : null });
+      out.push({
+        level,
+        ordinal: r.ordinal,
+        status: r.status,
+        requested_at: r.requested_at,
+        completed_at: r.completed_at ?? null,
+        trigger: msg ? (msg.delegatedCompletion ? 'wake' : 'message') : null,
+      });
     }
     if (level < depth) for (const c of childThreads(db, id)) if (c.child_thread_id) visit(c.child_thread_id, level + 1);
   };
@@ -45,7 +63,9 @@ export function treeRuns(db, threadId, depth = 3) {
  */
 export function turnWindow(runs, after = null) {
   const from = t(after) ?? -Infinity;
-  const starts = runs.filter((r) => r.level === 0 && r.trigger !== 'wake' && t(r.requested_at) > from).map((r) => t(r.requested_at));
+  const starts = runs
+    .filter((r) => r.level === 0 && r.trigger !== 'wake' && t(r.requested_at) > from)
+    .map((r) => t(r.requested_at));
   if (!starts.length) return null;
   const start = Math.min(...starts);
   const ends = runs.map((r) => t(r.completed_at)).filter((v) => v != null);
@@ -61,7 +81,18 @@ export function turnWindow(runs, after = null) {
 }
 
 export function newState({ runId, arm, task, rep, baseTree }) {
-  return { schema: T3_SESSION_STATE_SCHEMA, run_id: runId, arm, task, rep, user: 'direct', base_tree: baseTree, thread: null, created_at: new Date().toISOString(), turns: [] };
+  return {
+    schema: T3_SESSION_STATE_SCHEMA,
+    run_id: runId,
+    arm,
+    task,
+    rep,
+    user: 'direct',
+    base_tree: baseTree,
+    thread: null,
+    created_at: new Date().toISOString(),
+    turns: [],
+  };
 }
 
 export function readState(file) {
@@ -121,7 +152,10 @@ export function splitByTurns(rows, turns) {
   let unplaced = 0;
   for (const r of rows ?? []) {
     const ts = t(r.ts);
-    if (ts == null || !turns.length) { unplaced++; continue; }
+    if (ts == null || !turns.length) {
+      unplaced++;
+      continue;
+    }
     let i = 0;
     for (let k = 0; k < starts.length; k++) if (starts[k] != null && starts[k] <= ts) i = k;
     per[i].push(r);
@@ -135,18 +169,32 @@ export function splitByTurns(rows, turns) {
  */
 export function t3Path() {
   const scope = (pid) => {
-    try { return readFileSync(`/proc/${pid}/cgroup`, 'utf8').match(/\/app-t3code-agents[^\n]*\.scope$/m)?.[0] ?? null; } catch { return null; }
+    try {
+      return readFileSync(`/proc/${pid}/cgroup`, 'utf8').match(/\/app-t3code-agents[^\n]*\.scope$/m)?.[0] ?? null;
+    } catch {
+      return null;
+    }
   };
   const ppid = (pid) => {
-    try { return readFileSync(`/proc/${pid}/stat`, 'utf8').replace(/^.*\) /s, '').split(' ')[1]; } catch { return null; }
+    try {
+      return readFileSync(`/proc/${pid}/stat`, 'utf8')
+        .replace(/^.*\) /s, '')
+        .split(' ')[1];
+    } catch {
+      return null;
+    }
   };
   for (const pid of readdirSync('/proc').filter((d) => /^\d+$/.test(d))) {
     const s = scope(pid);
     if (!s || scope(ppid(pid)) === s) continue;
     try {
-      const line = readFileSync(`/proc/${pid}/environ`, 'utf8').split('\0').find((l) => l.startsWith('PATH='));
+      const line = readFileSync(`/proc/${pid}/environ`, 'utf8')
+        .split('\0')
+        .find((l) => l.startsWith('PATH='));
       if (line) return line.slice(5);
-    } catch { /* gone or not ours */ }
+    } catch {
+      /* gone or not ours */
+    }
   }
   return process.env.PATH ?? '';
 }

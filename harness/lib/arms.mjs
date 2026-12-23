@@ -20,18 +20,21 @@ export const ARM_EXTENSION_KEYS = ['bashGuard', 'review', 'plannerPromptPath', '
  */
 export function loadArms(file = join(CONFIG_DIR, 'arms.json'), { armsFile = process.env[ARMS_FILE_ENV] || null } = {}) {
   const cfg = JSON.parse(readFileSync(file, 'utf8'));
-  const resolveModel = (v) => (typeof v === 'string' && v.startsWith('$') ? cfg.models[v.slice(1)] ?? null : v ?? null);
+  const resolveModel = (v) =>
+    typeof v === 'string' && v.startsWith('$') ? (cfg.models[v.slice(1)] ?? null) : (v ?? null);
   const prepare = (a, base, source) => {
     validateArm(a, source);
     const arm = { ...a, planner: resolveModel(a.planner), executor: resolveModel(a.executor) };
     if (a.extension) {
       arm.extension = { ...a.extension };
-      for (const k of ['plannerPromptPath', 'executorPromptPath']) if (arm.extension[k]) arm.extension[k] = resolve(base, arm.extension[k]);
+      for (const k of ['plannerPromptPath', 'executorPromptPath'])
+        if (arm.extension[k]) arm.extension[k] = resolve(base, arm.extension[k]);
     }
     return arm;
   };
   const ev = cfg.pi?.env_version;
-  if (ev !== undefined && !(Number.isInteger(ev) && ev >= 1)) throw new Error(`${file}: pi.env_version must be a positive integer`);
+  if (ev !== undefined && !(Number.isInteger(ev) && ev >= 1))
+    throw new Error(`${file}: pi.env_version must be a positive integer`);
   cfg.arms = cfg.arms.map((a) => prepare(a, dirname(file), file));
   if (armsFile) {
     const path = resolve(armsFile);
@@ -41,7 +44,8 @@ export function loadArms(file = join(CONFIG_DIR, 'arms.json'), { armsFile = proc
     if (unknown.length) throw new Error(`${path}: unknown key(s) ${unknown.join(', ')} (only "arms", "note" and "t3")`);
     const own = new Set();
     for (const a of ext.arms) {
-      if (cfg.arms.some((x) => x.id === a?.id)) throw new Error(`${path}: arm id ${JSON.stringify(a?.id)} is already defined`);
+      if (cfg.arms.some((x) => x.id === a?.id))
+        throw new Error(`${path}: arm id ${JSON.stringify(a?.id)} is already defined`);
       cfg.arms.push(prepare(a, dirname(path), path));
       own.add(a.id);
     }
@@ -63,12 +67,17 @@ function validateArm(a, source) {
   }
   if (a.extension === undefined) return;
   if (a.harness !== 'pi') throw new Error(`${where}: extension settings apply to Pi arms only`);
-  if (!a.extension || typeof a.extension !== 'object' || Array.isArray(a.extension)) throw new Error(`${where}: extension must be an object`);
+  if (!a.extension || typeof a.extension !== 'object' || Array.isArray(a.extension))
+    throw new Error(`${where}: extension must be an object`);
   for (const [k, v] of Object.entries(a.extension)) {
-    if (!ARM_EXTENSION_KEYS.includes(k)) throw new Error(`${where}: unknown extension setting ${k} (allowed: ${ARM_EXTENSION_KEYS.join(', ')})`);
-    if (k === 'bashGuard' && v !== 'allowlist' && v !== 'off') throw new Error(`${where}: bashGuard must be "allowlist" or "off"`);
-    if (k === 'review' && !REVIEW_MODES.includes(v)) throw new Error(`${where}: review must be one of ${REVIEW_MODES.join(', ')}`);
-    if (k === 'review' && a.protocol !== true) throw new Error(`${where}: review needs protocol: true (a single model has no planner to review its work)`);
+    if (!ARM_EXTENSION_KEYS.includes(k))
+      throw new Error(`${where}: unknown extension setting ${k} (allowed: ${ARM_EXTENSION_KEYS.join(', ')})`);
+    if (k === 'bashGuard' && v !== 'allowlist' && v !== 'off')
+      throw new Error(`${where}: bashGuard must be "allowlist" or "off"`);
+    if (k === 'review' && !REVIEW_MODES.includes(v))
+      throw new Error(`${where}: review must be one of ${REVIEW_MODES.join(', ')}`);
+    if (k === 'review' && a.protocol !== true)
+      throw new Error(`${where}: review needs protocol: true (a single model has no planner to review its work)`);
     if (k.endsWith('Path') && (typeof v !== 'string' || !v)) throw new Error(`${where}: ${k} must be a non-empty path`);
   }
 }

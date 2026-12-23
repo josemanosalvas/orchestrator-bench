@@ -40,7 +40,14 @@ import { dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { findLeaks, privateNames, textLeaks } from '../lib/leaks.mjs';
 import { BENCH_ROOT } from '../lib/paths.mjs';
-import { JUDGEMENT, PB_RESULT, SBP_RESULT, SBP_SESSION, SELECTOR_CALL, validateRecord } from '../lib/record-schemas.mjs';
+import {
+  JUDGEMENT,
+  PB_RESULT,
+  SBP_RESULT,
+  SBP_SESSION,
+  SELECTOR_CALL,
+  validateRecord,
+} from '../lib/record-schemas.mjs';
 import { validateResult } from '../lib/result-schema.mjs';
 import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
@@ -58,7 +65,13 @@ const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
 
 // --- machines ---------------------------------------------------------------
 
-const A_FILES = ['sbp-results.jsonl', 'reb-results.jsonl', 'long-results.jsonl', 'session-results.jsonl', 'pb-results.jsonl'];
+const A_FILES = [
+  'sbp-results.jsonl',
+  'reb-results.jsonl',
+  'long-results.jsonl',
+  'session-results.jsonl',
+  'pb-results.jsonl',
+];
 const B_FILE = join('h2h', 'results-h2h.jsonl');
 const C_FILE = 'reb-results.jsonl';
 const LATE_FILE = join('hard17', 'reb-results.jsonl');
@@ -77,10 +90,16 @@ export function locateMachines(artifacts) {
   const b = ws.filter((w) => existsSync(join(w, B_FILE)));
   const c = ws.filter((w) => !b.includes(w) && A_FILES.filter((f) => existsSync(join(w, f))).join() === C_FILE);
   const late = ws.filter((w) => existsSync(join(w, LATE_FILE)));
-  if (a.length !== 1) throw new Error(`expected exactly one machine with ${A_FILES.join(', ')} in raw/*/workspaces, found ${a.length}`);
-  if (b.length > 1) throw new Error(`expected at most one machine with ${B_FILE} in raw/*/workspaces, found ${b.length}`);
-  if (c.length > 1) throw new Error(`expected at most one machine with ${C_FILE} as its only result file in raw/*/workspaces, found ${c.length}`);
-  if (late.length > 1) throw new Error(`expected at most one directory with ${LATE_FILE} in raw/*/workspaces, found ${late.length}`);
+  if (a.length !== 1)
+    throw new Error(`expected exactly one machine with ${A_FILES.join(', ')} in raw/*/workspaces, found ${a.length}`);
+  if (b.length > 1)
+    throw new Error(`expected at most one machine with ${B_FILE} in raw/*/workspaces, found ${b.length}`);
+  if (c.length > 1)
+    throw new Error(
+      `expected at most one machine with ${C_FILE} as its only result file in raw/*/workspaces, found ${c.length}`,
+    );
+  if (late.length > 1)
+    throw new Error(`expected at most one directory with ${LATE_FILE} in raw/*/workspaces, found ${late.length}`);
   return { A: a[0], B: b[0] ?? null, C: c[0] ?? null, late: late[0] ?? null };
 }
 
@@ -111,7 +130,8 @@ export const TRANSFORMS = {
   'relabel-swe-rebench': {
     rule: 'In rows of a reb-results.jsonl whose task is in tasks/sets/swe-rebench.json and whose benchmark is {name: "swebench-pro-v2", commit: null}, set benchmark.name to "swe-rebench" (the runner wrote the SWE-bench Pro label for these SWE-rebench tasks). benchmark.commit stays null: the task source (a Harbor download of swe-rebench-leaderboard) has no version. The original benchmark object is kept in provenance.original.benchmark.',
     apply: (r, ctx) => {
-      if (!REBENCH_TASKS.has(r.task) || r.benchmark?.name !== 'swebench-pro-v2' || r.benchmark?.commit !== null) return false;
+      if (!REBENCH_TASKS.has(r.task) || r.benchmark?.name !== 'swebench-pro-v2' || r.benchmark?.commit !== null)
+        return false;
       ctx.original.benchmark = { ...r.benchmark };
       r.benchmark.name = 'swe-rebench';
       return true;
@@ -120,9 +140,17 @@ export const TRANSFORMS = {
   'price-from-pi': {
     rule: 'In usage rows whose model the run\'s price table did not list (cost_usd_est null, cost_basis_missing ["price"]) and harness/swebench/prices.json lists now, set cost_usd_est to reported_cost_usd, which Pi summed request by request at the same rates, price_key to the model and cost_basis_missing to []. Then set usage.cost_usd_est to the sum over the rows. The original values were null.',
     apply: (r) => {
-      const rows = (r.usage?.by_model_phase ?? []).filter((m) => m.cost_usd_est === null && m.reported_cost_usd != null && m.cost_basis_missing?.join() === 'price' && PRICED_MODELS.has(m.model));
-      for (const m of rows) Object.assign(m, { cost_usd_est: m.reported_cost_usd, price_key: m.model, cost_basis_missing: [] });
-      if (rows.length && r.usage.by_model_phase.every((m) => m.cost_usd_est !== null)) r.usage.cost_usd_est = Math.round(r.usage.by_model_phase.reduce((n, m) => n + m.cost_usd_est, 0) * 1e6) / 1e6;
+      const rows = (r.usage?.by_model_phase ?? []).filter(
+        (m) =>
+          m.cost_usd_est === null &&
+          m.reported_cost_usd != null &&
+          m.cost_basis_missing?.join() === 'price' &&
+          PRICED_MODELS.has(m.model),
+      );
+      for (const m of rows)
+        Object.assign(m, { cost_usd_est: m.reported_cost_usd, price_key: m.model, cost_basis_missing: [] });
+      if (rows.length && r.usage.by_model_phase.every((m) => m.cost_usd_est !== null))
+        r.usage.cost_usd_est = Math.round(r.usage.by_model_phase.reduce((n, m) => n + m.cost_usd_est, 0) * 1e6) / 1e6;
       return rows.length > 0;
     },
   },
@@ -138,21 +166,89 @@ export const TRANSFORMS = {
 };
 
 /** Applied to every published run record, last. */
-export const PROVENANCE_RULE = 'Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.';
+export const PROVENANCE_RULE =
+  'Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.';
 
 // --- sources ------------------------------------------------------------------
 
 /** Sources with the same `out` are published into one file, in this order. `dir` is the located directory (default: the machine's own). */
 export const RUN_SOURCES = [
-  { suite: 'swebench-pro', machine: 'A', path: 'sbp-results.jsonl', out: 'records/swebench-pro/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'], hard51: true },
-  { suite: 'swe-rebench', machine: 'A', path: 'reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'] },
-  { suite: 'swe-rebench', machine: 'C', path: 'reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'] },
-  { suite: 'swe-rebench', machine: 'A', dir: 'late', path: 'hard17/reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'] },
-  { suite: 'swe-rebench', machine: 'A', dir: 'late', path: 'opus56/reb-results.jsonl', out: 'records/swe-rebench/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'] },
-  { suite: 'long', machine: 'A', path: 'long-results.jsonl', out: 'records/long/results.jsonl', schema: SBP_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-long'] },
-  { suite: 'session', machine: 'A', path: 'session-results.jsonl', out: 'records/session/results.jsonl', schema: SBP_SESSION, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'] },
-  { suite: 'programbench', machine: 'A', path: 'pb-results.jsonl', out: 'records/programbench/results.jsonl', schema: PB_RESULT, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'] },
-  { suite: 'fixtures', machine: 'B', path: 'h2h/results-h2h.jsonl', out: 'records/fixtures/2026-11-29-h2h/results.jsonl', schema: RESULT_SCHEMA, transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'], optional: true },
+  {
+    suite: 'swebench-pro',
+    machine: 'A',
+    path: 'sbp-results.jsonl',
+    out: 'records/swebench-pro/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],
+    hard51: true,
+  },
+  {
+    suite: 'swe-rebench',
+    machine: 'A',
+    path: 'reb-results.jsonl',
+    out: 'records/swe-rebench/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'],
+  },
+  {
+    suite: 'swe-rebench',
+    machine: 'C',
+    path: 'reb-results.jsonl',
+    out: 'records/swe-rebench/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'],
+  },
+  {
+    suite: 'swe-rebench',
+    machine: 'A',
+    dir: 'late',
+    path: 'hard17/reb-results.jsonl',
+    out: 'records/swe-rebench/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'],
+  },
+  {
+    suite: 'swe-rebench',
+    machine: 'A',
+    dir: 'late',
+    path: 'opus56/reb-results.jsonl',
+    out: 'records/swe-rebench/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'],
+  },
+  {
+    suite: 'long',
+    machine: 'A',
+    path: 'long-results.jsonl',
+    out: 'records/long/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-long'],
+  },
+  {
+    suite: 'session',
+    machine: 'A',
+    path: 'session-results.jsonl',
+    out: 'records/session/results.jsonl',
+    schema: SBP_SESSION,
+    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],
+  },
+  {
+    suite: 'programbench',
+    machine: 'A',
+    path: 'pb-results.jsonl',
+    out: 'records/programbench/results.jsonl',
+    schema: PB_RESULT,
+    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],
+  },
+  {
+    suite: 'fixtures',
+    machine: 'B',
+    path: 'h2h/results-h2h.jsonl',
+    out: 'records/fixtures/2026-11-29-h2h/results.jsonl',
+    schema: RESULT_SCHEMA,
+    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],
+    optional: true,
+  },
 ];
 
 /** The judge targets of run_full.py / run.py (TARGET), by judge key: analysis/judging/judges.json. */
@@ -161,30 +257,75 @@ const CRIT6 = ['correctness', 'scope', 'fit', 'readability', 'tests', 'overall']
 const CRIT7 = ['correctness', 'scope', 'fit', 'readability', 'tests', 'completeness', 'overall'];
 
 export const COUNCILS = [
-  { id: 'swebench-pro-hard51', dir: 'sbp-council', code: 'analysis/judging/hard51/rubric.py', reference: true, criteria: CRIT6, rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }] },
-  { id: 'swebench-pro-hard51-noref', dir: 'sbp-council-noref', code: 'analysis/judging/noref/rubric.py', reference: false, criteria: CRIT6, rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }] },
-  { id: 'swe-rebench', dir: 'sbp-council-reb', code: 'analysis/judging/reb/rubric.py', reference: false, criteria: CRIT6, rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }] },
-  { id: 'swebench-pro-thinking-screen', dir: 'sbp-council-screen', code: 'analysis/judging/screen/rubric.py', reference: false, criteria: CRIT6, rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }] },
   {
-    id: 'long-vague-session', dir: 'sbp-council-long', code: 'analysis/judging/long/rubric.py', reference: false, criteria: CRIT7,
+    id: 'swebench-pro-hard51',
+    dir: 'sbp-council',
+    code: 'analysis/judging/hard51/rubric.py',
+    reference: true,
+    criteria: CRIT6,
+    rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }],
+  },
+  {
+    id: 'swebench-pro-hard51-noref',
+    dir: 'sbp-council-noref',
+    code: 'analysis/judging/noref/rubric.py',
+    reference: false,
+    criteria: CRIT6,
+    rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }],
+  },
+  {
+    id: 'swe-rebench',
+    dir: 'sbp-council-reb',
+    code: 'analysis/judging/reb/rubric.py',
+    reference: false,
+    criteria: CRIT6,
+    rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }],
+  },
+  {
+    id: 'swebench-pro-thinking-screen',
+    dir: 'sbp-council-screen',
+    code: 'analysis/judging/screen/rubric.py',
+    reference: false,
+    criteria: CRIT6,
+    rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }],
+  },
+  {
+    id: 'long-vague-session',
+    dir: 'sbp-council-long',
+    code: 'analysis/judging/long/rubric.py',
+    reference: false,
+    criteria: CRIT7,
     rounds: ['r1', 'r2', 'r3', 'r4'].map((r) => ({ round: r, key: `key/${r}-key.json`, state: `key/${r}-run.json` })),
   },
   // Judges ranked the patches and gave no scores (no criteria). Judged after machine A's directory was copied: `from` names where it is kept.
-  { id: 'swe-rebench-settings', dir: 'sbp-council-settings', from: 'late', code: 'analysis/judging/settings/rubric.py', reference: false, criteria: [], rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }] },
+  {
+    id: 'swe-rebench-settings',
+    dir: 'sbp-council-settings',
+    from: 'late',
+    code: 'analysis/judging/settings/rubric.py',
+    reference: false,
+    criteria: [],
+    rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }],
+  },
 ].map((c) => ({ ...c, out: `records/judging/${c.id}.jsonl` }));
 
 export const SELECTOR = {
   dir: 'selector-study',
   calls: { path: 'calls.jsonl', out: 'analysis/model-selector-routing/results/calls.jsonl' },
   // Numeric outputs of analyze.py and the council scores it read, copied byte for byte.
-  copies: ['curve-reb.csv', 'curve-hard51.csv', 'curve-plan-reb.csv', 'judged-reb.json'].map((f) => ({ path: f, out: `analysis/model-selector-routing/results/${f}` })),
+  copies: ['curve-reb.csv', 'curve-hard51.csv', 'curve-plan-reb.csv', 'judged-reb.json'].map((f) => ({
+    path: f,
+    out: `analysis/model-selector-routing/results/${f}`,
+  })),
 };
 
 // --- run records ----------------------------------------------------------------
 
 /** Splits a file into its non-blank lines as { line (1-based), bytes }. */
 function lines(buf) {
-  const out = []; let start = 0; let n = 0;
+  const out = [];
+  let start = 0;
+  let n = 0;
   for (let i = 0; i <= buf.length; i++) {
     if (i === buf.length || buf[i] === 0x0a) {
       n++;
@@ -196,17 +337,31 @@ function lines(buf) {
   return out;
 }
 
-const runStatus = (r) => (r.schema === RESULT_SCHEMA
-  ? (r.void ? `void: ${r.void}` : r.pass ? 'pass' : 'fail')
-  : (r.void ? `void: ${r.void}` : r.resolved ? 'resolved' : 'unresolved'));
+const runStatus = (r) =>
+  r.schema === RESULT_SCHEMA
+    ? r.void
+      ? `void: ${r.void}`
+      : r.pass
+        ? 'pass'
+        : 'fail'
+    : r.void
+      ? `void: ${r.void}`
+      : r.resolved
+        ? 'resolved'
+        : 'unresolved';
 
 /** Publishes one run-record file: { records, manifest-parts }. */
 export function publishRunFile(src, buf, { machine = src.machine, hard51 } = {}) {
   const rows = lines(buf);
   const parsed = rows.map(({ line, bytes }) => {
-    try { return { line, bytes, rec: JSON.parse(bytes.toString('utf8')) }; } catch (e) { throw new Error(`${src.path}: line ${line} is not JSON (${e.message})`); }
+    try {
+      return { line, bytes, rec: JSON.parse(bytes.toString('utf8')) };
+    } catch (e) {
+      throw new Error(`${src.path}: line ${line} is not JSON (${e.message})`);
+    }
   });
-  const total = new Map(); const seen = new Map();
+  const total = new Map();
+  const seen = new Map();
   for (const p of parsed) total.set(p.rec.run_id, (total.get(p.rec.run_id) ?? 0) + 1);
   const applied = Object.fromEntries(src.transforms.map((t) => [t, 0]));
   const problems = [];
@@ -214,21 +369,36 @@ export function publishRunFile(src, buf, { machine = src.machine, hard51 } = {})
     const r = structuredClone(rec);
     const ctx = { original: {} };
     const names = [];
-    for (const t of src.transforms) if (TRANSFORMS[t].apply(r, ctx)) { names.push(t); applied[t]++; }
-    const k = (seen.get(rec.run_id) ?? 0) + 1; seen.set(rec.run_id, k);
+    for (const t of src.transforms)
+      if (TRANSFORMS[t].apply(r, ctx)) {
+        names.push(t);
+        applied[t]++;
+      }
+    const k = (seen.get(rec.run_id) ?? 0) + 1;
+    seen.set(rec.run_id, k);
     r.provenance = {
-      machine, source: `workspaces/${src.path}`, line, raw_sha256: sha256(bytes),
-      occurrence: k, occurrences: total.get(rec.run_id), transformations: names,
+      machine,
+      source: `workspaces/${src.path}`,
+      line,
+      raw_sha256: sha256(bytes),
+      occurrence: k,
+      occurrences: total.get(rec.run_id),
+      transformations: names,
       ...(Object.keys(ctx.original).length ? { original: ctx.original } : {}),
     };
-    if (r.schema !== src.schema) problems.push(`${src.path}:${line}: schema ${JSON.stringify(r.schema)}, expected ${src.schema}`);
-    if (hard51 && typeof r.hard51 === 'boolean' && r.hard51 !== hard51.has(r.task)) problems.push(`${src.path}:${line}: hard51 is ${r.hard51} but tasks/sets/hard-51.json ${hard51.has(r.task) ? 'lists' : 'does not list'} ${r.task}`);
+    if (r.schema !== src.schema)
+      problems.push(`${src.path}:${line}: schema ${JSON.stringify(r.schema)}, expected ${src.schema}`);
+    if (hard51 && typeof r.hard51 === 'boolean' && r.hard51 !== hard51.has(r.task))
+      problems.push(
+        `${src.path}:${line}: hard51 is ${r.hard51} but tasks/sets/hard-51.json ${hard51.has(r.task) ? 'lists' : 'does not list'} ${r.task}`,
+      );
     return r;
   });
   const status = {};
   for (const r of records) status[runStatus(r)] = (status[runStatus(r)] ?? 0) + 1;
   return {
-    records, problems,
+    records,
+    problems,
     transformations: [
       ...src.transforms.map((t) => ({ name: t, rule: TRANSFORMS[t].rule, rows: applied[t] })),
       { name: 'add-provenance', rule: PROVENANCE_RULE, rows: records.length },
@@ -255,11 +425,17 @@ const sumKeys = (objects) => {
 export function mergeRunFiles(parts) {
   const ids = parts.flatMap((p) => [...new Set(p.records.map((r) => r.run_id))]);
   const problems = ids.filter((id, i) => ids.indexOf(id) !== i).map((id) => `run_id ${id} is in more than one source`);
-  const { run_ids, run_ids_with_several_rows, ...rest } = sumKeys(parts.map(({ counts: { by_status, ...numbers } }) => numbers));
+  const { run_ids, run_ids_with_several_rows, ...rest } = sumKeys(
+    parts.map(({ counts: { by_status, ...numbers } }) => numbers),
+  );
   const by_status = Object.fromEntries(Object.entries(sumKeys(parts.map((p) => p.counts.by_status))).sort());
   return {
-    records: parts.flatMap((p) => p.records), problems,
-    transformations: parts[0].transformations.map((t, i) => ({ ...t, rows: parts.reduce((n, p) => n + p.transformations[i].rows, 0) })),
+    records: parts.flatMap((p) => p.records),
+    problems,
+    transformations: parts[0].transformations.map((t, i) => ({
+      ...t,
+      rows: parts.reduce((n, p) => n + p.transformations[i].rows, 0),
+    })),
     counts: { run_ids, run_ids_with_several_rows, by_status, ...rest },
   };
 }
@@ -272,8 +448,14 @@ export function parseVerdict(reply, labels, criteria) {
   const t = reply.trim();
   const m = /\{[\s\S]*\}/.exec(t);
   if (!m) return null;
-  let d; try { d = JSON.parse(m[0]); } catch { return null; }
-  const sc = d?.scores ?? {}; const rk = d?.ranking ?? [];
+  let d;
+  try {
+    d = JSON.parse(m[0]);
+  } catch {
+    return null;
+  }
+  const sc = d?.scores ?? {};
+  const rk = d?.ranking ?? [];
   const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
   if (!isObj(sc) || !same(Object.keys(sc), labels) || !Array.isArray(rk) || !same(rk, labels)) return null;
   for (const L of labels) {
@@ -288,8 +470,14 @@ export function parseRanking(reply, labels) {
   if (!reply) return null;
   const m = /\{[\s\S]*\}/.exec(reply.trim());
   if (!m) return null;
-  let d; try { d = JSON.parse(m[0]); } catch { return null; }
-  const rk = d?.ranking; const rs = d?.reasons;
+  let d;
+  try {
+    d = JSON.parse(m[0]);
+  } catch {
+    return null;
+  }
+  const rk = d?.ranking;
+  const rs = d?.reasons;
   const same = (a, b) => JSON.stringify([...a].map(String).sort()) === JSON.stringify([...b].sort());
   if (!Array.isArray(rk) || !same(rk, labels) || !isObj(rs) || !same(Object.keys(rs), labels)) return null;
   if (!labels.every((L) => typeof rs[L] === 'string' && rs[L].trim())) return null;
@@ -311,63 +499,108 @@ export function publishCouncilRound(council, round, { keyBuf, stateBuf, read, ru
   const state = JSON.parse(stateBuf.toString('utf8'));
   const problems = [];
   const rankOnly = council.criteria.length === 0;
-  const records = Object.keys(state).sort().map((k) => {
-    const e = state[k];
-    const set = key[e.set];
-    if (!set) { problems.push(`${council.id} ${k}: set ${e.set} is not in the key`); return null; }
-    const order = e.order ?? null;
-    const lab = order ? set.orders[order].labels : set.labels;
-    const labels = Object.keys(lab).sort();
-    const body = read(order ? `sets/${e.set}-order${order}.txt` : `sets/${e.set}.txt`);
-    const meta = order ? set.orders[order] : set;
-    const attempts = (e.attempts ?? []).map((a) => ({
-      outcome: outcome(a), protocol: a.protocol ?? null, parts: a.parts ?? null,
-      tool_calls: Array.isArray(a.tools) ? a.tools.length : 0, at: a.at ?? null,
-    }));
-    // The accepted attempt: the last one with a reply that parses and no tool call
-    // (run_full.py / run.py mark a judgement done on exactly that attempt).
-    let acceptedIdx = -1; let parsed = null;
-    if (e.done) {
-      for (let i = (e.attempts ?? []).length - 1; i >= 0; i--) {
-        const a = e.attempts[i];
-        const d = (a.tools ?? []).length !== 0 ? null : rankOnly ? parseRanking(a.reply, labels) : parseVerdict(a.reply, labels, council.criteria);
-        if (d) { acceptedIdx = i; parsed = d; break; }
+  const records = Object.keys(state)
+    .sort()
+    .map((k) => {
+      const e = state[k];
+      const set = key[e.set];
+      if (!set) {
+        problems.push(`${council.id} ${k}: set ${e.set} is not in the key`);
+        return null;
       }
-    }
-    const acc = acceptedIdx >= 0 ? e.attempts[acceptedIdx] : null;
-    const usage = isObj(acc?.usage) ? Object.fromEntries(Object.entries(acc.usage).filter(([, v]) => Number.isInteger(v))) : {};
-    return {
-      schema: JUDGEMENT,
-      id: `${council.id}/${round ?? ''}${round ? '/' : ''}${e.set}/${order ?? '-'}/${e.judge}`,
-      council: council.id, round, set: e.set, order, judge: e.judge,
-      judge_model: JUDGES[e.judge] ?? { provider: 'unknown', model: 'unknown', option: '' },
-      rubric: { code: council.code, sha256: rubricSha, reference_fix_shown: council.reference, criteria: council.criteria },
-      task: set.task, rep: set.rep ?? null,
-      set_sha256: body ? sha256(body) : meta.sha256, set_chars: body ? body.toString('utf8').length : meta.chars,
-      done: !!e.done, valid: !!parsed,
-      attempts,
-      accepted: acc ? { attempt: acceptedIdx + 1, outcome: outcome(acc), reply_sha256: sha256(Buffer.from(acc.reply, 'utf8')), reply_chars: acc.reply.length, usage } : null,
-      candidates: labels.map((L) => {
-        const s = rankOnly ? null : parsed?.scores?.[L];
-        const reason = !parsed ? null : String(rankOnly ? parsed.reasons[L] : s.reason);
-        return {
-          label: L, arm: lab[L].arm, run_id: lab[L].run_id,
-          scores: s ? Object.fromEntries(council.criteria.map((c) => [c, s[c]])) : null,
-          rank: parsed ? parsed.ranking.map(String).indexOf(L) + 1 : null,
-          reason_chars: reason === null ? null : reason.length,
-          reason_sha256: reason === null ? null : sha256(Buffer.from(reason, 'utf8')),
-        };
-      }),
-    };
-  }).filter(Boolean);
+      const order = e.order ?? null;
+      const lab = order ? set.orders[order].labels : set.labels;
+      const labels = Object.keys(lab).sort();
+      const body = read(order ? `sets/${e.set}-order${order}.txt` : `sets/${e.set}.txt`);
+      const meta = order ? set.orders[order] : set;
+      const attempts = (e.attempts ?? []).map((a) => ({
+        outcome: outcome(a),
+        protocol: a.protocol ?? null,
+        parts: a.parts ?? null,
+        tool_calls: Array.isArray(a.tools) ? a.tools.length : 0,
+        at: a.at ?? null,
+      }));
+      // The accepted attempt: the last one with a reply that parses and no tool call
+      // (run_full.py / run.py mark a judgement done on exactly that attempt).
+      let acceptedIdx = -1;
+      let parsed = null;
+      if (e.done) {
+        for (let i = (e.attempts ?? []).length - 1; i >= 0; i--) {
+          const a = e.attempts[i];
+          const d =
+            (a.tools ?? []).length !== 0
+              ? null
+              : rankOnly
+                ? parseRanking(a.reply, labels)
+                : parseVerdict(a.reply, labels, council.criteria);
+          if (d) {
+            acceptedIdx = i;
+            parsed = d;
+            break;
+          }
+        }
+      }
+      const acc = acceptedIdx >= 0 ? e.attempts[acceptedIdx] : null;
+      const usage = isObj(acc?.usage)
+        ? Object.fromEntries(Object.entries(acc.usage).filter(([, v]) => Number.isInteger(v)))
+        : {};
+      return {
+        schema: JUDGEMENT,
+        id: `${council.id}/${round ?? ''}${round ? '/' : ''}${e.set}/${order ?? '-'}/${e.judge}`,
+        council: council.id,
+        round,
+        set: e.set,
+        order,
+        judge: e.judge,
+        judge_model: JUDGES[e.judge] ?? { provider: 'unknown', model: 'unknown', option: '' },
+        rubric: {
+          code: council.code,
+          sha256: rubricSha,
+          reference_fix_shown: council.reference,
+          criteria: council.criteria,
+        },
+        task: set.task,
+        rep: set.rep ?? null,
+        set_sha256: body ? sha256(body) : meta.sha256,
+        set_chars: body ? body.toString('utf8').length : meta.chars,
+        done: !!e.done,
+        valid: !!parsed,
+        attempts,
+        accepted: acc
+          ? {
+              attempt: acceptedIdx + 1,
+              outcome: outcome(acc),
+              reply_sha256: sha256(Buffer.from(acc.reply, 'utf8')),
+              reply_chars: acc.reply.length,
+              usage,
+            }
+          : null,
+        candidates: labels.map((L) => {
+          const s = rankOnly ? null : parsed?.scores?.[L];
+          const reason = !parsed ? null : String(rankOnly ? parsed.reasons[L] : s.reason);
+          return {
+            label: L,
+            arm: lab[L].arm,
+            run_id: lab[L].run_id,
+            scores: s ? Object.fromEntries(council.criteria.map((c) => [c, s[c]])) : null,
+            rank: parsed ? parsed.ranking.map(String).indexOf(L) + 1 : null,
+            reason_chars: reason === null ? null : reason.length,
+            reason_sha256: reason === null ? null : sha256(Buffer.from(reason, 'utf8')),
+          };
+        }),
+      };
+    })
+    .filter(Boolean);
   return { records, problems };
 }
 
-export const JUDGE_RULE = 'One record per judgement (set x order x judge) in the council state file. Kept: the set and its labels -> arm and run_id (from the key), the judge model, the rubric code and its sha256, the sha256 and size of the blind set text, each attempt\'s outcome category, protocol and tool-call count, and for the accepted attempt the integer scores (none in a council whose judges only ranked), rank, token usage, and the sha256 and length of the reply and of each one-sentence reason. Dropped: reply and reason text (they can quote task text, reference fixes and patches), T3 thread ids, attempt hex ids, error output.';
+export const JUDGE_RULE =
+  "One record per judgement (set x order x judge) in the council state file. Kept: the set and its labels -> arm and run_id (from the key), the judge model, the rubric code and its sha256, the sha256 and size of the blind set text, each attempt's outcome category, protocol and tool-call count, and for the accepted attempt the integer scores (none in a council whose judges only ranked), rank, token usage, and the sha256 and length of the reply and of each one-sentence reason. Dropped: reply and reason text (they can quote task text, reference fixes and patches), T3 thread ids, attempt hex ids, error output.";
 
 // --- selector calls -------------------------------------------------------------
 
-export const SELECTOR_RULE = 'Every call row of calls.jsonl, with the selector\'s free-text answer replaced by text_sha256 and text_chars (the reasoning paraphrases and quotes upstream task text). The parsed numbers (p_cheap, p_strong, pick), usage, cost and timing are kept.';
+export const SELECTOR_RULE =
+  "Every call row of calls.jsonl, with the selector's free-text answer replaced by text_sha256 and text_chars (the reasoning paraphrases and quotes upstream task text). The parsed numbers (p_cheap, p_strong, pick), usage, cost and timing are kept.";
 
 export function publishSelectorCalls(buf) {
   const records = lines(buf).map(({ line, bytes }) => {
@@ -377,10 +610,17 @@ export function publishSelectorCalls(buf) {
     for (const k of ['set', 'task', 'selector', 'model', 'thinking', 'rep', 'ok']) out[k] = rest[k];
     out.text_sha256 = typeof text === 'string' ? sha256(Buffer.from(text, 'utf8')) : null;
     out.text_chars = typeof text === 'string' ? text.length : null;
-    for (const k of ['usage', 'cost_usd', 'stop', 'model_reported', 'thinking_reported', 'tools']) out[k] = rest[k] ?? null;
+    for (const k of ['usage', 'cost_usd', 'stop', 'model_reported', 'thinking_reported', 'tools'])
+      out[k] = rest[k] ?? null;
     out.ms = rest.ms;
     for (const k of ['p_cheap', 'p_strong', 'pick', 'error']) if (k in rest) out[k] = rest[k];
-    out.provenance = { machine: 'A', source: `workspaces/${SELECTOR.dir}/${SELECTOR.calls.path}`, line, raw_sha256: sha256(bytes), transformations: ['hash-selector-text'] };
+    out.provenance = {
+      machine: 'A',
+      source: `workspaces/${SELECTOR.dir}/${SELECTOR.calls.path}`,
+      line,
+      raw_sha256: sha256(bytes),
+      transformations: ['hash-selector-text'],
+    };
     return out;
   });
   return { records };
@@ -389,13 +629,26 @@ export function publishSelectorCalls(buf) {
 // --- driver ---------------------------------------------------------------------
 
 const jsonl = (records) => records.map((r) => JSON.stringify(r)).join('\n') + (records.length ? '\n' : '');
-const sourceInfo = (machine, rel, buf, rows) => ({ machine, path: `workspaces/${rel}`, sha256: sha256(buf), bytes: buf.length, ...(rows != null ? { rows } : {}) });
+const sourceInfo = (machine, rel, buf, rows) => ({
+  machine,
+  path: `workspaces/${rel}`,
+  sha256: sha256(buf),
+  bytes: buf.length,
+  ...(rows != null ? { rows } : {}),
+});
 
 function manifest(out, text, { sources, rowsIn, rowsOut, transformations, counts }) {
   return {
-    schema: MANIFEST_SCHEMA, output: out, output_sha256: sha256(Buffer.from(text, 'utf8')), output_bytes: Buffer.byteLength(text),
-    sources, rows_in: rowsIn, rows_out: rowsOut, script: { path: SCRIPT_PATH, version: SCRIPT_VERSION },
-    transformations, ...(counts ? { counts } : {}),
+    schema: MANIFEST_SCHEMA,
+    output: out,
+    output_sha256: sha256(Buffer.from(text, 'utf8')),
+    output_bytes: Buffer.byteLength(text),
+    sources,
+    rows_in: rowsIn,
+    rows_out: rowsOut,
+    script: { path: SCRIPT_PATH, version: SCRIPT_VERSION },
+    transformations,
+    ...(counts ? { counts } : {}),
   };
 }
 
@@ -406,9 +659,14 @@ const manifestPath = (out) => out.replace(/\.(jsonl|json|csv)$/, '') + '.manifes
  * Nothing is written here.
  */
 export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}) {
-  const machines = locateMachines(artifacts); const { A } = machines;
-  const files = new Map(); const problems = []; const summary = [];
-  const hard51 = new Set(hard51Tasks ?? JSON.parse(readFileSync(join(BENCH_ROOT, 'tasks', 'sets', 'hard-51.json'), 'utf8')).tasks);
+  const machines = locateMachines(artifacts);
+  const { A } = machines;
+  const files = new Map();
+  const problems = [];
+  const summary = [];
+  const hard51 = new Set(
+    hard51Tasks ?? JSON.parse(readFileSync(join(BENCH_ROOT, 'tasks', 'sets', 'hard-51.json'), 'utf8')).tasks,
+  );
   const check = (out, records, validate) => {
     for (const r of records) {
       problems.push(...validate(r).map((p) => `${out}: ${p}`));
@@ -424,9 +682,15 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
     const parts = [];
     for (const src of RUN_SOURCES.filter((s) => s.out === out)) {
       const dir = machines[src.dir ?? src.machine];
-      if (!dir) { if (src.optional) continue; throw new Error(`no ${src.dir ? `${src.dir} directory of ` : ''}machine ${src.machine} for ${src.path}`); }
+      if (!dir) {
+        if (src.optional) continue;
+        throw new Error(`no ${src.dir ? `${src.dir} directory of ` : ''}machine ${src.machine} for ${src.path}`);
+      }
       const file = join(dir, src.path);
-      if (!existsSync(file)) { if (src.optional) continue; throw new Error(`missing ${src.path} on machine ${src.machine}`); }
+      if (!existsSync(file)) {
+        if (src.optional) continue;
+        throw new Error(`missing ${src.path} on machine ${src.machine}`);
+      }
       const buf = readFileSync(file);
       const res = publishRunFile(src, buf, { hard51: src.hard51 ? hard51 : null });
       problems.push(...res.problems);
@@ -437,7 +701,17 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
     const { records, transformations, counts, problems: merging } = mergeRunFiles(parts.map((p) => p.res));
     problems.push(...merging.map((p) => `${out}: ${p}`));
     const text = jsonl(records);
-    emit(out, text, manifest(out, text, { sources: parts.map((p) => p.info), rowsIn: records.length, rowsOut: records.length, transformations, counts }));
+    emit(
+      out,
+      text,
+      manifest(out, text, {
+        sources: parts.map((p) => p.info),
+        rowsIn: records.length,
+        rowsOut: records.length,
+        transformations,
+        counts,
+      }),
+    );
     summary.push({ out, rows: records.length, bytes: Buffer.byteLength(text), by_status: counts.by_status });
   }
 
@@ -446,18 +720,33 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
     if (!cdir || !existsSync(cdir)) continue;
     const read = (rel) => (existsSync(join(cdir, rel)) ? readFileSync(join(cdir, rel)) : null);
     const rubric = read('rubric.py');
-    if (!rubric) { problems.push(`${c.dir}: rubric.py missing`); continue; }
-    const records = []; const sources = [sourceInfo('A', `${c.dir}/rubric.py`, rubric)];
+    if (!rubric) {
+      problems.push(`${c.dir}: rubric.py missing`);
+      continue;
+    }
+    const records = [];
+    const sources = [sourceInfo('A', `${c.dir}/rubric.py`, rubric)];
     for (const r of c.rounds) {
-      const keyBuf = read(r.key); const stateBuf = read(r.state);
+      const keyBuf = read(r.key);
+      const stateBuf = read(r.state);
       if (!keyBuf || !stateBuf) continue;
       const res = publishCouncilRound(c, r.round, { keyBuf, stateBuf, read, rubricSha: sha256(rubric) });
       problems.push(...res.problems);
       for (const rec of res.records) {
-        rec.provenance = { machine: 'A', key: `workspaces/${c.dir}/${r.key}`, key_sha256: sha256(keyBuf), state: `workspaces/${c.dir}/${r.state}`, state_sha256: sha256(stateBuf), transformations: ['judgement-scores-only'] };
+        rec.provenance = {
+          machine: 'A',
+          key: `workspaces/${c.dir}/${r.key}`,
+          key_sha256: sha256(keyBuf),
+          state: `workspaces/${c.dir}/${r.state}`,
+          state_sha256: sha256(stateBuf),
+          transformations: ['judgement-scores-only'],
+        };
       }
       records.push(...res.records);
-      sources.push(sourceInfo('A', `${c.dir}/${r.key}`, keyBuf), sourceInfo('A', `${c.dir}/${r.state}`, stateBuf, res.records.length));
+      sources.push(
+        sourceInfo('A', `${c.dir}/${r.key}`, keyBuf),
+        sourceInfo('A', `${c.dir}/${r.state}`, stateBuf, res.records.length),
+      );
     }
     check(c.out, records, validateRecord);
     const text = jsonl(records);
@@ -466,11 +755,20 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
       const k = `${r.judge}: ${r.valid ? 'valid' : r.done ? 'done, not valid' : 'not done'}`;
       byJudge[k] = (byJudge[k] ?? 0) + 1;
     }
-    emit(c.out, text, manifest(c.out, text, {
-      sources, rowsIn: records.length, rowsOut: records.length,
-      transformations: [{ name: 'judgement-scores-only', rule: JUDGE_RULE, rows: records.length }],
-      counts: { judgements: Object.fromEntries(Object.entries(byJudge).sort()), sets: new Set(records.map((r) => `${r.round}/${r.set}`)).size },
-    }));
+    emit(
+      c.out,
+      text,
+      manifest(c.out, text, {
+        sources,
+        rowsIn: records.length,
+        rowsOut: records.length,
+        transformations: [{ name: 'judgement-scores-only', rule: JUDGE_RULE, rows: records.length }],
+        counts: {
+          judgements: Object.fromEntries(Object.entries(byJudge).sort()),
+          sets: new Set(records.map((r) => `${r.round}/${r.set}`)).size,
+        },
+      }),
+    );
     summary.push({ out: c.out, rows: records.length, bytes: Buffer.byteLength(text), by_status: byJudge });
   }
 
@@ -480,21 +778,40 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
     const { records } = publishSelectorCalls(buf);
     check(SELECTOR.calls.out, records, validateRecord);
     const text = jsonl(records);
-    emit(SELECTOR.calls.out, text, manifest(SELECTOR.calls.out, text, {
-      sources: [sourceInfo('A', `${SELECTOR.dir}/${SELECTOR.calls.path}`, buf, records.length)], rowsIn: records.length, rowsOut: records.length,
-      transformations: [{ name: 'hash-selector-text', rule: SELECTOR_RULE, rows: records.length }],
-    }));
+    emit(
+      SELECTOR.calls.out,
+      text,
+      manifest(SELECTOR.calls.out, text, {
+        sources: [sourceInfo('A', `${SELECTOR.dir}/${SELECTOR.calls.path}`, buf, records.length)],
+        rowsIn: records.length,
+        rowsOut: records.length,
+        transformations: [{ name: 'hash-selector-text', rule: SELECTOR_RULE, rows: records.length }],
+      }),
+    );
     summary.push({ out: SELECTOR.calls.out, rows: records.length, bytes: Buffer.byteLength(text) });
     for (const cp of SELECTOR.copies) {
       const f = join(sdir, cp.path);
       if (!existsSync(f)) continue;
-      const b = readFileSync(f); const text2 = b.toString('utf8');
+      const b = readFileSync(f);
+      const text2 = b.toString('utf8');
       problems.push(...textLeaks(text2, { names, patterns: undefined }).map((w) => `${cp.out}: ${w}`));
       const rowsN = cp.path.endsWith('.csv') ? text2.split('\n').filter(Boolean).length - 1 : null;
-      emit(cp.out, text2, manifest(cp.out, text2, {
-        sources: [sourceInfo('A', `${SELECTOR.dir}/${cp.path}`, b, rowsN)], rowsIn: rowsN, rowsOut: rowsN,
-        transformations: [{ name: 'copy', rule: 'Copied byte for byte: numeric output only (task short names, selector names, numbers).', rows: rowsN }],
-      }));
+      emit(
+        cp.out,
+        text2,
+        manifest(cp.out, text2, {
+          sources: [sourceInfo('A', `${SELECTOR.dir}/${cp.path}`, b, rowsN)],
+          rowsIn: rowsN,
+          rowsOut: rowsN,
+          transformations: [
+            {
+              name: 'copy',
+              rule: 'Copied byte for byte: numeric output only (task short names, selector names, numbers).',
+              rows: rowsN,
+            },
+          ],
+        }),
+      );
       summary.push({ out: cp.out, rows: rowsN, bytes: b.length });
     }
   }
@@ -503,13 +820,18 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
 
 /** Writes (or with `check`, compares) the outputs under `root`. Returns { written, differing }. */
 export function writeAll(files, root, { check = false } = {}) {
-  const written = []; const differing = [];
+  const written = [];
+  const differing = [];
   for (const [rel, text] of files) {
     const p = join(root, rel);
     const cur = existsSync(p) ? readFileSync(p, 'utf8') : null;
     if (cur === text) continue;
     differing.push(rel);
-    if (!check) { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, text); written.push(rel); }
+    if (!check) {
+      mkdirSync(dirname(p), { recursive: true });
+      writeFileSync(p, text);
+      written.push(rel);
+    }
   }
   return { written, differing };
 }
@@ -518,10 +840,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const a = parseArgs(process.argv.slice(2), { check: 'bool', write: 'bool' });
   const artifacts = a.artifacts ?? process.env[ARTIFACTS_ENV];
   if (!artifacts || !!a.check === !!a.write) {
-    console.error(`usage: publish-records.mjs (--write | --check) [--artifacts <archive>] [--root <repo>]\nThe archive comes from --artifacts or $${ARTIFACTS_ENV}.`);
+    console.error(
+      `usage: publish-records.mjs (--write | --check) [--artifacts <archive>] [--root <repo>]\nThe archive comes from --artifacts or $${ARTIFACTS_ENV}.`,
+    );
     process.exit(64);
   }
-  if (!statSync(artifacts, { throwIfNoEntry: false })?.isDirectory()) { console.error(`${artifacts}: not a directory`); process.exit(66); }
+  if (!statSync(artifacts, { throwIfNoEntry: false })?.isDirectory()) {
+    console.error(`${artifacts}: not a directory`);
+    process.exit(66);
+  }
   const root = a.root ?? BENCH_ROOT;
   const { files, problems, summary } = buildAll(artifacts);
   if (problems.length) {
@@ -530,9 +857,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(1);
   }
   const { written, differing } = writeAll(files, root, { check: a.check });
-  for (const s of summary) console.log(`${s.out}: ${s.rows} rows, ${s.bytes} bytes${s.by_status ? ' ' + JSON.stringify(s.by_status) : ''}`);
+  for (const s of summary)
+    console.log(`${s.out}: ${s.rows} rows, ${s.bytes} bytes${s.by_status ? ' ' + JSON.stringify(s.by_status) : ''}`);
   if (a.check) {
-    if (differing.length) { console.error(`differs from ${relative(process.cwd(), root) || '.'}: ${differing.join(', ')}`); process.exit(1); }
+    if (differing.length) {
+      console.error(`differs from ${relative(process.cwd(), root) || '.'}: ${differing.join(', ')}`);
+      process.exit(1);
+    }
     console.log('all outputs match');
   } else console.log(`${written.length} file(s) written, ${files.size - written.length} unchanged`);
 }

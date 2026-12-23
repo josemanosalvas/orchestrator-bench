@@ -20,14 +20,27 @@ const a = parseArgs(process.argv.slice(2), { file: 'list' });
 const manifest = a['run-id'] ? JSON.parse(readFileSync(runPaths(a['run-id']).manifest, 'utf8')) : null;
 // node:sqlite is only loaded for the T3 join (it prints an experimental warning).
 const opts = { phase: a.phase ?? 'solo', ...pathOptsFor(manifest) };
-let usage = [], events = [];
+let usage = [],
+  events = [];
 
 if (a['t3-thread']) {
   const { collectThread } = await import('../lib/telemetry/collect.mjs');
-  const r = collectThread({ threadId: a['t3-thread'], roots: defaultRoots(), rootPhase: a['root-phase'] ?? 'solo', childPhase: a['child-phase'] ?? 'executor', manifest });
-  usage = r.usage; events = r.events;
+  const r = collectThread({
+    threadId: a['t3-thread'],
+    roots: defaultRoots(),
+    rootPhase: a['root-phase'] ?? 'solo',
+    childPhase: a['child-phase'] ?? 'executor',
+    manifest,
+  });
+  usage = r.usage;
+  events = r.events;
 } else if (a.source && a.file) {
-  const fn = { 'claude-code': normaliseClaudeCode, codex: normaliseCodex, antigravity: normaliseAntigravity, pi: normalisePi }[a.source];
+  const fn = {
+    'claude-code': normaliseClaudeCode,
+    codex: normaliseCodex,
+    antigravity: normaliseAntigravity,
+    pi: normalisePi,
+  }[a.source];
   if (!fn) throw new Error(`unknown source ${a.source}`);
   // Pi: --file is the extension telemetry; --pi-session adds the session file (events, 1 h cache writes).
   const piSession = a.source === 'pi' && a['pi-session'] ? readFileSync(a['pi-session'], 'utf8') : null;
@@ -38,7 +51,9 @@ if (a['t3-thread']) {
   }
   if (piSession) events.push(...normalisePiSession(piSession, opts).events);
 } else {
-  console.error('usage: normalise.mjs (--source <s> --file <f>... | --t3-thread <id>) --usage-out <f> [--events-out <f>]');
+  console.error(
+    'usage: normalise.mjs (--source <s> --file <f>... | --t3-thread <id>) --usage-out <f> [--events-out <f>]',
+  );
   process.exit(64);
 }
 const dump = (rows) => rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : '');

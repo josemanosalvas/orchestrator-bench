@@ -37,16 +37,32 @@ export const SITE_FONTS = [
 ];
 export const REPOSITORY_URL = 'https://github.com/josemanosalvas/orchestrator-bench';
 /** The providers' logos, embedded once and drawn by `OB.mark`. Sources and trademarks: THIRD_PARTY_NOTICES.md. */
-export const SITE_MARKS = { anthropic: 'analysis/site/marks/anthropic.svg', openai: 'analysis/site/marks/openai.svg', google: 'analysis/site/marks/google.svg' };
+export const SITE_MARKS = {
+  anthropic: 'analysis/site/marks/anthropic.svg',
+  openai: 'analysis/site/marks/openai.svg',
+  google: 'analysis/site/marks/google.svg',
+};
 /** Names short enough for the suite selector or an axis label. A suite without one keeps its title. */
 export const SUITE_SHORT = {
-  'swebench-pro-hard51': 'HARD-51', 'swe-rebench': 'SWE-rebench', 'swe-rebench-hard17': 'SWE-rebench hard', 'swe-rebench-varying14': 'SWE-rebench varying',
-  long: 'Long tasks', session: 'Sessions', programbench: 'ProgramBench', fixtures: 'Fixtures',
+  'swebench-pro-hard51': 'HARD-51',
+  'swe-rebench': 'SWE-rebench',
+  'swe-rebench-hard17': 'SWE-rebench hard',
+  'swe-rebench-varying14': 'SWE-rebench varying',
+  long: 'Long tasks',
+  session: 'Sessions',
+  programbench: 'ProgramBench',
+  fixtures: 'Fixtures',
 };
 /** How each suite is graded, in a few words. The full rule is the suite's `grading`. */
 const GRADED_BY = {
-  'swebench-pro-hard51': 'task tests', 'swe-rebench': 'task tests', 'swe-rebench-hard17': 'task tests', 'swe-rebench-varying14': 'task tests',
-  long: 'task tests', session: 'hidden checks', programbench: 'hidden tests', fixtures: 'fixture checks',
+  'swebench-pro-hard51': 'task tests',
+  'swe-rebench': 'task tests',
+  'swe-rebench-hard17': 'task tests',
+  'swe-rebench-varying14': 'task tests',
+  long: 'task tests',
+  session: 'hidden checks',
+  programbench: 'hidden tests',
+  fixtures: 'fixture checks',
 };
 
 /** A short label and the upstream owner of a task id, for axis labels and tooltips. */
@@ -61,7 +77,10 @@ export function taskLabel(id) {
 
 // In the order the work happens: a scout before the model alone, a planner before its executor.
 const PHASES = ['scout', 'solo', 'planner', 'executor'];
-const inOrder = (names) => { const at = (k) => (PHASES.indexOf(k) < 0 ? PHASES.length : PHASES.indexOf(k)); return [...names].sort((a, b) => at(a) - at(b) || a.localeCompare(b, 'en')); };
+const inOrder = (names) => {
+  const at = (k) => (PHASES.indexOf(k) < 0 ? PHASES.length : PHASES.indexOf(k));
+  return [...names].sort((a, b) => at(a) - at(b) || a.localeCompare(b, 'en'));
+};
 
 const priced = (rows) => rows.filter((r) => r.usage?.cost_usd_est != null);
 /**
@@ -77,7 +96,11 @@ export function perTaskMean(rows, of) {
 function costSplit(rows) {
   const used = priced(rows);
   const names = inOrder(new Set(used.flatMap((r) => (r.usage.by_model_phase ?? []).map((p) => p.phase))));
-  const by = names.map((k) => perTaskMean(used, (r) => (r.usage.by_model_phase ?? []).filter((p) => p.phase === k).reduce((n, p) => n + (p.cost_usd_est ?? 0), 0)));
+  const by = names.map((k) =>
+    perTaskMean(used, (r) =>
+      (r.usage.by_model_phase ?? []).filter((p) => p.phase === k).reduce((n, p) => n + (p.cost_usd_est ?? 0), 0),
+    ),
+  );
   const total = by.reduce((a, b) => a + b, 0);
   return total ? Object.fromEntries(names.map((k, i) => [k, round(by[i] / total)])) : null;
 }
@@ -93,21 +116,38 @@ export function tokenUse(rows) {
   if (!used.length) return null;
   const sumOf = (parts, field) => parts.reduce((n, p) => n + (p[field] ?? 0), 0);
   const over = (pick) => {
-    const per = (field) => (used.every((r) => r.usage.availability?.[field] === true) ? perTaskMean(used, (r) => sumOf(pick(r), field)) : null);
+    const per = (field) =>
+      used.every((r) => r.usage.availability?.[field] === true)
+        ? perTaskMean(used, (r) => sumOf(pick(r), field))
+        : null;
     const types = TOKEN_TYPES.map((t) => [t, per(t)]);
     const total = types.some(([, v]) => v == null) ? null : types.reduce((n, [, v]) => n + v, 0);
     const whole = (v) => (v == null ? null : Math.round(v));
-    return { ...Object.fromEntries(types.map(([t, v]) => [t, whole(v)])), reasoning: whole(per('reasoning_output')), total: whole(total) };
+    return {
+      ...Object.fromEntries(types.map(([t, v]) => [t, whole(v)])),
+      reasoning: whole(per('reasoning_output')),
+      total: whole(total),
+    };
   };
   const phases = inOrder(new Set(used.flatMap((r) => r.usage.by_model_phase.map((p) => p.phase))));
-  return { ...over((r) => r.usage.by_model_phase), by_phase: Object.fromEntries(phases.map((k) => [k, over((r) => r.usage.by_model_phase.filter((p) => p.phase === k))])) };
+  return {
+    ...over((r) => r.usage.by_model_phase),
+    by_phase: Object.fromEntries(
+      phases.map((k) => [k, over((r) => r.usage.by_model_phase.filter((p) => p.phase === k))]),
+    ),
+  };
 }
 
 export const PLANNER_PHASES_FILE = 'analysis/planner-cost/results/phases.csv';
 /** The rows of the planner-cost study: one per source and pair, numbers as numbers. */
 export function plannerPhaseRows(text = read(PLANNER_PHASES_FILE)) {
-  const [head, ...lines] = text.trim().split('\n').map((l) => l.split(','));
-  return lines.map((l) => Object.fromEntries(head.map((k, i) => [k, ['source', 'planner', 'executor'].includes(k) ? l[i] : Number(l[i])])));
+  const [head, ...lines] = text
+    .trim()
+    .split('\n')
+    .map((l) => l.split(','));
+  return lines.map((l) =>
+    Object.fromEntries(head.map((k, i) => [k, ['source', 'planner', 'executor'].includes(k) ? l[i] : Number(l[i])])),
+  );
 }
 /**
  * The study's row about one entry's runs, or null. A row pools every counted Pi run of a suite with the same models and
@@ -117,16 +157,25 @@ export function plannerPhaseRows(text = read(PLANNER_PHASES_FILE)) {
  * states the number of runs wherever it is below the entry's.
  */
 export function plannerPhasesOf(entry, entries, study) {
-  const settings = (e) => { const { scaffold, planner, executor } = e.configuration; return scaffold === 'pi-plan-execute' && executor ? `${planner.model} ${planner.thinking}, ${executor.model} ${executor.thinking}` : null; };
+  const settings = (e) => {
+    const { scaffold, planner, executor } = e.configuration;
+    return scaffold === 'pi-plan-execute' && executor
+      ? `${planner.model} ${planner.thinking}, ${executor.model} ${executor.thinking}`
+      : null;
+  };
   const mine = settings(entry);
   const row = mine && study.find((r) => r.source === entry.suite && `${r.planner}, ${r.executor}` === mine);
   if (!row) return null;
-  const reported = (r, phase) => (r.usage?.by_model_phase ?? []).filter((p) => !phase || p.phase === phase).reduce((n, p) => n + (p.reported_cost_usd ?? 0), 0);
+  const reported = (r, phase) =>
+    (r.usage?.by_model_phase ?? [])
+      .filter((p) => !phase || p.phase === phase)
+      .reduce((n, p) => n + (p.reported_cost_usd ?? 0), 0);
   const about = ({ rows }) => {
     const same = (value, phase) => Math.abs(mean(rows.map((r) => reported(r, phase))) - value) < 0.00051;
     return row.runs === rows.length && same(row.usd_per_run) && same(row.planner_usd_per_run, 'planner');
   };
-  const only = !entry.batches && row.runs < entry.rows.length && entries.filter((e) => settings(e) === mine).length === 1;
+  const only =
+    !entry.batches && row.runs < entry.rows.length && entries.filter((e) => settings(e) === mine).length === 1;
   return about(entry) || batchesOf(entry).some(about) || only ? row : null;
 }
 
@@ -136,17 +185,25 @@ export function plannerPhasesOf(entry, entries, study) {
  * the published unit of the most of them.
  */
 export function judgedUnitOf(entries) {
-  const ranked = entries.filter((e) => e.ranked), rows = ranked.length ? ranked : entries;
-  const scored = (u) => rows.filter((e) => e.stats.judged?.units.some((x) => x.unit === u)).length, primary = (u) => rows.filter((e) => e.stats.judged?.primary === u).length;
+  const ranked = entries.filter((e) => e.ranked),
+    rows = ranked.length ? ranked : entries;
+  const scored = (u) => rows.filter((e) => e.stats.judged?.units.some((x) => x.unit === u)).length,
+    primary = (u) => rows.filter((e) => e.stats.judged?.primary === u).length;
   const units = [...new Set(rows.flatMap((e) => e.stats.judged?.units.map((u) => u.unit) ?? []))];
   return units.sort((a, b) => scored(b) - scored(a) || primary(b) - primary(a) || a.localeCompare(b, 'en'))[0] ?? null;
 }
 
 /** An entry's score in one unit as { unit, sets, mean }, or null where that unit did not judge it. */
-const judgedScore = (e, unit) => { const u = e.stats.judged?.units.find((x) => x.unit === unit); return u ? { unit, sets: u.sets, mean: round(u.mean, 2) } : null; };
+const judgedScore = (e, unit) => {
+  const u = e.stats.judged?.units.find((x) => x.unit === unit);
+  return u ? { unit, sets: u.sets, mean: round(u.mean, 2) } : null;
+};
 
 /** Whether a coverage text such as "17/17" names every task of its task set. */
-const fullCoverage = (text) => { const [a, b] = text.split('/').map(Number); return a === b; };
+const fullCoverage = (text) => {
+  const [a, b] = text.split('/').map(Number);
+  return a === b;
+};
 
 const role = (r) => (r ? { provider: r.provider ?? null, model: r.model, thinking: r.thinking ?? null } : null);
 
@@ -167,7 +224,8 @@ export function comparisonSummary(suites) {
         // Both sides had the same resolved share on every common task. Counted in `indistinguishable`.
         identical_on_every_task: rows.filter((c) => c.resolved_rate.identical_on_every_task).length,
         // The sign of the difference, whatever its interval: what the README's cost count uses.
-        positive: rows.filter((c) => c.resolved_rate.diff > 0).length, negative: rows.filter((c) => c.resolved_rate.diff < 0).length,
+        positive: rows.filter((c) => c.resolved_rate.diff > 0).length,
+        negative: rows.filter((c) => c.resolved_rate.diff < 0).length,
       },
       judged: {
         comparisons: judged.length,
@@ -190,7 +248,10 @@ export function comparisonSummary(suites) {
     all_comparisons: all.length,
     without_baseline: all.filter((c) => !c.baseline).length,
     // Comparisons with a baseline inside a subset chosen from results: none is counted, whatever its coverage.
-    posthoc_subset: suites.filter((s) => s.posthoc_subset_of).flatMap((s) => s.comparisons).filter((c) => c.baseline).length,
+    posthoc_subset: suites
+      .filter((s) => s.posthoc_subset_of)
+      .flatMap((s) => s.comparisons)
+      .filter((c) => c.baseline).length,
     posthoc_or_partial_baseline: matched.filter((c) => c.posthoc || !c.baseline_ranked).length,
     planner_alone: one('planner alone'),
     executor_alone: one('executor alone'),
@@ -206,12 +267,45 @@ const ci4 = (ci) => (ci ? ci.map(r4) : null);
  * are in no suite and no count of `summary`.
  */
 export function sitePromptStudy(study = promptStudy()) {
-  const comparisons = study.pairs.flatMap((g) => g.settings.filter((s) => s.setting === 'lean').map((s) => ({
-    pair: g.pair, baseline: g.single, baseline_role: 'planner alone', common_tasks: s.tasks,
-    resolved_rate: { pair: r4(s.resolved_rate.pair), baseline: r4(s.resolved_rate.baseline), diff: r4(s.resolved_rate.diff), ci95: ci4(s.resolved_rate.ci95), excludes_zero: s.resolved_rate.excludes_zero, identical_on_every_task: s.resolved_rate.identical_on_every_task },
-    cost_usd: { pair: r4(s.cost_usd.pair), baseline: r4(s.cost_usd.baseline), diff: r4(s.cost_usd.diff), ci95: ci4(s.cost_usd.ci95), excludes_zero: s.cost_usd.excludes_zero, tasks: s.cost_usd.tasks },
-    judged: s.judged ? [{ unit: COUNCIL, tasks: s.judged.tasks, preference: { pair: r4(s.judged.share), ci95: ci4(s.judged.ci95), excludes_half: s.judged.excludes_half } }] : [],
-  })));
+  const comparisons = study.pairs.flatMap((g) =>
+    g.settings
+      .filter((s) => s.setting === 'lean')
+      .map((s) => ({
+        pair: g.pair,
+        baseline: g.single,
+        baseline_role: 'planner alone',
+        common_tasks: s.tasks,
+        resolved_rate: {
+          pair: r4(s.resolved_rate.pair),
+          baseline: r4(s.resolved_rate.baseline),
+          diff: r4(s.resolved_rate.diff),
+          ci95: ci4(s.resolved_rate.ci95),
+          excludes_zero: s.resolved_rate.excludes_zero,
+          identical_on_every_task: s.resolved_rate.identical_on_every_task,
+        },
+        cost_usd: {
+          pair: r4(s.cost_usd.pair),
+          baseline: r4(s.cost_usd.baseline),
+          diff: r4(s.cost_usd.diff),
+          ci95: ci4(s.cost_usd.ci95),
+          excludes_zero: s.cost_usd.excludes_zero,
+          tasks: s.cost_usd.tasks,
+        },
+        judged: s.judged
+          ? [
+              {
+                unit: COUNCIL,
+                tasks: s.judged.tasks,
+                preference: {
+                  pair: r4(s.judged.share),
+                  ci95: ci4(s.judged.ci95),
+                  excludes_half: s.judged.excludes_half,
+                },
+              },
+            ]
+          : [],
+      })),
+  );
   return { report: study.report, setting: 'lean', exploratory: true, comparisons };
 }
 
@@ -220,15 +314,21 @@ export function siteData(model = buildModel()) {
   const lb = leaderboardJson(model);
   const study = plannerPhaseRows();
   const version = JSON.parse(readFileSync(join(BENCH_ROOT, 'package.json'), 'utf8')).version;
-  const runs = new Set(); const tasks = new Set();
+  const runs = new Set();
+  const tasks = new Set();
   const suites = model.suites.map((s, i) => {
     const out = lb.suites[i];
     if (out.id !== s.suite.id) throw new Error(`site: suite order differs at ${s.suite.id}`);
     // Tasks in the order of the first group that holds them, so a group's tasks sit together in the grid.
     const ids = [...new Set(s.groups.flatMap((g) => [...g.tasks].sort()))];
-    for (const e of s.entries) for (const t of e.perTask) if (!ids.includes(t.task)) throw new Error(`site: ${e.id} ran ${t.task}, which is in no task set of ${s.suite.id}`);
+    for (const e of s.entries)
+      for (const t of e.perTask)
+        if (!ids.includes(t.task))
+          throw new Error(`site: ${e.id} ran ${t.task}, which is in no task set of ${s.suite.id}`);
     const index = new Map(ids.map((t, k) => [t, k]));
-    for (const e of s.entries) { for (const id of e.runIds) runs.add(`${s.suite.records}|${id}`); }
+    for (const e of s.entries) {
+      for (const id of e.runIds) runs.add(`${s.suite.records}|${id}`);
+    }
     for (const t of ids) tasks.add(`${s.suite.records}|${t}`);
     const judgedUnit = new Map(s.groups.map((g) => [g.id, judgedUnitOf(s.entries.filter((e) => e.group.id === g.id))]));
     const entries = s.entries.map((e, k) => {
@@ -238,21 +338,34 @@ export function siteData(model = buildModel()) {
       const phases = plannerPhasesOf(e, s.entries, study);
       return {
         ...base,
-        planner: role(c.planner), executor: role(c.executor), ...(c.scout ? { scout: role(c.scout) } : {}),
+        planner: role(c.planner),
+        executor: role(c.executor),
+        ...(c.scout ? { scout: role(c.scout) } : {}),
         scaffold_display: c.scaffold_display,
         group_title: e.group.title,
         // Two decimals more than the leaderboard publishes: rounding 0.2255 again would print 22.6% for 22.549%.
         resolved_rate_tasks: { ...base.resolved_rate_tasks, value: round(e.stats.resolved_rate_tasks.value, 6) },
         // `mean_cost_usd` is the leaderboard's mean per run; the page shows this mean per task.
         cost_per_task_usd: round(perTaskMean(priced(e.rows), (r) => r.usage.cost_usd_est)),
-        median_cost_usd: e.stats.cost_usd.median_per_run, total_cost_usd: e.stats.cost_usd.total,
+        median_cost_usd: e.stats.cost_usd.median_per_run,
+        total_cost_usd: e.stats.cost_usd.total,
         cost_split: costSplit(e.rows),
-        ...(phases ? { planner_phases: { runs: phases.runs, reading: phases.reading, plan: phases.plan, review: phases.review } } : {}),
+        ...(phases
+          ? { planner_phases: { runs: phases.runs, reading: phases.reading, plan: phases.plan, review: phases.review } }
+          : {}),
         tokens: tokenUse(e.rows),
         wall_clock_s: e.stats.wall_clock_s,
         ...(e.stats.score ? { score: e.stats.score.mean } : {}),
         judged_score: judgedScore(e, judgedUnit.get(e.group.id)),
-        judged_units: e.stats.judged ? e.stats.judged.units.map((u) => ({ unit: u.unit, sets: u.sets, mean: u.mean, judges: u.judges, reference_fix_shown: u.reference_fix_shown })) : [],
+        judged_units: e.stats.judged
+          ? e.stats.judged.units.map((u) => ({
+              unit: u.unit,
+              sets: u.sets,
+              mean: u.mean,
+              judges: u.judges,
+              reference_fix_shown: u.reference_fix_shown,
+            }))
+          : [],
         flags: e.flags.map((f) => ({ code: f.code, short: f.short, text: f.text })),
         // [task index, counted trials, resolved trials], for the tasks this configuration ran
         per_task: e.perTask.map((t) => [index.get(t.task), t.trials, t.resolved]).sort((a, b) => a[0] - b[0]),
@@ -269,24 +382,44 @@ export function siteData(model = buildModel()) {
         posthoc: !!s.suite.posthoc || posthocEntry.has(c.pair) || posthocEntry.has(c.baseline),
         pair_posthoc: !!s.suite.posthoc || posthocEntry.has(c.pair),
         pair_full_coverage: fullCoverage(c.pair_coverage),
-        ...(c.baseline ? { baseline_posthoc: !!s.suite.posthoc || posthocEntry.has(c.baseline), baseline_full_coverage: fullCoverage(c.baseline_coverage) } : {}),
+        ...(c.baseline
+          ? {
+              baseline_posthoc: !!s.suite.posthoc || posthocEntry.has(c.baseline),
+              baseline_full_coverage: fullCoverage(c.baseline_coverage),
+            }
+          : {}),
       })),
-      task_source: s.info.task_source, grading: s.info.grading, graded_by: GRADED_BY[s.suite.id] ?? null,
+      task_source: s.info.task_source,
+      grading: s.info.grading,
+      graded_by: GRADED_BY[s.suite.id] ?? null,
       tasks: ids.map((id) => ({ id, ...taskLabel(id) })),
-      task_sets: out.task_sets.map((g, k) => ({ ...g, judged_unit: judgedUnit.get(g.id), task_indexes: [...s.groups[k].tasks].map((t) => index.get(t)).sort((a, b) => a - b) })),
+      task_sets: out.task_sets.map((g, k) => ({
+        ...g,
+        judged_unit: judgedUnit.get(g.id),
+        task_indexes: [...s.groups[k].tasks].map((t) => index.get(t)).sort((a, b) => a - b),
+      })),
       entries,
     };
   });
   const judging = [...loadJudging().values()];
   return {
-    schema: SITE_SCHEMA, generated_by: SITE_GENERATOR, version, repository: REPOSITORY_URL,
-    latest_run_date: suites.flatMap((s) => s.entries.map((e) => e.date)).sort().at(-1),
-    definitions: lb.definitions, bootstrap: lb.bootstrap, thresholds: lb.thresholds,
+    schema: SITE_SCHEMA,
+    generated_by: SITE_GENERATOR,
+    version,
+    repository: REPOSITORY_URL,
+    latest_run_date: suites
+      .flatMap((s) => s.entries.map((e) => e.date))
+      .sort()
+      .at(-1),
+    definitions: lb.definitions,
+    bootstrap: lb.bootstrap,
+    thresholds: lb.thresholds,
     totals: {
       suites: suites.length,
       posthoc_subsets: suites.filter((s) => s.posthoc_subset_of).length,
       // A configuration that ran in two suites has a row in each; `configurations` counts rows.
-      distinct_configurations: new Set(suites.flatMap((s) => s.entries.map((e) => e.entry.replace(/^\d{8}_/, '')))).size,
+      distinct_configurations: new Set(suites.flatMap((s) => s.entries.map((e) => e.entry.replace(/^\d{8}_/, ''))))
+        .size,
       judged_rows: suites.reduce((n, s) => n + s.entries.filter((e) => e.judged).length, 0),
       configurations: suites.reduce((n, s) => n + s.entries.length, 0),
       counted_runs: runs.size,
@@ -307,7 +440,13 @@ const read = (rel) => readFileSync(join(BENCH_ROOT, rel), 'utf8');
 
 export const LIMITATIONS_FILE = 'docs/limitations.md';
 /** Markdown inline text as plain text: links keep their text, code and emphasis lose their marks. */
-const plain = (md) => md.replace(/ \(\[[^\]]+\]\([^)]*\)\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
+const plain = (md) =>
+  md
+    .replace(/ \(\[[^\]]+\]\([^)]*\)\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[`*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /**
  * docs/limitations.md as data, so the page carries the caveats it says apply to every row:
@@ -344,15 +483,21 @@ function fill(text, marker, value) {
 }
 
 const sources = (files) => files.map((f) => read(f).trimEnd()).join('\n');
-const fontFaces = () => SITE_FONTS.map(({ family, weight, file }) =>
-  `@font-face{font-family:"${family}";font-weight:${weight};font-style:normal;font-display:swap;src:url(data:font/woff2;base64,${readFileSync(join(BENCH_ROOT, file)).toString('base64')}) format("woff2")}`).join('\n');
+const fontFaces = () =>
+  SITE_FONTS.map(
+    ({ family, weight, file }) =>
+      `@font-face{font-family:"${family}";font-weight:${weight};font-style:normal;font-display:swap;src:url(data:font/woff2;base64,${readFileSync(join(BENCH_ROOT, file)).toString('base64')}) format("woff2")}`,
+  ).join('\n');
 
 /** Each mark as a <symbol id="mark-provider">, without its title: the page names the model beside it. */
-const markSymbols = () => Object.entries(SITE_MARKS).map(([id, file]) => {
-  const m = /^<svg[^>]*\sviewBox="([^"]+)"[^>]*>(?:<title>[^<]*<\/title>)?([\s\S]*)<\/svg>\s*$/.exec(read(file));
-  if (!m) throw new Error(`${file}: not a plain SVG with a viewBox`);
-  return `<symbol id="mark-${id}" viewBox="${m[1]}">${m[2]}</symbol>`;
-}).join('');
+const markSymbols = () =>
+  Object.entries(SITE_MARKS)
+    .map(([id, file]) => {
+      const m = /^<svg[^>]*\sviewBox="([^"]+)"[^>]*>(?:<title>[^<]*<\/title>)?([\s\S]*)<\/svg>\s*$/.exec(read(file));
+      if (!m) throw new Error(`${file}: not a plain SVG with a viewBox`);
+      return `<symbol id="mark-${id}" viewBox="${m[1]}">${m[2]}</symbol>`;
+    })
+    .join('');
 
 /** The page: analysis/site/page.html with the fonts, the marks, the parts and the data written into it. */
 export function renderSite(model = buildModel()) {

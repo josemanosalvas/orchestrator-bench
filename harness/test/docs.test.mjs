@@ -30,21 +30,44 @@ test('kept docs: the T3 runs guide and the dated reports exist', () => {
   assert.deepEqual(missing, [], `missing doc(s): ${missing.join(', ')}`);
 });
 
-test('arms: model ids, effort and thinking levels in the fixture report\'s arm list match config/arms.json', () => {
+test("arms: model ids, effort and thinking levels in the fixture report's arm list match config/arms.json", () => {
   const results = requireSection(REPORT, 'Results', REPORT_FILE);
-  const listed = new Map([...results.matchAll(/^- `([a-z0-9-]+)`: (.*)$/gm)].filter((m) => cfg.arms.some((a) => a.id === m[1])).map((m) => [m[1], m[2]]));
-  assert.deepEqual([...listed.keys()].sort(), cfg.arms.map((a) => a.id).sort(), `${REPORT_FILE}, Results: the arm list ("- \`<arm>\`: ...") must have one line per arm in config/arms.json`);
+  const listed = new Map(
+    [...results.matchAll(/^- `([a-z0-9-]+)`: (.*)$/gm)]
+      .filter((m) => cfg.arms.some((a) => a.id === m[1]))
+      .map((m) => [m[1], m[2]]),
+  );
+  assert.deepEqual(
+    [...listed.keys()].sort(),
+    cfg.arms.map((a) => a.id).sort(),
+    `${REPORT_FILE}, Results: the arm list ("- \`<arm>\`: ...") must have one line per arm in config/arms.json`,
+  );
   for (const [armId, text] of listed) {
     const arm = cfg.arms.find((a) => a.id === armId);
     const target = arms.t3?.targets?.[arm.id];
     const own = [arm.planner?.id, arm.executor?.id, target?.model].filter(Boolean);
     let seen = 0;
-    for (const [, id, kind, level] of text.matchAll(/`([a-z0-9][a-z0-9.-]*-[a-z0-9.-]+)`(?:, (effort|thinking) (\w+))?/g)) {
-      if (!Object.values(arms.models).some((x) => x.id === id) && !Object.values(arms.t3?.targets ?? {}).some((x) => x.model === id)) continue;
+    for (const [, id, kind, level] of text.matchAll(
+      /`([a-z0-9][a-z0-9.-]*-[a-z0-9.-]+)`(?:, (effort|thinking) (\w+))?/g,
+    )) {
+      if (
+        !Object.values(arms.models).some((x) => x.id === id) &&
+        !Object.values(arms.t3?.targets ?? {}).some((x) => x.model === id)
+      )
+        continue;
       seen++;
-      assert.ok(own.includes(id), `${REPORT_FILE}: arm ${arm.id} names model ${id}; config/arms.json gives ${own.join(', ')}`);
-      if (kind === 'thinking' && arm.harness === 'pi') assert.equal(level, id === arm.planner.id ? arms.pi.plannerThinking : arms.pi.executorThinking, `${REPORT_FILE}: ${arm.id} ${id} thinking`);
-      if (kind === 'effort' && target && id === target.model) assert.equal(level, target.options.effort, `${REPORT_FILE}: ${arm.id} ${id} effort`);
+      assert.ok(
+        own.includes(id),
+        `${REPORT_FILE}: arm ${arm.id} names model ${id}; config/arms.json gives ${own.join(', ')}`,
+      );
+      if (kind === 'thinking' && arm.harness === 'pi')
+        assert.equal(
+          level,
+          id === arm.planner.id ? arms.pi.plannerThinking : arms.pi.executorThinking,
+          `${REPORT_FILE}: ${arm.id} ${id} thinking`,
+        );
+      if (kind === 'effort' && target && id === target.model)
+        assert.equal(level, target.options.effort, `${REPORT_FILE}: ${arm.id} ${id} effort`);
     }
     assert.ok(seen > 0, `${REPORT_FILE}: the line for arm ${arm.id} names none of its models (${own.join(', ')})`);
   }
@@ -54,7 +77,13 @@ test('extension pin: every document that clones the extension checks out the com
   const WORKFLOW = '.github/workflows/check.yml';
   const pin = readFileSync(join(REPO_ROOT, WORKFLOW), 'utf8').match(/^ +EXTENSION_COMMIT: ([0-9a-f]{40})$/m)?.[1];
   assert.ok(pin, `${WORKFLOW}: expected a line "EXTENSION_COMMIT: <40 hex digits>"`);
-  const docs = ['README.md', 'CONTRIBUTING.md', ...readdirSync(join(REPO_ROOT, 'docs'), { recursive: true }).filter((p) => p.endsWith('.md')).map((p) => join('docs', p))];
+  const docs = [
+    'README.md',
+    'CONTRIBUTING.md',
+    ...readdirSync(join(REPO_ROOT, 'docs'), { recursive: true })
+      .filter((p) => p.endsWith('.md'))
+      .map((p) => join('docs', p)),
+  ];
   const problems = [];
   let clones = 0;
   for (const doc of docs) {
@@ -63,9 +92,14 @@ test('extension pin: every document that clones the extension checks out the com
       if (!/^git clone \S*\/pi-orchestrator-mode(\.git)? /.test(line)) return;
       clones++;
       const want = `git -C ../pi-orchestrator-mode checkout ${pin}`;
-      if (lines[i + 1] !== want) problems.push(`${doc}:${i + 2}: expected "${want}" after the clone, found "${lines[i + 1]}"`);
+      if (lines[i + 1] !== want)
+        problems.push(`${doc}:${i + 2}: expected "${want}" after the clone, found "${lines[i + 1]}"`);
     });
   }
   assert.ok(clones > 0, 'no document clones the extension; this check reads nothing');
-  assert.deepEqual(problems, [], `a document clones the extension without checking out EXTENSION_COMMIT of ${WORKFLOW}:\n${problems.join('\n')}`);
+  assert.deepEqual(
+    problems,
+    [],
+    `a document clones the extension without checking out EXTENSION_COMMIT of ${WORKFLOW}:\n${problems.join('\n')}`,
+  );
 });

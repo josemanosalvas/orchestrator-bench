@@ -8,12 +8,15 @@
 const REGEX_AFTER_WORD = /^(return|typeof|instanceof|case|do|else|in|of|new|delete|void|throw|yield|await)$/;
 
 function unescape(body) {
-  return body.replace(/\\(?:u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|(\r?\n)|(.))/gs, (all, cp, u4, x2, nl, ch) => {
-    if (cp) return String.fromCodePoint(parseInt(cp, 16));
-    if (u4 || x2) return String.fromCharCode(parseInt(u4 ?? x2, 16));
-    if (nl) return '';
-    return { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0' }[ch] ?? ch;
-  });
+  return body.replace(
+    /\\(?:u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|(\r?\n)|(.))/gs,
+    (all, cp, u4, x2, nl, ch) => {
+      if (cp) return String.fromCodePoint(parseInt(cp, 16));
+      if (u4 || x2) return String.fromCharCode(parseInt(u4 ?? x2, 16));
+      if (nl) return '';
+      return { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0' }[ch] ?? ch;
+    },
+  );
 }
 
 /**
@@ -33,7 +36,10 @@ export function jsTokens(src) {
     let depth = 0;
     while (i < src.length) {
       const c = src[i];
-      if (/\s/.test(c)) { i++; continue; }
+      if (/\s/.test(c)) {
+        i++;
+        continue;
+      }
       if (c === '/' && src[i + 1] === '/') {
         const nl = src.indexOf('\n', i);
         const end = nl < 0 ? src.length : nl;
@@ -62,7 +68,11 @@ export function jsTokens(src) {
         let text = '';
         let interpolated = false;
         while (j < src.length && src[j] !== '`') {
-          if (src[j] === '\\') { text += unescape(src.slice(j, j + 2)); j += 2; continue; }
+          if (src[j] === '\\') {
+            text += unescape(src.slice(j, j + 2));
+            j += 2;
+            continue;
+          }
           if (src[j] === '$' && src[j + 1] === '{') {
             interpolated = true;
             const after = scan(j + 2, true);
@@ -115,7 +125,8 @@ export function jsTokens(src) {
 /** `src` with every comment and literal blanked to spaces (newlines and offsets kept), for matching code only. */
 export function codeOnly(src, tokens = jsTokens(src)) {
   const chars = src.split('');
-  for (const t of tokens) for (let k = t.start; k < t.end && k < chars.length; k++) if (chars[k] !== '\n') chars[k] = ' ';
+  for (const t of tokens)
+    for (let k = t.start; k < t.end && k < chars.length; k++) if (chars[k] !== '\n') chars[k] = ' ';
   return chars.join('');
 }
 

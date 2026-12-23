@@ -7,7 +7,12 @@ import assert from 'node:assert/strict';
 import { hostname, userInfo } from 'node:os';
 import { findLeaks, hasExplicitName, lineLeaks, NAMES_ENV, privateNames, scanText, textLeaks } from '../lib/leaks.mjs';
 
-const rec = (extra = {}) => ({ schema: 'x@1', run_id: 'sbp-h51-ansible-e9e60012-base-pi-r1', task: 'instance_a__b-1', ...extra });
+const rec = (extra = {}) => ({
+  schema: 'x@1',
+  run_id: 'sbp-h51-ansible-e9e60012-base-pi-r1',
+  task: 'instance_a__b-1',
+  ...extra,
+});
 const whys = (leaks) => leaks.map((l) => l.why);
 // Joined at run time so that the tracked-tree scan does not see them in this file.
 const at = (a, b) => [a, b].join('@');
@@ -33,7 +38,15 @@ test('credential shapes are found in record values, keys and free text, with no 
 });
 
 test('ordinary strings are not credential shapes', () => {
-  for (const s of ['sk-ant-test', 'task-sk-learn', 'disk-usage', 'ghp_short', 'a Bearer of news', 'AKIA', 'BEGIN PUBLIC KEY']) {
+  for (const s of [
+    'sk-ant-test',
+    'task-sk-learn',
+    'disk-usage',
+    'ghp_short',
+    'a Bearer of news',
+    'AKIA',
+    'BEGIN PUBLIC KEY',
+  ]) {
     assert.deepEqual(findLeaks(rec({ note: s })), [], s);
   }
 });
@@ -64,23 +77,46 @@ test('explicit names: no minimum length, any case, bounded by non-alphanumerics'
 
 test('machine names: whole tokens only, at least three characters, the bare key allowed', () => {
   const names = { explicit: [], machine: ['abc', 'runner', 'pi'] };
-  assert.ok(whys(findLeaks(rec({ n: 'ran on abc.' }), { names })).includes('local user or host name'), 'a three-letter host name');
+  assert.ok(
+    whys(findLeaks(rec({ n: 'ran on abc.' }), { names })).includes('local user or host name'),
+    'a three-letter host name',
+  );
   assert.ok(whys(findLeaks(rec({ n: 'u@abc' }), { names })).includes('local user or host name'));
-  assert.deepEqual(findLeaks(rec({ n: 'pi-runner.md', runner: { a: 1 } }), { names }), [], 'joined tokens and the runner key pass');
+  assert.deepEqual(
+    findLeaks(rec({ n: 'pi-runner.md', runner: { a: 1 } }), { names }),
+    [],
+    'joined tokens and the runner key pass',
+  );
   assert.deepEqual(findLeaks(rec({ n: 'pi' }), { names }), [], 'two-letter machine names are ignored');
 });
 
 test('privateNames reads the comma-separated variable and the machine, without duplicates', () => {
   const n = privateNames({ env: { [NAMES_ENV]: ' Qx, ab ,,qx' } });
   assert.deepEqual(n.explicit, ['qx', 'ab']);
-  const local = [userInfo().username, hostname(), hostname().split('.')[0]].filter((x) => x.length >= 3).map((x) => x.toLowerCase());
+  const local = [userInfo().username, hostname(), hostname().split('.')[0]]
+    .filter((x) => x.length >= 3)
+    .map((x) => x.toLowerCase());
   for (const x of n.machine) assert.ok(local.includes(x));
   assert.deepEqual(privateNames({ env: {}, machine: false }), { explicit: [], machine: [] });
 });
 
 test('free-text scan: synthetic examples pass, real-looking ones are reported with their line', () => {
-  const text = ['/home/someone/x and a.b@example.org', '0000aaaa-1111-2222-3333-444455556666', `mail ${at('c', 'corp.io')}`, `token ${SHAPES['credential shape (GitHub token)']}`].join('\n');
-  assert.deepEqual(scanText(text), [{ line: 3, why: 'e-mail address' }, { line: 4, why: 'credential shape (GitHub token)' }]);
-  assert.deepEqual(scanText('the runner block', { names: { machine: ['runner'] } }), [], 'generic machine names are skipped in text');
-  assert.deepEqual(scanText('from abc', { names: { machine: ['abc'] } }), [{ line: 1, why: 'local user or host name' }]);
+  const text = [
+    '/home/someone/x and a.b@example.org',
+    '0000aaaa-1111-2222-3333-444455556666',
+    `mail ${at('c', 'corp.io')}`,
+    `token ${SHAPES['credential shape (GitHub token)']}`,
+  ].join('\n');
+  assert.deepEqual(scanText(text), [
+    { line: 3, why: 'e-mail address' },
+    { line: 4, why: 'credential shape (GitHub token)' },
+  ]);
+  assert.deepEqual(
+    scanText('the runner block', { names: { machine: ['runner'] } }),
+    [],
+    'generic machine names are skipped in text',
+  );
+  assert.deepEqual(scanText('from abc', { names: { machine: ['abc'] } }), [
+    { line: 1, why: 'local user or host name' },
+  ]);
 });

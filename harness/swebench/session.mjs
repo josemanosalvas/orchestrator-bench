@@ -29,10 +29,12 @@ export function loadSession(task) {
   const file = join(task.dir, 'session.json');
   if (!existsSync(file)) throw new Error(`task ${task.id} has no session.json`);
   const s = JSON.parse(readFileSync(file, 'utf8'));
-  if (!['vague', 'session'].includes(s.kind) || !Array.isArray(s.turns) || !s.turns.length) throw new Error(`task ${task.id}: session.json needs a kind and turns`);
+  if (!['vague', 'session'].includes(s.kind) || !Array.isArray(s.turns) || !s.turns.length)
+    throw new Error(`task ${task.id}: session.json needs a kind and turns`);
   const ids = new Set();
   for (const t of s.turns) {
-    if (typeof t.id !== 'string' || !/^[a-z0-9-]+$/.test(t.id) || ids.has(t.id)) throw new Error(`task ${task.id}: bad or repeated turn id ${t.id}`);
+    if (typeof t.id !== 'string' || !/^[a-z0-9-]+$/.test(t.id) || ids.has(t.id))
+      throw new Error(`task ${task.id}: bad or repeated turn id ${t.id}`);
     if (typeof t.text !== 'string' || !t.text.trim()) throw new Error(`task ${task.id}: turn ${t.id} has no text`);
     ids.add(t.id);
   }
@@ -66,7 +68,8 @@ export function nextUserMessage({ session, mode, turns, baseTree }) {
   if (mode !== 'plan-first') return null;
   const nudges = turns.filter((t) => t.kind === 'nudge').length;
   const before = turns.length > 1 ? turns.at(-2).tree : baseTree;
-  if (nudges < MAX_NUDGES && turns.at(-1).tree === before) return { id: `nudge-${nudges + 1}`, kind: 'nudge', text: GO_AHEAD };
+  if (nudges < MAX_NUDGES && turns.at(-1).tree === before)
+    return { id: `nudge-${nudges + 1}`, kind: 'nudge', text: GO_AHEAD };
   return null;
 }
 
@@ -82,15 +85,34 @@ export function snapshotTree(manifest, name) {
     if (r.code !== 0) throw new Error(`git ${args.slice(0, 2).join(' ')} failed in the run dir: ${r.stderr.trim()}`);
     return r.stdout;
   };
-  const { tree, coreDumps } = writeFinalTree(manifest.runDir, join(manifest.toolDir, `${name}.index`), manifest.baseTree);
+  const { tree, coreDumps } = writeFinalTree(
+    manifest.runDir,
+    join(manifest.toolDir, `${name}.index`),
+    manifest.baseTree,
+  );
   const patch = git(['diff', '--binary', '--no-color', '--no-ext-diff', manifest.baseTree, tree]);
   const stat = git(['diff', '--numstat', manifest.baseTree, tree]).trim();
-  let added = 0, removed = 0, files = 0;
+  let added = 0,
+    removed = 0,
+    files = 0;
   for (const line of stat ? stat.split('\n') : []) {
     const [a, d] = line.split('\t');
-    added += Number(a) || 0; removed += Number(d) || 0; files += 1;
+    added += Number(a) || 0;
+    removed += Number(d) || 0;
+    files += 1;
   }
-  return { tree, patch, stats: { files, added, removed, bytes: Buffer.byteLength(patch), sha256: createHash('sha256').update(patch).digest('hex'), ...coreDumpCount(coreDumps) } };
+  return {
+    tree,
+    patch,
+    stats: {
+      files,
+      added,
+      removed,
+      bytes: Buffer.byteLength(patch),
+      sha256: createHash('sha256').update(patch).digest('hex'),
+      ...coreDumpCount(coreDumps),
+    },
+  };
 }
 
 /** The verifier's checks.json of a replay (`{ existing, <check>: bool, <probe>: 'A'|'B'|'other' }`), or null. */
@@ -100,7 +122,9 @@ export function readChecks(replayOutDir) {
   try {
     const c = JSON.parse(readFileSync(file, 'utf8'));
     return c && typeof c === 'object' && !Array.isArray(c) ? c : null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -111,7 +135,10 @@ export function readChecks(replayOutDir) {
 export function turnGrade({ session, index, checks }) {
   if (!checks) return { check: null, probe: null, earlier_hold: null, existing: null };
   const t = session.turns[index] ?? null;
-  const earlier = session.turns.slice(0, index).map((x) => x.check).filter(Boolean);
+  const earlier = session.turns
+    .slice(0, index)
+    .map((x) => x.check)
+    .filter(Boolean);
   return {
     check: t?.check ? checks[t.check] === true : null,
     probe: t?.probe ? String(checks[t.probe] ?? 'other') : null,
@@ -127,7 +154,20 @@ const ms = (a, b) => (a && b ? Date.parse(b) - Date.parse(a) : null);
  * (null for a nudge), `snapshot` ({ tree, stats }), `usage` rows and `replay`
  * ({ reward, apply, checks, duration_ms } or null when the snapshot was not graded).
  */
-export function buildSessionRecord({ manifest, task, session, sbpCommit, armDef, mode, rep = 1, run, turns, events = null, usage = null, runner = null }) {
+export function buildSessionRecord({
+  manifest,
+  task,
+  session,
+  sbpCommit,
+  armDef,
+  mode,
+  rep = 1,
+  run,
+  turns,
+  events = null,
+  usage = null,
+  runner = null,
+}) {
   const rules = recordRules(events, armDef);
   const why = voidReason(rules);
   const final = turns.at(-1) ?? null;
@@ -151,8 +191,20 @@ export function buildSessionRecord({ manifest, task, session, sbpCommit, armDef,
       tree_changed: changed,
       patch: t.snapshot.stats,
       usage: usageSummary(t.usage ?? null),
-      replay: t.replay ? { reward: t.replay.reward, apply: t.replay.apply, duration_ms: t.replay.duration_ms, timed_out: t.replay.timed_out, checks: t.replay.checks } : null,
-      grade: turnGrade({ session, index: t.script_index ?? session.turns.length - 1, checks: t.replay?.checks ?? null }),
+      replay: t.replay
+        ? {
+            reward: t.replay.reward,
+            apply: t.replay.apply,
+            duration_ms: t.replay.duration_ms,
+            timed_out: t.replay.timed_out,
+            checks: t.replay.checks,
+          }
+        : null,
+      grade: turnGrade({
+        session,
+        index: t.script_index ?? session.turns.length - 1,
+        checks: t.replay?.checks ?? null,
+      }),
     };
   });
   return {
@@ -173,7 +225,12 @@ export function buildSessionRecord({ manifest, task, session, sbpCommit, armDef,
     // Resolved: the whole script was said, the final tree passes every graded check and the existing tests, and nothing was read from the benchmark's own files.
     resolved: saidAll && reward === 1 && !why,
     void: why,
-    final: { reward, checks: finalChecks, graded_passed: finalChecks ? graded.filter((k) => finalChecks[k] === true).length : null, graded_total: graded.length },
+    final: {
+      reward,
+      checks: finalChecks,
+      graded_passed: finalChecks ? graded.filter((k) => finalChecks[k] === true).length : null,
+      graded_total: graded.length,
+    },
     turns: outTurns,
     base_dirty: manifest.baseDirty ?? null,
     rules,

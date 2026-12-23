@@ -38,7 +38,8 @@ function classifyCommandItem(item, ctx) {
   const types = (item.parsed_cmd ?? []).map((p) => p.type);
   const cmd = Array.isArray(item.command) ? item.command.join(' ') : item.command;
   if (types.length && types.every((t) => t === 'read')) return { class: 'read', mutates: false, ...ctx.text(cmd) };
-  if (types.length && types.every((t) => ['read', 'list_files', 'search'].includes(t))) return { class: 'search', mutates: false, ...ctx.text(cmd) };
+  if (types.length && types.every((t) => ['read', 'list_files', 'search'].includes(t)))
+    return { class: 'search', mutates: false, ...ctx.text(cmd) };
   return { class: 'exec', ...execFlags(cmd), ...ctx.text(cmd) };
 }
 
@@ -50,14 +51,21 @@ export function normaliseCodex(text, opts = {}) {
   const ctx = pathContext(opts);
   const phase = opts.phase ?? 'solo';
   const records = parseJsonl(text);
-  let model = null, provider = 'openai', threadId = null;
-  const usage = [], events = [];
+  let model = null,
+    provider = 'openai',
+    threadId = null;
+  const usage = [],
+    events = [];
   const hasRecords = records.some((r) => r.type === 'token_usage_record');
-  let lastTotal = null, lastFinal = null;
+  let lastTotal = null,
+    lastFinal = null;
 
   for (const r of records) {
     const p = r.payload ?? {};
-    if (r.type === 'session_meta') { threadId = p.id ?? p.session_id ?? threadId; provider = p.model_provider ?? provider; }
+    if (r.type === 'session_meta') {
+      threadId = p.id ?? p.session_id ?? threadId;
+      provider = p.model_provider ?? provider;
+    }
     if (r.type === 'turn_context' && p.model) model = p.model;
     if (r.type === 'token_usage_record' && p.usage) {
       usage.push({ ts: r.timestamp, model, ...usageFrom(p.usage) });
@@ -73,23 +81,53 @@ export function normaliseCodex(text, opts = {}) {
       if (name === 'exec') cls = classifyCode(p.input, ctx);
       else if (name === 'apply_patch') cls = { class: 'edit', ...ctx.text(p.input ?? p.arguments) };
       else if (name === 'shell' || name === 'exec_command' || name === 'local_shell') {
-        let a = p.arguments; try { a = JSON.parse(a); } catch { /* raw */ }
-        const cmd = Array.isArray(a?.command) ? a.command.join(' ') : a?.cmd ?? a?.command ?? null;
+        let a = p.arguments;
+        try {
+          a = JSON.parse(a);
+        } catch {
+          /* raw */
+        }
+        const cmd = Array.isArray(a?.command) ? a.command.join(' ') : (a?.cmd ?? a?.command ?? null);
         cls = { class: 'exec', ...execFlags(cmd), ...ctx.text(cmd) };
       } else if (/delegate_task$/.test(name ?? '')) cls = { kind: 'handoff', class: 'delegate' };
       else if (name === 'exit_plan_mode') cls = { kind: 'handoff', class: 'delegate' };
       else if (name === 'request_plan_review') cls = { kind: 'handback', class: 'other' };
       else cls = { class: 'other' };
-      events.push(makeEvent({ ts: r.timestamp, source: 'codex', provider, model, phase, kind: 'tool_call', tool: name, ...cls }));
+      events.push(
+        makeEvent({ ts: r.timestamp, source: 'codex', provider, model, phase, kind: 'tool_call', tool: name, ...cls }),
+      );
     }
     if (r.type === 'event_msg' && p.type === 'item_completed' && p.item) {
       const it = p.item;
       const ts = p.started_at_ms ? new Date(p.started_at_ms).toISOString() : r.timestamp;
       if (it.type === 'CommandExecution') {
-        events.push(makeEvent({ ts, source: 'codex', provider, model, phase, kind: 'tool_call', tool: 'command', ...classifyCommandItem(it, ctx) }));
+        events.push(
+          makeEvent({
+            ts,
+            source: 'codex',
+            provider,
+            model,
+            phase,
+            kind: 'tool_call',
+            tool: 'command',
+            ...classifyCommandItem(it, ctx),
+          }),
+        );
       } else if (/^(FileChange|PatchApply)/.test(it.type)) {
         const file = it.changes?.[0]?.path ?? it.path ?? null;
-        events.push(makeEvent({ ts, source: 'codex', provider, model, phase, kind: 'tool_call', tool: it.type, class: 'edit', ...ctx.file(file, 'write') }));
+        events.push(
+          makeEvent({
+            ts,
+            source: 'codex',
+            provider,
+            model,
+            phase,
+            kind: 'tool_call',
+            tool: it.type,
+            class: 'edit',
+            ...ctx.file(file, 'write'),
+          }),
+        );
       } else if (it.type === 'AgentMessage') {
         lastFinal = { ts: p.completed_at_ms ? new Date(p.completed_at_ms).toISOString() : r.timestamp, model };
       }
@@ -99,7 +137,8 @@ export function normaliseCodex(text, opts = {}) {
 
   const session = hashId(threadId);
   return {
-    source: 'codex', session,
+    source: 'codex',
+    session,
     usage: usage.map((u) => makeUsage({ source: 'codex', session, provider, phase, ...u })),
     events,
   };

@@ -12,5 +12,9 @@ const files = trackedFiles();
 
 test('no tracked file leaks', { skip: files ? false : 'not a git checkout' }, () => {
   const leaks = treeLeaks(files, { names: privateNames() });
-  assert.deepEqual(leaks.slice(0, 50).map((l) => `${l.file}:${l.line}: ${l.why}`), [], `${leaks.length} leak(s) in ${files.length} files`);
+  assert.deepEqual(
+    leaks.slice(0, 50).map((l) => `${l.file}:${l.line}: ${l.why}`),
+    [],
+    `${leaks.length} leak(s) in ${files.length} files`,
+  );
 });

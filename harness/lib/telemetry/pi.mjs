@@ -69,22 +69,37 @@ export function normalisePi(text, opts = {}) {
   const done = [];
   for (const r of records) {
     const ts = isoOf(r[PI_FORMAT.timestampField]);
-    if (PI_FORMAT.isDoneMarker(r)) { done.push({ ts, reason: r.reason ?? null, enabled: r.enabled ?? null }); continue; }
+    if (PI_FORMAT.isDoneMarker(r)) {
+      done.push({ ts, reason: r.reason ?? null, enabled: r.enabled ?? null });
+      continue;
+    }
     if (!PI_FORMAT.isUsageRecord(r) || !r.usage) continue;
     const u = r.usage;
     const s = r.messageTimestamp != null ? fromSession.get(r.messageTimestamp) : undefined;
-    usage.push(makeUsage({
-      source: 'pi', session, ts, provider: r.provider ?? null, model: r.model ?? null,
-      phase: piPhase(r),
-      uncached_input: u.input, cache_read: u.cacheRead, cache_write: u.cacheWrite,
-      cache_write_1h: s ? s.cacheWrite1h ?? null : null,
-      output: u.output, reasoning_output: u.reasoning ?? null,
-      reported_cost_usd: typeof r.cost === 'number' ? r.cost : null,
-    }));
+    usage.push(
+      makeUsage({
+        source: 'pi',
+        session,
+        ts,
+        provider: r.provider ?? null,
+        model: r.model ?? null,
+        phase: piPhase(r),
+        uncached_input: u.input,
+        cache_read: u.cacheRead,
+        cache_write: u.cacheWrite,
+        cache_write_1h: s ? (s.cacheWrite1h ?? null) : null,
+        output: u.output,
+        reasoning_output: u.reasoning ?? null,
+        reported_cost_usd: typeof r.cost === 'number' ? r.cost : null,
+      }),
+    );
   }
   const last = done.at(-1) ?? null;
   return {
-    source: 'pi', session, usage, events: null,
+    source: 'pi',
+    session,
+    usage,
+    events: null,
     workflow_done_at: last?.ts ?? null,
     workflow_done_reason: last?.reason ?? null,
     workflow_done_count: done.length,
@@ -130,7 +145,10 @@ function internalsSeen(cls, res, blocked, ctx) {
 
 function resultText(m) {
   if (typeof m.content === 'string') return m.content;
-  return (m.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join('\n');
+  return (m.content ?? [])
+    .filter((b) => b.type === 'text')
+    .map((b) => b.text)
+    .join('\n');
 }
 
 export function classifyPiTool(name, args, ctx) {
@@ -167,7 +185,7 @@ export function normalisePiSession(text, opts = {}) {
     }
     const m = e.type === 'message' ? e.message : null;
     if (m?.role !== 'assistant') continue;
-    const phase = loop.enabled ? PI_FORMAT.phaseMap[loop.phase] ?? null : 'solo';
+    const phase = loop.enabled ? (PI_FORMAT.phaseMap[loop.phase] ?? null) : 'solo';
     const ts = isoOf(e.timestamp) ?? isoOf(m.timestamp);
     const base = { ts, source: 'pi', provider: m.provider ?? null, model: m.model ?? null, phase };
     const blocks = Array.isArray(m.content) ? m.content : [];
@@ -177,7 +195,9 @@ export function normalisePiSession(text, opts = {}) {
       const res = results.get(c.id);
       const blocked = !!res?.isError && NOT_RUN.some((re) => re.test(resultText(res)));
       const eval_internals_seen = internalsSeen(cls, res, blocked, ctx);
-      events.push(makeEvent({ ...base, kind: cls.kind ?? 'tool_call', tool: c.name, ...cls, blocked, eval_internals_seen }));
+      events.push(
+        makeEvent({ ...base, kind: cls.kind ?? 'tool_call', tool: c.name, ...cls, blocked, eval_internals_seen }),
+      );
     }
     const hasText = blocks.some((b) => b.type === 'text' && b.text?.trim());
     if (calls.length) lastFinal = null;
@@ -199,7 +219,8 @@ const PROVIDER_LIMIT = /\b429\b|rate.?limit|usage limit|quota|credit balance/i;
  */
 export function piEndedOn(sessionText) {
   let last = null;
-  for (const e of parseJsonl(sessionText ?? '')) if (e.type === 'message' && e.message?.role === 'assistant') last = e.message;
+  for (const e of parseJsonl(sessionText ?? ''))
+    if (e.type === 'message' && e.message?.role === 'assistant') last = e.message;
   if (last?.stopReason !== 'error') return null;
   return PROVIDER_LIMIT.test(last.errorMessage ?? '') ? 'provider-limit' : 'provider-error';
 }
@@ -216,7 +237,8 @@ export function piPromptFingerprint(text) {
   let first = null;
   const updates = [];
   let loop = { enabled: false, phase: 'plan', planKind: 'user' };
-  const hashSections = (m) => Object.fromEntries(Object.entries(m.sections ?? {}).map(([k, v]) => [k, v == null ? null : hashId(v)]));
+  const hashSections = (m) =>
+    Object.fromEntries(Object.entries(m.sections ?? {}).map(([k, v]) => [k, v == null ? null : hashId(v)]));
   for (const e of parseJsonl(text)) {
     if (e.type === 'custom' && e.customType === PI_FORMAT.stateEntryType && e.data) {
       loop = { enabled: !!e.data.enabled, phase: e.data.phase ?? 'plan', planKind: e.data.planKind ?? null };
@@ -224,7 +246,10 @@ export function piPromptFingerprint(text) {
     }
     const m = e.type === 'message' ? e.message : null;
     if (m?.role !== 'system') continue;
-    if (!first) { first = { sections: hashSections(m), tools: (m.toolsAdded ?? []).map((t) => t.name).sort() }; continue; }
+    if (!first) {
+      first = { sections: hashSections(m), tools: (m.toolsAdded ?? []).map((t) => t.name).sort() };
+      continue;
+    }
     updates.push({
       phase: loop.enabled ? segmentKind(loop.phase, loop.planKind) : 'solo',
       sections: hashSections(m),
@@ -242,10 +267,13 @@ function segmentKind(phase, planKind) {
 }
 
 const SEG_COUNTERS = ['uncached_input', 'cache_read', 'cache_write', 'cache_write_1h', 'output', 'reasoning_output'];
-const sumRows = (rows) => Object.fromEntries(SEG_COUNTERS.map((c) => {
-  const v = rows.map((r) => r[c]).filter((x) => x != null);
-  return [c, v.length ? v.reduce((a, b) => a + b, 0) : null];
-}));
+const sumRows = (rows) =>
+  Object.fromEntries(
+    SEG_COUNTERS.map((c) => {
+      const v = rows.map((r) => r[c]).filter((x) => x != null);
+      return [c, v.length ? v.reduce((a, b) => a + b, 0) : null];
+    }),
+  );
 
 /**
  * The loop as the extension's telemetry records it, numbers only:
@@ -271,23 +299,46 @@ export function piLoopSummary(text, opts = {}) {
   const segments = [];
   const transitions = [];
   const seen = new Map();
-  const out = { transition_failed: 0, bash_blocked: 0, checkpoint_steers: 0, plan_fingerprints: { start: 0, end: 0, changed: 0 }, workflow_done: [] };
+  const out = {
+    transition_failed: 0,
+    bash_blocked: 0,
+    checkpoint_steers: 0,
+    plan_fingerprints: { start: 0, end: 0, changed: 0 },
+    workflow_done: [],
+  };
   let ui = 0;
   let pendingTrigger = null;
   for (const r of records) {
     switch (r.type) {
       case 'transition':
-        transitions.push({ id: r.transitionId ?? null, from: r.from ?? null, to: r.to ?? null, trigger: r.trigger ?? null, model: r.model ?? null });
+        transitions.push({
+          id: r.transitionId ?? null,
+          from: r.from ?? null,
+          to: r.to ?? null,
+          trigger: r.trigger ?? null,
+          model: r.model ?? null,
+        });
         pendingTrigger = r.trigger ?? null;
         break;
-      case 'transition_failed': out.transition_failed += 1; break;
-      case 'bash_blocked': out.bash_blocked += 1; break;
-      case 'checkpoint_steer': out.checkpoint_steers += 1; break;
+      case 'transition_failed':
+        out.transition_failed += 1;
+        break;
+      case 'bash_blocked':
+        out.bash_blocked += 1;
+        break;
+      case 'checkpoint_steer':
+        out.checkpoint_steers += 1;
+        break;
       case 'plan_fingerprint':
         if (r.at === 'start') out.plan_fingerprints.start += 1;
-        if (r.at === 'end') { out.plan_fingerprints.end += 1; if (r.changed) out.plan_fingerprints.changed += 1; }
+        if (r.at === 'end') {
+          out.plan_fingerprints.end += 1;
+          if (r.changed) out.plan_fingerprints.changed += 1;
+        }
         break;
-      case 'workflow_done': out.workflow_done.push(r.reason ?? null); break;
+      case 'workflow_done':
+        out.workflow_done.push(r.reason ?? null);
+        break;
       case 'assistant_message': {
         if (!r.usage) break;
         const u = usage[ui++];
@@ -295,13 +346,23 @@ export function piLoopSummary(text, opts = {}) {
         const key = `${kind}|${r.transitionId ?? ''}|${r.model ?? ''}`;
         let seg = segments.at(-1);
         if (!seg || seg._key !== key) {
-          seg = { _key: key, kind, transition_id: r.transitionId ?? null, trigger: kind === 'solo' ? null : pendingTrigger, provider: r.provider ?? null, model: r.model ?? null, thinking: r.thinking ?? null, calls: 0, _rows: [] };
+          seg = {
+            _key: key,
+            kind,
+            transition_id: r.transitionId ?? null,
+            trigger: kind === 'solo' ? null : pendingTrigger,
+            provider: r.provider ?? null,
+            model: r.model ?? null,
+            thinking: r.thinking ?? null,
+            calls: 0,
+            _rows: [],
+          };
           pendingTrigger = null;
           segments.push(seg);
         }
         seg.calls += 1;
         seg._rows.push(u);
-        const sk = `${kind === 'solo' ? 'solo' : PI_FORMAT.phaseMap[r.phase] ?? r.phase}|${r.provider}/${r.model}|${r.thinking ?? ''}`;
+        const sk = `${kind === 'solo' ? 'solo' : (PI_FORMAT.phaseMap[r.phase] ?? r.phase)}|${r.provider}/${r.model}|${r.thinking ?? ''}`;
         seen.set(sk, (seen.get(sk) ?? 0) + 1);
         break;
       }
@@ -312,12 +373,21 @@ export function piLoopSummary(text, opts = {}) {
     const first = { ..._rows[0] };
     const last = { ..._rows.at(-1) };
     const pick = (row) => Object.fromEntries(SEG_COUNTERS.map((c) => [c, row[c] ?? null]));
-    return { ...seg, ...pick(total), cost_usd_est: estimate(total), first_call: { ...pick(first), cost_usd_est: estimate(first) }, last_call: { ...pick(last), cost_usd_est: estimate(last) } };
+    return {
+      ...seg,
+      ...pick(total),
+      cost_usd_est: estimate(total),
+      first_call: { ...pick(first), cost_usd_est: estimate(first) },
+      last_call: { ...pick(last), cost_usd_est: estimate(last) },
+    };
   });
   return {
     segments: finished,
     transitions,
     ...out,
-    seen: [...seen].map(([k, calls]) => { const [phase, model, thinking] = k.split('|'); return { phase, model, thinking: thinking || null, calls }; }),
+    seen: [...seen].map(([k, calls]) => {
+      const [phase, model, thinking] = k.split('|');
+      return { phase, model, thinking: thinking || null, calls };
+    }),
   };
 }

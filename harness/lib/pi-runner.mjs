@@ -2,7 +2,17 @@
 // session that sends the cell's input and waits for the workflow-done marker.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { accessSync, constants as fsConstants, existsSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  accessSync,
+  constants as fsConstants,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, isAbsolute, join } from 'node:path';
 import { extensionPaths } from './extension.mjs';
@@ -19,11 +29,19 @@ export function defaultPiAuthFile(env = process.env) {
  */
 export function piModels(cfg, { faux = false, arm = null } = {}) {
   const pi = cfg.pi ?? {};
-  const planner = faux ? pi.faux.planner : arm?.planner ?? cfg.models.planner;
-  const executor = faux ? pi.faux.executor : arm?.executor ?? cfg.models.executor;
+  const planner = faux ? pi.faux.planner : (arm?.planner ?? cfg.models.planner);
+  const executor = faux ? pi.faux.executor : (arm?.executor ?? cfg.models.executor);
   return {
-    planner: { provider: planner.provider, model: planner.id, thinking: arm?.plannerThinking ?? pi.plannerThinking ?? 'high' },
-    executor: { provider: executor.provider, model: executor.id, thinking: arm?.executorThinking ?? pi.executorThinking ?? 'medium' },
+    planner: {
+      provider: planner.provider,
+      model: planner.id,
+      thinking: arm?.plannerThinking ?? pi.plannerThinking ?? 'high',
+    },
+    executor: {
+      provider: executor.provider,
+      model: executor.id,
+      thinking: arm?.executorThinking ?? pi.executorThinking ?? 'medium',
+    },
   };
 }
 
@@ -47,10 +65,17 @@ export function armExtensionSettings(cfg, arm = null) {
  */
 export function armPromptTexts(settings) {
   const out = {};
-  for (const [role, key] of [['planner', 'plannerPromptPath'], ['executor', 'executorPromptPath']]) {
+  for (const [role, key] of [
+    ['planner', 'plannerPromptPath'],
+    ['executor', 'executorPromptPath'],
+  ]) {
     if (!settings[key]) continue;
     let text;
-    try { text = readFileSync(settings[key], 'utf8').trim(); } catch (e) { throw new Error(`${key}: cannot read ${settings[key]}: ${e.message}`); }
+    try {
+      text = readFileSync(settings[key], 'utf8').trim();
+    } catch (e) {
+      throw new Error(`${key}: cannot read ${settings[key]}: ${e.message}`);
+    }
     if (!text) throw new Error(`${key}: ${settings[key]} is empty`);
     out[role] = text;
   }
@@ -81,7 +106,11 @@ export function redactPiSession(sessionText, texts) {
   const out = [];
   for (const line of sessionText.split('\n')) {
     if (!line.trim()) continue;
-    try { out.push(JSON.stringify(scrub(JSON.parse(line)))); } catch { /* torn line: dropped */ }
+    try {
+      out.push(JSON.stringify(scrub(JSON.parse(line))));
+    } catch {
+      /* torn line: dropped */
+    }
   }
   return out.join('\n') + (out.length ? '\n' : '');
 }
@@ -97,7 +126,12 @@ export function piVariant({ arm, settings, telemetryText, envVersion = null }) {
   let reported = null;
   for (const line of (telemetryText ?? '').split('\n')) {
     if (!line.trim()) continue;
-    try { const r = JSON.parse(line); if (r.type === 'session_config') reported = r; } catch { /* torn */ }
+    try {
+      const r = JSON.parse(line);
+      if (r.type === 'session_config') reported = r;
+    } catch {
+      /* torn */
+    }
   }
   const prompt = (role, key) => {
     const r = reported?.[`${role}Prompt`];
@@ -125,11 +159,20 @@ export const SEARCH_TOOLS = ['rg', 'fd'];
  * record never holds a path.
  */
 export function searchToolsOnPath(pathValue = process.env.PATH ?? '') {
-  const dirs = String(pathValue).split(delimiter).filter((d) => d && isAbsolute(d));
-  const found = (name) => dirs.some((d) => {
-    const f = join(d, name);
-    try { if (!statSync(f).isFile()) return false; accessSync(f, fsConstants.X_OK); return true; } catch { return false; }
-  });
+  const dirs = String(pathValue)
+    .split(delimiter)
+    .filter((d) => d && isAbsolute(d));
+  const found = (name) =>
+    dirs.some((d) => {
+      const f = join(d, name);
+      try {
+        if (!statSync(f).isFile()) return false;
+        accessSync(f, fsConstants.X_OK);
+        return true;
+      } catch {
+        return false;
+      }
+    });
   return Object.fromEntries(SEARCH_TOOLS.map((t) => [t, found(t)]));
 }
 
@@ -154,7 +197,14 @@ export function extraModelsFile(cfg, { planner, executor }, arm = null) {
  * (with the arm's extension settings, if any), the arm's models that Pi's
  * catalogue lacks and, for real providers, a link to Pi's own credential store.
  */
-export function prepareAgentDir({ dir, cfg, faux = false, authFile = defaultPiAuthFile(), arm = null, observeCommands = [] }) {
+export function prepareAgentDir({
+  dir,
+  cfg,
+  faux = false,
+  authFile = defaultPiAuthFile(),
+  arm = null,
+  observeCommands = [],
+}) {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'settings.json'), JSON.stringify({ packages: [] }, null, 2) + '\n');
@@ -190,17 +240,41 @@ export function prepareAgentDir({ dir, cfg, faux = false, authFile = defaultPiAu
  * PI_ORCHESTRATOR_MODE_DIR names (`extension`: lib/extension.mjs extensionPaths);
  * without one this throws ExtensionNotFound.
  */
-export function piArgs({ agentDir, sessionDir, telemetryPath, configFile, model, thinking, faux = false, extension = extensionPaths(process.env, { need: 'a Pi run' }) }) {
+export function piArgs({
+  agentDir,
+  sessionDir,
+  telemetryPath,
+  configFile,
+  model,
+  thinking,
+  faux = false,
+  extension = extensionPaths(process.env, { need: 'a Pi run' }),
+}) {
   const args = [
-    '--mode', 'rpc',
-    '--agent-dir', agentDir,
-    '--session-dir', sessionDir,
-    '--no-extensions', '-e', extension.entry,
-    '--no-skills', '--no-prompt-templates', '--no-themes', '--no-context-files',
-    '--no-mcp', '--no-approve', '--offline',
-    '--model', `${model.provider}/${model.model}`, '--thinking', thinking,
-    '--plan-execute-config', configFile,
-    '--plan-execute-telemetry', telemetryPath,
+    '--mode',
+    'rpc',
+    '--agent-dir',
+    agentDir,
+    '--session-dir',
+    sessionDir,
+    '--no-extensions',
+    '-e',
+    extension.entry,
+    '--no-skills',
+    '--no-prompt-templates',
+    '--no-themes',
+    '--no-context-files',
+    '--no-mcp',
+    '--no-approve',
+    '--offline',
+    '--model',
+    `${model.provider}/${model.model}`,
+    '--thinking',
+    thinking,
+    '--plan-execute-config',
+    configFile,
+    '--plan-execute-telemetry',
+    telemetryPath,
   ];
   if (faux) args.splice(args.indexOf('--no-skills'), 0, '-e', extension.fauxProvider);
   return args;
@@ -211,7 +285,10 @@ export function piArgs({ agentDir, sessionDir, telemetryPath, configFile, model,
  * Frozen, lists included.
  * @type {Readonly<{ prefixes: readonly string[], names: readonly string[] }>}
  */
-export const PI_ENV_REMOVED = Object.freeze({ prefixes: Object.freeze(['PI_PLAN_EXECUTE_', 'PI_CODING_AGENT_']), names: Object.freeze(['NODE_TEST_CONTEXT', 'NODE_OPTIONS']) });
+export const PI_ENV_REMOVED = Object.freeze({
+  prefixes: Object.freeze(['PI_PLAN_EXECUTE_', 'PI_CODING_AGENT_']),
+  names: Object.freeze(['NODE_TEST_CONTEXT', 'NODE_OPTIONS']),
+});
 
 /** Environment for Pi: the caller's, minus anything that would steer Pi or the extension. */
 export function piEnv(base, { pathPrepend = null, fauxScript = null } = {}) {
@@ -226,7 +303,10 @@ export function piEnv(base, { pathPrepend = null, fauxScript = null } = {}) {
 
 /** `pi auth check` against the dedicated agent dir. */
 export function authReady({ pi = 'pi', agentDir, provider, env = process.env }) {
-  const r = spawnSync(pi, ['auth', 'check', '--provider', provider], { env: { ...env, PI_CODING_AGENT_DIR: agentDir }, encoding: 'utf8' });
+  const r = spawnSync(pi, ['auth', 'check', '--provider', provider], {
+    env: { ...env, PI_CODING_AGENT_DIR: agentDir },
+    encoding: 'utf8',
+  });
   const out = `${r.stdout ?? ''}`.trim().split('\n').pop() ?? '';
   return { ready: out.trim() === 'ready', status: out.trim() || `exit ${r.status}` };
 }
@@ -235,7 +315,14 @@ function readNew(file, offset) {
   if (!existsSync(file)) return [];
   const text = readFileSync(file).subarray(offset).toString('utf8');
   const out = [];
-  for (const line of text.split('\n')) { if (!line.trim()) continue; try { out.push(JSON.parse(line)); } catch { /* torn */ } }
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue;
+    try {
+      out.push(JSON.parse(line));
+    } catch {
+      /* torn */
+    }
+  }
   return out;
 }
 
@@ -248,20 +335,58 @@ function readNew(file, offset) {
  * the executor left it. It must be synchronous. Pi does not wait for it: the
  * callback gets a function that tells whether the corrections have started since.
  */
-export function runPiRpc({ pi = 'pi', args, cwd, env, activation = null, message, telemetryPath, timeoutMs = 30 * 60 * 1000, onFinalReview = null, log = () => {} }) {
+export function runPiRpc({
+  pi = 'pi',
+  args,
+  cwd,
+  env,
+  activation = null,
+  message,
+  telemetryPath,
+  timeoutMs = 30 * 60 * 1000,
+  onFinalReview = null,
+  log = () => {},
+}) {
   return new Promise((resolveRun) => {
     const offset = existsSync(telemetryPath) ? statSync(telemetryPath).size : 0;
     const child = spawn(pi, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
-    const out = { started_at: null, ended_at: null, exit: null, error: null, final_text: null, session_file: null, done_reason: null, notices: [], tool_calls: 0, activation_ok: activation ? null : true };
+    const out = {
+      started_at: null,
+      ended_at: null,
+      exit: null,
+      error: null,
+      final_text: null,
+      session_file: null,
+      done_reason: null,
+      notices: [],
+      tool_calls: 0,
+      activation_ok: activation ? null : true,
+    };
     const pending = new Map();
-    let seq = 0, finished = false, messageSent = false, finalReviewSeen = false, stderr = '';
-    const send = (rec) => { try { child.stdin.write(JSON.stringify(rec) + '\n'); } catch { /* closed */ } };
-    const request = (type, extra = {}) => new Promise((res) => {
-      const id = `r${++seq}`;
-      pending.set(id, res);
-      send({ id, type, ...extra });
-      setTimeout(() => { if (pending.has(id)) { pending.delete(id); res(null); } }, 10_000);
-    });
+    let seq = 0,
+      finished = false,
+      messageSent = false,
+      finalReviewSeen = false,
+      stderr = '';
+    const send = (rec) => {
+      try {
+        child.stdin.write(JSON.stringify(rec) + '\n');
+      } catch {
+        /* closed */
+      }
+    };
+    const request = (type, extra = {}) =>
+      new Promise((res) => {
+        const id = `r${++seq}`;
+        pending.set(id, res);
+        send({ id, type, ...extra });
+        setTimeout(() => {
+          if (pending.has(id)) {
+            pending.delete(id);
+            res(null);
+          }
+        }, 10_000);
+      });
 
     const finish = async (exit, error = null) => {
       if (finished) return;
@@ -270,7 +395,10 @@ export function runPiRpc({ pi = 'pi', args, cwd, env, activation = null, message
       out.ended_at ??= new Date().toISOString();
       out.exit = exit;
       out.error = error;
-      if (exit === 'timeout') { send({ id: 'abort', type: 'abort' }); await new Promise((r) => setTimeout(r, 3000)); }
+      if (exit === 'timeout') {
+        send({ id: 'abort', type: 'abort' });
+        await new Promise((r) => setTimeout(r, 3000));
+      }
       if (child.exitCode === null) {
         const text = await request('get_last_assistant_text');
         out.final_text = text?.data?.text ?? null;
@@ -278,13 +406,24 @@ export function runPiRpc({ pi = 'pi', args, cwd, env, activation = null, message
         out.session_file = state?.data?.sessionFile ?? null;
         child.stdin.end();
         const kill = setTimeout(() => child.kill('SIGTERM'), 5000);
-        await new Promise((r) => { if (child.exitCode !== null) r(); else child.on('exit', r); });
+        await new Promise((r) => {
+          if (child.exitCode !== null) r();
+          else child.on('exit', r);
+        });
         clearTimeout(kill);
       }
-      if (stderr.trim()) out.stderr_tail = stderr.trim().split('\n').slice(-5).map((l) => l.slice(0, 300));
+      if (stderr.trim())
+        out.stderr_tail = stderr
+          .trim()
+          .split('\n')
+          .slice(-5)
+          .map((l) => l.slice(0, 300));
       resolveRun(out);
     };
-    const timer = setTimeout(() => finish('timeout', `no workflow_done after ${Math.round(timeoutMs / 1000)}s`), timeoutMs);
+    const timer = setTimeout(
+      () => finish('timeout', `no workflow_done after ${Math.round(timeoutMs / 1000)}s`),
+      timeoutMs,
+    );
 
     const sendMessage = () => {
       messageSent = true;
@@ -292,7 +431,12 @@ export function runPiRpc({ pi = 'pi', args, cwd, env, activation = null, message
     };
 
     const onRecord = (r) => {
-      if (r.type === 'response' && r.id && pending.has(r.id)) { const res = pending.get(r.id); pending.delete(r.id); res(r); return; }
+      if (r.type === 'response' && r.id && pending.has(r.id)) {
+        const res = pending.get(r.id);
+        pending.delete(r.id);
+        res(r);
+        return;
+      }
       switch (r.type) {
         case 'response':
           if (r.id === 'activation') {
@@ -304,15 +448,20 @@ export function runPiRpc({ pi = 'pi', args, cwd, env, activation = null, message
           }
           if (r.id === 'task') {
             if (!r.success) return finish('failed', `prompt rejected: ${r.error}`);
-            if (r.data?.disposition === 'handled') return finish('failed', 'the task message was consumed without a run');
+            if (r.data?.disposition === 'handled')
+              return finish('failed', 'the task message was consumed without a run');
           }
           break;
         case 'tool_execution_start':
           out.tool_calls += 1;
           break;
         case 'extension_ui_request':
-          if (r.method === 'notify') { out.notices.push({ type: r.notifyType ?? 'info', text: String(r.message ?? '').slice(0, 200) }); log(`[notify:${r.notifyType ?? 'info'}] ${r.message}`); }
-          if (['select', 'confirm', 'input', 'editor'].includes(r.method)) send({ type: 'extension_ui_response', id: r.id, cancelled: true });
+          if (r.method === 'notify') {
+            out.notices.push({ type: r.notifyType ?? 'info', text: String(r.message ?? '').slice(0, 200) });
+            log(`[notify:${r.notifyType ?? 'info'}] ${r.message}`);
+          }
+          if (['select', 'confirm', 'input', 'editor'].includes(r.method))
+            send({ type: 'extension_ui_response', id: r.id, cancelled: true });
           break;
         case 'agent_start':
           // The extension writes the transition before it starts the review's run.
@@ -322,13 +471,18 @@ export function runPiRpc({ pi = 'pi', args, cwd, env, activation = null, message
           // The extension writes this transition too before the executor's run starts.
           onFinalReview(() => {
             const transitions = readNew(telemetryPath, offset).filter((t) => t.type === 'transition');
-            return transitions.slice(transitions.findIndex((t) => t.trigger === 'final')).some((t) => t.to === 'execute');
+            return transitions
+              .slice(transitions.findIndex((t) => t.trigger === 'final'))
+              .some((t) => t.to === 'execute');
           });
           break;
         case 'agent_settled': {
           if (!messageSent) break;
           const done = readNew(telemetryPath, offset).filter((t) => t.type === 'workflow_done');
-          if (done.length) { out.done_reason = done.at(-1).reason ?? null; finish('done'); }
+          if (done.length) {
+            out.done_reason = done.at(-1).reason ?? null;
+            finish('done');
+          }
           break;
         }
       }
@@ -340,16 +494,26 @@ export function runPiRpc({ pi = 'pi', args, cwd, env, activation = null, message
       buf += chunk;
       let nl;
       while ((nl = buf.indexOf('\n')) !== -1) {
-        let line = buf.slice(0, nl); buf = buf.slice(nl + 1);
+        let line = buf.slice(0, nl);
+        buf = buf.slice(nl + 1);
         if (line.endsWith('\r')) line = line.slice(0, -1);
         if (!line) continue;
-        try { onRecord(JSON.parse(line)); } catch { /* not JSON */ }
+        try {
+          onRecord(JSON.parse(line));
+        } catch {
+          /* not JSON */
+        }
       }
     });
     child.stderr.setEncoding('utf8');
-    child.stderr.on('data', (d) => { stderr += d; if (stderr.length > 20000) stderr = stderr.slice(-20000); });
+    child.stderr.on('data', (d) => {
+      stderr += d;
+      if (stderr.length > 20000) stderr = stderr.slice(-20000);
+    });
     child.on('error', (e) => finish('failed', `cannot start ${pi}: ${e.message}`));
-    child.on('exit', (code) => { if (!finished) finish('failed', `pi exited early with code ${code}`); });
+    child.on('exit', (code) => {
+      if (!finished) finish('failed', `pi exited early with code ${code}`);
+    });
 
     out.started_at = new Date().toISOString();
     if (activation) send({ id: 'activation', type: 'prompt', message: activation });

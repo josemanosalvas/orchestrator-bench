@@ -33,23 +33,39 @@ const isTest = (rel) => /\.test\.[cm]?[jt]s$/.test(rel);
 /** Pieces of text in a file that speak to a reader: comments, and messages where they can be told from data. */
 export function readerText(rel, src) {
   if (CODE.test(rel)) {
-    const tokens = jsTokens(src).filter((t) => t.type === 'comment' || (!isTest(rel) && (t.type === 'string' || t.type === 'template')));
+    const tokens = jsTokens(src).filter(
+      (t) => t.type === 'comment' || (!isTest(rel) && (t.type === 'string' || t.type === 'template')),
+    );
     // Consecutive line comments are one text, so a sentence carries over a line break.
-    return [tokens.filter((t) => t.type === 'comment').map((t) => t.value).join('\n'), ...tokens.filter((t) => t.type !== 'comment').map((t) => t.value)];
+    return [
+      tokens
+        .filter((t) => t.type === 'comment')
+        .map((t) => t.value)
+        .join('\n'),
+      ...tokens.filter((t) => t.type !== 'comment').map((t) => t.value),
+    ];
   }
   if (rel.endsWith('.json')) {
     if (!rel.startsWith(join('harness', 'config')) && rel !== 'package.json') return [];
     const out = [];
-    const walk = (v) => { if (typeof v === 'string') out.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+    const walk = (v) => {
+      if (typeof v === 'string') out.push(v);
+      else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+    };
     walk(JSON.parse(src));
     return out;
   }
-  return src.split('\n').map((l) => /(?:^|\s)#(.*)$/.exec(l)?.[1]).filter(Boolean);
+  return src
+    .split('\n')
+    .map((l) => /(?:^|\s)#(.*)$/.exec(l)?.[1])
+    .filter(Boolean);
 }
 
 /** Relative `.md` paths with a directory part in a text; not absolute paths, URLs or another project's ("Pi's docs/x.md"). */
 export function mdPaths(text) {
-  return [...text.matchAll(/(?<![\w./:-])(?<!'s[\s/*]*)((?:(?:\.{1,2}|[\w-][\w.-]*)\/)+[\w-][\w.-]*\.md)(?![\w/-])/g)].map((m) => m[1]);
+  return [
+    ...text.matchAll(/(?<![\w./:-])(?<!'s[\s/*]*)((?:(?:\.{1,2}|[\w-][\w.-]*)\/)+[\w-][\w.-]*\.md)(?![\w/-])/g),
+  ].map((m) => m[1]);
 }
 
 /** Whether `path`, named in file `rel`, exists from that file's directory or a directory above it. */
@@ -73,18 +89,43 @@ test('doc paths: every .md doc named in a comment, message or --help text exists
     }
   }
   // A comment in a script, a comment two directories down, and a string in a config file.
-  for (const known of ['harness/scripts/t3-cell.mjs -> docs/guides/t3-runs.md', 'harness/swebench/sbp.mjs -> docs/guides/t3-runs.md', 'harness/config/arms.json -> docs/guides/t3-runs.md']) {
+  for (const known of [
+    'harness/scripts/t3-cell.mjs -> docs/guides/t3-runs.md',
+    'harness/swebench/sbp.mjs -> docs/guides/t3-runs.md',
+    'harness/config/arms.json -> docs/guides/t3-runs.md',
+  ]) {
     assert.ok(seen.has(known), `the scan no longer sees ${known}; it is broken`);
   }
-  assert.deepEqual([...new Set(problems)], [], `doc paths that do not exist (point to where the information now lives, or drop the pointer):\n${[...new Set(problems)].join('\n')}`);
+  assert.deepEqual(
+    [...new Set(problems)],
+    [],
+    `doc paths that do not exist (point to where the information now lives, or drop the pointer):\n${[...new Set(problems)].join('\n')}`,
+  );
 });
 
 test('doc paths: the scan reads comments and messages, resolves upwards, and ignores test data and absolute paths', () => {
-  assert.deepEqual(mdPaths("see docs/a.md, ../b.md and `x/c.md`; not d.md, /abs/d.md, https://x.io/e.md or Pi's docs/f.md"), ['docs/a.md', '../b.md', 'x/c.md']);
+  assert.deepEqual(
+    mdPaths("see docs/a.md, ../b.md and `x/c.md`; not d.md, /abs/d.md, https://x.io/e.md or Pi's docs/f.md"),
+    ['docs/a.md', '../b.md', 'x/c.md'],
+  );
   const src = "// See docs/x.md.\nconst m = 'run --help, or read evals/y.md';\nconst cmd = `cat w/z.md`;\n";
-  assert.deepEqual(readerText(join('evals', 'lib', 'a.mjs'), src).flatMap(mdPaths), ['docs/x.md', 'evals/y.md', 'w/z.md']);
-  assert.deepEqual(readerText(join('evals', 'test', 'a.test.mjs'), src).flatMap(mdPaths), ['docs/x.md'], 'test strings are data');
-  assert.ok(resolves(join('harness', 'scripts', 't3-cell.mjs'), 'docs/guides/t3-runs.md'), 'docs/guides/ from harness/scripts/');
-  assert.ok(resolves(join('harness', 'swebench', 'tasks.mjs'), 'docs/reports/2026-12-07-larger-tasks/README.md'), 'docs/ at the root');
+  assert.deepEqual(readerText(join('evals', 'lib', 'a.mjs'), src).flatMap(mdPaths), [
+    'docs/x.md',
+    'evals/y.md',
+    'w/z.md',
+  ]);
+  assert.deepEqual(
+    readerText(join('evals', 'test', 'a.test.mjs'), src).flatMap(mdPaths),
+    ['docs/x.md'],
+    'test strings are data',
+  );
+  assert.ok(
+    resolves(join('harness', 'scripts', 't3-cell.mjs'), 'docs/guides/t3-runs.md'),
+    'docs/guides/ from harness/scripts/',
+  );
+  assert.ok(
+    resolves(join('harness', 'swebench', 'tasks.mjs'), 'docs/reports/2026-12-07-larger-tasks/README.md'),
+    'docs/ at the root',
+  );
   assert.ok(!resolves(join('harness', 'lib', 'pi-runner.mjs'), 'docs/pi-runner.md'));
 });

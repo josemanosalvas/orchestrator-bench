@@ -11,13 +11,20 @@ const { OB, data } = loadPage();
 const read = (file) => readFileSync(join(BENCH_ROOT, file), 'utf8');
 const { ring, stroke, dot } = OB.TARGET;
 
-test('the top bar and the repository icon draw the shape of the chart\'s pairs', () => {
-  const bar = /<svg class="logo"[\s\S]*?<\/svg>/.exec(read(SITE_SOURCES.html))[0], icon = read('docs/assets/icon.svg');
+test("the top bar and the repository icon draw the shape of the chart's pairs", () => {
+  const bar = /<svg class="logo"[\s\S]*?<\/svg>/.exec(read(SITE_SOURCES.html))[0],
+    icon = read('docs/assets/icon.svg');
   for (const svg of [bar, icon]) {
     assert.match(svg, /viewBox="0 0 32 32"/);
-    assert.deepEqual([...svg.matchAll(/cx="16" cy="16" r="([\d.]+)"/g)].map((m) => Number(m[1])), [ring, dot]);
+    assert.deepEqual(
+      [...svg.matchAll(/cx="16" cy="16" r="([\d.]+)"/g)].map((m) => Number(m[1])),
+      [ring, dot],
+    );
   }
-  assert.ok(icon.includes(`stroke-width="${stroke}"`) && read('analysis/site/parts/header.css').includes(`stroke-width:${stroke}}`));
+  assert.ok(
+    icon.includes(`stroke-width="${stroke}"`) &&
+      read('analysis/site/parts/header.css').includes(`stroke-width:${stroke}}`),
+  );
 });
 
 test('the favicon is an SVG inside the page, for light and dark browsers', () => {
@@ -29,13 +36,17 @@ test('the favicon is an SVG inside the page, for light and dark browsers', () =>
   assert.match(svg, /prefers-color-scheme:dark/);
 });
 
-test('a pair has its planner\'s colour outside and its executor\'s inside, a single model one colour', () => {
+test("a pair has its planner's colour outside and its executor's inside, a single model one colour", () => {
   const seen = new Set();
-  for (const suite of data.suites) for (const e of suite.entries) {
-    const colours = plain(OB.targetColours(e));
-    assert.deepEqual(colours, { ring: OB.provider(e.planner), dot: OB.provider(OB.isPair(e) ? e.executor : e.planner) });
-    if (!OB.isPair(e)) assert.equal(colours.ring, colours.dot);
-    seen.add(OB.isPair(e) && colours.ring !== colours.dot);
-  }
+  for (const suite of data.suites)
+    for (const e of suite.entries) {
+      const colours = plain(OB.targetColours(e));
+      assert.deepEqual(colours, {
+        ring: OB.provider(e.planner),
+        dot: OB.provider(OB.isPair(e) ? e.executor : e.planner),
+      });
+      if (!OB.isPair(e)) assert.equal(colours.ring, colours.dot);
+      seen.add(OB.isPair(e) && colours.ring !== colours.dot);
+    }
   assert.ok(seen.has(true) && seen.has(false));
 });

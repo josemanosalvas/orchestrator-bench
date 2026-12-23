@@ -14,6 +14,7 @@ every call after the executor hands back. Its cost is also split by token type
 with the SWE price table; reasoning is the part of output Pi reports as reasoning.
 A run is kept only when its telemetry adds up to the cost its record reports.
 """
+
 import argparse, collections, csv, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,7 +39,13 @@ def calls_of(path):
         m = json.loads(line)
         if m['type'] == 'assistant_message':
             phase = 'execute' if m['phase'] != 'plan' else 'review' if m.get('planKind') == 'review' else 'reading'
-            c = {'phase': phase, 'model': m['model'], 'thinking': m.get('thinking'), 'cost': m.get('cost') or 0, 'usage': m['usage']}
+            c = {
+                'phase': phase,
+                'model': m['model'],
+                'thinking': m.get('thinking'),
+                'cost': m.get('cost') or 0,
+                'usage': m['usage'],
+            }
             calls.append(c)
             last_plan = c if m['phase'] == 'plan' else None
         elif m['type'] == 'transition' and m['from'] == 'plan' and m['to'] == 'execute':
@@ -76,7 +83,11 @@ def main():
             dropped[source, 'no planner or executor call'] += 1
             continue
         p_usd, e_usd = sum(c['cost'] for c in planner), sum(c['cost'] for c in executor)
-        same = abs(p_usd + e_usd - total_usd) < 1e-4 if total_usd is not None else abs(p_usd - planner_usd) < 1e-4 and abs(e_usd - executor_usd) < 1e-4
+        same = (
+            abs(p_usd + e_usd - total_usd) < 1e-4
+            if total_usd is not None
+            else abs(p_usd - planner_usd) < 1e-4 and abs(e_usd - executor_usd) < 1e-4
+        )
         if not same:
             dropped[source, 'telemetry of another attempt'] += 1
             continue
@@ -84,20 +95,41 @@ def main():
         if any(len(s) != 1 for s in settings):
             dropped[source, 'several models in one role'] += 1
             continue
-        run = collections.Counter(runs=1, usd=p_usd + e_usd, planner_usd=p_usd, reviewed=int(any(c['phase'] == 'review' for c in planner)))
+        run = collections.Counter(
+            runs=1, usd=p_usd + e_usd, planner_usd=p_usd, reviewed=int(any(c['phase'] == 'review' for c in planner))
+        )
         for c in planner:
             run[c['phase']] += c['cost']
             parts = token_costs(c['model'], c['usage'])
-            assert abs(sum(parts.values()) - c['cost']) <= 1e-6 + 1e-4 * c['cost'], (run_id, c['model'], 'price table does not reproduce the call cost')
+            assert abs(sum(parts.values()) - c['cost']) <= 1e-6 + 1e-4 * c['cost'], (
+                run_id,
+                c['model'],
+                'price table does not reproduce the call cost',
+            )
             run.update(parts)
             if c['usage']['output']:
                 run['reasoning'] += parts['output'] * min(1, c['usage'].get('reasoning', 0) / c['usage']['output'])
-        (pm, pt), = settings[0]
-        (em, et), = settings[1]
+        ((pm, pt),) = settings[0]
+        ((em, et),) = settings[1]
         groups[source, f'{pm} {pt}', f'{em} {et}'].append(run)
 
-    fields = ['source', 'planner', 'executor', 'runs', 'usd_per_run', 'planner_usd_per_run', 'planner_share', 'reading', 'plan', 'review',
-              'runs_with_review', 'new_input', 'cached_input', 'output', 'reasoning']
+    fields = [
+        'source',
+        'planner',
+        'executor',
+        'runs',
+        'usd_per_run',
+        'planner_usd_per_run',
+        'planner_share',
+        'reading',
+        'plan',
+        'review',
+        'runs_with_review',
+        'new_input',
+        'cached_input',
+        'output',
+        'reasoning',
+    ]
     with open(a.out, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=fields, lineterminator='\n')
         w.writeheader()
@@ -106,9 +138,23 @@ def main():
             for r in runs:
                 t.update(r)
             n, p = t['runs'], t['planner_usd']
-            share = {k: round(t[k] / p, 3) for k in ['reading', 'plan', 'review', 'new_input', 'cached_input', 'output', 'reasoning']}
-            w.writerow({'source': source, 'planner': planner, 'executor': executor, 'runs': n, 'usd_per_run': round(t['usd'] / n, 3),
-                        'planner_usd_per_run': round(p / n, 3), 'planner_share': round(p / t['usd'], 3), 'runs_with_review': round(t['reviewed'] / n, 3), **share})
+            share = {
+                k: round(t[k] / p, 3)
+                for k in ['reading', 'plan', 'review', 'new_input', 'cached_input', 'output', 'reasoning']
+            }
+            w.writerow(
+                {
+                    'source': source,
+                    'planner': planner,
+                    'executor': executor,
+                    'runs': n,
+                    'usd_per_run': round(t['usd'] / n, 3),
+                    'planner_usd_per_run': round(p / n, 3),
+                    'planner_share': round(p / t['usd'], 3),
+                    'runs_with_review': round(t['reviewed'] / n, 3),
+                    **share,
+                }
+            )
     print(f"{sum(len(v) for v in groups.values())} runs in {len(groups)} configurations", file=sys.stderr)
     for (source, why), n in sorted(dropped.items()):
         print(f'dropped {n}: {source}, {why}', file=sys.stderr)

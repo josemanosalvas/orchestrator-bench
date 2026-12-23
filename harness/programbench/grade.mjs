@@ -29,7 +29,9 @@ const graderEnv = (env) => cleanEnv({ HF_HOME: join(pbHome(env), 'hf') });
 
 /** Score an eval.json: `{ tests, passed, score, by_status, error_code, ... }` (see score.py). */
 export function scoreEval({ evalJson, taskId, uvx = 'uvx', env = process.env }) {
-  const r = sh(uvx, ['--from', graderSpec(env), 'python', '-I', SCORE_SCRIPT, evalJson, taskId], { env: graderEnv(env) });
+  const r = sh(uvx, ['--from', graderSpec(env), 'python', '-I', SCORE_SCRIPT, evalJson, taskId], {
+    env: graderEnv(env),
+  });
   if (r.code !== 0) throw new Error(`scoring ${taskId} failed (${r.code}): ${r.stderr.trim().slice(-500)}`);
   return JSON.parse(r.stdout);
 }
@@ -42,7 +44,15 @@ export function scoreEval({ evalJson, taskId, uvx = 'uvx', env = process.env }) 
  * @param {number} [p.evalCpus]  CPUs per grading container (also the number of parallel test workers)
  * @returns {{ score: object|null, error: string|null, grader_exit: number|null, duration_ms: number, timed_out: boolean }}
  */
-export function gradeSubmission({ task, submission, dir, evalCpus = defaultEvalCpus(), timeoutSec = 4 * 3600, uvx = 'uvx', env = process.env }) {
+export function gradeSubmission({
+  task,
+  submission,
+  dir,
+  evalCpus = defaultEvalCpus(),
+  timeoutSec = 4 * 3600,
+  uvx = 'uvx',
+  env = process.env,
+}) {
   const inst = join(dir, task.id);
   const evalJson = join(inst, `${task.id}.eval.json`);
   mkdirSync(inst, { recursive: true });
@@ -50,13 +60,35 @@ export function gradeSubmission({ task, submission, dir, evalCpus = defaultEvalC
   const archive = join(inst, 'submission.tar.gz');
   if (resolve(submission) !== resolve(archive)) copyFileSync(submission, archive);
   const started = Date.now();
-  const r = sh('timeout', ['--kill-after=30', String(timeoutSec), uvx, '--from', graderSpec(env), 'programbench', 'eval', dir,
-    '--filter', `^${task.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, '--docker-cpus', String(evalCpus), '--force'], { env: graderEnv(env) });
+  const r = sh(
+    'timeout',
+    [
+      '--kill-after=30',
+      String(timeoutSec),
+      uvx,
+      '--from',
+      graderSpec(env),
+      'programbench',
+      'eval',
+      dir,
+      '--filter',
+      `^${task.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
+      '--docker-cpus',
+      String(evalCpus),
+      '--force',
+    ],
+    { env: graderEnv(env) },
+  );
   const duration = Date.now() - started;
   writeFileSync(join(dir, 'grader.log'), `${r.stdout}\n${r.stderr}`);
   const timedOut = r.code === 124 || r.code === 137;
   const out = { score: null, error: null, grader_exit: r.code, duration_ms: duration, timed_out: timedOut };
-  if (!existsSync(evalJson)) return { ...out, error: timedOut ? 'the grader timed out' : 'the grader wrote no eval.json' };
-  try { out.score = scoreEval({ evalJson, taskId: task.id, uvx, env }); } catch (e) { out.error = e.message; }
+  if (!existsSync(evalJson))
+    return { ...out, error: timedOut ? 'the grader timed out' : 'the grader wrote no eval.json' };
+  try {
+    out.score = scoreEval({ evalJson, taskId: task.id, uvx, env });
+  } catch (e) {
+    out.error = e.message;
+  }
   return out;
 }

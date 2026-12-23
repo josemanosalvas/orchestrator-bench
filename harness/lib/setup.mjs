@@ -6,9 +6,12 @@ import { BENCH_ROOT, runPaths } from './paths.mjs';
 import { git } from './util.mjs';
 
 const GIT_ENV = {
-  GIT_AUTHOR_NAME: 'eval', GIT_AUTHOR_EMAIL: 'eval@localhost',
-  GIT_COMMITTER_NAME: 'eval', GIT_COMMITTER_EMAIL: 'eval@localhost',
-  GIT_AUTHOR_DATE: '2026-01-05T09:00:00Z', GIT_COMMITTER_DATE: '2026-01-05T09:00:00Z',
+  GIT_AUTHOR_NAME: 'eval',
+  GIT_AUTHOR_EMAIL: 'eval@localhost',
+  GIT_COMMITTER_NAME: 'eval',
+  GIT_COMMITTER_EMAIL: 'eval@localhost',
+  GIT_AUTHOR_DATE: '2026-01-05T09:00:00Z',
+  GIT_COMMITTER_DATE: '2026-01-05T09:00:00Z',
 };
 
 function isInside(child, parent) {
@@ -23,7 +26,8 @@ function isInside(child, parent) {
 export async function setupRun({ fixtureId, runId, arm = null, force = false, env = process.env }) {
   const fx = loadFixture(fixtureId);
   const p = runPaths(runId, env);
-  if (isInside(p.runDir, BENCH_ROOT) || isInside(BENCH_ROOT, p.runDir)) throw new Error('run dir overlaps the benchmark repository');
+  if (isInside(p.runDir, BENCH_ROOT) || isInside(BENCH_ROOT, p.runDir))
+    throw new Error('run dir overlaps the benchmark repository');
   if (existsSync(p.runDir) || existsSync(p.toolDir)) {
     if (!force) throw new Error(`run ${runId} already exists at ${p.runDir} (use --force to recreate)`);
     rmSync(p.runDir, { recursive: true, force: true });

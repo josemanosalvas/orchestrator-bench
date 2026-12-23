@@ -21,8 +21,17 @@ function files(dir, keep) {
 test('no npm dependencies: neither the root package.json nor any under harness/ declares any', () => {
   for (const f of [join(BENCH_ROOT, 'package.json'), ...files(EVALS_ROOT, (n) => n === 'package.json')]) {
     const pkg = JSON.parse(readFileSync(f, 'utf8'));
-    for (const k of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies', 'bundleDependencies']) {
-      assert.ok(!pkg[k] || Object.keys(pkg[k]).length === 0, `${relative(BENCH_ROOT, f)}: ${k} (the suite is plain Node with no npm dependencies)`);
+    for (const k of [
+      'dependencies',
+      'devDependencies',
+      'peerDependencies',
+      'optionalDependencies',
+      'bundleDependencies',
+    ]) {
+      assert.ok(
+        !pkg[k] || Object.keys(pkg[k]).length === 0,
+        `${relative(BENCH_ROOT, f)}: ${k} (the suite is plain Node with no npm dependencies)`,
+      );
     }
   }
 });
@@ -39,11 +48,17 @@ test('no external imports: every module imports only node: builtins and relative
   const bad = [];
   for (const f of files(EVALS_ROOT, (n) => /\.(m|c)?js$/.test(n))) {
     for (const s of importSpecifiers(readFileSync(f, 'utf8'))) {
-      if (!s.startsWith('node:') && !s.startsWith('./') && !s.startsWith('../')) bad.push(`${relative(EVALS_ROOT, f)}: ${s}`);
+      if (!s.startsWith('node:') && !s.startsWith('./') && !s.startsWith('../'))
+        bad.push(`${relative(EVALS_ROOT, f)}: ${s}`);
     }
   }
   assert.deepEqual(bad, [], 'imports other than node:* and relative paths');
-  assert.deepEqual(importSpecifiers("import a from 'x';\nimport {\n  b,\n} from \"node:fs\";\nawait import('../y.mjs');\nconst s = \"\\nimport { z } from '/abs';\";"), ['x', 'node:fs', '../y.mjs']);
+  assert.deepEqual(
+    importSpecifiers(
+      "import a from 'x';\nimport {\n  b,\n} from \"node:fs\";\nawait import('../y.mjs');\nconst s = \"\\nimport { z } from '/abs';\";",
+    ),
+    ['x', 'node:fs', '../y.mjs'],
+  );
 });
 
 test('no model id in lib/ or scripts/: model ids live in config/arms.json and config/prices.json', () => {
@@ -52,7 +67,8 @@ test('no model id in lib/ or scripts/: model ids live in config/arms.json and co
   const ids = new Set([
     ...Object.values(arms.models).map((m) => m.id),
     ...Object.values(arms.t3?.targets ?? {}).map((t) => t.model),
-    ...Object.keys(prices.models), ...Object.keys(prices.aliases ?? {}),
+    ...Object.keys(prices.models),
+    ...Object.keys(prices.aliases ?? {}),
   ]);
   assert.ok(ids.size >= 3);
   const hits = [];
@@ -71,7 +87,13 @@ test('scripts: every script run without arguments prints its usage and exits 64'
     const scripts = readdirSync(join(EVALS_ROOT, 'scripts')).filter((n) => n.endsWith('.mjs'));
     assert.ok(scripts.length >= 9);
     for (const s of scripts) {
-      const r = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', s)], { cwd: home, encoding: 'utf8', input: '', env: { ...process.env, PLAN_EXECUTE_EVALS_HOME: home }, timeout: 30000 });
+      const r = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', s)], {
+        cwd: home,
+        encoding: 'utf8',
+        input: '',
+        env: { ...process.env, PLAN_EXECUTE_EVALS_HOME: home },
+        timeout: 30000,
+      });
       assert.equal(r.status, 64, `${s}: exit ${r.status}; ${r.stderr}`);
       assert.match(r.stderr, /^usage: /m, s);
     }
