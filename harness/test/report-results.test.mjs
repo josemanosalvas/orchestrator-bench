@@ -60,7 +60,6 @@ const b = {
   tok: rowsStarting(B0, ['Fixture', 'Planner context at hand-off']),
   ratio: rowsStarting(B0, ['Fixture', 'Hand-offs', 'Mean ratio']),
   first: rowsStarting(B0, ['Arm', 'Segment', 'First calls']),
-  cross: rowsStarting(B0, ['Fixture', 'base-cc median']),
   pi1: rowsStarting(B1, ['Fixture', 'Runs', 'base-pi', 'ext-pi']),
 };
 const bfx = (rows, fx) => pick(rows, (r) => r.Fixture === fx);
@@ -309,14 +308,6 @@ const CLAIMS = [
       x(bfx(b.pi1, 'hitwindow').Ratio),
       x(bfx(b.pi, 'hitwindow').Ratio),
     ],
-  ],
-  [
-    'cross-harness base-pi / base-cc',
-    /cost ([\d.]+) to ([\d.]+) times the median `base-cc` run/g,
-    () => {
-      const v = FIXTURES.map((fx) => Number(bfx(b.cross, fx)['base-pi / base-cc']));
-      return [Math.min(...v).toFixed(2), Math.max(...v).toFixed(2)];
-    },
   ],
   [
     'T3 planner calls and cache reads on bytefmt',

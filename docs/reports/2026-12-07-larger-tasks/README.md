@@ -2,7 +2,7 @@
 
 On HARD-51, Opus with Sonnet resolved 149 of 152 runs. Opus alone resolved 145 of 150, scored higher on patch quality and cost slightly less. On SWE-rebench, the pair solved four fewer tasks.
 
-These tables cover December 5–7, 2026 in Pi 1.7.0 and incorporate the [December 8 corrections](#errata-2026-12-08). See the [original calculations](../../../records/SELECTION.md#per-table) and [current leaderboard](../../leaderboard.md).
+These tables cover December 5–7, 2026 in Pi 1.7.0, except [two rows from Claude Code](#claude-code-with-a-personal-setup). They incorporate the [December 8 corrections](#errata-2026-12-08). See the [original calculations](../../../records/SELECTION.md#per-table) and [current leaderboard](../../leaderboard.md).
 
 ## Set-up
 
@@ -92,13 +92,13 @@ All three original configurations missed [these 17 tasks](../../../tasks/sets/sw
 | Opus → Sonnet, second run | 2 | $0.58 |
 | Opus alone, second run | 1 | $0.42 |
 
-Fable medium pairs solved 11 of 51 attempts versus 3 of 34 for Fable medium alone. Nine of the pair successes came from three tasks Fable also solved alone. Repeats on the same task are correlated.
+Fable medium pairs solved 11 of 51 attempts versus 3 of 34 for Fable medium alone. Nine of the pair successes came from three tasks Fable also solved alone. Repeats on the same task are correlated. Five later trials per task did not repeat the gain of Fable medium → Opus high: [22.4% against 21.2%](../../leaderboard.md#pair-versus-each-model-alone) for Fable medium alone, a difference of +1.2 points [−5.9, 9.4].
 
 Fable high ran only on earlier failures. It solved 3 of 16 alone ($1.63 per run) and 2 of 13 with Sonnet ($1.81). These subsets differ.
 
 ## Long tasks, vague requests, sessions
 
-All 126 long runs and 102 session runs passed. One long run needed a regrade after its verifier failed to start.
+All 126 long runs and 102 session runs passed, 48 of them in Claude Code. One long run needed a regrade after its verifier failed to start.
 
 | Six long mechanical tasks | Cost | Judged | Median time | Spent on Opus |
 |---|---|---|---|---|
@@ -107,14 +107,24 @@ All 126 long runs and 102 session runs passed. One long run needed a regrade aft
 | Opus medium alone | $0.54 | 7.68 | | $0.54 |
 | Sonnet high alone | $0.25 | 7.11 | 272 s | |
 
+In the next table the pair is also Opus high → Sonnet high. On vague requests its scripted user asked for a plan first.
+
 | Setting | Pair cost | Opus cost | Pair score | Opus score |
 |---|---:|---:|---:|---:|
-| Pi, vague requests | $0.55 | $0.51 | 7.73 | 7.77 |
-| Pi, eight messages | $4.62 | $2.91 | 7.33 | 8.67 |
-| T3 skill vs Claude Code, long | $1.32 | $1.09 | 7.08 | 8.04 |
-| T3 skill vs Claude Code, eight messages | $5.25 | $3.03 | 6.33 | 7.83 |
+| Vague requests, Opus asked directly | $0.55 | $0.51 | 7.73 | 7.77 |
+| Vague requests, Opus asked to plan first | $0.55 | $0.41 | 7.73 | 7.12 |
+| Eight messages | $4.62 | $2.91 | 7.33 | 8.67 |
 
-Pairs spent 20–35% less on the planner model in single tasks. In eight-message Pi sessions the pair spent $3.19 on Opus alone, more than the entire single-model run.
+On long tasks the pair spent 34% less on Opus than Opus alone. On vague requests it spent 23% less than Opus asked directly and 4% less than Opus asked to plan first. In eight-message Pi sessions the pair spent $3.19 on Opus alone, more than the entire single-model run.
+
+### Claude Code with a personal setup
+
+Read these rows only against each other. With the [plan-execute skill](https://github.com/josemanosalvas/pi-orchestrator-mode/tree/9b342041524670d26cb3615ff3e68d3ad05209d6/skills/plan-execute), Opus high planned and Sonnet high executed.
+
+| Setting | Skill cost | Opus cost | Skill score | Opus score |
+|---|---:|---:|---:|---:|
+| Long tasks | $1.32 | $1.09 | 7.08 | 8.04 |
+| Eight messages | $5.25 | $3.03 | 6.33 | 7.83 |
 
 ## Choosing the model per task
 
@@ -176,3 +186,9 @@ The 17 SWE-rebench repeats followed failures. Including them in the full suite w
 | 17 | Opus → Sonnet, second run | Opus, second run | +5.9 [−11.8, 23.5] |
 
 Across all 44 tasks the pair cost $0.060 more per task than Opus alone (95% interval −$0.015 to $0.123).
+
+## Errata (2026-12-23)
+
+- The two Claude Code rows stood in the same table as the Pi rows. They now have [their own](#claude-code-with-a-personal-setup), which also states the executor's effort.
+- The vague-requests row compared a pair asked to plan first with Opus asked directly, without saying so. Both Opus figures are now shown, and the savings on Opus, given as 20–35%, are recomputed.
+- The 17-task Fable result now points to the later five-trial runs.
