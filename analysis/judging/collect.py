@@ -1,6 +1,6 @@
 """Collect judge replies and check tool use from T3's state database (opened read-only).
 Usage: collect.py <round>   -> writes key/<round>-verdicts.json"""
-import sys, json, sqlite3, os, re
+import sys, json, sqlite3, re
 import paths
 DB=paths.T3_STATE_DB
 def items(thread):

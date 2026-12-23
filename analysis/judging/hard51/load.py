@@ -1,4 +1,4 @@
-import json, os, collections
+import json, os
 import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
 import paths
 REC = os.path.join(paths.EVALS_HOME, 'sbp-results.jsonl')

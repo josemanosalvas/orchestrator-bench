@@ -1,6 +1,6 @@
 """Build the blind sets. Each set is written twice, in two seeded orders, with neutral labels.
 The key (seed, label -> arm, run id) is written to key/, never into a set."""
-import sys, json, random, hashlib, re, os, collections; import os as _os; sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))]
+import sys, json, random, hashlib, os, collections; import os as _os; sys.path[:0] = [_os.path.dirname(_os.path.abspath(__file__)), _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))]
 from load import ARMS, NAME, RES, records, tasks_dir, valid
 SEED = 'sbp-council-2026-12-06'
 R={(d['task'],d['rep'],d['arm']):d for d in valid(records())}

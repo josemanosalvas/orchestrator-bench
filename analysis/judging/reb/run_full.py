@@ -56,7 +56,7 @@ def one(man,k):
             rc=r.returncode; err=r.stderr[-600:]
             d2=json.loads(r.stdout) if r.stdout.strip().startswith('{') else {}
             d2.setdefault('threadId',tid); out=json.dumps(d2)
-    except subprocess.TimeoutExpired as x:
+    except subprocess.TimeoutExpired:
         rc=-9; out=''; err='timeout'
     att={'h':h,'rc':rc,'at':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'protocol':'inline' if len(parts)==1 else 'inline-2'}
     try: d=json.loads(out)

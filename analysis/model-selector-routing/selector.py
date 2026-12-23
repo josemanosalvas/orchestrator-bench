@@ -11,7 +11,7 @@ SELECTOR_PROMPTS (defaults: calls.jsonl and prompts/ beside this script).
 
 usage: python3 -I selector.py --set reb --models opus,sonnet,haiku --reps 3 [--limit N] [--jobs 4]
 """
-import argparse, json, os, re, subprocess, sys, threading, time
+import argparse, json, os, re, subprocess, threading, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,7 +63,7 @@ def week_percent():
         for w in d['usageLimits']['windows']:
             if w.get('label') == 'Weekly':
                 return w['usedPercent']
-    except Exception as e:  # unreadable guard file: treat as unknown, stop
+    except Exception:  # unreadable guard file: treat as unknown, stop
         return None
     return None
 

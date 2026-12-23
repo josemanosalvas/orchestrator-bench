@@ -1,7 +1,7 @@
 """Blind sets for the scripted sessions (steps 2 and 3): the final tree of each run, as a diff against the start.
 Usage: python3 <this directory>/build_session_sets.py <round> <vague|session> <arm/user,arm/user,...> [reps]
 One set per task and repeat; candidates are the cells' runs that ended correct and valid."""
-import sys, json, os, random, hashlib, collections, glob
+import sys, json, random, hashlib, collections, glob
 import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
 import paths
 H = paths.EVALS_HOME; TASKS = paths.LONG_TASKS

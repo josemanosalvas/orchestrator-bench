@@ -1,6 +1,6 @@
 """Build blind sets for one round. Usage: python3 <this directory>/build.py <round> <prefix> <arm,arm,...> [reps]
 One set per task and repeat, one seeded order, neutral labels. Key in key/<round>-key.json."""
-import sys, json, os, random, hashlib, collections
+import sys, json, random, hashlib, collections
 import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))))
 import paths
 H=paths.EVALS_HOME; TASKS=paths.LONG_TASKS
