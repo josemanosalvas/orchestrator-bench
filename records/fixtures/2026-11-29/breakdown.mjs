@@ -29,8 +29,8 @@
 //
 // Further tables (Pi): ext-pi/base-pi ratios as recorded and with the
 // first-call cache reads billed as cache writes; where those first-call reads
-// happened and what they are worth per cell; the feedpoll planner review per
-// run; and the figures behind the cross-harness comparison.
+// happened and what they are worth per cell; and the feedpoll planner review per
+// run.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -304,17 +304,4 @@ if (piRecs.length) {
     console.log(`Valid run r${r.rep} at the switch: planner last call input ${vl.uncached_input + vl.cache_read + vl.cache_write}, output ${vl.output} (reasoning ${vl.reasoning_output ?? 0}); executor first call cache read ${vf.cache_read}, cache write ${vf.cache_write} (${usd(parts.execFirst.cache_write)}, ${(parts.execFirst.cache_write / r.usage.cost_usd_est * 100).toFixed(0)}% of the run's cost)`);
     console.log(`Valid run r${r.rep}: ${usd(r.usage.cost_usd_est)}, ${(r.wall_clock_ms / 1000).toFixed(0)} s; ${x(r.usage.cost_usd_est / baseMean)} the base-pi mean (${usd(baseMean)}), ${x(r.usage.cost_usd_est / baseMed)} the base-pi median (${usd(baseMed)}, ${(r.wall_clock_ms / baseMedT - 1) * 100 >= 0 ? '+' : ''}${((r.wall_clock_ms / baseMedT - 1) * 100).toFixed(0)}% time against the median ${(baseMedT / 1000).toFixed(0)} s)`);
   }
-}
-
-// ---- Cross-harness figures (indicative) ------------------------------------
-if (piRecs.length) {
-  const cross = ['| Fixture | base-cc median | base-pi median | base-pi / base-cc | skill-t3 executor cache write (mean) | ext-pi executor cache write (mean) |', '|---|---|---|---|---|---|'];
-  for (const fixture of ['hitwindow', 'bytefmt', 'invoicer', 'feedpoll']) {
-    const cost = (arm) => median(records.filter((r) => r.fixture === fixture && r.arm === arm).map((r) => r.usage.cost_usd_est));
-    const t3w = mean(records.filter((r) => r.fixture === fixture && r.arm === 'skill-t3').map((r) => phase(r, 'executor').reduce((a, y) => a + y.cache_write, 0)));
-    const piw = mean(records.filter((r) => r.fixture === fixture && r.arm === 'ext-pi').map((r) => r.runner.loop.segments.filter((y) => y.kind === 'execute').reduce((a, y) => a + y.cache_write, 0)));
-    cross.push(`| ${fixture} | ${usd(cost('base-cc'))} | ${usd(cost('base-pi'))} | ${(cost('base-pi') / cost('base-cc')).toFixed(2)} | ${Math.round(t3w)} | ${Math.round(piw)} |`);
-  }
-  console.log('\nAcross harnesses (indicative)\n');
-  console.log(cross.join('\n'));
 }
