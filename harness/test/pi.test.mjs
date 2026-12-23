@@ -188,19 +188,25 @@ test('pi runner: agent dir holds only settings, the extension config (loop off) 
 
 test('pi agent dir: only an arm that uses a model Pi lacks gets a models.json with that model', () => {
   const cfg = loadArms(undefined, { armsFile: fileURLToPath(new URL('../swebench/arms.json', import.meta.url)) });
-  const [[provider, [extra]]] = Object.entries(cfg.pi.extraModels);
-  const arm = cfg.arms.find((a) => a.planner?.id === extra.id);
+  const [[provider, extras]] = Object.entries(cfg.pi.extraModels);
   const base = cfg.arms.find((a) => a.id === 'base-pi');
   const parent = mkdtempSync(join(tmpdir(), 'pe-models-'));
   const dir = join(parent, 'agent');
   try {
-    prepareAgentDir({ dir, cfg, arm, authFile: null });
-    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'models.json'), 'utf8')), { providers: { [provider]: { models: [extra] } } });
-    prepareAgentDir({ dir, cfg, arm: base, authFile: null });
-    assert.deepEqual(readdirSync(dir).sort(), ['plan-execute.json', 'settings.json'], 'the same dir, rebuilt for another arm');
-    const planner = { provider: 'other', model: 'x' }; const executor = { provider, model: extra.id };
-    assert.deepEqual(extraModelsFile(cfg, { planner, executor }), { providers: { [provider]: { models: [extra] } } });
-    assert.equal(extraModelsFile(cfg, { planner, executor }, { protocol: false }), null, 'a single model has no executor');
+    for (const extra of extras) {
+      const arm = cfg.arms.find((a) => a.planner?.id === extra.id && !a.executor);
+      assert.ok(arm, `an arm runs ${extra.id} alone`);
+      prepareAgentDir({ dir, cfg, arm, authFile: null });
+      assert.deepEqual(JSON.parse(readFileSync(join(dir, 'models.json'), 'utf8')), { providers: { [provider]: { models: [extra] } } });
+      prepareAgentDir({ dir, cfg, arm: base, authFile: null });
+      assert.deepEqual(readdirSync(dir).sort(), ['plan-execute.json', 'settings.json'], 'the same dir, rebuilt for another arm');
+      const planner = { provider: 'other', model: 'x' }; const executor = { provider, model: extra.id };
+      assert.deepEqual(extraModelsFile(cfg, { planner, executor }), { providers: { [provider]: { models: [extra] } } });
+      assert.equal(extraModelsFile(cfg, { planner, executor }, { protocol: false }), null, 'a single model has no executor');
+    }
+    const pair = cfg.arms.find((a) => a.id === 'ext-pi-opus56-high-sonnet56-medium');
+    prepareAgentDir({ dir, cfg, arm: pair, authFile: null });
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'models.json'), 'utf8')).providers[provider].models.map((m) => m.id).sort(), ['claude-opus-5-6', 'claude-sonnet-5-6'], 'a pair of two such models gets both');
   } finally {
     rmSync(parent, { recursive: true, force: true });
   }
