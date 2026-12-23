@@ -16,7 +16,7 @@
 //   node swebench/sbp.mjs regrade --run-id <id>
 //        replay the saved patch again (prints the grade; appends nothing)
 //   node swebench/sbp.mjs grade-saved --run-id <id> [--out <file>] [--keep] [--arms-file <file>]
-//        finish a run whose grading container did not start (see exit code 3): grades the kept
+//        finish a run that stopped before it was graded (see exit code 3): grades the kept
 //        workspace with the inputs run-pi or collect-t3 saved in <results dir>/grade-inputs.json
 //        and appends the record that call would have appended (to the saved --out unless --out is given)
 //   node swebench/sbp.mjs reprice [--out <file>]
@@ -36,9 +36,10 @@
 // long-results.jsonl (tasks/long).
 // Exit codes: 0 graded, 2 graded but the run did not finish cleanly (a timeout, a failure, or a
 // session that ended on a provider error; or a gate failed),
-// 3 not runnable, or the grading container did not start (`docker run` exit 125-127 without a
-// reward: not a grade, so nothing is appended, the workspace is kept and the call's inputs are
-// saved; after fixing Docker, `grade-saved --run-id <id>` finishes the job), 64 usage.
+// 3 not runnable, or the patch could not be collected or the grading container did not start
+// (`docker run` exit 125-127 without a reward): not a grade, so nothing is appended and the
+// workspace and the call's inputs are kept; after fixing the cause, `grade-saved --run-id <id>`
+// finishes the job. 64 usage.
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -57,7 +58,7 @@ import { buildRecord, recordRules, usageSummary, voidReason } from './record.mjs
 import { graderDidNotRun, replayPatch, testSummary } from './replay.mjs';
 import { runVersions } from './versions.mjs';
 import { loadSet, loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
-import { SBX_SCRIPT, collectPatch, setupTask, teardownTask } from './workspace.mjs';
+import { GRADE_INPUTS, SBX_SCRIPT, collectPatch, releaseWorkTree, setupTask, teardownTask } from './workspace.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const BOOLS = { keep: 'bool', force: 'bool' };
@@ -111,28 +112,34 @@ function sbxOnPath(pathValue) {
   return { ok: false, problem: 'not on the PATH T3 children get' };
 }
 
-/** What grade() was called with, saved when the grading container did not start (read by grade-saved). */
-const GRADE_INPUTS = 'grade-inputs.json';
 const GRADE_INPUTS_SCHEMA = 'plan-execute-evals/sbp-grade-inputs@1';
 
 function grade({ manifest, task, armDef, timing, events, usage, finalText, runner, extra = {}, rep = a.rep ? Number(a.rep) : 1, out = outFile(), keep = a.keep }) {
   const p = runPaths(manifest.runId);
-  const { patch, stats } = collectPatch(manifest);
-  writeFileSync(join(p.outDir, 'model.patch'), patch);
-  log(`${manifest.runId}: patch ${stats.files.length} file(s), +${stats.added} -${stats.removed}; replaying`);
-  const replay = replayPatch({ task, patch, outDir: p.outDir, name: `pe-grade-${p.key}` });
-  // The container never ran the verifier: this is not a grade. Keep the workspace, record nothing,
-  // and save what this call was given (the agent's run exists only in memory) for grade-saved.
+  // The agent's run exists only in memory: save what this call was given before anything can fail, for grade-saved.
   // Everything here is plain JSON; the arm is saved by id and found again in the arms config.
+  const inputs = { schema: GRADE_INPUTS_SCHEMA, run_id: manifest.runId, arm: armDef?.id ?? null, rep, out, keep: !!keep, timing, events, usage, finalText, runner, extra, saved_at: new Date().toISOString() };
+  // Renamed into place: a failed write must not cost grade-saved the copy it was called with.
+  const inputsFile = join(p.outDir, GRADE_INPUTS);
+  writeFileSync(`${inputsFile}.tmp`, JSON.stringify(inputs) + '\n');
+  renameSync(`${inputsFile}.tmp`, inputsFile);
+  const finish = `run: node swebench/sbp.mjs grade-saved --run-id ${manifest.runId}`;
+  releaseWorkTree(manifest, { stop: true, log });
+  let patch, stats;
+  try { ({ patch, stats } = collectPatch(manifest)); } catch (e) {
+    fail(`${manifest.runId}: the patch could not be collected (${e.message}); nothing was recorded, and the workspace and the run's inputs are kept; after fixing the cause, ${finish}`, 3);
+  }
+  writeFileSync(join(p.outDir, 'model.patch'), patch);
+  log(`${manifest.runId}: patch ${stats.files.length} file(s), +${stats.added} -${stats.removed}${stats.core_dumps_left_out ? `, ${stats.core_dumps_left_out} core dump(s) left out` : ''}; replaying`);
+  const replay = replayPatch({ task, patch, outDir: p.outDir, name: `pe-grade-${p.key}` });
+  // The container never ran the verifier: this is not a grade. Keep the workspace and record nothing.
   if (graderDidNotRun(replay)) {
-    const inputs = { schema: GRADE_INPUTS_SCHEMA, run_id: manifest.runId, arm: armDef?.id ?? null, rep, out, keep: !!keep, timing, events, usage, finalText, runner, extra, saved_at: new Date().toISOString() };
-    writeFileSync(join(p.outDir, GRADE_INPUTS), JSON.stringify(inputs) + '\n');
-    fail(`${manifest.runId}: the grading container did not start (docker run exited ${replay.verifier_exit}, no reward written); nothing was recorded, and the workspace, ${join(p.outDir, 'model.patch')} and the run's inputs are kept; after fixing Docker, run: node swebench/sbp.mjs grade-saved --run-id ${manifest.runId}`, 3);
+    fail(`${manifest.runId}: the grading container did not start (docker run exited ${replay.verifier_exit}, no reward written); nothing was recorded, and the workspace, ${join(p.outDir, 'model.patch')} and the run's inputs are kept; after fixing Docker, ${finish}`, 3);
   }
   const record = { ...buildRecord({ manifest, task, sbpCommit: sbpCommit(), armDef, rep, timing, patchStats: stats, replay, events, usage, finalText, runner }), ...extra };
   mkdirSync(dirname(out), { recursive: true });
   appendFileSync(out, JSON.stringify(record) + '\n');
-  rmSync(join(p.outDir, GRADE_INPUTS), { force: true });
+  rmSync(inputsFile, { force: true });
   teardownTask({ manifest, keepRunDir: keep });
   log(`${record.run_id}: ${record.resolved ? 'RESOLVED' : 'NOT RESOLVED'}${record.void ? ` (void: ${record.void})` : ''}; apply ${replay.apply}; ${Math.round((record.wall_clock_ms ?? 0) / 1000)}s; est $${record.usage?.cost_usd_est ?? '?'}`);
   log(`record appended to ${out}`);
@@ -308,7 +315,7 @@ if (cmd === 'grade-saved') {
   const p = runPaths(a['run-id']);
   const file = join(p.outDir, GRADE_INPUTS);
   if (!existsSync(p.manifest)) fail(`no manifest for ${a['run-id']}`, 3);
-  if (!existsSync(file)) fail(`no ${GRADE_INPUTS} for ${a['run-id']}: nothing to finish (run-pi and collect-t3 save it when the grading container does not start)`, 3);
+  if (!existsSync(file)) fail(`no ${GRADE_INPUTS} for ${a['run-id']}: nothing to finish (run-pi and collect-t3 keep it until the run's record is appended)`, 3);
   const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
   if (!existsSync(manifest.runDir)) fail(`${a['run-id']}: the workspace is gone (${manifest.runDir}), so the patch cannot be collected again`, 3);
   const saved = JSON.parse(readFileSync(file, 'utf8'));

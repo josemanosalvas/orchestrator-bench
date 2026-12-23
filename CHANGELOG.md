@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- A run that times out with a command still going no longer crashes the [SWE runner](harness/swebench/README.md) before grading ([issue #29](https://github.com/josemanosalvas/orchestrator-bench/issues/29)). The runner first stops what is left in the container and makes its files readable. It saves the run's inputs before collecting the patch, so `sbp.mjs grade-saved` can finish a run that still fails there. New core dumps are left out of the patch and counted in the record. Published records are unchanged.
 - Published the five-trial SWE-rebench run of [issue #26](https://github.com/josemanosalvas/orchestrator-bench/issues/26): 220 runs of [Opus 5.6 alone at high](docs/reports/2026-12-22-opus-5-6/README.md). It resolved 60.9% against 57.3% for Opus 5.5, too close to separate them, at about the same cost. The [14-task subset](records/SELECTION.md#tasks-whose-outcome-varies) has its first counted runs.
 - [`compare-settings.mjs`](analysis/README.md#compare-two-settings) also prints the change in tasks solved with a 95% interval.
 - The six long tasks now also [check stated requirements](docs/reports/2026-12-21-long-grader-check/README.md) that their tests missed. Seven planted mistakes that used to pass now fail. All 126 saved patches still pass, so no published result changes.

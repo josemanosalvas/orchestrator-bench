@@ -237,7 +237,7 @@ const SBP = {
         tests: ['null', { obj: { total: C, passed: C, failed: C, skipped: C, error: C } }],
       },
     },
-    patch: { obj: { files: C, added: C, removed: C, bytes: C, sha256: 'sha256', commits_added: C } },
+    patch: { obj: { files: C, added: C, removed: C, bytes: C, sha256: 'sha256', commits_added: C }, opt: { core_dumps_left_out: 'pos' } },
     base_dirty: 'bool',
     rules: { obj: { common: COMMON_RULES, web_calls: C }, opt: { protocol: PROTOCOL_RULES } },
     usage: USAGE, inputs: { obj: { final_message: 'bool', events: 'bool', usage: 'bool' } }, runner: RUNNER,
@@ -251,7 +251,7 @@ const TURN = {
   obj: {
     id: 'str', kind: 'str', exit: 'str', workflow_done_reason: ['str', 'null'], tool_calls: C, tree_changed: 'bool',
     started_at: 'iso', ended_at: 'iso', wall_clock_ms: C,
-    patch: { obj: { files: C, added: C, removed: C, bytes: C, sha256: 'sha256' } },
+    patch: { obj: { files: C, added: C, removed: C, bytes: C, sha256: 'sha256' }, opt: { core_dumps_left_out: 'pos' } },
     replay: ['null', { obj: { apply: 'str', checks: CHECKS, duration_ms: C, reward: 'int', timed_out: 'bool' } }],
     grade: { obj: { check: ['bool', 'null'], probe: ['str', 'null'], earlier_hold: ['bool', 'null'], existing: ['bool', 'null'] } },
     usage: USAGE,
