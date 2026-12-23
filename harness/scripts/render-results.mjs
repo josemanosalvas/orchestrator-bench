@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Render a results JSONL file as a Markdown report.
-//   node scripts/render-results.mjs <results.jsonl> [--arms base-cc,skill-t3,...] [--note text] [--out report.md]
+//   node harness/scripts/render-results.mjs <results.jsonl> [--arms base-cc,skill-t3,...] [--note text] [--out report.md]
 // --note: one line printed under the counted versions (why they changed, with a link).
 import { writeFileSync } from 'node:fs';
 import { renderMarkdown } from '../lib/render.mjs';

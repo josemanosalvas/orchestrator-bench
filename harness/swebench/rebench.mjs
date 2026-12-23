@@ -9,7 +9,7 @@
 // `solution/gold_patch.diff`; and `instruction.md` is the bare issue text,
 // without the sentence naming the repository's path that taskPrompt() requires.
 //
-//   node swebench/rebench.mjs --src <export>/swe-rebench-leaderboard --out <dir>
+//   node harness/swebench/rebench.mjs --src <export>/swe-rebench-leaderboard --out <dir>
 //        (--set <name> | --task <id> ...) [--build]
 //
 // For each task it writes <out>/instance_<id>/ with a task.toml the runner
@@ -131,7 +131,7 @@ export function convertTask({ src, out, id, build = false, run = sh }) {
 
 function usage(message) {
   if (message) console.error(message);
-  console.error('usage: node swebench/rebench.mjs --src <dir> --out <dir> (--set <name> | --task <id> ...) [--build]');
+  console.error('usage: node harness/swebench/rebench.mjs --src <dir> --out <dir> (--set <name> | --task <id> ...) [--build]');
   process.exit(64);
 }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Grade one run and print one result record (JSON).
-//   node scripts/grade-run.mjs --run-id <id> [--final <file>] [--events <jsonl>] [--usage <jsonl>]
+//   node harness/scripts/grade-run.mjs --run-id <id> [--final <file>] [--events <jsonl>] [--usage <jsonl>]
 //        [--arm <arm>] [--rep <n>] [--started <iso>] [--ended <iso>] [--out <results.jsonl>] [--archive]
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { archiveRun } from '../lib/archive.mjs';

@@ -2,7 +2,7 @@
 // Coverage proof: for a T3 thread, find its child threads and their provider
 // sessions, and print which counters each source provides. Numbers only: no
 // ids, paths or content are printed.
-//   node scripts/coverage.mjs --t3-thread <thread id> [--json]
+//   node harness/scripts/coverage.mjs --t3-thread <thread id> [--json]
 import { collectThread, coverageRow } from '../lib/telemetry/collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
 import { parseArgs } from '../lib/util.mjs';

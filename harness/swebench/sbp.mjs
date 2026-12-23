@@ -3,27 +3,27 @@
 // host (Pi directly, T3 arms through a caller agent, as in docs/guides/t3-runs.md),
 // and the patch is graded by replaying it on a fresh task image.
 //
-//   node swebench/sbp.mjs gate (--set <name> | --task <id> ...)
+//   node harness/swebench/sbp.mjs gate (--set <name> | --task <id> ...)
 //        the grader's own check: the reference patch resolves, an empty patch does not
-//   node swebench/sbp.mjs run-pi --arm <pi arm> --task <id> --run-id <id>
+//   node harness/swebench/sbp.mjs run-pi --arm <pi arm> --task <id> --run-id <id>
 //        [--rep <n>] [--faux <script.json>] [--timeout <sec>] [--pi <binary>] [--out <file>] [--keep] [--force]
 //   Arms: config/arms.json plus swebench/arms.json (another file with --arms-file).
-//   node swebench/sbp.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--force]
+//   node harness/swebench/sbp.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--force]
 //        workspace, container and sbx; prints the exact delegate_task arguments
-//   node swebench/sbp.mjs collect-t3 --run-id <id> --thread <child thread id> [--rep <n>] [--out <file>] [--keep] [--force]
-//   node swebench/sbp.mjs install-sbx [--force]
+//   node harness/swebench/sbp.mjs collect-t3 --run-id <id> --thread <child thread id> [--rep <n>] [--out <file>] [--keep] [--force]
+//   node harness/swebench/sbp.mjs install-sbx [--force]
 //        put sbx in ~/.local/bin, where T3's children find it (Pi runs get it on their own PATH)
-//   node swebench/sbp.mjs regrade --run-id <id>
+//   node harness/swebench/sbp.mjs regrade --run-id <id>
 //        replay the saved patch again (prints the grade; appends nothing)
-//   node swebench/sbp.mjs grade-saved --run-id <id> [--out <file>] [--keep] [--arms-file <file>]
+//   node harness/swebench/sbp.mjs grade-saved --run-id <id> [--out <file>] [--keep] [--arms-file <file>]
 //        finish a run that stopped before it was graded (see exit code 3): grades the kept
 //        workspace with the inputs run-pi or collect-t3 saved in <results dir>/grade-inputs.json
 //        and appends the record that call would have appended (to the saved --out unless --out is given)
-//   node swebench/sbp.mjs reprice [--out <file>]
+//   node harness/swebench/sbp.mjs reprice [--out <file>]
 //        recompute every record's cost from its saved usage.jsonl with swebench/prices.json,
 //        and fill missing per-test counts from its saved verifier logs
 //        (not while a run is appending to the same file)
-//   node swebench/sbp.mjs rerule [--run-id <id> ...] [--out <file>]
+//   node harness/swebench/sbp.mjs rerule [--run-id <id> ...] [--out <file>]
 //        re-derive the rules, the way the session ended and the void reason of Pi runs from their
 //        saved Pi sessions with the current classifier; appends a superseding record for each run
 //        whose rules or ending change
@@ -124,7 +124,7 @@ function grade({ manifest, task, armDef, timing, events, usage, finalText, runne
   const inputsFile = join(p.outDir, GRADE_INPUTS);
   writeFileSync(`${inputsFile}.tmp`, JSON.stringify(inputs) + '\n');
   renameSync(`${inputsFile}.tmp`, inputsFile);
-  const finish = `run: node swebench/sbp.mjs grade-saved --run-id ${manifest.runId}`;
+  const finish = `run: node harness/swebench/sbp.mjs grade-saved --run-id ${manifest.runId}`;
   releaseWorkTree(manifest, { stop: true, log });
   let patch, stats;
   try { ({ patch, stats } = collectPatch(manifest)); } catch (e) {
@@ -234,7 +234,7 @@ if (cmd === 'prepare') {
   if (!arm || arm.harness !== 't3') fail(`not a T3 arm: ${a.arm}`);
   // A T3 child gets T3's own PATH, not the run's: sbx must be installed where T3 finds it.
   const sbx = sbxOnPath(t3Path());
-  if (!sbx.ok) fail(`sbx: ${sbx.problem} (run: node swebench/sbp.mjs install-sbx)`, 3);
+  if (!sbx.ok) fail(`sbx: ${sbx.problem} (run: node harness/swebench/sbp.mjs install-sbx)`, 3);
   const task = loadTask(a.task);
   const manifest = setupTask({ task, runId: a['run-id'], arm: arm.id, force: a.force });
   const message = composeMessage({ arm, prompt: taskPrompt(task.instruction), runDir: manifest.runDir });

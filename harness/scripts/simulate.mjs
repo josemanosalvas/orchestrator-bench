@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // End-to-end check with a hand-made solution: setup -> apply -> grade.
-//   node scripts/simulate.mjs --fixture <id> --solution <perfect|wrong|...> [--run-id <id>] [--keep] [--summary]
+//   node harness/scripts/simulate.mjs --fixture <id> --solution <perfect|wrong|...> [--run-id <id>] [--keep] [--summary]
 import { join } from 'node:path';
 import { setupRun } from '../lib/setup.mjs';
 import { applySolution } from '../lib/simulate.mjs';

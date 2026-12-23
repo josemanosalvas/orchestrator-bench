@@ -2,11 +2,11 @@
 // Turn provider-native logs into usage@1 and event@1 JSONL.
 //
 // From files:
-//   node scripts/normalise.mjs --source claude-code|codex|antigravity|pi --file <log> [--file <log>...]
+//   node harness/scripts/normalise.mjs --source claude-code|codex|antigravity|pi --file <log> [--file <log>...]
 //        [--pi-session <pi session jsonl>]   (Pi: --file is the extension telemetry)
 //        [--phase planner|executor|solo] [--run-id <id>] --usage-out <f> [--events-out <f>]
 // From a T3 thread (walks child threads through statev2.sqlite):
-//   node scripts/normalise.mjs --t3-thread <thread id> [--root-phase solo|planner] [--child-phase executor]
+//   node harness/scripts/normalise.mjs --t3-thread <thread id> [--root-phase solo|planner] [--child-phase executor]
 //        [--run-id <id>] --usage-out <f> [--events-out <f>]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { normaliseAntigravity, normaliseClaudeCode, normaliseCodex, normalisePi } from '../lib/telemetry/index.mjs';

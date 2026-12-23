@@ -2,7 +2,7 @@
 // Run one benchmark cell in Pi, end to end: set up, run headless, collect,
 // normalise, grade, archive, append one result record.
 //
-//   node scripts/run-pi-cell.mjs --arm <pi arm> --fixture <id> --run-id <id>
+//   node harness/scripts/run-pi-cell.mjs --arm <pi arm> --fixture <id> --run-id <id>
 //        [--arms-file <arms.json>] [--out <results.jsonl>] [--timeout <sec>]
 //        [--rep <n>] [--pi <cmd>] [--faux <script.json>] [--keep] [--force]
 //

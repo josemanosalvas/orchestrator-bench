@@ -3,18 +3,18 @@
 // itself can only be started by an agent calling `delegate_task`; see
 // docs/guides/t3-runs.md for the whole procedure.
 //
-//   node scripts/t3-cell.mjs preflight [--arm skill-t3]
+//   node harness/scripts/t3-cell.mjs preflight [--arm skill-t3]
 //        caller cwd empty and outside git; for skill-t3 also skill + preferences
-//   node scripts/t3-cell.mjs prepare --arm <arm> --fixture <id> --run-id <id> [--force]
+//   node harness/scripts/t3-cell.mjs prepare --arm <arm> --fixture <id> --run-id <id> [--force]
 //        fresh run dir; prints the exact delegate_task arguments as JSON
-//   node scripts/t3-cell.mjs status --thread <child thread id>
+//   node harness/scripts/t3-cell.mjs status --thread <child thread id>
 //        settled or not, from T3's state (read once, after the completion wake-up)
-//   node scripts/t3-cell.mjs collect --run-id <id> --thread <child thread id> [--out results.jsonl] [--keep] [--force]
+//   node harness/scripts/t3-cell.mjs collect --run-id <id> --thread <child thread id> [--out results.jsonl] [--keep] [--force]
 //        [--rep <n>] [--skill-version <n>] [--from-archive]
 //        final message, times, usage and events, grade, archive, append one record;
 //        --from-archive first unpacks the run's archive (regrade an archived cell
 //        with the current graders, from the same native logs)
-//   node scripts/t3-cell.mjs probe --thread <child thread id> [--label <name>] [--out results.jsonl]
+//   node harness/scripts/t3-cell.mjs probe --thread <child thread id> [--label <name>] [--out results.jsonl]
 //        usage-only record for a non-benchmark child (smoke test)
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

@@ -4,13 +4,13 @@ Pi rebuilds a program from its executable and documentation. The grader reports 
 
 ## Run
 
-Install Docker and `uvx`. Clone [ProgramBench](https://github.com/facebookresearch/ProgramBench) and [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) under `PLAN_EXECUTE_PB_HOME` (default `~/.cache/pb`). Run these commands from `harness/`.
+Install Docker and `uvx`. Clone [ProgramBench](https://github.com/facebookresearch/ProgramBench) and [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) under `PLAN_EXECUTE_PB_HOME` (default `~/.cache/pb`).
 
 ```sh
-node programbench/pb.mjs prompt                       # the task text every arm gets
-node programbench/pb.mjs run-pi --arm base-pi-opus-xhigh --task <id> --run-id <id>
-node programbench/pb.mjs grade --task <id> --submission <submission.tar.gz> --dir <directory>
-node programbench/pb.mjs rerule                       # re-derive void reasons from saved sessions
+node harness/programbench/pb.mjs prompt                       # the task text every arm gets
+node harness/programbench/pb.mjs run-pi --arm base-pi-opus-xhigh --task <id> --run-id <id>
+node harness/programbench/pb.mjs grade --task <id> --submission <submission.tar.gz> --dir <directory>
+node harness/programbench/pb.mjs rerule                       # re-derive void reasons from saved sessions
 ```
 
 `uvx` uses the local ProgramBench commit unless `PLAN_EXECUTE_PB_GRADER` overrides it. The runner appends to `$PLAN_EXECUTE_EVALS_HOME/pb-results.jsonl` and keeps `submission.tar.gz`, `eval.json` and grader output in each results directory.

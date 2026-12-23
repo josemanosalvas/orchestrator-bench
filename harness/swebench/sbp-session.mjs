@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Scripted multi-message sessions on tasks that carry a session.json (see session.mjs).
 //
-//   node swebench/sbp-session.mjs run --arm <pi arm> --task <id> --run-id <id> [--user direct|plan-first]
+//   node harness/swebench/sbp-session.mjs run --arm <pi arm> --task <id> --run-id <id> [--user direct|plan-first]
 //        [--rep <n>] [--faux <script.json>] [--turn-timeout <sec>] [--pi <path>] [--arms-file <file>] [--out <file>] [--keep] [--force]
 //
 // One Pi session gets the script's messages one after another from a scripted

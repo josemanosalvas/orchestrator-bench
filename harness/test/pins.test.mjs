@@ -26,7 +26,7 @@ test('stimuli: a changed, added or removed fixture file is named', () => {
   assert.match(msg, /removed: fixtures\/gone\.txt/);
   assert.match(msg, /added: fixtures\/new\.txt/);
   assert.match(msg, /invalidates the published results/);
-  assert.match(msg, /node scripts\/pin-stimuli\.mjs --update/);
+  assert.match(msg, /node harness\/scripts\/pin-stimuli\.mjs --update/);
 });
 
 test('pin-stimuli: --check passes on the committed pins; no mode is a usage error', () => {

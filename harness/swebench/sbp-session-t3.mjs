@@ -3,12 +3,12 @@
 // docs/guides/t3-runs.md: `delegate_task` with the first message, `t3_thread_send`
 // to the same child thread with each later one.
 //
-//   node swebench/sbp-session-t3.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--rep <n>] [--arms-file <file>] [--force]
+//   node harness/swebench/sbp-session-t3.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--rep <n>] [--arms-file <file>] [--force]
 //        workspace, container and sbx; prints the exact delegate_task arguments
-//   node swebench/sbp-session-t3.mjs turn --run-id <id> --thread <child thread id> [--force]
+//   node harness/swebench/sbp-session-t3.mjs turn --run-id <id> --thread <child thread id> [--force]
 //        after each finished turn: snapshots the tree and prints the next step,
 //        { action: 'send', threadId, message } or { action: 'collect' }; safe to repeat
-//   node swebench/sbp-session-t3.mjs collect --run-id <id> --thread <child thread id> [--out <file>] [--keep] [--force]
+//   node harness/swebench/sbp-session-t3.mjs collect --run-id <id> --thread <child thread id> [--out <file>] [--keep] [--force]
 //        usage and events per turn, replays each distinct snapshot, appends the record
 //
 // A turn runs from the first root run a message started after the previous
@@ -58,7 +58,7 @@ if (cmd === 'prepare') {
   if (!arm || arm.harness !== 't3') fail(`not a T3 arm: ${a.arm}`);
   // A T3 child gets T3's own PATH, not the run's: sbx must be installed where T3 finds it.
   const sbx = sbxOnPath(t3Path());
-  if (!sbx.ok) fail(`sbx: ${sbx.problem} (run: node swebench/sbp.mjs install-sbx)`, 3);
+  if (!sbx.ok) fail(`sbx: ${sbx.problem} (run: node harness/swebench/sbp.mjs install-sbx)`, 3);
   const task = loadTask(a.task);
   const session = loadSession(task);
   const runId = a['run-id'];
