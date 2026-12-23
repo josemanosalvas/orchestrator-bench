@@ -385,7 +385,7 @@
     },
     {
       "code": "dirty",
-      "text": "34 of 34 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+      "text": "34 of 34 counted runs ran from a harness checkout with uncommitted changes"
     },
     {
       "code": "judged",

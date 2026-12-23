@@ -17,8 +17,8 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-medium-opus-high`](../..
 
 ## Limitations
 
-- Pools 2 batches on different extension commits, with the planner and executor prompts worded differently: 17 of ext-pi-fable-medium-opus-high (2026-12-07, machine A, extension 93c1108); 84 of ext-pi-fable-medium-opus-high-r2 (2026-12-09 to 2026-12-10, machine C, extension e246eb3).
-- 17 of 101 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty or versions.harness.dirty).
+- Pools 2 batches on different extension commits, with the planner and executor prompts worded differently: 17 of ext-pi-fable-medium-opus-high (machine A); 84 of ext-pi-fable-medium-opus-high-r2 (machine C).
+- 17 of 101 counted runs ran from a harness checkout with uncommitted changes.
 - No judge scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 

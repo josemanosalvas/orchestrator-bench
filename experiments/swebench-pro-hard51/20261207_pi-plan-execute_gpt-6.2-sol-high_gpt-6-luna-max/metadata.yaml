@@ -104,6 +104,6 @@ assets:
 flags:
   - "fewer than 5 trials per task: 1 on every task"
   - "6 tasks (fewer than 20)"
-  - "6 of 6 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+  - "6 of 6 counted runs ran from a harness checkout with uncommitted changes"
   - "no judge scores"
   - "task set chosen from earlier results: exactly the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium (`tasks/sets/hard51-mix-6.json`)"

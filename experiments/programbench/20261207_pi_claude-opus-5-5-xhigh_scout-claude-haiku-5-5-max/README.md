@@ -15,7 +15,7 @@ Pi, plan-execute extension loaded with its loop off · [`scout-pi-haiku-max-opus
 
 ## Limitations
 
-- 2 of 2 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 2 of 2 counted runs ran from a harness checkout with uncommitted changes.
 - No judge scores.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/programbench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

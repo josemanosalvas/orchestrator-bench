@@ -800,11 +800,11 @@
     },
     {
       "code": "batches",
-      "text": "pools 2 batches on different extension commits: 34 of base-pi-fable-medium (2026-12-07, machine A, extension 93c1108); 84 of base-pi-fable-medium-r2 (2026-12-09 to 2026-12-10, machine C, extension e246eb3)"
+      "text": "pools 2 batches on different extension commits: 34 of base-pi-fable-medium (machine A); 84 of base-pi-fable-medium-r2 (machine C)"
     },
     {
       "code": "dirty",
-      "text": "34 of 118 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty or versions.harness.dirty)"
+      "text": "34 of 118 counted runs ran from a harness checkout with uncommitted changes"
     },
     {
       "code": "judged",

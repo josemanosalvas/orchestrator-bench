@@ -38,6 +38,6 @@ No shared judged sets.
 
 ### Against the executor alone
 
-No match for gpt-6.2-sol at high, alone, in pi. No single-model configuration of gpt-6.2-sol at high in pi ran in this suite.
+No single-model configuration of gpt-6.2-sol at high in pi ran in this suite.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

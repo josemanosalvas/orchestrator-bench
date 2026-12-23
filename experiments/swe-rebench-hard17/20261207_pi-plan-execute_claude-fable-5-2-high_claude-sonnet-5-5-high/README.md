@@ -14,7 +14,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-sonnet-high`](../../../h
 
 ## Limitations
 
-- 13 of 13 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 13 of 13 counted runs ran from a harness checkout with uncommitted changes.
 - No judge scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 
@@ -38,6 +38,6 @@ No shared judged sets.
 
 ### Against the executor alone
 
-No match for claude-sonnet-5-5 at high, alone, in pi. No single-model configuration of claude-sonnet-5-5 at high in pi ran in this suite.
+No single-model configuration of claude-sonnet-5-5 at high in pi ran in this suite.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

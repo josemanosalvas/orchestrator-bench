@@ -14,7 +14,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi`](../../../harn
 
 ## Limitations
 
-- Pools 2 batches on different extension commits: 44 of base-pi (2026-12-06, machine A, extension 93c1108 and f338e00); 220 of base-pi-r2 (2026-12-09 to 2026-12-10, machine C, extension e246eb3); judge scores from base-pi only.
-- 30 of 264 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty or versions.harness.dirty).
+- Pools 2 batches on different extension commits: 44 of base-pi (machine A); 220 of base-pi-r2 (machine C); judge scores from base-pi only.
+- 30 of 264 counted runs ran from a harness checkout with uncommitted changes.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

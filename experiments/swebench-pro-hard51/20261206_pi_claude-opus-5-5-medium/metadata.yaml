@@ -99,4 +99,4 @@ assets:
 flags:
   - "fewer than 5 trials per task: 1 on every task"
   - "15 tasks (fewer than 20)"
-  - "8 of 15 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+  - "8 of 15 counted runs ran from a harness checkout with uncommitted changes"

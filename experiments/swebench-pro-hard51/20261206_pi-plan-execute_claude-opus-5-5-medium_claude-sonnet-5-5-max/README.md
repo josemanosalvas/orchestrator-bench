@@ -14,7 +14,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-medium-sonnet-max`](../..
 
 ## Limitations
 
-- 1 of 1 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 1 of 1 counted runs ran from a harness checkout with uncommitted changes.
 - No judge scores.
 
 ## Single-model comparisons
@@ -38,7 +38,7 @@ No shared judged sets.
 
 ### Against the executor alone
 
-No match for claude-sonnet-5-5 at max, alone, in pi. No single-model configuration of claude-sonnet-5-5 at max in pi ran in this suite.
+No single-model configuration of claude-sonnet-5-5 at max in pi ran in this suite.
 
 Excluded alternatives
 

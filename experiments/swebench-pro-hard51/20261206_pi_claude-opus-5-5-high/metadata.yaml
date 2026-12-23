@@ -97,4 +97,4 @@ assets:
 flags:
   - "fewer than 5 trials per task: 1 to 3 (median 3)"
   - "tasks have different numbers of counted runs (1 to 3), so the run-level rate weights some tasks more than others; the task-averaged rate is 96.7%"
-  - "150 of 150 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+  - "150 of 150 counted runs ran from a harness checkout with uncommitted changes"

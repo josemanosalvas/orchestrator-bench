@@ -12,7 +12,7 @@ Regenerate from published records with `npm run build:leaderboard`.
 
 51 tasks; task source: SWE-bench Pro V2 (66f9276). 639 counted runs from `records/swebench-pro/results.jsonl`.
 
-Excluded rows remain in the records.
+Not counted:
 
 - 83 rows of other programs or tasks ([list](#not-in-the-leaderboard))
 - 734 earlier grades of the same patch (the re-grade changed 107 void decisions)
@@ -65,7 +65,7 @@ Excluded rows remain in the records.
 
 Only the first run per configuration and task counts by default. Separate sections cover later runs on the selected tasks. For plans published in advance, every scheduled trial counts across all 44 tasks (`ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2`, `base-pi-r2`: 5 trials, planned in https://github.com/josemanosalvas/orchestrator-bench/issues/2; `base-pi-opus56-high`: 5 trials, planned in https://github.com/josemanosalvas/orchestrator-bench/issues/26).
 
-Excluded rows remain in the records.
+Not counted:
 
 - 3 earlier grades of the same patch (the re-grade changed 3 void decisions)
 - 153 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
@@ -90,7 +90,7 @@ Excluded rows remain in the records.
 
 We selected the 17 tasks that none of the three 44-task configurations resolved on its first run (`tasks/sets/swe-rebench-hard17.json`). Only subsequent runs count. These results apply to the selected tasks alone.
 
-Excluded rows remain in the records.
+Not counted:
 
 - 3 earlier grades of the same patch (the re-grade changed 2 void decisions)
 - 153 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
@@ -124,7 +124,7 @@ Excluded rows remain in the records.
 
 We selected the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once (`tasks/sets/swe-rebench-varying14.json`). Only subsequent runs count. These results apply to the selected tasks alone.
 
-Excluded rows remain in the records.
+Not counted:
 
 - 3 earlier grades of the same patch
 - 153 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
@@ -144,7 +144,7 @@ Excluded rows remain in the records.
 
 6 tasks; task source: orchestrator-bench long tasks (this repository, tasks/long/) (f0284fb). 90 counted runs from `records/long/results.jsonl`.
 
-Excluded rows remain in the records.
+Not counted:
 
 - 37 rows of other programs or tasks ([list](#not-in-the-leaderboard))
 
@@ -161,7 +161,7 @@ Excluded rows remain in the records.
 
 9 tasks; task source: orchestrator-bench vague requests and scripted sessions (this repository, tasks/session/) (f0284fb). 90 counted runs from `records/session/results.jsonl`.
 
-Excluded rows remain in the records.
+Not counted:
 
 - 12 rows of other programs or tasks ([list](#not-in-the-leaderboard))
 
@@ -188,7 +188,7 @@ Ranked separately by session kind: vague requests (6 tasks) and scripted session
 
 3 tasks; task source: ProgramBench (895f659). 15 counted runs from `records/programbench/results.jsonl`.
 
-Excluded rows remain in the records.
+Not counted:
 
 - 2 earlier grades of the same patch (the re-grade changed 2 void decisions)
 - 1 void run
@@ -214,7 +214,7 @@ Excluded rows remain in the records.
 
 4 tasks; task source: orchestrator-bench fixtures (this repository, tasks/fixtures/). 24 counted runs from `records/fixtures/2026-11-29/results.jsonl`.
 
-Excluded rows remain in the records.
+Not counted:
 
 - 40 rows of other programs or tasks ([list](#not-in-the-leaderboard))
 - 36 runs of superseded versions
@@ -303,14 +303,12 @@ Across all rows, 7 comparisons have no matching baseline.
 - Pilot tasks outside HARD-51: 69 rows, 33 run IDs, 3 tasks ([swebench-pro](../records/swebench-pro/results.jsonl)).
 - Fixture arms without definitions: 36 rows, 36 run IDs, 4 tasks ([fixtures/2026-11-29-h2h](../records/fixtures/2026-11-29-h2h/results.jsonl)).
 - Claude Code, with and without the plan-execute skill: 77 rows, 76 run IDs, 13 tasks ([fixtures/2026-11-29](../records/fixtures/2026-11-29/results.jsonl), [long](../records/long/results.jsonl), [session](../records/session/results.jsonl)).
-- Antigravity (3 rows are also pilot rows): 29 rows, 28 run IDs, 14 tasks ([fixtures/2026-11-29](../records/fixtures/2026-11-29/results.jsonl), [swebench-pro](../records/swebench-pro/results.jsonl)).
+- Antigravity: 29 rows, 28 run IDs, 14 tasks ([fixtures/2026-11-29](../records/fixtures/2026-11-29/results.jsonl), [swebench-pro](../records/swebench-pro/results.jsonl)).
 
 ## Flags
 
 - Trial and task counts flag fewer than 5 trials per task or fewer than 20 tasks. With uneven trials, the run rate weights some tasks more heavily.
 - `N batches` pools runs of one configuration made at different times. Each comparison above uses one batch and names it in its notes. `prompt wording differs` means the batches of a pair ran differently worded planner or executor prompts.
 - `dirty N%` gives the share of runs with uncommitted harness changes. `runs no commit` counts missing revisions.
-- `price assumed` uses rates from another model.
 - Judging flags mark missing scores or fewer than 10 judged sets.
-- `model/level mismatch` marks a difference from the arm definition. `inferred field` marks a missing setting recovered from records.
 - `post-hoc task set` means earlier outcomes determined the subset.

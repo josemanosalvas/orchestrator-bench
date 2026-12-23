@@ -13,6 +13,6 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi`](../../../harn
 
 ## Limitations
 
-- 24 of 24 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 24 of 24 counted runs ran from a harness checkout with uncommitted changes.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/long/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

@@ -12,10 +12,10 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi`](../../../harn
 - Leaderboard: ranked 2 of 4 by task-average resolution rate.
 - Void runs left out: 3.
 - Retried infrastructure failures: 26.
-- Excluded repeat attempts: `sbp-h51-element-web-5dfde12c-base-pi-r3`, `sbp-h51-qutebrowser-3e21c821-base-pi-r3`, `sbp-h51-webclients-e65cc5f3-base-pi-r3`.
+- Excluded repeat attempts: 3.
 
 ## Limitations
 
-- 150 of 150 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 150 of 150 counted runs ran from a harness checkout with uncommitted changes.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swebench-pro/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

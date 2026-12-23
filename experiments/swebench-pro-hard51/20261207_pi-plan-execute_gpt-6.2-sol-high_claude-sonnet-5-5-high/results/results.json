@@ -185,7 +185,7 @@
     },
     {
       "code": "dirty",
-      "text": "6 of 6 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty)"
+      "text": "6 of 6 counted runs ran from a harness checkout with uncommitted changes"
     },
     {
       "code": "judged",

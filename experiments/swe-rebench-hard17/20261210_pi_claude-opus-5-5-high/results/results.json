@@ -676,11 +676,11 @@
     },
     {
       "code": "batches",
-      "text": "pools 2 batches on different extension commits: 17 of base-pi (2026-12-07, machine A, extension 93c1108); 85 of base-pi-r2 (2026-12-09 to 2026-12-10, machine C, extension e246eb3)"
+      "text": "pools 2 batches on different extension commits: 17 of base-pi (machine A); 85 of base-pi-r2 (machine C)"
     },
     {
       "code": "dirty",
-      "text": "17 of 102 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty or versions.harness.dirty)"
+      "text": "17 of 102 counted runs ran from a harness checkout with uncommitted changes"
     },
     {
       "code": "judged",

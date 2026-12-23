@@ -1564,11 +1564,11 @@
   "flags": [
     {
       "code": "batches",
-      "text": "pools 2 batches on different extension commits: 44 of base-pi (2026-12-06, machine A, extension 93c1108 and f338e00); 220 of base-pi-r2 (2026-12-09 to 2026-12-10, machine C, extension e246eb3); judge scores from base-pi only"
+      "text": "pools 2 batches on different extension commits: 44 of base-pi (machine A); 220 of base-pi-r2 (machine C); judge scores from base-pi only"
     },
     {
       "code": "dirty",
-      "text": "30 of 264 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty or versions.harness.dirty)"
+      "text": "30 of 264 counted runs ran from a harness checkout with uncommitted changes"
     }
   ]
 }

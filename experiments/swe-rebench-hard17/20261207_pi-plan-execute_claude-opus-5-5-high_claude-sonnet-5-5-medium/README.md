@@ -15,7 +15,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 
 ## Limitations
 
-- 17 of 17 counted runs ran from a harness checkout with uncommitted changes (versions.repo.dirty).
+- 17 of 17 counted runs ran from a harness checkout with uncommitted changes.
 - No judge scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 
@@ -38,6 +38,6 @@ No shared judged sets.
 
 ### Against the executor alone
 
-No match for claude-sonnet-5-5 at medium, alone, in pi. No single-model configuration of claude-sonnet-5-5 at medium in pi ran in this suite.
+No single-model configuration of claude-sonnet-5-5 at medium in pi ran in this suite.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)
