@@ -286,6 +286,11 @@ test('the README block shows every ranked configuration of the main suite, and c
     const expected = [role, comparisons.length, counts(resolved),
       judged.length, counts(preferred), higher.length, higher.filter((c) => c.cost_usd.excludes_zero).length];
     assert.ok(block.includes(`| ${expected.join(' | ')} |`));
+    // The same counts in words, above the ranked table.
+    const [more, fewer] = counts(resolved).split(' / ');
+    const sentence = `- Against its ${role}, a pair resolved more tasks in ${more} of ${comparisons.length} comparisons and fewer in ${fewer}.`;
+    assert.ok(block.includes(sentence), sentence);
+    assert.ok(block.indexOf(sentence) < block.indexOf(`### ${main.suite.title}`));
   }
   // The block holds the ranked table and the counts, not the comparison table, and points at docs/leaderboard.md for the rest.
   assert.equal(block.split('\n').filter((l) => /^\| [a-z0-9-]+ \| [a-z0-9-]+: \[/.test(l)).length, 0);
