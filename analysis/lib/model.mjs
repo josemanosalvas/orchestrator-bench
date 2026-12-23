@@ -206,8 +206,10 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
   };
 
   const flags = [];
-  if (Math.min(...trials) < MIN_TRIALS) flags.push({ code: 'trials', short: `${Math.min(...trials) === Math.max(...trials) ? Math.min(...trials) : `${Math.min(...trials)}–${Math.max(...trials)}`} trial${Math.max(...trials) > 1 ? 's' : ''}/task`, text: Math.min(...trials) === Math.max(...trials) ? `fewer than ${MIN_TRIALS} trials per task: ${trials[0]} on every task` : `fewer than ${MIN_TRIALS} trials per task: ${Math.min(...trials)} to ${Math.max(...trials)} (median ${median(trials)})` });
-  if (Math.min(...trials) !== Math.max(...trials)) flags.push({ code: 'unequal-trials', short: 'unequal trials', text: `tasks have different numbers of counted runs (${Math.min(...trials)} to ${Math.max(...trials)}), so the run-level rate weights some tasks more than others; the task-averaged rate is ${pct(rate.macro.value)}` });
+  const minTrials = Math.min(...trials);
+  const maxTrials = Math.max(...trials);
+  if (minTrials < MIN_TRIALS) flags.push({ code: 'trials', short: `${minTrials === maxTrials ? minTrials : `${minTrials}–${maxTrials}`} trial${maxTrials > 1 ? 's' : ''}/task`, text: minTrials === maxTrials ? `fewer than ${MIN_TRIALS} trials per task: ${trials[0]} on every task` : `fewer than ${MIN_TRIALS} trials per task: ${minTrials} to ${maxTrials} (median ${median(trials)})` });
+  if (minTrials !== maxTrials) flags.push({ code: 'unequal-trials', short: 'unequal trials', text: `tasks have different numbers of counted runs (${minTrials} to ${maxTrials}), so the run-level rate weights some tasks more than others; the task-averaged rate is ${pct(rate.macro.value)}` });
   if (perTask.length < SMALL_TASKS) flags.push({ code: 'tasks', short: `${perTask.length} task${perTask.length === 1 ? '' : 's'}`, text: `${perTask.length} task${perTask.length === 1 ? '' : 's'} (fewer than ${SMALL_TASKS})` });
   if (infos) flags.push(batchesFlag(infos, batches));
   if (dirty) flags.push({ code: 'dirty', short: `dirty ${Math.round((dirty / rows.length) * 100)}%`, text: `${dirty} of ${rows.length} counted runs ran from a harness checkout with uncommitted changes (${split.length === 0 ? 'versions.repo.dirty' : split.length === rows.length ? 'versions.harness.dirty' : 'versions.repo.dirty or versions.harness.dirty'})` });
@@ -220,7 +222,7 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
 
   const st = {
     tasks: perTask.length, runs: rows.length,
-    trials_per_task: { min: Math.min(...trials), median: median(trials), max: Math.max(...trials) },
+    trials_per_task: { min: minTrials, median: median(trials), max: maxTrials },
     resolved_runs: rate.resolved,
     resolved_rate_runs: { value: rate.micro.value, ci95: rate.micro.ci ?? null, method: rate.micro.method },
     resolved_rate_tasks: { value: rate.macro.value, ci95: rate.macro.ci ?? null, method: rate.macro.method },
