@@ -2,6 +2,8 @@
 
 Does a coding agent solve more tasks when one model plans the change and another implements it? We compare a planner → executor pair with each model alone on task resolution, patch quality and cost per attempt.
 
+In the tables, `pi` is the [Pi](https://pi.dev) coding agent with one model. `pi-plan-execute` is Pi with [pi-orchestrator-mode](https://github.com/josemanosalvas/pi-orchestrator-mode), the planner → executor extension this benchmark tests. `high` and `medium` are thinking levels. HARD-51 is a set of [51 SWE-bench Pro V2 tasks](tasks/sets/hard-51.json).
+
 [Leaderboard](docs/leaderboard.md) · [Results page](https://josemanosalvas.github.io/orchestrator-bench/) · [Documentation](docs/README.md) · [Study and corrections](docs/reports/2026-12-07-larger-tasks/README.md) · [Astra pilot](docs/reports/2026-12-13-astra-pilot/README.md)
 
 ## Results
@@ -36,7 +38,7 @@ All ranked HARD-51 configurations used uncommitted harness changes and fewer tha
 
 ## Run locally
 
-Use Git and Node.js 22.13.0 or later. Three optional Pi tests skip by default.
+Use Git and Node.js 22.13.0 or later. Three tests need the Pi extension and skip without it.
 
 ```sh
 git clone https://github.com/josemanosalvas/orchestrator-bench.git
