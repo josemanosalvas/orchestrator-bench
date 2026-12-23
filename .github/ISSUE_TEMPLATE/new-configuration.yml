@@ -10,7 +10,7 @@ body:
     id: scaffold
     attributes:
       label: Scaffold
-      description: For example Pi, Pi with the plan-execute extension, Claude Code, Claude Code with the plan-execute skill, Antigravity, or your own.
+      description: Pi, or Pi with the plan-execute extension. The leaderboard lists Pi runs only.
     validations:
       required: true
   - type: dropdown

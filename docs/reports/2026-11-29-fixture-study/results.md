@@ -97,6 +97,8 @@ If a transcript exists, passing also requires a hand-back or final message after
 
 Time, token and cost medians include void runs. Brackets show the range when values differ. Pass rates use valid runs only.
 
+Compare arms only inside one program: Claude Code (`base-cc`, `skill-t3`); Pi (`base-pi`, `ext-pi`); Antigravity (`ref-agy`).
+
 | Fixture | Arm | Pass | Wall clock | Uncached in | Cache read | Cache write | Output | Cost (est.) |
 |---|---|---|---|---|---|---|---|---|
 | hitwindow | base-cc | 3/3 | 25s (19s–28s) | 6 (6–8) | 124.6k (124.5k–174.0k) | 18.3k (18.1k–18.6k) | 1.9k (1.5k–1.9k) | $0.2082 ($0.2017–$0.2215) |
@@ -145,6 +147,8 @@ The all-fixtures rows pool runs before calculating medians. Costs vary by fixtur
 
 Median over every run of the arm (all fixtures pooled), min–max in brackets.
 
+Compare arms only inside one program: Claude Code (`base-cc`, `skill-t3`); Pi (`base-pi`, `ext-pi`); Antigravity (`ref-agy`).
+
 | Arm | Pass | Wall clock | Uncached in | Cache read | Cache write | Output | Cost (est.) |
 |---|---|---|---|---|---|---|---|
 | base-cc | 11/11 (+1 void) | 38s (17s–95s) | 10 (6–18) | 228.0k (124.5k–457.0k) | 22.1k (18.1k–33.0k) | 2.9k (1.1k–10.1k) | $0.2744 ($0.2017–$0.5508) |
@@ -156,6 +160,8 @@ Median over every run of the arm (all fixtures pooled), min–max in brackets.
 ## Phases by fixture and arm
 
 Per model and phase, median over runs (min–max). A run without that phase is left out of its median.
+
+Compare arms only inside one program: Claude Code (`base-cc`, `skill-t3`); Pi (`base-pi`, `ext-pi`); Antigravity (`ref-agy`).
 
 | Fixture | Arm | Model | Phase | Runs | Calls | Uncached in | Cache read | Cache write | Output | Cost (est.) |
 |---|---|---|---|---|---|---|---|---|---|---|

@@ -4,11 +4,11 @@
 
 ## [0.3.0] - 2026-12-23
 
-- The leaderboard, the results page and the README show Pi runs only. The 77 Claude Code rows and 29 Antigravity rows used another program and a personal setup, so they stay in the [records](records/README.md) and the dated reports, and [the leaderboard counts them as left out](docs/leaderboard.md#not-in-the-leaderboard).
+- The leaderboard, the results page and the README show Pi runs only. The 77 Claude Code rows and 29 Antigravity rows used other programs. They stay in the [records](records/README.md), and [the leaderboard counts them as left out](docs/leaderboard.md#not-in-the-leaderboard).
 - The headline counts a comparison only when both sides ran every task. With the change above, comparisons with the planner alone go from 13 to 10 and with the executor alone from 9 to 8.
-- [Limitations](docs/limitations.md) state the scope, the bare Pi setup, and that OpenAI costs may be low.
+- [Limitations](docs/limitations.md) state the scope, the bare Pi setup, how the pairs ran, and that OpenAI costs may be low.
 - Notes on the shell allowlist say that it restricted the pair's planner and never a single model. ProgramBench rows, where neither side was restricted, no longer show a difference.
-- Corrected the [December](docs/reports/2026-12-07-larger-tasks/README.md#errata-2026-12-23) and [November](docs/reports/2026-11-29-fixture-study/README.md) reports. The skill's executor ran at high effort on long tasks and sessions, not medium.
+- Corrected the [December](docs/reports/2026-12-07-larger-tasks/README.md#errata-2026-12-23) and [November](docs/reports/2026-11-29-fixture-study/README.md) reports. The skill's executor ran at high effort on long tasks and sessions, not medium. The November tables say to compare arms only inside one program.
 - `excluded` in [leaderboard.json](experiments/leaderboard.json) lists its record files in an array and has a `title`.
 
 ## [0.2.0] - 2026-12-23

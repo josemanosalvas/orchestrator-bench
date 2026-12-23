@@ -42,6 +42,22 @@ const fmtDelta = (a, b, fmt) => {
     p = pct(a, b);
   return `${d >= 0 ? '+' : '-'}${fmt(Math.abs(d))}${p == null ? '' : ` (${p >= 0 ? '+' : ''}${Math.round(p)}%)`}`;
 };
+// The program each telemetry source of an arm (config/arms.json) belongs to.
+const PROGRAMS = { pi: 'Pi', 'claude-code': 'Claude Code', antigravity: 'Antigravity' };
+/** The line above a table of time, tokens and cost whose arms ran in more than one program; [] when they did not. */
+function programNote(armIds, defs) {
+  const byProgram = new Map();
+  for (const id of armIds) {
+    const source = defs.find((d) => d.id === id)?.telemetry?.[0];
+    if (!source) continue;
+    const program = PROGRAMS[source] ?? source;
+    byProgram.set(program, [...(byProgram.get(program) ?? []), id]);
+  }
+  if (byProgram.size < 2) return [];
+  const list = [...byProgram].map(([program, ids]) => `${program} (${ids.map((id) => `\`${id}\``).join(', ')})`);
+  return [`Compare arms only inside one program: ${list.join('; ')}.`, ''];
+}
+
 const COUNTERS = ['uncached_input', 'cache_read', 'cache_write', 'output'];
 
 // The surprise fixture's stop check (older records use the earlier name).
@@ -376,6 +392,7 @@ export function renderMarkdown(allRecords, { arms = null, armDefs = null, note =
     String(a[1]).localeCompare(String(b[1])),
   );
   const cell = (fx, arm) => records.filter((r) => r.fixture === fx && (r.arm ?? '?') === arm);
+  const sameProgram = programNote(armIds, defs);
   const out = [];
 
   out.push('## Outcome by fixture and arm', '');
@@ -484,6 +501,7 @@ export function renderMarkdown(allRecords, { arms = null, armDefs = null, note =
     '',
     'Time, token and cost medians include void runs. Brackets show the range when values differ. Pass rates use valid runs only.',
     '',
+    ...sameProgram,
   );
   out.push(`| Fixture | Arm ${STAT_HEAD}`);
   out.push(`|---|---${STAT_RULE}`);
@@ -580,6 +598,7 @@ export function renderMarkdown(allRecords, { arms = null, armDefs = null, note =
     '',
     'Median over every run of the arm (all fixtures pooled), min–max in brackets.',
     '',
+    ...sameProgram,
   );
   out.push(`| Arm ${STAT_HEAD}`);
   out.push(`|---${STAT_RULE}`);
@@ -596,6 +615,7 @@ export function renderMarkdown(allRecords, { arms = null, armDefs = null, note =
       '',
       'Per model and phase, median over runs (min–max). A run without that phase is left out of its median.',
       '',
+      ...sameProgram,
     );
     out.push(
       '| Fixture | Arm | Model | Phase | Runs | Calls | Uncached in | Cache read | Cache write | Output | Cost (est.) |',
