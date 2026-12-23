@@ -22,7 +22,7 @@ Three November calls failed without search tools, two `grep` calls on `bytefmt` 
 
 ## The `mktemp` exemption
 
-The grader recognises literal temporary paths such as `/tmp/` and `$TMPDIR/`. A proposed `mktemp` exemption also allowed workspace writes. We withdrew it, so [hitwindow r3](README.md#passes) still fails.
+The grader recognises only literal temporary paths such as `/tmp/` and `$TMPDIR/`. It has no exemption for `mktemp`, so the scratch copy in [hitwindow r3](README.md#passes) counts as an edit.
 
 ## Reading the records
 

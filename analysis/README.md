@@ -30,13 +30,13 @@ The [ranking code](lib/ranking.mjs) uses the [44-task manifest](../tasks/sets/sw
 
 ### Cost and time
 
-Mean cost per run averages `usage.cost_usd_est` at [list prices](../harness/config/prices.json). The [SWE rates](../harness/swebench/prices.json) apply per request so long inputs use the correct tier. The [December report](../records/SELECTION.md#per-table) rounded some averages before combining them. Time summaries use the median and mean of `wall_clock_ms`.
+Mean cost per run averages `usage.cost_usd_est` at [list prices](../harness/config/prices.json). The [SWE rates](../harness/swebench/prices.json) apply per request so long inputs use the correct tier. Time summaries use the median and mean of `wall_clock_ms`.
 
 ### Judge preference
 
 Pairs and single models are compared by [rank](lib/judged.mjs), because a rank carries no scale that can differ between judges. For each shared set, take the share of valid judgements, over judges and orders, that rank the pair's patch above the baseline's. Average the sets of each task, then the tasks: the long panel judged a task once per trial, and those sets are not independent. 50% is no preference. Compare only within one [panel or round](judging/README.md).
 
-The tables show no 0 to 10 scores. They stay in the [records](../records/README.md#judging) and in [leaderboard.json](../experiments/leaderboard.json), as the median `overall` score of each patch across judges and orders, averaged over sets. Each entry lists all judging units. The leaderboard shows the unit with the most sets. Ties favour HARD-51, the thinking screen, HARD-51 without reference, SWE-rebench, then long rounds r1 through r4, in that order.
+The [records](../records/README.md#judging) and [leaderboard.json](../experiments/leaderboard.json) also hold 0 to 10 scores: the median `overall` score of each patch across judges and orders, averaged over sets. Each entry lists all judging units. The leaderboard shows the unit with the most sets. Ties favour HARD-51, the thinking screen, HARD-51 without reference, SWE-rebench, then long rounds r1 through r4, in that order.
 
 ### Pair versus single
 
