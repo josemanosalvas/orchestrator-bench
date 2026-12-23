@@ -865,7 +865,7 @@
       "id": "ext-pi-opus56-high-sonnet56-medium",
       "harness": "pi",
       "protocol": true,
-      "prompt_version": 2,
+      "prompt_version": 3,
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -884,13 +884,14 @@
         "pi"
       ],
       "plannerThinking": "high",
-      "executorThinking": "medium"
+      "executorThinking": "medium",
+      "note": "Prompt version 3: the planner and executor prompts of extension c8260c5, which differ from those of e246eb3 that the version 2 pairs of issue #2 ran."
     },
     {
       "id": "ext-pi-opus56-high-sonnet56-high",
       "harness": "pi",
       "protocol": true,
-      "prompt_version": 2,
+      "prompt_version": 3,
       "baseline": null,
       "planner": {
         "provider": "anthropic",
@@ -909,7 +910,8 @@
         "pi"
       ],
       "plannerThinking": "high",
-      "executorThinking": "high"
+      "executorThinking": "high",
+      "note": "Prompt version 3: the planner and executor prompts of extension c8260c5, which differ from those of e246eb3 that the version 2 pairs of issue #2 ran."
     },
     {
       "id": "base-pi-sonnet56-medium",
