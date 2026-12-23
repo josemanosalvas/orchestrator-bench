@@ -80,7 +80,7 @@ export const HARD51_MIX = {
  * the suite does not take them (they count there too, having been made after
  * it was chosen). A row is planned when its configuration is one of `arms`, its
  * rep is at most `trials`, and it started after `fixedAt`, the time the plan was
- * posted. Rows of these arms outside that are counted by the suite's usual rule.
+ * posted. An arm added to a plan later has its own time in `armsFixedAt`. Rows of these arms outside that are counted by the suite's usual rule.
  */
 export const PLANNED_RUNS = [
   {
@@ -100,8 +100,10 @@ export const PLANNED_RUNS = [
   {
     id: 'swe-rebench-opus56-sonnet56', suite: 'swe-rebench',
     arms: ['ext-pi-opus56-high-sonnet56-medium', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-sonnet56-medium', 'base-pi-sonnet56-high', 'base-pi-opus56-high-r2'],
-    // The time of the comment that added the fifth arm to the plan, not of the issue.
-    trials: 5, fixedAt: '2026-12-23T09:17:11Z',
+    // The four arms of the issue count from its posting: their runs started a minute later.
+    // The fifth arm was added by a comment on the issue, and counts from that comment.
+    trials: 5, fixedAt: '2026-12-22T20:05:06Z',
+    armsFixedAt: { 'base-pi-opus56-high-r2': '2026-12-23T09:17:11Z' },
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/30',
     description: 'Opus 5.6 (high) planning with Sonnet 5.6 (medium and high) executing, Sonnet 5.6 alone at both levels and Opus 5.6 (high) alone, 5 trials on each of the 44 tasks',
   },
@@ -122,10 +124,13 @@ export const PLANNED_RUNS = [
 ];
 /** The planned run an arm belongs to, or null. */
 export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;
+/** The time from which an arm's runs count under its plan: the plan's, or the arm's own if it joined the plan later. */
+export const fixedAtOf = (plan, arm) => plan.armsFixedAt?.[arm] ?? plan.fixedAt;
 /** Whether a row is a planned trial of a planned run of this suite. */
 export function isPlanned(suite, r) {
-  const p = planOf(configKeyOf(r));
-  return Boolean(p && p.suite === suite.id && Number.isInteger(r.rep) && r.rep >= 1 && r.rep <= p.trials && Date.parse(r.started_at) > Date.parse(p.fixedAt));
+  const arm = configKeyOf(r);
+  const p = planOf(arm);
+  return Boolean(p && p.suite === suite.id && Number.isInteger(r.rep) && r.rep >= 1 && r.rep <= p.trials && Date.parse(r.started_at) > Date.parse(fixedAtOf(p, arm)));
 }
 
 /**

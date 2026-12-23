@@ -357,7 +357,7 @@ function setAsideText(s) {
 /** The planned runs counted in a suite (records/SELECTION.md, rule 4), with their counted trials. */
 function plannedRunsOf(s) {
   return PLANNED_RUNS.filter((p) => s.sel.planned.some((r) => p.arms.includes(configKeyOf(r)))).map((p) => ({
-    id: p.id, plan: p.plan, fixed_at: p.fixedAt, trials_per_task: p.trials, arms: p.arms,
+    id: p.id, plan: p.plan, fixed_at: p.fixedAt, ...(p.armsFixedAt ? { arms_fixed_at: p.armsFixedAt } : {}), trials_per_task: p.trials, arms: p.arms,
     counted_runs: s.sel.planned.filter((r) => p.arms.includes(configKeyOf(r))).length,
   }));
 }

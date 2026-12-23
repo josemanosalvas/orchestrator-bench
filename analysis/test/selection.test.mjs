@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import {
-  HARD51_MIX, PLANNED_RUNS, REBENCH_HARD17, REBENCH_VARYING14, chooseRow, configKeyOf, isEmptyPatch, isInfrastructureFailure, isPlanned, isResolved, isTimeout, planOf, posthocSubset, ownedBySubset, selectSuite, suiteById, taskOf,
+  HARD51_MIX, PLANNED_RUNS, REBENCH_HARD17, REBENCH_VARYING14, chooseRow, configKeyOf, fixedAtOf, isEmptyPatch, isInfrastructureFailure, isPlanned, isResolved, isTimeout, planOf, posthocSubset, ownedBySubset, selectSuite, suiteById, taskOf,
 } from '../lib/selection.mjs';
 import { loadJudging, judgedSummary } from '../lib/judged.mjs';
 import { reportRoundedCost } from '../lib/stats.mjs';
@@ -249,6 +249,31 @@ test('planned runs on synthetic rows: every planned trial counts in the full sui
   // A row of a planned arm counts as planned only from the time the plan was fixed, and only in its suite.
   assert.equal(isPlanned(suite, row('base-pi-r2', other, 1, p.fixedAt)), false);
   assert.equal(isPlanned(suiteById('swe-rebench-hard17'), row('base-pi-r2', hard, 1, '2026-12-09T00:00:00Z')), false);
+});
+
+test('issue #30: the four original arms count from the issue, the added arm from the comment that added it', () => {
+  const suite = suiteById('swe-rebench');
+  const plan = PLANNED_RUNS.find((p) => p.id === 'swe-rebench-opus56-sonnet56');
+  const added = 'base-pi-opus56-high-r2';
+  const row = (arm, started_at, rep = 1) => ({ arm, rep, started_at });
+  assert.equal(plan.fixedAt, '2026-12-22T20:05:06Z', 'the time issue #30 was posted');
+  assert.deepEqual(Object.keys(plan.armsFixedAt), [added]);
+  for (const arm of plan.arms) {
+    assert.equal(planOf(arm), plan);
+    // 20:06 UTC on December 22 is when the runs started; 09:00 UTC on December 23 is before the arm was added.
+    for (const at of ['2026-12-22T20:06:00Z', '2026-12-23T09:00:00Z']) assert.equal(isPlanned(suite, row(arm, at)), arm !== added, `${arm} at ${at}`);
+    assert.equal(isPlanned(suite, row(arm, '2026-12-23T09:17:12Z', 5)), true, arm);
+    assert.equal(isPlanned(suite, row(arm, '2026-12-22T20:05:06Z')), false, `${arm} at the instant of posting`);
+    assert.equal(isPlanned(suite, row(arm, '2026-12-23T12:00:00Z', 6)), false, `${arm}, a sixth trial`);
+  }
+  assert.equal(isPlanned(suite, row(added, fixedAtOf(plan, added))), false);
+  for (const p of PLANNED_RUNS) {
+    for (const [arm, at] of Object.entries(p.armsFixedAt ?? {})) {
+      assert.ok(p.arms.includes(arm), arm);
+      assert.ok(Date.parse(at) > Date.parse(p.fixedAt), `${arm} joined after the plan was posted`);
+    }
+    for (const arm of p.arms) assert.ok(Number.isFinite(Date.parse(fixedAtOf(p, arm))), arm);
+  }
 });
 
 test('subset cutoff follows the supplied rows and compares instants across time zones', () => {

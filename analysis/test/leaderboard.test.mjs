@@ -331,6 +331,12 @@ test('a pair whose model alone matches two batches takes the one from its own pl
   assert.deepEqual(pickBaseline(e('p', 'ext-pi'), [planned]), { found: [planned], passedOver: [] });
   // Two matches and none from the pair's side: still ambiguous, and compare() refuses it.
   assert.equal(pickBaseline(e('p', 'ext-pi'), [planned, e('planned-too', 'base-pi-fable-medium-r2')]).found.length, 2);
+  // A planned pair with several matches and none from its own plan: none is used, as before its plan's baseline arm has run.
+  const other26 = e('issue-26', 'base-pi-opus56-high'); const grid = e('grid', 'base-pi-opus56-high-g'); const own = e('own', 'base-pi-opus56-high-r2');
+  const leo = e('p', 'ext-pi-opus56-high-sonnet56-medium');
+  assert.deepEqual(pickBaseline(leo, [other26, grid]), { found: [], passedOver: [other26, grid] });
+  assert.deepEqual(pickBaseline(leo, [other26, grid, own]), { found: [own], passedOver: [other26, grid] });
+  assert.deepEqual(pickBaseline(e('p', 'ext-pi-opus56-high-sonnet56-medium-g'), [other26, grid, own]), { found: [grid], passedOver: [other26, own] });
 });
 
 test('harness commits are read from both record layouts: versions.repo and versions.harness', () => {

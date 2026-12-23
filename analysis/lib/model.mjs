@@ -304,6 +304,8 @@ export function pickBaseline(pair, matched) {
   if (matched.length < 2) return { found: matched, passedOver: [] };
   const plan = planOf(pair.configuration.arm)?.id ?? null;
   const found = matched.filter((e) => (planOf(e.configuration.arm)?.id ?? null) === plan);
+  // A planned pair whose own plan has no such runs yet: several batches of other plans match and none is its own, so none is used.
+  if (!found.length && plan) return { found: [], passedOver: matched };
   if (!found.length) return { found: matched, passedOver: [] };
   return { found, passedOver: matched.filter((e) => !found.includes(e)) };
 }
@@ -332,7 +334,9 @@ function compare(suite, entries, owner, pair, role, judging) {
   if (!found.length) {
     return {
       ...base, baseline: null,
-      reason: want.thinking == null ? `no proper baseline: the ${role}'s thinking level is not set or not recorded, so no single-model configuration can be matched to it` : `no proper baseline: no single-model configuration of ${want.model} at ${want.thinking} in ${scaffold} ran in this suite`,
+      reason: want.thinking == null ? `no proper baseline: the ${role}'s thinking level is not set or not recorded, so no single-model configuration can be matched to it`
+        : passedOver.length ? `no proper baseline yet: the pair's planned run (${planOf(pair.configuration.arm).id}) has no counted run of ${want.model} at ${want.thinking} alone; matching runs of other plans, not used: ${passedOver.map((e) => e.id).join(', ')}`
+          : `no proper baseline: no single-model configuration of ${want.model} at ${want.thinking} in ${scaffold} ran in this suite`,
       near_matches_not_used: nearMatches(entries, pair, role, scaffold),
       notes: [...pair.configuration.mismatches.map((m) => `pair: ${m}`), ...pair.configuration.inferred.map((i) => `pair: ${i.field} inferred, not recorded (source in the entry\'s metadata.yaml)`)],
     };
@@ -373,6 +377,7 @@ function compare(suite, entries, owner, pair, role, judging) {
     const others = passedOver.filter((e) => !batchesOf(baselineOwner).includes(e)).map((e) => entries.find((x) => batchesOf(x).includes(e)).id);
     notes.push(`${baselineOwner === b ? `baseline ${why}` : `baseline: only the ${b.rows.length} runs of ${b.configuration.arm}, of the entry's ${baselineOwner.rows.length}, ${why}`}${others.length ? `; also matching, not used: ${others.join(', ')}` : ''}`);
   }
+  else if (plan && planOf(b.configuration.arm)?.id !== plan.id) notes.push(`baseline from outside the pair's planned run (${plan.id}), which has no counted run of this model alone yet`);
   if (common.length < 2) notes.push('fewer than two common tasks: no interval');
   // Post-hoc task sets (records/SELECTION.md, "Outcome-dependent runs"): a comparison must never include runs whose outcomes chose its tasks.
   for (const f of pair.group.flagged ?? []) {
