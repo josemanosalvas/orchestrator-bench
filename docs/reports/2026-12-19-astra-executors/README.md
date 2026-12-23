@@ -14,7 +14,7 @@ Luna cost 36% less per attempt than Sol and took 2.7 times as long on average. A
 
 ## Earlier four-task comparison with Terra
 
-We initially chose four short tasks that all four original Astra 6.3 configurations solved. This selection favors those configurations. The four Luna attempts below also count toward the 12 above.
+We initially chose four short tasks that all four original Astra 6.3 configurations solved. This selection favours those configurations. The four Luna attempts below also count toward the 12 above.
 
 Luna and Terra both solved cpp-linter-hooks #206, Fromager #1106 and PyPA Build #1027. Both missed MemPalace #1004. Luna cost 30% less per attempt than Sol on these tasks. Counting the failed attempt, Luna cost $0.295 per solve and Sol cost $0.315.
 
