@@ -36,6 +36,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 No shared judged sets.
 
+- shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 17 runs of ext-pi-fable-medium-opus-high, of the entry's 101
 - baseline: only the 34 runs of base-pi-fable-medium, of the entry's 118, from outside any planned run, as the pair is
 
@@ -49,6 +50,7 @@ No shared judged sets.
 
 No shared judged sets.
 
+- shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 17 runs of ext-pi-fable-medium-opus-high, of the entry's 101
 - baseline: only the 17 runs of base-pi, of the entry's 102, from outside any planned run, as the pair is
 
@@ -62,6 +64,7 @@ No shared judged sets.
 
 No shared judged sets.
 
+- shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 84 runs of ext-pi-fable-medium-opus-high-r2, of the entry's 101
 - baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 118, from the pair's planned run (swe-rebench-r2)
 
@@ -75,6 +78,7 @@ No shared judged sets.
 
 No shared judged sets.
 
+- shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 84 runs of ext-pi-fable-medium-opus-high-r2, of the entry's 101
 - baseline: only the 85 runs of base-pi-r2, of the entry's 102, from the pair's planned run (swe-rebench-r2)
 

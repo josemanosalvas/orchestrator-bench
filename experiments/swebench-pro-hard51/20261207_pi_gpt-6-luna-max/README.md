@@ -2,15 +2,13 @@
 
 Pi, plan-execute extension loaded with its loop off · [`base-pi-luna-max`](../../../harness/swebench/arms.json) · single
 
-- Bash guard: allowlist.
-
 ## Results
 
 - Coverage: 7/51 tasks, 1 trial per task.
 - Resolved: 6 of 7 runs, 85.7% [48.7, 97.4] (95% interval).
 - Mean cost per run: $0.043.
 - Time per run: median 691.5 s, mean 995.2 s.
-- Leaderboard: unranked (task set C). Compare only within this task set.
+- Leaderboard: unranked (task set B). Compare only within this task set.
 
 ## Limitations
 

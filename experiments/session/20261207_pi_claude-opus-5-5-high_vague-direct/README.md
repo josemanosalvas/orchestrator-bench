@@ -3,7 +3,6 @@
 Pi, plan-execute extension loaded with its loop off · [`base-pi`](../../../harness/config/arms.json) · single
 
 - Session kind: vague; scripted user: direct.
-- Bash guard: allowlist.
 
 ## Results
 

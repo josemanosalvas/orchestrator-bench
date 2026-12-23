@@ -35,7 +35,11 @@ test('a panel plots every configuration of its task set that has a cost and a qu
 
 test('a panel of judge scores plots one judging unit, and names it where a row was judged in another', () => {
   let named = 0;
-  for (const { suite, panel } of panels.filter((p) => p.panel.metric.value === 'judge')) {
+  // The Pi rows of a task set share one unit, so one row of a copy takes another.
+  const mixed = plain(data.suites.find((s) => s.id === 'long'));
+  mixed.entries.find((e) => e.ranked && e.judged_score).judged_score = null;
+  const all = [...panels, ...OB.scatterPanels(mixed).map((panel) => ({ suite: mixed, panel }))];
+  for (const { suite, panel } of all.filter((p) => p.panel.metric.value === 'judge')) {
     const group = OB.groups(suite).find((g) => g.id === panel.id);
     assert.deepEqual([...new Set(panel.points.map((p) => p.entry.judged_score.unit))], [group.judgedUnit]);
     const other = group.entries.some((e) => e.judged && !e.judged_score);
@@ -388,7 +392,10 @@ test('at full width no leader of a full-coverage row crosses a line between two 
 });
 
 test('a point with an assumed price says so', () => {
-  const points = panels.flatMap(({ panel }) => panel.points);
+  // No Pi row has an assumed price, so one row of a copy gets one.
+  const suite = plain(data.suites[0]);
+  suite.entries[0].price_assumed = true;
+  const points = [...panels.map((p) => p.panel), ...OB.scatterPanels(suite)].flatMap((panel) => panel.points);
   for (const p of points) assert.equal(p.assumed, p.entry.price_assumed === true, p.key);
   assert.ok(points.some((p) => p.assumed));
 });

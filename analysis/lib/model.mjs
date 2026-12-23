@@ -470,7 +470,7 @@ const sameSession = (a, b) =>
 
 /**
  * Differences in conditions between a pair and its baseline that the model
- * records: scaffold beyond the plan-execute switch, bash guard, model or level
+ * records: scaffold beyond the plan-execute switch, shell allowlist, model or level
  * mismatches, inferred fields, assumed prices, uncommitted harness changes,
  * and judged units beyond the one shown.
  */
@@ -481,8 +481,8 @@ function conditionNotes(pair, b, units) {
   // Pi baselines run the same program with the extension loaded and its loop off; any other baseline lacks the pair's addition.
   if (!(P.scaffold === 'pi-plan-execute' && B.scaffold === 'pi'))
     notes.push(`scaffolds differ: pair ${P.scaffold_display}, single ${B.scaffold_display}`);
-  const guard = (c) => c.bash_guard ?? 'none recorded';
-  if (guard(P) !== guard(B)) notes.push(`bash guard: pair ${guard(P)}, single ${guard(B)}`);
+  // The extension checks shell commands only while a pair plans, so a single model is never restricted, whatever its arm sets.
+  if (P.bash_guard === 'allowlist') notes.push("shell allowlist: on for the pair's planner, never for a single model");
   for (const [side, c] of [
     ['pair', P],
     ['single', B],
@@ -525,6 +525,9 @@ export function pickBaseline(pair, matched) {
   if (!found.length) return { found: matched, passedOver: [] };
   return { found, passedOver: matched.filter((e) => !found.includes(e)) };
 }
+
+/** Whether the headline counts a comparison: both sides ran every task, and neither side's tasks were chosen from outcomes. */
+export const isHeadline = (c) => Boolean(c.pair_ranked && c.baseline && c.baseline_ranked);
 
 /** Which of a pooled entry's runs a comparison uses: { arm, runs, entry_runs }. */
 const batchUsed = (owner, batch) => ({
@@ -751,15 +754,16 @@ export function buildModel() {
         ),
       );
     // Comparisons where both sides ran every task come first, then those where the pair did; order is otherwise kept.
-    const tier = (c) => (!c.pair_ranked ? 2 : c.baseline && c.baseline_ranked ? 0 : 1);
+    const tier = (c) => (isHeadline(c) ? 0 : c.pair_ranked ? 1 : 2);
     comparisons.sort((a, b) => tier(a) - tier(b));
     for (const e of entries) e.comparisons = comparisons.filter((c) => c.pair === e.id);
     suites.push({ suite, sel, entries, comparisons, info, groups, rowsInFile: readRows(suite.records).length });
   }
   const excluded = EXCLUDED.map((x) => {
-    const rows = readRows(x.records).filter(x.include);
+    const rows = x.records.flatMap((file) => readRows(file)).filter(x.include);
     return {
       id: x.id,
+      title: x.title,
       records: x.records,
       rows: rows.length,
       run_ids: new Set(rows.map((r) => r.run_id)).size,

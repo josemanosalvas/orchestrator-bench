@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-sonnet-max`](../../../har
 - Resolved: 2 of 2 runs, 100.0% [34.2, 100.0] (95% interval).
 - Mean cost per run: $2.053.
 - Time per run: median 759.2 s, mean 759.2 s.
-- Leaderboard: unranked (task set G). Compare only within this task set.
+- Leaderboard: unranked (task set E). Compare only within this task set.
 
 ## Limitations
 
@@ -30,6 +30,8 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Mean cost per task | $2.053 | $1.027 | +$1.026 [0.498, 1.555] |
 
 No shared judged sets.
+
+- shell allowlist: on for the pair's planner, never for a single model
 
 ### Against the executor alone
 

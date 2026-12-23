@@ -18,12 +18,12 @@
       "title": "SWE-bench Pro, HARD-51",
       "records": "records/swebench-pro/results.jsonl",
       "tasks_in_suite": 51,
-      "counted_runs": 652,
+      "counted_runs": 639,
       "set_aside": {
         "regrade_rows": 734,
         "regrade_rows_with_another_void_verdict": 107,
         "infrastructure_failures": 76,
-        "reruns_after_attempt": 7,
+        "reruns_after_attempt": 6,
         "outcome_dependent": {
           "later_runs": 0,
           "on_posthoc_subset": 0,
@@ -52,9 +52,7 @@
             "20261206_pi_claude-sonnet-5-5-high",
             "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
             "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-high",
-            "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
             "20261207_pi_gpt-6-luna-max",
-            "20261206_antigravity_gemini-4-neon-high",
             "20261207_pi_gpt-6.1-terra-high",
             "20261207_pi_gpt-6.2-sol-high",
             "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6-luna-max",
@@ -85,15 +83,6 @@
             {
               "label": "B",
               "tasks": 7,
-              "posthoc": false,
-              "description": "7 tasks; all within set A",
-              "entries": [
-                "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy"
-              ]
-            },
-            {
-              "label": "C",
-              "tasks": 7,
               "posthoc": true,
               "description": "7 tasks; all within set A; post-hoc: 6 of these 7 are the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium (`tasks/sets/hard51-mix-6.json`)",
               "entries": [
@@ -101,16 +90,7 @@
               ]
             },
             {
-              "label": "D",
-              "tasks": 6,
-              "posthoc": false,
-              "description": "6 tasks; all within set A",
-              "entries": [
-                "20261206_antigravity_gemini-4-neon-high"
-              ]
-            },
-            {
-              "label": "E",
+              "label": "C",
               "tasks": 6,
               "posthoc": true,
               "description": "6 tasks; all within set A; post-hoc: exactly the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium (`tasks/sets/hard51-mix-6.json`)",
@@ -126,7 +106,7 @@
               ]
             },
             {
-              "label": "F",
+              "label": "D",
               "tasks": 5,
               "posthoc": false,
               "description": "5 tasks; all within set A",
@@ -137,7 +117,7 @@
               ]
             },
             {
-              "label": "G",
+              "label": "E",
               "tasks": 2,
               "posthoc": false,
               "description": "2 tasks; all within set A",
@@ -146,7 +126,7 @@
               ]
             },
             {
-              "label": "H",
+              "label": "F",
               "tasks": 1,
               "posthoc": false,
               "description": "1 task; all within set A",
@@ -590,59 +570,6 @@
           "coverage": "7/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "B",
-          "entry": "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
-          "path": "experiments/swebench-pro-hard51/20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
-          "arm": "ref-agy-high",
-          "scaffold": "antigravity",
-          "mode": "pair",
-          "planner": "gemini-pro-orchestrator-neon high",
-          "executor": "gemini-flash-worker-agy",
-          "tasks": 7,
-          "runs": 7,
-          "trials_per_task": {
-            "min": 1,
-            "median": 1,
-            "max": 1
-          },
-          "resolved_runs": 7,
-          "resolved_rate_runs": {
-            "value": 1,
-            "ci95": [
-              0.6457,
-              1
-            ],
-            "method": "wilson"
-          },
-          "resolved_rate_tasks": {
-            "value": 1,
-            "ci95": [
-              0.6457,
-              1
-            ],
-            "method": "wilson"
-          },
-          "mean_cost_usd": 4.5569,
-          "price_tables": [
-            "sbp-2026-12-05"
-          ],
-          "price_assumed": true,
-          "judged": null,
-          "date": "2026-12-06",
-          "flags": [
-            "trials",
-            "tasks",
-            "dirty",
-            "price",
-            "judged",
-            "inferred"
-          ]
-        },
-        {
-          "ranked": false,
-          "rank": null,
-          "coverage": "7/51",
-          "task_set": "swebench-pro-hard51",
-          "partial_task_set": "C",
           "entry": "20261207_pi_gpt-6-luna-max",
           "path": "experiments/swebench-pro-hard51/20261207_pi_gpt-6-luna-max",
           "arm": "base-pi-luna-max",
@@ -694,60 +621,7 @@
           "rank": null,
           "coverage": "6/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "D",
-          "entry": "20261206_antigravity_gemini-4-neon-high",
-          "path": "experiments/swebench-pro-hard51/20261206_antigravity_gemini-4-neon-high",
-          "arm": "ref-agy-neon",
-          "scaffold": "antigravity",
-          "mode": "single",
-          "planner": "gemini-4-neon high",
-          "executor": null,
-          "tasks": 6,
-          "runs": 6,
-          "trials_per_task": {
-            "min": 1,
-            "median": 1,
-            "max": 1
-          },
-          "resolved_runs": 6,
-          "resolved_rate_runs": {
-            "value": 1,
-            "ci95": [
-              0.6097,
-              1
-            ],
-            "method": "wilson"
-          },
-          "resolved_rate_tasks": {
-            "value": 1,
-            "ci95": [
-              0.6097,
-              1
-            ],
-            "method": "wilson"
-          },
-          "mean_cost_usd": 2.9886,
-          "price_tables": [
-            "sbp-2026-12-05"
-          ],
-          "price_assumed": true,
-          "judged": null,
-          "date": "2026-12-06",
-          "flags": [
-            "trials",
-            "tasks",
-            "dirty",
-            "price",
-            "judged",
-            "mismatch"
-          ]
-        },
-        {
-          "ranked": false,
-          "rank": null,
-          "coverage": "6/51",
-          "task_set": "swebench-pro-hard51",
-          "partial_task_set": "E",
+          "partial_task_set": "C",
           "entry": "20261207_pi_gpt-6.1-terra-high",
           "path": "experiments/swebench-pro-hard51/20261207_pi_gpt-6.1-terra-high",
           "arm": "base-pi-terra",
@@ -799,7 +673,7 @@
           "rank": null,
           "coverage": "6/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "E",
+          "partial_task_set": "C",
           "entry": "20261207_pi_gpt-6.2-sol-high",
           "path": "experiments/swebench-pro-hard51/20261207_pi_gpt-6.2-sol-high",
           "arm": "base-pi-sol",
@@ -851,7 +725,7 @@
           "rank": null,
           "coverage": "6/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "E",
+          "partial_task_set": "C",
           "entry": "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6-luna-max",
           "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6-luna-max",
           "arm": "ext-pi-opus-medium-luna-max",
@@ -903,7 +777,7 @@
           "rank": null,
           "coverage": "6/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "E",
+          "partial_task_set": "C",
           "entry": "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6.1-terra-high",
           "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6.1-terra-high",
           "arm": "ext-pi-opus-medium-terra-high",
@@ -955,7 +829,7 @@
           "rank": null,
           "coverage": "6/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "E",
+          "partial_task_set": "C",
           "entry": "20261207_pi-plan-execute_claude-sonnet-5-5-high_gpt-6-luna-max",
           "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_claude-sonnet-5-5-high_gpt-6-luna-max",
           "arm": "ext-pi-sonnet-luna-max",
@@ -1007,7 +881,7 @@
           "rank": null,
           "coverage": "6/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "E",
+          "partial_task_set": "C",
           "entry": "20261207_pi-plan-execute_gpt-6.1-terra-high_gpt-6-luna-max",
           "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_gpt-6.1-terra-high_gpt-6-luna-max",
           "arm": "ext-pi-terra-luna-max",
@@ -1059,7 +933,7 @@
           "rank": null,
           "coverage": "6/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "E",
+          "partial_task_set": "C",
           "entry": "20261207_pi-plan-execute_gpt-6.2-sol-high_claude-sonnet-5-5-high",
           "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_gpt-6.2-sol-high_claude-sonnet-5-5-high",
           "arm": "ext-pi-sol-sonnet-high",
@@ -1111,7 +985,7 @@
           "rank": null,
           "coverage": "6/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "E",
+          "partial_task_set": "C",
           "entry": "20261207_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max",
           "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max",
           "arm": "ext-pi-sol-luna-max",
@@ -1163,7 +1037,7 @@
           "rank": null,
           "coverage": "5/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "F",
+          "partial_task_set": "D",
           "entry": "20261206_pi_claude-sonnet-5-5-xhigh",
           "path": "experiments/swebench-pro-hard51/20261206_pi_claude-sonnet-5-5-xhigh",
           "arm": "base-pi-sonnet-xhigh",
@@ -1214,7 +1088,7 @@
           "rank": null,
           "coverage": "5/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "F",
+          "partial_task_set": "D",
           "entry": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-xhigh",
           "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-xhigh",
           "arm": "ext-pi-opus-sonnet-xhigh",
@@ -1265,7 +1139,7 @@
           "rank": null,
           "coverage": "5/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "F",
+          "partial_task_set": "D",
           "entry": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-xhigh",
           "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-xhigh",
           "arm": "ext-pi-opus-medium-sonnet-xhigh",
@@ -1316,7 +1190,7 @@
           "rank": null,
           "coverage": "2/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "G",
+          "partial_task_set": "E",
           "entry": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-max",
           "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-max",
           "arm": "ext-pi-opus-sonnet-max",
@@ -1367,7 +1241,7 @@
           "rank": null,
           "coverage": "1/51",
           "task_set": "swebench-pro-hard51",
-          "partial_task_set": "H",
+          "partial_task_set": "F",
           "entry": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max",
           "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max",
           "arm": "ext-pi-opus-medium-sonnet-max",
@@ -1518,6 +1392,7 @@
             }
           ],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 21.6%), 15 sets of swebench-pro-thinking-screen (pair preferred 13.3%)"
           ]
         },
@@ -1603,6 +1478,7 @@
             }
           ],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 93.2%)"
           ]
         },
@@ -1688,6 +1564,7 @@
             }
           ],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "judged also on 35 sets of swebench-pro-hard51-noref (pair preferred 28.6%)"
           ]
         },
@@ -1729,7 +1606,9 @@
             "tasks": 7
           },
           "judged": [],
-          "notes": []
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ]
         },
         {
           "suite": "swebench-pro-hard51",
@@ -1792,6 +1671,7 @@
             }
           ],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 47% of runs, single 100%"
           ]
         },
@@ -1856,6 +1736,7 @@
             }
           ],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 47% of runs, single 53%"
           ]
         },
@@ -1920,6 +1801,7 @@
             }
           ],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 47% of runs, single 53%"
           ]
         },
@@ -1984,49 +1866,8 @@
             }
           ],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 47% of runs, single 53%"
-          ]
-        },
-        {
-          "suite": "swebench-pro-hard51",
-          "pair": "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
-          "pair_arm": "ref-agy-high",
-          "baseline_role": "planner alone",
-          "pair_ranked": false,
-          "pair_coverage": "7/51",
-          "wanted": "gemini-pro-orchestrator-neon at high, alone, in antigravity",
-          "baseline": null,
-          "reason": "no proper baseline: no single-model configuration of gemini-pro-orchestrator-neon at high in antigravity ran in this suite",
-          "near_matches_not_used": [
-            {
-              "entry": "20261206_antigravity_gemini-4-neon-high",
-              "why": "another model (gemini-4-neon) in the same scaffold"
-            }
-          ],
-          "notes": [
-            "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
-            "pair: mode inferred, not recorded (source in the entry's metadata.yaml)"
-          ]
-        },
-        {
-          "suite": "swebench-pro-hard51",
-          "pair": "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
-          "pair_arm": "ref-agy-high",
-          "baseline_role": "executor alone",
-          "pair_ranked": false,
-          "pair_coverage": "7/51",
-          "wanted": "gemini-flash-worker-agy at an unrecorded level, alone, in antigravity",
-          "baseline": null,
-          "reason": "no proper baseline: the executor's thinking level is not set or not recorded, so no single-model configuration can be matched to it",
-          "near_matches_not_used": [
-            {
-              "entry": "20261206_antigravity_gemini-4-neon-high",
-              "why": "another model (gemini-4-neon) in the same scaffold"
-            }
-          ],
-          "notes": [
-            "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
-            "pair: mode inferred, not recorded (source in the entry's metadata.yaml)"
           ]
         },
         {
@@ -2068,6 +1909,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 100% of runs, single 53%",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
           ]
@@ -2111,6 +1953,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
           ]
         },
@@ -2153,6 +1996,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 100% of runs, single 53%",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
           ]
@@ -2196,6 +2040,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
           ]
         },
@@ -2238,6 +2083,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 100% of runs, single 53%",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
           ]
@@ -2281,6 +2127,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
           ]
         },
@@ -2323,6 +2170,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
           ]
         },
@@ -2365,6 +2213,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
           ]
         },
@@ -2407,6 +2256,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
           ]
         },
@@ -2449,6 +2299,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 100% of runs, single 53%",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
           ]
@@ -2492,6 +2343,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
           ]
         },
@@ -2534,6 +2386,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
           ]
         },
@@ -2576,6 +2429,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 80% of runs, single 100%"
           ]
         },
@@ -2617,7 +2471,9 @@
             "tasks": 5
           },
           "judged": [],
-          "notes": []
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ]
         },
         {
           "suite": "swebench-pro-hard51",
@@ -2658,6 +2514,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 80% of runs, single 53%"
           ]
         },
@@ -2699,7 +2556,9 @@
             "tasks": 5
           },
           "judged": [],
-          "notes": []
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ]
         },
         {
           "suite": "swebench-pro-hard51",
@@ -2739,7 +2598,9 @@
             "tasks": 2
           },
           "judged": [],
-          "notes": []
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ]
         },
         {
           "suite": "swebench-pro-hard51",
@@ -2800,6 +2661,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 100% of runs, single 53%",
             "fewer than two common tasks: no interval",
             "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
@@ -3281,7 +3143,9 @@
             "tasks": 44
           },
           "judged": [],
-          "notes": []
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ]
         },
         {
           "suite": "swe-rebench",
@@ -3327,6 +3191,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 220 runs of base-pi-r2, of the entry's 264, from the pair's planned run (swe-rebench-r2)"
           ]
         },
@@ -3396,6 +3261,7 @@
             }
           ],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 70% of runs, single 68%",
             "baseline: only the 44 runs of base-pi, of the entry's 264, from outside any planned run, as the pair is"
           ]
@@ -3461,6 +3327,7 @@
             }
           ],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 70% of runs, single 68%"
           ]
         }
@@ -4309,6 +4176,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 34 runs of base-pi-fable-medium, of the entry's 118, from outside any planned run, as the pair is"
           ]
         },
@@ -4369,6 +4237,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 17 runs of base-pi, of the entry's 102, from outside any planned run, as the pair is"
           ]
         },
@@ -4434,6 +4303,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 17 runs of ext-pi-fable-medium-opus-high, of the entry's 101",
             "baseline: only the 34 runs of base-pi-fable-medium, of the entry's 118, from outside any planned run, as the pair is"
           ]
@@ -4487,6 +4357,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 17 runs of ext-pi-fable-medium-opus-high, of the entry's 101",
             "baseline: only the 17 runs of base-pi, of the entry's 102, from outside any planned run, as the pair is"
           ]
@@ -4540,6 +4411,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 84 runs of ext-pi-fable-medium-opus-high-r2, of the entry's 101",
             "baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 118, from the pair's planned run (swe-rebench-r2)"
           ]
@@ -4593,6 +4465,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 84 runs of ext-pi-fable-medium-opus-high-r2, of the entry's 101",
             "baseline: only the 85 runs of base-pi-r2, of the entry's 102, from the pair's planned run (swe-rebench-r2)"
           ]
@@ -4635,7 +4508,9 @@
             "tasks": 17
           },
           "judged": [],
-          "notes": []
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ]
         },
         {
           "suite": "swe-rebench-hard17",
@@ -4689,6 +4564,7 @@
           },
           "judged": [],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "single ran only the tasks on which base-pi-fable-medium did not resolve its run 1",
             "pair ran only the tasks on which ext-pi-fable-medium-sonnet-high did not resolve its run 1"
           ]
@@ -4820,9 +4696,9 @@
       "title": "Long tasks",
       "records": "records/long/results.jsonl",
       "tasks_in_suite": 6,
-      "counted_runs": 126,
+      "counted_runs": 90,
       "set_aside": {
-        "regrade_rows": 1,
+        "regrade_rows": 0,
         "regrade_rows_with_another_void_verdict": 0,
         "infrastructure_failures": 0,
         "reruns_after_attempt": 0,
@@ -4844,71 +4720,16 @@
           "tasks": 6,
           "basis": "the tasks that appear in the records",
           "ranked": [
-            "20261207_claude-code_claude-opus-5-5-high",
             "20261207_pi_claude-opus-5-5-high",
             "20261207_pi_claude-opus-5-5-medium",
             "20261207_pi_claude-sonnet-5-5-high",
-            "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
-            "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium"
+            "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high"
           ],
           "partial": [],
           "partial_task_sets": []
         }
       ],
       "entries": [
-        {
-          "ranked": true,
-          "rank": 1,
-          "coverage": "6/6",
-          "task_set": "long",
-          "entry": "20261207_claude-code_claude-opus-5-5-high",
-          "path": "experiments/long/20261207_claude-code_claude-opus-5-5-high",
-          "arm": "base-cc",
-          "scaffold": "claude-code",
-          "mode": "single",
-          "planner": "claude-opus-5-5 high",
-          "executor": null,
-          "tasks": 6,
-          "runs": 18,
-          "trials_per_task": {
-            "min": 3,
-            "median": 3,
-            "max": 3
-          },
-          "resolved_runs": 18,
-          "resolved_rate_runs": {
-            "value": 1,
-            "ci95": [
-              0.6097,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "resolved_rate_tasks": {
-            "value": 1,
-            "ci95": [
-              0.6097,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "mean_cost_usd": 1.0911,
-          "price_tables": [
-            "sbp-2026-12-05"
-          ],
-          "price_assumed": false,
-          "judged": {
-            "mean": 8.08,
-            "sets": 18,
-            "unit": "long-vague-session/r2"
-          },
-          "date": "2026-12-07",
-          "flags": [
-            "trials",
-            "tasks",
-            "dirty"
-          ]
-        },
         {
           "ranked": true,
           "rank": 1,
@@ -5120,60 +4941,6 @@
             "tasks",
             "dirty"
           ]
-        },
-        {
-          "ranked": true,
-          "rank": 1,
-          "coverage": "6/6",
-          "task_set": "long",
-          "entry": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
-          "path": "experiments/long/20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
-          "arm": "skill-t3",
-          "scaffold": "t3-skill",
-          "mode": "pair",
-          "planner": "claude-opus-5-5 high",
-          "executor": "claude-sonnet-5-5 medium",
-          "tasks": 6,
-          "runs": 18,
-          "trials_per_task": {
-            "min": 3,
-            "median": 3,
-            "max": 3
-          },
-          "resolved_runs": 18,
-          "resolved_rate_runs": {
-            "value": 1,
-            "ci95": [
-              0.6097,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "resolved_rate_tasks": {
-            "value": 1,
-            "ci95": [
-              0.6097,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "mean_cost_usd": 1.3245,
-          "price_tables": [
-            "sbp-2026-12-05"
-          ],
-          "price_assumed": false,
-          "judged": {
-            "mean": 7.08,
-            "sets": 18,
-            "unit": "long-vague-session/r2"
-          },
-          "date": "2026-12-07",
-          "flags": [
-            "trials",
-            "tasks",
-            "dirty",
-            "inferred"
-          ]
         }
       ],
       "comparisons": [
@@ -5259,6 +5026,7 @@
             }
           ],
           "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
             "judged also on 18 sets of long-vague-session/r2 (pair preferred 44.4%)"
           ]
         },
@@ -5322,92 +5090,8 @@
               "excludes_zero": true
             }
           ],
-          "notes": []
-        },
-        {
-          "suite": "long",
-          "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
-          "pair_arm": "skill-t3",
-          "baseline_role": "planner alone",
-          "pair_ranked": true,
-          "pair_coverage": "6/6",
-          "wanted": "claude-opus-5-5 at high, alone, in claude-code",
-          "baseline": "20261207_claude-code_claude-opus-5-5-high",
-          "baseline_arm": "base-cc",
-          "baseline_ranked": true,
-          "baseline_coverage": "6/6",
-          "common_tasks": 6,
-          "runs_pair": 18,
-          "runs_baseline": 18,
-          "resolved_rate": {
-            "pair": 1,
-            "baseline": 1,
-            "diff": 0,
-            "ci95": [
-              -0.3903,
-              0.3903
-            ],
-            "excludes_zero": false,
-            "identical_on_every_task": true
-          },
-          "cost_usd": {
-            "pair": 1.3245,
-            "baseline": 1.0911,
-            "diff": 0.2335,
-            "ci95": [
-              -0.0379,
-              0.4429
-            ],
-            "excludes_zero": false,
-            "tasks": 6
-          },
-          "judged": [
-            {
-              "unit": "long-vague-session/r2",
-              "sets": 18,
-              "tasks": 6,
-              "preference": {
-                "pair": 0.1944,
-                "ci95": [
-                  0.0278,
-                  0.4167
-                ],
-                "excludes_half": true
-              },
-              "pair": 7.08,
-              "baseline": 8.08,
-              "diff": -1,
-              "ci95": [
-                -1.69,
-                -0.33
-              ],
-              "excludes_zero": true
-            }
-          ],
           "notes": [
-            "scaffolds differ: pair Claude Code + plan-execute skill (through T3), single Claude Code (through T3)",
-            "pair: executor.thinking inferred, not recorded (source in the entry's metadata.yaml)",
-            "harness checkout with uncommitted changes: pair 28% of runs, single 33%"
-          ]
-        },
-        {
-          "suite": "long",
-          "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
-          "pair_arm": "skill-t3",
-          "baseline_role": "executor alone",
-          "pair_ranked": true,
-          "pair_coverage": "6/6",
-          "wanted": "claude-sonnet-5-5 at medium, alone, in claude-code",
-          "baseline": null,
-          "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in claude-code ran in this suite",
-          "near_matches_not_used": [
-            {
-              "entry": "20261207_claude-code_claude-opus-5-5-high",
-              "why": "another model (claude-opus-5-5) in the same scaffold"
-            }
-          ],
-          "notes": [
-            "pair: executor.thinking inferred, not recorded (source in the entry's metadata.yaml)"
+            "shell allowlist: on for the pair's planner, never for a single model"
           ]
         }
       ]
@@ -5417,7 +5101,7 @@
       "title": "Vague requests and sessions",
       "records": "records/session/results.jsonl",
       "tasks_in_suite": 9,
-      "counted_runs": 102,
+      "counted_runs": 90,
       "set_aside": {
         "regrade_rows": 0,
         "regrade_rows_with_another_void_verdict": 0,
@@ -5455,11 +5139,9 @@
           "tasks": 3,
           "basis": "the tasks of kind \"session\" in the records",
           "ranked": [
-            "20261207_claude-code_claude-opus-5-5-high_session-direct",
             "20261207_pi_claude-opus-5-5-high_session-direct",
             "20261207_pi_claude-sonnet-5-5-high_session-direct",
-            "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high_session-direct",
-            "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct"
+            "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high_session-direct"
           ],
           "partial": [],
           "partial_task_sets": []
@@ -5699,64 +5381,6 @@
           "rank": 1,
           "coverage": "3/3",
           "task_set": "session/session",
-          "entry": "20261207_claude-code_claude-opus-5-5-high_session-direct",
-          "path": "experiments/session/20261207_claude-code_claude-opus-5-5-high_session-direct",
-          "arm": "base-cc",
-          "scaffold": "claude-code",
-          "mode": "single",
-          "planner": "claude-opus-5-5 high",
-          "executor": null,
-          "session": {
-            "kind": "session",
-            "user": "direct"
-          },
-          "tasks": 3,
-          "runs": 6,
-          "trials_per_task": {
-            "min": 2,
-            "median": 2,
-            "max": 2
-          },
-          "resolved_runs": 6,
-          "resolved_rate_runs": {
-            "value": 1,
-            "ci95": [
-              0.4385,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "resolved_rate_tasks": {
-            "value": 1,
-            "ci95": [
-              0.4385,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "mean_cost_usd": 3.0305,
-          "price_tables": [
-            "sbp-2026-12-05"
-          ],
-          "price_assumed": false,
-          "judged": {
-            "mean": 7.83,
-            "sets": 6,
-            "unit": "long-vague-session/r4"
-          },
-          "date": "2026-12-07",
-          "flags": [
-            "trials",
-            "tasks",
-            "dirty",
-            "judged"
-          ]
-        },
-        {
-          "ranked": true,
-          "rank": 1,
-          "coverage": "3/3",
-          "task_set": "session/session",
           "entry": "20261207_pi_claude-opus-5-5-high_session-direct",
           "path": "experiments/session/20261207_pi_claude-opus-5-5-high_session-direct",
           "arm": "base-pi",
@@ -5922,65 +5546,6 @@
             "tasks",
             "judged"
           ]
-        },
-        {
-          "ranked": true,
-          "rank": 1,
-          "coverage": "3/3",
-          "task_set": "session/session",
-          "entry": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
-          "path": "experiments/session/20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
-          "arm": "skill-t3",
-          "scaffold": "t3-skill",
-          "mode": "pair",
-          "planner": "claude-opus-5-5 high",
-          "executor": "claude-sonnet-5-5 medium",
-          "session": {
-            "kind": "session",
-            "user": "direct"
-          },
-          "tasks": 3,
-          "runs": 6,
-          "trials_per_task": {
-            "min": 2,
-            "median": 2,
-            "max": 2
-          },
-          "resolved_runs": 6,
-          "resolved_rate_runs": {
-            "value": 1,
-            "ci95": [
-              0.4385,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "resolved_rate_tasks": {
-            "value": 1,
-            "ci95": [
-              0.4385,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "mean_cost_usd": 5.252,
-          "price_tables": [
-            "sbp-2026-12-05"
-          ],
-          "price_assumed": false,
-          "judged": {
-            "mean": 6.33,
-            "sets": 6,
-            "unit": "long-vague-session/r4"
-          },
-          "date": "2026-12-07",
-          "flags": [
-            "trials",
-            "tasks",
-            "dirty",
-            "judged",
-            "inferred"
-          ]
         }
       ],
       "comparisons": [
@@ -6044,7 +5609,9 @@
               "excludes_zero": false
             }
           ],
-          "notes": []
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ]
         },
         {
           "suite": "session",
@@ -6106,7 +5673,9 @@
               "excludes_zero": true
             }
           ],
-          "notes": []
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ]
         },
         {
           "suite": "session",
@@ -6168,7 +5737,9 @@
               "excludes_zero": true
             }
           ],
-          "notes": []
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ]
         },
         {
           "suite": "session",
@@ -6230,91 +5801,8 @@
               "excludes_zero": true
             }
           ],
-          "notes": []
-        },
-        {
-          "suite": "session",
-          "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
-          "pair_arm": "skill-t3",
-          "baseline_role": "planner alone",
-          "pair_ranked": true,
-          "pair_coverage": "3/3",
-          "wanted": "claude-opus-5-5 at high, alone, in claude-code, session with a direct user",
-          "baseline": "20261207_claude-code_claude-opus-5-5-high_session-direct",
-          "baseline_arm": "base-cc",
-          "baseline_ranked": true,
-          "baseline_coverage": "3/3",
-          "common_tasks": 3,
-          "runs_pair": 6,
-          "runs_baseline": 6,
-          "resolved_rate": {
-            "pair": 1,
-            "baseline": 1,
-            "diff": 0,
-            "ci95": [
-              -0.5615,
-              0.5615
-            ],
-            "excludes_zero": false,
-            "identical_on_every_task": true
-          },
-          "cost_usd": {
-            "pair": 5.252,
-            "baseline": 3.0305,
-            "diff": 2.2215,
-            "ci95": [
-              1.8973,
-              2.5719
-            ],
-            "excludes_zero": true,
-            "tasks": 3
-          },
-          "judged": [
-            {
-              "unit": "long-vague-session/r4",
-              "sets": 6,
-              "tasks": 3,
-              "preference": {
-                "pair": 0.1667,
-                "ci95": [
-                  0,
-                  0.5
-                ],
-                "excludes_half": false
-              },
-              "pair": 6.33,
-              "baseline": 7.83,
-              "diff": -1.5,
-              "ci95": [
-                -2,
-                -1
-              ],
-              "excludes_zero": true
-            }
-          ],
           "notes": [
-            "scaffolds differ: pair Claude Code + plan-execute skill (through T3), single Claude Code (through T3)",
-            "pair: executor.thinking inferred, not recorded (source in the entry's metadata.yaml)"
-          ]
-        },
-        {
-          "suite": "session",
-          "pair": "20261207_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium_session-direct",
-          "pair_arm": "skill-t3",
-          "baseline_role": "executor alone",
-          "pair_ranked": true,
-          "pair_coverage": "3/3",
-          "wanted": "claude-sonnet-5-5 at medium, alone, in claude-code, session with a direct user",
-          "baseline": null,
-          "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in claude-code ran in this suite",
-          "near_matches_not_used": [
-            {
-              "entry": "20261207_claude-code_claude-opus-5-5-high_session-direct",
-              "why": "another model (claude-opus-5-5) in the same scaffold"
-            }
-          ],
-          "notes": [
-            "pair: executor.thinking inferred, not recorded (source in the entry's metadata.yaml)"
+            "shell allowlist: on for the pair's planner, never for a single model"
           ]
         }
       ]
@@ -6662,9 +6150,7 @@
             "tasks": 3
           },
           "judged": [],
-          "notes": [
-            "bash guard: pair off, single allowlist"
-          ]
+          "notes": []
         },
         {
           "suite": "programbench",
@@ -6704,9 +6190,7 @@
             "tasks": 3
           },
           "judged": [],
-          "notes": [
-            "bash guard: pair off, single allowlist"
-          ]
+          "notes": []
         },
         {
           "suite": "programbench",
@@ -6746,9 +6230,7 @@
             "tasks": 3
           },
           "judged": [],
-          "notes": [
-            "bash guard: pair off, single allowlist"
-          ]
+          "notes": []
         },
         {
           "suite": "programbench",
@@ -6788,9 +6270,7 @@
             "tasks": 3
           },
           "judged": [],
-          "notes": [
-            "bash guard: pair off, single allowlist"
-          ]
+          "notes": []
         }
       ]
     },
@@ -6799,7 +6279,7 @@
       "title": "Fixtures (2026-11-29)",
       "records": "records/fixtures/2026-11-29/results.jsonl",
       "tasks_in_suite": 4,
-      "counted_runs": 58,
+      "counted_runs": 24,
       "set_aside": {
         "regrade_rows": 0,
         "regrade_rows_with_another_void_verdict": 0,
@@ -6811,8 +6291,8 @@
           "chose_the_subset": 0,
           "before_the_subset": 0
         },
-        "void_runs": 2,
-        "superseded_version_runs": 40,
+        "void_runs": 0,
+        "superseded_version_runs": 36,
         "never_attempted_run_ids": 0
       },
       "rank_rule": "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.",
@@ -6823,9 +6303,6 @@
           "tasks": 4,
           "basis": "the tasks that appear in the records",
           "ranked": [
-            "20261129_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
-            "20261129_claude-code_claude-opus-5-5-high",
-            "20261129_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
             "20261203_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
             "20261203_pi_claude-opus-5-5-high"
           ],
@@ -6834,161 +6311,6 @@
         }
       ],
       "entries": [
-        {
-          "ranked": true,
-          "rank": 1,
-          "coverage": "4/4",
-          "task_set": "fixtures",
-          "entry": "20261129_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
-          "path": "experiments/fixtures/20261129_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
-          "arm": "ref-agy",
-          "scaffold": "antigravity",
-          "mode": "pair",
-          "planner": "gemini-pro-orchestrator-neon",
-          "executor": "gemini-flash-worker-agy",
-          "tasks": 4,
-          "runs": 12,
-          "trials_per_task": {
-            "min": 3,
-            "median": 3,
-            "max": 3
-          },
-          "resolved_runs": 12,
-          "resolved_rate_runs": {
-            "value": 1,
-            "ci95": [
-              0.5101,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "resolved_rate_tasks": {
-            "value": 1,
-            "ci95": [
-              0.5101,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "mean_cost_usd": 0.4369,
-          "price_tables": [
-            "2026-11-29"
-          ],
-          "price_assumed": true,
-          "judged": null,
-          "date": "2026-11-29",
-          "flags": [
-            "trials",
-            "tasks",
-            "no-commit",
-            "price",
-            "judged",
-            "inferred"
-          ]
-        },
-        {
-          "ranked": true,
-          "rank": 1,
-          "coverage": "4/4",
-          "task_set": "fixtures",
-          "entry": "20261129_claude-code_claude-opus-5-5-high",
-          "path": "experiments/fixtures/20261129_claude-code_claude-opus-5-5-high",
-          "arm": "base-cc",
-          "scaffold": "claude-code",
-          "mode": "single",
-          "planner": "claude-opus-5-5 high",
-          "executor": null,
-          "tasks": 4,
-          "runs": 11,
-          "trials_per_task": {
-            "min": 2,
-            "median": 3,
-            "max": 3
-          },
-          "resolved_runs": 11,
-          "resolved_rate_runs": {
-            "value": 1,
-            "ci95": [
-              0.5101,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "resolved_rate_tasks": {
-            "value": 1,
-            "ci95": [
-              0.5101,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "mean_cost_usd": 0.3264,
-          "price_tables": [
-            "2026-11-29"
-          ],
-          "price_assumed": false,
-          "judged": null,
-          "date": "2026-11-29",
-          "flags": [
-            "trials",
-            "unequal-trials",
-            "tasks",
-            "no-commit",
-            "judged"
-          ]
-        },
-        {
-          "ranked": true,
-          "rank": 1,
-          "coverage": "4/4",
-          "task_set": "fixtures",
-          "entry": "20261129_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
-          "path": "experiments/fixtures/20261129_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
-          "arm": "skill-t3",
-          "scaffold": "t3-skill",
-          "mode": "pair",
-          "planner": "claude-opus-5-5 high",
-          "executor": "claude-sonnet-5-5 medium",
-          "tasks": 4,
-          "runs": 11,
-          "trials_per_task": {
-            "min": 2,
-            "median": 3,
-            "max": 3
-          },
-          "resolved_runs": 11,
-          "resolved_rate_runs": {
-            "value": 1,
-            "ci95": [
-              0.5101,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "resolved_rate_tasks": {
-            "value": 1,
-            "ci95": [
-              0.5101,
-              1
-            ],
-            "method": "wilson-over-tasks"
-          },
-          "mean_cost_usd": 0.509,
-          "price_tables": [
-            "2026-11-29"
-          ],
-          "price_assumed": false,
-          "judged": null,
-          "date": "2026-11-29",
-          "flags": [
-            "trials",
-            "unequal-trials",
-            "tasks",
-            "no-commit",
-            "judged",
-            "inferred"
-          ]
-        },
         {
           "ranked": true,
           "rank": 1,
@@ -7041,7 +6363,7 @@
         },
         {
           "ranked": true,
-          "rank": 5,
+          "rank": 2,
           "coverage": "4/4",
           "task_set": "fixtures",
           "entry": "20261203_pi_claude-opus-5-5-high",
@@ -7093,49 +6415,6 @@
       "comparisons": [
         {
           "suite": "fixtures",
-          "pair": "20261129_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
-          "pair_arm": "skill-t3",
-          "baseline_role": "planner alone",
-          "pair_ranked": true,
-          "pair_coverage": "4/4",
-          "wanted": "claude-opus-5-5 at high, alone, in claude-code",
-          "baseline": "20261129_claude-code_claude-opus-5-5-high",
-          "baseline_arm": "base-cc",
-          "baseline_ranked": true,
-          "baseline_coverage": "4/4",
-          "common_tasks": 4,
-          "runs_pair": 11,
-          "runs_baseline": 11,
-          "resolved_rate": {
-            "pair": 1,
-            "baseline": 1,
-            "diff": 0,
-            "ci95": [
-              -0.4899,
-              0.4899
-            ],
-            "excludes_zero": false,
-            "identical_on_every_task": true
-          },
-          "cost_usd": {
-            "pair": 0.5187,
-            "baseline": 0.3295,
-            "diff": 0.1893,
-            "ci95": [
-              0.0786,
-              0.2677
-            ],
-            "excludes_zero": true,
-            "tasks": 4
-          },
-          "judged": [],
-          "notes": [
-            "scaffolds differ: pair Claude Code + plan-execute skill (through T3), single Claude Code (through T3)",
-            "pair: executor.thinking inferred, not recorded (source in the entry's metadata.yaml)"
-          ]
-        },
-        {
-          "suite": "fixtures",
           "pair": "20261203_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
           "pair_arm": "ext-pi",
           "baseline_role": "planner alone",
@@ -7172,58 +6451,8 @@
             "tasks": 4
           },
           "judged": [],
-          "notes": []
-        },
-        {
-          "suite": "fixtures",
-          "pair": "20261129_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
-          "pair_arm": "ref-agy",
-          "baseline_role": "planner alone",
-          "pair_ranked": true,
-          "pair_coverage": "4/4",
-          "wanted": "gemini-pro-orchestrator-neon at an unrecorded level, alone, in antigravity",
-          "baseline": null,
-          "reason": "no proper baseline: the planner's thinking level is not set or not recorded, so no single-model configuration can be matched to it",
-          "near_matches_not_used": [],
           "notes": [
-            "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
-            "pair: mode inferred, not recorded (source in the entry's metadata.yaml)"
-          ]
-        },
-        {
-          "suite": "fixtures",
-          "pair": "20261129_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
-          "pair_arm": "ref-agy",
-          "baseline_role": "executor alone",
-          "pair_ranked": true,
-          "pair_coverage": "4/4",
-          "wanted": "gemini-flash-worker-agy at an unrecorded level, alone, in antigravity",
-          "baseline": null,
-          "reason": "no proper baseline: the executor's thinking level is not set or not recorded, so no single-model configuration can be matched to it",
-          "near_matches_not_used": [],
-          "notes": [
-            "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
-            "pair: mode inferred, not recorded (source in the entry's metadata.yaml)"
-          ]
-        },
-        {
-          "suite": "fixtures",
-          "pair": "20261129_t3-skill_claude-opus-5-5-high_claude-sonnet-5-5-medium",
-          "pair_arm": "skill-t3",
-          "baseline_role": "executor alone",
-          "pair_ranked": true,
-          "pair_coverage": "4/4",
-          "wanted": "claude-sonnet-5-5 at medium, alone, in claude-code",
-          "baseline": null,
-          "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in claude-code ran in this suite",
-          "near_matches_not_used": [
-            {
-              "entry": "20261129_claude-code_claude-opus-5-5-high",
-              "why": "another model (claude-opus-5-5) in the same scaffold"
-            }
-          ],
-          "notes": [
-            "pair: executor.thinking inferred, not recorded (source in the entry's metadata.yaml)"
+            "shell allowlist: on for the pair's planner, never for a single model"
           ]
         },
         {
@@ -7245,7 +6474,10 @@
   "excluded": [
     {
       "id": "swebench-pro-pilot",
-      "records": "records/swebench-pro/results.jsonl",
+      "title": "Pilot tasks outside HARD-51",
+      "records": [
+        "records/swebench-pro/results.jsonl"
+      ],
       "rows": 69,
       "run_ids": 33,
       "tasks": 3,
@@ -7266,7 +6498,10 @@
     },
     {
       "id": "fixtures-h2h",
-      "records": "records/fixtures/2026-11-29-h2h/results.jsonl",
+      "title": "Fixture arms without definitions",
+      "records": [
+        "records/fixtures/2026-11-29-h2h/results.jsonl"
+      ],
       "rows": 36,
       "run_ids": 36,
       "tasks": 4,
@@ -7276,6 +6511,40 @@
         "h2h-ref-open"
       ],
       "reason": "The h2h arms (h2h-ours-open, h2h-ref-guard, h2h-ref-open) are defined in no arms file; their meaning is inferred from each record's variant (records/README.md). Published in the records; not an entry."
+    },
+    {
+      "id": "claude-code",
+      "title": "Claude Code, with and without the plan-execute skill",
+      "records": [
+        "records/fixtures/2026-11-29/results.jsonl",
+        "records/long/results.jsonl",
+        "records/session/results.jsonl"
+      ],
+      "rows": 77,
+      "run_ids": 76,
+      "tasks": 13,
+      "arms": [
+        "base-cc",
+        "skill-t3"
+      ],
+      "reason": "Another program with a personal setup. Read these runs only inside the dated reports."
+    },
+    {
+      "id": "antigravity",
+      "title": "Antigravity (3 rows are also pilot rows)",
+      "records": [
+        "records/fixtures/2026-11-29/results.jsonl",
+        "records/swebench-pro/results.jsonl"
+      ],
+      "rows": 29,
+      "run_ids": 28,
+      "tasks": 14,
+      "arms": [
+        "ref-agy",
+        "ref-agy-high",
+        "ref-agy-neon"
+      ],
+      "reason": "Another program with a personal setup. Read these runs only inside the dated reports."
     }
   ]
 }

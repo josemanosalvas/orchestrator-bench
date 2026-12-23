@@ -33,6 +33,8 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 No shared judged sets.
 
+- shell allowlist: on for the pair's planner, never for a single model
+
 ### Against the executor alone
 
 | 44 shared tasks | Pair | [Baseline](../20261210_pi_claude-opus-5-5-high/README.md) | Difference [95%] |
@@ -43,6 +45,7 @@ No shared judged sets.
 
 No shared judged sets.
 
+- shell allowlist: on for the pair's planner, never for a single model
 - baseline: only the 220 runs of base-pi-r2, of the entry's 264, from the pair's planned run (swe-rebench-r2)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

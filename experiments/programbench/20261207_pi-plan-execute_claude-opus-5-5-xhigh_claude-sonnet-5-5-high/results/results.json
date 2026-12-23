@@ -198,9 +198,7 @@
         "tasks": 3
       },
       "judged": [],
-      "notes": [
-        "bash guard: pair off, single allowlist"
-      ]
+      "notes": []
     },
     {
       "suite": "programbench",
@@ -240,9 +238,7 @@
         "tasks": 3
       },
       "judged": [],
-      "notes": [
-        "bash guard: pair off, single allowlist"
-      ]
+      "notes": []
     }
   ]
 }

@@ -21,7 +21,7 @@ leaderboard:
   coverage: "3/3"
   ranked: true
   rank: 1
-  ranked_configurations: 5
+  ranked_configurations: 3
   rule: "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked."
 configuration:
   arm: ext-pi-opus-sonnet-high

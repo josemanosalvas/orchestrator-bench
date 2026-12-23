@@ -270,7 +270,12 @@
     const role = OB.ROLES.find((r) => r.value === vs)?.role;
     return suite.comparisons
       .filter((c) => c.baseline && (!role || c.baseline_role === role))
-      .map((c) => ({ c, pair: OB.entry(suite, c.pair), baseline: OB.entry(suite, c.baseline), counted: c.pair_ranked }))
+      .map((c) => ({
+        c,
+        pair: OB.entry(suite, c.pair),
+        baseline: OB.entry(suite, c.baseline),
+        counted: c.pair_ranked && c.baseline_ranked,
+      }))
       .sort((a, b) => Number(b.counted) - Number(a.counted));
   };
 

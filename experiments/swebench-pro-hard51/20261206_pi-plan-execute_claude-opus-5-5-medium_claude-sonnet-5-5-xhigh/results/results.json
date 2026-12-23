@@ -220,6 +220,7 @@
       },
       "judged": [],
       "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
         "harness checkout with uncommitted changes: pair 80% of runs, single 53%"
       ]
     },
@@ -261,7 +262,9 @@
         "tasks": 5
       },
       "judged": [],
-      "notes": []
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ]
     }
   ]
 }

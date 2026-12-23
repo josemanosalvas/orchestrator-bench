@@ -32,6 +32,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 No shared judged sets.
 
+- shell allowlist: on for the pair's planner, never for a single model
 - baseline: only the 34 runs of base-pi-fable-medium, of the entry's 118, from outside any planned run, as the pair is
 
 ### Against the executor alone

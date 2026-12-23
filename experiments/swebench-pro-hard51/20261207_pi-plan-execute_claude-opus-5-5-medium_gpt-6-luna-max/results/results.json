@@ -235,6 +235,7 @@
       },
       "judged": [],
       "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
         "harness checkout with uncommitted changes: pair 100% of runs, single 53%",
         "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
       ]
@@ -278,6 +279,7 @@
       },
       "judged": [],
       "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
         "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
       ]
     }

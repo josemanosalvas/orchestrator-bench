@@ -2,15 +2,13 @@
 
 Pi, plan-execute extension loaded with its loop off · [`base-pi-terra`](../../../harness/swebench/arms.json) · single
 
-- Bash guard: allowlist.
-
 ## Results
 
 - Coverage: 6/51 tasks, 1 trial per task.
 - Resolved: 5 of 6 runs, 83.3% [43.6, 97.0] (95% interval).
 - Mean cost per run: $0.054.
 - Time per run: median 134.6 s, mean 380.7 s.
-- Leaderboard: unranked (task set E). Compare only within this task set.
+- Leaderboard: unranked (task set C). Compare only within this task set.
 
 ## Limitations
 

@@ -380,7 +380,9 @@
         "tasks": 17
       },
       "judged": [],
-      "notes": []
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ]
     },
     {
       "suite": "swe-rebench-hard17",

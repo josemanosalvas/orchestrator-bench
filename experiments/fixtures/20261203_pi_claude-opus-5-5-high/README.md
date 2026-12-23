@@ -2,15 +2,13 @@
 
 Pi, plan-execute extension loaded with its loop off · [`base-pi`](../../../harness/config/arms.json) · single
 
-- Bash guard: allowlist.
-
 ## Results
 
 - Coverage: 4/4 tasks, 3 trials per task.
 - Resolved: 11 of 12 runs, 91.7% [75.0, 100.0] (95% interval).
 - Mean cost per run: $0.141.
 - Time per run: median 34.4 s, mean 46.5 s.
-- Leaderboard: ranked 5 of 5 by task-average resolution rate.
+- Leaderboard: ranked 2 of 2 by task-average resolution rate.
 - Runs of a superseded version left out: 12.
 
 ## Limitations

@@ -2,8 +2,6 @@
 
 Pi, plan-execute extension loaded with its loop off · [`base-pi-sonnet-high`](../../../harness/swebench/arms.json) · single
 
-- Bash guard: allowlist.
-
 ## Results
 
 - Coverage: 6/6 tasks, 4 trials per task.
@@ -11,7 +9,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-sonnet-high`](.
 - Mean cost per run: $0.244.
 - Time per run: median 208.6 s, mean 259 s.
 - Judged: 18 sets (long-vague-session/r1).
-- Leaderboard: ranked 1 of 6 by task-average resolution rate.
+- Leaderboard: ranked 1 of 4 by task-average resolution rate.
 
 ## Limitations
 

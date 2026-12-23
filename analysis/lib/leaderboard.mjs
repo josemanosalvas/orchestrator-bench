@@ -20,8 +20,16 @@ import {
   taskOf,
 } from './selection.mjs';
 import { BOOTSTRAP_B, BOOTSTRAP_SEED, round } from './stats.mjs';
-import { buildModel, FEW_JUDGED_SETS, MIN_TRIALS, SMALL_TASKS, pct, signed } from './model.mjs';
-export { buildModel, FEW_JUDGED_SETS, MIN_TRIALS, SMALL_TASKS, harnessVersions, pickBaseline } from './model.mjs';
+import { buildModel, FEW_JUDGED_SETS, isHeadline, MIN_TRIALS, SMALL_TASKS, pct, signed } from './model.mjs';
+export {
+  buildModel,
+  FEW_JUDGED_SETS,
+  isHeadline,
+  MIN_TRIALS,
+  SMALL_TASKS,
+  harnessVersions,
+  pickBaseline,
+} from './model.mjs';
 import { toYaml } from './yaml.mjs';
 
 export const GENERATOR = 'analysis/scripts/build-leaderboard.mjs';
@@ -322,7 +330,7 @@ function entryReadme(s, e) {
       `- Scout phase first: \`${c.scout.model}\`, thinking ${c.scout.thinking}, at most ${c.scout.timeout_sec} s.`,
     );
   if (c.session) L.push(`- Session kind: ${c.session.kind}; scripted user: ${c.session.user}.`);
-  if (c.bash_guard) L.push(`- Bash guard: ${c.bash_guard}.`);
+  if (c.bash_guard && c.executor) L.push(`- Bash guard: ${c.bash_guard}.`);
   if (c.review) L.push(`- Planner review: ${c.review}.`);
   if (c.inferred.length)
     L.push(`- Inferred from usage: ${c.inferred.map((i) => i.field).join(', ')}. See [sources](metadata.yaml).`);
@@ -520,7 +528,9 @@ function setAsideText(s) {
       onSubsets.set(k, (onSubsets.get(k) ?? 0) + 1);
     }
   }
+  const outside = s.sel.outside;
   const parts = [
+    outside ? `${plural(outside, 'row')} of other programs or tasks ([list](#not-in-the-leaderboard))` : null,
     c.regrade_rows
       ? `${c.regrade_rows} earlier grade${c.regrade_rows === 1 ? '' : 's'} of the same patch${c.regrade_rows_with_another_void_verdict ? ` (the re-grade changed ${c.regrade_rows_with_another_void_verdict} void decisions)` : ''}`
       : null,
@@ -684,8 +694,8 @@ function leaderboardMd(model) {
   L.push('');
   L.push('## Not in the leaderboard', '');
   for (const x of model.excluded) {
-    const reason = x.id === 'swebench-pro-pilot' ? 'Pilot tasks outside HARD-51' : 'Fixture arms without definitions';
-    L.push(`- [${reason}](../${x.records}): ${x.rows} rows, ${x.run_ids} run IDs, ${x.tasks} tasks.`);
+    const files = x.records.map((f) => `[${f.split('/').slice(1, -1).join('/')}](../${f})`).join(', ');
+    L.push(`- ${x.title}: ${x.rows} rows, ${x.run_ids} run IDs, ${x.tasks} tasks (${files}).`);
   }
   L.push('', '## Flags', '');
   L.push(
@@ -697,7 +707,7 @@ function leaderboardMd(model) {
   L.push(
     '- `dirty N%` gives the share of runs with uncommitted harness changes. `runs no commit` counts missing revisions.',
   );
-  L.push('- `price assumed` uses rates from another model. Antigravity also omits cache writes.');
+  L.push('- `price assumed` uses rates from another model.');
   L.push(`- Judging flags mark missing scores or fewer than ${FEW_JUDGED_SETS} judged sets.`);
   L.push(
     '- `model/level mismatch` marks a difference from the arm definition. `inferred field` marks a missing setting recovered from records.',
@@ -729,8 +739,8 @@ function experimentsReadme(model) {
 
 // --- the README's results block ----------------------------------------------
 // README.md is written by hand except for the text between two comments. The
-// block counts the pair-versus-single comparisons of every pair that completed
-// all the tasks of its suite, first in words and last as a table, with the
+// block counts the pair-versus-single comparisons in which both sides completed
+// all the tasks of the suite, first in words and last as a table, with the
 // ranked table of the main suite between them. docs/leaderboard.md has
 // everything else.
 
@@ -777,11 +787,11 @@ export function readmeBlock(model) {
   return L.join('\n');
 }
 
-/** Counts over the comparisons of full-coverage pairs with a matching baseline: `words` says them in sentences, `table` as a table. */
+/** Counts over the headline comparisons (isHeadline): `words` says them in sentences, `table` as a table. */
 function readmeSummary(all) {
-  const matched = all.filter(({ c }) => c.pair_ranked && c.baseline);
+  const matched = all.filter(({ c }) => isHeadline(c));
   const words = [
-    `Across suites, ${plural(matched.length, 'comparison')} matched full-coverage pairs to single models. Resolution counts require a 95% interval excluding zero, and judge counts one excluding 50%.`,
+    `In ${plural(matched.length, 'comparison')} across suites, the pair and the single model both ran every task. Resolution counts require a 95% interval excluding zero, and judge counts one excluding 50%.`,
     '',
   ];
   const table = [
@@ -814,7 +824,7 @@ function readmeSummary(all) {
 
 /** The counts over the comparisons the README leaves out (partial coverage, post-hoc subsets, no baseline), written above the table of docs/leaderboard.md. */
 function outsideSummary(all) {
-  const partial = all.filter((x) => !x.c.pair_ranked && !x.s.suite.posthoc);
+  const partial = all.filter((x) => !x.s.suite.posthoc && (!x.c.pair_ranked || (x.c.baseline && !isHeadline(x.c))));
   const partialMatched = partial.filter((x) => x.c.baseline);
   const partialEx = partialMatched.filter((x) => x.c.resolved_rate.excludes_zero);
   const posthoc = all.filter((x) => x.s.suite.posthoc);

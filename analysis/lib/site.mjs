@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { buildModel, leaderboardJson } from './leaderboard.mjs';
+import { buildModel, isHeadline, leaderboardJson } from './leaderboard.mjs';
 import { loadJudging } from './judged.mjs';
 import { COUNCIL, promptStudy } from './prompt-study.mjs';
 import { batchesOf } from './ranking.mjs';
@@ -210,7 +210,7 @@ const role = (r) => (r ? { provider: r.provider ?? null, model: r.model, thinkin
 /** What the pair-versus-single comparisons show, counted the way the README's results block counts them. */
 export function comparisonSummary(suites) {
   const all = suites.flatMap((s) => s.comparisons);
-  const matched = all.filter((c) => c.pair_ranked && c.baseline);
+  const matched = all.filter(isHeadline);
   const of = (r) => matched.filter((c) => c.baseline_role === r);
   const one = (r) => {
     const rows = of(r);
@@ -243,7 +243,8 @@ export function comparisonSummary(suites) {
     };
   };
   return {
-    scope: 'pairs that completed every task of their suite, against a single-model configuration that matches exactly',
+    scope:
+      'a pair against a single-model configuration that matches exactly, where both completed every task of their suite',
     comparisons: matched.length,
     all_comparisons: all.length,
     without_baseline: all.filter((c) => !c.baseline).length,
@@ -252,7 +253,6 @@ export function comparisonSummary(suites) {
       .filter((s) => s.posthoc_subset_of)
       .flatMap((s) => s.comparisons)
       .filter((c) => c.baseline).length,
-    posthoc_or_partial_baseline: matched.filter((c) => c.posthoc || !c.baseline_ranked).length,
     planner_alone: one('planner alone'),
     executor_alone: one('executor alone'),
   };

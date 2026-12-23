@@ -32,6 +32,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 No shared judged sets.
 
+- shell allowlist: on for the pair's planner, never for a single model
 - single ran only the tasks on which base-pi-fable-medium did not resolve its run 1
 - pair ran only the tasks on which ext-pi-fable-medium-sonnet-high did not resolve its run 1
 
