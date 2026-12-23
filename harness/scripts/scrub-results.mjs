@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Prepare a results file for publication.
-//   node scripts/scrub-results.mjs <results.jsonl> --out <published.jsonl>
+//   node harness/scripts/scrub-results.mjs <results.jsonl> --out <published.jsonl>
 //
 // 1. Drops the fields listed in DROP from every record.
 // 2. Checks every remaining key and string value for anything that identifies

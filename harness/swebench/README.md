@@ -4,11 +4,11 @@
 
 Install Docker and clone [SWE-bench Pro V2](https://github.com/scaleapi/SWE-bench_Pro-os/tree/main/v2) outside this repository. Set `PLAN_EXECUTE_SBP_ROOT` to the checkout or use `~/.cache/sbp/SWE-bench_Pro-os`. For [SWE-rebench](../../docs/guides/tasks.md#swe-rebench-tasks), use the converted export instead.
 
-From `harness/`, verify the reference and empty patches before running Pi.
+Verify the reference and empty patches before running Pi.
 
 ```sh
-node swebench/sbp.mjs gate --set pilot-1     # reference patch resolves, empty patch does not
-node swebench/sbp.mjs run-pi --arm ext-pi --task <id> --run-id <id>
+node harness/swebench/sbp.mjs gate --set pilot-1     # reference patch resolves, empty patch does not
+node harness/swebench/sbp.mjs run-pi --arm ext-pi --task <id> --run-id <id>
 ```
 
 For [T3](../../docs/guides/t3-runs.md), run `sbp.mjs install-sbx` once so child threads can find `sbx`. Replace the fixture commands with `sbp.mjs prepare` and `sbp.mjs collect-t3`.

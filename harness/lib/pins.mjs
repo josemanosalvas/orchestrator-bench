@@ -64,9 +64,9 @@ export function publishedRecords(resultsDir = RECORDS_DIR) {
 
 /** Everything wrong with the stimuli manifest, as messages ([] when every fixture file matches). */
 export function stimulusProblems({ pinned = readStimuliManifest(), actual = stimulusHashes() } = {}) {
-  if (!pinned) return [`${relative(BENCH_ROOT, STIMULI_FILE)} is missing; record it with \`node scripts/pin-stimuli.mjs --update\`.`];
+  if (!pinned) return [`${relative(BENCH_ROOT, STIMULI_FILE)} is missing; record it with \`node harness/scripts/pin-stimuli.mjs --update\`.`];
   const diff = diffHashes(pinned, actual);
   return diff.length
-    ? [`fixture files differ from the stimuli the results in records/fixtures/2026-11-29/ were measured on (${diff.join('; ')}). Editing a fixture's project, prompt, hidden tests, grader, setup, tool or solutions invalidates the published results: restore the files. Only for a deliberate change, with the results to be re-run, record it with \`node scripts/pin-stimuli.mjs --update\`.`]
+    ? [`fixture files differ from the stimuli the results in records/fixtures/2026-11-29/ were measured on (${diff.join('; ')}). Editing a fixture's project, prompt, hidden tests, grader, setup, tool or solutions invalidates the published results: restore the files. Only for a deliberate change, with the results to be re-run, record it with \`node harness/scripts/pin-stimuli.mjs --update\`.`]
     : [];
 }

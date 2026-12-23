@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Create a fresh run directory for one cell and print its paths as JSON.
-//   node scripts/setup-run.mjs --fixture <id> --run-id <id> [--arm <arm>] [--arms-file <arms.json>] [--force]
+//   node harness/scripts/setup-run.mjs --fixture <id> --run-id <id> [--arm <arm>] [--arms-file <arms.json>] [--force]
 import { setupRun } from '../lib/setup.mjs';
 import { loadArms, composeMessage } from '../lib/arms.mjs';
 import { loadFixture } from '../lib/fixtures.mjs';

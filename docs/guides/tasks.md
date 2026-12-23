@@ -35,15 +35,14 @@ Install Harbor (`pipx install harbor`, tested with 0.28.0) and Docker. The downl
 
 ```sh
 harbor download "swe-rebench/swe-rebench-leaderboard@sha256:c90d7716b4ab56bd545dd31af46a808ff3ce44c0537fba041524c5dad353a159" -o ~/.cache/sbp/harbor
-cd harness
-node swebench/rebench.mjs --src ~/.cache/sbp/harbor/swe-rebench-leaderboard --out ~/.cache/sbp/swe-rebench --set swe-rebench --build
-PLAN_EXECUTE_SBP_ROOT=~/.cache/sbp/swe-rebench node swebench/sbp.mjs gate --set swe-rebench
+node harness/swebench/rebench.mjs --src ~/.cache/sbp/harbor/swe-rebench-leaderboard --out ~/.cache/sbp/swe-rebench --set swe-rebench --build
+PLAN_EXECUTE_SBP_ROOT=~/.cache/sbp/swe-rebench node harness/swebench/sbp.mjs gate --set swe-rebench
 ```
 
 Use the same `PLAN_EXECUTE_SBP_ROOT` for runs and write the records to `reb-results.jsonl`. The publisher assigns the suite by results file name, and `sbp.mjs` writes `sbp-results.jsonl` unless `--out` names another file.
 
 ```sh
-PLAN_EXECUTE_SBP_ROOT=~/.cache/sbp/swe-rebench node swebench/sbp.mjs run-pi --arm <pi arm> --task <id> --run-id sbp-reb-<name> --out "$PLAN_EXECUTE_EVALS_HOME/reb-results.jsonl"
+PLAN_EXECUTE_SBP_ROOT=~/.cache/sbp/swe-rebench node harness/swebench/sbp.mjs run-pi --arm <pi arm> --task <id> --run-id sbp-reb-<name> --out "$PLAN_EXECUTE_EVALS_HOME/reb-results.jsonl"
 ```
 
 To compare configurations at about a third of the cost, run the [14 tasks whose outcome varies](../../tasks/sets/swe-rebench-varying14.json), baselines included. These results are [not ranked](../../records/SELECTION.md#tasks-whose-outcome-varies).

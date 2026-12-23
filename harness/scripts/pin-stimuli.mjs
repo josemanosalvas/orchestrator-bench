@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Check or record the hashes of the benchmark stimuli the published results were measured on.
-//   node scripts/pin-stimuli.mjs --check     exit 1 and name every changed, added or removed fixture file
-//   node scripts/pin-stimuli.mjs --update    rewrite records/fixtures/2026-11-29/stimuli.sha256 from the fixtures on disk
+//   node harness/scripts/pin-stimuli.mjs --check     exit 1 and name every changed, added or removed fixture file
+//   node harness/scripts/pin-stimuli.mjs --update    rewrite records/fixtures/2026-11-29/stimuli.sha256 from the fixtures on disk
 //
 // Every file under fixtures/ counts (project, prompt, hidden tests, grader, setup hook,
 // tool, solutions, fixture.json). Changing any of them

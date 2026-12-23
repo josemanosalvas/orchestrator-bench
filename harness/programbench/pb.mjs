@@ -3,21 +3,21 @@
 // documentation, working on the host with the task's container behind `sbx`,
 // and the benchmark's own grader scores the submission.
 //
-//   node programbench/pb.mjs run-pi --arm <pi arm> --task <id> --run-id <id>
+//   node harness/programbench/pb.mjs run-pi --arm <pi arm> --task <id> --run-id <id>
 //        [--rep <n>] [--faux <script.json>] [--faux-scout <script.json>] [--timeout <sec>] [--cpus <n>] [--memory-gb <n>]
 //        [--eval-cpus <n>] [--out <file>] [--keep] [--force] [--pi <binary>] [--uvx <binary>]
 //   Arms: config/arms.json plus programbench/arms.json (another file with --arms-file).
 //   An arm with a `scout` block runs in two phases (scout.mjs): the scout's model writes notes on the
 //   reference first, then the arm's model does the task with the notes in the workspace. When the scout
 //   leaves the workspace unusable the arm's model does not start, and the record has no score.
-//   node programbench/pb.mjs grade --task <id> --submission <submission.tar.gz> --dir <directory> [--eval-cpus <n>]
+//   node harness/programbench/pb.mjs grade --task <id> --submission <submission.tar.gz> --dir <directory> [--eval-cpus <n>]
 //        grade any submission (a published one checks the grader on this machine); prints the score
-//   node programbench/pb.mjs regrade --run-id <id> [--eval-cpus <n>]
+//   node harness/programbench/pb.mjs regrade --run-id <id> [--eval-cpus <n>]
 //        grade the saved submission again (prints the score; appends nothing)
-//   node programbench/pb.mjs rerule [--run-id <id>] [--out <file>]
+//   node harness/programbench/pb.mjs rerule [--run-id <id>] [--out <file>]
 //        re-derive the rules and void reason of runs from their saved Pi sessions with the current
 //        classifier; appends a superseding record for each run whose rules change
-//   node programbench/pb.mjs prompt
+//   node harness/programbench/pb.mjs prompt
 //        print the task text every arm gets
 //
 // The checkouts of ProgramBench and mini-swe-agent are in $PLAN_EXECUTE_PB_HOME (default ~/.cache/pb).
