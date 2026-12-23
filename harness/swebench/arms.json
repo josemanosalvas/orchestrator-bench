@@ -964,6 +964,982 @@
       "setup": "base-pi with Opus 5.6 as the only model, at high reasoning.",
       "plannerThinking": "high",
       "note": "Copy of base-pi-opus56-high for the 5-trial SWE-rebench run of issue #30 (josemanosalvas/orchestrator-bench), extension c8260c5; a separate id so its rows do not join the base-pi-opus56-high rows of issue #26, which ran on another machine with extension e246eb3."
+    },
+    {
+      "id": "ext-pi-opus56-low-sonnet56-low-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "low",
+      "executorThinking": "low",
+      "note": "Opus 5.6 low plans, Sonnet 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-low-sonnet56-medium-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "low",
+      "executorThinking": "medium",
+      "note": "Opus 5.6 low plans, Sonnet 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-low-sonnet56-high-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "low",
+      "executorThinking": "high",
+      "note": "Opus 5.6 low plans, Sonnet 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-low-sonnet56-xhigh-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "low",
+      "executorThinking": "xhigh",
+      "note": "Opus 5.6 low plans, Sonnet 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-medium-sonnet56-low-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "low",
+      "note": "Opus 5.6 medium plans, Sonnet 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-medium-sonnet56-medium-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "medium",
+      "note": "Opus 5.6 medium plans, Sonnet 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-medium-sonnet56-high-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "high",
+      "note": "Opus 5.6 medium plans, Sonnet 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-medium-sonnet56-xhigh-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "xhigh",
+      "note": "Opus 5.6 medium plans, Sonnet 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-high-sonnet56-low-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "low",
+      "note": "Opus 5.6 high plans, Sonnet 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-high-sonnet56-medium-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "medium",
+      "note": "Opus 5.6 high plans, Sonnet 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-high-sonnet56-high-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "high",
+      "note": "Opus 5.6 high plans, Sonnet 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-high-sonnet56-xhigh-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "xhigh",
+      "note": "Opus 5.6 high plans, Sonnet 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-xhigh-sonnet56-low-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "xhigh",
+      "executorThinking": "low",
+      "note": "Opus 5.6 xhigh plans, Sonnet 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-xhigh-sonnet56-medium-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "xhigh",
+      "executorThinking": "medium",
+      "note": "Opus 5.6 xhigh plans, Sonnet 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-xhigh-sonnet56-high-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "xhigh",
+      "executorThinking": "high",
+      "note": "Opus 5.6 xhigh plans, Sonnet 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-xhigh-sonnet56-xhigh-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "xhigh",
+      "executorThinking": "xhigh",
+      "note": "Opus 5.6 xhigh plans, Sonnet 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-low-opus56-low-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "low",
+      "executorThinking": "low",
+      "note": "Opus 5.6 low plans, Opus 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-low-opus56-medium-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "low",
+      "executorThinking": "medium",
+      "note": "Opus 5.6 low plans, Opus 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-low-opus56-high-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "low",
+      "executorThinking": "high",
+      "note": "Opus 5.6 low plans, Opus 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-low-opus56-xhigh-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "low",
+      "executorThinking": "xhigh",
+      "note": "Opus 5.6 low plans, Opus 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-medium-opus56-low-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "low",
+      "note": "Opus 5.6 medium plans, Opus 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-medium-opus56-medium-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "medium",
+      "note": "Opus 5.6 medium plans, Opus 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-medium-opus56-high-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "high",
+      "note": "Opus 5.6 medium plans, Opus 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-medium-opus56-xhigh-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "xhigh",
+      "note": "Opus 5.6 medium plans, Opus 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-high-opus56-low-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "low",
+      "note": "Opus 5.6 high plans, Opus 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-high-opus56-medium-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "medium",
+      "note": "Opus 5.6 high plans, Opus 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-high-opus56-high-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "high",
+      "note": "Opus 5.6 high plans, Opus 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-high-opus56-xhigh-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "xhigh",
+      "note": "Opus 5.6 high plans, Opus 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-xhigh-opus56-low-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "xhigh",
+      "executorThinking": "low",
+      "note": "Opus 5.6 xhigh plans, Opus 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-xhigh-opus56-medium-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "xhigh",
+      "executorThinking": "medium",
+      "note": "Opus 5.6 xhigh plans, Opus 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-xhigh-opus56-high-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "xhigh",
+      "executorThinking": "high",
+      "note": "Opus 5.6 xhigh plans, Opus 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "ext-pi-opus56-xhigh-opus56-xhigh-g",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "xhigh",
+      "executorThinking": "xhigh",
+      "note": "Opus 5.6 xhigh plans, Opus 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "base-pi-opus56-low-g",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Opus 5.6 as the only model, at low reasoning.",
+      "plannerThinking": "low",
+      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "base-pi-opus56-medium-g",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Opus 5.6 as the only model, at medium reasoning.",
+      "plannerThinking": "medium",
+      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "base-pi-opus56-high-g",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Opus 5.6 as the only model, at high reasoning.",
+      "plannerThinking": "high",
+      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "base-pi-opus56-xhigh-g",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Opus 5.6 as the only model, at xhigh reasoning.",
+      "plannerThinking": "xhigh",
+      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "base-pi-sonnet56-low-g",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Sonnet 5.6 as the only model, at low reasoning.",
+      "plannerThinking": "low",
+      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "base-pi-sonnet56-medium-g",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Sonnet 5.6 as the only model, at medium reasoning.",
+      "plannerThinking": "medium",
+      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "base-pi-sonnet56-high-g",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Sonnet 5.6 as the only model, at high reasoning.",
+      "plannerThinking": "high",
+      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "base-pi-sonnet56-xhigh-g",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Sonnet 5.6 as the only model, at xhigh reasoning.",
+      "plannerThinking": "xhigh",
+      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
     }
   ],
   "t3": {

@@ -20,6 +20,8 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 [Issue #30](https://github.com/josemanosalvas/orchestrator-bench/issues/30) registered `swe-rebench-opus56-sonnet56` on December 22, 2026 at 20:05 UTC. It specifies five trials on all 44 tasks for `ext-pi-opus56-high-sonnet56-medium`, `ext-pi-opus56-high-sonnet56-high`, `base-pi-sonnet56-medium` and `base-pi-sonnet56-high`. A [comment of December 23 at 09:17 UTC](https://github.com/josemanosalvas/orchestrator-bench/issues/30#issuecomment-7986916967) added `base-pi-opus56-high-r2`, before any counted run. The plan counts from that time.
 
+[Issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) registered `swe-rebench-opus56-grid` on December 23, 2026 at 11:16 UTC. It specifies two trials on all 44 tasks for 40 arms: Opus 5.6 planning at `low`, `medium`, `high` and `xhigh` for Sonnet 5.6 and for Opus 5.6 at the same four levels (`ext-pi-opus56-<P>-sonnet56-<E>-g` and `ext-pi-opus56-<P>-opus56-<E>-g`, 16 pairs each), and each model alone at each level (`base-pi-opus56-<L>-g`, `base-pi-sonnet56-<L>-g`). The issue fixes the order of the runs and the comparisons.
+
 ### Tasks whose outcome varies
 
 The [14-task subset](../tasks/sets/swe-rebench-varying14.json) holds the tasks that the counted `swe-rebench-r2` trials resolved at least once and failed at least once. They resolved 20 of the other 30 tasks every time and 10 never. [Issue #12](https://github.com/josemanosalvas/orchestrator-bench/issues/12) fixed this rule before the per-task results were published.

@@ -105,6 +105,20 @@ export const PLANNED_RUNS = [
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/30',
     description: 'Opus 5.6 (high) planning with Sonnet 5.6 (medium and high) executing, Sonnet 5.6 alone at both levels and Opus 5.6 (high) alone, 5 trials on each of the 44 tasks',
   },
+  {
+    id: 'swe-rebench-opus56-grid', suite: 'swe-rebench',
+    // 32 pairs: Opus 5.6 planning at four levels for Sonnet 5.6 and for Opus 5.6 at four levels; then each model alone at each level.
+    arms: [
+      'ext-pi-opus56-low-sonnet56-low-g', 'ext-pi-opus56-low-sonnet56-medium-g', 'ext-pi-opus56-low-sonnet56-high-g', 'ext-pi-opus56-low-sonnet56-xhigh-g', 'ext-pi-opus56-medium-sonnet56-low-g', 'ext-pi-opus56-medium-sonnet56-medium-g', 'ext-pi-opus56-medium-sonnet56-high-g', 'ext-pi-opus56-medium-sonnet56-xhigh-g',
+      'ext-pi-opus56-high-sonnet56-low-g', 'ext-pi-opus56-high-sonnet56-medium-g', 'ext-pi-opus56-high-sonnet56-high-g', 'ext-pi-opus56-high-sonnet56-xhigh-g', 'ext-pi-opus56-xhigh-sonnet56-low-g', 'ext-pi-opus56-xhigh-sonnet56-medium-g', 'ext-pi-opus56-xhigh-sonnet56-high-g', 'ext-pi-opus56-xhigh-sonnet56-xhigh-g',
+      'ext-pi-opus56-low-opus56-low-g', 'ext-pi-opus56-low-opus56-medium-g', 'ext-pi-opus56-low-opus56-high-g', 'ext-pi-opus56-low-opus56-xhigh-g', 'ext-pi-opus56-medium-opus56-low-g', 'ext-pi-opus56-medium-opus56-medium-g', 'ext-pi-opus56-medium-opus56-high-g', 'ext-pi-opus56-medium-opus56-xhigh-g',
+      'ext-pi-opus56-high-opus56-low-g', 'ext-pi-opus56-high-opus56-medium-g', 'ext-pi-opus56-high-opus56-high-g', 'ext-pi-opus56-high-opus56-xhigh-g', 'ext-pi-opus56-xhigh-opus56-low-g', 'ext-pi-opus56-xhigh-opus56-medium-g', 'ext-pi-opus56-xhigh-opus56-high-g', 'ext-pi-opus56-xhigh-opus56-xhigh-g',
+      'base-pi-opus56-low-g', 'base-pi-opus56-medium-g', 'base-pi-opus56-high-g', 'base-pi-opus56-xhigh-g', 'base-pi-sonnet56-low-g', 'base-pi-sonnet56-medium-g', 'base-pi-sonnet56-high-g', 'base-pi-sonnet56-xhigh-g',
+    ],
+    trials: 2, fixedAt: '2026-12-23T11:16:10Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/34',
+    description: 'Opus 5.6 planning at low, medium, high and xhigh with Sonnet 5.6 and with Opus 5.6 executing at the same four levels, and both models alone at each level, 2 trials on each of the 44 tasks',
+  },
 ];
 /** The planned run an arm belongs to, or null. */
 export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;
