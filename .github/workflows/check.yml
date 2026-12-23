@@ -15,7 +15,7 @@ env:
   # The commit of the extension under test (pi-orchestrator-mode) that the
   # second job checks out. To change it, follow CONTRIBUTING.md, "Updating the
   # pinned extension commit".
-  EXTENSION_COMMIT: c8260c538b9f9a17b7bf0ff2c4932c3d93254b5b
+  EXTENSION_COMMIT: 37b14ef674ab4097395ce799070de183e6bf632c
 
 jobs:
   check:
