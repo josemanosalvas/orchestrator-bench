@@ -1,4 +1,5 @@
-"""Build the inline prompt for one judgement: rubric and set in one message, no file to read."""
+"""Build the inline prompt for one judgement: rubric and set in one message, no file to read.
+The rubric is the panel's own. To print one prompt: PYTHONPATH=<panel directory> python3 inline.py <set> <order>"""
 import json, sys
 from rubric import HEAD
 PRE='''You are one reviewer on a blind code-review panel. Everything you need is in this message. Do not use any tool: read no files, run no commands, search nothing, use no web access, save no notes or memories and start no subagents. A reply that used any tool call is discarded.
