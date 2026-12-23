@@ -29,7 +29,7 @@ import { graderDidNotRun, replayPatch } from './replay.mjs';
 import { LOCATION_SENTENCE, USER_MODES, buildSessionRecord, loadSession, nextUserMessage, readChecks, snapshotTree } from './session.mjs';
 import { loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
 import { runVersions } from './versions.mjs';
-import { setupTask, teardownTask } from './workspace.mjs';
+import { releaseWorkTree, setupTask, teardownTask } from './workspace.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const a = parseArgs(rest, { keep: 'bool', force: 'bool' });
@@ -75,6 +75,7 @@ const said = [];
 const next = (turns) => {
   if (turns.length) {
     const t = turns.at(-1);
+    releaseWorkTree(manifest, { log });
     const snap = snapshotTree(manifest, `turn-${turns.length}`);
     Object.assign(said.at(-1), { tree: snap.tree, snapshot: snap });
     log(`${runId}: turn ${turns.length} (${t.id}) ${t.exit} in ${Math.round((Date.parse(t.ended_at) - Date.parse(t.started_at)) / 1000)}s; tree +${snap.stats.added} -${snap.stats.removed} in ${snap.stats.files} file(s)`);
@@ -94,6 +95,7 @@ const s = await runPiTurnSession({
 
 // A turn that timed out or failed was not snapshotted by `next`: take the tree as it stands.
 const turns = s.run.turns.map((t, i) => ({ ...t, ...said[i] }));
+if (turns.some((t) => !t.snapshot)) releaseWorkTree(manifest, { stop: true, log });
 for (const [i, t] of turns.entries()) if (!t.snapshot) t.snapshot = snapshotTree(manifest, `turn-${i + 1}`);
 teardownTask({ manifest, keepRunDir: a.keep });
 

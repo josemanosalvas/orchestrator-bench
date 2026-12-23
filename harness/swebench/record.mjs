@@ -74,7 +74,7 @@ export function buildRecord({ manifest, task, sbpCommit, armDef, rep = 1, timing
     resolved: replay.resolved && !why,
     void: why,
     replay: { reward: replay.reward, apply: replay.apply, verifier_exit: replay.verifier_exit, duration_ms: replay.duration_ms, timed_out: replay.timed_out, tests: replay.tests ?? null },
-    patch: { files: patchStats.files.length, added: patchStats.added, removed: patchStats.removed, bytes: patchStats.bytes, sha256: patchStats.sha256, commits_added: patchStats.commits_added },
+    patch: { files: patchStats.files.length, added: patchStats.added, removed: patchStats.removed, bytes: patchStats.bytes, sha256: patchStats.sha256, commits_added: patchStats.commits_added, ...(patchStats.core_dumps_left_out ? { core_dumps_left_out: patchStats.core_dumps_left_out } : {}) },
     base_dirty: manifest.baseDirty ?? null,
     rules,
     usage: usageSummary(usage),
