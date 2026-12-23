@@ -1,0 +1,9 @@
+line-length = 120
+# Fixtures are pinned byte for byte. Published records store each rubric's SHA-256.
+extend-exclude = ["tasks", "analysis/judging/*/rubric.py"]
+
+[lint]
+select = ["F"]
+
+[format]
+quote-style = "preserve"
