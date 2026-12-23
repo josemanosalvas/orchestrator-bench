@@ -885,7 +885,7 @@
       ],
       "plannerThinking": "high",
       "executorThinking": "medium",
-      "note": "Prompt version 3: the planner and executor prompts of extension c8260c5, which differ from those of e246eb3 that the version 2 pairs of issue #2 ran."
+      "note": "Prompt version 3: the planner and executor prompts of extension c8260c5, which differ from those of e246eb3 that the version 2 pairs of issue #2 ran. The runs of issue #30 made from db79cff record the label 2, which that commit carried; they ran the same c8260c5 prompts, as the prompt hashes in their records show, and count like the others."
     },
     {
       "id": "ext-pi-opus56-high-sonnet56-high",
@@ -911,7 +911,7 @@
       ],
       "plannerThinking": "high",
       "executorThinking": "high",
-      "note": "Prompt version 3: the planner and executor prompts of extension c8260c5, which differ from those of e246eb3 that the version 2 pairs of issue #2 ran."
+      "note": "Prompt version 3: the planner and executor prompts of extension c8260c5, which differ from those of e246eb3 that the version 2 pairs of issue #2 ran. The runs of issue #30 made from db79cff record the label 2, which that commit carried; they ran the same c8260c5 prompts, as the prompt hashes in their records show, and count like the others."
     },
     {
       "id": "base-pi-sonnet56-medium",
