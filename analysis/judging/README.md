@@ -35,7 +35,7 @@ Judges score patches from resolved runs without seeing model names or which agen
 
 ## Running it again
 
-Use a clean working directory for `key/`, `sets/` and `stage/`. For `long/go.sh`, use `COUNCIL_DIR`. Configure paths in the environment.
+Use a clean working directory for `key/`, `sets/` and `stage/`. Configure paths in the environment.
 
 | Variable | What it points to |
 |---|---|
