@@ -348,7 +348,8 @@ export const EXCLUDED = [
     title: 'Antigravity (3 rows are also pilot rows)',
     records: ['records/fixtures/2026-11-29/results.jsonl', 'records/swebench-pro/results.jsonl'],
     include: (r) => programOf(r) === 'antigravity',
-    reason: 'Another program with a personal setup. Read these runs only inside the dated reports.',
+    reason:
+      'Another program. The fixture runs are in the November report. The SWE-bench Pro runs are only in the records.',
   },
 ];
 

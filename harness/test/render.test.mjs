@@ -670,6 +670,21 @@ test('partial re-run: a fixture covered only by superseded runs of an arm gets a
   );
 });
 
+test('arms of several programs: the time, arm and phase tables say to compare inside one program only', () => {
+  const telemetry = { pi: ['pi'], cc: ['claude-code'], agy: ['antigravity'] };
+  const defs = ARMS.map((a) => ({ ...a, telemetry: telemetry[a.id.split('-')[1]] ?? telemetry.cc }));
+  const md = renderMarkdown(records, { armDefs: defs });
+  const sections = md.split(/^## /m).filter((s) => s.includes('Compare arms only inside one program: '));
+  assert.deepEqual(
+    sections.map((s) => s.split('\n')[0]),
+    ['Time, tokens and cost', 'By arm, all fixtures', 'Phases by fixture and arm'],
+  );
+  for (const s of sections)
+    assert.match(s, /: Claude Code \(`base-cc`, `skill-t3`\); Pi \(`ext-pi`\); Antigravity \(`ref-agy`\)\.\n/);
+  const onlyPi = records.filter((r) => r.arm === 'ext-pi');
+  assert.doesNotMatch(renderMarkdown(onlyPi, { armDefs: defs }), /inside one program/);
+});
+
 test('note: an optional line under the counted versions', () => {
   const md = renderMarkdown(records, { armDefs: ARMS, note: 'Why: see [NOTES.md](NOTES.md).' });
   assert.match(md.split('## Checks')[0], /\nWhy: see \[NOTES\.md\]\(NOTES\.md\)\.\n/);

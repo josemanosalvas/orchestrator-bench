@@ -7,7 +7,8 @@ Compare configurations on the same tasks. Matching letters identify identical su
 ## Known limitations
 
 - **Scope.** Every row is a Pi run. The rows of early runs in other programs (106) stay in the [records](../records/README.md) and the dated reports.
-- **Setup.** Pi ran bare: no skills, context files, MCP servers or extensions besides plan-execute. In pairs the planner's shell allowlist was on, except on ProgramBench. The extension ships it off. Every pair row uses the planner prompt from before its [change of December 21, 2026](https://github.com/josemanosalvas/pi-orchestrator-mode/pull/5).
+- **Setup.** Pi ran bare: no skills, context files, MCP servers or extensions besides plan-execute.
+- **Pairs.** Except on ProgramBench, the planner could run only the shell commands on an allowlist, which the extension ships switched off. Pairs used several planner prompts, all from before the [change of December 21, 2026](https://github.com/josemanosalvas/pi-orchestrator-mode/pull/5).
 - **Coverage.** Every ranked HARD-51 configuration had fewer than five trials per task. Unequal trial counts give some tasks more weight in the run rate. Rankings weight tasks equally.
 - **Selection.** The [17 SWE-rebench tasks](../tasks/sets/swe-rebench-hard17.json) were the ones all three original configurations missed. Their results cannot estimate performance on the full suite.
 - **Reproducibility.** All ranked HARD-51 configurations used [uncommitted changes](../records/README.md#what-versionsrepodirty-true-means). One machine's changes were lost. Public hashes cannot substitute for the private patches and transcripts needed to regrade runs or check memorisation.
