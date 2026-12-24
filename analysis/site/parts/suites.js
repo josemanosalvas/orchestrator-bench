@@ -20,7 +20,7 @@
   if (typeof document === 'undefined') return;
   const { h } = OB;
 
-  let tabs, facts, named;
+  let tabs, facts, named, all;
   OB.register({
     id: 'suites',
     mount(el, { data }) {
@@ -44,12 +44,14 @@
       facts = h('p', { class: 'suite-facts', 'aria-live': 'polite' });
       el.append(tabs.el);
       named = h('strong', { class: 'print-only' });
-      el.after(h('div', { class: 'suite-line' }, named, facts));
+      all = OB.allSwitch();
+      el.after(h('div', { class: 'suite-line' }, named, facts, all.el));
     },
     update(state, changed, { data }) {
       const suite = OB.suite(data, state.suite);
       // Tabs are as wide as their font, so the chosen one is brought into view again at a new width.
       if (['mount', 'suite', 'width'].some((k) => changed.has(k))) tabs.set(suite.id);
+      if (['mount', 'suite', 'all'].some((k) => changed.has(k))) all.update(suite);
       if (!changed.has('mount') && !changed.has('suite')) return;
       named.textContent = suite.short;
       facts.replaceChildren(...OB.suiteFacts(data, suite).map((t) => h('span', { text: t })));

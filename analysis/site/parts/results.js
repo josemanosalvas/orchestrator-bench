@@ -144,11 +144,12 @@
   };
   let scroll,
     fade,
+    all,
     sort = null,
     covered = '';
   const opened = new Set();
   const draw = (state, data) => {
-    const suite = OB.suite(data, state.suite),
+    const suite = OB.view(data, state),
       cols = OB.columns(suite),
       active = sort ?? OB.defaultSort(suite);
     const onSort = (c) => () => {
@@ -259,10 +260,13 @@
     fade();
     covered = '';
     cover();
+    all.update(OB.suite(data, state.suite));
   };
   OB.register({
     id: 'results',
-    mount(el) {
+    mount(el, { controls }) {
+      all = OB.allSwitch();
+      controls.append(all.el);
       scroll = h('div', { class: 'scroll', tabindex: '0', role: 'region', 'aria-labelledby': 'results-h' });
       fade = OB.fadeEdges(scroll);
       scroll.addEventListener('scroll', cover, { passive: true });
@@ -274,7 +278,7 @@
         opened.clear();
         scroll.scrollLeft = 0;
       }
-      if (changed.has('mount') || changed.has('suite')) draw(state, data);
+      if (['mount', 'suite', 'all'].some((k) => changed.has(k))) draw(state, data);
       else if (changed.has('width')) {
         fade();
         cover();

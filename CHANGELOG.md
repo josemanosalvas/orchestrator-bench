@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The [results page](site/index.html) lists each model at one reasoning level: medium for Sonnet and Fable, max for Luna, high for the others. "Show all" adds the other 18 of its 58 rows. No published number changes.
 - HARD-51 ranks nine configurations, up from four. The [224 runs of issue #41](docs/reports/2026-12-24-openai-hard51/README.md) complete Luna, Terra and Sol alone, Sol → Luna and Terra → Luna. The headline has 12 comparisons with the planner alone, up from 10, and 11 with the executor alone, up from 8.
 - The publisher (1.6.0) reads later runs of machine B.
 - The notes on the [results page](site/index.html), the [leaderboard](docs/leaderboard.md) and the entry pages are shorter. No published number changes.

@@ -100,7 +100,7 @@
 
   let root, control, coverage, legend, named;
   const draw = (state, data) => {
-    const suite = OB.suite(data, state.suite),
+    const suite = OB.view(data, state),
       metric = OB.metric(suite, state.metric);
     const groups = OB.leaderboard(suite, metric).map((g) => (OB.onlyFull(suite, state) ? { ...g, more: [] } : g));
     const list = (rows, muted, max) =>
@@ -143,7 +143,7 @@
       controls.append(legend, coverage.el, named, control.el);
     },
     update(state, changed, { data }) {
-      if (['mount', 'suite', 'metric', 'full'].some((k) => changed.has(k))) draw(state, data);
+      if (['mount', 'suite', 'metric', 'full', 'all'].some((k) => changed.has(k))) draw(state, data);
     },
   });
 })(globalThis.OB);
