@@ -1,4 +1,4 @@
-// All results: every configuration of the suite in one sortable table.
+// Results: the selected configurations in one sortable table.
 (function (OB) {
   'use strict';
   const f = OB.fmt;
@@ -144,7 +144,6 @@
   };
   let scroll,
     fade,
-    all,
     sort = null,
     covered = '';
   const opened = new Set();
@@ -260,13 +259,10 @@
     fade();
     covered = '';
     cover();
-    all.update(OB.suite(data, state.suite));
   };
   OB.register({
     id: 'results',
-    mount(el, { controls }) {
-      all = OB.allSwitch();
-      controls.append(all.el);
+    mount(el) {
       scroll = h('div', { class: 'scroll', tabindex: '0', role: 'region', 'aria-labelledby': 'results-h' });
       fade = OB.fadeEdges(scroll);
       scroll.addEventListener('scroll', cover, { passive: true });

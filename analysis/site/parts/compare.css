@@ -80,8 +80,6 @@
   .cp-row .cp-axis{min-height:30px}
 }
 @media (max-width:760px){
-  #compare .sec-controls{display:contents}
-  #compare .switch{margin-left:auto}
   .cp-row,.cp-head,.cp-scale{grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:16px}
   .cp-h,.cp-ticks{grid-column:auto;margin-right:0}
   .cp-ends{margin-right:0}

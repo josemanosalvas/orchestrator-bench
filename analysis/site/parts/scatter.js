@@ -10,16 +10,16 @@
    * the judging unit of the scores if some row was judged in another one. A point is
    * { key, entry, note, x, y, pair, primary, provider, dot, assumed, place }: `provider` colours the mark and its lines and
    * `dot` a pair's inner dot, x the mean cost per task, y the suite's own measure
-   * of quality, `assumed` whether x rests on an assumed price and `place` the row's place in the leaderboard, best 0. `full` leaves out the partial rows.
+   * of quality, `assumed` whether x rests on an assumed price and `place` the row's place in the leaderboard, best 0.
    */
-  OB.scatterPanels = (suite, full = false) => {
+  OB.scatterPanels = (suite) => {
     const metric = OB.qualityMetric(suite);
     return OB.groups(suite)
       .map((g) => {
         const notes = OB.notes(g.entries),
           { primary, partial } = OB.ordered(suite, g.entries, metric),
           order = [...primary, ...partial];
-        const points = (full ? primary : g.entries)
+        const points = g.entries
           .map((entry) => ({
             key: OB.key(entry),
             entry,
@@ -132,12 +132,38 @@
         })
       : [a, b];
   /** The marks a line passes under: near its end more room is needed, for the arrowhead. */
-  OB.scatterCovered = (path, others) =>
-    others.filter(
-      (o) =>
-        path.slice(1).some((p, i) => toSegment(o.cx, o.cy, path[i], p) < o.r + 2) ||
-        Math.hypot(o.cx - path.at(-1)[0], o.cy - path.at(-1)[1]) < o.r + 5,
-    );
+  OB.scatterCovered = (path, others) => {
+    // Most marks are outside even the bounding box. Only nearby segments need a distance check.
+    const tip = path.at(-1);
+    let left = tip[0],
+      right = left,
+      top = tip[1],
+      bottom = top;
+    for (const [x, y] of path) {
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+    return others.filter(({ cx, cy, r }) => {
+      const pad = r + 5;
+      if (cx < left - pad || cx > right + pad || cy < top - pad || cy > bottom + pad) return false;
+      if (Math.hypot(cx - tip[0], cy - tip[1]) < pad) return true;
+      for (let i = 1; i < path.length; i++) {
+        const a = path[i - 1],
+          b = path[i];
+        if (
+          cx < Math.min(a[0], b[0]) - r - 2 ||
+          cx > Math.max(a[0], b[0]) + r + 2 ||
+          cy < Math.min(a[1], b[1]) - r - 2 ||
+          cy > Math.max(a[1], b[1]) + r + 2
+        )
+          continue;
+        if (toSegment(cx, cy, a, b) < r + 2) return true;
+      }
+      return false;
+    });
+  };
   /**
    * How a line runs from a single model's dot to a pair's ring: { kind, path, bend, head }. `path` is a polyline, `bend`
    * the control point of a curved line, `head` its last pixels. A line that would pass under another mark is bowed, or
@@ -168,6 +194,7 @@
       for (const turn of [0, 25, -25, 50, -50, 60, -60, 70, -70]) {
         if (Math.abs(bow) > d * 0.22) continue;
         if (best && best.cost <= Math.abs(bow) / 10) break search;
+        if (best && best.cost <= Math.abs(bow) / 10 + Math.abs(turn) / 40) continue;
         const end = along(b, [Math.cos(angle + (turn * Math.PI) / 180), Math.sin(angle + (turn * Math.PI) / 180)], rb);
         const bend = bow ? [(a[0] + b[0]) / 2 - u[1] * 2 * bow, (a[1] + b[1]) / 2 + u[0] * 2 * bow] : null;
         const aim = bend ?? end,
@@ -204,7 +231,8 @@
         d.cy + reach * Math.sin((i * Math.PI) / 12),
       ]);
       for (const o of dots) {
-        if (o === d) continue;
+        // A bisector farther than the disc's radius cannot clip it.
+        if (o === d || (o.cx - d.cx) ** 2 + (o.cy - d.cy) ** 2 > 4 * reach ** 2) continue;
         const nx = o.cx - d.cx,
           ny = o.cy - d.cy,
           side = ([x, y]) => (x - (d.cx + o.cx) / 2) * nx + (y - (d.cy + o.cy) / 2) * ny;
@@ -323,6 +351,7 @@
       others = dots.filter((d) => d !== dot);
     /** Adds a place if it is free, with its cost. */
     const consider = (form, f, extra, [x, y, k, align], corner, clear = 2) => {
+      if (k + extra + 1.2 * f >= dot.weight) return;
       const { w, h } = form,
         box = { x, y, w, h };
       if (x < plot.left + 4 || x + w > plot.right - 2 || y < plot.top + 2 || y + h > plot.bottom - 2) return;
@@ -491,6 +520,7 @@
 
   // ---------------------------------------------------------------- layout
 
+  const chartHeight = (width) => (width < 600 ? 372 : 452);
   const roughly = (text, kind) => text.length * (kind === 'note' ? 6.2 : 6.9);
   /**
    * Moves dots that would hide each other apart sideways until each shows: only where they coincide, and each as little
@@ -524,7 +554,7 @@
   /** A panel in pixels, its plot starting at `left`: { width, height, plot, x, y, xTicks, yTicks, dots, lines }. Each dot carries its label's box in `label`, or null, and its pointer area in `area`. */
   OB.scatterLayout = (panel, width, measure = roughly, left = 58) => {
     const narrow = width < 420,
-      height = width < 600 ? 372 : 452;
+      height = chartHeight(width);
     const plot = { left, right: width - 1, top: 26, bottom: height - 46 };
     const quality = OB.qualityAxis(
       panel.points.map((p) => p.y),
@@ -623,7 +653,7 @@
   if (typeof document === 'undefined') return;
   const { h, s } = OB;
 
-  let root, coverage;
+  let root;
   let pen;
   /** Text widths as the browser will draw them; the fonts here are those of scatter.css. */
   const measure = (text, kind) => {
@@ -893,37 +923,56 @@
     );
   };
 
+  // Reserve the exact plot heights so a jump to a later section stays put.
+  // Keep only the latest layout request while the plot is off screen.
+  let observer, pending;
+  const renderPlots = () => {
+    if (!pending) return;
+    observer?.disconnect();
+    pending();
+    pending = null;
+    if (OB.state.hover) OB.paintHover();
+  };
   const draw = (state, ctx) => {
+    observer?.disconnect();
+    pending = null;
     const suite = OB.view(ctx.data, state),
-      panels = OB.scatterPanels(suite, OB.onlyFull(suite, state)),
+      panels = OB.scatterPanels(suite),
       points = panels.flatMap((p) => p.points);
-    coverage.update(OB.canFilter(suite));
     if (!panels.length) return root.replaceChildren();
     const total = Math.floor(ctx.width()),
       across = panels.length > 1 && total >= 860 ? panels.length : 1,
       gap = 40,
       left = total < 700 ? 44 : 58;
     const width = Math.floor((total - gap * (across - 1)) / across);
+    const slots = panels.map(() => h('div', { style: { height: `${chartHeight(width)}px` } }));
     const plots = h(
       'div',
       { class: 'sc-panels', style: { '--n': across } },
-      panels.map((p) =>
-        h('div', null, p.title ? h('h3', { class: 'group', text: p.title }) : null, chart(p, suite, width, left)),
-      ),
+      panels.map((p, i) => h('div', null, p.title ? h('h3', { class: 'group', text: p.title }) : null, slots[i])),
     );
     root.replaceChildren(plots, legend(points, left));
+    pending = () => panels.forEach((p, i) => slots[i].replaceWith(chart(p, suite, width, left)));
+    if (observer) observer.observe(plots);
+    else renderPlots();
   };
   OB.register({
     id: 'scatter',
-    mount(el, ctx) {
+    mount(el) {
       root = el;
-      coverage = OB.coverageSwitch();
-      ctx.controls.append(coverage.el);
-      // Labels are placed by their measured width, which changes once the embedded fonts are ready.
-      document.fonts?.ready.then(() => draw(OB.state, ctx));
+      if (typeof IntersectionObserver !== 'undefined') {
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting && root.contains(e.target))) renderPlots();
+          },
+          { rootMargin: '480px 0px' },
+        );
+        addEventListener('beforeprint', renderPlots);
+        el.closest('section').addEventListener('focusin', renderPlots);
+      }
     },
     update(state, changed, ctx) {
-      if (['mount', 'suite', 'full', 'all', 'width'].some((k) => changed.has(k))) draw(state, ctx);
+      if (['mount', 'suite', 'all', 'width'].some((k) => changed.has(k))) draw(state, ctx);
     },
   });
 })(globalThis.OB);

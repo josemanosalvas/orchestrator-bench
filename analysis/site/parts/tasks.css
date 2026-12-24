@@ -9,6 +9,8 @@
 .tk-n{font:500 13px/1 var(--mono);text-align:right;white-space:nowrap}
 .tk-n .muted{font-weight:400}
 .tk-cells{display:flex;--h:18px}
+/* Each strip has a known height. Defer layout of its many cells until near the viewport. */
+@media screen{.tk-cells{content-visibility:auto;contain-intrinsic-height:var(--h)}}
 /* The cell takes the whole pitch, so the pointer never falls between two tasks. */
 .tk-cell{position:relative;flex:none;width:var(--p)}
 .tk-cell::before{content:"";position:absolute;inset:calc(50% - var(--h)/2) var(--g) calc(50% - var(--h)/2) 0;border-radius:2px}
@@ -49,7 +51,4 @@
 }
 @media (max-width:760px){
   #tasks .sec-controls{display:contents}
-  #tasks .switch{margin-left:auto}
-  #tasks .sec-head:has(.switch:not([hidden])) .tk-key{width:calc(100vw - 32px)}
-  #tasks .sec-head:has(.switch:not([hidden])) .sec-controls>:first-child{order:9}
 }

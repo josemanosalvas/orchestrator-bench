@@ -357,8 +357,8 @@ test('at full width every row of the first view is labelled, and partial rows gi
 
 test('the best row has its label at every phone width, with the partial rows and without them', () => {
   for (const suite of data.suites)
-    for (const full of [false, true])
-      for (const panel of OB.scatterPanels(suite, full))
+    for (const view of [suite, OB.defaultView(suite)])
+      for (const panel of OB.scatterPanels(view))
         for (const width of [328, 343, 358, 380, 398]) {
           const lay = OB.scatterLayout(panel, width, undefined, 44),
             best = OB.scatterTour(panel)[0];
@@ -366,19 +366,17 @@ test('the best row has its label at every phone width, with the partial rows and
         }
 });
 
-test('without the partial rows a panel plots the full-coverage ones only', () => {
-  for (const suite of data.suites)
-    for (const p of OB.scatterPanels(suite, true))
-      assert.deepEqual(
-        new Set(plain(p.points.map((x) => x.key))),
-        new Set(
-          OB.scatterPanels(suite)
-            .find((x) => x.id === p.id)
-            .points.filter((x) => x.primary)
-            .map((x) => x.key),
-        ),
-        p.id,
+test('the chart uses the same configuration selection as the leaderboard', () => {
+  for (const suite of data.suites) {
+    const view = OB.defaultView(suite);
+    const metric = OB.qualityMetric(view);
+    for (const panel of OB.scatterPanels(view)) {
+      const visible = view.entries.filter(
+        (e) => e.task_set === panel.id && e.cost_per_task_usd > 0 && metric.of(e) != null,
       );
+      assert.deepEqual(new Set(panel.points.map((x) => x.key)), new Set(visible.map(OB.key)), panel.id);
+    }
+  }
 });
 
 test('at full width no leader of a full-coverage row crosses a line between two of them on the opening suite', () => {
@@ -460,4 +458,26 @@ test("a point has its planner's colour outside and its executor's inside, and th
     assert.equal(Boolean(shown), mixed.length > 0);
     if (shown) assert.ok(mixed.includes(shown) && (shown.primary || !mixed.some((p) => p.primary)));
   }
+});
+
+test('line clearance includes bends and the wider arrowhead but excludes marks just outside them', () => {
+  const path = [
+    [0, 0],
+    [20, 0],
+    [20, 30],
+  ];
+  const near = [
+    [10, -3.9],
+    [23, 0],
+    [20, 36.9],
+  ];
+  const far = [
+    [10, -4],
+    [24, 2],
+    [20, 37],
+    [12, 12],
+    [-20, -20],
+  ];
+  const dots = [...near, ...far].map(([cx, cy]) => ({ cx, cy, r: 2 }));
+  assert.deepEqual(plain(OB.scatterCovered(path, dots)), dots.slice(0, near.length));
 });

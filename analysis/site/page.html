@@ -22,8 +22,9 @@
 
 <header class="bar">
   <div class="bar-in">
-    <a class="brand" href="#top"><svg class="logo" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><circle class="logo-ring" cx="16" cy="16" r="12"/><circle class="logo-dot" cx="16" cy="16" r="5"/></svg>orchestrator-bench</a>
-    <nav class="nav" aria-label="Sections">
+    <a class="brand" href="#top"><svg class="logo" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle class="logo-ring" cx="16" cy="16" r="12"/><circle class="logo-dot" cx="16" cy="16" r="5"/></svg>Orchestrator-Bench</a>
+    <button class="menu icon-btn" type="button" aria-controls="sections" aria-expanded="false" aria-label="Sections"><svg class="icon" viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path d="M1 4h14M1 8h14M1 12h14"/></svg></button>
+    <nav class="nav" id="sections" aria-label="Sections">
       <a href="#leaderboard">Leaderboard</a>
       <a href="#scatter">Quality vs cost</a>
       <a href="#compare">Pairs</a>
@@ -32,7 +33,7 @@
       <a href="#method">Method</a>
     </nav>
     <div class="bar-end">
-      <a data-link="repository" href="#top">GitHub</a>
+      <a data-link="repository" href="#top" aria-label="GitHub"><span>GitHub</span><svg class="icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7"/></svg></a>
       <button type="button" class="icon-btn" id="theme" aria-label="Switch colour theme"></button>
     </div>
   </div>
@@ -40,31 +41,34 @@
 
 <main id="top">
   <section class="head" aria-labelledby="title">
-    <p class="crumbs">Benchmark · Agentic coding in Pi · Planner <span data-arrow></span> executor</p>
-    <h1 id="title">Orchestrator-Bench</h1>
-    <p class="question">Do two models beat one?</p>
-    <div data-component="facts"></div>
-  </section>
-
-  <section class="verdict" aria-label="Answer">
-    <div data-component="answer"></div>
+    <div class="intro">
+      <p class="crumbs">Pi · Planner <span data-arrow></span> executor</p>
+      <h1 id="title">Do two models beat one?</h1>
+      <div class="verdict" data-component="answer"></div>
+      <div id="benchmark-facts" data-component="facts"></div>
+    </div>
+    <svg class="links" viewBox="0 0 440 250" aria-hidden="true">
+      <path class="guides" d="M18 22h10m-5-5v10m389-5h10m-5-5v10M18 228h10m-5-5v10m389-5h10m-5-5v10"/>
+      <g transform="translate(220 125) rotate(-12)" data-links></g>
+    </svg>
   </section>
 
   <div class="scope">
     <div class="suites" data-component="suites"></div>
 
     <section class="sec" id="leaderboard" aria-labelledby="leaderboard-h">
+      <div class="suite-line"></div>
       <div class="sec-head"><h2 id="leaderboard-h">Leaderboard</h2><div class="sec-controls" data-controls></div></div>
       <div data-component="leaderboard"></div>
     </section>
 
     <section class="sec" id="scatter" aria-labelledby="scatter-h" hidden>
-      <div class="sec-head"><h2 id="scatter-h">Quality vs cost</h2><div class="sec-controls" data-controls></div></div>
+      <div class="sec-head"><h2 id="scatter-h">Quality vs cost</h2></div>
       <div data-component="scatter"></div>
     </section>
 
     <section class="sec" id="compare" aria-labelledby="compare-h" hidden>
-      <div class="sec-head"><h2 id="compare-h">Pair vs its better model</h2><div class="sec-controls" data-controls></div></div>
+      <div class="sec-head"><h2 id="compare-h">Pair vs its better model</h2></div>
       <div data-component="compare"></div>
     </section>
 
@@ -74,7 +78,7 @@
     </section>
 
     <section class="sec" id="results" aria-labelledby="results-h">
-      <div class="sec-head"><h2 id="results-h">All results</h2><div class="sec-controls" data-controls></div></div>
+      <div class="sec-head"><h2 id="results-h">Results</h2></div>
       <div data-component="results"></div>
     </section>
   </div>

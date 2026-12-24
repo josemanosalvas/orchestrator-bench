@@ -20,7 +20,7 @@
   if (typeof document === 'undefined') return;
   const { h } = OB;
 
-  let tabs, facts, named, all;
+  let tabs, facts, named, all, count;
   OB.register({
     id: 'suites',
     mount(el, { data }) {
@@ -32,7 +32,6 @@
         options: data.suites.map((s) => ({
           value: s.id,
           label: s.short,
-          note: s.tasks_in_suite,
           title: OB.isPosthoc(s) ? 'Post-hoc subset' : null,
         })),
       });
@@ -41,23 +40,41 @@
           tabs.el
             .querySelector(`[data-value="${s.id}"]`)
             .append(' ', h('span', { class: 'seg-tag', text: 'post-hoc' }));
-      facts = h('p', { class: 'suite-facts', 'aria-live': 'polite' });
+      facts = h('p', { class: 'suite-facts', tabindex: '0', 'aria-live': 'polite' });
       el.append(tabs.el);
       named = h('strong', { class: 'print-only' });
-      all = OB.allSwitch();
-      el.after(h('div', { class: 'suite-line' }, named, facts, all.el));
+      count = h('span');
+      all = h(
+        'button',
+        {
+          type: 'button',
+          role: 'switch',
+          class: 'switch',
+          title: 'Include partial runs and other reasoning levels',
+          on: { click: () => OB.set({ all: !OB.state.all }) },
+        },
+        h('i', { 'aria-hidden': 'true' }),
+        count,
+      );
+      document.querySelector('.suite-line').append(named, facts, all);
     },
     update(state, changed, { data }) {
       const suite = OB.suite(data, state.suite);
       // Tabs are as wide as their font, so the chosen one is brought into view again at a new width.
       if (['mount', 'suite', 'width'].some((k) => changed.has(k))) tabs.set(suite.id);
-      if (['mount', 'suite', 'all'].some((k) => changed.has(k))) all.update(suite);
       if (!['mount', 'suite', 'all'].some((k) => changed.has(k))) return;
-      const shown = OB.view(data, state).entries.length;
+      const view = OB.view(data, state);
+      all.hidden = OB.defaultView(suite) === suite;
+      all.setAttribute('aria-checked', String(state.all));
+      count.textContent = `Show all ${suite.entries.length}`;
       named.textContent = suite.short;
-      facts.replaceChildren(...OB.suiteFacts(data, suite, shown).map((t) => h('span', { text: t })));
+      facts.replaceChildren(
+        f.plural(suite.tasks_in_suite, 'task') + ' · ' + f.plural(suite.counted_runs, 'run'),
+        OB.icon('info', 14),
+      );
       OB.tip(facts, () => ({
         title: suite.title,
+        sub: OB.suiteFacts(data, suite, view.entries.length).join(' · '),
         note: [suite.selection ? `Holds ${suite.selection}.` : null, suite.grading].filter(Boolean).join(' '),
       }));
     },

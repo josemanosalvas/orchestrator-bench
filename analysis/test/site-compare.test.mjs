@@ -347,14 +347,12 @@ test("the judges' axis is left out only where no comparison of the suite was jud
     );
 });
 
-test('the coverage switch stands in this section only where some of its pairs are full and some partial', () => {
-  const divides = (s) => OB.compareDivides(OB.compareRows(s));
-  for (const s of data.suites) {
-    const rows = OB.betterComparisons(s).map((r) => Boolean(OB.isPrimary(s, r.pair)));
-    assert.equal(divides(s), new Set(rows).size === 2, s.id);
+test('the default view keeps comparisons only when both configurations are visible', () => {
+  for (const suite of data.suites) {
+    const view = OB.defaultView(suite);
+    const keys = new Set(view.entries.map(OB.key));
+    const matches = suite.comparisons.filter((c) => keys.has(c.pair) && (!c.baseline || keys.has(c.baseline)));
+    assert.deepEqual([...view.comparisons], matches);
+    for (const g of OB.compareRows(view)) assert.equal(g.more.length, 0);
   }
-  assert.ok(
-    data.suites.some((s) => OB.canFilter(s) && OB.compareRows(s).length && !divides(s)),
-    'a suite with partial rows can have full pairs only',
-  );
 });

@@ -120,7 +120,8 @@
     const cell = target?.closest('.tk-cell');
     for (const band of root.querySelectorAll('.tk-band')) {
       band.hidden = !cell || !band.parentNode.contains(cell);
-      if (!band.hidden) band.style.left = `${cell.offsetLeft}px`;
+      if (!band.hidden)
+        band.style.left = `${cell.getBoundingClientRect().left - band.parentNode.getBoundingClientRect().left}px`;
     }
   };
   /** One tab stop per grid; the arrow keys move over its names and cells. */
@@ -206,11 +207,10 @@
         : null,
     );
 
-  let root, legend, control;
+  let root, legend;
   const draw = (state, ctx) => {
-    const suite = OB.view(ctx.data, state),
-      full = OB.onlyFull(suite, state);
-    const grids = OB.taskGrids(suite, OB.metric(suite, state.metric)).map((g) => (full ? { ...g, more: [] } : g));
+    const suite = OB.view(ctx.data, state);
+    const grids = OB.taskGrids(suite, OB.metric(suite, state.metric));
     const width = ctx.width();
     const shown = grids.flatMap((g) => [...g.rows, ...g.more]);
     root.replaceChildren(
@@ -219,19 +219,18 @@
       ),
     );
     legend.replaceChildren(...(grids.length ? [key(shown.some((r) => r.cells.some((c) => c.state === 'none')))] : []));
-    control.update(OB.canFilter(suite));
   };
   OB.register({
     id: 'tasks',
     mount(el, { controls }) {
       root = el;
       legend = h('span');
-      control = OB.coverageSwitch();
-      controls.append(legend, control.el);
+      controls.append(legend);
       OB.onTip((target) => lightColumn(el, target));
     },
     update(state, changed, ctx) {
-      if (['mount', 'suite', 'metric', 'full', 'all', 'width'].some((k) => changed.has(k))) draw(state, ctx);
+      if (changed.has('fonts')) return;
+      if (['mount', 'suite', 'metric', 'all', 'width'].some((k) => changed.has(k))) draw(state, ctx);
     },
   });
 })(globalThis.OB);

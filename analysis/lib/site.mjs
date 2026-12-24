@@ -14,13 +14,25 @@ import { listedEntries } from './configurations.mjs';
 import { loadJudging } from './judged.mjs';
 import { batchesOf } from './ranking.mjs';
 import { taskOf } from './selection.mjs';
-import { mean, round } from './stats.mjs';
+import { mean, pairedDiff, round } from './stats.mjs';
 
 export const SITE_GENERATOR = 'analysis/scripts/build-site.mjs';
 export const SITE_SCHEMA = 'orchestrator-bench/site@1';
 export const SITE_FILE = 'site/index.html';
 /** The parts of the page, in the order they are concatenated: core first, because the others use its `OB`, and boot last. */
-const PARTS = ['core', 'split', 'header', 'suites', 'leaderboard', 'scatter', 'compare', 'tasks', 'results', 'method'];
+const PARTS = [
+  'core',
+  'split',
+  'header',
+  'suites',
+  'head-to-head',
+  'leaderboard',
+  'scatter',
+  'compare',
+  'tasks',
+  'results',
+  'method',
+];
 const part = (name, type) => `analysis/site/parts/${name}.${type}`;
 export const SITE_SOURCES = {
   html: 'analysis/site/page.html',
@@ -205,6 +217,35 @@ const fullCoverage = (text) => {
 
 const role = (r) => (r ? { provider: r.provider ?? null, model: r.model, thinking: r.thinking ?? null } : null);
 
+// Each interval describes a difference between two ranked rows in one task set.
+// Reuse a published match only when it covers both rows in full. A planned
+// baseline may be just one batch of the configuration shown on the page.
+function resolutionIntervals(suite, entries) {
+  const intervals = [];
+  const ranked = entries.filter((e) => e.ranked);
+  for (const [i, a] of ranked.entries()) {
+    for (const b of ranked.slice(i + 1)) {
+      if (a.task_set !== b.task_set) continue;
+      const match = suite.comparisons.find(
+        (c) =>
+          !c.pair_batch &&
+          !c.baseline_batch &&
+          c.common_tasks === a.tasks &&
+          ((c.pair === a.entry && c.baseline === b.entry) || (c.pair === b.entry && c.baseline === a.entry)),
+      );
+      if (match) {
+        intervals.push({ a: match.pair, b: match.baseline, ci: match.resolved_rate.ci95 });
+        continue;
+      }
+      const rates = new Map(b.per_task.map(([k, n, r]) => [k, r / n]));
+      const pairs = a.per_task.map(([k, n, r]) => ({ a: r / n, b: rates.get(k) }));
+      const { ci } = pairedDiff(pairs, `${suite.id}/head-to-head/${a.entry}/${b.entry}`, { range: [-1, 1] });
+      intervals.push({ a: a.entry, b: b.entry, ci: ci?.map((v) => round(v)) ?? null });
+    }
+  }
+  return intervals;
+}
+
 /** The page's data: experiments/leaderboard.json plus per-task outcomes and the fields the charts need. */
 export function siteData(model = buildModel()) {
   const lb = leaderboardJson(model);
@@ -233,6 +274,7 @@ export function siteData(model = buildModel()) {
       if (base.entry !== e.id) throw new Error(`site: entry order differs at ${e.id}`);
       const c = e.configuration;
       const phases = plannerPhasesOf(e, s.entries, study);
+      const byTask = Map.groupBy(e.rows, taskOf);
       return {
         ...base,
         planner: role(c.planner),
@@ -266,8 +308,15 @@ export function siteData(model = buildModel()) {
             }))
           : [],
         flags: e.flags.map((f) => ({ code: f.code, short: f.short, text: f.text })),
-        // [task index, counted trials, resolved trials], for the tasks this configuration ran
-        per_task: e.perTask.map((t) => [index.get(t.task), t.trials, t.resolved]).sort((a, b) => a[0] - b[0]),
+        // Keep task means and individual durations so a comparison can restrict both sides to the same tasks.
+        // [task index, counted trials, resolved trials, mean USD, wall times in ms]
+        per_task: e.perTask
+          .map((t) => {
+            const rows = byTask.get(t.task);
+            const cost = mean(priced(rows).map((r) => r.usage.cost_usd_est));
+            return [index.get(t.task), t.trials, t.resolved, cost, rows.map((r) => r.wall_clock_ms)];
+          })
+          .sort((a, b) => a[0] - b[0]),
       };
     });
     // A comparison is post-hoc when its suite is, or when either side's task set was chosen from outcomes.
@@ -288,6 +337,7 @@ export function siteData(model = buildModel()) {
             }
           : {}),
       })),
+      resolution_intervals: resolutionIntervals(out, entries),
       task_source: s.info.task_source,
       grading: s.info.grading,
       graded_by: GRADED_BY[s.suite.id] ?? null,

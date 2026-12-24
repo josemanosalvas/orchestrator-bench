@@ -235,20 +235,26 @@
 
   OB.key = (entry) => entry.entry;
   OB.suite = (data, id) => data.suites.find((s) => s.id === id) ?? data.suites[0];
-  /** How many rows of a suite stay out until the reader asks for all: those with a model away from its listed reasoning level. */
-  OB.unlisted = (suite) => suite.entries.filter((e) => e.listed === false).length;
-  const listedOnly = new WeakMap();
-  /** The suite of a state as its sections show it: every row with `state.all`, else the listed rows and the comparisons between them. */
+  // One selection for every section. Prefer full coverage at the listed reasoning levels.
+  // Keep a task set visible even when no listed configuration finished it.
+  const defaults = new WeakMap();
+  OB.defaultView = (suite) => {
+    if (!defaults.has(suite)) {
+      const entries = OB.groups(suite).flatMap((g) => {
+        const full = g.entries.filter((e) => OB.isPrimary(suite, e));
+        const candidates = full.length ? full : g.entries;
+        const listed = candidates.filter((e) => e.listed !== false);
+        return listed.length ? listed : candidates;
+      });
+      const keys = new Set(entries.map(OB.key));
+      const comparisons = suite.comparisons.filter((c) => keys.has(c.pair) && (!c.baseline || keys.has(c.baseline)));
+      defaults.set(suite, entries.length === suite.entries.length ? suite : { ...suite, entries, comparisons });
+    }
+    return defaults.get(suite);
+  };
   OB.view = (data, state) => {
     const suite = OB.suite(data, state.suite);
-    if (state.all || !OB.unlisted(suite)) return suite;
-    if (!listedOnly.has(suite)) {
-      const entries = suite.entries.filter((e) => e.listed !== false),
-        keys = new Set(entries.map(OB.key));
-      const comparisons = suite.comparisons.filter((c) => keys.has(c.pair) && (!c.baseline || keys.has(c.baseline)));
-      listedOnly.set(suite, { ...suite, entries, comparisons });
-    }
-    return listedOnly.get(suite);
+    return state.all ? suite : OB.defaultView(suite);
   };
   OB.isPosthoc = (suite) => Boolean(suite.posthoc_subset_of);
   OB.entry = (suite, key) => suite.entries.find((e) => OB.key(e) === key) ?? null;
@@ -270,11 +276,6 @@
   };
   /** Whether a row stands before the hairline: ranked, or, in a post-hoc subset where nothing is ranked, run on every task. The others are partial. */
   OB.isPrimary = (suite, entry) => entry.ranked || (OB.isPosthoc(suite) && OB.fullCoverage(entry));
-
-  /** Whether "Full coverage only" divides the rows of a suite: it would hide some and leave some. */
-  OB.canFilter = (suite) => new Set(suite.entries.map((e) => Boolean(OB.isPrimary(suite, e)))).size > 1;
-  /** Whether the partial rows of a suite are hidden. */
-  OB.onlyFull = (suite, state) => Boolean(state.full) && OB.canFilter(suite);
 
   /** The comparisons of a suite that have a baseline, as { c, pair, baseline, counted }, counted ones first. */
   OB.comparisons = (suite) =>
@@ -408,8 +409,8 @@
 
   // ---------------------------------------------------------------- store
 
-  const DEFAULTS = { suite: null, metric: null, full: false, all: false, hover: null };
-  const IN_HASH = ['suite', 'metric', 'full', 'all'];
+  const DEFAULTS = { suite: null, metric: null, all: false, hover: null };
+  const IN_HASH = ['suite', 'metric', 'all'];
   /** The state a URL hash describes. Unknown values are dropped; a hash that is only an anchor describes none. */
   OB.parseHash = (hash, data) => {
     const p = new URLSearchParams(hash.includes('=') ? hash.replace(/^#/, '') : '');
@@ -421,7 +422,6 @@
     return {
       suite: pick('suite') ?? data.suites[0].id,
       metric: pick('metric'),
-      full: p.get('full') === 'true',
       all: p.get('all') === 'true',
     };
   };
@@ -478,6 +478,15 @@
   const { h, s } = OB;
 
   const ICONS = {
+    info: 'M14.5 8a6.5 6.5 0 1 1-13 0 a6.5 6.5 0 1 1 13 0M8 7.5v3.5M8 5v.1',
+    compare: 'M2 5h12l-3-3M14 11H2l3 3',
+    close: 'M3 3l10 10M3 13L13 3',
+    tick: 'M2.5 8l3.5 3.5 7.5-8',
+    target: 'M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM8 8h.1',
+    time: 'M14 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM8 6v3l2 1M6.5 1h3M12.5 4l1-1',
+    cost: 'M14.5 8a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0zM8 3.7v8.6M10 5.7c-1.5-1-4-.6-4 .9 0 1.9 4 1 4 2.8 0 1.5-2.5 1.9-4 .9',
+    search: 'M11.5 6.8a4.8 4.8 0 1 1-9.6 0 4.8 4.8 0 0 1 9.6 0zm-1.3 3.4 4 4',
+    download: 'M8 1.5v9m-3.5-3.5L8 10.5 11.5 7M2 10v4h12v-4',
     arrow: 'M1.5 8h12M9.5 4l4 4-4 4',
     down: 'M4 6.5l4 4 4-4',
     sort: 'M8 3.5v9M4.5 9L8 12.5 11.5 9',
@@ -561,71 +570,6 @@
   /** An SVG interval from x1 to x2 at height y, with end caps. */
   OB.whisker = (x1, x2, y, half = 3) =>
     s('path', { class: 'whisker', d: `M${x1} ${y}H${x2}M${x1} ${y - half}v${2 * half}M${x2} ${y - half}v${2 * half}` });
-
-  /**
-   * The switch that leaves only the rows that ran every task: { el, update(shown) }. Every section that lists rows has one,
-   * and all of them set the same `state.full`.
-   */
-  OB.coverageSwitch = () => {
-    const el = h(
-      'button',
-      {
-        type: 'button',
-        role: 'switch',
-        class: 'switch',
-        hidden: true,
-        on: {
-          click: () => {
-            // Lists above this one change their height too. The switch stays where the reader pressed it.
-            const { top } = el.getBoundingClientRect();
-            OB.set({ full: !OB.state.full });
-            scrollBy({ top: el.getBoundingClientRect().top - top, behavior: 'instant' });
-          },
-        },
-      },
-      h('i', { 'aria-hidden': 'true' }),
-      'Full coverage only',
-    );
-    return {
-      el,
-      update: (shown) => {
-        el.hidden = !shown;
-        el.setAttribute('aria-checked', String(OB.state.full));
-      },
-    };
-  };
-
-  /** The switch that adds the rows away from their models' listed levels: { el, update(suite) }, where `suite` is the whole one. Both set `state.all`. */
-  OB.allSwitch = () => {
-    const label = h('span');
-    const el = h(
-      'button',
-      {
-        type: 'button',
-        role: 'switch',
-        class: 'switch',
-        hidden: true,
-        on: {
-          click: () => {
-            const { top } = el.getBoundingClientRect();
-            // The added rows are mostly partial ones, so a coverage filter left on would hide them again.
-            OB.set(OB.state.all ? { all: false } : { all: true, full: false });
-            scrollBy({ top: el.getBoundingClientRect().top - top, behavior: 'instant' });
-          },
-        },
-      },
-      h('i', { 'aria-hidden': 'true' }),
-      label,
-    );
-    return {
-      el,
-      update: (suite) => {
-        el.hidden = !OB.unlisted(suite);
-        el.setAttribute('aria-checked', String(OB.state.all));
-        label.textContent = `Show all ${suite.entries.length}`;
-      },
-    };
-  };
 
   /** Fades the edges of a sideways scroller that hide more of it. */
   OB.fadeEdges = (el) => {
@@ -809,7 +753,7 @@
   // ---------------------------------------------------------------- hover, shared by every component
 
   /** Marks everything that shows the hovered configuration: [data-cfg="key"] and [data-cfg-in="key key"] get .is-on. */
-  const paintHover = () => {
+  OB.paintHover = () => {
     const key = OB.state.hover;
     document.body.classList.toggle('has-hover', Boolean(key));
     for (const el of document.querySelectorAll('.is-on')) el.classList.remove('is-on');
@@ -855,7 +799,7 @@
       }
     }
     if (changed.size > 1 || !changed.has('hover')) mounted.forEach(reveal);
-    paintHover();
+    OB.paintHover();
   };
 
   /**

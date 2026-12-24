@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Search the [leaderboard](site/index.html), export visible rows as CSV and compare two configurations on shared tasks. The page highlights the top solve rate, lowest cost and fastest median time.
 - The [headline](analysis/README.md#the-average-pair) weights five model pairs equally across six comparisons. The change in solve rate is uncertain. Estimated cost rose 15%.
 - The [results page](site/index.html) compares each pair with its better model. Removed the radar and hypothetical retry costs.
 - [Issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51) uses the Opus and Fable baselines specified in its plan.
@@ -11,7 +12,7 @@
 - The reasoning-effort grid of [issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) was stopped at 328 of 1,760 runs. Its 39 new configurations are listed as partial coverage, without a rank, and a [report](docs/reports/2026-12-24-opus-5-6-effort-grid/README.md) gives cost and run time on six tasks. Opus 5.6 high alone gains eight runs and goes from 60.9% to 60.7% on SWE-rebench.
 - The results page lays out crowded partial rows: dots spread less, lines avoid full-coverage marks first, and the best row keeps its label on phones.
 - The publisher (1.7.0) reads the grid's runs.
-- The [results page](site/index.html) lists each model at one reasoning level where a task set ran it there: medium for Sonnet and Fable, max for Luna, high for the others. "Show all" adds the other 126 of its 175 rows. No published number changes.
+- The results page defaults to full coverage at standard reasoning levels where available. “Show all” includes partial runs and other reasoning levels across the page.
 - HARD-51 ranks nine configurations, up from four. The [224 runs of issue #41](docs/reports/2026-12-24-openai-hard51/README.md) complete Luna, Terra and Sol alone, Sol → Luna and Terra → Luna. The headline has 12 comparisons with the planner alone, up from 10, and 11 with the executor alone, up from 8.
 - The publisher (1.6.0) reads later runs of machine B.
 - The notes on the [results page](site/index.html), the [leaderboard](docs/leaderboard.md) and the entry pages are shorter. No published number changes.

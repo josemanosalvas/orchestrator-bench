@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { SITE_SOURCES } from '../lib/site.mjs';
+import { parseCsv } from '../lib/compare.mjs';
 import { loadPage, plain } from './load-page.mjs';
 
 const { OB, data } = loadPage();
@@ -325,49 +326,26 @@ test('comparisons name entries of their suite, and each pair has one against its
   }
 });
 
-test('the coverage switch is offered only where it would hide some rows and leave some', () => {
-  let offered = 0;
+test('one switch selects complete runs at listed levels or every configuration across all sections', () => {
   for (const s of data.suites) {
-    const full = s.entries.filter((e) => OB.isPrimary(s, e)).length,
-      can = full > 0 && full < s.entries.length;
-    assert.equal(OB.canFilter(s), can, s.id);
-    assert.deepEqual(
-      [false, true].map((v) => OB.onlyFull(s, { full: v })),
-      [false, can],
-      s.id,
-    );
-    offered += can;
-  }
-  assert.ok(offered && offered < data.suites.length);
-  const [s] = data.suites,
-    none = { ...s, entries: s.entries.map((e) => ({ ...e, ranked: false })), posthoc_subset_of: null };
-  assert.equal(OB.canFilter(none), false, 'it would hide everything');
-});
-
-test('until the reader asks for all, a suite shows its listed rows and the comparisons between them', () => {
-  const at = (suite, all = false) => OB.view(data, { suite: suite.id, all });
-  for (const s of data.suites) {
-    const view = at(s),
-      keys = new Set(view.entries.map(OB.key));
-    assert.equal(at(s, true), s, 'every row');
-    assert.equal(view.entries.length, s.entries.length - OB.unlisted(s), s.id);
-    assert.ok(view.entries.length, `${s.id}: no row left`);
-    assert.ok(view.entries.every((e) => e.listed && s.entries.includes(e)));
-    assert.equal(at(s), view, 'the same object, so nothing is redrawn for it');
-    // A pair and its baselines run the same models at the same levels, so no comparison loses one side.
-    for (const c of s.comparisons)
-      assert.equal(view.comparisons.includes(c), keys.has(c.pair), `${s.id}: ${c.pair} against ${c.baseline}`);
-    for (const g of OB.groups(view)) assert.ok(g.entries.length);
-    assert.equal(OB.groups(view).length, OB.groups(s).length, `${s.id}: a task set without rows`);
-    // The ranks are the published ones, and a partial row keeps its count of tasks.
+    const state = { suite: s.id, all: false };
+    const view = OB.view(data, state);
+    assert.equal(OB.view(data, { ...state, all: true }), s);
+    assert.equal(OB.view(data, state), view, 'reuse the default view');
+    assert.equal(view === s, view.entries.length === s.entries.length, 'hide the switch if it changes nothing');
+    const keys = new Set(view.entries.map(OB.key));
+    for (const e of s.entries) assert.equal(keys.has(e.entry), !!(e.listed && OB.isPrimary(s, e)), e.entry);
+    assert.equal(OB.groups(view).length, OB.groups(s).length, s.id);
     for (const g of OB.leaderboard(view, OB.metric(view, 'resolved'))) {
-      for (const r of g.rows.filter((x) => x.entry.ranked)) assert.equal(r.rank.n, r.entry.rank);
-      for (const r of g.more) assert.match(r.entry.coverage, /^\d+\/\d+$/);
+      for (const r of g.rows.filter((r) => r.entry.ranked)) assert.equal(r.rank.n, r.entry.rank);
+      assert.equal(g.more.length, 0);
     }
   }
-  assert.ok(data.suites.some((s) => OB.unlisted(s)));
-  const [first] = data.suites.filter((s) => OB.unlisted(s));
-  assert.match(OB.suiteFacts(data, first, at(first).entries.length).join(' '), / \d+ of \d+ configurations /);
+  const first = data.suites.find((s) => OB.defaultView(s) !== s);
+  assert.match(
+    OB.suiteFacts(data, first, OB.defaultView(first).entries.length).join(' '),
+    / \d+ of \d+ configurations /,
+  );
   assert.doesNotMatch(OB.suiteFacts(data, first).join(' '), / of /);
   // Every section that lists rows draws the view and redraws when the switch changes.
   for (const part of ['leaderboard', 'scatter', 'compare', 'tasks', 'results', 'suites']) {
@@ -376,25 +354,29 @@ test('until the reader asks for all, a suite shows its listed rows and the compa
   }
 });
 
-test('the URL hash holds the suite, the metric and the coverage switch, and drops what it does not know', () => {
-  const first = data.suites[0].id,
-    other = data.suites[1].id;
-  assert.equal(OB.formatHash({ suite: first, metric: null, full: false, all: false, hover: 'x' }, data), '');
-  const state = { suite: other, metric: 'cost', full: true, all: true };
+test('each task set remains visible when only nonstandard or partial configurations ran', () => {
+  const entry = (task_set, ranked, listed) => ({
+    task_set,
+    ranked,
+    listed,
+    entry: [task_set, ranked, listed].join('/'),
+  });
+  const entries = [entry('x', true, false), entry('x', false, true), entry('y', false, true), entry('y', false, false)];
+  const suite = { task_sets: [{ id: 'x' }, { id: 'y' }], entries, comparisons: [] };
+  assert.deepEqual([...OB.defaultView(suite).entries], [entries[0], entries[2]]);
+});
+
+test('the URL stores a single row selection, even for old links with both switches set', () => {
+  const first = data.suites[0].id;
+  const standard = { suite: first, metric: null, all: false };
+  assert.equal(OB.formatHash({ ...standard, hover: 'x' }, data), '');
+  const state = { suite: data.suites[1].id, metric: 'cost', all: true };
   assert.deepEqual(plain(OB.parseHash(OB.formatHash(state, data), data)), state);
-  assert.deepEqual(plain(OB.parseHash('#suite=nowhere&metric=luck&full=maybe', data)), {
-    suite: first,
-    metric: null,
-    full: false,
-    all: false,
-  });
-  assert.deepEqual(plain(OB.parseHash('#method', data)), {
-    suite: first,
-    metric: null,
-    full: false,
-    all: false,
-  });
-  assert.equal(OB.formatHash({ suite: first, metric: null, full: false, all: true }, data), '#all=true');
+  for (const hash of ['#suite=nowhere&metric=luck&all=maybe', '#method', '#full=true'])
+    assert.deepEqual(plain(OB.parseHash(hash, data)), standard);
+  const both = OB.parseHash('#full=true&all=true', data);
+  assert.deepEqual(plain(both), { ...standard, all: true });
+  assert.equal(OB.formatHash(both, data), '#all=true');
 });
 
 test('the page types no result: its shell and its scripts hold no percentage, amount or count', () => {
@@ -414,4 +396,171 @@ test('the page types no result: its shell and its scripts hold no percentage, am
     ])
       assert.doesNotMatch(code, re, `${file}: ${re}`);
   }
+});
+
+test('search narrows the leaderboard without changing ranks, task sets or bar scales', () => {
+  const suite = data.suites[0];
+  for (const m of OB.metrics(suite)) {
+    const all = OB.boardView(suite, m, '');
+    const matched = OB.boardView(suite, m, '  PAIR    openai  ');
+    assert.ok(matched.length);
+    for (const g of matched) {
+      const before = all.find((b) => b.id === g.id);
+      assert.equal(g.max, before.max);
+      for (const block of ['rows', 'more']) {
+        const expected = before[block].filter(
+          (r) => OB.isPair(r.entry) && OB.roles(r.entry).some((role) => role.provider === 'openai'),
+        );
+        assert.deepEqual(plain(g[block]), plain(expected));
+      }
+    }
+  }
+  assert.equal(OB.boardView(suite, metric('cost'), 'no-such-model').length, 0);
+  const full = OB.boardView(OB.defaultView(suite), metric('resolved'), '');
+  assert.ok(full.every((g) => !g.more.length && !g.missing));
+  assert.ok(OB.boardView(suite, metric('resolved'), '').some((g) => g.more.length));
+});
+
+test('CSV follows the displayed rows and preserves precision, missing values and unranked coverage', () => {
+  for (const suite of data.suites) {
+    for (const m of OB.metrics(suite)) {
+      const groups = OB.boardView(suite, m, '');
+      const visible = groups.flatMap((g) => [...g.rows, ...g.more]);
+      const { rows } = parseCsv(OB.boardCsv(suite, m, groups));
+      assert.equal(rows.length, visible.length);
+      for (const [i, row] of rows.entries()) {
+        const { entry, rank } = visible[i];
+        assert.equal(row.entry, entry.entry);
+        assert.equal(row.rank_by, m.value);
+        assert.equal(row.rank, String(rank?.n ?? ''));
+        assert.equal(row.configuration, OB.label(entry));
+        assert.equal(row.task_set, entry.task_set);
+        assert.equal(row.tasks_run + '/' + row.tasks_total, entry.coverage);
+        assert.equal(row.resolved_rate, String(entry.resolved_rate_tasks.value));
+        assert.equal(row.judge_score, String(entry.judged_score?.mean ?? ''));
+        assert.equal(row.cost_per_task_usd, String(entry.cost_per_task_usd ?? ''));
+        assert.equal(row.price_assumed, String(Boolean(entry.price_assumed)));
+      }
+    }
+  }
+  const suite = data.suites[0],
+    m = metric('resolved');
+  const groups = OB.boardView(suite, m, 'opus');
+  groups[0].rows[0].note = 'two, "quoted"\nlines';
+  const { rows } = parseCsv(OB.boardCsv(suite, m, groups));
+  assert.equal(rows[0].note, groups[0].rows[0].note);
+  assert.ok(rows.every((r) => r.configuration.includes('Opus')));
+});
+
+test('highlights keep ties and exclude partial coverage, absent times and assumed prices', () => {
+  const row = (ranked, rate, cost, assumed, time) => ({
+    entry: {
+      ranked,
+      resolved_rate_tasks: { value: rate },
+      cost_per_task_usd: cost,
+      price_assumed: assumed,
+      wall_clock_s: { median: time },
+    },
+  });
+  const partial = row(false, 1, 0, false, 1),
+    first = row(true, 0.9, 0.1, true, 3),
+    second = row(true, 0.9, 0.4, false, null),
+    third = row(true, 0.8, 0.4, false, 5);
+  const [resolution, cost, time] = OB.highlights([partial, first, second, third]);
+  assert.deepEqual([...resolution.winners], [first.entry, second.entry]);
+  assert.deepEqual([...cost.winners], [second.entry, third.entry]);
+  assert.deepEqual([...time.winners], [first.entry]);
+  assert.ok(OB.highlights([partial]).every((m) => m.winners.length === 0));
+});
+
+test('head to head weights shared tasks equally, uses mutually priced tasks and keeps unshared outcomes', () => {
+  const suite = { tasks: ['one', 'two', 'three', 'four', 'neither'], resolution_intervals: [] };
+  const a = {
+    entry: 'a',
+    per_task: [
+      [0, 3, 3, 0.1, [1000, 3000, 6000]],
+      [1, 1, 0, 0.9, [5000]],
+      [2, 1, 1, 10, [9000]],
+    ],
+  };
+  const b = {
+    entry: 'b',
+    per_task: [
+      [0, 1, 1, 0.3, [3000]],
+      [1, 2, 2, null, [5000, 1000]],
+      [3, 1, 1, 12, [8000]],
+    ],
+  };
+  const summary = OB.headToHead(suite, a, b);
+  assert.equal(summary.shared, 2);
+  assert.equal(summary.priced, 1);
+  assert.equal(summary.ci, null);
+  assert.deepEqual(plain(summary.left), { resolved: 0.5, cost: 0.1, time: 4, runs: 4 });
+  assert.deepEqual(plain(summary.right), { resolved: 1, cost: 0.3, time: 3, runs: 3 });
+  assert.deepEqual(plain(summary.tasks.map((t) => [t.task, t.diff])), [
+    ['two', -1],
+    ['one', 0],
+    ['three', null],
+    ['four', null],
+  ]);
+  const disjoint = OB.headToHead(suite, a, { ...b, per_task: b.per_task.slice(-1) });
+  assert.equal(disjoint.shared, 0);
+  assert.deepEqual(plain(disjoint.left), { resolved: null, cost: null, time: null, runs: 0 });
+  assert.equal(disjoint.tasks.length, 4);
+});
+
+test('ranked matchups reproduce full rows and paired intervals in both directions within a task set', () => {
+  for (const suite of data.suites) {
+    const ranked = suite.entries.filter((e) => e.ranked);
+    let pairs = 0;
+    for (const [i, a] of ranked.entries())
+      for (const b of ranked.slice(i + 1)) {
+        if (a.task_set !== b.task_set) {
+          assert.equal(OB.resolutionGap(suite, a, b), null);
+          continue;
+        }
+        pairs++;
+        const summary = OB.headToHead(suite, a, b);
+        assert.equal(summary.shared, a.tasks);
+        assert.ok(summary.ci);
+        assert.deepEqual(plain(OB.resolutionGap(suite, b, a)), plain([-summary.ci[1], -summary.ci[0]]));
+        for (const [side, e] of [
+          [summary.left, a],
+          [summary.right, b],
+        ]) {
+          assert.equal(side.runs, e.runs);
+          assert.equal(side.time, e.wall_clock_s.median);
+          assert.ok(Math.abs(side.resolved - e.resolved_rate_tasks.value) < 0.000051);
+          if (summary.priced === summary.shared) assert.ok(Math.abs(side.cost - e.cost_per_task_usd) < 0.000051);
+        }
+        const published = suite.comparisons.find(
+          (c) =>
+            !c.pair_batch &&
+            !c.baseline_batch &&
+            c.common_tasks === a.tasks &&
+            c.pair === a.entry &&
+            c.baseline === b.entry,
+        );
+        if (published) assert.deepEqual(plain(summary.ci), published.resolved_rate.ci95);
+      }
+    assert.equal(suite.resolution_intervals.length, pairs);
+  }
+  for (const ci of [
+    [0, 0.2],
+    [-0.1, 0],
+    [-0.1, 0.2],
+  ])
+    assert.ok(OB.uncertain(ci));
+  for (const ci of [
+    [0.01, 0.2],
+    [-0.1, -0.01],
+  ])
+    assert.ok(!OB.uncertain(ci));
+});
+
+test('the short answer only gives a cost direction when the interval supports it', () => {
+  assert.equal(OB.costSummary({ ratio: 1.14, excludes_one: false }), 'Cost difference uncertain.');
+  assert.equal(OB.costSummary({ ratio: 0.95, excludes_one: true }), 'Pairs cost 5% less.');
+  assert.equal(OB.costSummary({ ratio: 1.147, excludes_one: true }), 'Pairs cost 15% more.');
+  assert.equal(OB.costSummary({ ratio: 1.004, excludes_one: true }), 'Pairs cost 0.4% more.');
 });

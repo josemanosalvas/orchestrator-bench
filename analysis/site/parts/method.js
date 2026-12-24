@@ -12,6 +12,8 @@
         items: [
           `${f.pct(b.level, 0)} intervals; bootstraps use ${f.int(b.resamples)} resamples.`,
           data.suites[0].rank_rule,
+          'Head to head uses shared tasks, prices available on both sides and median time across runs.',
+          'A paired interval that includes zero means there is no clear lead. Intervals do not adjust for multiple comparisons.',
         ],
       },
       ...data.limitations.known.map((k) => ({ title: k.title, items: [k.text] })),

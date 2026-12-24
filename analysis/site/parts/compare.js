@@ -175,8 +175,6 @@
       })
       .filter((g) => g.rows.length + g.more.length);
   };
-  /** Whether "Full coverage only" would hide some of these rows and leave some. */
-  OB.compareDivides = (groups) => groups.some((g) => g.rows.length) && groups.some((g) => g.more.length);
   /** The axes a suite needs: the judges' only where some row was judged. */
   OB.compareAxes = (suite) => OB.COMPARE_AXES.filter((a) => OB.betterComparisons(suite).some((r) => a.of(r.c)));
   if (typeof document === 'undefined') return;
@@ -374,17 +372,12 @@
       ),
     );
 
-  let root, coverage;
+  let root;
   const draw = (state, data) => {
     const suite = OB.view(data, state);
-    const all = OB.compareRows(suite),
-      divides = OB.compareDivides(all);
-    coverage.update(divides);
-    if (!all.length) return root.replaceChildren();
-    const groups = all
-        .map((g) => (divides && state.full ? { ...g, more: [] } : g))
-        .filter((g) => g.rows.length + g.more.length),
-      axes = OB.compareAxes(suite);
+    const groups = OB.compareRows(suite);
+    if (!groups.length) return root.replaceChildren();
+    const axes = OB.compareAxes(suite);
     const panels = groups.map((g, i) => {
       const title = g.title ? h('h3', { class: 'group', text: g.title }) : null;
       const domains = axes.map((a) => OB.compareScale(a, g)),
@@ -430,13 +423,11 @@
   };
   OB.register({
     id: 'compare',
-    mount(el, { controls }) {
+    mount(el) {
       root = el;
-      coverage = OB.coverageSwitch();
-      controls.append(coverage.el);
     },
     update(state, changed, { data }) {
-      if (['mount', 'suite', 'full', 'all'].some((k) => changed.has(k))) draw(state, data);
+      if (['mount', 'suite', 'all'].some((k) => changed.has(k))) draw(state, data);
     },
   });
 })(globalThis.OB);
