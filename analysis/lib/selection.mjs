@@ -229,6 +229,11 @@ export function programOf(r) {
 }
 const isListed = (r) => LISTED_PROGRAMS.includes(programOf(r));
 
+/** Planned runs that were stopped early. Their rows are published, and no suite counts them (EXCLUDED). */
+export const STOPPED_PLANS = Object.freeze(['swe-rebench-opus56-grid']);
+const isStopped = (r) => STOPPED_PLANS.includes(planOf(r.arm)?.id);
+const isCounted = (r) => isListed(r) && !isStopped(r);
+
 /**
  * The suites of the leaderboard. `records` is the published file; `include`
  * picks the rows of that file that belong to the suite (rows it rejects are
@@ -249,7 +254,7 @@ export const SUITES = [
     id: 'swe-rebench',
     title: 'SWE-rebench',
     records: 'records/swe-rebench/results.jsonl',
-    include: isListed,
+    include: isCounted,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     firstRunOnly: true,
@@ -259,7 +264,7 @@ export const SUITES = [
     id: 'swe-rebench-hard17',
     title: 'SWE-rebench, post-hoc hard subset (17 tasks)',
     records: 'records/swe-rebench/results.jsonl',
-    include: isListed,
+    include: isCounted,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     posthoc: REBENCH_HARD17,
@@ -268,7 +273,7 @@ export const SUITES = [
     id: 'swe-rebench-varying14',
     title: 'SWE-rebench, post-hoc varying subset (14 tasks)',
     records: 'records/swe-rebench/results.jsonl',
-    include: isListed,
+    include: isCounted,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     posthoc: REBENCH_VARYING14,
@@ -345,6 +350,13 @@ export const EXCLUDED = [
     records: ['records/fixtures/2026-11-29/results.jsonl', 'records/swebench-pro/results.jsonl'],
     include: (r) => programOf(r) === 'antigravity',
     reason: 'Ran in Antigravity, not Pi.',
+  },
+  {
+    id: 'opus56-effort-grid',
+    title: 'Reasoning-effort grid of Opus 5.6 pairs, stopped early',
+    records: ['records/swe-rebench/results.jsonl'],
+    include: isStopped,
+    reason: 'Stopped at 328 of 1,760 planned runs, on 9 of the 44 tasks (issue #34).',
   },
 ];
 

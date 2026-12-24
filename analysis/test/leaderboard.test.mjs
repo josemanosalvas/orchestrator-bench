@@ -100,6 +100,7 @@ test('entries: one per configuration, unique names, and the suites and exclusion
       ['fixtures-h2h', 36],
       ['claude-code', 77],
       ['antigravity', 29],
+      ['opus56-effort-grid', 328],
     ],
   );
   for (const s of model.suites)
