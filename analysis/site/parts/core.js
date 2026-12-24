@@ -235,6 +235,21 @@
 
   OB.key = (entry) => entry.entry;
   OB.suite = (data, id) => data.suites.find((s) => s.id === id) ?? data.suites[0];
+  /** How many rows of a suite stay out until the reader asks for all: those with a model away from its listed reasoning level. */
+  OB.unlisted = (suite) => suite.entries.filter((e) => e.listed === false).length;
+  const listedOnly = new WeakMap();
+  /** The suite of a state as its sections show it: every row with `state.all`, else the listed rows and the comparisons between them. */
+  OB.view = (data, state) => {
+    const suite = OB.suite(data, state.suite);
+    if (state.all || !OB.unlisted(suite)) return suite;
+    if (!listedOnly.has(suite)) {
+      const entries = suite.entries.filter((e) => e.listed !== false),
+        keys = new Set(entries.map(OB.key));
+      const comparisons = suite.comparisons.filter((c) => keys.has(c.pair) && (!c.baseline || keys.has(c.baseline)));
+      listedOnly.set(suite, { ...suite, entries, comparisons });
+    }
+    return listedOnly.get(suite);
+  };
   OB.isPosthoc = (suite) => Boolean(suite.posthoc_subset_of);
   OB.entry = (suite, key) => suite.entries.find((e) => OB.key(e) === key) ?? null;
   /** The task sets of a suite with their entries. They are different tasks, so no list or chart mixes them. */
@@ -397,8 +412,8 @@
 
   // ---------------------------------------------------------------- store
 
-  const DEFAULTS = { suite: null, metric: null, vs: 'planner', full: false, hover: null };
-  const IN_HASH = ['suite', 'metric', 'vs', 'full'];
+  const DEFAULTS = { suite: null, metric: null, vs: 'planner', full: false, all: false, hover: null };
+  const IN_HASH = ['suite', 'metric', 'vs', 'full', 'all'];
   /** The state a URL hash describes. Unknown values are dropped; a hash that is only an anchor describes none. */
   OB.parseHash = (hash, data) => {
     const p = new URLSearchParams(hash.includes('=') ? hash.replace(/^#/, '') : '');
@@ -413,6 +428,7 @@
       metric: pick('metric'),
       vs: pick('vs'),
       full: p.get('full') === 'true',
+      all: p.get('all') === 'true',
     };
   };
   /** The hash of a state: only what differs from the defaults, and '' for the default view. */
@@ -581,6 +597,38 @@
       update: (shown) => {
         el.hidden = !shown;
         el.setAttribute('aria-checked', String(OB.state.full));
+      },
+    };
+  };
+
+  /** The switch that adds the rows away from their models' listed levels: { el, update(suite) }, where `suite` is the whole one. Both set `state.all`. */
+  OB.allSwitch = () => {
+    const label = h('span');
+    const el = h(
+      'button',
+      {
+        type: 'button',
+        role: 'switch',
+        class: 'switch',
+        hidden: true,
+        on: {
+          click: () => {
+            const { top } = el.getBoundingClientRect();
+            // The added rows are mostly partial ones, so a coverage filter left on would hide them again.
+            OB.set(OB.state.all ? { all: false } : { all: true, full: false });
+            scrollBy({ top: el.getBoundingClientRect().top - top, behavior: 'instant' });
+          },
+        },
+      },
+      h('i', { 'aria-hidden': 'true' }),
+      label,
+    );
+    return {
+      el,
+      update: (suite) => {
+        el.hidden = !OB.unlisted(suite);
+        el.setAttribute('aria-checked', String(OB.state.all));
+        label.textContent = `Show all ${suite.entries.length}`;
       },
     };
   };

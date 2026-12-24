@@ -879,7 +879,7 @@
   };
 
   const draw = (state, ctx) => {
-    const suite = OB.suite(ctx.data, state.suite),
+    const suite = OB.view(ctx.data, state),
       panels = OB.scatterPanels(suite, OB.onlyFull(suite, state)),
       points = panels.flatMap((p) => p.points);
     coverage.update(OB.canFilter(suite));
@@ -908,7 +908,7 @@
       document.fonts?.ready.then(() => draw(OB.state, ctx));
     },
     update(state, changed, ctx) {
-      if (['mount', 'suite', 'full', 'width'].some((k) => changed.has(k))) draw(state, ctx);
+      if (['mount', 'suite', 'full', 'all', 'width'].some((k) => changed.has(k))) draw(state, ctx);
     },
   });
 })(globalThis.OB);

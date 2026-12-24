@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { buildModel, isHeadline, leaderboardJson } from './leaderboard.mjs';
+import { listedEntries } from './configurations.mjs';
 import { loadJudging } from './judged.mjs';
 import { COUNCIL, promptStudy } from './prompt-study.mjs';
 import { batchesOf } from './ranking.mjs';
@@ -331,6 +332,7 @@ export function siteData(model = buildModel()) {
     }
     for (const t of ids) tasks.add(`${s.suite.records}|${t}`);
     const judgedUnit = new Map(s.groups.map((g) => [g.id, judgedUnitOf(s.entries.filter((e) => e.group.id === g.id))]));
+    const listed = listedEntries(s.entries);
     const entries = s.entries.map((e, k) => {
       const base = out.entries[k];
       if (base.entry !== e.id) throw new Error(`site: entry order differs at ${e.id}`);
@@ -343,6 +345,8 @@ export function siteData(model = buildModel()) {
         ...(c.scout ? { scout: role(c.scout) } : {}),
         scaffold_display: c.scaffold_display,
         group_title: e.group.title,
+        // False for a row that the page shows only after "Show all".
+        listed: listed.has(e),
         // Two decimals more than the leaderboard publishes: rounding 0.2255 again would print 22.6% for 22.549%.
         resolved_rate_tasks: { ...base.resolved_rate_tasks, value: round(e.stats.resolved_rate_tasks.value, 6) },
         // `mean_cost_usd` is the leaderboard's mean per run; the page shows this mean per task.
