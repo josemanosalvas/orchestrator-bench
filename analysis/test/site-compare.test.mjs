@@ -236,8 +236,8 @@ test('a row says how many tasks it rests on when that is not the whole task set'
       assert.equal(r.coverage, r.c.common_tasks === size ? '' : `${r.c.common_tasks}/${size}`, name);
     }
   assert.ok(
-    views.some(({ g }) => g.rows.some((r) => r.coverage)),
-    'a first-view row can rest on few tasks',
+    views.some(({ g }) => [...g.rows, ...g.more].some((r) => r.coverage)),
+    'some row rests on few tasks',
   );
 });
 

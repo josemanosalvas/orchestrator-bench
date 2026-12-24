@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-medium-luna-max`](../../.
 - Resolved: 6 of 6 runs, 100.0% [61.0, 100.0] (95% interval).
 - Mean cost per run: $0.432.
 - Time per run: median 345.6 s, mean 558.2 s.
-- Leaderboard: unranked (task set C). Compare only within this task set.
+- Leaderboard: unranked (task set B). Compare only within this task set.
 
 ## Limitations
 
@@ -38,7 +38,7 @@ No shared judged sets.
 
 ### Against the executor alone
 
-| 6 shared tasks | Pair | [Baseline](../20261207_pi_gpt-6-luna-max/README.md) | Difference [95%] |
+| 6 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6-luna-max/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 6 | 6 | — |
 | Resolved | 100.0% | 100.0% | +0.0 pts [-39.0, 39.0] |
@@ -47,6 +47,7 @@ No shared judged sets.
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
+- harness checkout with uncommitted changes: pair 100% of runs, single 14%
 - common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swebench-pro/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

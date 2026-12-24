@@ -164,7 +164,12 @@ test('only configurations that completed every task of their task set are ranked
       [1, 'ext-pi'],
       [2, 'base-pi'],
       [3, 'ext-pi-opus-luna-max'],
-      [4, 'base-pi-sonnet'],
+      [4, 'base-pi-sol'],
+      [5, 'ext-pi-sol-luna-max'],
+      [6, 'base-pi-terra'],
+      [7, 'base-pi-luna-max'],
+      [8, 'ext-pi-terra-luna-max'],
+      [9, 'base-pi-sonnet'],
     ],
   );
   const session = model.suites.find((s) => s.suite.id === 'session');
@@ -559,7 +564,7 @@ test('the README block shows every ranked configuration of the main suite, and c
     block,
     /\[all comparisons and partial results\]\(docs\/leaderboard\.md#pair-versus-each-model-alone\)\.\n$/,
   );
-  assert.ok(block.trimEnd().split('\n').length < 25, 'the README block stays short');
+  assert.ok(block.trimEnd().split('\n').length < 30, 'the README block stays short');
 });
 
 test('no comparison publishes an interval of zero width, and one without spread is marked as identical only when it is', () => {
@@ -601,13 +606,13 @@ test("the skill's executor effort: high on long tasks and sessions, not recorded
   }
 });
 
-test('the headline leaves out a baseline that did not run every task: Luna alone ran 7 of 51 on HARD-51', () => {
-  const luna = model.suites
+test('every pair that ran a whole task set has baselines that did too, so the headline leaves none out', () => {
+  const partial = model.suites
     .flatMap((s) => s.comparisons)
     .filter((c) => c.pair_ranked && c.baseline && !c.baseline_ranked);
   assert.deepEqual(
-    luna.map((c) => [c.suite, c.pair_arm, c.baseline_arm, c.baseline_coverage]),
-    [['swebench-pro-hard51', 'ext-pi-opus-luna-max', 'base-pi-luna-max', '7/51']],
+    partial.map((c) => [c.suite, c.pair_arm, c.baseline_arm, c.baseline_coverage]),
+    [],
   );
 });
 

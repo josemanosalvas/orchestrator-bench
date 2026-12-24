@@ -21,7 +21,7 @@ leaderboard:
   coverage: "15/51"
   ranked: false
   rank: null
-  ranked_configurations: 4
+  ranked_configurations: 9
   partial_task_set: A
   rule: "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked."
 configuration:

@@ -18,7 +18,8 @@
 // machine B is the one whose workspaces/ holds h2h/results-h2h.jsonl; machine C,
 // a contributor's, is the one whose only result file is reb-results.jsonl. A
 // directory with hard17/reb-results.jsonl holds later runs and judging of machine A,
-// one folder per batch (hard17/, opus56/).
+// one folder per batch (hard17/, opus56/). A directory with hard51-openai/sbp-results.jsonl
+// holds later runs of machine B.
 //
 // What it writes (records/README.md describes every field and transformation):
 //   records/<suite>/results.jsonl         every raw row, in source order (RUN_SOURCES), transformed
@@ -53,7 +54,7 @@ import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.5.0';
+export const SCRIPT_VERSION = '1.6.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -75,10 +76,11 @@ const A_FILES = [
 const B_FILE = join('h2h', 'results-h2h.jsonl');
 const C_FILE = 'reb-results.jsonl';
 const LATE_FILE = join('hard17', 'reb-results.jsonl');
+const LATE_B_FILE = join('hard51-openai', 'sbp-results.jsonl');
 
 /**
- * { A, B, C, late }: the workspaces/ directory of each machine in the archive (all but A may be
- * null). `late` holds runs made on machine A after its directory was copied.
+ * { A, B, C, late, lateB }: the workspaces/ directory of each machine in the archive (all but A may be
+ * null). `late` and `lateB` hold runs made on machines A and B after their directories were copied.
  */
 export function locateMachines(artifacts) {
   const raw = join(artifacts, 'raw');
@@ -90,6 +92,7 @@ export function locateMachines(artifacts) {
   const b = ws.filter((w) => existsSync(join(w, B_FILE)));
   const c = ws.filter((w) => !b.includes(w) && A_FILES.filter((f) => existsSync(join(w, f))).join() === C_FILE);
   const late = ws.filter((w) => existsSync(join(w, LATE_FILE)));
+  const lateB = ws.filter((w) => existsSync(join(w, LATE_B_FILE)));
   if (a.length !== 1)
     throw new Error(`expected exactly one machine with ${A_FILES.join(', ')} in raw/*/workspaces, found ${a.length}`);
   if (b.length > 1)
@@ -100,7 +103,9 @@ export function locateMachines(artifacts) {
     );
   if (late.length > 1)
     throw new Error(`expected at most one directory with ${LATE_FILE} in raw/*/workspaces, found ${late.length}`);
-  return { A: a[0], B: b[0] ?? null, C: c[0] ?? null, late: late[0] ?? null };
+  if (lateB.length > 1)
+    throw new Error(`expected at most one directory with ${LATE_B_FILE} in raw/*/workspaces, found ${lateB.length}`);
+  return { A: a[0], B: b[0] ?? null, C: c[0] ?? null, late: late[0] ?? null, lateB: lateB[0] ?? null };
 }
 
 // --- transformations ----------------------------------------------------------
@@ -177,6 +182,26 @@ export const RUN_SOURCES = [
     suite: 'swebench-pro',
     machine: 'A',
     path: 'sbp-results.jsonl',
+    out: 'records/swebench-pro/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],
+    hard51: true,
+  },
+  {
+    suite: 'swebench-pro',
+    machine: 'B',
+    dir: 'lateB',
+    path: 'hard51-openai/sbp-results.jsonl',
+    out: 'records/swebench-pro/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],
+    hard51: true,
+  },
+  {
+    suite: 'swebench-pro',
+    machine: 'B',
+    dir: 'lateB',
+    path: 'hard51-openai/sbp-redo-results.jsonl',
     out: 'records/swebench-pro/results.jsonl',
     schema: SBP_RESULT,
     transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],

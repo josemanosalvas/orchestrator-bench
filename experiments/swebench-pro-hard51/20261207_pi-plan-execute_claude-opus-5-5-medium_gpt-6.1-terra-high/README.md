@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-medium-terra-high`](../..
 - Resolved: 4 of 6 runs, 66.7% [30.0, 90.3] (95% interval).
 - Mean cost per run: $0.605.
 - Time per run: median 135.8 s, mean 645.1 s.
-- Leaderboard: unranked (task set C). Compare only within this task set.
+- Leaderboard: unranked (task set B). Compare only within this task set.
 
 ## Limitations
 
@@ -38,7 +38,7 @@ No shared judged sets.
 
 ### Against the executor alone
 
-| 6 shared tasks | Pair | [Baseline](../20261207_pi_gpt-6.1-terra-high/README.md) | Difference [95%] |
+| 6 shared tasks | Pair | [Baseline](../20261223_pi_gpt-6.1-terra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 6 | 6 | — |
 | Resolved | 66.7% | 83.3% | −16.7 pts [-66.7, 33.3] |
@@ -47,6 +47,7 @@ No shared judged sets.
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
+- harness checkout with uncommitted changes: pair 100% of runs, single 12%
 - common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swebench-pro/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

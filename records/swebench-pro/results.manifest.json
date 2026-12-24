@@ -1,8 +1,8 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
   "output": "records/swebench-pro/results.jsonl",
-  "output_sha256": "1a91eea0cff5b6bb35ae4eced0eb001597ea9f5f9f3409c502fce93df3c3e1b5",
-  "output_bytes": 7234498,
+  "output_sha256": "fd995ae9c7dc8d6e8657d8e767f55d8c0f2224cdd808d4d1f514daaa1392db30",
+  "output_bytes": 8534344,
   "sources": [
     {
       "machine": "A",
@@ -10,13 +10,27 @@
       "sha256": "07b084332d3377f8459059bab8600f7543ecc54ee3e914965c42da3f1f9f3244",
       "bytes": 6905702,
       "rows": 1542
+    },
+    {
+      "machine": "B",
+      "path": "workspaces/hard51-openai/sbp-results.jsonl",
+      "sha256": "ddb266b170869af1f22d49546a360380a38db6ec38778f9ae6f93aec83e56eb3",
+      "bytes": 1230934,
+      "rows": 224
+    },
+    {
+      "machine": "B",
+      "path": "workspaces/hard51-openai/sbp-redo-results.jsonl",
+      "sha256": "f62ea87f327424e734f7d8d96debed32848a71619272f3d5acfcac6def4d25d6",
+      "bytes": 17482,
+      "rows": 3
     }
   ],
-  "rows_in": 1542,
-  "rows_out": 1542,
+  "rows_in": 1769,
+  "rows_out": 1769,
   "script": {
     "path": "harness/scripts/publish-records.mjs",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "transformations": [
     {
@@ -27,22 +41,23 @@
     {
       "name": "drop-prompt-cwd-hash",
       "rule": "Delete runner.prompt.sections.cwd (and any cwd in runner.prompt.updates[].sections): a 12-hex-character hash of the system-prompt section that states the absolute run directory under the home directory. The run directory name is derived from the public run id, so a guessed user name could be confirmed against it. The other section hashes are kept.",
-      "rows": 1525
+      "rows": 1752
     },
     {
       "name": "add-provenance",
       "rule": "Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.",
-      "rows": 1542
+      "rows": 1769
     }
   ],
   "counts": {
-    "run_ids": 689,
+    "run_ids": 916,
     "run_ids_with_several_rows": 521,
     "by_status": {
-      "resolved": 1172,
-      "unresolved": 261,
+      "resolved": 1365,
+      "unresolved": 292,
+      "void: ended on a provider limit": 3,
       "void: read evaluation internals": 109
     },
-    "hard51_rows": 1473
+    "hard51_rows": 1700
   }
 }

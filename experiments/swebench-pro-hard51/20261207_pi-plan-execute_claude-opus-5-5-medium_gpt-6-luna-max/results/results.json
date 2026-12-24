@@ -248,10 +248,10 @@
       "pair_ranked": false,
       "pair_coverage": "6/51",
       "wanted": "gpt-6-luna at max, alone, in pi",
-      "baseline": "20261207_pi_gpt-6-luna-max",
+      "baseline": "20261224_pi_gpt-6-luna-max",
       "baseline_arm": "base-pi-luna-max",
-      "baseline_ranked": false,
-      "baseline_coverage": "7/51",
+      "baseline_ranked": true,
+      "baseline_coverage": "51/51",
       "common_tasks": 6,
       "runs_pair": 6,
       "runs_baseline": 6,
@@ -280,6 +280,7 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
+        "harness checkout with uncommitted changes: pair 100% of runs, single 14%",
         "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
       ]
     }
