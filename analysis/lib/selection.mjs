@@ -195,12 +195,11 @@ export const PLANNED_RUNS = [
   {
     id: 'swe-rebench-fable-pairs',
     suite: 'swe-rebench',
-    arms: ['ext-pi-fable-medium-opus56-high', 'ext-pi-fable-medium-sonnet56-medium'],
+    arms: ['ext-pi-fable-medium-opus56-high'],
     trials: 5,
     fixedAt: '2026-12-24T12:16:01Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/51',
-    description:
-      'Fable 5.2 (medium) planning with Opus 5.6 (high) and with Sonnet 5.6 (medium) executing, 5 trials on each of the 44 tasks',
+    description: 'Fable 5.2 (medium) planning with Opus 5.6 (high) executing, 5 trials on each of the 44 tasks',
   },
 ];
 /** The planned run an arm belongs to, or null. */
