@@ -10,6 +10,7 @@
 - The [headline](analysis/README.md#the-average-pair) weights five model pairs equally across six comparisons. The change in solve rate is uncertain. Estimated cost rose 15%.
 - The [results page](site/index.html) compares each pair with its better model. Removed the radar and hypothetical retry costs.
 - [Issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51) uses the Opus and Fable baselines specified in its plan.
+- The leak check takes about half the CPU time and finds the same leaks.
 - Four judging panels share [one runner](analysis/judging/run_full.py). Removed the standalone coverage and normalisation commands.
 - Removed the five arms of the [review test](https://github.com/josemanosalvas/pi-orchestrator-mode/issues/10) and the extra grade before final review. No published run used them.
 - [leaderboard.json](experiments/leaderboard.json) adds `headline`, and `better_model` on each comparison. `baseline_role` is now `planner`, `executor` or `both`. A pair of one model with itself has one comparison, not two.
