@@ -4,7 +4,7 @@ The [leaderboard](../docs/leaderboard.md) uses [selection.mjs](../analysis/lib/s
 
 ## Rules shared by every table
 
-1. Count the latest grade of the first real attempt per run ID. Matching `started_at` and `ended_at` identify a session. Regrades must agree on `patch.sha256`. Skip infrastructure failures with no model output, cost or change. An ID with no real attempt contributes nothing.
+1. Count the latest grade of the first real attempt per run ID. Matching `started_at` and `ended_at` identify a session. Regrades must agree on `patch.sha256`. Skip infrastructure failures with no model output, cost or change and the [six sessions lost to the #30 machine stall](#issue-30-machine-stall). An ID with no real attempt contributes nothing.
 2. Exclude rows with a non-null `void`. On HARD-51 this removes `base-pi` on `openlibrary-53d376b1` r2 and r3 and `openlibrary-6e889f4a` r2, plus `ext-pi` on `navidrome-874b17b8` r2, and three runs that a provider limit cut off: Terra → Luna on `ansible-de5858f4` and `ansible-e9e60012`, and Luna alone on `ansible-d72025be`. ProgramBench excludes Sonnet → Opus on dupl r1. SWE-rebench excludes three planned trials that a provider limit cut off: Fable medium on `hermes-webui-1818` r2 and `azure-search-openai-demo-3025` r3, and Fable medium → Opus on `azure-search-openai-demo-3025` r3. Its hard subset excludes three Astra 6.3 runs for the same reason: Astra → Sol on `fromager-1124` and `dbt-databricks-1428`, and Astra alone on `mtplx-21`.
 3. Count failures. Empty patches fail. Timeouts retain the grade of the final patch. All six HARD-51 timeouts passed, as did 13 of 15 on SWE-rebench. Fable high timed out and failed on `pygraphistry-1277` in the hard subset.
 4. Exclude runs selected using outcomes in the same statistic. The 44-task SWE-rebench suite counts the first run per task unless a public plan specified repeats in advance. Its [17-task](../tasks/sets/swe-rebench-hard17.json) and [14-task](../tasks/sets/swe-rebench-varying14.json) subsets count only runs after selection and have no ranking.
@@ -24,6 +24,17 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 [Issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) registered `swe-rebench-opus56-grid` on December 23, 2026 at 11:16 UTC. It specifies two trials on all 44 tasks for 40 arms: Opus 5.6 planning at `low`, `medium`, `high` and `xhigh` for Sonnet 5.6 and for Opus 5.6 at the same four levels (`ext-pi-opus56-<P>-sonnet56-<E>-g` and `ext-pi-opus56-<P>-opus56-<E>-g`, 16 pairs each), and each model alone at each level (`base-pi-opus56-<L>-g`, `base-pi-sonnet56-<L>-g`). The issue fixes the order of the runs and the comparisons. An [amendment](https://github.com/josemanosalvas/orchestrator-bench/issues/34#issuecomment-8011379759) of December 23, 2026, posted before any score was read and before any trial 2 run started, cut the plan to one trial. The run was then stopped at 328 of 1,760 runs, after one interim read of the scores. Its rows count as planned trials, and its configurations have partial coverage.
 
 [Issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51) registered `swe-rebench-fable-pairs` on December 24, 2026 at 12:16 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-opus56-high`. A comment posted before any run removed its second arm, `ext-pi-fable-medium-sonnet56-medium`. The primary comparison uses Opus alone (`base-pi-opus56-high` from #26). The descriptive comparison uses Fable alone (`base-pi-fable-medium-r2` from #2). A screen of one run per task chose the pair; its runs used other arm names and are not published.
+
+### Issue 30 machine stall
+
+Before reading scores, the contributor [reported six trial 3 timeouts](https://github.com/josemanosalvas/orchestrator-bench/issues/30#issuecomment-8030536747) during a memory shortage. All six spanned midnight UTC on December 24, 2026 and lasted between 120 and 139 minutes (upper bound excluded).
+
+| Task | Affected arms |
+|---|---|
+| `schemathesis-3778` | `base-pi-sonnet56-high`, `base-pi-sonnet56-medium`, `base-pi-opus56-high-r2`, `ext-pi-opus56-high-sonnet56-high` |
+| `schemathesis-3933` | `base-pi-sonnet56-high`, `base-pi-opus56-high-r2` |
+
+Keep the original rows in order. Rule 1 treats these sessions as infrastructure failures even though the models produced output. The first real retry under each ID counts regardless of its grade. All other timeouts follow rule 3.
 
 ### Batches of one configuration
 

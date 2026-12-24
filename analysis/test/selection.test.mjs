@@ -423,6 +423,61 @@ test('rule 1 on synthetic rows: re-grades keep the attempt, an infrastructure fa
   );
 });
 
+test('issue #30: only the six trial 3 timeouts during the stall yield to a replacement', () => {
+  const stalled = {
+    benchmark: { name: 'swe-rebench' },
+    task: 'instance_schemathesis__schemathesis-3778',
+    arm: 'base-pi-sonnet56-high',
+    rep: 3,
+    run_id: 'same-id',
+    started_at: '2026-12-23T22:55:00Z',
+    ended_at: '2026-12-24T01:10:00Z',
+    runner: { exit: 'timeout' },
+    patch: { bytes: 10, sha256: 'p' },
+    usage: { cost_usd_est: 1, by_model_phase: [{ output: 5 }] },
+    resolved: true,
+  };
+  for (const [task, arms] of [
+    [
+      '3778',
+      [
+        'base-pi-sonnet56-high',
+        'base-pi-sonnet56-medium',
+        'base-pi-opus56-high-r2',
+        'ext-pi-opus56-high-sonnet56-high',
+      ],
+    ],
+    ['3933', ['base-pi-sonnet56-high', 'base-pi-opus56-high-r2']],
+  ]) {
+    for (const arm of arms) {
+      const first = { ...stalled, task: `instance_schemathesis__schemathesis-${task}`, arm };
+      const retry = { ...first, started_at: '2026-12-25T00:00:00Z', ended_at: '2026-12-25T00:50:00Z', resolved: false };
+      const later = { ...retry, ended_at: '2026-12-25T00:51:00Z', resolved: true };
+      assert.equal(chooseRow([first]).chosen, null);
+      assert.deepEqual(chooseRow([first, retry, later]), {
+        chosen: retry,
+        setAside: [
+          { row: first, kind: 'infrastructure' },
+          { row: later, kind: 'rerun-after-attempt' },
+        ],
+      });
+    }
+  }
+  for (const change of [
+    { benchmark: { name: 'swebench-pro' } },
+    { rep: 4 },
+    { task: 'instance_schemathesis__schemathesis-3933', arm: 'base-pi-sonnet56-medium' },
+    { arm: 'ext-pi-opus56-high-sonnet56-medium' },
+    { runner: { exit: 'done' } },
+    { started_at: '2026-12-23T23:45:00Z', ended_at: '2026-12-24T00:35:00Z' },
+    { started_at: '2026-12-24T22:55:00Z', ended_at: '2026-12-25T01:10:00Z' },
+    { void: 'provider limit', rep: 2 },
+  ]) {
+    const ordinary = { ...stalled, ...change };
+    assert.equal(chooseRow([ordinary]).chosen, ordinary);
+  }
+});
+
 test('planned runs: every plan names arms defined in the SWE-rebench arms file', () => {
   const arms = new Set(
     JSON.parse(readFileSync(join(BENCH_ROOT, suiteById('swe-rebench').armsFile), 'utf8')).arms.map((a) => a.id),

@@ -14,6 +14,7 @@ import {
   configKeyOf,
   isEmptyPatch,
   isError,
+  isIssue30Stall,
   isTimeout,
   isResolved,
   sessionOf,
@@ -217,7 +218,9 @@ function setAsideOfEntry(e) {
     rule: 'records/SELECTION.md ("Rules shared by every table", rules 1 and 4)',
     earlier_grades_of_counted_attempts: e.setAside.regrades,
     infrastructure_failures: {
-      definition: 'no model output, zero estimated cost, no change; replaced by a later run under the same id',
+      definition: e.setAside.infrastructure.some(isIssue30Stall)
+        ? 'no model output, cost or change, or a session lost to the machine stall in issue #30 (records/SELECTION.md)'
+        : 'no model output, zero estimated cost, no change; replaced by a later run under the same id',
       run_ids: ids(e.setAside.infrastructure),
     },
     reruns_after_a_real_attempt: {
@@ -530,13 +533,18 @@ function setAsideText(s) {
     }
   }
   const outside = s.sel.outside;
+  const stalled = s.sel.rerunRows.filter((x) => x.kind === 'infrastructure' && isIssue30Stall(x.row)).length;
+  const otherFailures = c.infrastructure_failures - stalled;
   const parts = [
     outside ? `${plural(outside, 'row')} of other programs or tasks ([list](#not-in-the-leaderboard))` : null,
     c.regrade_rows
       ? `${c.regrade_rows} earlier grade${c.regrade_rows === 1 ? '' : 's'} of the same patch${c.regrade_rows_with_another_void_verdict ? ` (the re-grade changed ${c.regrade_rows_with_another_void_verdict} void decisions)` : ''}`
       : null,
-    c.infrastructure_failures
-      ? `${c.infrastructure_failures} infrastructure failure${c.infrastructure_failures === 1 ? '' : 's'} (no model output, zero cost, no change), replaced by a later run under the same id`
+    stalled
+      ? `${plural(stalled, 'timeout')} during the machine stall in [issue #30](../records/SELECTION.md#issue-30-machine-stall)`
+      : null,
+    otherFailures
+      ? `${otherFailures} infrastructure failure${otherFailures === 1 ? '' : 's'} (no model output, zero cost, no change), replaced by a later run under the same id`
       : null,
     c.reruns_after_attempt
       ? `${c.reruns_after_attempt} real attempt${c.reruns_after_attempt === 1 ? '' : 's'} under an ID already used for a real attempt`

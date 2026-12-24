@@ -8,8 +8,8 @@
 //   1. One row per run id: the grade of the first real attempt. Rows of one agent
 //      session are re-grades of the same patch (the last grade counts); a session
 //      in which no model produced output, at zero cost and with no change, is an
-//      infrastructure failure and is set aside; a real attempt made after the
-//      counted one is set aside as outcome-dependent.
+//      infrastructure failure, as are the six sessions interrupted by the #30
+//      stall. A real attempt after the counted one is set aside as outcome-dependent.
 //   2. Void runs (void non-null) are dropped.
 //   3. Failed runs are kept as counted runs: timeouts (runner.exit "timeout")
 //      and empty patches (replay.apply "empty"). Each is graded like any other
@@ -389,13 +389,28 @@ const costOf = (r) =>
   r.usage?.cost_usd_est ?? (r.usage?.by_model_phase ?? []).reduce((n, m) => n + (m.cost_usd_est ?? 0), 0);
 const patchSha = (r) => r.patch?.sha256 ?? r.submission?.sha256 ?? null;
 
-/**
- * An infrastructure failure: the agent never ran. No model produced an output
- * token, the estimated cost is zero, and nothing was changed (empty patch when
- * the record has one). Such a row is not an attempt; it may be replaced by a
- * later run under the same id.
- */
+// The six sessions identified before grading was read in #30, comment 8030536747.
+// All spanned midnight UTC during the stall and lasted 121–138 minutes (rounded).
+const stalledArms = new Map([
+  [
+    'instance_schemathesis__schemathesis-3778',
+    ['base-pi-sonnet56-high', 'base-pi-sonnet56-medium', 'base-pi-opus56-high-r2', 'ext-pi-opus56-high-sonnet56-high'],
+  ],
+  ['instance_schemathesis__schemathesis-3933', ['base-pi-sonnet56-high', 'base-pi-opus56-high-r2']],
+]);
+const stallMidnight = Date.parse('2026-12-24T00:00:00Z');
+export function isIssue30Stall(r) {
+  if (r.benchmark?.name !== 'swe-rebench' || r.rep !== 3 || !isTimeout(r) || !stalledArms.get(r.task)?.includes(r.arm))
+    return false;
+  const start = Date.parse(r.started_at);
+  const end = Date.parse(r.ended_at);
+  const minutes = (end - start) / 60000;
+  return start < stallMidnight && end > stallMidnight && minutes >= 120 && minutes < 139;
+}
+
+/** A run lost to the #30 stall or one with no output, cost or change can be retried under the same id. */
 export function isInfrastructureFailure(r) {
+  if (isIssue30Stall(r)) return true;
   if (outputTokens(r) > 0 || costOf(r) > 0) return false;
   if (r.patch && (r.patch.bytes ?? 0) > 0) return false;
   return true;
