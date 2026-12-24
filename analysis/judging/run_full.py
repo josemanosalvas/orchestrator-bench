@@ -1,48 +1,34 @@
-"""Run the council: one fresh T3 thread per (set, order, judge), whole set in the prompt.
-Usage: python3 <this directory>/run_full.py [--sets s01,s02] [--judges opus,sol,neon] [--par opus=3,sol=2,neon=3]
-State: key/full.json. Safe to re-run: finished judgements are skipped."""
+"""Run one blind panel from its work directory. Finished judgements in key/full.json are skipped."""
 
-import sys, json, os, subprocess, threading, secrets, time, re, sqlite3
-import os as _os
+import argparse, json, os, subprocess, threading, secrets, time, re, sqlite3
+from pathlib import Path
+from runpy import run_path
 
-sys.path[:0] = [
-    _os.path.dirname(_os.path.abspath(__file__)),
-    _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
-]
-from inline import prompt
+from inline import PRE, prompt
 from verdict import parse
 from collect import items
 import paths
 
+HERE = Path(__file__).resolve().parent
 REPO = paths.JUDGE_CWD
-TARGET = {
-    'opus': ('claudeAgent', 'claude-opus-5-5', 'effort=high'),
-    'sol': ('codex', 'gpt-6.2-sol', 'reasoningEffort=high'),
-    'neon': ('antigravity', 'gemini-4-neon', 'thought_level=high'),
-}
+TARGET = json.loads((HERE / 'judges.json').read_text())['judges']
 MAN = 'key/full.json'
 lock = threading.Lock()
-
-
-def arg(name, default):
-    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
-
-
 LIMIT = 118000
 
 
-def split(text):
+def split(text, reference):
     """T3 caps a message at 120,000 characters. A longer prompt goes as two messages, cut between patches."""
     if len(text) <= LIMIT:
         return [text]
-    from inline import PRE
 
     cuts = [m.start() for m in re.finditer(r'\n\n<patch label', text)]
     c = min(cuts, key=lambda c: abs(c - len(text) / 2))
     note1 = 'The material is too long for one message, so it comes in two. This is part 1 of 2. Reply to this part with only the word READY, and do not start the review until part 2 arrives.\n\n'
     p1 = PRE + note1 + text[len(PRE) : c] + '\n'
+    material = 'instructions, task and reference fix' if reference else 'instructions and task'
     p2 = (
-        'Part 2 of 2. With this you have everything: the instructions and task came in part 1, and the remaining candidate patches follow.\n'
+        f'Part 2 of 2. With this you have everything: the {material} came in part 1, and the remaining candidate patches follow.\n'
         + text[c:]
     )
     assert len(p1) <= LIMIT + 1500 and len(p2) <= LIMIT + 1500, (len(p1), len(p2))
@@ -83,13 +69,13 @@ def save(man):
     os.replace(tmp, MAN)
 
 
-def one(man, k):
+def one(man, k, rubric, reference, parse_reply):
     e = man[k]
-    text, labels = prompt(e['set'], e['order'])
-    prov, model, opt = TARGET[e['judge']]
+    text, labels = prompt(e['set'], e['order'], rubric)
+    target = TARGET[e['judge']]
     h = secrets.token_hex(4)
     base = ['--wait', '--json']
-    parts = split(text)
+    parts = split(text, reference)
     try:
         r = subprocess.run(
             [
@@ -99,11 +85,11 @@ def one(man, k):
                 '--title',
                 f'review {h}',
                 '--provider',
-                prov,
+                target['provider'],
                 '--model',
-                model,
+                target['model'],
                 '--option',
-                opt,
+                target['option'],
             ]
             + base
             + ['.', '-'],
@@ -155,7 +141,7 @@ def one(man, k):
         time.sleep(1.5)
         att['tools'] = tool_items(d['threadId'])
         att['usage'] = usage(d['threadId'])
-        parsed, note = parse(d['reply'], labels)
+        parsed, note = parse_reply(d['reply'], labels)
         att['note'] = note
         att['reply'] = d['reply']
         ok = bool(parsed) and not att['tools']
@@ -182,13 +168,13 @@ def one(man, k):
     return ok, fail
 
 
-def worker(man, judge, queue, state):
+def worker(man, judge, queue, state, run):
     while True:
         with lock:
             if state['stop'] or not queue:
                 return
             k = queue.pop(0)
-        ok, fail = one(man, k)
+        ok, fail = run(k)
         with lock:
             state['consec'] = state['consec'] + 1 if fail else 0
             if state['consec'] >= 3:
@@ -202,11 +188,24 @@ def worker(man, judge, queue, state):
                 queue.append(k)  # bad format or tool use: repeat, at most 3 tries
 
 
-if __name__ == '__main__':
-    man = json.load(open(MAN))
-    sets = arg('--sets', None)
-    judges = arg('--judges', 'opus,sol,neon').split(',')
-    par = dict(x.split('=') for x in arg('--par', 'opus=3,sol=2,neon=3').split(','))
+def main(panel=None, parse_reply=parse):
+    parser = argparse.ArgumentParser(description=__doc__)
+    if panel is None:
+        parser.add_argument('panel', choices=['hard51', 'noref', 'reb', 'screen'])
+    parser.add_argument('--sets')
+    parser.add_argument('--judges', default='astra,opus,neon' if panel == 'settings' else 'opus,sol,neon')
+    parser.add_argument('--par', default='astra=2,opus=3,sol=2,neon=3')
+    args = parser.parse_args()
+    panel = panel or args.panel
+    rubric = run_path(str(HERE / panel / 'rubric.py'))['HEAD']
+    sets = args.sets.split(',') if args.sets else None
+    judges = args.judges.split(',')
+    par = dict(x.split('=') for x in args.par.split(','))
+    man = json.loads(Path(MAN).read_text())
+
+    def run(k):
+        return one(man, k, rubric, panel == 'hard51', parse_reply)
+
     ths = []
     for j in judges:
         q = [
@@ -215,14 +214,18 @@ if __name__ == '__main__':
             if e['judge'] == j
             and not e.get('done')
             and sum(not a.get('note', '').startswith('run failed') for a in e.get('attempts', [])) < 3
-            and (not sets or e['set'] in sets.split(','))
+            and (not sets or e['set'] in sets)
         ]
         st = {'stop': False, 'consec': 0}
         print(j, 'queued', len(q), flush=True)
         for _ in range(int(par.get(j, 1))):
-            t = threading.Thread(target=worker, args=(man, j, q, st))
+            t = threading.Thread(target=worker, args=(man, j, q, st, run))
             t.start()
             ths.append(t)
     for t in ths:
         t.join()
     print('done:', sum(bool(e.get('done')) for e in man.values()), 'of', len(man), flush=True)
+
+
+if __name__ == '__main__':
+    main()

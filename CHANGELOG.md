@@ -2,11 +2,12 @@
 
 ## [Unreleased]
 
-- Removed the five arms of the review test from the [SWE arms](harness/swebench/arms.json). The test has ended ([pi-orchestrator-mode#10](https://github.com/josemanosalvas/pi-orchestrator-mode/issues/10)) and none of its runs is published. No published number changes.
-- The README and the [results page](site/index.html) answer in one sentence: [on average](analysis/README.md#the-average-pair), a pair solves 3 points fewer tasks than its better model by itself, and costs 14% more. The counts and the lean prompt row are gone from the page.
-- The results page compares each pair with its better model only. It adds the [estimated cost to get a task done](analysis/README.md#cost-to-get-a-task-done) and a radar of one pair's strengths.
+- The [headline](analysis/README.md#the-average-pair) weights five model pairs equally across six comparisons. The change in solve rate is uncertain. Estimated cost rose 15%.
+- The [results page](site/index.html) compares each pair with its better model. Removed the radar and hypothetical retry costs.
+- [Issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51) uses the Opus and Fable baselines specified in its plan.
+- Four judging panels share [one runner](analysis/judging/run_full.py). Removed the standalone coverage and normalisation commands.
+- Removed the five arms of the [review test](https://github.com/josemanosalvas/pi-orchestrator-mode/issues/10) and the extra grade before final review. No published run used them.
 - [leaderboard.json](experiments/leaderboard.json) adds `headline`, and `better_model` on each comparison. `baseline_role` is now `planner`, `executor` or `both`. A pair of one model with itself has one comparison, not two.
-- Registered the plan of [issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51): Fable 5.2 planning for Opus 5.6, five trials on SWE-rebench. No published number changes.
 - The reasoning-effort grid of [issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) was stopped at 328 of 1,760 runs. Its 39 new configurations are listed as partial coverage, without a rank, and a [report](docs/reports/2026-12-24-opus-5-6-effort-grid/README.md) gives cost and run time on six tasks. Opus 5.6 high alone gains eight runs and goes from 60.9% to 60.7% on SWE-rebench.
 - The results page lays out crowded partial rows: dots spread less, lines avoid full-coverage marks first, and the best row keeps its label on phones.
 - The publisher (1.7.0) reads the grid's runs.

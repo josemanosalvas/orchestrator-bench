@@ -5,17 +5,14 @@
 // experiments/leaderboard.json; this module only adds what the charts need
 // and the JSON leaves out (per-task outcomes, cost per task and its split by
 // role, tokens, the judging unit a task set is ranked by, wall clock, the text
-// of each flag), what redoing a configuration's failures would cost
-// (analysis/lib/redo.mjs) and where a planner's cost goes
-// (analysis/planner-cost/).
+// of each flag), and where a planner's cost goes (analysis/planner-cost/).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { buildModel, leaderboardJson, SMALL_TASKS } from './leaderboard.mjs';
+import { buildModel, leaderboardJson } from './leaderboard.mjs';
 import { listedEntries } from './configurations.mjs';
 import { loadJudging } from './judged.mjs';
 import { batchesOf } from './ranking.mjs';
-import { fixerOf, redoOf } from './redo.mjs';
 import { taskOf } from './selection.mjs';
 import { mean, round } from './stats.mjs';
 
@@ -23,20 +20,7 @@ export const SITE_GENERATOR = 'analysis/scripts/build-site.mjs';
 export const SITE_SCHEMA = 'orchestrator-bench/site@1';
 export const SITE_FILE = 'site/index.html';
 /** The parts of the page, in the order they are concatenated: core first, because the others use its `OB`, and boot last. */
-const PARTS = [
-  'core',
-  'split',
-  'header',
-  'suites',
-  'done',
-  'leaderboard',
-  'scatter',
-  'compare',
-  'tasks',
-  'results',
-  'strengths',
-  'method',
-];
+const PARTS = ['core', 'split', 'header', 'suites', 'leaderboard', 'scatter', 'compare', 'tasks', 'results', 'method'];
 const part = (name, type) => `analysis/site/parts/${name}.${type}`;
 export const SITE_SOURCES = {
   html: 'analysis/site/page.html',
@@ -244,20 +228,11 @@ export function siteData(model = buildModel()) {
     for (const t of ids) tasks.add(`${s.suite.records}|${t}`);
     const judgedUnit = new Map(s.groups.map((g) => [g.id, judgedUnitOf(s.entries.filter((e) => e.group.id === g.id))]));
     const listed = listedEntries(s.entries);
-    // In a few tasks one failure that the fixer repeats decides the figure, so small task sets have none.
-    const fixers = new Map(
-      s.groups.map((g) => [
-        g.id,
-        g.tasks.size < SMALL_TASKS ? null : fixerOf(s.entries.filter((e) => e.group.id === g.id)),
-      ]),
-    );
     const entries = s.entries.map((e, k) => {
       const base = out.entries[k];
       if (base.entry !== e.id) throw new Error(`site: entry order differs at ${e.id}`);
       const c = e.configuration;
       const phases = plannerPhasesOf(e, s.entries, study);
-      const fixer = e.ranked ? fixers.get(e.group.id) : null;
-      const redo = fixer && redoOf(e, fixer);
       return {
         ...base,
         planner: role(c.planner),
@@ -271,7 +246,6 @@ export function siteData(model = buildModel()) {
         resolved_rate_tasks: { ...base.resolved_rate_tasks, value: round(e.stats.resolved_rate_tasks.value, 6) },
         // `mean_cost_usd` is the leaderboard's mean per run; the page shows this mean per task.
         cost_per_task_usd: round(perTaskMean(priced(e.rows), (r) => r.usage.cost_usd_est)),
-        ...(redo ? { redo: { cost_usd: round(redo.redo_cost), resolved_after: round(redo.resolved_after) } } : {}),
         median_cost_usd: e.stats.cost_usd.median_per_run,
         total_cost_usd: e.stats.cost_usd.total,
         cost_split: costSplit(e.rows),
@@ -321,7 +295,6 @@ export function siteData(model = buildModel()) {
       task_sets: out.task_sets.map((g, k) => ({
         ...g,
         judged_unit: judgedUnit.get(g.id),
-        ...(fixers.get(g.id) ? { redo_by: fixers.get(g.id).id } : {}),
         task_indexes: [...s.groups[k].tasks].map((t) => index.get(t)).sort((a, b) => a - b),
       })),
       entries,

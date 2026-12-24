@@ -64,19 +64,11 @@ import { delegateArgs } from '../lib/t3-cell.mjs';
 import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
 import { parseArgs } from '../lib/util.mjs';
-import { beforeFinalReview, buildRecord, recordRules, usageSummary, voidReason } from './record.mjs';
+import { buildRecord, recordRules, usageSummary, voidReason } from './record.mjs';
 import { graderDidNotRun, replayPatch, testSummary } from './replay.mjs';
 import { runVersions } from './versions.mjs';
 import { loadSet, loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
-import {
-  BEFORE_FINAL_REVIEW,
-  GRADE_INPUTS,
-  SBX_SCRIPT,
-  collectPatch,
-  releaseWorkTree,
-  setupTask,
-  teardownTask,
-} from './workspace.mjs';
+import { GRADE_INPUTS, SBX_SCRIPT, collectPatch, releaseWorkTree, setupTask, teardownTask } from './workspace.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const BOOLS = { keep: 'bool', force: 'bool' };
@@ -181,14 +173,12 @@ function grade({
   finalText,
   runner,
   extra = {},
-  beforeReview,
   rep = a.rep ? Number(a.rep) : 1,
   out = outFile(),
   keep = a.keep,
 }) {
   const p = runPaths(manifest.runId);
   // The agent's run exists only in memory: save what this call was given before anything can fail, for grade-saved.
-  // `beforeReview` is `{ stats }` of the patch saved when the final review started, or undefined without one.
   // Everything here is plain JSON; the arm is saved by id and found again in the arms config.
   const inputs = {
     schema: GRADE_INPUTS_SCHEMA,
@@ -203,7 +193,6 @@ function grade({
     finalText,
     runner,
     extra,
-    beforeReview,
     saved_at: new Date().toISOString(),
   };
   // Renamed into place: a failed write must not cost grade-saved the copy it was called with.
@@ -233,29 +222,6 @@ function grade({
       3,
     );
   }
-  // The patch before the final review is graded too when the review changed it.
-  let before = {};
-  if (beforeReview) {
-    let again = null;
-    if (beforeReview.stats && beforeReview.stats.sha256 !== stats.sha256) {
-      log(`${manifest.runId}: the final review changed the patch; replaying the one before it`);
-      const dir = join(p.outDir, BEFORE_FINAL_REVIEW);
-      mkdirSync(dir, { recursive: true });
-      again = replayPatch({
-        task,
-        patch: readFileSync(`${dir}.patch`, 'utf8'),
-        outDir: dir,
-        name: `pe-grade-${p.key}-before`,
-      });
-      if (graderDidNotRun(again)) {
-        fail(
-          `${manifest.runId}: the grading container for the patch before the final review did not start (docker run exited ${again.verifier_exit}, no reward written); nothing was recorded, and the workspace and the run's inputs are kept; after fixing Docker, ${finish}`,
-          3,
-        );
-      }
-    }
-    before = { before_final_review: beforeFinalReview({ stats: beforeReview.stats, replay: again }) };
-  }
   const record = {
     ...buildRecord({
       manifest,
@@ -271,7 +237,6 @@ function grade({
       finalText,
       runner,
     }),
-    ...before,
     ...extra,
   };
   mkdirSync(dirname(out), { recursive: true });
@@ -342,27 +307,6 @@ if (cmd === 'run-pi') {
   const message = composeMessage({ arm, prompt: taskPrompt(task.instruction), runDir: manifest.runDir });
   log(`${a['run-id']}: ${arm.id} on ${task.id}${faux ? ' (faux provider)' : ''}`);
   const outDir = runPaths(a['run-id']).outDir;
-  // Of an earlier attempt with this run id.
-  for (const f of [`${BEFORE_FINAL_REVIEW}.patch`, BEFORE_FINAL_REVIEW])
-    rmSync(join(outDir, f), { recursive: true, force: true });
-  let beforeReview;
-  const onFinalReview = (correctionsStarted) => {
-    beforeReview = { stats: null };
-    // As between the turns of a session: what the executor left running stays.
-    releaseWorkTree(manifest, { log });
-    try {
-      const { patch, stats } = collectPatch(manifest, { index: `${BEFORE_FINAL_REVIEW}.index` });
-      // The patch may then hold some of the corrections: no patch is better than a wrong one.
-      if (correctionsStarted()) throw new Error('the corrections started before it was saved');
-      writeFileSync(join(outDir, `${BEFORE_FINAL_REVIEW}.patch`), patch);
-      beforeReview = { stats };
-      log(
-        `${manifest.runId}: final review starts; patch so far ${stats.files.length} file(s), +${stats.added} -${stats.removed}`,
-      );
-    } catch (e) {
-      log(`${manifest.runId}: the patch before the final review could not be collected (${e.message})`);
-    }
-  };
   const s = await runPiSession({
     cfg,
     arm,
@@ -371,7 +315,6 @@ if (cmd === 'run-pi') {
     message,
     pathPrepend: manifest.pathPrepend,
     outDir,
-    onFinalReview,
     faux,
     pi,
     timeoutSec: Number(a.timeout ?? task.agentTimeoutSec),
@@ -393,7 +336,6 @@ if (cmd === 'run-pi') {
     usage: s.usage,
     finalText: s.finalText,
     runner: s.runner,
-    beforeReview,
     extra: { variant, versions: runVersions({ harness: 'pi', pi }) },
   });
   process.exit(s.run.exit === 'done' && !s.runner.ended_on ? 0 : 2);
@@ -597,7 +539,6 @@ if (cmd === 'grade-saved') {
     finalText: saved.finalText,
     runner: saved.runner,
     extra: saved.extra,
-    beforeReview: saved.beforeReview,
     rep: saved.rep,
     out: a.out ? resolve(a.out) : saved.out,
     keep: a.keep || saved.keep,

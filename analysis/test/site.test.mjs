@@ -201,30 +201,9 @@ test("per-task outcomes add up to each entry's counted and resolved runs, and na
   }
 });
 
-test('the page answers in the words of the README, and prices redoing failures only in large task sets', () => {
+test('the page answers in the words of the README', () => {
   const { answer } = data.headline;
   assert.ok(readmeBlock(model).startsWith(`**${answer.verdict} ${answer.text}**`));
-  let priced = 0;
-  for (const s of data.suites)
-    for (const g of s.task_sets) {
-      const rows = s.entries.filter((e) => e.task_set === g.id);
-      assert.equal(Boolean(g.redo_by), g.tasks >= 20 && g.ranked.length > 0, `${s.id} ${g.id}`);
-      if (!g.redo_by) {
-        assert.ok(rows.every((e) => !e.redo));
-        continue;
-      }
-      const fixer = rows.find((e) => e.entry === g.redo_by);
-      assert.equal(fixer.mode, 'single');
-      const singles = rows.filter((e) => e.ranked && e.mode === 'single');
-      for (const e of singles) assert.ok(e.resolved_rate_tasks.value <= fixer.resolved_rate_tasks.value, e.entry);
-      for (const e of rows) {
-        assert.equal(Boolean(e.redo), e.ranked, e.entry);
-        if (!e.redo) continue;
-        priced++;
-        assert.ok(e.redo.cost_usd >= 0 && e.redo.resolved_after >= e.resolved_rate_tasks.value - 1e-4, e.entry);
-      }
-    }
-  assert.ok(priced);
 });
 
 test('the page carries docs/limitations.md: every how-to-read sentence and every known limitation, as plain text', () => {

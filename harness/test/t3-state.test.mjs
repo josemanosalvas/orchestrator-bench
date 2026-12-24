@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { openState, threadTree } from '../lib/telemetry/t3-state.mjs';
-import { collectThread, coverageRow } from '../lib/telemetry/collect.mjs';
+import { availability } from '../lib/telemetry/schema.mjs';
+import { collectThread } from '../lib/telemetry/collect.mjs';
 
 const samples = new URL('./samples/', import.meta.url).pathname;
 
@@ -103,17 +104,22 @@ test('coverage: every source found, counters reported per source', () => {
   const w = fakeWorld();
   try {
     const { nodes } = collectThread({ threadId: 'parent', roots: w.roots });
-    const rows = nodes.map(coverageRow);
-    assert.equal(rows.length, 4);
-    assert.ok(rows.every((r) => r.log_found === r.native_sessions && r.model_calls > 0));
-    const byProvider = Object.fromEntries(rows.slice(1).map((r) => [r.provider, r]));
-    assert.equal(byProvider.claudeAgent.counters.cache_write, true);
-    assert.equal(byProvider.codex.counters.reasoning_output, true);
-    assert.equal(byProvider.codex.model_in_t3, 'gpt-6-astra');
-    assert.deepEqual(byProvider.codex.models_in_log, ['gpt-6.2-sol']);
-    assert.equal(byProvider.antigravity.counters.cache_write, false);
-    assert.equal(byProvider.antigravity.counters.reasoning_output, false);
-    assert.deepEqual(byProvider.antigravity.phases_in_log.sort(), ['executor', 'planner']);
+    assert.equal(nodes.length, 4);
+    assert.ok(nodes.every((n) => n.sessions.length && n.sessions.every((s) => s.found && s.usage.length)));
+    const usage = (provider) =>
+      nodes
+        .slice(1)
+        .find((n) => n.provider === provider)
+        .sessions.flatMap((s) => s.usage);
+    assert.equal(availability(usage('claudeAgent')).cache_write, true);
+    const codex = usage('codex');
+    assert.equal(availability(codex).reasoning_output, true);
+    assert.equal(nodes.slice(1).find((n) => n.provider === 'codex').modelFromT3, 'gpt-6-astra');
+    assert.deepEqual([...new Set(codex.map((u) => u.model))], ['gpt-6.2-sol']);
+    const ag = usage('antigravity');
+    assert.equal(availability(ag).cache_write, false);
+    assert.equal(availability(ag).reasoning_output, false);
+    assert.deepEqual([...new Set(ag.map((u) => u.phase))].sort(), ['executor', 'planner']);
   } finally {
     rmSync(w.root, { recursive: true, force: true });
   }

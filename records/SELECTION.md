@@ -13,7 +13,7 @@ The [leaderboard](../docs/leaderboard.md) uses [selection.mjs](../analysis/lib/s
 
 ### Planned trials
 
-A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number falls within the plan and it started after publication. Count it in the full suite and any applicable subset selected earlier. Where a baseline ran in several batches, match the pair's plan. Unplanned pairs use unplanned baselines.
+A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number falls within the plan and it started after publication. Count it in the full suite and any applicable subset selected earlier. Use the earlier baseline named by the plan for each role, or the plan's own baseline if none is named. Unplanned pairs prefer unplanned baselines.
 
 [Issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) registered `swe-rebench-r2` on December 8, 2026 at 17:39 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2` and `base-pi-r2`.
 
@@ -23,7 +23,7 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 [Issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) registered `swe-rebench-opus56-grid` on December 23, 2026 at 11:16 UTC. It specifies two trials on all 44 tasks for 40 arms: Opus 5.6 planning at `low`, `medium`, `high` and `xhigh` for Sonnet 5.6 and for Opus 5.6 at the same four levels (`ext-pi-opus56-<P>-sonnet56-<E>-g` and `ext-pi-opus56-<P>-opus56-<E>-g`, 16 pairs each), and each model alone at each level (`base-pi-opus56-<L>-g`, `base-pi-sonnet56-<L>-g`). The issue fixes the order of the runs and the comparisons. An [amendment](https://github.com/josemanosalvas/orchestrator-bench/issues/34#issuecomment-8011379759) of December 23, 2026, posted before any score was read and before any trial 2 run started, cut the plan to one trial. The run was then stopped at 328 of 1,760 runs, after one interim read of the scores. Its rows count as planned trials, and its configurations have partial coverage.
 
-[Issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51) registered `swe-rebench-fable-pairs` on December 24, 2026 at 12:16 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-opus56-high`. A comment posted before any run removed its second arm, `ext-pi-fable-medium-sonnet56-medium`. A screen of one run per task chose the pair; its runs used other arm names and are not published.
+[Issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51) registered `swe-rebench-fable-pairs` on December 24, 2026 at 12:16 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-opus56-high`. A comment posted before any run removed its second arm, `ext-pi-fable-medium-sonnet56-medium`. The primary comparison uses Opus alone (`base-pi-opus56-high` from #26). The descriptive comparison uses Fable alone (`base-pi-fable-medium-r2` from #2). A screen of one run per task chose the pair; its runs used other arm names and are not published.
 
 ### Batches of one configuration
 

@@ -71,15 +71,6 @@ const replayBlock = (r) => ({
   tests: r.tests ?? null,
 });
 
-/**
- * The record's `before_final_review`: the patch when the final review started
- * and its grade, which is null when the review left the patch as it was (the
- * run's own grade is then the grade of both). Null when that patch could not be
- * collected.
- */
-export const beforeFinalReview = ({ stats, replay = null }) =>
-  stats ? { patch: patchBlock(stats), replay: replay && replayBlock(replay) } : null;
-
 export function buildRecord({
   manifest,
   task,

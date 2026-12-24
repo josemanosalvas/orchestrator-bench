@@ -52,7 +52,7 @@ Use a clean working directory for `key/`, `sets/` and `stage/`. Configure paths 
 | `COUNCIL_HARD51_DIR` | Used by `noref/compare.py`: the work directory of the `hard51/` panel. |
 
 1. Build sets with `build_sets.py`. Long rounds use `long/build.py` and `long/build_session_sets.py`.
-2. Start the panel's `run_full.py`, `settings/run.py` or `long/run.py <round>`. All skip finished judgements.
+2. From the work directory, run `python3 <judging>/run_full.py <panel>` with `hard51`, `noref`, `reb` or `screen`. Here `<judging>` is the absolute path to this directory. For the other panels use `python3 <judging>/settings/run.py` or `python3 <judging>/long/run.py <round>`. All skip finished judgements.
 3. Use `noref/compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judge-preference). The published `settings/` judgements need no private file: see the [study command](../README.md#planner-prompt-study).
 
 `collect.py`, `verdict.py` and `inline.py` in this directory are shared by `hard51/`, `noref/`, `reb/` and `screen/`. `hard51/stage.py <round> <sets>` writes one file per set, order and judge under `stage/` and lists them in `key/<round>.json`. `collect.py <round>` and `verdict.py <round>` read the entries of that list that have a `childThreadId`, the judge's T3 thread. No script here sets it.

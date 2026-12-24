@@ -78,7 +78,7 @@
             ['Cost, percent', percent(a.cost.ratio)],
             ['', a.cost.ci95.map(percent).join(' to ')],
           ],
-          note: `${f.pct(data.bootstrap.level, 0)} intervals over tasks. They say nothing about pairs that did not run.`,
+          note: `${f.pct(data.bootstrap.level, 0)} intervals resample tasks with the same pairs and choice of better model.`,
         })),
       );
     },

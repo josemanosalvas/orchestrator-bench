@@ -1,5 +1,6 @@
 // The answer at the top of the README and the results page: what a pair changes on average against the better of its two
 // models working by itself. analysis/README.md ("The average pair") states the definitions in words.
+import { configurationSlug } from './configurations.mjs';
 import { isHeadline, SMALL_TASKS } from './model.mjs';
 import { mean, round, stratifiedBootstrap } from './stats.mjs';
 
@@ -23,26 +24,35 @@ export function headline(model) {
   const strata = suites.map((id) => [
     ...new Set(rows.filter((c) => c.suite === id).flatMap((c) => c.per_task.map((t) => t.task))),
   ]);
-  const sides = rows.map((c) => ({
-    at: suites.indexOf(c.suite),
-    tasks: new Map(c.per_task.map((t) => [t.task, t])),
-  }));
+  // The same planner and executor can run in several suites under different arm names.
+  const groups = Map.groupBy(rows, (c) => {
+    const suite = model.suites.find((s) => s.suite.id === c.suite);
+    return configurationSlug(suite.entries.find((e) => e.id === c.pair).configuration);
+  });
+  const sides = [...groups.values()].flatMap((group) =>
+    group.map((c) => ({
+      weight: 1 / (groups.size * group.length),
+      at: suites.indexOf(c.suite),
+      tasks: new Map(c.per_task.map((t) => [t.task, t])),
+    })),
+  );
   const stat = (samples) => {
-    const each = sides.map(({ at, tasks }) => {
-      const xs = samples[at].map((t) => tasks.get(t)).filter(Boolean);
+    let diff = 0,
+      logRatio = 0;
+    for (const { at, tasks, weight } of sides) {
+      const xs = samples[at].map((t) => tasks.get(t));
       const over = (f) => mean(xs.map(f).filter((v) => v != null));
-      return {
-        diff: over((t) => t.pair) - over((t) => t.baseline),
-        ratio: Math.log(over((t) => t.pair_cost) / over((t) => t.baseline_cost)),
-      };
-    });
-    return [mean(each.map((x) => x.diff)), Math.exp(mean(each.map((x) => x.ratio)))];
+      diff += weight * (over((t) => t.pair) - over((t) => t.baseline));
+      logRatio += weight * Math.log(over((t) => t.pair_cost) / over((t) => t.baseline_cost));
+    }
+    return [diff, Math.exp(logRatio)];
   };
   const [diff, ratio] = stat(strata);
   const [diffCi, ratioCi] = stratifiedBootstrap(strata, stat, HEADLINE_LABEL);
   const sizes = rows.map((c) => c.common_tasks);
   return {
-    pairs: rows.length,
+    pairs: groups.size,
+    comparisons: rows.length,
     suites,
     tasks: [Math.min(...sizes), Math.max(...sizes)],
     resolved: { diff, ci95: diffCi, excludes_zero: diffCi[0] > 0 || diffCi[1] < 0 },
@@ -51,22 +61,22 @@ export function headline(model) {
 }
 
 const whole = (v) => (v >= 0.95 ? String(Math.round(v)) : v.toFixed(1));
-/** The answer in words, { verdict, text, basis }. A difference is stated only where its interval excludes none. */
+// An interval spanning zero leaves the direction open. It cannot establish equivalence.
 export function answer(h) {
   const { resolved, cost } = h;
   const points = whole(Math.abs(resolved.diff) * 100);
   const percent = whole(Math.abs(cost.ratio - 1) * 100);
-  const better = resolved.excludes_zero && resolved.diff > 0;
-  const dearer = cost.excludes_one && cost.ratio > 1;
-  const cheaper = cost.excludes_one && cost.ratio < 1;
-  const solves = resolved.excludes_zero
-    ? `solves ${points} point${points === '1' ? '' : 's'} ${better ? 'more' : 'fewer'} tasks than`
-    : 'solves about as many tasks as';
-  const costs = dearer || cheaper ? `and costs ${percent}% ${dearer ? 'more' : 'less'}` : 'at about the same cost';
+  const better = resolved.diff > 0;
+  const resolution = resolved.excludes_zero
+    ? `the solve rate was ${points} percentage point${points === '1' ? '' : 's'} ${better ? 'higher' : 'lower'}`
+    : 'the change in solve rate was uncertain';
+  const costs = cost.excludes_one
+    ? `pairs cost ${percent}% ${cost.ratio > 1 ? 'more' : 'less'}`
+    : 'the cost difference was uncertain';
   return {
-    verdict: better ? (dearer ? 'Yes, at a price.' : 'Yes.') : 'No.',
-    text: `On average, a pair ${solves} its better model by itself, ${costs}.`,
-    basis: `Average of ${h.pairs} pair${h.pairs === 1 ? '' : 's'}, ${[...new Set(h.tasks)].join('–')} tasks each`,
+    verdict: !resolved.excludes_zero ? 'Unclear.' : better ? 'Yes.' : 'No.',
+    text: `Against the better model alone, ${resolution} and ${costs}.`,
+    basis: `${h.pairs} model pair${h.pairs === 1 ? '' : 's'}, ${h.comparisons} comparison${h.comparisons === 1 ? '' : 's'}, ${[...new Set(h.tasks)].join('–')} tasks per comparison`,
   };
 }
 

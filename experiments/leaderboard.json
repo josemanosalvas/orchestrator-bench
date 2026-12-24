@@ -13,7 +13,8 @@
     "few_judged_sets": 10
   },
   "headline": {
-    "pairs": 6,
+    "pairs": 5,
+    "comparisons": 6,
     "suites": [
       "swebench-pro-hard51",
       "swe-rebench"
@@ -23,25 +24,25 @@
       51
     ],
     "resolved": {
-      "diff": -0.0296,
+      "diff": -0.0278,
       "ci95": [
-        -0.0593,
-        -0.0028
+        -0.0599,
+        0.0013
       ],
-      "excludes_zero": true
+      "excludes_zero": false
     },
     "cost": {
-      "ratio": 1.1354,
+      "ratio": 1.1461,
       "ci95": [
-        1.0745,
-        1.1983
+        1.0818,
+        1.2131
       ],
       "excludes_one": true
     },
     "answer": {
-      "verdict": "No.",
-      "text": "On average, a pair solves 3 points fewer tasks than its better model by itself, and costs 14% more.",
-      "basis": "Average of 6 pairs, 44–51 tasks each"
+      "verdict": "Unclear.",
+      "text": "Against the better model alone, the change in solve rate was uncertain and pairs cost 15% more.",
+      "basis": "5 model pairs, 6 comparisons, 44–51 tasks per comparison"
     }
   },
   "suites": [

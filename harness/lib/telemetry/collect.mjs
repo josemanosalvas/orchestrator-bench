@@ -2,7 +2,6 @@
 import { internalsFor, pathOptsFor } from './internals.mjs';
 import { normaliseNative } from './index.mjs';
 import { openState, threadTree } from './t3-state.mjs';
-import { availability } from './schema.mjs';
 
 export { internalsFor };
 
@@ -47,36 +46,4 @@ export function collectThread({
   } finally {
     db.close();
   }
-}
-
-export function coverageRow(node) {
-  const usage = node.sessions.flatMap((s) => s.usage);
-  const events = node.sessions.flatMap((s) => s.events ?? []);
-  const models = [...new Set(usage.map((u) => u.model))];
-  const phases = [...new Set(usage.map((u) => u.phase))];
-  return {
-    level: node.level,
-    index: node.index,
-    provider: node.provider,
-    status: node.status,
-    native_sessions: node.sessions.length,
-    log_found: node.sessions.filter((s) => s.found).length,
-    log_files: node.sessions.reduce((a, s) => a + s.files, 0),
-    model_calls: usage.length,
-    models_in_log: models,
-    model_in_t3: node.modelFromT3,
-    phases_in_log: phases,
-    counters: availability(usage),
-    events: events.length,
-    event_kinds: Object.fromEntries(
-      ['tool_call', 'handoff', 'handback', 'final'].map((k) => [k, events.filter((e) => e.kind === k).length]),
-    ),
-    edit_events: events.filter((e) => e.class === 'edit').length,
-    totals: Object.fromEntries(
-      ['uncached_input', 'cache_read', 'cache_write', 'output', 'reasoning_output'].map((c) => {
-        const v = usage.map((u) => u[c]).filter((x) => x != null);
-        return [c, v.length ? v.reduce((a, b) => a + b, 0) : null];
-      }),
-    ),
-  };
 }

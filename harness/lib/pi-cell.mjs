@@ -94,7 +94,7 @@ export function preparePiAgent({
 /**
  * Run Pi headless in `manifest.runDir` with `message`, and write the run's files
  * to `outDir`: final.md, usage.jsonl, events.jsonl, runner.json and Pi's own
- * telemetry and session. Returns what grading needs. `onFinalReview`: see runPiRpc.
+ * telemetry and session. Returns what grading needs.
  */
 export async function runPiSession({
   cfg,
@@ -108,7 +108,6 @@ export async function runPiSession({
   pi = 'pi',
   timeoutSec = 1800,
   promptTexts = {},
-  onFinalReview = null,
   log = () => {},
 }) {
   mkdirSync(outDir, { recursive: true });
@@ -145,7 +144,6 @@ export async function runPiSession({
     message,
     telemetryPath: files.telemetry,
     timeoutMs: timeoutSec * 1000,
-    onFinalReview,
     log,
   });
   // A custom prompt's text stays out of the results directory (here and in the saved session file below).

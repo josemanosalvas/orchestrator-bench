@@ -196,6 +196,8 @@ export const PLANNED_RUNS = [
     id: 'swe-rebench-fable-pairs',
     suite: 'swe-rebench',
     arms: ['ext-pi-fable-medium-opus56-high'],
+    // Issue #51 specified earlier batches, with no new single-model runs.
+    baselines: { planner: 'base-pi-fable-medium-r2', executor: 'base-pi-opus56-high' },
     trials: 5,
     fixedAt: '2026-12-24T12:16:01Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/51',

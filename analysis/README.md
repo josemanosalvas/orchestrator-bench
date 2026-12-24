@@ -12,7 +12,7 @@ npm run build:site
 npm run check:site
 ```
 
-The [page generator](lib/site.mjs) writes the [results page](../site/index.html), one self-contained file with charts, from the same records and the sources in [site/](site/): a shell, one script and one style sheet per section in `parts/`, and embedded fonts and provider marks. It adds per-task outcomes and the means per task of cost, its split by role, and tokens: each task's runs first, then the tasks, as in [Pair versus single](#pair-versus-single). It also prices redoing failures, as in [Cost to get a task done](#cost-to-get-a-task-done). Judge scores on the page come from one judging unit per task set, the one that scored the most ranked rows. A token type that some counted run did not report in full is left empty, and so is that row's total. A pair gets the [planner-cost study's](planner-cost/README.md) reading, plan and review shares only where the study's row matches its runs. `node analysis/scripts/build-site.mjs --out <file>` writes a copy elsewhere. The [pages workflow](../.github/workflows/pages.yml) publishes the committed file to [GitHub Pages](https://josemanosalvas.github.io/orchestrator-bench/).
+The [page generator](lib/site.mjs) writes the [results page](../site/index.html), one self-contained file with charts, from the same records and the sources in [site/](site/): a shell, one script and one style sheet per section in `parts/`, and embedded fonts and provider marks. It adds per-task outcomes and the means per task of cost, its split by role, and tokens: each task's runs first, then the tasks, as in [Pair versus single](#pair-versus-single). Judge scores on the page come from one judging unit per task set, the one that scored the most ranked rows. A token type that some counted run did not report in full is left empty, and so is that row's total. A pair gets the [planner-cost study's](planner-cost/README.md) reading, plan and review shares only where the study's row matches its runs. `node analysis/scripts/build-site.mjs --out <file>` writes a copy elsewhere. The [pages workflow](../.github/workflows/pages.yml) publishes the committed file to [GitHub Pages](https://josemanosalvas.github.io/orchestrator-bench/).
 
 ## Statistics
 
@@ -42,7 +42,7 @@ The [records](../records/README.md#judging) and [leaderboard.json](../experiment
 
 Compare a pair with each of its two models working by itself: the [single-model baseline](../docs/guides/configurations.md) without a scout, at the same thinking level. A pair that uses one model at one level for both roles has one baseline. Sessions must match on kind and scripted user. Near matches remain unscored.
 
-An entry can pool [several batches](../records/SELECTION.md#batches-of-one-configuration) of one configuration. A comparison uses one batch per side: one of the pair's, and the baseline from the same planned run, or for an unplanned batch the unplanned baseline. A pair with two batches has two comparisons per baseline. The notes and `pair_batch` and `baseline_batch` in the JSON name the batches, so a side's figures can differ from its entry's.
+An entry can pool [several batches](../records/SELECTION.md#batches-of-one-configuration). Each comparison uses one batch per side. A plan can name an earlier baseline for each role. Otherwise a planned pair uses its own plan's baseline. An unplanned pair prefers an unplanned baseline. The JSON names the batches in `pair_batch` and `baseline_batch` when they differ from the full entry.
 
 Subtract the baseline from the pair on each shared task, then average the differences. Use each task's resolution rate and mean cost per run. For patch quality, use the judge preference on shared sets within each judging unit. The paired bootstrap resamples the shared tasks. See [flags](../docs/leaderboard.md#flags) for conditions that affect comparisons.
 
@@ -50,11 +50,9 @@ The *better model* is the one that resolved more of the tasks that the pair and 
 
 ### The average pair
 
-The [README](../README.md#results) and the results page open with an average over pairs, each against its better model. It counts pairs where both sides ran every task of a suite of at least 20 tasks. Each pair weighs the same. The figures are the mean difference in resolved tasks and the geometric mean of the cost ratios. The intervals resample the tasks of each suite, with the same draw for every pair of a suite. They do not cover pairs that did not run, or the choice of the better model. The [code](lib/headline.mjs) states a difference only when its interval excludes none.
+The [headline](lib/headline.mjs) compares each pair with its better model on suites of at least 20 tasks where both sides ran every task. Each distinct pair has equal weight. Its comparisons split that weight equally. For example, Opus 5.5 → Sonnet 5.5 ran on two suites, so each comparison gets half the weight of a pair that ran on one. We average differences in solve rates and take the geometric mean of cost ratios.
 
-### Cost to get a task done
-
-An estimate, not a measurement: no such chain of runs exists. It adds to a configuration's mean cost per task the cost of redoing its failures with the strongest single model, which is the ranked one that resolved the most, then the cheapest. For each task, multiply the share of failed runs by that model's mean cost on the task, then average the tasks. That model can fail too, so the page also gives the share resolved after one redo. Only full-coverage rows of task sets with at least 20 tasks [get one](lib/redo.mjs).
+The 95% intervals resample tasks within each suite, using the same draw for every pair. They hold the tested pairs and the choice of better model fixed. A solve-rate interval that includes zero gives an inconclusive answer.
 
 ## Compare two settings
 

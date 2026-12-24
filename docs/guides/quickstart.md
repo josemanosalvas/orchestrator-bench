@@ -10,7 +10,7 @@ cd orchestrator-bench
 npm test
 ```
 
-Three tests skip until you install the extension.
+Tests that need the extension skip until you install it.
 
 ## Grade a sample solution
 

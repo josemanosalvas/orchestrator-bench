@@ -508,20 +508,15 @@ function conditionNotes(pair, b, units) {
   return notes;
 }
 
-/**
- * The baseline of a pair when more than one batch of single-model runs matches
- * it: the one from the pair's own planned run (records/SELECTION.md, rule 4), or,
- * for a pair outside any planned run, the one outside any planned run. The
- * configurations of one planned run ran together under one plan. Returns the
- * matches kept and those passed over.
- */
-export function pickBaseline(pair, matched) {
-  if (matched.length < 2) return { found: matched, passedOver: [] };
-  const plan = planOf(pair.configuration.arm)?.id ?? null;
-  const found = matched.filter((e) => (planOf(e.configuration.arm)?.id ?? null) === plan);
-  // A planned pair whose own plan has no such runs yet: several batches of other plans match and none is its own, so none is used.
-  if (!found.length && plan) return { found: [], passedOver: matched };
-  if (!found.length) return { found: matched, passedOver: [] };
+// A plan can name an earlier batch for each role. Otherwise match its own
+// runs, even if the only available batch belongs to a different plan.
+export function pickBaseline(pair, matched, role) {
+  const plan = planOf(pair.configuration.arm);
+  const reference = plan?.baselines?.[role];
+  const found = matched.filter((e) =>
+    reference ? e.configuration.arm === reference : planOf(e.configuration.arm) === plan,
+  );
+  if (!plan && !found.length) return { found: matched, passedOver: [] };
   return { found, passedOver: matched.filter((e) => !found.includes(e)) };
 }
 
@@ -594,7 +589,9 @@ function compare(suite, entries, owner, pair, role, judging) {
               e.configuration.planner.model === want.model &&
               e.configuration.planner.thinking === want.thinking,
           );
-  const { found, passedOver } = pickBaseline(pair, matched);
+  const plan = planOf(pair.configuration.arm);
+  const reference = plan?.baselines?.[role];
+  const { found, passedOver } = pickBaseline(pair, matched, role);
   if (found.length > 1) throw new Error(`${suite.id}: ${found.length} baselines for ${pair.id} (${role})`);
   if (!found.length) {
     return {
@@ -603,9 +600,11 @@ function compare(suite, entries, owner, pair, role, judging) {
       reason:
         want.thinking == null
           ? `no proper baseline: the ${role}'s thinking level is not set or not recorded, so no single-model configuration can be matched to it`
-          : passedOver.length
-            ? `no proper baseline yet: the pair's planned run (${planOf(pair.configuration.arm).id}) has no counted run of ${want.model} at ${want.thinking} alone; matching runs of other plans, not used: ${passedOver.map((e) => e.id).join(', ')}`
-            : `no proper baseline: no single-model configuration of ${want.model} at ${want.thinking} in ${scaffold} ran in this suite`,
+          : reference
+            ? `no proper baseline: the planned reference ${reference} has no matching runs in this suite`
+            : passedOver.length
+              ? `no proper baseline: the pair's planned run (${plan.id}) has no counted run of ${want.model} at ${want.thinking} alone; matching runs of other plans, not used: ${passedOver.map((e) => e.id).join(', ')}`
+              : `no proper baseline: no single-model configuration of ${want.model} at ${want.thinking} in ${scaffold} ran in this suite`,
       near_matches_not_used: nearMatches(entries, pair, role, scaffold),
       notes: [
         ...pair.configuration.mismatches.map((m) => `pair: ${m}`),
@@ -675,23 +674,23 @@ function compare(suite, entries, owner, pair, role, judging) {
   const primary = primaryUnit(new Map(units.map((u) => [u.unit, u.sets])));
   units.sort((x, y) => (x.unit === primary ? -1 : y.unit === primary ? 1 : 0));
   const notes = conditionNotes(pair, b, units);
-  const plan = planOf(pair.configuration.arm);
   if (owner !== pair)
     notes.push(
       `pair: only the ${pair.rows.length} runs of ${pair.configuration.arm}, of the entry's ${owner.rows.length}`,
     );
-  if (passedOver.length) {
-    const why = plan ? `from the pair's planned run (${plan.id})` : 'from outside any planned run, as the pair is';
+  if (reference || passedOver.length) {
+    const why = reference
+      ? `from ${reference}, specified by the pair's plan (${plan.id})`
+      : plan
+        ? `from the pair's planned run (${plan.id})`
+        : 'from outside any planned run, as the pair is';
     const others = passedOver
       .filter((e) => !batchesOf(baselineOwner).includes(e))
       .map((e) => entries.find((x) => batchesOf(x).includes(e)).id);
     notes.push(
       `${baselineOwner === b ? `baseline ${why}` : `baseline: only the ${b.rows.length} runs of ${b.configuration.arm}, of the entry's ${baselineOwner.rows.length}, ${why}`}${others.length ? `; also matching, not used: ${others.join(', ')}` : ''}`,
     );
-  } else if (plan && planOf(b.configuration.arm)?.id !== plan.id)
-    notes.push(
-      `baseline from outside the pair's planned run (${plan.id}), which has no counted run of this model alone yet`,
-    );
+  }
   if (common.length < 2) notes.push('fewer than two common tasks: no interval');
   // Post-hoc task sets (records/SELECTION.md, "Outcome-dependent runs"): a comparison must never include runs whose outcomes chose its tasks.
   for (const f of pair.group.flagged ?? []) {

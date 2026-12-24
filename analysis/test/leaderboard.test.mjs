@@ -30,7 +30,6 @@ import {
 } from '../lib/leaderboard.mjs';
 import { answer, headline, headlineComparisons } from '../lib/headline.mjs';
 import { markBetter } from '../lib/model.mjs';
-import { fixerOf, redoOf } from '../lib/redo.mjs';
 
 const model = buildModel();
 const files = renderAll(model);
@@ -98,70 +97,49 @@ test('one comparison of a pair is against its better model: more tasks resolved,
       }
 });
 
-test('the headline is the average of the pairs that ran a large suite in full, and is published with every interval', () => {
+test('the headline weights each model pair equally across suites', () => {
   const rows = headlineComparisons(model);
-  assert.ok(rows.length > 1);
-  assert.equal(new Set(rows.map((c) => `${c.suite} ${c.pair}`)).size, rows.length, 'a pair counts once per suite');
   for (const c of rows) assert.ok(c.pair_ranked && c.baseline_ranked && c.common_tasks >= 20 && c.better_model);
   const h = headline(model);
   const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
-  assert.ok(Math.abs(h.resolved.diff - avg(rows.map((c) => c.resolved_rate.diff))) < 1e-9);
-  const logs = rows.map((c) => Math.log(c.cost_usd.pair / c.cost_usd.baseline));
-  assert.ok(Math.abs(h.cost.ratio - Math.exp(avg(logs))) < 1e-9);
+  const groups = [...Map.groupBy(rows, (c) => c.pair_arm).values()];
+  assert.ok(
+    groups.some((g) => g.length > 1),
+    'one pair ran in two suites',
+  );
+  const acrossPairs = (f) => avg(groups.map((g) => avg(g.map(f))));
+  assert.ok(Math.abs(h.resolved.diff - acrossPairs((c) => c.resolved_rate.diff)) < 1e-9);
+  const logRatio = acrossPairs((c) => Math.log(c.cost_usd.pair / c.cost_usd.baseline));
+  assert.ok(Math.abs(h.cost.ratio - Math.exp(logRatio)) < 1e-9);
   for (const [v, ci] of [
     [h.resolved.diff, h.resolved.ci95],
     [h.cost.ratio, h.cost.ci95],
   ])
     assert.ok(ci[0] < v && v < ci[1]);
   const json = JSON.parse(files.get('experiments/leaderboard.json'));
-  assert.equal(json.headline.pairs, rows.length);
+  assert.equal(json.headline.pairs, groups.length);
+  assert.equal(json.headline.comparisons, rows.length);
   assert.ok(!files.get('experiments/leaderboard.json').includes('"per_task"'));
 });
 
-test('the answer states a difference only where its interval excludes none', () => {
+test('inconclusive intervals cannot establish a loss or equality', () => {
   const say = (diff, sure, ratio, clear) =>
     answer({
-      pairs: 6,
+      pairs: 5,
+      comparisons: 6,
       tasks: [44, 51],
       resolved: { diff, excludes_zero: sure },
       cost: { ratio, excludes_one: clear },
     });
-  assert.deepEqual(say(-0.03, true, 1.14, true), {
-    verdict: 'No.',
-    text: 'On average, a pair solves 3 points fewer tasks than its better model by itself, and costs 14% more.',
-    basis: 'Average of 6 pairs, 44–51 tasks each',
-  });
-  const words = (...x) => `${say(...x).verdict} ${say(...x).text}`;
-  assert.match(words(-0.03, false, 1.14, true), /^No\. .*solves about as many tasks as its better model.*14% more\.$/);
-  assert.match(words(-0.03, false, 0.8, true), /^No\. .*costs 20% less\.$/);
-  assert.match(words(0.01, true, 1.14, true), /^Yes, at a price\. .*1 point more tasks than/);
-  assert.match(words(0.004, true, 1.01, false), /^Yes\. .*0\.4 points more tasks.*at about the same cost\.$/);
-});
-
-test('failures are redone by the strongest single model, task by task', () => {
-  const entry = (id, shares, cost, more = {}) => ({
-    id,
-    ranked: true,
-    configuration: { mode: 'single' },
-    price: { assumedRuns: 0 },
-    stats: {
-      resolved_rate_tasks: { value: shares.reduce((a, b) => a + b, 0) / shares.length },
-      cost_usd: { mean_per_run: cost },
-    },
-    perTask: shares.map((p, k) => ({ task: `t${k}`, trials: 4, resolved: 4 * p })),
-    rows: shares.map((_, k) => ({ task: `t${k}`, usage: { cost_usd_est: cost * (k + 1) } })),
-    ...more,
-  });
-  const strong = entry('strong', [1, 0.5], 2),
-    dear = entry('dear', [1, 0.5], 3),
-    weak = entry('weak', [0.5, 0], 1);
-  const pair = entry('pair', [1, 1], 1, { configuration: { mode: 'pair' } });
-  assert.equal(fixerOf([weak, dear, strong, pair]), strong, 'the most resolved, then the cheapest; never a pair');
-  assert.equal(fixerOf([pair, { ...strong, ranked: false }]), null);
-  // Half of t0 at $2 and all of t1 at $4; t1 is then solved half of the time.
-  assert.deepEqual(redoOf(weak, strong), { redo_cost: 2.5, resolved_after: 0.75 });
-  assert.deepEqual(redoOf(pair, strong), { redo_cost: 0, resolved_after: 1 });
-  assert.equal(redoOf(entry('more', [1, 1, 1], 1), strong), null, 'a task the fixer did not run');
+  for (const diff of [-0.03, 0, 0.04]) {
+    const a = say(diff, false, 1.15, true);
+    assert.equal(a.verdict, 'Unclear.');
+    assert.match(a.text, /15% more/);
+    assert.match(a.basis, /5 model pairs, 6 comparisons/);
+  }
+  assert.match(say(-0.03, true, 0.8, true).verdict, /^No/);
+  assert.match(say(0.01, true, 1.14, true).verdict, /^Yes/);
+  assert.match(say(0.004, true, 1.01, false).text, /cost difference was uncertain/);
 });
 
 test('entries: one per configuration, unique names, and the suites and exclusions the leaderboard states', () => {
@@ -767,6 +745,30 @@ test('a pair whose model alone matches two batches takes the one from its own pl
     found: [grid],
     passedOver: [other26, own],
   });
+});
+
+test('issue #51 uses the specified earlier batches even when another plan matches', () => {
+  const pair = { configuration: { arm: 'ext-pi-fable-medium-opus56-high' } };
+  const suite = model.suites.find((s) => s.suite.id === 'swe-rebench');
+  const singles = suite.entries.flatMap(batchesOf).filter((b) => b.configuration.mode === 'single');
+  for (const [role, arm, modelName, thinking] of [
+    ['executor', 'base-pi-opus56-high', 'claude-opus-5-6', 'high'],
+    ['planner', 'base-pi-fable-medium-r2', 'claude-fable-5-2', 'medium'],
+  ]) {
+    const matched = singles.filter(
+      ({ configuration: { planner } }) => planner.model === modelName && planner.thinking === thinking,
+    );
+    const selected = pickBaseline(pair, matched, role);
+    assert.deepEqual(
+      selected.found.map((b) => b.configuration.arm),
+      [arm],
+    );
+    if (role === 'executor') {
+      assert.equal(selected.found[0].rows.length, 220);
+      assert.ok(selected.passedOver.length);
+    }
+    assert.deepEqual(pickBaseline(pair, selected.passedOver, role).found, []);
+  }
 });
 
 test('harness commits are read from both record layouts: versions.repo and versions.harness', () => {

@@ -567,6 +567,7 @@ function plannedRunsOf(s) {
     ...(p.armsFixedAt ? { arms_fixed_at: p.armsFixedAt } : {}),
     trials_per_task: p.trials,
     arms: p.arms,
+    ...(p.baselines ? { baselines: p.baselines } : {}),
     counted_runs: s.sel.planned.filter((r) => p.arms.includes(configKeyOf(r))).length,
   }));
 }
@@ -796,7 +797,7 @@ function readmeSummary(model) {
   const words = [
     `**${a.verdict} ${a.text}**`,
     '',
-    `${a.basis}. 95% intervals: ${points(h.resolved.ci95)} points and ${percent(h.cost.ci95)}% ([method](analysis/README.md#the-average-pair)).`,
+    `${a.basis}. Average change in solve rate ${(100 * h.resolved.diff).toFixed(1)} points (95% interval ${points(h.resolved.ci95)}). Cost change ${((h.cost.ratio - 1) * 100).toFixed(0)}% (${percent(h.cost.ci95)}%). [Method](analysis/README.md#the-average-pair).`,
   ];
   const table = [
     '### Pairs versus their better model',

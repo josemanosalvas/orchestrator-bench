@@ -1,5 +1,5 @@
 // The results page's pure layer (analysis/site/parts/): names, formats, scales,
-// ordering, the redo costs and the radar, checked against the page's data.
+// ordering and filters, checked against the page's data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -325,36 +325,6 @@ test('comparisons name entries of their suite, and each pair has one against its
   }
 });
 
-test('the bars of the cost to get a task done add up, cheapest first', () => {
-  const groups = data.suites.flatMap((s) => OB.done(s).map((g) => [s, g]));
-  assert.ok(groups.length);
-  for (const [s, g] of groups) {
-    assert.equal(g.rows.length, s.entries.filter((e) => e.task_set === g.id && e.ranked).length);
-    for (const [k, r] of g.rows.entries()) {
-      assert.ok(Math.abs(r.own + r.redo - r.total) < 1e-9 && r.own > 0 && r.redo >= 0);
-      if (k) assert.ok(r.total >= g.rows[k - 1].total);
-    }
-    assert.ok(g.after[0] <= g.after[1] && g.after[1] <= 1);
-  }
-  const [a, b] = [
-    ['x-1', 'high'],
-    ['x-1', 'low'],
-  ].map(([model, thinking]) => ({ mode: 'single', planner: { model, thinking } }));
-  assert.deepEqual(plain([...OB.shortNames([a]).values()]), [['x-1']]);
-  assert.deepEqual(plain([...OB.shortNames([a, b]).values()]), [['x-1 high'], ['x-1 low']]);
-});
-
-test('the radar shows one ranked pair and its better model on the same measures of the large suites', () => {
-  const x = OB.strengths(data);
-  assert.ok(x.suites.length > 1);
-  for (const a of x.axes) {
-    for (const v of [a.pair, a.single]) assert.ok(v > 0 && v <= 1 + 1e-9, `${a.suite} ${a.id}`);
-    assert.ok(a.values.every((t) => t !== OB.fmt.none));
-  }
-  assert.equal(new Set(x.axes.map((a) => `${a.suite} ${a.id}`)).size, x.axes.length);
-  assert.equal(OB.strengths({ ...data, suites: data.suites.slice(0, 1) }), null, 'one suite is too little');
-});
-
 test('the coverage switch is offered only where it would hide some rows and leave some', () => {
   let offered = 0;
   for (const s of data.suites) {
@@ -400,7 +370,7 @@ test('until the reader asks for all, a suite shows its listed rows and the compa
   assert.match(OB.suiteFacts(data, first, at(first).entries.length).join(' '), / \d+ of \d+ configurations /);
   assert.doesNotMatch(OB.suiteFacts(data, first).join(' '), / of /);
   // Every section that lists rows draws the view and redraws when the switch changes.
-  for (const part of ['done', 'leaderboard', 'scatter', 'compare', 'tasks', 'results', 'suites']) {
+  for (const part of ['leaderboard', 'scatter', 'compare', 'tasks', 'results', 'suites']) {
     const js = read(`analysis/site/parts/${part}.js`);
     assert.ok(js.includes('OB.view(') && /\[[^\]]*'all'[^\]]*\]\.some\(\(k\) => changed\.has\(k\)\)/.test(js), part);
   }

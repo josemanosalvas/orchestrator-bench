@@ -407,7 +407,6 @@ const SBP = {
     variant: VARIANT,
     versions: VERSIONS,
     regraded: 'str',
-    before_final_review: ['null', { obj: { patch: PATCH, replay: ['null', REPLAY] } }],
   },
 };
 

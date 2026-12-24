@@ -15,7 +15,6 @@ import { validateRecord } from '../../lib/record-schemas.mjs';
 import { commonRules } from '../../lib/rules.mjs';
 import { BENCHMARK_NAMES, SANDBOX_NOTE, loadSet, loadTask, parseTaskToml, taskPrompt } from '../tasks.mjs';
 import {
-  BEFORE_FINAL_REVIEW,
   RELEASE_SCRIPT,
   SBX_CONFIG,
   SBX_SCRIPT,
@@ -26,13 +25,7 @@ import {
 } from '../workspace.mjs';
 import { graderDidNotRun, replayPatch, testSummary } from '../replay.mjs';
 import { recordVersions, repoVersion, runVersions } from '../versions.mjs';
-import {
-  EXTENSION_DIR_ENV,
-  ExtensionNotFound,
-  extensionPaths,
-  extensionProblem,
-  extensionReviewModes,
-} from '../../lib/extension.mjs';
+import { EXTENSION_DIR_ENV, ExtensionNotFound } from '../../lib/extension.mjs';
 
 const git = (cwd, ...args) => {
   const r = spawnSync('git', args, {
@@ -718,7 +711,6 @@ test("rerule: re-derives a Pi run's rules from its saved session and appends a s
 // container (the one run with /bin/bash as its entrypoint) acts by its image name:
 //   img-ok           writes reward 1 for a non-empty patch and 0 for an empty one, as the verifier would
 //   img-bad          writes reward 0
-//   img-fixed        writes reward 1 when the patch adds a line "fixed", else 0
 //   img-exit-<n>     exits <n> at once, writing nothing (Docker could not start the container, or a timeout)
 //   img-ran-<n>      writes /logs/apply_rc as the container's script does, then exits <n> with no reward
 // `docker cp <ctr>:<dir> <dest>` copies $FAKE_DOCKER_REPO to <dest>.
@@ -729,8 +721,6 @@ case "$1" in
   exec)
     # The step that makes the work tree readable, on the directory \`run -d\` mounted.
     case " $* " in *" release "*) [ -n "\${FAKE_DOCKER_NO_RELEASE:-}" ] || chmod -R u+rwX "$(cat "$here/mount")" ;; esac
-    # \`sbx pytest\` takes until the file $FAKE_DOCKER_PYTEST_UNTIL exists, 20 s at most.
-    case " $* " in *" sbx pytest "*) for _ in $(seq 400); do [ -e "\${FAKE_DOCKER_PYTEST_UNTIL:-/}" ] && break; sleep 0.05; done ;; esac
     exit 0 ;;
   image|tag|rm|create|rmi) exit 0 ;;
   cp) cp -a "$FAKE_DOCKER_REPO" "$3"; exit 0 ;;
@@ -753,7 +743,6 @@ done
 case "$image" in
   img-ok) if [ -s "$patch" ]; then r=1; else r=0; fi; echo $r > "$logs/verifier/reward.txt"; echo 0 > "$logs/apply_rc"; exit 0 ;;
   img-bad) echo 0 > "$logs/verifier/reward.txt"; echo 0 > "$logs/apply_rc"; exit 0 ;;
-  img-fixed) if grep -q '^+fixed' "$patch"; then r=1; else r=0; fi; echo $r > "$logs/verifier/reward.txt"; echo 0 > "$logs/apply_rc"; exit 0 ;;
   img-exit-*) exit "\${image#img-exit-}" ;;
   img-ran-*) echo 0 > "$logs/apply_rc"; exit "\${image#img-ran-}" ;;
 esac
@@ -971,12 +960,8 @@ test('rerule: repeated --run-id handles every run named', () => {
 // A stand-in for `pi --mode rpc` that finishes every task at once. Nothing is edited, unless
 // FAKE_PI_UNREADABLE names a file it leaves in the project that only root could read.
 // With FAKE_PI_HANG it never finishes.
-// FAKE_PI_FINAL makes the task's run one with a final review: it writes work.txt as the executor,
-// starts the review, waits for the harness to save the patch, then has the file fixed (`change`) or
-// leaves it (`keep`). With `early` it has the file fixed before the harness could save the patch.
 const FAKE_PI = `#!/usr/bin/env node
-import { appendFileSync, chmodSync, existsSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { appendFileSync, chmodSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 if (process.argv.includes('--version')) { console.log('0.0.0-fake'); process.exit(0); }
 const telemetry = process.argv[process.argv.indexOf('--plan-execute-telemetry') + 1];
@@ -990,32 +975,6 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   if (r.type !== 'prompt') return;
   out({ type: 'response', id: r.id, success: true, data: {} });
   if (r.message === '/plan-execute on') return;
-  const final = process.env.FAKE_PI_FINAL;
-  if (final) {
-    const tell = (rec) => appendFileSync(telemetry, JSON.stringify(rec) + '\\n');
-    const settle = () => { tell({ type: 'workflow_done', reason: 'completed' }); out({ type: 'agent_settled' }); };
-    out({ type: 'agent_start' });
-    writeFileSync('work.txt', 'half\\n');
-    out({ type: 'agent_settled' });
-    tell({ type: 'transition', transitionId: 2, from: 'execute', to: 'review', trigger: 'final', provider: 'faux', model: 'planner-model' });
-    if (final === 'early') {
-      writeFileSync('work.txt', 'fixed\\n');
-      tell({ type: 'transition', transitionId: 3, from: 'plan', to: 'execute', trigger: 'plan', provider: 'faux', model: 'executor-model' });
-      out({ type: 'agent_start' });
-      setTimeout(settle, 20);
-      return;
-    }
-    out({ type: 'agent_start' });
-    const saved = join(dirname(telemetry), 'before-final-review.patch');
-    const wait = setInterval(() => {
-      if (!existsSync(saved)) return;
-      clearInterval(wait);
-      if (final === 'change') writeFileSync('work.txt', 'fixed\\n');
-      out({ type: 'agent_start' }); // the corrections: not another final review
-      setTimeout(settle, 20);
-    }, 10);
-    return;
-  }
   if (!process.env.FAKE_PI_HANG) setTimeout(() => { appendFileSync(telemetry, JSON.stringify({ type: 'workflow_done', reason: 'completed' }) + '\\n'); out({ type: 'agent_settled' }); }, 20);
 });
 `;
@@ -1667,9 +1626,6 @@ test('sbp-session: unreadable files are freed after a finished turn without stop
   }
 });
 
-// ---- the patch before the final review ----------------------------------------
-
-/** runPiCell with an arm whose extension setting is `review: final`; `args` run it. */
 function finalReviewCell(root, opts) {
   const cell = runPiCell(root, { reviewModes: ['never', 'stuck', 'final'], ...opts });
   const armsFile = join(root, 'arms.json');
@@ -1708,166 +1664,14 @@ function finalReviewCell(root, opts) {
     '--out',
     cell.out,
   ];
-  return {
-    ...cell,
-    args,
-    armsFile,
-    results: join(cell.home, 'results', 'sbp-t-r1'),
-    records: () =>
-      readFileSync(cell.out, 'utf8')
-        .trim()
-        .split('\n')
-        .map((l) => JSON.parse(l)),
-  };
+  return { ...cell, args };
 }
-
-test('run-pi: a final review that changes the patch: both patches are saved and graded, without stopping the container in between', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
-    const cell = finalReviewCell(root, { image: 'img-fixed' });
-    const r = cell.run(cell.args, { FAKE_PI_FINAL: 'change' });
-    assert.equal(r.status, 0, r.stderr);
-    const [record] = cell.records();
-    assert.deepEqual([record.resolved, record.replay.reward, record.before_final_review.replay.reward], [true, 1, 0]);
-    assert.match(readFileSync(join(cell.results, `${BEFORE_FINAL_REVIEW}.patch`), 'utf8'), /^\+half$/m);
-    assert.match(readFileSync(join(cell.results, 'model.patch'), 'utf8'), /^\+fixed$/m);
-    assert.notEqual(record.before_final_review.patch.sha256, record.patch.sha256);
-    assert.deepEqual([record.before_final_review.patch.files, record.before_final_review.patch.added], [1, 1]);
-    assert.equal(record.variant.review, 'final');
-    const pe = JSON.parse(readFileSync(join(cell.home, 'pi-agent-runs', 'sbp-t-r1', 'plan-execute.json'), 'utf8'));
-    assert.equal(pe.review, 'final');
-    // Freed once with the container left running, once after stopping it; two patches graded.
-    const calls = cell.calls();
-    assert.deepEqual(
-      calls.filter((c) => /^(start|restart) /.test(c)).map((c) => c.split(' ')[0]),
-      ['start', 'restart'],
-    );
-    assert.equal(calls.filter((c) => c.includes('pe-grade-')).length, 2);
-    // The fields the runner adds are ones the published schema knows.
-    const published = JSON.parse(
-      readFileSync(new URL('../../../records/swe-rebench/results.jsonl', import.meta.url), 'utf8').split('\n')[0],
-    );
-    assert.deepEqual(validateRecord({ ...published, before_final_review: record.before_final_review }), []);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('run-pi: a final review that leaves the patch alone: graded once', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
-    const cell = finalReviewCell(root, { image: 'img-fixed' });
-    const r = cell.run(cell.args, { FAKE_PI_FINAL: 'keep' });
-    assert.equal(r.status, 0, r.stderr);
-    const [record] = cell.records();
-    assert.equal(record.before_final_review.replay, null);
-    assert.deepEqual(record.before_final_review.patch, record.patch);
-    assert.equal(cell.calls().filter((c) => c.includes('pe-grade-')).length, 1);
-    // The same run id again, now without a final review: nothing of the first attempt is left.
-    const again = cell.run([...cell.args, '--force']);
-    assert.equal(again.status, 0, again.stderr);
-    assert.ok(!('before_final_review' in cell.records()[1]));
-    assert.equal(existsSync(join(cell.results, `${BEFORE_FINAL_REVIEW}.patch`)), false);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('run-pi: corrections that start before the patch is saved: no patch from before the final review is recorded', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
-    const cell = finalReviewCell(root, { image: 'img-fixed' });
-    const r = cell.run(cell.args, { FAKE_PI_FINAL: 'early' });
-    assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stderr, /could not be collected \(the corrections started before it was saved\)/);
-    const [record] = cell.records();
-    assert.deepEqual([record.resolved, record.before_final_review], [true, null]);
-    assert.equal(existsSync(join(cell.results, `${BEFORE_FINAL_REVIEW}.patch`)), false);
-    assert.equal(cell.calls().filter((c) => c.includes('pe-grade-')).length, 1);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-// The fake Pi above states the order of events; this one checks it against the real Pi and extension.
-const realExtension = extensionProblem() ? null : extensionPaths();
-const noFinalReview = !realExtension
-  ? 'PI_ORCHESTRATOR_MODE_DIR is not set'
-  : !extensionReviewModes(realExtension).includes('final') && 'the extension checkout has no review setting';
-test(
-  "run-pi with the real extension: the saved patch is the executor's work before the final review",
-  { skip: noFinalReview },
-  () => {
-    const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-    try {
-      const cell = finalReviewCell(root, { image: 'img-fixed' });
-      const plan = (text) => ({
-        expectModel: 'planner-model',
-        toolCalls: [{ name: 'exit_plan_mode', arguments: { plan: text } }],
-      });
-      const write = (content) => ({
-        expectModel: 'executor-model',
-        toolCalls: [{ name: 'write', arguments: { path: 'work.txt', content } }],
-      });
-      const say = (expectModel, text) => ({ expectModel, text });
-      // A scripted model answers at once: the tests it runs give the harness the time a real review takes.
-      const runTests = {
-        expectModel: 'planner-model',
-        toolCalls: [{ name: 'bash', arguments: { command: 'sbx pytest' } }],
-      };
-      writeFileSync(
-        join(root, 'faux.json'),
-        JSON.stringify([
-          plan('Write work.txt.'),
-          write('half\n'),
-          say('executor-model', 'Done.'),
-          runTests,
-          plan('Fix work.txt.'),
-          write('fixed\n'),
-          say('executor-model', 'Fixed.'),
-        ]),
-      );
-      const args = cell.args.map((x) => (x === cell.pi ? realExtension.piBin : x));
-      const r = cell.run(args, {
-        PI_ORCHESTRATOR_MODE_DIR: realExtension.root,
-        NODE_TEST_CONTEXT: '',
-        FAKE_DOCKER_PYTEST_UNTIL: join(cell.results, `${BEFORE_FINAL_REVIEW}.patch`),
-      });
-      assert.equal(r.status, 0, r.stderr);
-      const [record] = cell.records();
-      assert.deepEqual(
-        record.runner.loop.transitions.map((t) => t.trigger),
-        ['plan', 'final', 'plan'],
-      );
-      assert.match(readFileSync(join(cell.results, `${BEFORE_FINAL_REVIEW}.patch`), 'utf8'), /^\+half$/m);
-      assert.deepEqual([record.before_final_review.replay.reward, record.replay.reward], [0, 1]);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  },
-);
-
-test('grade-saved: finishes a run with a final review, both patches graded', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
-    const cell = finalReviewCell(root, { image: 'img-exit-125' });
-    assert.equal(cell.run(cell.args, { FAKE_PI_FINAL: 'change' }).status, 3);
-    assert.equal(existsSync(cell.out), false);
-    writeFileSync(cell.taskToml, readFileSync(cell.taskToml, 'utf8').replace('img-exit-125', 'img-fixed'));
-    const r = cell.run(['grade-saved', '--run-id', 'sbp-t-r1', '--arms-file', cell.armsFile]);
-    assert.equal(r.status, 0, r.stderr);
-    const [record] = cell.records();
-    assert.deepEqual([record.replay.reward, record.before_final_review.replay.reward], [1, 0]);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
 
 test('run-pi: an extension checkout without the review setting is refused before anything is set up', () => {
   for (const reviewModes of [null, ['never', 'stuck']]) {
     const root = mkdtempSync(join(tmpdir(), 'sbp-'));
     try {
-      const cell = finalReviewCell(root, { image: 'img-fixed', reviewModes });
+      const cell = finalReviewCell(root, { image: 'img-ok', reviewModes });
       const r = cell.run(cell.args);
       assert.equal(r.status, 3, r.stderr);
       assert.match(r.stderr, /arm ext-final: the extension checkout has no review setting "final"/);
@@ -1879,43 +1683,16 @@ test('run-pi: an extension checkout without the review setting is refused before
   }
 });
 
-test('record schema: before_final_review and variant.review are optional and checked', () => {
-  const run = () =>
-    JSON.parse(
-      readFileSync(new URL('../../../records/swe-rebench/results.jsonl', import.meta.url), 'utf8')
-        .split('\n')
-        .find((l) => l.includes('"variant"')),
-    );
-  const errors = (change) => {
-    const r = run();
-    change(r);
-    return validateRecord(r);
-  };
-  assert.deepEqual(
-    errors((r) => {
-      r.before_final_review = null;
-      r.variant.review = 'never';
-    }),
-    [],
+test('record schema: variant.review is optional and checked', () => {
+  const row = JSON.parse(
+    readFileSync(new URL('../../../records/swe-rebench/results.jsonl', import.meta.url), 'utf8')
+      .split('\n')
+      .find((line) => line.includes('"variant"')),
   );
-  assert.deepEqual(
-    errors((r) => {
-      r.before_final_review = { patch: r.patch, replay: null };
-    }),
-    [],
-  );
-  assert.equal(
-    errors((r) => {
-      r.before_final_review = { patch: r.patch };
-    }).length,
-    1,
-  );
-  assert.equal(
-    errors((r) => {
-      r.variant.review = 'always';
-    }).length,
-    1,
-  );
+  row.variant.review = 'never';
+  assert.deepEqual(validateRecord(row), []);
+  row.variant.review = 'always';
+  assert.equal(validateRecord(row).length, 1);
 });
 
 test('record schema: core_dumps_left_out validates in a run and in a session turn, and is never 0', () => {

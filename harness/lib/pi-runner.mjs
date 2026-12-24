@@ -330,10 +330,6 @@ function readNew(file, offset) {
  * Drive one cell over RPC. Sends `activation` (if any) as its own prompt, then
  * `message`, and resolves once the extension has written `workflow_done` after
  * the message was sent and Pi has settled, or on timeout / failure.
- * `onFinalReview` is called once, when the extension's final review starts: the
- * planner's first request is only just going out, so the work tree is still as
- * the executor left it. It must be synchronous. Pi does not wait for it: the
- * callback gets a function that tells whether the corrections have started since.
  */
 export function runPiRpc({
   pi = 'pi',
@@ -344,7 +340,6 @@ export function runPiRpc({
   message,
   telemetryPath,
   timeoutMs = 30 * 60 * 1000,
-  onFinalReview = null,
   log = () => {},
 }) {
   return new Promise((resolveRun) => {
@@ -366,7 +361,6 @@ export function runPiRpc({
     let seq = 0,
       finished = false,
       messageSent = false,
-      finalReviewSeen = false,
       stderr = '';
     const send = (rec) => {
       try {
@@ -462,19 +456,6 @@ export function runPiRpc({
           }
           if (['select', 'confirm', 'input', 'editor'].includes(r.method))
             send({ type: 'extension_ui_response', id: r.id, cancelled: true });
-          break;
-        case 'agent_start':
-          // The extension writes the transition before it starts the review's run.
-          if (!onFinalReview || finalReviewSeen) break;
-          if (!readNew(telemetryPath, offset).some((t) => t.type === 'transition' && t.trigger === 'final')) break;
-          finalReviewSeen = true;
-          // The extension writes this transition too before the executor's run starts.
-          onFinalReview(() => {
-            const transitions = readNew(telemetryPath, offset).filter((t) => t.type === 'transition');
-            return transitions
-              .slice(transitions.findIndex((t) => t.trigger === 'final'))
-              .some((t) => t.to === 'execute');
-          });
           break;
         case 'agent_settled': {
           if (!messageSent) break;
