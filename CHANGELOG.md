@@ -6,6 +6,7 @@
 - The publisher (1.8.0) reads those runs and marks the five that Antigravity's quota cut off as void.
 - Registered the plan of [issue #56](https://github.com/josemanosalvas/orchestrator-bench/issues/56): Opus 5.6 planning for Haiku 5.5, and Haiku 5.5 alone, five trials on SWE-rebench. No published number changes.
 - Search can reveal hidden matches. Copy a head-to-head link to share both configurations and the task filter.
+- The check workflow runs once per pull request commit, no longer for the push as well.
 - Search the [leaderboard](site/index.html), export visible rows as CSV and compare two configurations on shared tasks. The page highlights the top solve rate, lowest cost and fastest median time.
 - The [headline](analysis/README.md#the-average-pair) weights five model pairs equally across six comparisons. The change in solve rate is uncertain. Estimated cost rose 15%.
 - The [results page](site/index.html) compares each pair with its better model. Removed the radar and hypothetical retry costs.
