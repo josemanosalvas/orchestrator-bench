@@ -54,11 +54,30 @@ test('HARD-51 resolved, of valid runs: 145/150, 149/152, 48/51, 113/153', () => 
   assert.equal(tally(suite, by('ext-pi-opus-luna-max')), '48/51');
   assert.equal(tally(suite, by('base-pi-sonnet')), '113/153');
   assert.deepEqual(voided.map((r) => r.run_id).sort(), [
+    'sbp-h51-ansible-d72025be-base-pi-luna-max-r1',
+    'sbp-h51-ansible-de5858f4-ext-pi-terra-luna-max-r1',
+    'sbp-h51-ansible-e9e60012-ext-pi-terra-luna-max-r1',
     'sbp-h51-navidrome-874b17b8-ext-pi-r2',
     'sbp-h51-openlibrary-53d376b1-base-pi-r2',
     'sbp-h51-openlibrary-53d376b1-base-pi-r3',
     'sbp-h51-openlibrary-6e889f4a-base-pi-r2',
   ]);
+});
+
+test('the five OpenAI-only configurations of issue #41 have one valid run on each of the 51 tasks', () => {
+  const { suite, counted } = selectSuite('swebench-pro-hard51');
+  const arms = ['base-pi-sol', 'ext-pi-sol-luna-max', 'base-pi-terra', 'base-pi-luna-max', 'ext-pi-terra-luna-max'];
+  const by = (arm) => counted.filter((r) => r.arm === arm);
+  assert.deepEqual(
+    arms.map((a) => [tally(suite, by(a)), new Set(by(a).map(taskOf)).size]),
+    [
+      ['46/51', 51],
+      ['44/51', 51],
+      ['43/51', 51],
+      ['42/51', 51],
+      ['41/51', 51],
+    ],
+  );
 });
 
 // The report gave $0.67 and $0.71 for base-pi and ext-pi; with the first real attempts of the six rerun

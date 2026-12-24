@@ -20,6 +20,7 @@
 
 ## Studies
 
+- [Five OpenAI-only configurations on all of HARD-51](reports/2026-12-24-openai-hard51/README.md)
 - [Opus 5.6 against Opus 5.5 on SWE-rebench](reports/2026-12-22-opus-5-6/README.md)
 - [Seven planted mistakes in the long tasks' graders](reports/2026-12-21-long-grader-check/README.md)
 - [A planner that reads less, with Fable, Opus and Astra on SWE-rebench](reports/2026-12-19-astra-lean-planner/README.md)

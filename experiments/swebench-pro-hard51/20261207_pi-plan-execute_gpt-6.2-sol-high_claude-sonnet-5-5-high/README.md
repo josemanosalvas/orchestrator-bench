@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-sol-sonnet-high`](../../../har
 - Resolved: 5 of 6 runs, 83.3% [43.6, 97.0] (95% interval).
 - Mean cost per run: $0.621.
 - Time per run: median 386.8 s, mean 662.2 s.
-- Leaderboard: unranked (task set C). Compare only within this task set.
+- Leaderboard: unranked (task set B). Compare only within this task set.
 
 ## Limitations
 
@@ -24,7 +24,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against the planner alone
 
-| 6 shared tasks | Pair | [Baseline](../20261207_pi_gpt-6.2-sol-high/README.md) | Difference [95%] |
+| 6 shared tasks | Pair | [Baseline](../20261223_pi_gpt-6.2-sol-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 6 | 6 | — |
 | Resolved | 83.3% | 66.7% | +16.7 pts [0.0, 50.0] |
@@ -33,6 +33,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
+- harness checkout with uncommitted changes: pair 100% of runs, single 12%
 - common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)
 
 ### Against the executor alone

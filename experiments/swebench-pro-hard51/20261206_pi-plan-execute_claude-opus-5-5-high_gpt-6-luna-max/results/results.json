@@ -853,38 +853,39 @@
       "pair_ranked": true,
       "pair_coverage": "51/51",
       "wanted": "gpt-6-luna at max, alone, in pi",
-      "baseline": "20261207_pi_gpt-6-luna-max",
+      "baseline": "20261224_pi_gpt-6-luna-max",
       "baseline_arm": "base-pi-luna-max",
-      "baseline_ranked": false,
-      "baseline_coverage": "7/51",
-      "common_tasks": 7,
-      "runs_pair": 7,
-      "runs_baseline": 7,
+      "baseline_ranked": true,
+      "baseline_coverage": "51/51",
+      "common_tasks": 51,
+      "runs_pair": 51,
+      "runs_baseline": 51,
       "resolved_rate": {
-        "pair": 1,
-        "baseline": 0.8571,
-        "diff": 0.1429,
+        "pair": 0.9412,
+        "baseline": 0.8235,
+        "diff": 0.1176,
         "ci95": [
-          0,
-          0.4286
+          0.0196,
+          0.2157
         ],
-        "excludes_zero": false,
+        "excludes_zero": true,
         "identical_on_every_task": false
       },
       "cost_usd": {
-        "pair": 0.6693,
-        "baseline": 0.0429,
-        "diff": 0.6264,
+        "pair": 0.7337,
+        "baseline": 0.037,
+        "diff": 0.6967,
         "ci95": [
-          0.4065,
-          0.8769
+          0.5664,
+          0.8419
         ],
         "excludes_zero": true,
-        "tasks": 7
+        "tasks": 51
       },
       "judged": [],
       "notes": [
-        "shell allowlist: on for the pair's planner, never for a single model"
+        "shell allowlist: on for the pair's planner, never for a single model",
+        "harness checkout with uncommitted changes: pair 100% of runs, single 14%"
       ]
     }
   ]

@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-luna-max`](../../../harne
 - Mean cost per run: $0.734.
 - Time per run: median 634.2 s, mean 873.2 s.
 - Judged: 35 sets (swebench-pro-hard51), 35 sets (swebench-pro-hard51-noref).
-- Leaderboard: ranked 3 of 4 by task-average resolution rate.
+- Leaderboard: ranked 3 of 9 by task-average resolution rate.
 
 ## Limitations
 
@@ -36,14 +36,15 @@ Judges prefer the pair in 31.0% [18.6, 43.8] of judgements (35 sets, swebench-pr
 
 ### Against the executor alone
 
-| 7 shared tasks | Pair | [Baseline](../20261207_pi_gpt-6-luna-max/README.md) | Difference [95%] |
+| 51 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6-luna-max/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 7 | 7 | — |
-| Resolved | 100.0% | 85.7% | +14.3 pts [0.0, 42.9] |
-| Mean cost per task | $0.669 | $0.043 | +$0.626 [0.407, 0.877] |
+| Trials | 51 | 51 | — |
+| Resolved | 94.1% | 82.4% | +11.8 pts [2.0, 21.6] |
+| Mean cost per task | $0.734 | $0.037 | +$0.697 [0.566, 0.842] |
 
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
+- harness checkout with uncommitted changes: pair 100% of runs, single 14%
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swebench-pro/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

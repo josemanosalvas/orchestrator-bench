@@ -74,6 +74,8 @@ function rawRecords() {
       ...x,
       run_id: 'sbp-reb-x-base-pi-opus56-high-r1',
     })),
+    openai: [{ ...structuredClone(pi), run_id: 'sbp-h51-x-base-pi-luna-max-r1' }],
+    openaiRedo: [{ ...structuredClone(pi), run_id: 'sbp-h51-x-base-pi-luna-max-r2', rep: 2 }],
   };
 }
 
@@ -191,7 +193,7 @@ function rankingCouncil(dir) {
   }
 }
 
-/** A synthetic archive with machines A (m1, later runs and judging in m4), B (m2) and C (m3). */
+/** A synthetic archive with machines A (m1, later runs and judging in m4), B (m2, later runs in m5) and C (m3). */
 function archive({ extraSbp = [] } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'publish-'));
   const r = rawRecords();
@@ -213,6 +215,10 @@ function archive({ extraSbp = [] } = {}) {
   w(join(root, 'raw', 'm4', 'workspaces', 'hard17', 'reb-results.jsonl'), r.late);
   mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'opus56'));
   w(join(root, 'raw', 'm4', 'workspaces', 'opus56', 'reb-results.jsonl'), r.opus56);
+  const lateB = join(root, 'raw', 'm5', 'workspaces', 'hard51-openai');
+  mkdirSync(lateB, { recursive: true });
+  w(join(lateB, 'sbp-results.jsonl'), r.openai);
+  w(join(lateB, 'sbp-redo-results.jsonl'), r.openaiRedo);
   council(join(a, 'sbp-council'));
   rankingCouncil(join(root, 'raw', 'm4', 'workspaces', 'sbp-council-settings'));
   mkdirSync(join(a, 'selector-study'));
@@ -290,6 +296,7 @@ test('machines are told apart by content: A holds the five result files, B the h
     assert.match(m.B, /m2[/\\]workspaces$/);
     assert.match(m.C, /m3[/\\]workspaces$/);
     assert.match(m.late, /m4[/\\]workspaces$/);
+    assert.match(m.lateB, /m5[/\\]workspaces$/);
     rmSync(join(m.A, 'pb-results.jsonl'));
     assert.throws(() => locateMachines(root), /exactly one machine/);
   } finally {
@@ -303,7 +310,7 @@ test('every raw row is published in source order, with provenance and the named 
     const { files, problems } = buildAll(root, { names: NO_NAMES });
     assert.deepEqual(problems, []);
     const sbp = parse(files, 'records/swebench-pro/results.jsonl');
-    assert.equal(sbp.length, 3, 'reruns are kept');
+    assert.equal(sbp.length, 5, 'reruns are kept');
     assert.equal('thread' in sbp[0].runner, false);
     assert.deepEqual(sbp[0].provenance.transformations, ['drop-runner-thread']);
     assert.equal('cwd' in sbp[1].runner.prompt.sections, false);
@@ -314,7 +321,17 @@ test('every raw row is published in source order, with provenance and the named 
         [1, 1, 1],
         [2, 1, 2],
         [3, 2, 2],
+        [1, 1, 1],
+        [1, 1, 1],
       ],
+    );
+    assert.deepEqual(
+      sbp.slice(3).map((r) => [r.run_id, r.provenance.machine, r.provenance.source]),
+      [
+        ['sbp-h51-x-base-pi-luna-max-r1', 'B', 'workspaces/hard51-openai/sbp-results.jsonl'],
+        ['sbp-h51-x-base-pi-luna-max-r2', 'B', 'workspaces/hard51-openai/sbp-redo-results.jsonl'],
+      ],
+      'later runs of B follow',
     );
     assert.equal(sbp[2].graded_at, '2026-12-31T00:00:00.000Z');
     const raw = readFileSync(join(root, 'raw', 'm1', 'workspaces', 'sbp-results.jsonl'), 'utf8').split('\n')[1];
@@ -339,19 +356,19 @@ test('every raw row is published in source order, with provenance and the named 
       assert.equal(parse(files, `records/${s}/results.jsonl`).length, 1, s);
 
     const man = JSON.parse(files.get('records/swebench-pro/results.manifest.json'));
-    assert.equal(man.rows_in, 3);
-    assert.equal(man.rows_out, 3);
+    assert.equal(man.rows_in, 5);
+    assert.equal(man.rows_out, 5);
     assert.equal(man.sources[0].sha256, sha(readFileSync(join(root, 'raw', 'm1', 'workspaces', 'sbp-results.jsonl'))));
     assert.equal(man.output_sha256, sha(files.get('records/swebench-pro/results.jsonl')));
     assert.deepEqual(
       man.transformations.map((t) => [t.name, t.rows]),
       [
         ['drop-runner-thread', 1],
-        ['drop-prompt-cwd-hash', 2],
-        ['add-provenance', 3],
+        ['drop-prompt-cwd-hash', 4],
+        ['add-provenance', 5],
       ],
     );
-    assert.equal(man.counts.run_ids, 2);
+    assert.equal(man.counts.run_ids, 4);
     assert.equal(man.counts.run_ids_with_several_rows, 1);
     assert.equal(JSON.stringify(man).includes(root), false, 'no archive path in a manifest');
   } finally {

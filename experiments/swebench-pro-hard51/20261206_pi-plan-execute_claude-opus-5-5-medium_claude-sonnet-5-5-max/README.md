@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-medium-sonnet-max`](../..
 - Resolved: 1 of 1 runs, 100.0% [20.7, 100.0] (95% interval).
 - Mean cost per run: $0.637.
 - Time per run: median 144.6 s, mean 144.6 s.
-- Leaderboard: unranked (task set F). Compare only within this task set.
+- Leaderboard: unranked (task set E). Compare only within this task set.
 
 ## Limitations
 
