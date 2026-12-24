@@ -192,6 +192,16 @@ export const PLANNED_RUNS = [
     description:
       'Opus 5.6 planning at low, medium, high and xhigh with Sonnet 5.6 and with Opus 5.6 executing at the same four levels, and both models alone at each level, 1 trial on each of the 44 tasks (2 were planned; cut to 1 before any score was read)',
   },
+  {
+    id: 'swe-rebench-fable-pairs',
+    suite: 'swe-rebench',
+    arms: ['ext-pi-fable-medium-opus56-high', 'ext-pi-fable-medium-sonnet56-medium'],
+    trials: 5,
+    fixedAt: '2026-12-24T12:16:01Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/51',
+    description:
+      'Fable 5.2 (medium) planning with Opus 5.6 (high) and with Sonnet 5.6 (medium) executing, 5 trials on each of the 44 tasks',
+  },
 ];
 /** The planned run an arm belongs to, or null. */
 export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;

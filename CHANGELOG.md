@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Registered the plan of [issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51): Fable 5.2 planning for Opus 5.6 and for Sonnet 5.6, five trials on SWE-rebench. No published number changes.
 - The reasoning-effort grid of [issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) was stopped at 328 of 1,760 runs. Its 39 new configurations are listed as partial coverage, without a rank, and a [report](docs/reports/2026-12-24-opus-5-6-effort-grid/README.md) gives cost and run time on six tasks. Opus 5.6 high alone gains eight runs and goes from 60.9% to 60.7% on SWE-rebench.
 - The results page lays out crowded partial rows: dots spread less, lines avoid full-coverage marks first, and the best row keeps its label on phones.
 - The publisher (1.7.0) reads the grid's runs.
