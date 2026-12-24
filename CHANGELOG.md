@@ -8,6 +8,7 @@
 - Search can reveal hidden matches. Copy a head-to-head link to share both configurations and the task filter.
 - Search the [leaderboard](site/index.html), export visible rows as CSV and compare two configurations on shared tasks. The page highlights the top solve rate, lowest cost and fastest median time.
 - The [headline](analysis/README.md#the-average-pair) weights five model pairs equally across six comparisons. The change in solve rate is uncertain. Estimated cost rose 15%.
+- The leaderboard and results page take about 40% less CPU time to build. No published number changes.
 - The [results page](site/index.html) compares each pair with its better model. Removed the radar and hypothetical retry costs.
 - [Issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51) uses the Opus and Fable baselines specified in its plan.
 - Four judging panels share [one runner](analysis/judging/run_full.py). Removed the standalone coverage and normalisation commands.

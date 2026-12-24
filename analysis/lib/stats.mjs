@@ -57,6 +57,12 @@ export function prng(seed) {
 /** The seed of the bootstrap of one labelled quantity. */
 export const seedFor = (label) => (BOOTSTRAP_SEED ^ fnv1a(label)) >>> 0;
 
+/** [lo, hi] at LEVEL of a Float64Array of resampled figures, which it sorts. */
+function percentiles(vals) {
+  vals.sort();
+  return [vals[Math.floor(((1 - LEVEL) / 2) * vals.length)], vals[Math.ceil(((1 + LEVEL) / 2) * vals.length) - 1]];
+}
+
 /**
  * Percentile bootstrap over clusters. `clusters` is an array of opaque items
  * (one per task); `stat(sample)` computes the statistic on
@@ -73,10 +79,21 @@ export function bootstrap(clusters, stat, label, { B = BOOTSTRAP_B } = {}) {
     for (let i = 0; i < n; i++) sample[i] = clusters[Math.floor(rnd() * n)];
     vals[b] = stat(sample);
   }
-  vals.sort();
-  const lo = vals[Math.floor(((1 - LEVEL) / 2) * B)];
-  const hi = vals[Math.ceil(((1 + LEVEL) / 2) * B) - 1];
-  return [lo, hi];
+  return percentiles(vals);
+}
+
+/** `bootstrap(values, mean, label)`, the same draws and sums without building each resample. */
+export function bootstrapMean(values, label, { B = BOOTSTRAP_B } = {}) {
+  const n = values.length;
+  if (n < 2) return null;
+  const rnd = prng(seedFor(label));
+  const vals = new Float64Array(B);
+  for (let b = 0; b < B; b++) {
+    let total = 0;
+    for (let i = 0; i < n; i++) total += values[Math.floor(rnd() * n)];
+    vals[b] = total / n;
+  }
+  return percentiles(vals);
 }
 
 /**
@@ -90,10 +107,7 @@ export function stratifiedBootstrap(strata, stat, label, { B = BOOTSTRAP_B } = {
     const figures = stat(strata.map((s) => s.map(() => s[Math.floor(rnd() * s.length)])));
     figures.forEach((v, i) => (vals[i][b] = v));
   }
-  return vals.map((v) => {
-    v.sort();
-    return [v[Math.floor(((1 - LEVEL) / 2) * B)], v[Math.ceil(((1 + LEVEL) / 2) * B) - 1]];
-  });
+  return vals.map(percentiles);
 }
 
 /**
@@ -135,7 +149,10 @@ export function resolvedRate(perTask, label) {
       macro: { value: macro, ci, method: 'wilson-over-tasks' },
     };
   }
-  const macroCi = bootstrap(perTask, (s) => mean(s.map((t) => t.resolved / t.trials)), `${label}/macro`);
+  const macroCi = bootstrapMean(
+    perTask.map((t) => t.resolved / t.trials),
+    `${label}/macro`,
+  );
   // With equal trials per task the two rates are one number; publish one interval for it (the task average's).
   const equalTrials = perTask.every((t) => t.trials === perTask[0].trials);
   const microCi = equalTrials
@@ -162,7 +179,7 @@ export function meanInterval(values, label, [min, max]) {
   const n = values.length;
   if (n < 2) return null;
   const c = values[0];
-  if (values.some((v) => Math.abs(v - c) > 1e-12)) return bootstrap(values, mean, label);
+  if (values.some((v) => Math.abs(v - c) > 1e-12)) return bootstrapMean(values, label);
   const u = wilson(0, n)[1];
   return [c - u * (c - min), c + u * (max - c)];
 }
@@ -180,7 +197,7 @@ export function pairedDiff(pairs, label, { range = null } = {}) {
   const n = pairs.length;
   if (!n) return { n: 0, a: null, b: null, diff: null, ci: null, excludes_zero: null, identical: null };
   const d = pairs.map((p) => p.a - p.b);
-  const ci = range ? meanInterval(d, label, range) : bootstrap(d, mean, label);
+  const ci = range ? meanInterval(d, label, range) : bootstrapMean(d, label);
   return {
     n,
     a: mean(pairs.map((p) => p.a)),
