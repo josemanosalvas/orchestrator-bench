@@ -966,6 +966,32 @@
       "note": "Copy of base-pi-opus56-high for the 5-trial SWE-rebench run of issue #30 (josemanosalvas/orchestrator-bench), extension c8260c5; a separate id so its rows do not join the base-pi-opus56-high rows of issue #26, which ran on another machine with extension e246eb3."
     },
     {
+      "id": "ext-pi-fable-medium-opus56-high",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-fable-5-2"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "high",
+      "note": "Fable 5.2 medium plans, Opus 5.6 high executes, prompt version 3 (extension 37b14ef, whose default prompts are those of c8260c5). Arm of the 5-trial SWE-rebench run of issue #51 (josemanosalvas/orchestrator-bench)."
+    },
+    {
       "id": "ext-pi-opus56-low-sonnet56-low-g",
       "harness": "pi",
       "protocol": true,
