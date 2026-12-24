@@ -208,7 +208,7 @@
 
   let root, legend, control;
   const draw = (state, ctx) => {
-    const suite = OB.suite(ctx.data, state.suite),
+    const suite = OB.view(ctx.data, state),
       full = OB.onlyFull(suite, state);
     const grids = OB.taskGrids(suite, OB.metric(suite, state.metric)).map((g) => (full ? { ...g, more: [] } : g));
     const width = ctx.width();
@@ -231,7 +231,7 @@
       OB.onTip((target) => lightColumn(el, target));
     },
     update(state, changed, ctx) {
-      if (['mount', 'suite', 'metric', 'full', 'width'].some((k) => changed.has(k))) draw(state, ctx);
+      if (['mount', 'suite', 'metric', 'full', 'all', 'width'].some((k) => changed.has(k))) draw(state, ctx);
     },
   });
 })(globalThis.OB);

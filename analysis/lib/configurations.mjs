@@ -244,6 +244,40 @@ export function configurationIdentity(c, { def, rows }) {
   });
 }
 
+/**
+ * The reasoning level a model is listed at: the one its full-coverage runs used. Sonnet and Fable ran at medium,
+ * Luna at max, and every other model at high, which is also the planner's level where an arm sets none.
+ */
+const LISTED_THINKING = [
+  [/^claude-(sonnet|fable)-/, 'medium'],
+  [/^gpt-[\d.]+-luna$/, 'max'],
+];
+export const listedThinking = (model) => LISTED_THINKING.find(([id]) => id.test(model))?.[1] ?? 'high';
+
+/**
+ * The entries of one suite that the results page lists before the reader asks for all of them, as a Set: those whose
+ * planner and executor both run at their model's listed level. Where a task set never ran a model at that level, the
+ * model hides no row there. A task set that would be left without rows keeps them all.
+ */
+export function listedEntries(entries) {
+  const roles = (e) => [e.configuration.planner, e.configuration.executor].filter(Boolean);
+  const listed = (r) => r.thinking === listedThinking(r.model);
+  const shown = new Set();
+  for (const id of new Set(entries.map((e) => e.group.id))) {
+    const set = entries.filter((e) => e.group.id === id);
+    const ran = new Set(
+      set.flatMap((e) =>
+        roles(e)
+          .filter(listed)
+          .map((r) => r.model),
+      ),
+    );
+    const keep = set.filter((e) => roles(e).every((r) => listed(r) || !ran.has(r.model)));
+    for (const e of keep.length ? keep : set) shown.add(e);
+  }
+  return shown;
+}
+
 /** `claude-opus-5-5 high` style label of one role. */
 export const roleLabel = (r) => (r ? `${r.model}${r.thinking ? ` ${r.thinking}` : ''}` : null);
 

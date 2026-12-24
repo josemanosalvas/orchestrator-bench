@@ -389,19 +389,62 @@ test('the coverage switch is offered only where it would hide some rows and leav
   assert.equal(OB.canFilter(none), false, 'it would hide everything');
 });
 
+test('until the reader asks for all, a suite shows its listed rows and the comparisons between them', () => {
+  const at = (suite, all = false) => OB.view(data, { suite: suite.id, all });
+  for (const s of data.suites) {
+    const view = at(s),
+      keys = new Set(view.entries.map(OB.key));
+    assert.equal(at(s, true), s, 'every row');
+    assert.equal(view.entries.length, s.entries.length - OB.unlisted(s), s.id);
+    assert.ok(view.entries.length, `${s.id}: no row left`);
+    assert.ok(view.entries.every((e) => e.listed && s.entries.includes(e)));
+    assert.equal(at(s), view, 'the same object, so nothing is redrawn for it');
+    // A pair and its baselines run the same models at the same levels, so no comparison loses one side.
+    for (const c of s.comparisons)
+      assert.equal(view.comparisons.includes(c), keys.has(c.pair), `${s.id}: ${c.pair} against ${c.baseline}`);
+    for (const g of OB.groups(view)) assert.ok(g.entries.length);
+    assert.equal(OB.groups(view).length, OB.groups(s).length, `${s.id}: a task set without rows`);
+    // The ranks are the published ones, and a partial row keeps its count of tasks.
+    for (const g of OB.leaderboard(view, OB.metric(view, 'resolved'))) {
+      for (const r of g.rows.filter((x) => x.entry.ranked)) assert.equal(r.rank.n, r.entry.rank);
+      for (const r of g.more) assert.match(r.entry.coverage, /^\d+\/\d+$/);
+    }
+  }
+  assert.ok(data.suites.some((s) => OB.unlisted(s)));
+  const [first] = data.suites.filter((s) => OB.unlisted(s));
+  assert.match(OB.suiteFacts(data, first, at(first).entries.length).join(' '), / \d+ of \d+ configurations /);
+  assert.doesNotMatch(OB.suiteFacts(data, first).join(' '), / of /);
+  // Every section that lists rows draws the view and redraws when the switch changes.
+  for (const part of ['leaderboard', 'scatter', 'compare', 'tasks', 'results', 'suites']) {
+    const js = read(`analysis/site/parts/${part}.js`);
+    assert.ok(js.includes('OB.view(') && /\[[^\]]*'all'[^\]]*\]\.some\(\(k\) => changed\.has\(k\)\)/.test(js), part);
+  }
+});
+
 test('the URL hash holds the suite, the metric, the baseline and the coverage switch, and drops what it does not know', () => {
   const first = data.suites[0].id,
     other = data.suites[1].id;
-  assert.equal(OB.formatHash({ suite: first, metric: null, vs: 'planner', full: false, hover: 'x' }, data), '');
-  const state = { suite: other, metric: 'cost', vs: 'executor', full: true };
+  assert.equal(
+    OB.formatHash({ suite: first, metric: null, vs: 'planner', full: false, all: false, hover: 'x' }, data),
+    '',
+  );
+  const state = { suite: other, metric: 'cost', vs: 'executor', full: true, all: true };
   assert.deepEqual(plain(OB.parseHash(OB.formatHash(state, data), data)), state);
   assert.deepEqual(plain(OB.parseHash('#suite=nowhere&metric=luck&full=maybe', data)), {
     suite: first,
     metric: null,
     vs: 'planner',
     full: false,
+    all: false,
   });
-  assert.deepEqual(plain(OB.parseHash('#method', data)), { suite: first, metric: null, vs: 'planner', full: false });
+  assert.deepEqual(plain(OB.parseHash('#method', data)), {
+    suite: first,
+    metric: null,
+    vs: 'planner',
+    full: false,
+    all: false,
+  });
+  assert.equal(OB.formatHash({ suite: first, metric: null, vs: 'planner', full: false, all: true }, data), '#all=true');
 });
 
 test('the page types no result: its shell and its scripts hold no percentage, amount or count', () => {

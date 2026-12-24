@@ -378,7 +378,7 @@
 
   let root, control, coverage;
   const draw = (state, data) => {
-    const suite = OB.suite(data, state.suite);
+    const suite = OB.view(data, state);
     const roles = OB.compareRoles(suite),
       role = roles.find((r) => r.value === state.vs) ?? roles[0];
     control.setOptions(roles.map(({ value, label }) => ({ value, label })));
@@ -449,7 +449,7 @@
       controls.append(coverage.el, control.el);
     },
     update(state, changed, { data }) {
-      if (['mount', 'suite', 'vs', 'full'].some((k) => changed.has(k))) draw(state, data);
+      if (['mount', 'suite', 'vs', 'full', 'all'].some((k) => changed.has(k))) draw(state, data);
     },
   });
 })(globalThis.OB);

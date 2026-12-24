@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
+import { listedEntries, listedThinking } from '../lib/configurations.mjs';
 import { buildModel, leaderboardJson, readmeBlock } from '../lib/leaderboard.mjs';
 import {
   SITE_FILE,
@@ -279,4 +280,64 @@ test('totals count distinct runs and tasks, and task labels are short and unique
       readFileSync(join(BENCH_ROOT, SITE_FILE), 'utf8').startsWith('<!doctype html>'),
     true,
   );
+});
+
+test('a row is listed when its models run at their listed levels, and the others wait behind "Show all"', () => {
+  for (const [id, level] of [
+    ['claude-opus-5-6', 'high'],
+    ['claude-sonnet-5-6', 'medium'],
+    ['claude-fable-5-2', 'medium'],
+    ['gpt-6-luna', 'max'],
+    ['gpt-6.2-sol', 'high'],
+    ['a-new-model', 'high'],
+  ])
+    assert.equal(listedThinking(id), level);
+  const row = (planner, executor = null, group = 'set') => {
+    const role = (r) => r && { model: r.split(' ')[0], thinking: r.split(' ')[1] };
+    return {
+      id: `${planner} > ${executor}`,
+      group: { id: group },
+      configuration: { planner: role(planner), executor: role(executor) },
+    };
+  };
+  const names = (rows) => [...listedEntries(rows)].map((e) => e.id);
+
+  // The reasoning-effort grid of issue #34: four levels on each side of two pairs, and each model alone at each.
+  const levels = ['low', 'medium', 'high', 'xhigh'],
+    opus = 'claude-opus-5-6',
+    sonnet = 'claude-sonnet-5-6';
+  const grid = [
+    ...[sonnet, opus].flatMap((x) => levels.flatMap((p) => levels.map((e) => row(`${opus} ${p}`, `${x} ${e}`)))),
+    ...[opus, sonnet].flatMap((m) => levels.map((l) => row(`${m} ${l}`))),
+  ];
+  assert.equal(grid.length, 40);
+  assert.deepEqual(names(grid), [
+    `${opus} high > ${sonnet} medium`,
+    `${opus} high > ${opus} high`,
+    `${opus} high > null`,
+    `${sonnet} medium > null`,
+  ]);
+
+  // A task set that never ran a model at its listed level keeps that model's rows; another task set does not count.
+  const long = [
+    row(`${opus} high`),
+    row(`${opus} medium`),
+    row(`${sonnet} high`),
+    row(`${opus} high`, `${sonnet} high`),
+  ];
+  assert.deepEqual(names(long), [long[0].id, long[2].id, long[3].id]);
+  assert.deepEqual(names([...long, row(`${sonnet} medium`, null, 'other')]).length, 4);
+  // No task set is left empty.
+  const crossed = [row(`${opus} medium`, `${sonnet} medium`), row(`${opus} high`, `${sonnet} high`)];
+  assert.equal(names(crossed).length, 2);
+
+  for (const s of model.suites) {
+    const listed = listedEntries(s.entries);
+    for (const e of s.entries) {
+      const at = data.suites.find((x) => x.id === s.suite.id).entries.find((x) => x.entry === e.id);
+      assert.equal(at.listed, listed.has(e), e.id);
+      // Every ranked row of the two full benchmarks is listed.
+      if (e.ranked && ['swebench-pro-hard51', 'swe-rebench'].includes(s.suite.id)) assert.ok(listed.has(e), e.id);
+    }
+  }
 });
