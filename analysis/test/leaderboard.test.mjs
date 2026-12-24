@@ -100,7 +100,6 @@ test('entries: one per configuration, unique names, and the suites and exclusion
       ['fixtures-h2h', 36],
       ['claude-code', 77],
       ['antigravity', 29],
-      ['opus56-effort-grid', 328],
     ],
   );
   for (const s of model.suites)
@@ -182,7 +181,8 @@ test('only configurations that completed every task of their task set are ranked
     ],
   );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 6, 0]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 6, 39]);
+  assert.ok(reb.groups[0].partial.every((e) => isGrid(e.configuration.arm)));
   assert.deepEqual(
     reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]),
     [
@@ -193,8 +193,8 @@ test('only configurations that completed every task of their task set are ranked
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
   assert.deepEqual(
     [sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length],
-    [17, 0, 11],
-    'ten configurations of the first batch, three of them pooled with planned trials, and one more of the planned runs',
+    [17, 0, 50],
+    'ten configurations of the first batch, three of them pooled with planned trials, one more of the planned runs, and 39 of the grid',
   );
   assert.ok(
     !sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'),
@@ -232,11 +232,43 @@ test('pair-versus-single: full-coverage comparisons first, and known differences
 
 // --- batches: one entry per configuration ----------------------------------------
 
+/** An arm of the stopped reasoning-effort grid of issue #34. Its 40 arms ran 6 to 9 tasks each. */
+const isGrid = (arm) => arm.endsWith('-g');
 const pooled = model.suites.flatMap((s) => s.entries.filter((e) => e.batches).map((e) => ({ s, e })));
+/** Opus 5.6 high alone ran in issue #26 and again in the grid, so the two share one entry in each SWE-rebench suite. */
+const pooledWithGrid = pooled.filter(({ e }) => e.batches.some((b) => isGrid(b.configuration.arm)));
 
 test('arms that define one configuration are pooled into one entry, and no two entries of a suite share a configuration', () => {
   assert.deepEqual(
-    pooled.map(({ s, e }) => [s.suite.id, e.batches.map((b) => [b.configuration.arm, b.rows.length])]),
+    pooledWithGrid.map(({ s, e }) => [s.suite.id, e.batches.map((b) => [b.configuration.arm, b.rows.length])]),
+    [
+      [
+        'swe-rebench',
+        [
+          ['base-pi-opus56-high', 220],
+          ['base-pi-opus56-high-g', 8],
+        ],
+      ],
+      [
+        'swe-rebench-hard17',
+        [
+          ['base-pi-opus56-high', 85],
+          ['base-pi-opus56-high-g', 3],
+        ],
+      ],
+      [
+        'swe-rebench-varying14',
+        [
+          ['base-pi-opus56-high', 70],
+          ['base-pi-opus56-high-g', 4],
+        ],
+      ],
+    ],
+  );
+  assert.deepEqual(
+    pooled
+      .filter((x) => !pooledWithGrid.includes(x))
+      .map(({ s, e }) => [s.suite.id, e.batches.map((b) => [b.configuration.arm, b.rows.length])]),
     [
       [
         'swe-rebench',
@@ -272,7 +304,7 @@ test('arms that define one configuration are pooled into one entry, and no two e
     assert.equal(new Set(s.entries.map((e) => e.identity)).size, s.entries.length, s.suite.id);
 });
 
-test('of every two arms of every suite, only the four known cases share an identity, and no two entries share a name without its date', () => {
+test('of every two arms of every suite, only the seven known cases share an identity, and no two entries share a name without its date', () => {
   const same = [];
   for (const s of model.suites) {
     const arms = s.entries.flatMap(batchesOf);
@@ -286,9 +318,12 @@ test('of every two arms of every suite, only the four known cases share an ident
   }
   assert.deepEqual(same.sort(), [
     'swe-rebench base-pi base-pi-r2',
+    'swe-rebench base-pi-opus56-high base-pi-opus56-high-g',
     'swe-rebench-hard17 base-pi base-pi-r2',
     'swe-rebench-hard17 base-pi-fable-medium base-pi-fable-medium-r2',
+    'swe-rebench-hard17 base-pi-opus56-high base-pi-opus56-high-g',
     'swe-rebench-hard17 ext-pi-fable-medium-opus-high ext-pi-fable-medium-opus-high-r2',
+    'swe-rebench-varying14 base-pi-opus56-high base-pi-opus56-high-g',
   ]);
 });
 
@@ -387,7 +422,7 @@ test('a pooled entry counts every run of its batches once, is dated by the last 
 test('a comparison with a pooled entry uses the runs of one batch, links to the entry and names the batch', () => {
   const uses = model.suites.flatMap((s) =>
     s.comparisons
-      .filter((c) => c.baseline_batch)
+      .filter((c) => c.baseline_batch && !isGrid(c.pair_arm))
       .map((c) => [
         s.suite.id,
         c.pair_arm,

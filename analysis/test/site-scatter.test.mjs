@@ -250,9 +250,11 @@ test('a line does not pass under a third mark', () => {
     for (const l of lay.lines) {
       // Crowded partial rows can leave no way round on a phone.
       if (l.kind === 'bridge' || (!l.strong && width < 1040)) continue;
+      // Nor round every partial mark: only a strong line at full width clears those as well as the full-coverage ones.
+      const all = l.strong && width === 1040;
       const covered = OB.scatterCovered(
         l.path,
-        lay.dots.filter((d) => d.key !== l.from && d.key !== l.to),
+        lay.dots.filter((d) => d.key !== l.from && d.key !== l.to && (all || d.primary)),
       );
       assert.deepEqual(plain(covered.map((d) => d.key)), [], `${name}: ${l.from} to ${l.to}`);
     }

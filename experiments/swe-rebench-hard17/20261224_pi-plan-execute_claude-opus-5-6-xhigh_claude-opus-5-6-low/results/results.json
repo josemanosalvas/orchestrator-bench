@@ -1,0 +1,245 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench-hard17",
+  "entry": "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-low",
+  "configuration": "ext-pi-opus56-xhigh-opus56-low-g",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 3,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 17,
+  "task_set": "swe-rebench-hard17",
+  "submitted_instances": 3,
+  "completed_instances": 3,
+  "submitted_runs": 3,
+  "completed_runs": 3,
+  "resolved_runs": 1,
+  "unresolved_runs": 2,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_databricks__dbt-databricks-1428"
+  ],
+  "completed_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_databricks__dbt-databricks-1428"
+  ],
+  "submitted_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-opus56-xhigh-opus56-low-g-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-opus56-xhigh-opus56-low-g-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-opus56-xhigh-opus56-low-g-r1"
+  ],
+  "completed_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-opus56-xhigh-opus56-low-g-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-opus56-xhigh-opus56-low-g-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-opus56-xhigh-opus56-low-g-r1"
+  ],
+  "resolved_ids": [
+    "sbp-reb-qwenpaw-3278-ext-pi-opus56-xhigh-opus56-low-g-r1"
+  ],
+  "unresolved_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-opus56-xhigh-opus56-low-g-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-opus56-xhigh-opus56-low-g-r1"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
+  "per_task": {
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-qwenpaw-3278-ext-pi-opus56-xhigh-opus56-low-g-r1"
+      ]
+    },
+    "instance_azure-samples__azure-search-openai-demo-3025": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-azure-search-openai-demo-3025-ext-pi-opus56-xhigh-opus56-low-g-r1"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-dbt-databricks-1428-ext-pi-opus56-xhigh-opus56-low-g-r1"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 3,
+    "runs": 3,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 1,
+    "resolved_rate_runs": {
+      "value": 0.3333,
+      "ci95": [
+        0.0615,
+        0.7923
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.3333,
+      "ci95": [
+        0.0615,
+        0.7923
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.539,
+      "median_per_run": 0.5756,
+      "total": 1.62,
+      "runs_with_cost": 3,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 3
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 275,
+      "mean": 230.1
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "3 tasks (fewer than 20)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    },
+    {
+      "code": "posthoc",
+      "text": "on a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "swe-rebench-hard17",
+      "pair": "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-low",
+      "pair_arm": "ext-pi-opus56-xhigh-opus56-low-g",
+      "baseline_role": "planner alone",
+      "pair_ranked": false,
+      "pair_coverage": "3/17",
+      "wanted": "claude-opus-5-6 at xhigh, alone, in pi",
+      "baseline": "20261224_pi_claude-opus-5-6-xhigh",
+      "baseline_arm": "base-pi-opus56-xhigh-g",
+      "baseline_ranked": false,
+      "baseline_coverage": "3/17",
+      "common_tasks": 3,
+      "runs_pair": 3,
+      "runs_baseline": 3,
+      "resolved_rate": {
+        "pair": 0.3333,
+        "baseline": 0,
+        "diff": 0.3333,
+        "ci95": [
+          0,
+          1
+        ],
+        "excludes_zero": false,
+        "identical_on_every_task": false
+      },
+      "cost_usd": {
+        "pair": 0.539,
+        "baseline": 0.54,
+        "diff": -0.001,
+        "ci95": [
+          -0.1575,
+          0.1295
+        ],
+        "excludes_zero": false,
+        "tasks": 3
+      },
+      "judged": [],
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ]
+    },
+    {
+      "suite": "swe-rebench-hard17",
+      "pair": "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-low",
+      "pair_arm": "ext-pi-opus56-xhigh-opus56-low-g",
+      "baseline_role": "executor alone",
+      "pair_ranked": false,
+      "pair_coverage": "3/17",
+      "wanted": "claude-opus-5-6 at low, alone, in pi",
+      "baseline": "20261224_pi_claude-opus-5-6-low",
+      "baseline_arm": "base-pi-opus56-low-g",
+      "baseline_ranked": false,
+      "baseline_coverage": "3/17",
+      "common_tasks": 3,
+      "runs_pair": 3,
+      "runs_baseline": 3,
+      "resolved_rate": {
+        "pair": 0.3333,
+        "baseline": 0,
+        "diff": 0.3333,
+        "ci95": [
+          0,
+          1
+        ],
+        "excludes_zero": false,
+        "identical_on_every_task": false
+      },
+      "cost_usd": {
+        "pair": 0.539,
+        "baseline": 0.2216,
+        "diff": 0.3174,
+        "ci95": [
+          0.1668,
+          0.4048
+        ],
+        "excludes_zero": true,
+        "tasks": 3
+      },
+      "judged": [],
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ]
+    }
+  ]
+}

@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- The reasoning-effort grid of [issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) was stopped at 328 of 1,760 runs. Its rows are published and [left out of the leaderboard](docs/leaderboard.md#not-in-the-leaderboard); a [report](docs/reports/2026-12-24-opus-5-6-effort-grid/README.md) gives cost and run time on six tasks.
+- The reasoning-effort grid of [issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) was stopped at 328 of 1,760 runs. Its 39 new configurations are listed as partial coverage, without a rank, and a [report](docs/reports/2026-12-24-opus-5-6-effort-grid/README.md) gives cost and run time on six tasks. Opus 5.6 high alone gains eight runs and goes from 60.9% to 60.7% on SWE-rebench.
+- The results page lays out crowded partial rows: dots spread less, lines avoid full-coverage marks first, and the best row keeps its label on phones.
 - The publisher (1.7.0) reads the grid's runs.
 - HARD-51 ranks nine configurations, up from four. The [224 runs of issue #41](docs/reports/2026-12-24-openai-hard51/README.md) complete Luna, Terra and Sol alone, Sol → Luna and Terra → Luna. The headline has 12 comparisons with the planner alone, up from 10, and 11 with the executor alone, up from 8.
 - The publisher (1.6.0) reads later runs of machine B.

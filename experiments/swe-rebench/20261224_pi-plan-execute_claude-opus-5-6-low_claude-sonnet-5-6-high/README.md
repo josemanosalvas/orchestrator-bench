@@ -1,0 +1,47 @@
+# SWE-rebench: claude-opus-5-6 low → claude-sonnet-5-6 high
+
+Pi + plan-execute extension (loop on) · [`ext-pi-opus56-low-sonnet56-high-g`](../../../harness/swebench/arms.json) · pair
+
+- Bash guard: allowlist.
+
+## Results
+
+- Coverage: 8/44 tasks, 1 trial per task.
+- Resolved: 5 of 8 runs, 62.5% [30.6, 86.3] (95% interval).
+- Mean cost per run: $0.518.
+- Time per run: median 261.7 s, mean 500.2 s.
+- Leaderboard: unranked (task set D). Compare only within this task set.
+
+## Limitations
+
+- No judge scores.
+
+## Single-model comparisons
+
+Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
+
+### Against the planner alone
+
+| 8 shared tasks | Pair | [Baseline](../20261224_pi_claude-opus-5-6-low/README.md) | Difference [95%] |
+|---|---:|---:|---:|
+| Trials | 8 | 8 | — |
+| Resolved | 62.5% | 50.0% | +12.5 pts [0.0, 37.5] |
+| Mean cost per task | $0.518 | $0.408 | +$0.110 [-0.003, 0.270] |
+
+No shared judged sets.
+
+- shell allowlist: on for the pair's planner, never for a single model
+
+### Against the executor alone
+
+| 8 shared tasks | Pair | [Baseline](../20261224_pi_claude-sonnet-5-6-high/README.md) | Difference [95%] |
+|---|---:|---:|---:|
+| Trials | 8 | 8 | — |
+| Resolved | 62.5% | 50.0% | +12.5 pts [0.0, 37.5] |
+| Mean cost per task | $0.518 | $0.407 | +$0.111 [0.001, 0.260] |
+
+No shared judged sets.
+
+- shell allowlist: on for the pair's planner, never for a single model
+
+[Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

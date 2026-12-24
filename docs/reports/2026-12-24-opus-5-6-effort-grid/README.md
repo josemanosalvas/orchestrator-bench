@@ -48,7 +48,7 @@ Four of the six tasks gave the same result for all 40 configurations: three alwa
 - One interim read of the scores was made, at 311 runs.
 - After that read the run was stopped, for time and cost. This departs from the plan.
 
-All 328 finished runs are [published](../../../records/swe-rebench/results.jsonl) and none is void. The [leaderboard](../../leaderboard.md#not-in-the-leaderboard) leaves them out.
+All 328 finished runs are [published](../../../records/swe-rebench/results.jsonl) and none is void. The [leaderboard](../../leaderboard.md) lists the configurations as partial coverage, without a rank. The eight runs of Opus 5.6 at high alone join that configuration's ranked entry.
 
 ## Limits
 

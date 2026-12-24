@@ -177,8 +177,9 @@
         const outside = path.some(
           (p) => p[1] < plot.top + 3 || p[1] > plot.bottom - 3 || p[0] < plot.left + 2 || p[0] > plot.right - 2,
         );
-        const cost =
-          (outside ? 1e4 : 0) + 100 * OB.scatterCovered(path, others).length + Math.abs(bow) / 10 + Math.abs(turn) / 40;
+        // With no way round, a line goes under a partial row's mark before a full-coverage one.
+        const under = OB.scatterCovered(path, others).reduce((n, o) => n + (o.primary ? 1000 : 100), 0),
+          cost = (outside ? 1e4 : 0) + under + Math.abs(bow) / 10 + Math.abs(turn) / 40;
         if (!best || cost < best.cost) best = { cost, kind: room < 10 ? 'plain' : 'arrow', path, bend };
       }
     const tip = best.path.at(-1),
@@ -321,7 +322,7 @@
     const out = [],
       others = dots.filter((d) => d !== dot);
     /** Adds a place if it is free, with its cost. */
-    const consider = (form, f, extra, [x, y, k, align], corner) => {
+    const consider = (form, f, extra, [x, y, k, align], corner, clear = 2) => {
       const { w, h } = form,
         box = { x, y, w, h };
       if (x < plot.left + 4 || x + w > plot.right - 2 || y < plot.top + 2 || y + h > plot.bottom - 2) return;
@@ -338,7 +339,7 @@
         return;
       const leader = unclear || own > dot.r + 11 ? leaderOf(dot, box, corner) : null;
       if (corner && (!leader || crosses(box, ...leader))) return;
-      if (leader && others.some((d) => toSegment(d.cx, d.cy, ...leader) < d.r + 2)) return;
+      if (leader && others.some((d) => toSegment(d.cx, d.cy, ...leader) < d.r + clear)) return;
       // Right beside another first-view mark a label reads as that mark's, leader or not.
       let cost =
         k +
@@ -405,21 +406,24 @@
         for (const spot of spots) consider(form, f, extra, spot);
       }
     });
-    // The best row is never without its label: any free place in the plot will do, the nearest first.
-    if (dot.first && !out.length)
-      dot.forms.forEach((form, f) => {
-        for (let y = plot.top + 2; y + form.h <= plot.bottom - 2; y += 5)
-          for (let x = plot.left + 4; x + form.w <= plot.right - 2; x += 8)
-            for (const corner of [null, ...CORNERS]) {
-              consider(
-                form,
-                f,
-                12,
-                [x, y, fromBox({ ...form, x, y }, dot.cx, dot.cy) / 6, corner?.[0] > 0.5 ? 'end' : 'start'],
-                corner,
-              );
-            }
-      });
+    // The best row is never without its label: any free place in the plot will do, the nearest first. In a crowd that
+    // leaves none, its leader may pass close by a mark.
+    for (const clear of [2, 0.5])
+      if (dot.first && !out.length)
+        dot.forms.forEach((form, f) => {
+          for (let y = plot.top + 2; y + form.h <= plot.bottom - 2; y += 5)
+            for (let x = plot.left + 4; x + form.w <= plot.right - 2; x += 8)
+              for (const corner of [null, ...CORNERS]) {
+                consider(
+                  form,
+                  f,
+                  12,
+                  [x, y, fromBox({ ...form, x, y }, dot.cx, dot.cy) / 6, corner?.[0] > 0.5 ? 'end' : 'start'],
+                  corner,
+                  clear,
+                );
+              }
+        });
     return out.sort((a, b) => a.cost - b.cost);
   };
   const clashes = (p, q) =>
@@ -488,23 +492,34 @@
   // ---------------------------------------------------------------- layout
 
   const roughly = (text, kind) => text.length * (kind === 'note' ? 6.2 : 6.9);
-  /** Moves dots that would hide each other apart sideways until each shows: only a few pixels, and only where they coincide. */
+  /**
+   * Moves dots that would hide each other apart sideways until each shows: only where they coincide, and each as little
+   * as the others allow. A crowd stands a little closer where that keeps every dot within 10px of its value.
+   */
   const spread = (dots, plot) => {
-    const by = [...dots].sort((a, b) => a.cx - b.cx || a.cy - b.cy);
-    for (let round = 0; round < 40; round++) {
-      let moved = false;
-      for (let i = 0; i < by.length; i++)
-        for (let j = i + 1; j < by.length; j++) {
-          const a = by[i],
-            b = by[j],
-            near = 5 - Math.hypot(b.cx - a.cx, b.cy - a.cy);
-          if (near <= 0.01) continue;
-          a.cx = Math.max(plot.left + a.r, a.cx - near / 2 - 0.05);
-          b.cx = Math.min(plot.right - b.r, b.cx + near / 2 + 0.05);
-          moved = true;
-        }
-      if (!moved) return;
-    }
+    const by = [...dots].sort((a, b) => a.cx - b.cx || a.cy - b.cy),
+      back = [...by].reverse();
+    const settle = (apart) => {
+      // The room two dots need sideways; none where their heights keep them apart.
+      const gap = (a, b) => Math.sqrt(apart ** 2 - (a.cy - b.cy) ** 2) || -Infinity;
+      // Where each dot stands when only those before it push it, and the mirror image: when only those after it do.
+      const push = (list, at) =>
+        list.reduce((out, d) => [...out, Math.max(at(d), ...out.map((v, j) => v + gap(list[j], d)))], []);
+      const pull = (at) =>
+        push(back, (d) => -at(d))
+          .reverse()
+          .map((v) => -v);
+      const right = push(by, (d) => d.cx),
+        left = pull((d) => d.cx),
+        min = push(by, (d) => plot.left + d.r),
+        max = pull((d) => plot.right - d.r);
+      // Halfway between the two, no dot moves farther than it must; the frame comes first.
+      return by.map((_, i) => Math.min(max[i], Math.max(min[i], (right[i] + left[i]) / 2)));
+    };
+    const to = [5, 4.6].map(settle).find((xs, k) => k || xs.every((x, i) => Math.abs(x - by[i].cx) <= 10));
+    by.forEach((d, i) => {
+      d.cx = to[i];
+    });
   };
   /** A panel in pixels, its plot starting at `left`: { width, height, plot, x, y, xTicks, yTicks, dots, lines }. Each dot carries its label's box in `label`, or null, and its pointer area in `area`. */
   OB.scatterLayout = (panel, width, measure = roughly, left = 58) => {

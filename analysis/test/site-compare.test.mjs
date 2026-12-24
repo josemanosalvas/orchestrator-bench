@@ -207,14 +207,38 @@ test('no dot stands on the arrow that ends its interval', () => {
     Array(4).fill([-0.2, 0.2]),
     'a closed interval, room for both, an estimate past the axis, no interval',
   );
+  assert.deepEqual(
+    plain(
+      OB.compareScale(axis('cost'), {
+        rows: [row(0.1, [0, 0.2])],
+        more: [row(0.199, [0.1, 0.4]), row(0.24, [0.1, 0.4])],
+      }),
+    ),
+    [-0.2, 0.2],
+    'a longer axis would only put another dot on its arrow',
+  );
+  // Crowded partial rows can leave a dot on its arrow at both ends the axis may take: then it takes the one with fewer.
   for (const { suite, g, name } of views)
-    for (const a of OB.compareAxes(suite))
-      for (const r of [...g.rows, ...g.more]) {
-        const m = a.of(r.c),
-          k = m && OB.compareMark(m, OB.compareScale(a, g));
-        if (k && !k.off && k.open.some(Boolean))
-          assert.ok(k.x > 0.05 && k.x < 0.95, `${name} ${a.id}: ${OB.label(r.pair)} ${k.x}`);
-      }
+    for (const a of OB.compareAxes(suite)) {
+      const stuck = (domain) =>
+        [...g.rows, ...g.more].filter((r) => {
+          const m = a.of(r.c),
+            k = m && OB.compareMark(m, domain);
+          return k && !k.off && k.open.some(Boolean) && !(k.x > 0.05 && k.x < 0.95);
+        });
+      const on = stuck(OB.compareScale(a, g)),
+        [, own] = OB.compareDomain(a, g.rows);
+      assert.ok(
+        on.every((r) => r.partial),
+        `${name} ${a.id}`,
+      );
+      if (on.length)
+        for (const end of [own, OB.roundUp(own * 1.01)])
+          assert.ok(
+            stuck([-end, end]).length >= on.length,
+            `${name} ${a.id}: ${on.map((r) => OB.label(r.pair))}, fewer with ${end}`,
+          );
+    }
 });
 
 test('every dot has one size, and the caps of a short interval stand clear of it', () => {
