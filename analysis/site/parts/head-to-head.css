@@ -1,7 +1,7 @@
 /* Choose directly in the ranking or open both selectors together. */
-.hh-open,.hh-swap,.hh-close,.hh-clear{display:inline-flex;justify-content:center;align-items:center;gap:7px;border:1px solid var(--line);border-radius:7px;height:36px}
+.hh-open,.hh-swap,.hh-close,.hh-clear,.hh-copy{display:inline-flex;justify-content:center;align-items:center;gap:7px;border:1px solid var(--line);border-radius:7px;height:36px}
 .hh-open{padding:0 13px;font:500 13px var(--sans)}
-.hh-open:hover,.hh-swap:hover,.hh-close:hover{background:var(--wash);border-color:var(--faint)}
+.hh-open:hover,.hh-swap:hover,.hh-close:hover,.hh-copy:hover{background:var(--wash);border-color:var(--faint)}
 .hh-open .icon{color:var(--accent)}
 .hh-pick{width:30px;height:32px;display:grid;place-items:center;justify-self:center;position:relative}
 .hh-pick::before{content:"";position:absolute;width:15px;height:15px;border-radius:4px;border:1px solid var(--faint)}
@@ -25,6 +25,8 @@ body:has(.hh[open]){overflow:hidden}
 .hh-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hh-heading h2{font:400 32px/1.1 var(--serif);letter-spacing:-.025em}
 .hh-close{border-radius:50%}
+.hh-copy{margin-left:auto;min-width:80px;height:34px;padding:0 10px;font-size:12px;font-weight:500}
+.hh-url{display:block;width:100%;margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--wash);color:var(--ink);font:400 13px var(--mono)}
 .hh-choices{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:16px 0 12px}
 .hh-choice{display:flex;align-items:center;gap:9px;position:relative;min-width:0;border:1px solid var(--line);border-radius:7px;font-size:13px;padding:9px 10px;min-height:48px;align-self:stretch}
 .hh-choice:hover{border-color:var(--muted)}

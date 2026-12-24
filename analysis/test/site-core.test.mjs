@@ -368,15 +368,55 @@ test('each task set remains visible when only nonstandard or partial configurati
 
 test('the URL stores a single row selection, even for old links with both switches set', () => {
   const first = data.suites[0].id;
-  const standard = { suite: first, metric: null, all: false };
+  const standard = { suite: first, metric: null, all: false, comparison: null };
   assert.equal(OB.formatHash({ ...standard, hover: 'x' }, data), '');
-  const state = { suite: data.suites[1].id, metric: 'cost', all: true };
+  const state = { suite: data.suites[1].id, metric: 'cost', all: true, comparison: null };
   assert.deepEqual(plain(OB.parseHash(OB.formatHash(state, data), data)), state);
   for (const hash of ['#suite=nowhere&metric=luck&all=maybe', '#method', '#full=true'])
     assert.deepEqual(plain(OB.parseHash(hash, data)), standard);
   const both = OB.parseHash('#full=true&all=true', data);
   assert.deepEqual(plain(both), { ...standard, all: true });
   assert.equal(OB.formatHash(both, data), '#all=true');
+});
+
+test('comparison links preserve both columns, suite and filters independently of entry order', () => {
+  for (const suite of data.suites) {
+    const [first, last] = [suite.entries[0], suite.entries.at(-1)];
+    for (const [a, b] of [
+      [first, last],
+      [last, first],
+    ])
+      for (const diff of [false, true]) {
+        const state = { suite: suite.id, metric: 'cost', all: diff, comparison: { a: a.entry, b: b.entry, diff } };
+        const hash = OB.formatHash(state, data);
+        assert.equal(new URLSearchParams(hash.slice(1)).get('suite'), suite.id);
+        const reordered = { suites: [{ ...suite, entries: [...suite.entries].reverse() }] };
+        assert.deepEqual(plain(OB.parseHash(hash, reordered)), state);
+      }
+  }
+});
+
+test('links with missing, stale or identical entries never open a substitute pair', () => {
+  const suite = data.suites[0];
+  const [a, b] = suite.entries.map(OB.key);
+  for (const [id, left, right] of [
+    [suite.id, a, a],
+    [suite.id, a, 'stale'],
+    [suite.id, '', b],
+    ['unknown', a, b],
+    ['', a, b],
+  ]) {
+    const params = new URLSearchParams({ suite: id, a: left, b: right, diff: 'true' });
+    assert.equal(OB.parseHash('#' + params, data).comparison, null);
+  }
+  const special = { suites: [{ id: 'suite & set', entries: [{ entry: 'left+one' }, { entry: 'b=&two' }] }] };
+  const state = {
+    suite: 'suite & set',
+    metric: null,
+    all: false,
+    comparison: { a: 'left+one', b: 'b=&two', diff: false },
+  };
+  assert.deepEqual(plain(OB.parseHash(OB.formatHash(state, special), special)), state);
 });
 
 test('the page types no result: its shell and its scripts hold no percentage, amount or count', () => {
@@ -419,6 +459,34 @@ test('search narrows the leaderboard without changing ranks, task sets or bar sc
   const full = OB.boardView(OB.defaultView(suite), metric('resolved'), '');
   assert.ok(full.every((g) => !g.more.length && !g.missing));
   assert.ok(OB.boardView(suite, metric('resolved'), '').some((g) => g.more.length));
+});
+
+test('search offers the hidden matches that Show all can reveal without changing the search', () => {
+  const suite = data.suites.find((s) => s.id === 'swe-rebench');
+  const state = { suite: suite.id, metric: 'resolved', all: false };
+  const search = (q, patch = {}) => OB.boardSearch(data, { ...state, ...patch }, q);
+  for (const query of ['  SONNET  5.6 ', 'opus', 'pair']) {
+    const before = search(query),
+      after = search(query, { all: true });
+    assert.ok(before.reveal?.count > 0);
+    assert.equal(before.reveal.count, after.visible.length - before.visible.length);
+    assert.equal(before.reveal.metric, state.metric);
+    assert.equal(after.reveal, null);
+    assert.deepEqual(plain(before.groups), plain(OB.boardView(OB.defaultView(suite), metric('resolved'), query)));
+  }
+  for (const query of ['', '   ', 'no-such-model']) assert.equal(search(query).reveal, null);
+});
+
+test('when hidden runs have no judge scores, search offers to reveal them by solve rate', () => {
+  const state = { suite: 'swe-rebench', metric: 'judge', all: false };
+  const query = 'sonnet 5.6';
+  const result = OB.boardSearch(data, state, query);
+  assert.equal(result.visible.length, 0);
+  assert.equal(result.reveal.metric, 'resolved');
+  const after = OB.boardSearch(data, { ...state, all: true, metric: result.reveal.metric }, query);
+  assert.ok(after.visible.length);
+  assert.equal(after.visible.length, result.reveal.count);
+  assert.equal(after.reveal, null);
 });
 
 test('CSV follows the displayed rows and preserves precision, missing values and unranked coverage', () => {

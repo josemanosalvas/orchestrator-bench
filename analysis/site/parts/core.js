@@ -409,8 +409,8 @@
 
   // ---------------------------------------------------------------- store
 
-  const DEFAULTS = { suite: null, metric: null, all: false, hover: null };
-  const IN_HASH = ['suite', 'metric', 'all'];
+  const DEFAULTS = { suite: null, metric: null, all: false, comparison: null, hover: null };
+  const IN_HASH = ['suite', 'metric', 'all', 'comparison'];
   /** The state a URL hash describes. Unknown values are dropped; a hash that is only an anchor describes none. */
   OB.parseHash = (hash, data) => {
     const p = new URLSearchParams(hash.includes('=') ? hash.replace(/^#/, '') : '');
@@ -419,18 +419,33 @@
       metric: OB.METRICS.map((m) => m.value),
     };
     const pick = (k) => (known[k].includes(p.get(k)) ? p.get(k) : DEFAULTS[k]);
+    const suite = pick('suite');
+    const a = p.get('a'),
+      b = p.get('b');
+    // Resolve both keys in the named suite, including entries hidden by the default view.
+    // Never substitute a different comparison for a stale or malformed link.
+    const source = suite && OB.suite(data, suite);
+    const valid = source && a && b && a !== b && OB.entry(source, a) && OB.entry(source, b);
     return {
-      suite: pick('suite') ?? data.suites[0].id,
+      suite: suite ?? data.suites[0].id,
       metric: pick('metric'),
       all: p.get('all') === 'true',
+      comparison: valid ? { a, b, diff: p.get('diff') === 'true' } : null,
     };
   };
   /** The hash of a state: only what differs from the defaults, and '' for the default view. */
   OB.formatHash = (state, data) => {
-    const p = IN_HASH.filter(
-      (k) => state[k] != null && state[k] !== (k === 'suite' ? data.suites[0].id : DEFAULTS[k]),
-    ).map((k) => `${k}=${encodeURIComponent(state[k])}`);
-    return p.length ? `#${p.join('&')}` : '';
+    const p = new URLSearchParams();
+    const { suite, metric, all, comparison } = state;
+    if (comparison || (suite && suite !== data.suites[0].id)) p.set('suite', suite ?? data.suites[0].id);
+    if (metric) p.set('metric', metric);
+    if (all) p.set('all', 'true');
+    if (comparison) {
+      p.set('a', comparison.a);
+      p.set('b', comparison.b);
+      if (comparison.diff) p.set('diff', 'true');
+    }
+    return p.size ? '#' + p : '';
   };
 
   const parts = [];
@@ -449,6 +464,8 @@
   };
   /** Changes the state. Components are updated only when a value differs. */
   OB.set = (patch) => {
+    if (patch.suite && patch.suite !== OB.state.suite && !('comparison' in patch))
+      patch = { ...patch, comparison: null };
     const changed = new Set(Object.keys(patch).filter((k) => patch[k] !== OB.state[k]));
     if (!changed.size) return;
     OB.state = { ...OB.state, ...patch };

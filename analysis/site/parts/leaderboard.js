@@ -77,6 +77,28 @@
       .filter((g) => g.rows.length || g.more.length || g.missing);
   };
 
+  // Count only rows the action can reveal. Partial runs may lack the chosen metric.
+  OB.boardSearch = (data, state, query) => {
+    const suite = OB.suite(data, state.suite);
+    const view = OB.view(data, state);
+    const metric = OB.metric(view, state.metric);
+    const groups = OB.boardView(view, metric, query);
+    const rows = (groups) => groups.flatMap((g) => [...g.rows, ...g.more]);
+    const visible = rows(groups);
+    let reveal = null;
+    if (query.trim() && suite !== view) {
+      const shown = new Set(view.entries.map(OB.key));
+      const hidden = (m) => rows(OB.boardView(suite, m, query)).filter((r) => !shown.has(r.key)).length;
+      const count = hidden(metric);
+      if (count) reveal = { count, metric: metric.value };
+      else if (!visible.length && metric.value !== 'resolved') {
+        const resolved = hidden(OB.metric(suite, 'resolved'));
+        if (resolved) reveal = { count: resolved, metric: 'resolved' };
+      }
+    }
+    return { suite: view, metric, groups, visible, reveal };
+  };
+
   /** Export exactly the displayed rows, with the underlying values before display rounding. */
   OB.boardCsv = (suite, metric, groups) => {
     const rows = groups.flatMap((g) =>
@@ -227,10 +249,7 @@
     );
   };
   const draw = (state, data) => {
-    const suite = OB.view(data, state),
-      metric = OB.metric(suite, state.metric);
-    const groups = OB.boardView(suite, metric, search.value);
-    const visible = groups.flatMap((g) => [...g.rows, ...g.more]);
+    const { suite, metric, groups, visible, reveal } = OB.boardSearch(data, state, search.value);
     const roles = metric.parts ? OB.splitRoles(visible.map((r) => r.entry)) : [];
     const extra = OB.METRICS.filter((m) => ['resolved', 'cost', 'time'].includes(m.value) && m !== metric).slice(-2);
     const list = (rows, muted, max) =>
@@ -281,11 +300,28 @@
         ].filter(Boolean),
       ),
     );
-    status.textContent = !groups.length
-      ? 'No matches in the current view.'
-      : search.value.trim()
-        ? OB.fmt.plural(visible.length, 'row')
-        : '';
+    status.textContent = search.value.trim() && visible.length ? OB.fmt.plural(visible.length, 'row') : '';
+    if (reveal) {
+      const matches = reveal.count === 1 ? 'match' : 'matches';
+      const changeMetric = reveal.metric !== metric.value;
+      status.append(
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'lb-reveal',
+            on: {
+              click: () => {
+                OB.set({ all: true, metric: changeMetric ? reveal.metric : state.metric });
+                search.focus({ preventScroll: true });
+              },
+            },
+          },
+          `Show ${OB.fmt.int(reveal.count)} hidden ${matches}${changeMetric ? ' by solve rate' : ''}`,
+          OB.icon('arrow', 14),
+        ),
+      );
+    } else if (!groups.length) status.textContent = 'No matches.';
     download.disabled = !visible.length;
     download.onclick = () => {
       const blob = new Blob([OB.boardCsv(suite, metric, groups)], { type: 'text/csv;charset=utf-8' });
@@ -297,7 +333,8 @@
   OB.register({
     id: 'leaderboard',
     mount(el, { controls, data }) {
-      root = el;
+      // Keep the section and search controls mounted even when no rows match.
+      root = h('div', { class: 'lb-groups' });
       control = OB.segmented({ label: 'Metric', options: [], value: null, onChange: (metric) => OB.set({ metric }) });
       search = h('input', {
         type: 'search',
@@ -319,12 +356,13 @@
       controls.before(h('label', { class: 'lb-find' }, OB.icon('search'), search));
       picker = OB.comparisonPicker();
       controls.append(control.el, picker.button, download);
-      el.before(status);
+      el.append(status, root);
     },
     update(state, changed, { data }) {
+      if (['mount', 'suite', 'comparison'].some((k) => changed.has(k)))
+        picker.sync(OB.suite(data, state.suite), state.comparison);
       if (!['mount', 'suite', 'metric', 'all'].some((k) => changed.has(k))) return;
       if (changed.has('suite')) search.value = '';
-      picker.setup(OB.suite(data, state.suite));
       const suite = OB.view(data, state);
       if (changed.has('mount') || changed.has('suite') || changed.has('all'))
         control.setOptions(OB.metrics(suite).map((m) => ({ value: m.value, label: m.short ?? m.label })));

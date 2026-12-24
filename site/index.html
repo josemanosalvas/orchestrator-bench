@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orchestrator-Bench</title>
+<link rel="canonical" href="https://josemanosalvas.github.io/orchestrator-bench/">
 <meta name="description" content="Do two models beat one? Planner → executor pairs against single models in Pi: tasks resolved, judge preference and cost on agentic coding tasks, suite by suite.">
 <!-- The logo with a heavier ring, which holds at 16 pixels. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3E:root{color:%231A1A1A}@media(prefers-color-scheme:dark){:root{color:%23EDEBE4}}%3C/style%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='currentColor' stroke-width='5.5'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='currentColor'/%3E%3C/svg%3E">
@@ -291,9 +292,9 @@ main{scroll-margin-top:var(--bar-h)}
 @media print{.suite-line{display:block}}
 @media (max-width:640px){.suite-facts{font-size:11px}.suite-line{gap:3px 12px;padding-bottom:8px}}
 /* Choose directly in the ranking or open both selectors together. */
-.hh-open,.hh-swap,.hh-close,.hh-clear{display:inline-flex;justify-content:center;align-items:center;gap:7px;border:1px solid var(--line);border-radius:7px;height:36px}
+.hh-open,.hh-swap,.hh-close,.hh-clear,.hh-copy{display:inline-flex;justify-content:center;align-items:center;gap:7px;border:1px solid var(--line);border-radius:7px;height:36px}
 .hh-open{padding:0 13px;font:500 13px var(--sans)}
-.hh-open:hover,.hh-swap:hover,.hh-close:hover{background:var(--wash);border-color:var(--faint)}
+.hh-open:hover,.hh-swap:hover,.hh-close:hover,.hh-copy:hover{background:var(--wash);border-color:var(--faint)}
 .hh-open .icon{color:var(--accent)}
 .hh-pick{width:30px;height:32px;display:grid;place-items:center;justify-self:center;position:relative}
 .hh-pick::before{content:"";position:absolute;width:15px;height:15px;border-radius:4px;border:1px solid var(--faint)}
@@ -317,6 +318,8 @@ body:has(.hh[open]){overflow:hidden}
 .hh-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hh-heading h2{font:400 32px/1.1 var(--serif);letter-spacing:-.025em}
 .hh-close{border-radius:50%}
+.hh-copy{margin-left:auto;min-width:80px;height:34px;padding:0 10px;font-size:12px;font-weight:500}
+.hh-url{display:block;width:100%;margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--wash);color:var(--ink);font:400 13px var(--mono)}
 .hh-choices{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:16px 0 12px}
 .hh-choice{display:flex;align-items:center;gap:9px;position:relative;min-width:0;border:1px solid var(--line);border-radius:7px;font-size:13px;padding:9px 10px;min-height:48px;align-self:stretch}
 .hh-choice:hover{border-color:var(--muted)}
@@ -391,6 +394,9 @@ body:has(.hh[open]){overflow:hidden}
 .lb-save:disabled{opacity:.45;cursor:default}
 .lb-status:empty{display:none}
 .lb-status,.lb-missing,.lb-part{font:400 12px/1.5 var(--mono);padding:10px 0;color:var(--muted)}
+.lb-status{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:0 0 10px}
+.lb-reveal{display:inline-flex;align-items:center;gap:5px;color:var(--anthropic-text);font:500 13px var(--sans);min-height:32px}
+.lb-reveal:hover{text-decoration:underline;text-underline-offset:3px}
 .lb-part{padding-left:10px;background:var(--wash)}
 
 .lb-highlights{display:grid;grid-template-columns:1.18fr 1fr 1fr;padding:12px 0;border-top:1px solid var(--line)}
@@ -405,7 +411,7 @@ body:has(.hh[open]){overflow:hidden}
 .lb-gap:hover{text-decoration:underline;text-underline-offset:3px}
 
 [data-component="leaderboard"]{--ci:;--extra:92px 86px 52px}
-[data-component="leaderboard"].has-ci{--ci:66px}
+.lb-groups.has-ci{--ci:66px}
 .lb-head,.lb-row{display:grid;grid-template-columns:66px minmax(0,342px) minmax(0,1fr) 68px var(--ci) var(--extra);align-items:center;column-gap:16px;padding:7px 14px 7px 4px;border-bottom:1px solid var(--grid)}
 .lb-head{min-height:36px;color:var(--muted);background:var(--wash);border-block:1px solid var(--line);font-size:12px;font-weight:500;text-align:right}
 @media screen{
@@ -1274,8 +1280,8 @@ body:has(.hh[open]){overflow:hidden}
 
   // ---------------------------------------------------------------- store
 
-  const DEFAULTS = { suite: null, metric: null, all: false, hover: null };
-  const IN_HASH = ['suite', 'metric', 'all'];
+  const DEFAULTS = { suite: null, metric: null, all: false, comparison: null, hover: null };
+  const IN_HASH = ['suite', 'metric', 'all', 'comparison'];
   /** The state a URL hash describes. Unknown values are dropped; a hash that is only an anchor describes none. */
   OB.parseHash = (hash, data) => {
     const p = new URLSearchParams(hash.includes('=') ? hash.replace(/^#/, '') : '');
@@ -1284,18 +1290,33 @@ body:has(.hh[open]){overflow:hidden}
       metric: OB.METRICS.map((m) => m.value),
     };
     const pick = (k) => (known[k].includes(p.get(k)) ? p.get(k) : DEFAULTS[k]);
+    const suite = pick('suite');
+    const a = p.get('a'),
+      b = p.get('b');
+    // Resolve both keys in the named suite, including entries hidden by the default view.
+    // Never substitute a different comparison for a stale or malformed link.
+    const source = suite && OB.suite(data, suite);
+    const valid = source && a && b && a !== b && OB.entry(source, a) && OB.entry(source, b);
     return {
-      suite: pick('suite') ?? data.suites[0].id,
+      suite: suite ?? data.suites[0].id,
       metric: pick('metric'),
       all: p.get('all') === 'true',
+      comparison: valid ? { a, b, diff: p.get('diff') === 'true' } : null,
     };
   };
   /** The hash of a state: only what differs from the defaults, and '' for the default view. */
   OB.formatHash = (state, data) => {
-    const p = IN_HASH.filter(
-      (k) => state[k] != null && state[k] !== (k === 'suite' ? data.suites[0].id : DEFAULTS[k]),
-    ).map((k) => `${k}=${encodeURIComponent(state[k])}`);
-    return p.length ? `#${p.join('&')}` : '';
+    const p = new URLSearchParams();
+    const { suite, metric, all, comparison } = state;
+    if (comparison || (suite && suite !== data.suites[0].id)) p.set('suite', suite ?? data.suites[0].id);
+    if (metric) p.set('metric', metric);
+    if (all) p.set('all', 'true');
+    if (comparison) {
+      p.set('a', comparison.a);
+      p.set('b', comparison.b);
+      if (comparison.diff) p.set('diff', 'true');
+    }
+    return p.size ? '#' + p : '';
   };
 
   const parts = [];
@@ -1314,6 +1335,8 @@ body:has(.hh[open]){overflow:hidden}
   };
   /** Changes the state. Components are updated only when a value differs. */
   OB.set = (patch) => {
+    if (patch.suite && patch.suite !== OB.state.suite && !('comparison' in patch))
+      patch = { ...patch, comparison: null };
     const changed = new Set(Object.keys(patch).filter((k) => patch[k] !== OB.state[k]));
     if (!changed.size) return;
     OB.state = { ...OB.state, ...patch };
@@ -2411,7 +2434,12 @@ body:has(.hh[open]){overflow:hidden}
     const filter = h('input', {
       type: 'checkbox',
       checked: filtered && !!different.length,
-      on: { change: () => show(filter.checked ? different : rows) },
+      on: {
+        change: () => {
+          show(filter.checked ? different : rows);
+          OB.set({ comparison: { ...OB.state.comparison, diff: filter.checked } });
+        },
+      },
     });
     show(filter.checked ? different : rows);
     return h(
@@ -2438,6 +2466,44 @@ body:has(.hh[open]){overflow:hidden}
         body,
       ),
     );
+  };
+
+  // Use the published page even when sharing from an offline copy. If the browser
+  // blocks clipboard access, leave the same URL selected for manual copying.
+  const shareLink = () => {
+    const field = h('input', {
+      class: 'hh-url',
+      type: 'text',
+      readonly: true,
+      hidden: true,
+      'aria-label': 'Comparison link',
+    });
+    const label = h('span', { 'aria-live': 'polite', text: 'Copy link' });
+    let timer;
+    const reset = () => {
+      clearTimeout(timer);
+      label.textContent = 'Copy link';
+      field.hidden = true;
+    };
+    const copy = async () => {
+      reset();
+      const { comparison } = OB.state;
+      const url = document.querySelector('link[rel="canonical"]').href + OB.formatHash(OB.state, OB.data);
+      try {
+        await navigator.clipboard.writeText(url);
+        if (comparison !== OB.state.comparison) return;
+        label.textContent = 'Copied';
+        timer = setTimeout(reset, 1800);
+      } catch {
+        if (comparison !== OB.state.comparison) return;
+        field.value = url;
+        field.hidden = false;
+        field.focus();
+        field.select();
+      }
+    };
+    const button = h('button', { class: 'hh-copy', type: 'button', on: { click: copy } }, label);
+    return { button, field, reset };
   };
 
   OB.comparisonPicker = () => {
@@ -2488,6 +2554,10 @@ body:has(.hh[open]){overflow:hidden}
     document.addEventListener('keydown', (e) => {
       if (first && e.key === 'Escape') select(null);
     });
+    dialog.addEventListener('close', () => {
+      if (!dialog.open) OB.set({ comparison: null });
+    });
+    const share = shareLink();
     const close = h(
       'button',
       { class: 'hh-close', type: 'button', 'aria-label': 'Close comparison', on: { click: () => dialog.close() } },
@@ -2501,9 +2571,10 @@ body:has(.hh[open]){overflow:hidden}
         on: {
           change: () => {
             const next = OB.entry(suite, select.value);
-            if (next === last[1 - i]) last.reverse();
-            else last[i] = next;
-            update();
+            const pair = [...last];
+            if (next === pair[1 - i]) pair.reverse();
+            else pair[i] = next;
+            open(pair[0], pair[1], OB.state.comparison.diff);
           },
         },
       });
@@ -2526,8 +2597,7 @@ body:has(.hh[open]){overflow:hidden}
         'aria-label': 'Swap configurations',
         on: {
           click: () => {
-            last.reverse();
-            update();
+            open(last[1], last[0], OB.state.comparison.diff);
           },
         },
       },
@@ -2537,16 +2607,15 @@ body:has(.hh[open]){overflow:hidden}
       h(
         'div',
         { class: 'hh-top' },
-        h('div', { class: 'hh-heading' }, h('h2', { id: 'hh-title', text: 'Head to head' }), close),
+        h('div', { class: 'hh-heading' }, h('h2', { id: 'hh-title', text: 'Head to head' }), share.button, close),
+        share.field,
         h('div', { class: 'hh-choices' }, picker(0), swap, picker(1)),
         info,
       ),
       content,
     );
-    function update(keepFilter = true) {
-      const [a, b] = last;
+    function render(a, b, filtered) {
       const summary = OB.headToHead(suite, a, b);
-      const filtered = keepFilter && content.querySelector('.hh-tasks input')?.checked;
       selectors.forEach((select, i) => {
         select.value = OB.key(last[i]);
         select.title = select.selectedOptions[0].textContent;
@@ -2561,42 +2630,50 @@ body:has(.hh[open]){overflow:hidden}
       );
       dialog.scrollTop = 0;
     }
-    function open(a = first, b) {
+    function open(a = first, b, diff = false) {
       if (!a && last) [a, b] = last;
       a ??= choices[0];
       b ??= choices.find((e) => e !== a && e.task_set === a.task_set) ?? choices.find((e) => e !== a);
       if (!b) return;
-      last = [a, b];
-      select(null);
-      OB.hideTip();
-      OB.set({ hover: null });
-      for (const select of selectors) {
-        select.replaceChildren(
-          ...choices.map((e) =>
-            h('option', {
-              value: e.entry,
-              text: nameFor(e),
-            }),
-          ),
-        );
-      }
-      update(false);
-      dialog.showModal();
+      OB.set({ comparison: { a: OB.key(a), b: OB.key(b), diff }, hover: null });
     }
     return {
       button,
       open,
-      setup(next) {
-        if (suite === next) return;
-        if (dialog.open) dialog.close();
-        suite = next;
+      sync(next, comparison) {
+        share.reset();
+        if (suite !== next) {
+          suite = next;
+          select(null);
+          last = null;
+          choices = OB.leaderboard(suite, OB.metric(suite, 'resolved')).flatMap((g) =>
+            [...g.rows, ...g.more].map((r) => r.entry),
+          );
+          notes = OB.notes(choices);
+          button.disabled = choices.length < 2;
+          for (const select of selectors) {
+            select.replaceChildren(...choices.map((e) => h('option', { value: e.entry, text: nameFor(e) })));
+          }
+        }
+        if (!comparison) {
+          if (dialog.open) dialog.close();
+          return;
+        }
+        const { a, b, diff } = comparison;
+        const left = OB.entry(suite, a),
+          right = OB.entry(suite, b);
+        // A checkbox change has already updated the rows. Keep its focus and scroll position.
+        if (
+          dialog.open &&
+          last?.[0] === left &&
+          last[1] === right &&
+          !!content.querySelector('.hh-tasks input')?.checked === diff
+        )
+          return;
         select(null);
-        last = null;
-        choices = OB.leaderboard(suite, OB.metric(suite, 'resolved')).flatMap((g) =>
-          [...g.rows, ...g.more].map((r) => r.entry),
-        );
-        notes = OB.notes(choices);
-        button.disabled = choices.length < 2;
+        last = [left, right];
+        render(left, right, diff);
+        if (!dialog.open) dialog.showModal();
       },
       pick(entry) {
         return h(
@@ -2695,6 +2772,28 @@ body:has(.hh[open]){overflow:hidden}
         };
       })
       .filter((g) => g.rows.length || g.more.length || g.missing);
+  };
+
+  // Count only rows the action can reveal. Partial runs may lack the chosen metric.
+  OB.boardSearch = (data, state, query) => {
+    const suite = OB.suite(data, state.suite);
+    const view = OB.view(data, state);
+    const metric = OB.metric(view, state.metric);
+    const groups = OB.boardView(view, metric, query);
+    const rows = (groups) => groups.flatMap((g) => [...g.rows, ...g.more]);
+    const visible = rows(groups);
+    let reveal = null;
+    if (query.trim() && suite !== view) {
+      const shown = new Set(view.entries.map(OB.key));
+      const hidden = (m) => rows(OB.boardView(suite, m, query)).filter((r) => !shown.has(r.key)).length;
+      const count = hidden(metric);
+      if (count) reveal = { count, metric: metric.value };
+      else if (!visible.length && metric.value !== 'resolved') {
+        const resolved = hidden(OB.metric(suite, 'resolved'));
+        if (resolved) reveal = { count: resolved, metric: 'resolved' };
+      }
+    }
+    return { suite: view, metric, groups, visible, reveal };
   };
 
   /** Export exactly the displayed rows, with the underlying values before display rounding. */
@@ -2847,10 +2946,7 @@ body:has(.hh[open]){overflow:hidden}
     );
   };
   const draw = (state, data) => {
-    const suite = OB.view(data, state),
-      metric = OB.metric(suite, state.metric);
-    const groups = OB.boardView(suite, metric, search.value);
-    const visible = groups.flatMap((g) => [...g.rows, ...g.more]);
+    const { suite, metric, groups, visible, reveal } = OB.boardSearch(data, state, search.value);
     const roles = metric.parts ? OB.splitRoles(visible.map((r) => r.entry)) : [];
     const extra = OB.METRICS.filter((m) => ['resolved', 'cost', 'time'].includes(m.value) && m !== metric).slice(-2);
     const list = (rows, muted, max) =>
@@ -2901,11 +2997,28 @@ body:has(.hh[open]){overflow:hidden}
         ].filter(Boolean),
       ),
     );
-    status.textContent = !groups.length
-      ? 'No matches in the current view.'
-      : search.value.trim()
-        ? OB.fmt.plural(visible.length, 'row')
-        : '';
+    status.textContent = search.value.trim() && visible.length ? OB.fmt.plural(visible.length, 'row') : '';
+    if (reveal) {
+      const matches = reveal.count === 1 ? 'match' : 'matches';
+      const changeMetric = reveal.metric !== metric.value;
+      status.append(
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'lb-reveal',
+            on: {
+              click: () => {
+                OB.set({ all: true, metric: changeMetric ? reveal.metric : state.metric });
+                search.focus({ preventScroll: true });
+              },
+            },
+          },
+          `Show ${OB.fmt.int(reveal.count)} hidden ${matches}${changeMetric ? ' by solve rate' : ''}`,
+          OB.icon('arrow', 14),
+        ),
+      );
+    } else if (!groups.length) status.textContent = 'No matches.';
     download.disabled = !visible.length;
     download.onclick = () => {
       const blob = new Blob([OB.boardCsv(suite, metric, groups)], { type: 'text/csv;charset=utf-8' });
@@ -2917,7 +3030,8 @@ body:has(.hh[open]){overflow:hidden}
   OB.register({
     id: 'leaderboard',
     mount(el, { controls, data }) {
-      root = el;
+      // Keep the section and search controls mounted even when no rows match.
+      root = h('div', { class: 'lb-groups' });
       control = OB.segmented({ label: 'Metric', options: [], value: null, onChange: (metric) => OB.set({ metric }) });
       search = h('input', {
         type: 'search',
@@ -2939,12 +3053,13 @@ body:has(.hh[open]){overflow:hidden}
       controls.before(h('label', { class: 'lb-find' }, OB.icon('search'), search));
       picker = OB.comparisonPicker();
       controls.append(control.el, picker.button, download);
-      el.before(status);
+      el.append(status, root);
     },
     update(state, changed, { data }) {
+      if (['mount', 'suite', 'comparison'].some((k) => changed.has(k)))
+        picker.sync(OB.suite(data, state.suite), state.comparison);
       if (!['mount', 'suite', 'metric', 'all'].some((k) => changed.has(k))) return;
       if (changed.has('suite')) search.value = '';
-      picker.setup(OB.suite(data, state.suite));
       const suite = OB.view(data, state);
       if (changed.has('mount') || changed.has('suite') || changed.has('all'))
         control.setOptions(OB.metrics(suite).map((m) => ({ value: m.value, label: m.short ?? m.label })));

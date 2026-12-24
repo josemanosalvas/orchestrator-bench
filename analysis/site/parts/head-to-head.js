@@ -178,7 +178,12 @@
     const filter = h('input', {
       type: 'checkbox',
       checked: filtered && !!different.length,
-      on: { change: () => show(filter.checked ? different : rows) },
+      on: {
+        change: () => {
+          show(filter.checked ? different : rows);
+          OB.set({ comparison: { ...OB.state.comparison, diff: filter.checked } });
+        },
+      },
     });
     show(filter.checked ? different : rows);
     return h(
@@ -205,6 +210,44 @@
         body,
       ),
     );
+  };
+
+  // Use the published page even when sharing from an offline copy. If the browser
+  // blocks clipboard access, leave the same URL selected for manual copying.
+  const shareLink = () => {
+    const field = h('input', {
+      class: 'hh-url',
+      type: 'text',
+      readonly: true,
+      hidden: true,
+      'aria-label': 'Comparison link',
+    });
+    const label = h('span', { 'aria-live': 'polite', text: 'Copy link' });
+    let timer;
+    const reset = () => {
+      clearTimeout(timer);
+      label.textContent = 'Copy link';
+      field.hidden = true;
+    };
+    const copy = async () => {
+      reset();
+      const { comparison } = OB.state;
+      const url = document.querySelector('link[rel="canonical"]').href + OB.formatHash(OB.state, OB.data);
+      try {
+        await navigator.clipboard.writeText(url);
+        if (comparison !== OB.state.comparison) return;
+        label.textContent = 'Copied';
+        timer = setTimeout(reset, 1800);
+      } catch {
+        if (comparison !== OB.state.comparison) return;
+        field.value = url;
+        field.hidden = false;
+        field.focus();
+        field.select();
+      }
+    };
+    const button = h('button', { class: 'hh-copy', type: 'button', on: { click: copy } }, label);
+    return { button, field, reset };
   };
 
   OB.comparisonPicker = () => {
@@ -255,6 +298,10 @@
     document.addEventListener('keydown', (e) => {
       if (first && e.key === 'Escape') select(null);
     });
+    dialog.addEventListener('close', () => {
+      if (!dialog.open) OB.set({ comparison: null });
+    });
+    const share = shareLink();
     const close = h(
       'button',
       { class: 'hh-close', type: 'button', 'aria-label': 'Close comparison', on: { click: () => dialog.close() } },
@@ -268,9 +315,10 @@
         on: {
           change: () => {
             const next = OB.entry(suite, select.value);
-            if (next === last[1 - i]) last.reverse();
-            else last[i] = next;
-            update();
+            const pair = [...last];
+            if (next === pair[1 - i]) pair.reverse();
+            else pair[i] = next;
+            open(pair[0], pair[1], OB.state.comparison.diff);
           },
         },
       });
@@ -293,8 +341,7 @@
         'aria-label': 'Swap configurations',
         on: {
           click: () => {
-            last.reverse();
-            update();
+            open(last[1], last[0], OB.state.comparison.diff);
           },
         },
       },
@@ -304,16 +351,15 @@
       h(
         'div',
         { class: 'hh-top' },
-        h('div', { class: 'hh-heading' }, h('h2', { id: 'hh-title', text: 'Head to head' }), close),
+        h('div', { class: 'hh-heading' }, h('h2', { id: 'hh-title', text: 'Head to head' }), share.button, close),
+        share.field,
         h('div', { class: 'hh-choices' }, picker(0), swap, picker(1)),
         info,
       ),
       content,
     );
-    function update(keepFilter = true) {
-      const [a, b] = last;
+    function render(a, b, filtered) {
       const summary = OB.headToHead(suite, a, b);
-      const filtered = keepFilter && content.querySelector('.hh-tasks input')?.checked;
       selectors.forEach((select, i) => {
         select.value = OB.key(last[i]);
         select.title = select.selectedOptions[0].textContent;
@@ -328,42 +374,50 @@
       );
       dialog.scrollTop = 0;
     }
-    function open(a = first, b) {
+    function open(a = first, b, diff = false) {
       if (!a && last) [a, b] = last;
       a ??= choices[0];
       b ??= choices.find((e) => e !== a && e.task_set === a.task_set) ?? choices.find((e) => e !== a);
       if (!b) return;
-      last = [a, b];
-      select(null);
-      OB.hideTip();
-      OB.set({ hover: null });
-      for (const select of selectors) {
-        select.replaceChildren(
-          ...choices.map((e) =>
-            h('option', {
-              value: e.entry,
-              text: nameFor(e),
-            }),
-          ),
-        );
-      }
-      update(false);
-      dialog.showModal();
+      OB.set({ comparison: { a: OB.key(a), b: OB.key(b), diff }, hover: null });
     }
     return {
       button,
       open,
-      setup(next) {
-        if (suite === next) return;
-        if (dialog.open) dialog.close();
-        suite = next;
+      sync(next, comparison) {
+        share.reset();
+        if (suite !== next) {
+          suite = next;
+          select(null);
+          last = null;
+          choices = OB.leaderboard(suite, OB.metric(suite, 'resolved')).flatMap((g) =>
+            [...g.rows, ...g.more].map((r) => r.entry),
+          );
+          notes = OB.notes(choices);
+          button.disabled = choices.length < 2;
+          for (const select of selectors) {
+            select.replaceChildren(...choices.map((e) => h('option', { value: e.entry, text: nameFor(e) })));
+          }
+        }
+        if (!comparison) {
+          if (dialog.open) dialog.close();
+          return;
+        }
+        const { a, b, diff } = comparison;
+        const left = OB.entry(suite, a),
+          right = OB.entry(suite, b);
+        // A checkbox change has already updated the rows. Keep its focus and scroll position.
+        if (
+          dialog.open &&
+          last?.[0] === left &&
+          last[1] === right &&
+          !!content.querySelector('.hh-tasks input')?.checked === diff
+        )
+          return;
         select(null);
-        last = null;
-        choices = OB.leaderboard(suite, OB.metric(suite, 'resolved')).flatMap((g) =>
-          [...g.rows, ...g.more].map((r) => r.entry),
-        );
-        notes = OB.notes(choices);
-        button.disabled = choices.length < 2;
+        last = [left, right];
+        render(left, right, diff);
+        if (!dialog.open) dialog.showModal();
       },
       pick(entry) {
         return h(

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Search can reveal hidden matches. Copy a head-to-head link to share both configurations and the task filter.
 - Search the [leaderboard](site/index.html), export visible rows as CSV and compare two configurations on shared tasks. The page highlights the top solve rate, lowest cost and fastest median time.
 - The [headline](analysis/README.md#the-average-pair) weights five model pairs equally across six comparisons. The change in solve rate is uncertain. Estimated cost rose 15%.
 - The [results page](site/index.html) compares each pair with its better model. Removed the radar and hypothetical retry costs.
