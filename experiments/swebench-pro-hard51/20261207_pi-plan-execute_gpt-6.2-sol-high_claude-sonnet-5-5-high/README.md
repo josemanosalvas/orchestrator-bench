@@ -22,7 +22,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-sol-sonnet-high`](../../../har
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against gpt-6.2-sol high, its better model
 
 | 6 shared tasks | Pair | [Baseline](../20261223_pi_gpt-6.2-sol-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -36,7 +36,7 @@ No shared judged sets.
 - harness checkout with uncommitted changes: pair 100% of runs, single 12%
 - common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)
 
-### Against the executor alone
+### Against claude-sonnet-5-5 high
 
 | 6 shared tasks | Pair | [Baseline](../20261206_pi_claude-sonnet-5-5-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|

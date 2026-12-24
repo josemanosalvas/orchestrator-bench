@@ -20,7 +20,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus56-low-sonnet56-high-g`](.
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against claude-opus-5-6 low, its better model
 
 | 8 shared tasks | Pair | [Baseline](../20261224_pi_claude-opus-5-6-low/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -32,7 +32,7 @@ No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
 
-### Against the executor alone
+### Against claude-sonnet-5-6 high
 
 | 8 shared tasks | Pair | [Baseline](../20261224_pi_claude-sonnet-5-6-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|

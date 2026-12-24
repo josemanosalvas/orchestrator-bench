@@ -201,7 +201,7 @@
       "suite": "swebench-pro-hard51",
       "pair": "20261207_pi-plan-execute_gpt-6.2-sol-high_claude-sonnet-5-5-high",
       "pair_arm": "ext-pi-sol-sonnet-high",
-      "baseline_role": "planner alone",
+      "baseline_role": "planner",
       "pair_ranked": false,
       "pair_coverage": "6/51",
       "wanted": "gpt-6.2-sol at high, alone, in pi",
@@ -239,13 +239,14 @@
         "shell allowlist: on for the pair's planner, never for a single model",
         "harness checkout with uncommitted changes: pair 100% of runs, single 12%",
         "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
-      ]
+      ],
+      "better_model": true
     },
     {
       "suite": "swebench-pro-hard51",
       "pair": "20261207_pi-plan-execute_gpt-6.2-sol-high_claude-sonnet-5-5-high",
       "pair_arm": "ext-pi-sol-sonnet-high",
-      "baseline_role": "executor alone",
+      "baseline_role": "executor",
       "pair_ranked": false,
       "pair_coverage": "6/51",
       "wanted": "claude-sonnet-5-5 at high, alone, in pi",
@@ -283,7 +284,8 @@
         "shell allowlist: on for the pair's planner, never for a single model",
         "harness checkout with uncommitted changes: pair 100% of runs, single 53%",
         "common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)"
-      ]
+      ],
+      "better_model": false
     }
   ]
 }

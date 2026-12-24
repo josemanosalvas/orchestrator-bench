@@ -21,7 +21,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-luna-max`](../../../harne
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against claude-opus-5-5 high, its better model
 
 | 51 shared tasks | Pair | [Baseline](../20261206_pi_claude-opus-5-5-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -34,7 +34,7 @@ Judges prefer the pair in 31.0% [18.6, 43.8] of judgements (35 sets, swebench-pr
 - shell allowlist: on for the pair's planner, never for a single model
 - judged also on 35 sets of swebench-pro-hard51-noref (pair preferred 28.6%)
 
-### Against the executor alone
+### Against gpt-6-luna max
 
 | 51 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6-luna-max/README.md) | Difference [95%] |
 |---|---:|---:|---:|

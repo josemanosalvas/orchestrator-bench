@@ -104,7 +104,7 @@ What limits these figures:
 - **Dates.** The Opus-alone patches are from December 6 and Pi 1.7.0.
 - **Other panels.** This panel's rubric and judges differ from the [earlier ones](../../../analysis/judging/README.md), so its figures do not compare with the leaderboard's.
 
-The [study command](../../../analysis/README.md#planner-prompts-against-the-planner-alone) recomputes both tables, and each judge's share, from the run lists and the [judging records](../../../records/judging/swe-rebench-settings.jsonl).
+The [study command](../../../analysis/README.md#planner-prompt-study) recomputes both tables, and each judge's share, from the run lists and the [judging records](../../../records/judging/swe-rebench-settings.jsonl).
 
 ## The 17 hard tasks
 

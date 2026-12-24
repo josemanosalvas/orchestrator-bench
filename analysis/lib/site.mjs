@@ -5,17 +5,17 @@
 // experiments/leaderboard.json; this module only adds what the charts need
 // and the JSON leaves out (per-task outcomes, cost per task and its split by
 // role, tokens, the judging unit a task set is ranked by, wall clock, the text
-// of each flag), where a planner's cost goes
-// (analysis/planner-cost/), and the exploratory prompt study that the verdict
-// shows as a row of its own (analysis/lib/prompt-study.mjs).
+// of each flag), what redoing a configuration's failures would cost
+// (analysis/lib/redo.mjs) and where a planner's cost goes
+// (analysis/planner-cost/).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { buildModel, isHeadline, leaderboardJson } from './leaderboard.mjs';
+import { buildModel, leaderboardJson, SMALL_TASKS } from './leaderboard.mjs';
 import { listedEntries } from './configurations.mjs';
 import { loadJudging } from './judged.mjs';
-import { COUNCIL, promptStudy } from './prompt-study.mjs';
 import { batchesOf } from './ranking.mjs';
+import { fixerOf, redoOf } from './redo.mjs';
 import { taskOf } from './selection.mjs';
 import { mean, round } from './stats.mjs';
 
@@ -23,7 +23,20 @@ export const SITE_GENERATOR = 'analysis/scripts/build-site.mjs';
 export const SITE_SCHEMA = 'orchestrator-bench/site@1';
 export const SITE_FILE = 'site/index.html';
 /** The parts of the page, in the order they are concatenated: core first, because the others use its `OB`, and boot last. */
-const PARTS = ['core', 'split', 'header', 'suites', 'leaderboard', 'scatter', 'compare', 'tasks', 'results', 'method'];
+const PARTS = [
+  'core',
+  'split',
+  'header',
+  'suites',
+  'done',
+  'leaderboard',
+  'scatter',
+  'compare',
+  'tasks',
+  'results',
+  'strengths',
+  'method',
+];
 const part = (name, type) => `analysis/site/parts/${name}.${type}`;
 export const SITE_SOURCES = {
   html: 'analysis/site/page.html',
@@ -208,108 +221,6 @@ const fullCoverage = (text) => {
 
 const role = (r) => (r ? { provider: r.provider ?? null, model: r.model, thinking: r.thinking ?? null } : null);
 
-/** What the pair-versus-single comparisons show, counted the way the README's results block counts them. */
-export function comparisonSummary(suites) {
-  const all = suites.flatMap((s) => s.comparisons);
-  const matched = all.filter(isHeadline);
-  const of = (r) => matched.filter((c) => c.baseline_role === r);
-  const one = (r) => {
-    const rows = of(r);
-    const judged = rows.map((c) => c.judged[0]?.preference).filter(Boolean);
-    return {
-      comparisons: rows.length,
-      resolved: {
-        higher: rows.filter((c) => c.resolved_rate.excludes_zero && c.resolved_rate.diff > 0).length,
-        lower: rows.filter((c) => c.resolved_rate.excludes_zero && c.resolved_rate.diff < 0).length,
-        indistinguishable: rows.filter((c) => !c.resolved_rate.excludes_zero).length,
-        // Both sides had the same resolved share on every common task. Counted in `indistinguishable`.
-        identical_on_every_task: rows.filter((c) => c.resolved_rate.identical_on_every_task).length,
-        // The sign of the difference, whatever its interval: what the README's cost count uses.
-        positive: rows.filter((c) => c.resolved_rate.diff > 0).length,
-        negative: rows.filter((c) => c.resolved_rate.diff < 0).length,
-      },
-      judged: {
-        comparisons: judged.length,
-        // Judges rank the pair's patch above the single model's in more, or fewer, than half of the judgements.
-        pair_preferred: judged.filter((p) => p.excludes_half && p.pair > 0.5).length,
-        single_preferred: judged.filter((p) => p.excludes_half && p.pair < 0.5).length,
-        indistinguishable: judged.filter((p) => !p.excludes_half).length,
-      },
-      cost: {
-        higher: rows.filter((c) => c.cost_usd.diff > 0).length,
-        higher_excluding_zero: rows.filter((c) => c.cost_usd.diff > 0 && c.cost_usd.excludes_zero).length,
-        lower: rows.filter((c) => c.cost_usd.diff < 0).length,
-        lower_excluding_zero: rows.filter((c) => c.cost_usd.diff < 0 && c.cost_usd.excludes_zero).length,
-      },
-    };
-  };
-  return {
-    scope:
-      'a pair against a single-model configuration that matches exactly, where both completed every task of their suite',
-    comparisons: matched.length,
-    all_comparisons: all.length,
-    without_baseline: all.filter((c) => !c.baseline).length,
-    // Comparisons with a baseline inside a subset chosen from results: none is counted, whatever its coverage.
-    posthoc_subset: suites
-      .filter((s) => s.posthoc_subset_of)
-      .flatMap((s) => s.comparisons)
-      .filter((c) => c.baseline).length,
-    planner_alone: one('planner alone'),
-    executor_alone: one('executor alone'),
-  };
-}
-
-const r4 = (x) => (x == null ? x : round(x));
-const ci4 = (ci) => (ci ? ci.map(r4) : null);
-
-/**
- * The prompt study for the page's verdict: each pair under the planner prompt that reads less against its planner
- * alone, in the fields of a leaderboard comparison that the verdict counts. These runs are exploratory: they
- * are in no suite and no count of `summary`.
- */
-export function sitePromptStudy(study = promptStudy()) {
-  const comparisons = study.pairs.flatMap((g) =>
-    g.settings
-      .filter((s) => s.setting === 'lean')
-      .map((s) => ({
-        pair: g.pair,
-        baseline: g.single,
-        baseline_role: 'planner alone',
-        common_tasks: s.tasks,
-        resolved_rate: {
-          pair: r4(s.resolved_rate.pair),
-          baseline: r4(s.resolved_rate.baseline),
-          diff: r4(s.resolved_rate.diff),
-          ci95: ci4(s.resolved_rate.ci95),
-          excludes_zero: s.resolved_rate.excludes_zero,
-          identical_on_every_task: s.resolved_rate.identical_on_every_task,
-        },
-        cost_usd: {
-          pair: r4(s.cost_usd.pair),
-          baseline: r4(s.cost_usd.baseline),
-          diff: r4(s.cost_usd.diff),
-          ci95: ci4(s.cost_usd.ci95),
-          excludes_zero: s.cost_usd.excludes_zero,
-          tasks: s.cost_usd.tasks,
-        },
-        judged: s.judged
-          ? [
-              {
-                unit: COUNCIL,
-                tasks: s.judged.tasks,
-                preference: {
-                  pair: r4(s.judged.share),
-                  ci95: ci4(s.judged.ci95),
-                  excludes_half: s.judged.excludes_half,
-                },
-              },
-            ]
-          : [],
-      })),
-  );
-  return { report: study.report, setting: 'lean', exploratory: true, comparisons };
-}
-
 /** The page's data: experiments/leaderboard.json plus per-task outcomes and the fields the charts need. */
 export function siteData(model = buildModel()) {
   const lb = leaderboardJson(model);
@@ -333,11 +244,20 @@ export function siteData(model = buildModel()) {
     for (const t of ids) tasks.add(`${s.suite.records}|${t}`);
     const judgedUnit = new Map(s.groups.map((g) => [g.id, judgedUnitOf(s.entries.filter((e) => e.group.id === g.id))]));
     const listed = listedEntries(s.entries);
+    // In a few tasks one failure that the fixer repeats decides the figure, so small task sets have none.
+    const fixers = new Map(
+      s.groups.map((g) => [
+        g.id,
+        g.tasks.size < SMALL_TASKS ? null : fixerOf(s.entries.filter((e) => e.group.id === g.id)),
+      ]),
+    );
     const entries = s.entries.map((e, k) => {
       const base = out.entries[k];
       if (base.entry !== e.id) throw new Error(`site: entry order differs at ${e.id}`);
       const c = e.configuration;
       const phases = plannerPhasesOf(e, s.entries, study);
+      const fixer = e.ranked ? fixers.get(e.group.id) : null;
+      const redo = fixer && redoOf(e, fixer);
       return {
         ...base,
         planner: role(c.planner),
@@ -351,6 +271,7 @@ export function siteData(model = buildModel()) {
         resolved_rate_tasks: { ...base.resolved_rate_tasks, value: round(e.stats.resolved_rate_tasks.value, 6) },
         // `mean_cost_usd` is the leaderboard's mean per run; the page shows this mean per task.
         cost_per_task_usd: round(perTaskMean(priced(e.rows), (r) => r.usage.cost_usd_est)),
+        ...(redo ? { redo: { cost_usd: round(redo.redo_cost), resolved_after: round(redo.resolved_after) } } : {}),
         median_cost_usd: e.stats.cost_usd.median_per_run,
         total_cost_usd: e.stats.cost_usd.total,
         cost_split: costSplit(e.rows),
@@ -400,6 +321,7 @@ export function siteData(model = buildModel()) {
       task_sets: out.task_sets.map((g, k) => ({
         ...g,
         judged_unit: judgedUnit.get(g.id),
+        ...(fixers.get(g.id) ? { redo_by: fixers.get(g.id).id } : {}),
         task_indexes: [...s.groups[k].tasks].map((t) => index.get(t)).sort((a, b) => a - b),
       })),
       entries,
@@ -432,8 +354,7 @@ export function siteData(model = buildModel()) {
       judgements: judging.reduce((n, u) => n + u.judgements, 0),
       judging_units: judging.length,
     },
-    summary: comparisonSummary(suites),
-    prompt_study: sitePromptStudy(),
+    headline: lb.headline,
     limitations: limitations(),
     suites,
     excluded: lb.excluded,

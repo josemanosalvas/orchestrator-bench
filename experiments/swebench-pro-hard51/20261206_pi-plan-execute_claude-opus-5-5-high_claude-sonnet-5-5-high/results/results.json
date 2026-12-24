@@ -318,7 +318,7 @@
       "suite": "swebench-pro-hard51",
       "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
       "pair_arm": "ext-pi-opus-sonnet-high",
-      "baseline_role": "planner alone",
+      "baseline_role": "planner",
       "pair_ranked": false,
       "pair_coverage": "15/51",
       "wanted": "claude-opus-5-5 at high, alone, in pi",
@@ -377,13 +377,14 @@
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "harness checkout with uncommitted changes: pair 47% of runs, single 100%"
-      ]
+      ],
+      "better_model": true
     },
     {
       "suite": "swebench-pro-hard51",
       "pair": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
       "pair_arm": "ext-pi-opus-sonnet-high",
-      "baseline_role": "executor alone",
+      "baseline_role": "executor",
       "pair_ranked": false,
       "pair_coverage": "15/51",
       "wanted": "claude-sonnet-5-5 at high, alone, in pi",
@@ -442,7 +443,8 @@
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "harness checkout with uncommitted changes: pair 47% of runs, single 53%"
-      ]
+      ],
+      "better_model": false
     }
   ]
 }

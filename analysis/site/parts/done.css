@@ -1,0 +1,31 @@
+/* Cost to get a task done: one upright bar per configuration, lying down on a phone. */
+#done{padding-top:36px}
+.dn-note{color:var(--muted);font-size:13px;margin:-14px 0 20px}
+.dn{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.dn-row{display:flex;flex-direction:column;font-size:12.5px;line-height:1.35;cursor:help}
+.dn-row.is-on{background:var(--wash)}
+.dn-bar{height:250px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--ink)}
+.dn-v{font:500 13px/1 var(--mono);margin-bottom:7px}
+.dn-own,.dn-redo{display:block;width:min(52px,70%)}
+.dn-own{height:calc(var(--own)*220px);background:var(--c)}
+/* Pale and outlined: stripes already stand for an executor on this page. */
+.dn-redo{height:calc(var(--redo)*220px);background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid var(--c);border-bottom:0;border-radius:3px 3px 0 0}
+.dn-name{padding:11px 3px 6px;text-align:center}
+.dn-marks{display:flex;justify-content:center;gap:5px;margin-bottom:7px}
+.dn-name>.nw{display:block}
+.dn-name small{display:block;font:400 11px/1.4 var(--mono);color:var(--muted);margin-top:4px}
+.dn-key{display:flex;flex-wrap:wrap;gap:4px 18px;font:400 11px/1.4 var(--mono);color:var(--muted);--c:var(--muted)}
+.dn-key i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.dn-key .dn-redo{border:1px solid var(--c)}
+@media (max-width:760px){
+  .dn-note{margin:-6px 0 14px}
+  .dn{grid-template-columns:minmax(0,1fr)}
+  .dn-row{display:grid;gap:5px;padding:8px 0}
+  .dn-name{order:-1;padding:0;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 5px;font-size:13px}
+  .dn-marks{margin:0 2px 0 0;align-self:center}
+  .dn-name small{margin:0 0 0 auto}
+  .dn-bar{height:14px;flex-direction:row-reverse;justify-content:flex-end;align-items:stretch;border-bottom:0}
+  .dn-v{align-self:center;margin:0 0 0 8px;font-size:12.5px}
+  .dn-bar .dn-own{height:auto;width:calc(var(--own)*(100% - 58px))}
+  .dn-bar .dn-redo{height:auto;width:calc(var(--redo)*(100% - 58px));border:1px solid var(--c);border-left:0;border-radius:0 3px 3px 0}
+}

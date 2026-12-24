@@ -21,7 +21,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-medium-sonnet-max`](../..
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against claude-opus-5-5 medium
 
 | 1 shared task | Pair | [Baseline](../20261206_pi_claude-opus-5-5-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -36,7 +36,7 @@ No shared judged sets.
 - fewer than two common tasks: no interval
 - common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)
 
-### Against the executor alone
+### Against claude-sonnet-5-5 max
 
 No single-model configuration of claude-sonnet-5-5 at max in pi ran in this suite.
 

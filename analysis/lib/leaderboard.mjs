@@ -20,6 +20,7 @@ import {
   taskOf,
 } from './selection.mjs';
 import { BOOTSTRAP_B, BOOTSTRAP_SEED, round } from './stats.mjs';
+import { answer, headline, headlineComparisons, publishHeadline } from './headline.mjs';
 import { buildModel, FEW_JUDGED_SETS, isHeadline, MIN_TRIALS, SMALL_TASKS, pct, signed } from './model.mjs';
 export {
   buildModel,
@@ -65,7 +66,7 @@ function publishStats(st) {
   };
 }
 /** A paired comparison as published in JSON. */
-function publishComparison(c) {
+function publishComparison({ per_task, ...c }) {
   if (!c.baseline) return c;
   const pair = (m, dp) => ({
     ...m,
@@ -283,10 +284,9 @@ function entryResults(s, e) {
 }
 
 function comparisonMarkdown(c) {
-  // A pair that pools several batches has one comparison per batch and role.
-  const heading = c.pair_batch
-    ? `### \`${c.pair_arm}\` against the ${c.baseline_role}`
-    : `### Against the ${c.baseline_role}`;
+  // A pair that pools several batches has one comparison per batch and model.
+  const single = `${c.wanted.replace(/ at (.+?), alone, in .*$/, ' $1')}${c.better_model ? ', its better model' : ''}`;
+  const heading = c.pair_batch ? `### \`${c.pair_arm}\` against ${single}` : `### Against ${single}`;
   if (!c.baseline) {
     const near = c.near_matches_not_used.map((n) => `- ${n.entry} (${n.why})`);
     return [
@@ -396,6 +396,7 @@ export function leaderboardJson(model) {
     definitions: 'analysis/README.md#statistics',
     bootstrap: { resamples: BOOTSTRAP_B, seed: BOOTSTRAP_SEED, level: 0.95 },
     thresholds: { min_trials_per_task: MIN_TRIALS, small_task_count: SMALL_TASKS, few_judged_sets: FEW_JUDGED_SETS },
+    headline: publishHeadline(headline(model)),
     suites: model.suites.map((s) => ({
       id: s.suite.id,
       title: s.suite.title,
@@ -662,7 +663,7 @@ function leaderboardMd(model) {
   }
   L.push('## Pair versus each model alone', '');
   L.push(
-    'Each baseline runs one member of the pair at the same thinking level in the matching scaffold. Coverage shows completed tasks for each side. Rows with full coverage come first.',
+    'Each baseline runs one model of the pair by itself, at the same thinking level. "Better" marks the one that resolved more of the shared tasks; ties go to the model judges prefer. Coverage shows completed tasks for each side. Rows with full coverage come first.',
     '',
   );
   L.push(
@@ -671,7 +672,7 @@ function leaderboardMd(model) {
   );
   L.push(outsideSummary(comparisonsOf(model)), '');
   L.push(
-    '| Suite | Pair | Against | Baseline | Coverage (pair / single) | Common tasks | Runs (pair / single) | Resolved, pair vs single | Δ resolved [95%] | Δ cost per task [95%] | Judges prefer the pair [95%] (sets, unit) | Excludes zero (judges: 50%) | Notes |',
+    '| Suite | Pair | Baseline | Better | Coverage (pair / single) | Common tasks | Runs (pair / single) | Resolved, pair vs single | Δ resolved [95%] | Δ cost per task [95%] | Judges prefer the pair [95%] (sets, unit) | Excludes zero (judges: 50%) | Notes |',
   );
   L.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const s of model.suites) {
@@ -680,14 +681,14 @@ function leaderboardMd(model) {
       const pairCell = comparisonPairCell(pair, '../');
       if (!c.baseline) {
         L.push(
-          `| ${s.suite.id} | ${pairCell} | ${c.baseline_role} | none: ${md(c.reason.replace(/^no proper baseline: /, ''))}${c.near_matches_not_used.length ? `; not substituted: ${c.near_matches_not_used.map((n) => `\`${n.entry}\``).join(', ')}` : ''} | ${c.pair_coverage} / — | — | — | — | — | — | — | — | ${notesCell(c)} |`,
+          `| ${s.suite.id} | ${pairCell} | none: ${md(c.reason.replace(/^no proper baseline: /, ''))}${c.near_matches_not_used.length ? `; not substituted: ${c.near_matches_not_used.map((n) => `\`${n.entry}\``).join(', ')}` : ''} | — | ${c.pair_coverage} / — | — | — | — | — | — | — | — | ${notesCell(c)} |`,
         );
         continue;
       }
       const base = s.entries.find((e) => e.id === c.baseline);
       const x = comparisonCells(c);
       L.push(
-        `| ${s.suite.id} | ${pairCell} | ${c.baseline_role} | ${base.configuration.scaffold}: [${roleLabel(base.configuration.planner)}](../${base.dir}/README.md) | ${c.pair_coverage} / ${c.baseline_coverage} | ${c.common_tasks} | ${c.runs_pair} / ${c.runs_baseline} | ${x.resolved} | ${x.dResolved} | ${x.dCost} | ${c.judged[0] ? `${x.prefer} (${judgedOn(c.judged[0])})` : '—'} | ${x.excludes} | ${notesCell(c)} |`,
+        `| ${s.suite.id} | ${pairCell} | ${base.configuration.scaffold}: [${roleLabel(base.configuration.planner)}](../${base.dir}/README.md) | ${c.better_model ? 'yes' : '—'} | ${c.pair_coverage} / ${c.baseline_coverage} | ${c.common_tasks} | ${c.runs_pair} / ${c.runs_baseline} | ${x.resolved} | ${x.dResolved} | ${x.dCost} | ${c.judged[0] ? `${x.prefer} (${judgedOn(c.judged[0])})` : '—'} | ${x.excludes} | ${notesCell(c)} |`,
       );
     }
   }
@@ -739,10 +740,9 @@ function experimentsReadme(model) {
 
 // --- the README's results block ----------------------------------------------
 // README.md is written by hand except for the text between two comments. The
-// block counts the pair-versus-single comparisons in which both sides completed
-// all the tasks of the suite, first in words and last as a table, with the
-// ranked table of the main suite between them. docs/leaderboard.md has
-// everything else.
+// block gives the average pair against its better model in words and the pairs
+// behind it as a table, with the ranked table of the main suite between them.
+// docs/leaderboard.md has everything else.
 
 export const README_FILE = 'README.md';
 export const README_START =
@@ -765,7 +765,7 @@ export function readmeBlock(model) {
   const main = model.suites.find((s) => s.suite.id === README_SUITE);
   if (!main) throw new Error(`README block: no suite ${README_SUITE}`);
   const g = main.groups[0];
-  const summary = readmeSummary(comparisonsOf(model));
+  const summary = readmeSummary(model);
   const L = [...summary.words, ''];
   L.push(`### ${main.suite.title}`, '');
   L.push(
@@ -787,38 +787,29 @@ export function readmeBlock(model) {
   return L.join('\n');
 }
 
-/** Counts over the headline comparisons (isHeadline): `words` says them in sentences, `table` as a table. */
-function readmeSummary(all) {
-  const matched = all.filter(({ c }) => isHeadline(c));
+/** The average pair in sentences (`words`) and the pairs behind it (`table`). */
+function readmeSummary(model) {
+  const h = headline(model);
+  const a = answer(h);
+  const points = (ci) => `${(ci[0] * 100).toFixed(1)} to ${(ci[1] * 100).toFixed(1)}`;
+  const percent = (ci) => ci.map((x) => ((x - 1) * 100).toFixed(0)).join(' to ');
   const words = [
-    `In ${plural(matched.length, 'comparison')} across suites, the pair and the single model both ran every task. Resolution counts require a 95% interval excluding zero, and judge counts one excluding 50%.`,
+    `**${a.verdict} ${a.text}**`,
     '',
+    `${a.basis}. 95% intervals: ${points(h.resolved.ci95)} points and ${percent(h.cost.ci95)}% ([method](analysis/README.md#the-average-pair)).`,
   ];
   const table = [
-    '### Pairs versus single models',
+    '### Pairs versus their better model',
     '',
-    '| Baseline | Comparisons | Pair resolved more / fewer | Judged comparisons | Judges prefer pair / single | Pair cost more | Cost interval above zero |',
-    '|---|---:|---:|---:|---:|---:|---:|',
+    '| Suite | Pair | Better model | Δ resolved [95%] | Δ cost per task [95%] | Judges prefer the pair [95%] |',
+    '|---|---|---|---:|---:|---:|',
+    ...headlineComparisons(model).map((c) => {
+      const s = model.suites.find((x) => x.suite.id === c.suite);
+      const of = (id) => s.entries.find((e) => e.id === id);
+      const x = comparisonCells(c);
+      return `| ${c.suite} | [${pairLabel(of(c.pair).configuration)}](${of(c.pair).dir}/README.md) | ${roleLabel(of(c.baseline).configuration.planner)} | ${x.dResolved} | ${x.dCost} | ${x.prefer} |`;
+    }),
   ];
-  const count = (list, test) => list.filter(test).length;
-  for (const role of ['planner alone', 'executor alone']) {
-    const rows = matched.map(({ c }) => c).filter((c) => c.baseline_role === role);
-    const resolved = rows.map((c) => c.resolved_rate).filter((m) => m.excludes_zero);
-    const judged = rows.map((c) => c.judged[0]).filter(Boolean);
-    const preferred = judged.map((u) => u.preference).filter((p) => p.excludes_half);
-    const higher = rows.filter((c) => c.cost_usd.diff > 0);
-    const more = count(resolved, (m) => m.diff > 0);
-    const fewer = count(resolved, (m) => m.diff < 0);
-    const forPair = count(preferred, (p) => p.pair > 0.5);
-    const forSingle = count(preferred, (p) => p.pair < 0.5);
-    const single = role.split(' ')[0];
-    words.push(
-      `- Against its ${role}, a pair resolved more tasks in ${more} of ${plural(rows.length, 'comparison')} and fewer in ${fewer}. Judges preferred the pair's patches in ${forPair} of ${plural(judged.length, 'judged comparison')} and the ${single}'s in ${forSingle}. The pair cost more in ${higher.length} of ${rows.length}.`,
-    );
-    table.push(
-      `| ${role} | ${rows.length} | ${more} / ${fewer} | ${judged.length} | ${forPair} / ${forSingle} | ${higher.length} | ${higher.filter((c) => c.cost_usd.excludes_zero).length} |`,
-    );
-  }
   return { words, table };
 }
 

@@ -22,7 +22,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-terra-luna-max`](../../../harn
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against gpt-6.1-terra high, its better model
 
 | 51 shared tasks | Pair | [Baseline](../20261223_pi_gpt-6.1-terra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -34,7 +34,7 @@ No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
 
-### Against the executor alone
+### Against gpt-6-luna max
 
 | 51 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6-luna-max/README.md) | Difference [95%] |
 |---|---:|---:|---:|

@@ -757,7 +757,7 @@
         "runs": 17,
         "entry_runs": 101
       },
-      "baseline_role": "planner alone",
+      "baseline_role": "planner",
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "claude-fable-5-2 at medium, alone, in pi",
@@ -800,7 +800,8 @@
         "shell allowlist: on for the pair's planner, never for a single model",
         "pair: only the 17 runs of ext-pi-fable-medium-opus-high, of the entry's 101",
         "baseline: only the 34 runs of base-pi-fable-medium, of the entry's 118, from outside any planned run, as the pair is"
-      ]
+      ],
+      "better_model": true
     },
     {
       "suite": "swe-rebench-hard17",
@@ -811,7 +812,7 @@
         "runs": 17,
         "entry_runs": 101
       },
-      "baseline_role": "executor alone",
+      "baseline_role": "executor",
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "claude-opus-5-5 at high, alone, in pi",
@@ -854,7 +855,8 @@
         "shell allowlist: on for the pair's planner, never for a single model",
         "pair: only the 17 runs of ext-pi-fable-medium-opus-high, of the entry's 101",
         "baseline: only the 17 runs of base-pi, of the entry's 102, from outside any planned run, as the pair is"
-      ]
+      ],
+      "better_model": false
     },
     {
       "suite": "swe-rebench-hard17",
@@ -865,7 +867,7 @@
         "runs": 84,
         "entry_runs": 101
       },
-      "baseline_role": "planner alone",
+      "baseline_role": "planner",
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "claude-fable-5-2 at medium, alone, in pi",
@@ -908,7 +910,8 @@
         "shell allowlist: on for the pair's planner, never for a single model",
         "pair: only the 84 runs of ext-pi-fable-medium-opus-high-r2, of the entry's 101",
         "baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 118, from the pair's planned run (swe-rebench-r2)"
-      ]
+      ],
+      "better_model": true
     },
     {
       "suite": "swe-rebench-hard17",
@@ -919,7 +922,7 @@
         "runs": 84,
         "entry_runs": 101
       },
-      "baseline_role": "executor alone",
+      "baseline_role": "executor",
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "claude-opus-5-5 at high, alone, in pi",
@@ -962,7 +965,8 @@
         "shell allowlist: on for the pair's planner, never for a single model",
         "pair: only the 84 runs of ext-pi-fable-medium-opus-high-r2, of the entry's 101",
         "baseline: only the 85 runs of base-pi-r2, of the entry's 102, from the pair's planned run (swe-rebench-r2)"
-      ]
+      ],
+      "better_model": false
     }
   ]
 }

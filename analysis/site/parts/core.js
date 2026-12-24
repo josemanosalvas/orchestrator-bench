@@ -276,15 +276,10 @@
   /** Whether the partial rows of a suite are hidden. */
   OB.onlyFull = (suite, state) => Boolean(state.full) && OB.canFilter(suite);
 
-  OB.ROLES = [
-    { value: 'planner', role: 'planner alone', label: 'Planner alone' },
-    { value: 'executor', role: 'executor alone', label: 'Executor alone' },
-  ];
-  /** The comparisons of a suite that have a baseline, as { c, pair, baseline, counted }, counted ones first. `vs` is 'planner', 'executor' or null for both. */
-  OB.comparisons = (suite, vs = null) => {
-    const role = OB.ROLES.find((r) => r.value === vs)?.role;
-    return suite.comparisons
-      .filter((c) => c.baseline && (!role || c.baseline_role === role))
+  /** The comparisons of a suite that have a baseline, as { c, pair, baseline, counted }, counted ones first. */
+  OB.comparisons = (suite) =>
+    suite.comparisons
+      .filter((c) => c.baseline)
       .map((c) => ({
         c,
         pair: OB.entry(suite, c.pair),
@@ -292,7 +287,8 @@
         counted: c.pair_ranked && c.baseline_ranked,
       }))
       .sort((a, b) => Number(b.counted) - Number(a.counted));
-  };
+  /** One comparison per pair: against the better of its two models, or against the only one that ran by itself. */
+  OB.betterComparisons = (suite) => OB.comparisons(suite).filter((r) => r.c.better_model !== false);
 
   /**
    * What a row can be ordered by. `short` is the name on the switch, where it is not the label. `max` is the end of the bar's track, or null for the largest value shown. `parts` splits
@@ -412,21 +408,19 @@
 
   // ---------------------------------------------------------------- store
 
-  const DEFAULTS = { suite: null, metric: null, vs: 'planner', full: false, all: false, hover: null };
-  const IN_HASH = ['suite', 'metric', 'vs', 'full', 'all'];
+  const DEFAULTS = { suite: null, metric: null, full: false, all: false, hover: null };
+  const IN_HASH = ['suite', 'metric', 'full', 'all'];
   /** The state a URL hash describes. Unknown values are dropped; a hash that is only an anchor describes none. */
   OB.parseHash = (hash, data) => {
     const p = new URLSearchParams(hash.includes('=') ? hash.replace(/^#/, '') : '');
     const known = {
       suite: data.suites.map((s) => s.id),
       metric: OB.METRICS.map((m) => m.value),
-      vs: OB.ROLES.map((r) => r.value),
     };
     const pick = (k) => (known[k].includes(p.get(k)) ? p.get(k) : DEFAULTS[k]);
     return {
       suite: pick('suite') ?? data.suites[0].id,
       metric: pick('metric'),
-      vs: pick('vs'),
       full: p.get('full') === 'true',
       all: p.get('all') === 'true',
     };

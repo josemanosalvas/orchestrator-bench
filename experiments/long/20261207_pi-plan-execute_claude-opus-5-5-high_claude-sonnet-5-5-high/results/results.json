@@ -293,7 +293,7 @@
       "suite": "long",
       "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
       "pair_arm": "ext-pi-opus-sonnet-high",
-      "baseline_role": "planner alone",
+      "baseline_role": "planner",
       "pair_ranked": true,
       "pair_coverage": "6/6",
       "wanted": "claude-opus-5-5 at high, alone, in pi",
@@ -373,13 +373,14 @@
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "judged also on 18 sets of long-vague-session/r2 (pair preferred 44.4%)"
-      ]
+      ],
+      "better_model": true
     },
     {
       "suite": "long",
       "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
       "pair_arm": "ext-pi-opus-sonnet-high",
-      "baseline_role": "executor alone",
+      "baseline_role": "executor",
       "pair_ranked": true,
       "pair_coverage": "6/6",
       "wanted": "claude-sonnet-5-5 at high, alone, in pi",
@@ -437,7 +438,8 @@
       ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model"
-      ]
+      ],
+      "better_model": false
     }
   ]
 }

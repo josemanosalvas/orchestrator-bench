@@ -1,11 +1,11 @@
 // The planner prompt study of docs/reports/2026-12-19-astra-lean-planner: three
 // pairs under the lean prompt, the default prompt and the Neon setup, each
-// against its planner alone on the same SWE-rebench tasks. Tasks solved and
+// against its planner's model by itself on the same SWE-rebench tasks. Tasks solved and
 // cost come from the published run lists, as analysis/lib/compare.mjs reads
 // them. Patch quality comes from the blind ranking in
 // records/judging/swe-rebench-settings.jsonl: the judges ranked one patch per
 // setting on the tasks every setting of a pair solved, and gave no scores.
-// analysis/README.md ("Planner prompts against the planner alone") states the
+// analysis/README.md ("Planner prompt study") states the
 // definitions in words. These runs are exploratory and outside the leaderboard.
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
@@ -17,7 +17,7 @@ export const REPORT = 'docs/reports/2026-12-19-astra-lean-planner';
 export const REPORT_FILE = `${REPORT}/README.md`;
 export const COUNCIL = 'swe-rebench-settings';
 export const COUNCIL_FILE = `records/judging/${COUNCIL}.jsonl`;
-/** The panel's name for a pair's planner alone. */
+/** The panel's name for the model of a pair's planner by itself. */
 export const ALONE = 'solo';
 
 const CLAUDE = `${REPORT}/runs-claude.csv`;
@@ -26,7 +26,7 @@ const PILOT = 'docs/reports/2026-12-13-astra-pilot/runs.csv';
 const RECORDS = 'records/swe-rebench/results.jsonl';
 
 /**
- * Each pair: `id` is the prefix of its sets in the panel, `alone` the filter of its planner alone and `settings`
+ * Each pair: `id` is the prefix of its sets in the panel, `alone` the filter of its planner's model by itself and `settings`
  * the filter of each planner prompt, with the files that hold both sides. Filters are those of compare-settings.mjs.
  */
 export const PAIRS = [
@@ -117,7 +117,7 @@ export function rankedAbove(judgements, a, b, label) {
 }
 
 /**
- * The study: for each pair and prompt, the pair against its planner alone on tasks solved, cost and judge
+ * The study: for each pair and prompt, the pair against its planner's model by itself on tasks solved, cost and judge
  * preference, and for each two prompts of a pair the judge preference between them.
  */
 export function promptStudy(root = BENCH_ROOT) {
@@ -220,7 +220,7 @@ const inline = (s) => (s === 'neon' ? SETTING_NAMES[s] : SETTING_NAMES[s].toLowe
 const table = (head, align, rows) =>
   [`| ${head.join(' | ')} |`, `|${align.join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
 
-/** Each pair under each prompt against its planner alone: tasks solved and cost. Bold: the interval of the cost change excludes zero. */
+/** Each pair under each prompt against its planner's model by itself: tasks solved and cost. Bold: the interval of the cost change excludes zero. */
 export function costTable(study) {
   const rows = study.pairs.flatMap((g) =>
     g.settings.map((s) => [

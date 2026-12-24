@@ -8,7 +8,7 @@ Judges score patches from resolved runs without seeing model names or which agen
 | `noref/` | `swebench-pro-hard51-noref` | the same sets as `hard51/`, with the reference fix removed | no | 1 (order 1) | opus, sol |
 | `reb/` | `swe-rebench` | base-pi, ext-pi, base-pi-sonnet on the 18 tasks all three resolved | no | 2 | opus, neon |
 | `screen/` | `swebench-pro-thinking-screen` | the thinking-level arms, plus two HARD-51 anchors (rep 1), on 15 tasks | no | 2 | opus, neon |
-| `settings/` | `swe-rebench-settings` | per pair, its planner alone and the pair under the lean prompt, the default prompt and the Neon setup, on the tasks all of them resolved: 13 with Opus → Sonnet, 16 with Fable → Sonnet, 9 with Astra → Sol (no Neon setup) | no | 2 | astra, opus, neon |
+| `settings/` | `swe-rebench-settings` | per pair, its planner's model by itself and the pair under the lean prompt, the default prompt and the Neon setup, on the tasks all of them resolved: 13 with Opus → Sonnet, 16 with Fable → Sonnet, 9 with Astra → Sol (no Neon setup) | no | 2 | astra, opus, neon |
 | `long/` | `long-vague-session`, rounds r1–r4 | r1: long tasks; r2: long tasks against the T3 skill and Claude Code; r3: vague requests; r4: scripted sessions | no | 1 | opus, sol (r1, r3), neon (r2–r4) |
 
 ## Judges
@@ -53,6 +53,6 @@ Use a clean working directory for `key/`, `sets/` and `stage/`. Configure paths 
 
 1. Build sets with `build_sets.py`. Long rounds use `long/build.py` and `long/build_session_sets.py`.
 2. Start the panel's `run_full.py`, `settings/run.py` or `long/run.py <round>`. All skip finished judgements.
-3. Use `noref/compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judge-preference). The published `settings/` judgements need no private file: see the [study command](../README.md#planner-prompts-against-the-planner-alone).
+3. Use `noref/compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judge-preference). The published `settings/` judgements need no private file: see the [study command](../README.md#planner-prompt-study).
 
 `collect.py`, `verdict.py` and `inline.py` in this directory are shared by `hard51/`, `noref/`, `reb/` and `screen/`. `hard51/stage.py <round> <sets>` writes one file per set, order and judge under `stage/` and lists them in `key/<round>.json`. `collect.py <round>` and `verdict.py <round>` read the entries of that list that have a `childThreadId`, the judge's T3 thread. No script here sets it.

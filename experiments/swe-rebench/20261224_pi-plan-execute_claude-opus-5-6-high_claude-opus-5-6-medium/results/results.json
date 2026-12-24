@@ -219,7 +219,7 @@
       "suite": "swe-rebench",
       "pair": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-medium",
       "pair_arm": "ext-pi-opus56-high-opus56-medium-g",
-      "baseline_role": "planner alone",
+      "baseline_role": "planner",
       "pair_ranked": false,
       "pair_coverage": "8/44",
       "wanted": "claude-opus-5-6 at high, alone, in pi",
@@ -261,13 +261,14 @@
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "baseline: only the 8 runs of base-pi-opus56-high-g, of the entry's 228, from the pair's planned run (swe-rebench-opus56-grid)"
-      ]
+      ],
+      "better_model": true
     },
     {
       "suite": "swe-rebench",
       "pair": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-medium",
       "pair_arm": "ext-pi-opus56-high-opus56-medium-g",
-      "baseline_role": "executor alone",
+      "baseline_role": "executor",
       "pair_ranked": false,
       "pair_coverage": "8/44",
       "wanted": "claude-opus-5-6 at medium, alone, in pi",
@@ -303,7 +304,8 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model"
-      ]
+      ],
+      "better_model": false
     }
   ]
 }

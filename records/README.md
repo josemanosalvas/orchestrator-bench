@@ -186,7 +186,7 @@ Each [panel](../analysis/judging/README.md) writes one row per set, order and ju
 | `long-vague-session` (rounds r1–r4) | 60 | 1 | opus, sol, neon | no | 138 (84) |
 | `swe-rebench-settings` | 38 | 2 | astra, opus, neon | no | 228 (228) |
 
-In `swe-rebench-settings` the judges ranked the patches and gave no scores, so `rubric.criteria` is empty and every `scores` is `null`. A candidate's `arm` is its setting: `lean`, `default`, `neon`, or `solo` for the planner alone. The set id starts with the pair: `opus`, `fable` or `astra`. Most of its `run_id` values are not in `records/`: they are in the [run lists](../docs/reports/2026-12-19-astra-lean-planner/README.md#method) of the report that describes these exploratory runs.
+In `swe-rebench-settings` the judges ranked the patches and gave no scores, so `rubric.criteria` is empty and every `scores` is `null`. A candidate's `arm` is its setting: `lean`, `default`, `neon`, or `solo` for the planner's model by itself. The set id starts with the pair: `opus`, `fable` or `astra`. Most of its `run_id` values are not in `records/`: they are in the [run lists](../docs/reports/2026-12-19-astra-lean-planner/README.md#method) of the report that describes these exploratory runs.
 
 Fields of `orchestrator-bench/judgement@1`:
 

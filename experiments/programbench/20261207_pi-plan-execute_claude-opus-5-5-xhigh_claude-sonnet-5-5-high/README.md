@@ -22,7 +22,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-xhigh-sonnet-high`](../..
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against claude-opus-5-5 xhigh, its better model
 
 | 3 shared tasks | Pair | [Baseline](../20261207_pi_claude-opus-5-5-xhigh/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -32,7 +32,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 No shared judged sets.
 
-### Against the executor alone
+### Against claude-sonnet-5-5 high
 
 | 3 shared tasks | Pair | [Baseline](../20261207_pi_claude-sonnet-5-5-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|

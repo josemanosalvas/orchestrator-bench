@@ -23,7 +23,6 @@ import {
   promptStudy,
   rankedAbove,
 } from '../lib/prompt-study.mjs';
-import { sitePromptStudy } from '../lib/site.mjs';
 
 const study = promptStudy();
 const read = (rel) => readFileSync(join(BENCH_ROOT, rel), 'utf8');
@@ -52,7 +51,7 @@ test('the report shows the tables the command prints', () => {
   );
 });
 
-test('every pair has its prompts against the planner alone, on the tasks both ran', () => {
+test('every pair has its prompts against its planner model by itself, on the tasks both ran', () => {
   assert.deepEqual(
     study.pairs.map((g) => [g.id, g.settings.map((s) => s.setting)]),
     [
@@ -87,7 +86,7 @@ test('every pair has its prompts against the planner alone, on the tasks both ra
   for (const g of study.pairs)
     assert.ok(
       setting(g.id, 'lean').cost_change.ci95[1] < 0,
-      `${g.id}: the lean prompt costs less than the planner alone`,
+      `${g.id}: the lean prompt costs less than its planner's model`,
     );
   assert.ok(setting('opus', 'default').cost_change.ci95[0] > 0 && setting('astra', 'default').cost_change.ci95[1] < 0);
   for (const g of study.pairs)
@@ -176,24 +175,5 @@ test('every judged patch belongs to a published run of its pair and setting', ()
       assert.ok(known.has(c.run_id), `${j.id}: ${c.run_id} is in no run list`);
       assert.equal(c.scores, null);
     }
-  }
-});
-
-test("the results page shows the lean prompt of each pair with the study's figures", () => {
-  const site = sitePromptStudy(study);
-  assert.equal(site.report, REPORT_FILE);
-  assert.equal(site.comparisons.length, study.pairs.length);
-  for (const [k, c] of site.comparisons.entries()) {
-    const g = study.pairs[k];
-    const s = setting(g.id, 'lean');
-    assert.deepEqual([c.pair, c.baseline, c.common_tasks], [g.pair, g.single, s.tasks]);
-    assert.equal(c.resolved_rate.excludes_zero, s.resolved_rate.excludes_zero);
-    assert.equal(c.cost_usd.excludes_zero, s.cost_usd.excludes_zero);
-    assert.ok(Math.abs(c.cost_usd.diff - s.cost_usd.diff) < 1e-4);
-    assert.deepEqual(
-      [c.judged[0].tasks, c.judged[0].preference.excludes_half],
-      [s.judged.tasks, s.judged.excludes_half],
-    );
-    assert.ok(Math.abs(c.judged[0].preference.pair - s.judged.share) < 1e-4);
   }
 });

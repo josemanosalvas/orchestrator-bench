@@ -356,7 +356,7 @@
       "suite": "swe-rebench-hard17",
       "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
       "pair_arm": "ext-pi",
-      "baseline_role": "planner alone",
+      "baseline_role": "planner",
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "claude-opus-5-5 at high, alone, in pi",
@@ -398,20 +398,22 @@
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "baseline: only the 17 runs of base-pi, of the entry's 102, from outside any planned run, as the pair is"
-      ]
+      ],
+      "better_model": null
     },
     {
       "suite": "swe-rebench-hard17",
       "pair": "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
       "pair_arm": "ext-pi",
-      "baseline_role": "executor alone",
+      "baseline_role": "executor",
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "claude-sonnet-5-5 at medium, alone, in pi",
       "baseline": null,
       "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in pi ran in this suite",
       "near_matches_not_used": [],
-      "notes": []
+      "notes": [],
+      "better_model": null
     }
   ]
 }

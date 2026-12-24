@@ -24,7 +24,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against claude-opus-5-5 high, its better model
 
 | 51 shared tasks | Pair | [Baseline](../20261206_pi_claude-opus-5-5-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -37,7 +37,7 @@ Judges prefer the pair in 23.5% [13.6, 34.1] of judgements (44 sets, swebench-pr
 - shell allowlist: on for the pair's planner, never for a single model
 - judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 21.6%), 15 sets of swebench-pro-thinking-screen (pair preferred 13.3%)
 
-### Against the executor alone
+### Against claude-sonnet-5-5 medium
 
 | 51 shared tasks | Pair | [Baseline](../20261206_pi_claude-sonnet-5-5-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|

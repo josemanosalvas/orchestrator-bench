@@ -23,7 +23,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-medium-opus-high-r2`](..
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against claude-fable-5-2 medium, its better model
 
 | 44 shared tasks | Pair | [Baseline](../20261210_pi_claude-fable-5-2-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -35,7 +35,7 @@ No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
 
-### Against the executor alone
+### Against claude-opus-5-5 high
 
 | 44 shared tasks | Pair | [Baseline](../20261210_pi_claude-opus-5-5-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|

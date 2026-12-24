@@ -1,5 +1,5 @@
 """Blind sets for the settings panel: per pair, the tasks every candidate resolved, one patch per candidate.
-Candidates are the pair with the lean prompt, the default prompt and the Neon setup, and its planner alone.
+Candidates are the pair with the lean prompt, the default prompt and the Neon setup, and its planner's model by itself.
 No reference fix. Two seeded orders, neutral labels. The key goes to key/, never into a set.
 Usage: build_sets.py [group ...]   (opus, fable, astra; default all). Run from a work directory."""
 

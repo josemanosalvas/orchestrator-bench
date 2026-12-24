@@ -15,5 +15,4 @@
 .suite-line{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0 24px}
 .suite-line .switch{margin-top:16px}
 @media print{.suite-line{display:block}}
-#leaderboard{padding-top:36px}
-@media (max-width:640px){.seg-tabs{gap:20px;margin-inline:-16px;padding-inline:16px}#leaderboard{padding-top:32px}}
+@media (max-width:640px){.seg-tabs{gap:20px;margin-inline:-16px;padding-inline:16px}#done{padding-top:32px}}

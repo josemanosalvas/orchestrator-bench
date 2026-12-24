@@ -20,25 +20,13 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus56-xhigh-opus56-xhigh-g`](
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against claude-opus-5-6 xhigh, its better model
 
 | 7 shared tasks | Pair | [Baseline](../20261224_pi_claude-opus-5-6-xhigh/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 7 | 7 | — |
 | Resolved | 57.1% | 71.4% | −14.3 pts [-42.9, 0.0] |
 | Mean cost per task | $1.134 | $1.159 | −$0.025 [-0.334, 0.222] |
-
-No shared judged sets.
-
-- shell allowlist: on for the pair's planner, never for a single model
-
-### Against the executor alone
-
-| 7 shared tasks | Pair | [Baseline](../20261224_pi_claude-opus-5-6-xhigh/README.md) | Difference [95%] |
-|---|---:|---:|---:|
-| Trials | 7 | 7 | — |
-| Resolved | 57.1% | 71.4% | −14.3 pts [-42.9, 0.0] |
-| Mean cost per task | $1.134 | $1.159 | −$0.025 [-0.331, 0.216] |
 
 No shared judged sets.
 

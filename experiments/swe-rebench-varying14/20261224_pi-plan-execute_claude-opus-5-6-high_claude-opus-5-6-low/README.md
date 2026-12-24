@@ -21,7 +21,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus56-high-opus56-low-g`](../
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against claude-opus-5-6 high, its better model
 
 | 3 shared tasks | Pair | [Baseline](../20261224_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -34,7 +34,7 @@ No shared judged sets.
 - shell allowlist: on for the pair's planner, never for a single model
 - baseline: only the 4 runs of base-pi-opus56-high-g, of the entry's 74, from the pair's planned run (swe-rebench-opus56-grid)
 
-### Against the executor alone
+### Against claude-opus-5-6 low
 
 | 3 shared tasks | Pair | [Baseline](../20261224_pi_claude-opus-5-6-low/README.md) | Difference [95%] |
 |---|---:|---:|---:|
