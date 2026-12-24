@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Removed the five arms of the review test from the [SWE arms](harness/swebench/arms.json). The test has ended ([pi-orchestrator-mode#10](https://github.com/josemanosalvas/pi-orchestrator-mode/issues/10)) and none of its runs is published. No published number changes.
 - The README and the [results page](site/index.html) answer in one sentence: [on average](analysis/README.md#the-average-pair), a pair solves 3 points fewer tasks than its better model by itself, and costs 14% more. The counts and the lean prompt row are gone from the page.
 - The results page compares each pair with its better model only. It adds the [estimated cost to get a task done](analysis/README.md#cost-to-get-a-task-done) and a radar of one pair's strengths.
 - [leaderboard.json](experiments/leaderboard.json) adds `headline`, and `better_model` on each comparison. `baseline_role` is now `planner`, `executor` or `both`. A pair of one model with itself has one comparison, not two.
