@@ -20,6 +20,7 @@
 
 ## Studies
 
+- [Antigravity's orchestrator against Gemini 4 Neon alone](reports/2026-12-25-antigravity-orchestrator/README.md)
 - [Five OpenAI-only configurations on all of HARD-51](reports/2026-12-24-openai-hard51/README.md)
 - [Reasoning effort in Opus 5.6 pairs: stopped early](reports/2026-12-24-opus-5-6-effort-grid/README.md)
 - [Opus 5.6 against Opus 5.5 on SWE-rebench](reports/2026-12-22-opus-5-6/README.md)

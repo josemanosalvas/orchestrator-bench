@@ -92,10 +92,10 @@ test('SWE-bench Pro: hard51 agrees with tasks/sets/hard-51.json; SWE-rebench and
   const reb = readJsonl(join(BENCH_ROOT, 'records/swe-rebench/results.jsonl'), { strict: true });
   assert.ok(reb.every((r) => r.benchmark.name === 'swe-rebench'));
   // The runner writes the right label itself since the harness fix that preceded the Opus 5.6 runs.
-  const labelled = (r) => /^workspaces\/opus56(-grid)?\/reb-results\.jsonl$/.test(r.provenance.source);
+  const labelled = (r) => /^workspaces\/(opus56(-grid)?|agy-varying14)\/reb-results(-quota)?\.jsonl$/.test(r.provenance.source);
   assert.ok(
     reb.every((r) =>
-      labelled(r) ? !r.provenance.original : r.provenance.original?.benchmark?.name === 'swebench-pro-v2',
+      labelled(r) ? !r.provenance.original?.benchmark : r.provenance.original?.benchmark?.name === 'swebench-pro-v2',
     ),
   );
   assert.ok(sbp.every((r) => r.benchmark.name === 'swebench-pro-v2' && !r.provenance.original));

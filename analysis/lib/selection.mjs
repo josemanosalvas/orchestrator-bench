@@ -365,7 +365,11 @@ export const EXCLUDED = [
   {
     id: 'antigravity',
     title: 'Antigravity',
-    records: ['records/fixtures/2026-11-29/results.jsonl', 'records/swebench-pro/results.jsonl'],
+    records: [
+      'records/fixtures/2026-11-29/results.jsonl',
+      'records/swebench-pro/results.jsonl',
+      'records/swe-rebench/results.jsonl',
+    ],
     include: (r) => programOf(r) === 'antigravity',
     reason: 'Ran in Antigravity, not Pi.',
   },

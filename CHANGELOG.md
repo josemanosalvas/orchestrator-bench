@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- [Antigravity's orchestrator against Gemini 4 Neon alone](docs/reports/2026-12-25-antigravity-orchestrator/README.md) on 14 SWE-rebench tasks: it cost 36% more, with no sign that it solved more. The 33 runs are in the records and stay off the leaderboard.
+- The publisher (1.8.0) reads those runs and marks the five that Antigravity's quota cut off as void.
 - Registered the plan of [issue #56](https://github.com/josemanosalvas/orchestrator-bench/issues/56): Opus 5.6 planning for Haiku 5.5, and Haiku 5.5 alone, five trials on SWE-rebench. No published number changes.
 - Search can reveal hidden matches. Copy a head-to-head link to share both configurations and the task filter.
 - Search the [leaderboard](site/index.html), export visible rows as CSV and compare two configurations on shared tasks. The page highlights the top solve rate, lowest cost and fastest median time.
