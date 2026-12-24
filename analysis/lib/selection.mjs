@@ -203,6 +203,18 @@ export const PLANNED_RUNS = [
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/51',
     description: 'Fable 5.2 (medium) planning with Opus 5.6 (high) executing, 5 trials on each of the 44 tasks',
   },
+  {
+    id: 'swe-rebench-opus56-haiku55',
+    suite: 'swe-rebench',
+    arms: ['ext-pi-opus56-high-haiku55-medium', 'base-pi-haiku55-medium'],
+    // Issue #56 compares the pair with the Opus runs of #26; Haiku alone runs in the plan itself.
+    baselines: { planner: 'base-pi-opus56-high' },
+    trials: 5,
+    fixedAt: '2026-12-24T22:00:06Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/56',
+    description:
+      'Opus 5.6 (high) planning with Haiku 5.5 (medium) executing, and Haiku 5.5 (medium) alone, 5 trials on each of the 44 tasks',
+  },
 ];
 /** The planned run an arm belongs to, or null. */
 export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;

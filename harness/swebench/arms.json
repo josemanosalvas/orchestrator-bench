@@ -992,6 +992,50 @@
       "note": "Fable 5.2 medium plans, Opus 5.6 high executes, prompt version 3 (extension 37b14ef, whose default prompts are those of c8260c5). Arm of the 5-trial SWE-rebench run of issue #51 (josemanosalvas/orchestrator-bench)."
     },
     {
+      "id": "ext-pi-opus56-high-haiku55-medium",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-haiku-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "medium",
+      "note": "Opus 5.6 high plans, Haiku 5.5 medium executes, prompt version 3 (extension 37b14ef, whose default prompts are those of c8260c5). Arm of the 5-trial SWE-rebench run of issue #56 (josemanosalvas/orchestrator-bench)."
+    },
+    {
+      "id": "base-pi-haiku55-medium",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-haiku-5-5"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Haiku 5.5 as the only model, at medium reasoning.",
+      "plannerThinking": "medium",
+      "note": "Arm of the 5-trial SWE-rebench run of issue #56 (josemanosalvas/orchestrator-bench)."
+    },
+    {
       "id": "ext-pi-opus56-low-sonnet56-low-g",
       "harness": "pi",
       "protocol": true,
