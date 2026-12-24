@@ -54,7 +54,7 @@ import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.6.0';
+export const SCRIPT_VERSION = '1.7.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -237,6 +237,15 @@ export const RUN_SOURCES = [
     machine: 'A',
     dir: 'late',
     path: 'opus56/reb-results.jsonl',
+    out: 'records/swe-rebench/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'],
+  },
+  {
+    suite: 'swe-rebench',
+    machine: 'A',
+    dir: 'late',
+    path: 'opus56-grid/reb-results.jsonl',
     out: 'records/swe-rebench/results.jsonl',
     schema: SBP_RESULT,
     transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'],

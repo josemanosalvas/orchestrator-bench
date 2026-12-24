@@ -74,6 +74,10 @@ function rawRecords() {
       ...x,
       run_id: 'sbp-reb-x-base-pi-opus56-high-r1',
     })),
+    grid: [first('records/swe-rebench/results.jsonl')].map((x) => ({
+      ...x,
+      run_id: 'sbp-reb-x-base-pi-opus56-high-g-r1',
+    })),
     openai: [{ ...structuredClone(pi), run_id: 'sbp-h51-x-base-pi-luna-max-r1' }],
     openaiRedo: [{ ...structuredClone(pi), run_id: 'sbp-h51-x-base-pi-luna-max-r2', rep: 2 }],
   };
@@ -215,6 +219,8 @@ function archive({ extraSbp = [] } = {}) {
   w(join(root, 'raw', 'm4', 'workspaces', 'hard17', 'reb-results.jsonl'), r.late);
   mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'opus56'));
   w(join(root, 'raw', 'm4', 'workspaces', 'opus56', 'reb-results.jsonl'), r.opus56);
+  mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'opus56-grid'));
+  w(join(root, 'raw', 'm4', 'workspaces', 'opus56-grid', 'reb-results.jsonl'), r.grid);
   const lateB = join(root, 'raw', 'm5', 'workspaces', 'hard51-openai');
   mkdirSync(lateB, { recursive: true });
   w(join(lateB, 'sbp-results.jsonl'), r.openai);
@@ -390,6 +396,7 @@ test('a suite with several sources: rows of A, C and the later runs of A in one 
         ['C', 'workspaces/reb-results.jsonl', 1],
         ['A', 'workspaces/hard17/reb-results.jsonl', 1],
         ['A', 'workspaces/opus56/reb-results.jsonl', 1],
+        ['A', 'workspaces/opus56-grid/reb-results.jsonl', 1],
       ],
     );
     const man = JSON.parse(files.get(out.replace('.jsonl', '.manifest.json')));
@@ -401,17 +408,18 @@ test('a suite with several sources: rows of A, C and the later runs of A in one 
         ['C', 1, src('m3')],
         ['A', 1, src('m4', 'hard17')],
         ['A', 1, src('m4', 'opus56')],
+        ['A', 1, src('m4', 'opus56-grid')],
       ],
     );
-    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [4, 4, 4]);
+    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [5, 5, 5]);
     assert.equal(
       Object.values(man.counts.by_status).reduce((a, b) => a + b, 0),
-      4,
+      5,
     );
     assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-3), [
       ['relabel-swe-rebench', 3],
       ['price-from-pi', 1],
-      ['add-provenance', 4],
+      ['add-provenance', 5],
     ]);
     const { usage, provenance } = recs[2];
     assert.ok(

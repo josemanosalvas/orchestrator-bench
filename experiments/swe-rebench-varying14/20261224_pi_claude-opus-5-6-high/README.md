@@ -1,0 +1,20 @@
+# SWE-rebench, post-hoc varying subset (14 tasks): claude-opus-5-6 high
+
+Pi, plan-execute extension loaded with its loop off · [`base-pi-opus56-high`](../../../harness/swebench/arms.json), [`base-pi-opus56-high-g`](../../../harness/swebench/arms.json) · single
+
+## Results
+
+- Coverage: 14/14 tasks, 5 to 6 trials (median 5) per task.
+- Resolved: 35 of 74 runs, 47.3% [23.7, 71.4] (95% interval).
+- Task average: 47.9% [24.3, 72.6].
+- Mean cost per run: $0.657.
+- Time per run: median 183.2 s, mean 593.1 s.
+- Leaderboard: unranked (task set A). Compare only within this task set.
+
+## Limitations
+
+- Pools 2 batches on different extension commits: 70 of base-pi-opus56-high (machine A); 4 of base-pi-opus56-high-g (machine A).
+- No judge scores.
+- On a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count.
+
+[Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

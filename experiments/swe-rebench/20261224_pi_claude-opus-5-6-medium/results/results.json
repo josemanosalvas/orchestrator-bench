@@ -1,0 +1,203 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench",
+  "entry": "20261224_pi_claude-opus-5-6-medium",
+  "configuration": "base-pi-opus56-medium-g",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 7,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 44,
+  "task_set": "swe-rebench",
+  "submitted_instances": 7,
+  "completed_instances": 7,
+  "submitted_runs": 7,
+  "completed_runs": 7,
+  "resolved_runs": 4,
+  "unresolved_runs": 3,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_aallan__vera-662_interface",
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_astronomy-commons__lsdb-1349",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_celestoai__smolvm-172",
+    "instance_copier-org__copier-2646",
+    "instance_schemathesis__schemathesis-3778"
+  ],
+  "completed_instance_ids": [
+    "instance_aallan__vera-662_interface",
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_astronomy-commons__lsdb-1349",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_celestoai__smolvm-172",
+    "instance_copier-org__copier-2646",
+    "instance_schemathesis__schemathesis-3778"
+  ],
+  "submitted_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-base-pi-opus56-medium-g-r1",
+    "sbp-reb-copier-2646-base-pi-opus56-medium-g-r1",
+    "sbp-reb-lsdb-1349-base-pi-opus56-medium-g-r1",
+    "sbp-reb-qwenpaw-3278-base-pi-opus56-medium-g-r1",
+    "sbp-reb-schemathesis-3778-base-pi-opus56-medium-g-r1",
+    "sbp-reb-smolvm-172-base-pi-opus56-medium-g-r1",
+    "sbp-reb-vera-662-base-pi-opus56-medium-g-r1"
+  ],
+  "completed_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-base-pi-opus56-medium-g-r1",
+    "sbp-reb-copier-2646-base-pi-opus56-medium-g-r1",
+    "sbp-reb-lsdb-1349-base-pi-opus56-medium-g-r1",
+    "sbp-reb-qwenpaw-3278-base-pi-opus56-medium-g-r1",
+    "sbp-reb-schemathesis-3778-base-pi-opus56-medium-g-r1",
+    "sbp-reb-smolvm-172-base-pi-opus56-medium-g-r1",
+    "sbp-reb-vera-662-base-pi-opus56-medium-g-r1"
+  ],
+  "resolved_ids": [
+    "sbp-reb-copier-2646-base-pi-opus56-medium-g-r1",
+    "sbp-reb-lsdb-1349-base-pi-opus56-medium-g-r1",
+    "sbp-reb-schemathesis-3778-base-pi-opus56-medium-g-r1",
+    "sbp-reb-vera-662-base-pi-opus56-medium-g-r1"
+  ],
+  "unresolved_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-base-pi-opus56-medium-g-r1",
+    "sbp-reb-qwenpaw-3278-base-pi-opus56-medium-g-r1",
+    "sbp-reb-smolvm-172-base-pi-opus56-medium-g-r1"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
+  "per_task": {
+    "instance_aallan__vera-662_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-vera-662-base-pi-opus56-medium-g-r1"
+      ]
+    },
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-qwenpaw-3278-base-pi-opus56-medium-g-r1"
+      ]
+    },
+    "instance_astronomy-commons__lsdb-1349": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-lsdb-1349-base-pi-opus56-medium-g-r1"
+      ]
+    },
+    "instance_azure-samples__azure-search-openai-demo-3025": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-azure-search-openai-demo-3025-base-pi-opus56-medium-g-r1"
+      ]
+    },
+    "instance_celestoai__smolvm-172": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-smolvm-172-base-pi-opus56-medium-g-r1"
+      ]
+    },
+    "instance_copier-org__copier-2646": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-copier-2646-base-pi-opus56-medium-g-r1"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3778": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-schemathesis-3778-base-pi-opus56-medium-g-r1"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 7,
+    "runs": 7,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 4,
+    "resolved_rate_runs": {
+      "value": 0.5714,
+      "ci95": [
+        0.2505,
+        0.8418
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.5714,
+      "ci95": [
+        0.2505,
+        0.8418
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.4676,
+      "median_per_run": 0.5323,
+      "total": 3.27,
+      "runs_with_cost": 7,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 7
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 300.9,
+      "mean": 657.6
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "7 tasks (fewer than 20)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    }
+  ]
+}

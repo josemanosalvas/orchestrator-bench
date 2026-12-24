@@ -99,18 +99,22 @@
   };
   /**
    * A task set's domain for an axis: set by the full-coverage pairs, so a pair that ran a few tasks does not rescale the
-   * others. Only where such a pair's dot would stand on the arrow that ends its own interval is the axis one step longer.
+   * others. Only where such a pair's dot would stand on the arrow that ends its own interval is the axis one step longer,
+   * and only if fewer dots stand so then.
    */
   OB.compareScale = (axis, group) => {
     const [lo, hi] = OB.compareDomain(axis, group.rows.some((r) => axis.of(r.c)) ? group.rows : group.more);
     if (axis.domain || hi === axis.cap) return [lo, hi];
-    const covers = group.more
-      .map((r) => axis.of(r.c))
-      .some(
-        (m) =>
-          m?.ci && Math.abs(m.est) <= hi && ((m.est > 0.9 * hi && m.ci[1] > hi) || (m.est < 0.9 * lo && m.ci[0] < lo)),
-      );
-    const end = covers ? Math.min(axis.cap, OB.roundUp(hi * 1.01)) : hi;
+    const marks = group.more.map((r) => axis.of(r.c)),
+      covered = (end) =>
+        marks.filter(
+          (m) =>
+            m?.ci &&
+            Math.abs(m.est) <= end &&
+            ((m.est > 0.9 * end && m.ci[1] > end) || (m.est < -0.9 * end && m.ci[0] < -end)),
+        ).length;
+    const next = Math.min(axis.cap, OB.roundUp(hi * 1.01)),
+      end = covered(next) < covered(hi) ? next : hi;
     return [-end, end];
   };
   /**
