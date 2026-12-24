@@ -5,6 +5,7 @@
 - HARD-51 ranks nine configurations, up from four. The [224 runs of issue #41](docs/reports/2026-12-24-openai-hard51/README.md) complete Luna, Terra and Sol alone, Sol → Luna and Terra → Luna. The headline has 12 comparisons with the planner alone, up from 10, and 11 with the executor alone, up from 8.
 - The publisher (1.6.0) reads later runs of machine B.
 - The notes on the [results page](site/index.html), the [leaderboard](docs/leaderboard.md) and the entry pages are shorter. No published number changes.
+- The reasoning-effort grid of [issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) runs one trial, cut from two before any score was read.
 
 ## [0.3.0] - 2026-12-23
 
