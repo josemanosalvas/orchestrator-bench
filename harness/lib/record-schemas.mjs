@@ -359,7 +359,7 @@ export const PROVENANCE = {
     occurrences: 'pos',
     transformations: { arr: 'str' },
   },
-  opt: { original: { obj: {}, opt: { benchmark: { obj: { name: 'str', commit: ['sha1', 'null'] } } } } },
+  opt: { original: { obj: {}, opt: { benchmark: { obj: { name: 'str', commit: ['sha1', 'null'] } }, void: 'null' } } },
 };
 
 // --- record schemas ---------------------------------------------------------

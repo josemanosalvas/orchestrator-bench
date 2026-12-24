@@ -1,8 +1,8 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
   "output": "records/swe-rebench/results.jsonl",
-  "output_sha256": "715c06fbe4de765f2b500ded6f691d552ee4651db4a986f51bea3ea40a0091b3",
-  "output_bytes": 9138156,
+  "output_sha256": "eb3ba475e263cd92d4e8da65e5bf325a17255bd8ea79d4f51905490638b32e7d",
+  "output_bytes": 9239306,
   "sources": [
     {
       "machine": "A",
@@ -38,19 +38,33 @@
       "sha256": "6f9c4f05148dfc76f85e89b2c1119ac0fd5b0f7b2ea4458ed0a660146bb8f504",
       "bytes": 2105666,
       "rows": 328
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/agy-varying14/reb-results.jsonl",
+      "sha256": "162676121fb0d68b1f867a75560a22474bb42e50b93f75fc713d554d85421254",
+      "bytes": 80236,
+      "rows": 28
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/agy-varying14/reb-results-quota.jsonl",
+      "sha256": "cc0c2104c0b3f84295ff458e84ab1566794452670edf2f2443d0a8c5c6f160be",
+      "bytes": 13275,
+      "rows": 5
     }
   ],
-  "rows_in": 1699,
-  "rows_out": 1699,
+  "rows_in": 1732,
+  "rows_out": 1732,
   "script": {
     "path": "harness/scripts/publish-records.mjs",
-    "version": "1.7.0"
+    "version": "1.8.0"
   },
   "transformations": [
     {
       "name": "drop-runner-thread",
       "rule": "Delete runner.thread: a 12-hex-character sha256 prefix of the T3 thread id (T3-harness runs only). Anyone holding a thread id could confirm which cell it ran; nothing uses it.",
-      "rows": 0
+      "rows": 33
     },
     {
       "name": "drop-prompt-cwd-hash",
@@ -68,18 +82,23 @@
       "rows": 41
     },
     {
+      "name": "void-quota-runs",
+      "rule": "In rows of agy-varying14/reb-results-quota.jsonl, set void to \"ended on a provider limit\". Each of these Antigravity runs failed with its quota error and left no patch. The runner reads that ending from Pi sessions only, so it wrote null. The original value is kept in provenance.original.void.",
+      "rows": 5
+    },
+    {
       "name": "add-provenance",
       "rule": "Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.",
-      "rows": 1699
+      "rows": 1732
     }
   ],
   "counts": {
-    "run_ids": 1546,
+    "run_ids": 1579,
     "run_ids_with_several_rows": 153,
     "by_status": {
-      "resolved": 854,
-      "unresolved": 836,
-      "void: ended on a provider limit": 9
+      "resolved": 867,
+      "unresolved": 851,
+      "void: ended on a provider limit": 14
     }
   }
 }

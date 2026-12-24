@@ -20964,11 +20964,12 @@
       "title": "Antigravity",
       "records": [
         "records/fixtures/2026-11-29/results.jsonl",
-        "records/swebench-pro/results.jsonl"
+        "records/swebench-pro/results.jsonl",
+        "records/swe-rebench/results.jsonl"
       ],
-      "rows": 29,
-      "run_ids": 28,
-      "tasks": 14,
+      "rows": 62,
+      "run_ids": 61,
+      "tasks": 28,
       "arms": [
         "ref-agy",
         "ref-agy-high",

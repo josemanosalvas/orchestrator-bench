@@ -18,7 +18,7 @@
 // machine B is the one whose workspaces/ holds h2h/results-h2h.jsonl; machine C,
 // a contributor's, is the one whose only result file is reb-results.jsonl. A
 // directory with hard17/reb-results.jsonl holds later runs and judging of machine A,
-// one folder per batch (hard17/, opus56/). A directory with hard51-openai/sbp-results.jsonl
+// one folder per batch (hard17/, opus56/, opus56-grid/, agy-varying14/). A directory with hard51-openai/sbp-results.jsonl
 // holds later runs of machine B.
 //
 // What it writes (records/README.md describes every field and transformation):
@@ -54,7 +54,7 @@ import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.7.0';
+export const SCRIPT_VERSION = '1.8.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -77,6 +77,8 @@ const B_FILE = join('h2h', 'results-h2h.jsonl');
 const C_FILE = 'reb-results.jsonl';
 const LATE_FILE = join('hard17', 'reb-results.jsonl');
 const LATE_B_FILE = join('hard51-openai', 'sbp-results.jsonl');
+/** Antigravity runs that its quota cut off, kept apart from the graded ones when they were made. */
+const QUOTA_FILE = 'agy-varying14/reb-results-quota.jsonl';
 
 /**
  * { A, B, C, late, lateB }: the workspaces/ directory of each machine in the archive (all but A may be
@@ -159,6 +161,15 @@ export const TRANSFORMS = {
       return rows.length > 0;
     },
   },
+  'void-quota-runs': {
+    rule: `In rows of ${QUOTA_FILE}, set void to "ended on a provider limit". Each of these Antigravity runs failed with its quota error and left no patch. The runner reads that ending from Pi sessions only, so it wrote null. The original value is kept in provenance.original.void.`,
+    apply: (r, ctx) => {
+      if (ctx.path !== QUOTA_FILE || r.void !== null) return false;
+      ctx.original.void = null;
+      r.void = 'ended on a provider limit';
+      return true;
+    },
+  },
   'relabel-long': {
     rule: `In rows of long-results.jsonl whose run_id starts with "sbp-long-" and whose benchmark.name is "swebench-pro-v2", set benchmark.name to "${LONG_LABEL}" (the runner wrote the SWE-bench Pro label for these tasks, which are this benchmark's own long tasks under tasks/long/). benchmark.commit stays as written: it is the commit of the long-tasks repository. The original benchmark object is kept in provenance.original.benchmark.`,
     apply: (r, ctx) => {
@@ -175,6 +186,14 @@ export const PROVENANCE_RULE =
   'Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.';
 
 // --- sources ------------------------------------------------------------------
+
+const REBENCH_TRANSFORMS = [
+  'drop-runner-thread',
+  'drop-prompt-cwd-hash',
+  'relabel-swe-rebench',
+  'price-from-pi',
+  'void-quota-runs',
+];
 
 /** Sources with the same `out` are published into one file, in this order. `dir` is the located directory (default: the machine's own). */
 export const RUN_SOURCES = [
@@ -213,7 +232,7 @@ export const RUN_SOURCES = [
     path: 'reb-results.jsonl',
     out: 'records/swe-rebench/results.jsonl',
     schema: SBP_RESULT,
-    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'],
+    transforms: REBENCH_TRANSFORMS,
   },
   {
     suite: 'swe-rebench',
@@ -221,7 +240,7 @@ export const RUN_SOURCES = [
     path: 'reb-results.jsonl',
     out: 'records/swe-rebench/results.jsonl',
     schema: SBP_RESULT,
-    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'],
+    transforms: REBENCH_TRANSFORMS,
   },
   {
     suite: 'swe-rebench',
@@ -230,7 +249,7 @@ export const RUN_SOURCES = [
     path: 'hard17/reb-results.jsonl',
     out: 'records/swe-rebench/results.jsonl',
     schema: SBP_RESULT,
-    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'],
+    transforms: REBENCH_TRANSFORMS,
   },
   {
     suite: 'swe-rebench',
@@ -239,7 +258,7 @@ export const RUN_SOURCES = [
     path: 'opus56/reb-results.jsonl',
     out: 'records/swe-rebench/results.jsonl',
     schema: SBP_RESULT,
-    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'],
+    transforms: REBENCH_TRANSFORMS,
   },
   {
     suite: 'swe-rebench',
@@ -248,7 +267,25 @@ export const RUN_SOURCES = [
     path: 'opus56-grid/reb-results.jsonl',
     out: 'records/swe-rebench/results.jsonl',
     schema: SBP_RESULT,
-    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi'],
+    transforms: REBENCH_TRANSFORMS,
+  },
+  {
+    suite: 'swe-rebench',
+    machine: 'A',
+    dir: 'late',
+    path: 'agy-varying14/reb-results.jsonl',
+    out: 'records/swe-rebench/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: REBENCH_TRANSFORMS,
+  },
+  {
+    suite: 'swe-rebench',
+    machine: 'A',
+    dir: 'late',
+    path: QUOTA_FILE,
+    out: 'records/swe-rebench/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: REBENCH_TRANSFORMS,
   },
   {
     suite: 'long',
@@ -401,7 +438,7 @@ export function publishRunFile(src, buf, { machine = src.machine, hard51 } = {})
   const problems = [];
   const records = parsed.map(({ line, bytes, rec }) => {
     const r = structuredClone(rec);
-    const ctx = { original: {} };
+    const ctx = { path: src.path, original: {} };
     const names = [];
     for (const t of src.transforms)
       if (TRANSFORMS[t].apply(r, ctx)) {

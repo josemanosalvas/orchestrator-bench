@@ -66,6 +66,7 @@ Only the first run per configuration and task counts by default. Separate sectio
 
 Not counted:
 
+- 33 rows of other programs or tasks ([list](#not-in-the-leaderboard))
 - 3 earlier grades of the same patch (the re-grade changed 3 void decisions)
 - 153 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
 - 203 runs made on a post-hoc subset after it was chosen, counted in `swe-rebench-hard17` instead
@@ -143,6 +144,7 @@ We selected the 17 tasks that none of the three 44-task configurations resolved 
 
 Not counted:
 
+- 33 rows of other programs or tasks ([list](#not-in-the-leaderboard))
 - 3 earlier grades of the same patch (the re-grade changed 2 void decisions)
 - 153 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
 - 51 runs whose outcomes chose this subset (run 1 of `base-pi`, `ext-pi`, `base-pi-sonnet` on these tasks)
@@ -218,6 +220,7 @@ We selected the 14 tasks that the planned runs of issue #2 resolved at least onc
 
 Not counted:
 
+- 33 rows of other programs or tasks ([list](#not-in-the-leaderboard))
 - 3 earlier grades of the same patch
 - 153 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
 - 210 runs whose outcomes chose this subset (runs 1–5 of `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2`, `base-pi-r2` on these tasks)
@@ -616,7 +619,7 @@ Across all rows, 7 comparisons have no matching baseline.
 - Pilot tasks outside HARD-51: 69 rows, 33 run IDs, 3 tasks ([swebench-pro](../records/swebench-pro/results.jsonl)).
 - Fixture arms without definitions: 36 rows, 36 run IDs, 4 tasks ([fixtures/2026-11-29-h2h](../records/fixtures/2026-11-29-h2h/results.jsonl)).
 - Claude Code, with and without the plan-execute skill: 77 rows, 76 run IDs, 13 tasks ([fixtures/2026-11-29](../records/fixtures/2026-11-29/results.jsonl), [long](../records/long/results.jsonl), [session](../records/session/results.jsonl)).
-- Antigravity: 29 rows, 28 run IDs, 14 tasks ([fixtures/2026-11-29](../records/fixtures/2026-11-29/results.jsonl), [swebench-pro](../records/swebench-pro/results.jsonl)).
+- Antigravity: 62 rows, 61 run IDs, 28 tasks ([fixtures/2026-11-29](../records/fixtures/2026-11-29/results.jsonl), [swebench-pro](../records/swebench-pro/results.jsonl), [swe-rebench](../records/swe-rebench/results.jsonl)).
 
 ## Flags
 
