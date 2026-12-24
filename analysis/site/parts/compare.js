@@ -1,4 +1,4 @@
-// Pair vs single: one row per comparison, three measures on aligned axes. On every axis the left end is the single
+// Pair vs its better model: one row per comparison, three measures on aligned axes. On every axis the left end is the single
 // model and the right end the pair, so a mark's side is the answer.
 (function (OB) {
   'use strict';
@@ -147,14 +147,14 @@
     axes.map((a, i) => ({ plot: 'minmax(0,1fr)', number: NEAR + a.room + (i < axes.length - 1 ? APART : 0) }));
 
   /**
-   * The rows of a suite against one baseline role, by task set: [{ id, title, rows, more }], where
+   * The rows of a suite, one per pair (OB.betterComparisons), by task set: [{ id, title, rows, more }], where
    * `more` holds the pairs that missed tasks. A row's
    * `coverage` is "7/51" where the two sides share only some of the tasks, else ''. `pairRuns` and `baselineRuns` are
    * "44/264 runs" where that side is one batch of the runs its row in the other sections pools, else ''.
    */
   const batch = (b) => (b ? `${f.int(b.runs)}/${f.plural(b.entry_runs, 'run')}` : '');
-  OB.compareRows = (suite, vs) => {
-    const all = OB.comparisons(suite, vs);
+  OB.compareRows = (suite) => {
+    const all = OB.betterComparisons(suite);
     return OB.groups(suite)
       .map((g) => {
         const notes = OB.notes(g.entries);
@@ -177,10 +177,8 @@
   };
   /** Whether "Full coverage only" would hide some of these rows and leave some. */
   OB.compareDivides = (groups) => groups.some((g) => g.rows.length) && groups.some((g) => g.more.length);
-  /** The baseline roles that a suite has comparisons for. */
-  OB.compareRoles = (suite) => OB.ROLES.filter((r) => OB.comparisons(suite, r.value).length);
-  /** The axes a suite needs: the judges' only where some comparison of the suite was judged, whatever the role. */
-  OB.compareAxes = (suite) => OB.COMPARE_AXES.filter((a) => OB.comparisons(suite).some((r) => a.of(r.c)));
+  /** The axes a suite needs: the judges' only where some row was judged. */
+  OB.compareAxes = (suite) => OB.COMPARE_AXES.filter((a) => OB.betterComparisons(suite).some((r) => a.of(r.c)));
   if (typeof document === 'undefined') return;
   const { h, s } = OB;
 
@@ -376,18 +374,13 @@
       ),
     );
 
-  let root, control, coverage;
+  let root, coverage;
   const draw = (state, data) => {
     const suite = OB.view(data, state);
-    const roles = OB.compareRoles(suite),
-      role = roles.find((r) => r.value === state.vs) ?? roles[0];
-    control.setOptions(roles.map(({ value, label }) => ({ value, label })));
-    control.set(role?.value);
-    control.el.hidden = roles.length < 2;
-    const all = role ? OB.compareRows(suite, role.value) : [],
+    const all = OB.compareRows(suite),
       divides = OB.compareDivides(all);
     coverage.update(divides);
-    if (!role) return root.replaceChildren();
+    if (!all.length) return root.replaceChildren();
     const groups = all
         .map((g) => (divides && state.full ? { ...g, more: [] } : g))
         .filter((g) => g.rows.length + g.more.length),
@@ -402,7 +395,7 @@
         i === 0 ? head(axes, title) : title,
         h(
           'ol',
-          { class: 'cp', 'aria-label': `${name}: pair vs ${role.role}` },
+          { class: 'cp', 'aria-label': `${name}: pair vs its better model` },
           g.rows.map((r) => line(r, axes, domains)),
           g.more.length
             ? h(
@@ -439,17 +432,11 @@
     id: 'compare',
     mount(el, { controls }) {
       root = el;
-      control = OB.segmented({
-        label: 'Compare the pair with',
-        options: [],
-        value: null,
-        onChange: (vs) => OB.set({ vs }),
-      });
       coverage = OB.coverageSwitch();
-      controls.append(coverage.el, control.el);
+      controls.append(coverage.el);
     },
     update(state, changed, { data }) {
-      if (['mount', 'suite', 'vs', 'full', 'all'].some((k) => changed.has(k))) draw(state, data);
+      if (['mount', 'suite', 'full', 'all'].some((k) => changed.has(k))) draw(state, data);
     },
   });
 })(globalThis.OB);

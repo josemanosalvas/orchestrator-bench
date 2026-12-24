@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 504" width="1216" height="504" role="img" aria-labelledby="title desc">
 <title id="title">Orchestrator-Bench pipeline</title>
-<desc id="desc">Tasks from six suites (SWE-bench Pro HARD-51, SWE-rebench, long, session, ProgramBench, fixtures) go to a configuration, either a single model that reads the task and the code, plans and edits, or a pair in which a planner model writes a plan and an executor model carries it out. Both produce a patch. Grading replays the patch in a fresh container of the task's image and the task's own tests decide whether it is resolved (SWE-bench Pro, SWE-rebench and long; the other suites have their own graders), blind judges score resolved patches from 0 to 10, and cost is token usage at list prices. Each run, grade and judgement becomes one JSON line of ids, counts and hashes, with no patches or transcripts; the analysis counts one attempt per run id, clusters intervals by task and compares each pair with its planner alone and its executor alone on the tasks both ran; the leaderboard has one entry per configuration and suite, ranked only if every task ran.</desc>
+<desc id="desc">Tasks from six suites (SWE-bench Pro HARD-51, SWE-rebench, long, session, ProgramBench, fixtures) go to a configuration, either a single model that reads the task and the code, plans and edits, or a pair in which a planner model writes a plan and an executor model carries it out. Both produce a patch. Grading replays the patch in a fresh container of the task's image and the task's own tests decide whether it is resolved (SWE-bench Pro, SWE-rebench and long; the other suites have their own graders), blind judges score resolved patches from 0 to 10, and cost is token usage at list prices. Each run, grade and judgement becomes one JSON line of ids, counts and hashes, with no patches or transcripts; the analysis counts one attempt per run id, clusters intervals by task and compares each pair with each of its two models by itself on the tasks both ran; the leaderboard has one entry per configuration and suite, ranked only if every task ran.</desc>
 <defs>
 <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#818b98"/></marker>
 </defs>
@@ -126,11 +126,11 @@
   <tspan x="946" dy="26">Intervals</tspan>
   <tspan x="946" dy="17">clustered by task</tspan>
   <tspan x="946" dy="26">Each pair</tspan>
-  <tspan x="946" dy="17">against its</tspan>
-  <tspan x="946" dy="17">planner alone</tspan>
-  <tspan x="946" dy="17">and its executor</tspan>
-  <tspan x="946" dy="17">alone, on the</tspan>
-  <tspan x="946" dy="17">tasks both ran</tspan>
+  <tspan x="946" dy="17">against each</tspan>
+  <tspan x="946" dy="17">of its models</tspan>
+  <tspan x="946" dy="17">by itself,</tspan>
+  <tspan x="946" dy="17">on the tasks</tspan>
+  <tspan x="946" dy="17">both ran</tspan>
 </text>
 <!-- 6 Leaderboard -->
 <line x1="1008" y1="270" x2="1028" y2="270" stroke="#818b98" stroke-width="1.5" marker-end="url(#head)"/>

@@ -26,7 +26,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-medium-opus-high`](../..
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### `ext-pi-fable-medium-opus-high` against the planner alone
+### `ext-pi-fable-medium-opus-high` against claude-fable-5-2 medium, its better model
 
 | 17 shared tasks | Pair | [Baseline](../20261210_pi_claude-fable-5-2-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -40,7 +40,7 @@ No shared judged sets.
 - pair: only the 17 runs of ext-pi-fable-medium-opus-high, of the entry's 101
 - baseline: only the 34 runs of base-pi-fable-medium, of the entry's 118, from outside any planned run, as the pair is
 
-### `ext-pi-fable-medium-opus-high` against the executor alone
+### `ext-pi-fable-medium-opus-high` against claude-opus-5-5 high
 
 | 17 shared tasks | Pair | [Baseline](../20261210_pi_claude-opus-5-5-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -54,7 +54,7 @@ No shared judged sets.
 - pair: only the 17 runs of ext-pi-fable-medium-opus-high, of the entry's 101
 - baseline: only the 17 runs of base-pi, of the entry's 102, from outside any planned run, as the pair is
 
-### `ext-pi-fable-medium-opus-high-r2` against the planner alone
+### `ext-pi-fable-medium-opus-high-r2` against claude-fable-5-2 medium, its better model
 
 | 17 shared tasks | Pair | [Baseline](../20261210_pi_claude-fable-5-2-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -68,7 +68,7 @@ No shared judged sets.
 - pair: only the 84 runs of ext-pi-fable-medium-opus-high-r2, of the entry's 101
 - baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 118, from the pair's planned run (swe-rebench-r2)
 
-### `ext-pi-fable-medium-opus-high-r2` against the executor alone
+### `ext-pi-fable-medium-opus-high-r2` against claude-opus-5-5 high
 
 | 17 shared tasks | Pair | [Baseline](../20261210_pi_claude-opus-5-5-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|

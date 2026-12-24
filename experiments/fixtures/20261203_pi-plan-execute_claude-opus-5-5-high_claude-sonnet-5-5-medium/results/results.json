@@ -253,7 +253,7 @@
       "suite": "fixtures",
       "pair": "20261203_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
       "pair_arm": "ext-pi",
-      "baseline_role": "planner alone",
+      "baseline_role": "planner",
       "pair_ranked": true,
       "pair_coverage": "4/4",
       "wanted": "claude-opus-5-5 at high, alone, in pi",
@@ -289,20 +289,22 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model"
-      ]
+      ],
+      "better_model": null
     },
     {
       "suite": "fixtures",
       "pair": "20261203_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
       "pair_arm": "ext-pi",
-      "baseline_role": "executor alone",
+      "baseline_role": "executor",
       "pair_ranked": true,
       "pair_coverage": "4/4",
       "wanted": "claude-sonnet-5-5 at medium, alone, in pi",
       "baseline": null,
       "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in pi ran in this suite",
       "near_matches_not_used": [],
-      "notes": []
+      "notes": [],
+      "better_model": null
     }
   ]
 }

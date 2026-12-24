@@ -1,52 +1,8 @@
-// Header facts, theme toggle, the verdict and the footer.
+// Header facts, theme toggle, the answer and the footer.
 (function (OB) {
   'use strict';
   const f = OB.fmt;
 
-  /** What a comparison can be won on. */
-  OB.VERDICTS = [
-    { id: 'resolved', label: 'Tasks resolved' },
-    { id: 'judged', label: 'Judges' },
-    { id: 'cost', label: 'Cost' },
-  ];
-  /** The three measures of a row as { id, pair, single, of }: how many of its comparisons each side wins, by intervals that exclude a tie. */
-  const figures = ({ comparisons: of, resolved, judged, cost }) => [
-    { id: 'resolved', pair: resolved.higher, single: resolved.lower, of },
-    { id: 'judged', pair: judged.pair_preferred, single: judged.single_preferred, of: judged.comparisons },
-    { id: 'cost', pair: cost.lower_excluding_zero, single: cost.higher_excluding_zero, of },
-  ];
-  /** The prompt study's comparisons counted by the rules of data.summary. */
-  const countStudy = (rows) => {
-    const n = (test) => rows.filter(test).length;
-    const judged = rows.map((c) => c.judged[0]?.preference).filter(Boolean);
-    return {
-      comparisons: rows.length,
-      resolved: {
-        higher: n((c) => c.resolved_rate.excludes_zero && c.resolved_rate.diff > 0),
-        lower: n((c) => c.resolved_rate.excludes_zero && c.resolved_rate.diff < 0),
-      },
-      judged: {
-        comparisons: judged.length,
-        pair_preferred: judged.filter((p) => p.excludes_half && p.pair > 0.5).length,
-        single_preferred: judged.filter((p) => p.excludes_half && p.pair < 0.5).length,
-      },
-      cost: {
-        higher_excluding_zero: n((c) => c.cost_usd.excludes_zero && c.cost_usd.diff > 0),
-        lower_excluding_zero: n((c) => c.cost_usd.excludes_zero && c.cost_usd.diff < 0),
-      },
-    };
-  };
-  /** The verdict as rows of counts: { id, vs, tag, figures: [{ id, pair, single, of }] }. */
-  OB.verdict = (data) => [
-    { id: 'planner', vs: 'planner alone', figures: figures(data.summary.planner_alone) },
-    { id: 'executor', vs: 'executor alone', figures: figures(data.summary.executor_alone) },
-    {
-      id: 'study',
-      vs: 'planner alone',
-      tag: 'lean prompt · exploratory',
-      figures: figures(countStudy(data.prompt_study.comparisons)),
-    },
-  ];
   /** The header's facts as [value, name]. */
   OB.facts = (data) => {
     const t = data.totals;
@@ -106,60 +62,24 @@
   });
 
   OB.register({
-    id: 'verdict',
+    id: 'answer',
     mount(el, { data }) {
-      const level = f.pct(data.bootstrap.level, 0);
-      const label = (x) => OB.VERDICTS.find((v) => v.id === x.id).label;
-      // The pair's wins are the answer to the question above; the rest of the comparisons add up below them.
-      const cell = (x) =>
-        OB.tip(
-          h(
-            'div',
-            {
-              class: 'v-fig',
-              role: 'group',
-              tabindex: '0',
-              'aria-label': `${label(x)}: pair ${x.pair}, single ${x.single}, of ${x.of} comparisons`,
-            },
-            h('div', { class: 'v-n' }, h('b', { text: x.pair }), h('span', { text: `of ${x.of}` })),
-            h(
-              'div',
-              { class: 'v-rest' },
-              h('span', { text: `single wins ${x.single}` }),
-              h('span', { text: `${x.of - x.pair - x.single} unclear` }),
-            ),
-          ),
-          () => ({
-            title: label(x),
-            rows: [
-              ['Pair', f.int(x.pair)],
-              ['No clear difference', f.int(x.of - x.pair - x.single)],
-              ['Single', f.int(x.single)],
-            ],
-            note: `Counts only when the ${level} interval excludes a tie.`,
-          }),
-        );
+      const a = data.headline;
+      if (!a) return;
+      const points = (v) => f.points(v),
+        percent = (v) => f.points(v - 1, 0);
       el.append(
-        h(
-          'div',
-          { class: 'v-row v-head', 'aria-hidden': 'true' },
-          h('span', { text: 'Comparisons the pair wins' }),
-          OB.VERDICTS.map((v) => h('span', { text: v.label })),
-        ),
-        ...OB.verdict(data).map((r) =>
-          h(
-            'div',
-            { class: `v-row v-${r.id}` },
-            h(
-              'h2',
-              { class: 'v-h' },
-              h('span', { text: 'vs ' }),
-              h('span', { class: 'nw', text: r.vs }),
-              r.tag ? h('small', { text: r.tag }) : null,
-            ),
-            r.figures.map(cell),
-          ),
-        ),
+        h('p', { class: 'answer' }, h('b', { text: a.answer.verdict }), ` ${a.answer.text}`),
+        OB.tip(h('p', { class: 'note', tabindex: '0', text: a.answer.basis }), () => ({
+          title: 'Pair minus its better model',
+          rows: [
+            ['Tasks resolved, points', points(a.resolved.diff)],
+            ['', a.resolved.ci95.map(points).join(' to ')],
+            ['Cost, percent', percent(a.cost.ratio)],
+            ['', a.cost.ci95.map(percent).join(' to ')],
+          ],
+          note: `${f.pct(data.bootstrap.level, 0)} intervals over tasks. They say nothing about pairs that did not run.`,
+        })),
       );
     },
   });

@@ -1430,7 +1430,7 @@
       "suite": "swe-rebench",
       "pair": "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
       "pair_arm": "ext-pi-fable-medium-opus-high-r2",
-      "baseline_role": "planner alone",
+      "baseline_role": "planner",
       "pair_ranked": true,
       "pair_coverage": "44/44",
       "wanted": "claude-fable-5-2 at medium, alone, in pi",
@@ -1466,13 +1466,14 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model"
-      ]
+      ],
+      "better_model": true
     },
     {
       "suite": "swe-rebench",
       "pair": "20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high",
       "pair_arm": "ext-pi-fable-medium-opus-high-r2",
-      "baseline_role": "executor alone",
+      "baseline_role": "executor",
       "pair_ranked": true,
       "pair_coverage": "44/44",
       "wanted": "claude-opus-5-5 at high, alone, in pi",
@@ -1514,7 +1515,8 @@
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "baseline: only the 220 runs of base-pi-r2, of the entry's 264, from the pair's planned run (swe-rebench-r2)"
-      ]
+      ],
+      "better_model": false
     }
   ]
 }

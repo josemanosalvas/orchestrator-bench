@@ -1,4 +1,4 @@
-// The "Pair vs single" section (analysis/site/parts/compare.js): its rows, its
+// The "Pair vs its better model" section (analysis/site/parts/compare.js): its rows, its
 // scales and where each mark stands, checked against the page's data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,45 +6,35 @@ import { readFileSync } from 'node:fs';
 import { loadPage, plain } from './load-page.mjs';
 
 const { OB, data } = loadPage();
-const ROLES = ['planner', 'executor'];
 const axis = (id) => OB.COMPARE_AXES.find((a) => a.id === id);
 const views = data.suites.flatMap((suite) =>
-  ROLES.flatMap((vs) => OB.compareRows(suite, vs).map((g) => ({ suite, vs, g, name: `${suite.id} ${vs} ${g.id}` }))),
+  OB.compareRows(suite).map((g) => ({ suite, g, name: `${suite.id} ${g.id}` })),
 );
 
-test('every comparison with a baseline is one row, in the task set of its pair, ranked pairs first', () => {
-  for (const suite of data.suites)
-    for (const vs of ROLES) {
-      const shown = OB.compareRows(suite, vs).flatMap((g) =>
-        [...g.rows, ...g.more].map((r) => {
-          assert.equal(r.pair.task_set, g.id);
-          assert.equal(r.baseline.task_set, g.id);
-          return r.c;
-        }),
-      );
-      assert.equal(
-        shown.length,
-        suite.comparisons.filter((c) => c.baseline && c.baseline_role === `${vs} alone`).length,
-        `${suite.id} ${vs}`,
-      );
-      assert.equal(new Set(shown).size, shown.length);
-    }
+test('every pair with a baseline is one row, against its better model, in the task set of the pair, ranked pairs first', () => {
+  for (const suite of data.suites) {
+    const shown = OB.compareRows(suite).flatMap((g) =>
+      [...g.rows, ...g.more].map((r) => {
+        assert.equal(r.pair.task_set, g.id);
+        assert.equal(r.baseline.task_set, g.id);
+        return r.c;
+      }),
+    );
+    assert.equal(
+      shown.length,
+      suite.comparisons.filter((c) => c.baseline && c.better_model !== false).length,
+      suite.id,
+    );
+    assert.equal(new Set(shown).size, shown.length);
+    assert.equal(
+      new Set(shown.map((c) => `${c.pair} ${c.pair_arm}`)).size,
+      shown.length,
+      `${suite.id}: one row per pair`,
+    );
+  }
   for (const { g, name } of views) {
     for (const r of g.more) assert.equal(r.counted, false, name);
   }
-});
-
-test('a suite offers only the baselines it has comparisons with', () => {
-  for (const s of data.suites)
-    assert.deepEqual(
-      plain(OB.compareRoles(s).map((r) => r.value)),
-      ROLES.filter((vs) => s.comparisons.some((c) => c.baseline && c.baseline_role === `${vs} alone`)),
-      s.id,
-    );
-  assert.ok(
-    data.suites.some((s) => OB.compareRoles(s).length === 1),
-    'a suite has one role only',
-  );
 });
 
 test('no two rows of a list read the same', () => {
@@ -118,30 +108,6 @@ test('a mark is filled exactly when its interval excludes no difference', () => 
         if (m.ci) assert.equal(filled, m.ci[0] > a.mid || m.ci[1] < a.mid, `${name} ${a.id} ${m.ci}`);
         else assert.equal(filled, false, `${name} ${a.id}: no interval, no claim`);
       }
-});
-
-test('the filled marks of the counted rows add up to data.summary', () => {
-  for (const vs of ROLES) {
-    const s = data.summary[`${vs}_alone`];
-    const counted = views
-      .filter((v) => v.vs === vs)
-      .flatMap((v) => [...v.g.rows, ...v.g.more])
-      .filter((r) => r.counted);
-    const count = (id, side) =>
-      counted.map((r) => axis(id).of(r.c)).filter((m) => m?.sure && Math.sign(m.est - axis(id).mid) === side).length;
-    assert.equal(counted.length, s.comparisons);
-    assert.deepEqual([count('resolved', 1), count('resolved', -1)], [s.resolved.higher, s.resolved.lower], vs);
-    assert.deepEqual(
-      [count('judged', 1), count('judged', -1)],
-      [s.judged.pair_preferred, s.judged.single_preferred],
-      vs,
-    );
-    assert.deepEqual(
-      [count('cost', 1), count('cost', -1)],
-      [s.cost.higher_excluding_zero, s.cost.lower_excluding_zero],
-      vs,
-    );
-  }
 });
 
 test('a missing measure or interval draws nothing instead of NaN', () => {
@@ -287,7 +253,7 @@ test("a side that is one batch of a pooled row says how many of its runs were us
     batches,
     data.suites
       .flatMap((s) => s.comparisons)
-      .filter((c) => c.baseline)
+      .filter((c) => c.baseline && c.better_model !== false)
       .reduce((n, c) => n + Boolean(c.pair_batch) + Boolean(c.baseline_batch), 0),
   );
   assert.ok(batches);
@@ -376,20 +342,19 @@ test("the judges' axis is left out only where no comparison of the suite was jud
   for (const s of data.suites)
     assert.equal(
       OB.compareAxes(s).some((a) => a.id === 'judged'),
-      s.comparisons.some((c) => c.baseline && c.judged.length),
+      s.comparisons.some((c) => c.baseline && c.better_model !== false && c.judged.length),
       s.id,
     );
 });
 
 test('the coverage switch stands in this section only where some of its pairs are full and some partial', () => {
-  const divides = (s, vs) => OB.compareDivides(OB.compareRows(s, vs));
-  for (const s of data.suites)
-    for (const vs of ROLES) {
-      const rows = OB.comparisons(s, vs).map((r) => Boolean(OB.isPrimary(s, r.pair)));
-      assert.equal(divides(s, vs), new Set(rows).size === 2, `${s.id} ${vs}`);
-    }
+  const divides = (s) => OB.compareDivides(OB.compareRows(s));
+  for (const s of data.suites) {
+    const rows = OB.betterComparisons(s).map((r) => Boolean(OB.isPrimary(s, r.pair)));
+    assert.equal(divides(s), new Set(rows).size === 2, s.id);
+  }
   assert.ok(
-    data.suites.some((s) => OB.canFilter(s) && ROLES.some((vs) => OB.compareRows(s, vs).length && !divides(s, vs))),
+    data.suites.some((s) => OB.canFilter(s) && OB.compareRows(s).length && !divides(s)),
     'a suite with partial rows can have full pairs only',
   );
 });

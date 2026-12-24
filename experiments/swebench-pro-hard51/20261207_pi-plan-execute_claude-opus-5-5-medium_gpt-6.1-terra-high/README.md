@@ -22,7 +22,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-medium-terra-high`](../..
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against claude-opus-5-5 medium, its better model
 
 | 6 shared tasks | Pair | [Baseline](../20261206_pi_claude-opus-5-5-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -36,7 +36,7 @@ No shared judged sets.
 - harness checkout with uncommitted changes: pair 100% of runs, single 53%
 - common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side)
 
-### Against the executor alone
+### Against gpt-6.1-terra high
 
 | 6 shared tasks | Pair | [Baseline](../20261223_pi_gpt-6.1-terra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|

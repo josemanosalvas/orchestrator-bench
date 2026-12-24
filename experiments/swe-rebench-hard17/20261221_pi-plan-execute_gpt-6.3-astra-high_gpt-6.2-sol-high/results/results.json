@@ -346,7 +346,7 @@
       "suite": "swe-rebench-hard17",
       "pair": "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
       "pair_arm": "astra63-sol",
-      "baseline_role": "planner alone",
+      "baseline_role": "planner",
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
@@ -382,20 +382,22 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model"
-      ]
+      ],
+      "better_model": null
     },
     {
       "suite": "swe-rebench-hard17",
       "pair": "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
       "pair_arm": "astra63-sol",
-      "baseline_role": "executor alone",
+      "baseline_role": "executor",
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "gpt-6.2-sol at high, alone, in pi",
       "baseline": null,
       "reason": "no proper baseline: no single-model configuration of gpt-6.2-sol at high in pi ran in this suite",
       "near_matches_not_used": [],
-      "notes": []
+      "notes": [],
+      "better_model": null
     }
   ]
 }

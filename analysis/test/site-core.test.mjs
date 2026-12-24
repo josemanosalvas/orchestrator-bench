@@ -1,5 +1,5 @@
 // The results page's pure layer (analysis/site/parts/): names, formats, scales,
-// ordering and the verdict's counts, checked against the page's data.
+// ordering, the redo costs and the radar, checked against the page's data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -314,60 +314,45 @@ test('sorting the table keeps the partial rows after the ranked ones, and every 
   }
 });
 
-test('the verdict counts what data.summary and the prompt study count', () => {
-  const [planner, executor, study] = OB.verdict(data),
-    pick = (row) => plain(row.figures.map((x) => [x.id, x.pair, x.single, x.of]));
-  for (const [row, sm] of [
-    [planner, data.summary.planner_alone],
-    [executor, data.summary.executor_alone],
-  ])
-    assert.deepEqual(pick(row), [
-      ['resolved', sm.resolved.higher, sm.resolved.lower, sm.comparisons],
-      ['judged', sm.judged.pair_preferred, sm.judged.single_preferred, sm.judged.comparisons],
-      // A pair wins on cost where it costs less.
-      ['cost', sm.cost.lower_excluding_zero, sm.cost.higher_excluding_zero, sm.comparisons],
-    ]);
-  const c = data.prompt_study.comparisons,
-    n = (test) => c.filter(test).length,
-    p = (x) => x.judged[0]?.preference;
-  assert.match(study.tag, /exploratory/);
-  assert.deepEqual(pick(study), [
-    [
-      'resolved',
-      n((x) => x.resolved_rate.excludes_zero && x.resolved_rate.diff > 0),
-      n((x) => x.resolved_rate.excludes_zero && x.resolved_rate.diff < 0),
-      c.length,
-    ],
-    [
-      'judged',
-      n((x) => p(x)?.excludes_half && p(x).pair > 0.5),
-      n((x) => p(x)?.excludes_half && p(x).pair < 0.5),
-      n(p),
-    ],
-    [
-      'cost',
-      n((x) => x.cost_usd.excludes_zero && x.cost_usd.diff < 0),
-      n((x) => x.cost_usd.excludes_zero && x.cost_usd.diff > 0),
-      c.length,
-    ],
-  ]);
-  for (const row of [planner, executor, study]) {
-    assert.deepEqual(plain(row.figures.map((x) => x.id)), plain(OB.VERDICTS.map((v) => v.id)));
-    for (const x of row.figures) assert.ok(x.pair + x.single <= x.of, `${row.id} ${x.id}`);
+test('comparisons name entries of their suite, and each pair has one against its better model', () => {
+  for (const s of data.suites) {
+    const all = OB.comparisons(s),
+      better = OB.betterComparisons(s);
+    for (const r of all) assert.ok(r.pair && r.baseline, r.c.pair);
+    const sides = (rows) => new Set(rows.map((r) => r.c.pair_arm));
+    assert.deepEqual([...sides(better)].sort(), [...sides(all)].sort(), `${s.id}: no pair is lost`);
+    assert.equal(better.length, new Set(better.map((r) => `${r.c.pair} ${r.c.pair_arm}`)).size, s.id);
   }
 });
 
-test('comparisons name entries of their suite, and the counted ones are those of data.summary', () => {
-  const all = data.suites.flatMap((s) => ['planner', 'executor'].map((vs) => [vs, plain(OB.comparisons(s, vs))]));
-  for (const [, rows] of all) for (const r of rows) assert.ok(r.pair && r.baseline, r.c.pair);
-  for (const vs of ['planner', 'executor'])
-    assert.equal(
-      all
-        .filter(([v]) => v === vs)
-        .flatMap(([, rows]) => rows)
-        .filter((r) => r.counted).length,
-      data.summary[`${vs}_alone`].comparisons,
-    );
+test('the bars of the cost to get a task done add up, cheapest first', () => {
+  const groups = data.suites.flatMap((s) => OB.done(s).map((g) => [s, g]));
+  assert.ok(groups.length);
+  for (const [s, g] of groups) {
+    assert.equal(g.rows.length, s.entries.filter((e) => e.task_set === g.id && e.ranked).length);
+    for (const [k, r] of g.rows.entries()) {
+      assert.ok(Math.abs(r.own + r.redo - r.total) < 1e-9 && r.own > 0 && r.redo >= 0);
+      if (k) assert.ok(r.total >= g.rows[k - 1].total);
+    }
+    assert.ok(g.after[0] <= g.after[1] && g.after[1] <= 1);
+  }
+  const [a, b] = [
+    ['x-1', 'high'],
+    ['x-1', 'low'],
+  ].map(([model, thinking]) => ({ mode: 'single', planner: { model, thinking } }));
+  assert.deepEqual(plain([...OB.shortNames([a]).values()]), [['x-1']]);
+  assert.deepEqual(plain([...OB.shortNames([a, b]).values()]), [['x-1 high'], ['x-1 low']]);
+});
+
+test('the radar shows one ranked pair and its better model on the same measures of the large suites', () => {
+  const x = OB.strengths(data);
+  assert.ok(x.suites.length > 1);
+  for (const a of x.axes) {
+    for (const v of [a.pair, a.single]) assert.ok(v > 0 && v <= 1 + 1e-9, `${a.suite} ${a.id}`);
+    assert.ok(a.values.every((t) => t !== OB.fmt.none));
+  }
+  assert.equal(new Set(x.axes.map((a) => `${a.suite} ${a.id}`)).size, x.axes.length);
+  assert.equal(OB.strengths({ ...data, suites: data.suites.slice(0, 1) }), null, 'one suite is too little');
 });
 
 test('the coverage switch is offered only where it would hide some rows and leave some', () => {
@@ -415,36 +400,31 @@ test('until the reader asks for all, a suite shows its listed rows and the compa
   assert.match(OB.suiteFacts(data, first, at(first).entries.length).join(' '), / \d+ of \d+ configurations /);
   assert.doesNotMatch(OB.suiteFacts(data, first).join(' '), / of /);
   // Every section that lists rows draws the view and redraws when the switch changes.
-  for (const part of ['leaderboard', 'scatter', 'compare', 'tasks', 'results', 'suites']) {
+  for (const part of ['done', 'leaderboard', 'scatter', 'compare', 'tasks', 'results', 'suites']) {
     const js = read(`analysis/site/parts/${part}.js`);
     assert.ok(js.includes('OB.view(') && /\[[^\]]*'all'[^\]]*\]\.some\(\(k\) => changed\.has\(k\)\)/.test(js), part);
   }
 });
 
-test('the URL hash holds the suite, the metric, the baseline and the coverage switch, and drops what it does not know', () => {
+test('the URL hash holds the suite, the metric and the coverage switch, and drops what it does not know', () => {
   const first = data.suites[0].id,
     other = data.suites[1].id;
-  assert.equal(
-    OB.formatHash({ suite: first, metric: null, vs: 'planner', full: false, all: false, hover: 'x' }, data),
-    '',
-  );
-  const state = { suite: other, metric: 'cost', vs: 'executor', full: true, all: true };
+  assert.equal(OB.formatHash({ suite: first, metric: null, full: false, all: false, hover: 'x' }, data), '');
+  const state = { suite: other, metric: 'cost', full: true, all: true };
   assert.deepEqual(plain(OB.parseHash(OB.formatHash(state, data), data)), state);
   assert.deepEqual(plain(OB.parseHash('#suite=nowhere&metric=luck&full=maybe', data)), {
     suite: first,
     metric: null,
-    vs: 'planner',
     full: false,
     all: false,
   });
   assert.deepEqual(plain(OB.parseHash('#method', data)), {
     suite: first,
     metric: null,
-    vs: 'planner',
     full: false,
     all: false,
   });
-  assert.equal(OB.formatHash({ suite: first, metric: null, vs: 'planner', full: false, all: true }, data), '#all=true');
+  assert.equal(OB.formatHash({ suite: first, metric: null, full: false, all: true }, data), '#all=true');
 });
 
 test('the page types no result: its shell and its scripts hold no percentage, amount or count', () => {

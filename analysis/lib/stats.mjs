@@ -80,6 +80,23 @@ export function bootstrap(clusters, stat, label, { B = BOOTSTRAP_B } = {}) {
 }
 
 /**
+ * The same percentile bootstrap for several figures at once and clusters in groups: `strata` is an array of arrays, each
+ * resampled within itself, and `stat(samples)` returns an array of figures. Returns one [lo, hi] per figure.
+ */
+export function stratifiedBootstrap(strata, stat, label, { B = BOOTSTRAP_B } = {}) {
+  const rnd = prng(seedFor(label));
+  const vals = stat(strata).map(() => new Float64Array(B));
+  for (let b = 0; b < B; b++) {
+    const figures = stat(strata.map((s) => s.map(() => s[Math.floor(rnd() * s.length)])));
+    figures.forEach((v, i) => (vals[i][b] = v));
+  }
+  return vals.map((v) => {
+    v.sort();
+    return [v[Math.floor(((1 - LEVEL) / 2) * B)], v[Math.ceil(((1 + LEVEL) / 2) * B) - 1]];
+  });
+}
+
+/**
  * The resolved rate of one configuration, over runs (micro: resolved runs /
  * runs, what the reports state) and over tasks (macro: the mean of each
  * task's resolved share), each with a 95% interval:

@@ -28,6 +28,9 @@ import {
   renderAll,
   spliceReadme,
 } from '../lib/leaderboard.mjs';
+import { answer, headline, headlineComparisons } from '../lib/headline.mjs';
+import { markBetter } from '../lib/model.mjs';
+import { fixerOf, redoOf } from '../lib/redo.mjs';
 
 const model = buildModel();
 const files = renderAll(model);
@@ -37,18 +40,22 @@ test('the committed leaderboard equals what records/ generate (run `npm run buil
   assert.deepEqual({ differing, missing, stale }, { differing: [], missing: [], stale: [] });
 });
 
-test('every pair has a planner-alone and an executor-alone comparison; a baseline matches model and thinking exactly', () => {
+test('a pair is compared with each of its models by itself, once where both are one; a baseline matches model and thinking exactly', () => {
+  let one = 0;
   for (const s of model.suites) {
     for (const e of s.entries.filter((x) => x.configuration.mode === 'pair')) {
+      const { planner, executor } = e.configuration;
+      const same = planner.model === executor.model && planner.thinking === executor.thinking;
+      one += same;
       assert.deepEqual(
         e.comparisons.map((c) => `${c.pair_arm} ${c.baseline_role}`).sort(),
         batchesOf(e)
-          .flatMap((b) => [`${b.configuration.arm} executor alone`, `${b.configuration.arm} planner alone`])
+          .flatMap((b) => (same ? ['both'] : ['executor', 'planner']).map((r) => `${b.configuration.arm} ${r}`))
           .sort(),
         e.id,
       );
       for (const c of e.comparisons) {
-        const role = c.baseline_role === 'planner alone' ? 'planner' : 'executor';
+        const role = c.baseline_role === 'executor' ? 'executor' : 'planner';
         if (!c.baseline) {
           assert.match(c.reason, /^no proper baseline: /);
           continue;
@@ -61,6 +68,100 @@ test('every pair has a planner-alone and an executor-alone comparison; a baselin
       }
     }
   }
+  assert.ok(one > 0, 'some pair runs one model in both roles');
+});
+
+test('one comparison of a pair is against its better model: more tasks resolved, then the judges, then the planner', () => {
+  const c = (baseline_role, shares, pair = null, unit = 'u') => ({
+    baseline_role,
+    baseline: baseline_role,
+    per_task: Object.entries(shares).map(([task, baseline]) => ({ task, baseline })),
+    judged: pair == null ? [] : [{ unit, preference: { pair } }],
+  });
+  const better = (...cs) => markBetter(cs).map((x) => x.better_model);
+  assert.deepEqual(better(c('planner', { a: 1, b: 0 }), c('executor', { a: 1, b: 1 })), [false, true]);
+  assert.deepEqual(better(c('planner', { a: 1, b: 1 }), c('executor', { a: 1, b: 0 })), [true, false]);
+  // Only the tasks that both ran count.
+  assert.deepEqual(better(c('planner', { a: 1, b: 0, c: 0 }), c('executor', { a: 0 })), [true, false]);
+  // A tie: the pair is preferred less often against the better one. Judges of two units do not compare.
+  assert.deepEqual(better(c('planner', { a: 1 }, 0.8), c('executor', { a: 1 }, 0.3)), [false, true]);
+  assert.deepEqual(better(c('planner', { a: 1 }, 0.8), c('executor', { a: 1 }, 0.3, 'v')), [true, false]);
+  assert.deepEqual(better(c('planner', { a: 1 }), c('executor', { a: 1 })), [true, false]);
+  assert.deepEqual(better(c('both', { a: 1 })), [true]);
+  const none = { ...c('executor', {}), baseline: null };
+  assert.deepEqual(better(c('planner', { a: 1 }), none), [null, null], 'one model never ran by itself');
+  for (const s of model.suites)
+    for (const e of s.entries)
+      for (const arm of new Set(e.comparisons.map((x) => x.pair_arm))) {
+        const marks = e.comparisons.filter((x) => x.pair_arm === arm).map((x) => x.better_model);
+        assert.ok(marks.filter((x) => x === true).length === 1 || marks.every((x) => x === null), `${e.id} ${marks}`);
+      }
+});
+
+test('the headline is the average of the pairs that ran a large suite in full, and is published with every interval', () => {
+  const rows = headlineComparisons(model);
+  assert.ok(rows.length > 1);
+  assert.equal(new Set(rows.map((c) => `${c.suite} ${c.pair}`)).size, rows.length, 'a pair counts once per suite');
+  for (const c of rows) assert.ok(c.pair_ranked && c.baseline_ranked && c.common_tasks >= 20 && c.better_model);
+  const h = headline(model);
+  const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  assert.ok(Math.abs(h.resolved.diff - avg(rows.map((c) => c.resolved_rate.diff))) < 1e-9);
+  const logs = rows.map((c) => Math.log(c.cost_usd.pair / c.cost_usd.baseline));
+  assert.ok(Math.abs(h.cost.ratio - Math.exp(avg(logs))) < 1e-9);
+  for (const [v, ci] of [
+    [h.resolved.diff, h.resolved.ci95],
+    [h.cost.ratio, h.cost.ci95],
+  ])
+    assert.ok(ci[0] < v && v < ci[1]);
+  const json = JSON.parse(files.get('experiments/leaderboard.json'));
+  assert.equal(json.headline.pairs, rows.length);
+  assert.ok(!files.get('experiments/leaderboard.json').includes('"per_task"'));
+});
+
+test('the answer states a difference only where its interval excludes none', () => {
+  const say = (diff, sure, ratio, clear) =>
+    answer({
+      pairs: 6,
+      tasks: [44, 51],
+      resolved: { diff, excludes_zero: sure },
+      cost: { ratio, excludes_one: clear },
+    });
+  assert.deepEqual(say(-0.03, true, 1.14, true), {
+    verdict: 'No.',
+    text: 'On average, a pair solves 3 points fewer tasks than its better model by itself, and costs 14% more.',
+    basis: 'Average of 6 pairs, 44–51 tasks each',
+  });
+  const words = (...x) => `${say(...x).verdict} ${say(...x).text}`;
+  assert.match(words(-0.03, false, 1.14, true), /^No\. .*solves about as many tasks as its better model.*14% more\.$/);
+  assert.match(words(-0.03, false, 0.8, true), /^No\. .*costs 20% less\.$/);
+  assert.match(words(0.01, true, 1.14, true), /^Yes, at a price\. .*1 point more tasks than/);
+  assert.match(words(0.004, true, 1.01, false), /^Yes\. .*0\.4 points more tasks.*at about the same cost\.$/);
+});
+
+test('failures are redone by the strongest single model, task by task', () => {
+  const entry = (id, shares, cost, more = {}) => ({
+    id,
+    ranked: true,
+    configuration: { mode: 'single' },
+    price: { assumedRuns: 0 },
+    stats: {
+      resolved_rate_tasks: { value: shares.reduce((a, b) => a + b, 0) / shares.length },
+      cost_usd: { mean_per_run: cost },
+    },
+    perTask: shares.map((p, k) => ({ task: `t${k}`, trials: 4, resolved: 4 * p })),
+    rows: shares.map((_, k) => ({ task: `t${k}`, usage: { cost_usd_est: cost * (k + 1) } })),
+    ...more,
+  });
+  const strong = entry('strong', [1, 0.5], 2),
+    dear = entry('dear', [1, 0.5], 3),
+    weak = entry('weak', [0.5, 0], 1);
+  const pair = entry('pair', [1, 1], 1, { configuration: { mode: 'pair' } });
+  assert.equal(fixerOf([weak, dear, strong, pair]), strong, 'the most resolved, then the cheapest; never a pair');
+  assert.equal(fixerOf([pair, { ...strong, ranked: false }]), null);
+  // Half of t0 at $2 and all of t1 at $4; t1 is then solved half of the time.
+  assert.deepEqual(redoOf(weak, strong), { redo_cost: 2.5, resolved_after: 0.75 });
+  assert.deepEqual(redoOf(pair, strong), { redo_cost: 0, resolved_after: 1 });
+  assert.equal(redoOf(entry('more', [1, 1, 1], 1), strong), null, 'a task the fixer did not run');
 });
 
 test('entries: one per configuration, unique names, and the suites and exclusions the leaderboard states', () => {
@@ -456,10 +557,10 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
         ]),
     ),
     [
-      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'planner alone', 17, 0.2353, 101],
-      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'executor alone', 17, 0.2353, 101],
-      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'planner alone', 84, 0.2235, 101],
-      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'executor alone', 84, 0.2235, 101],
+      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'planner', 17, 0.2353, 101],
+      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'executor', 17, 0.2353, 101],
+      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'planner', 84, 0.2235, 101],
+      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'executor', 84, 0.2235, 101],
     ],
   );
   for (const s of model.suites)
@@ -551,56 +652,28 @@ test('splicing replaces only the block, is idempotent, and refuses a README with
   assert.notEqual(spliceReadme(edited, readmeBlock(model)), edited);
 });
 
-test('the README block shows every ranked configuration of the main suite, and counts that follow from the comparisons', () => {
+test('the README block gives the answer, every ranked configuration of the main suite and the pairs behind the average', () => {
   const main = model.suites.find((s) => s.suite.id === README_SUITE);
   const block = readmeBlock(model);
   for (const e of main.groups[0].ranked) assert.ok(block.includes(`(${e.dir}/README.md)`), e.id);
   for (const e of main.groups[0].partial)
     assert.ok(!block.includes(e.dir), `${e.id} is partial coverage and stays out of the README`);
-  const rows = model.suites.flatMap((s) => s.comparisons).filter((c) => c.pair_ranked && c.baseline_ranked);
-  const against = (r) => rows.filter((c) => c.baseline_role === r);
-  assert.ok(
-    block.includes(`In ${rows.length} comparisons across suites, the pair and the single model both ran every task`),
-  );
-  for (const role of ['planner alone', 'executor alone']) {
-    const comparisons = against(role);
-    const judged = comparisons.map((c) => c.judged[0]).filter(Boolean);
-    const counts = (differences) =>
-      [1, -1].map((sign) => differences.filter((d) => Math.sign(d) === sign).length).join(' / ');
-    const resolved = comparisons
-      .map((c) => c.resolved_rate)
-      .filter((m) => m.excludes_zero)
-      .map((m) => m.diff);
-    const preferred = judged
-      .map((u) => u.preference)
-      .filter((p) => p.excludes_half)
-      .map((p) => p.pair - 0.5);
-    const higher = comparisons.filter((c) => c.cost_usd.diff > 0);
-    const expected = [
-      role,
-      comparisons.length,
-      counts(resolved),
-      judged.length,
-      counts(preferred),
-      higher.length,
-      higher.filter((c) => c.cost_usd.excludes_zero).length,
-    ];
-    assert.ok(block.includes(`| ${expected.join(' | ')} |`));
-    // The same counts in words, above the ranked table.
-    const [more, fewer] = counts(resolved).split(' / ');
-    const sentence = `- Against its ${role}, a pair resolved more tasks in ${more} of ${comparisons.length} comparisons and fewer in ${fewer}.`;
-    assert.ok(block.includes(sentence), sentence);
-    assert.ok(block.indexOf(sentence) < block.indexOf(`### ${main.suite.title}`));
-  }
-  // The block holds the ranked table and the counts, not the comparison table, and points at docs/leaderboard.md for the rest.
-  assert.equal(block.split('\n').filter((l) => /^\| [a-z0-9-]+ \| [a-z0-9-]+: \[/.test(l)).length, 0);
+  const a = answer(headline(model));
+  assert.ok(block.startsWith(`**${a.verdict} ${a.text}**\n`));
+  assert.ok(block.includes(a.basis));
+  const table = block.slice(block.indexOf('### Pairs versus their better model'));
+  for (const c of headlineComparisons(model)) assert.ok(table.includes(`/${c.pair}/README.md)`), c.pair);
+  assert.equal(table.split('\n').filter((l) => /^\| swe/.test(l)).length, headlineComparisons(model).length);
   assert.ok(!block.includes('Not in the table'));
-  assert.ok(block.includes('### Pairs versus single models'));
   assert.match(
     block,
     /\[all comparisons and partial results\]\(docs\/leaderboard\.md#pair-versus-each-model-alone\)\.\n$/,
   );
-  assert.ok(block.trimEnd().split('\n').length < 30, 'the README block stays short');
+  assert.ok(block.trimEnd().split('\n').length < 34, 'the README block stays short');
+});
+
+test('no generated file calls a single model a planner or an executor', () => {
+  for (const [path, text] of files) assert.doesNotMatch(text, /(planner|executor) alone/i, path);
 });
 
 test('no comparison publishes an interval of zero width, and one without spread is marked as identical only when it is', () => {

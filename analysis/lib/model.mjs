@@ -528,6 +528,33 @@ export function pickBaseline(pair, matched) {
 /** Whether the headline counts a comparison: both sides ran every task, and neither side's tasks were chosen from outcomes. */
 export const isHeadline = (c) => Boolean(c.pair_ranked && c.baseline && c.baseline_ranked);
 
+/** Whether a pair runs one model at one level in both roles. That model by itself is then its only baseline. */
+const sameModel = ({ configuration: c }) =>
+  c.planner.model === c.executor.model && c.planner.thinking === c.executor.thinking;
+
+/**
+ * Marks which of a pair's comparisons is against the better of its two models by itself (`better_model`): the one that
+ * resolved more of the tasks that all three ran, then the one judges prefer (the pair is preferred less often against it),
+ * then the planner's model. Null where only one of the two models has runs to compare with.
+ */
+export function markBetter(comparisons) {
+  const [a, b] = comparisons;
+  if (comparisons.length === 1) return [{ ...a, better_model: a.baseline ? true : null }];
+  if (!a.baseline || !b.baseline) return comparisons.map((c) => ({ ...c, better_model: null }));
+  const share = (c, other) => {
+    const shared = new Set(other.per_task.map((t) => t.task));
+    return mean(c.per_task.filter((t) => shared.has(t.task)).map((t) => t.baseline)) ?? 0;
+  };
+  const gap = share(a, b) - share(b, a);
+  const unit = a.judged.map((u) => u.unit).find((u) => b.judged.some((x) => x.unit === u));
+  const against = (c) => c.judged.find((u) => u.unit === unit)?.preference.pair ?? 0;
+  const first = Math.abs(gap) > 1e-9 ? gap > 0 : against(a) <= against(b);
+  return [
+    { ...a, better_model: first },
+    { ...b, better_model: !first },
+  ];
+}
+
 /** Which of a pooled entry's runs a comparison uses: { arm, runs, entry_runs }. */
 const batchUsed = (owner, batch) => ({
   arm: batch.configuration.arm,
@@ -543,13 +570,12 @@ const batchUsed = (owner, batch) => ({
 function compare(suite, entries, owner, pair, role, judging) {
   const want = pair.configuration[role];
   const scaffold = BASELINE_SCAFFOLD[pair.configuration.scaffold];
-  const label = role === 'planner' ? 'planner alone' : 'executor alone';
   const base = {
     suite: suite.id,
     pair: owner.id,
     pair_arm: pair.configuration.arm,
     ...(owner === pair ? {} : { pair_batch: batchUsed(owner, pair) }),
-    baseline_role: label,
+    baseline_role: sameModel(pair) ? 'both' : role,
     pair_ranked: pair.ranked,
     pair_coverage: pair.coverage.text,
     wanted: `${want.model} at ${want.thinking ?? 'an unrecorded level'}, alone, in ${scaffold}${pair.configuration.session ? `, ${pair.configuration.session.kind} with a ${pair.configuration.session.user} user` : ''}`,
@@ -569,7 +595,7 @@ function compare(suite, entries, owner, pair, role, judging) {
               e.configuration.planner.thinking === want.thinking,
           );
   const { found, passedOver } = pickBaseline(pair, matched);
-  if (found.length > 1) throw new Error(`${suite.id}: ${found.length} baselines for ${pair.id} (${label})`);
+  if (found.length > 1) throw new Error(`${suite.id}: ${found.length} baselines for ${pair.id} (${role})`);
   if (!found.length) {
     return {
       ...base,
@@ -716,6 +742,14 @@ function compare(suite, entries, owner, pair, role, judging) {
     },
     judged: units,
     notes,
+    // Not published: what the average over pairs resamples (headline.mjs).
+    per_task: common.map((task) => ({
+      task,
+      pair: pt.get(task).resolved / pt.get(task).trials,
+      baseline: bt.get(task).resolved / bt.get(task).trials,
+      pair_cost: costOf(pair, task),
+      baseline_cost: costOf(b, task),
+    })),
   };
 }
 
@@ -749,7 +783,11 @@ export function buildModel() {
       .filter((e) => e.configuration.mode === 'pair')
       .flatMap((e) =>
         batchesOf(e).flatMap((p) =>
-          ['planner', 'executor'].map((role) => compare(suite, entries, e, p, role, judging)),
+          markBetter(
+            (sameModel(p) ? ['planner'] : ['planner', 'executor']).map((role) =>
+              compare(suite, entries, e, p, role, judging),
+            ),
+          ),
         ),
       );
     // Comparisons where both sides ran every task come first, then those where the pair did; order is otherwise kept.

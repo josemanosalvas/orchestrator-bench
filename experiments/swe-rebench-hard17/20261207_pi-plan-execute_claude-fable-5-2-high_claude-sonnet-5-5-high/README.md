@@ -22,7 +22,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-sonnet-high`](../../../h
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against claude-fable-5-2 high
 
 | 13 shared tasks | Pair | [Baseline](../20261207_pi_claude-fable-5-2-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -36,7 +36,7 @@ No shared judged sets.
 - single ran only the tasks on which base-pi-fable-medium did not resolve its run 1
 - pair ran only the tasks on which ext-pi-fable-medium-sonnet-high did not resolve its run 1
 
-### Against the executor alone
+### Against claude-sonnet-5-5 high
 
 No single-model configuration of claude-sonnet-5-5 at high in pi ran in this suite.
 

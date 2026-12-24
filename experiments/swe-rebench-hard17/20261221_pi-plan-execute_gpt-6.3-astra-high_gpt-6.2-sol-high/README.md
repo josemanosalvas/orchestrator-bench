@@ -24,7 +24,7 @@ Pi + plan-execute extension (loop on) · [`astra63-sol`](../../../harness/sweben
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against the planner alone
+### Against gpt-6.3-astra high
 
 | 17 shared tasks | Pair | [Baseline](../20261221_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -36,7 +36,7 @@ No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
 
-### Against the executor alone
+### Against gpt-6.2-sol high
 
 No single-model configuration of gpt-6.2-sol at high in pi ran in this suite.
 

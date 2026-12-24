@@ -205,7 +205,7 @@
       "suite": "swe-rebench",
       "pair": "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-low",
       "pair_arm": "ext-pi-opus56-medium-sonnet56-low-g",
-      "baseline_role": "planner alone",
+      "baseline_role": "planner",
       "pair_ranked": false,
       "pair_coverage": "7/44",
       "wanted": "claude-opus-5-6 at medium, alone, in pi",
@@ -241,13 +241,14 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model"
-      ]
+      ],
+      "better_model": true
     },
     {
       "suite": "swe-rebench",
       "pair": "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-low",
       "pair_arm": "ext-pi-opus56-medium-sonnet56-low-g",
-      "baseline_role": "executor alone",
+      "baseline_role": "executor",
       "pair_ranked": false,
       "pair_coverage": "7/44",
       "wanted": "claude-sonnet-5-6 at low, alone, in pi",
@@ -283,7 +284,8 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model"
-      ]
+      ],
+      "better_model": false
     }
   ]
 }

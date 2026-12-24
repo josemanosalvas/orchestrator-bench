@@ -1,7 +1,17 @@
 // The statistics of analysis/lib/stats.mjs: known values and determinism.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bootstrap, meanInterval, median, pairedDiff, preference, resolvedRate, round, wilson } from '../lib/stats.mjs';
+import {
+  bootstrap,
+  meanInterval,
+  median,
+  pairedDiff,
+  preference,
+  resolvedRate,
+  round,
+  stratifiedBootstrap,
+  wilson,
+} from '../lib/stats.mjs';
 import { toYaml } from '../lib/yaml.mjs';
 
 test('wilson: textbook values', () => {
@@ -144,4 +154,21 @@ test('preference: the mean share over tasks, against 50%', () => {
   assert.equal(p.excludes_half, true);
   assert.equal(preference([0, 1, 0.5], 'even').excludes_half, false);
   assert.equal(preference([1], 'one').excludes_half, null);
+});
+
+test('stratified bootstrap: the same draw for every figure, tasks resampled inside their own stratum', () => {
+  const strata = [
+    [1, 2, 3, 4, 5, 6, 7, 8],
+    [100, 100, 100],
+  ];
+  const m = (s) => s.reduce((a, b) => a + b, 0) / s.length;
+  const stat = ([a, b]) => [m(a), 2 * m(a), m(b)];
+  const [one, two, flat] = stratifiedBootstrap(strata, stat, 'x', { B: 2000 });
+  assert.ok(one[0] < 4.5 && 4.5 < one[1] && one[0] >= 1 && one[1] <= 8);
+  assert.deepEqual(
+    two,
+    one.map((x) => 2 * x),
+  );
+  assert.deepEqual(flat, [100, 100]);
+  assert.deepEqual(stratifiedBootstrap(strata, stat, 'x', { B: 2000 })[0], one);
 });

@@ -167,7 +167,7 @@
       "suite": "programbench",
       "pair": "20261207_pi-plan-execute_claude-sonnet-5-5-high_claude-opus-5-5-xhigh",
       "pair_arm": "ext-pi-sonnet-high-opus-xhigh",
-      "baseline_role": "planner alone",
+      "baseline_role": "planner",
       "pair_ranked": true,
       "pair_coverage": "3/3",
       "wanted": "claude-sonnet-5-5 at high, alone, in pi",
@@ -201,13 +201,14 @@
         "tasks": 3
       },
       "judged": [],
-      "notes": []
+      "notes": [],
+      "better_model": false
     },
     {
       "suite": "programbench",
       "pair": "20261207_pi-plan-execute_claude-sonnet-5-5-high_claude-opus-5-5-xhigh",
       "pair_arm": "ext-pi-sonnet-high-opus-xhigh",
-      "baseline_role": "executor alone",
+      "baseline_role": "executor",
       "pair_ranked": true,
       "pair_coverage": "3/3",
       "wanted": "claude-opus-5-5 at xhigh, alone, in pi",
@@ -241,7 +242,8 @@
         "tasks": 3
       },
       "judged": [],
-      "notes": []
+      "notes": [],
+      "better_model": true
     }
   ]
 }

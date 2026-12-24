@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orchestrator-Bench</title>
-<meta name="description" content="In Pi, does a planner → executor pair beat one model alone? Tasks resolved, judge preference and cost on agentic coding tasks, suite by suite.">
+<meta name="description" content="Do two models beat one? Planner → executor pairs against single models in Pi: tasks resolved, judge preference and cost on agentic coding tasks, suite by suite.">
 <!-- The logo with a heavier ring, which holds at 16 pixels. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3E:root{color:%231A1A1A}@media(prefers-color-scheme:dark){:root{color:%23EDEBE4}}%3C/style%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='currentColor' stroke-width='5.5'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='currentColor'/%3E%3C/svg%3E">
 <script>
@@ -24,11 +24,13 @@
   <div class="bar-in">
     <a class="brand" href="#top"><svg class="logo" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><circle class="logo-ring" cx="16" cy="16" r="12"/><circle class="logo-dot" cx="16" cy="16" r="5"/></svg>orchestrator-bench</a>
     <nav class="nav" aria-label="Sections">
+      <a href="#done">Cost</a>
       <a href="#leaderboard">Leaderboard</a>
       <a href="#scatter">Quality vs cost</a>
       <a href="#compare">Pairs</a>
       <a href="#tasks">Tasks</a>
       <a href="#results">Results</a>
+      <a href="#strengths">Strengths</a>
       <a href="#method">Method</a>
     </nav>
     <div class="bar-end">
@@ -40,18 +42,23 @@
 
 <main id="top">
   <section class="head" aria-labelledby="title">
-    <p class="crumbs">Benchmark · Agentic coding · Planner <span data-arrow></span> executor</p>
+    <p class="crumbs">Benchmark · Agentic coding in Pi · Planner <span data-arrow></span> executor</p>
     <h1 id="title">Orchestrator-Bench</h1>
-    <p class="question">In Pi, does a planner <span data-arrow></span> executor pair beat one model alone?</p>
+    <p class="question">Do two models beat one?</p>
     <div data-component="facts"></div>
   </section>
 
-  <section class="verdict" aria-label="Verdict">
-    <div data-component="verdict"></div>
+  <section class="verdict" aria-label="Answer">
+    <div data-component="answer"></div>
   </section>
 
   <div class="scope">
     <div class="suites" data-component="suites"></div>
+
+    <section class="sec" id="done" aria-labelledby="done-h" hidden>
+      <div class="sec-head"><h2 id="done-h">Cost to get a task done</h2><div class="sec-controls" data-controls></div></div>
+      <div data-component="done"></div>
+    </section>
 
     <section class="sec" id="leaderboard" aria-labelledby="leaderboard-h">
       <div class="sec-head"><h2 id="leaderboard-h">Leaderboard</h2><div class="sec-controls" data-controls></div></div>
@@ -64,7 +71,7 @@
     </section>
 
     <section class="sec" id="compare" aria-labelledby="compare-h" hidden>
-      <div class="sec-head"><h2 id="compare-h">Pair vs single</h2><div class="sec-controls" data-controls></div></div>
+      <div class="sec-head"><h2 id="compare-h">Pair vs its better model</h2><div class="sec-controls" data-controls></div></div>
       <div data-component="compare"></div>
     </section>
 
@@ -78,6 +85,11 @@
       <div data-component="results"></div>
     </section>
   </div>
+
+  <section class="sec" id="strengths" aria-labelledby="strengths-h" hidden>
+    <div class="sec-head"><h2 id="strengths-h">Strengths</h2><div class="sec-controls" data-controls></div></div>
+    <div data-component="strengths"></div>
+  </section>
 
   <section class="sec" id="method" aria-labelledby="method-h">
     <div class="sec-head"><h2 id="method-h">Method</h2><div class="sec-controls" data-controls></div></div>

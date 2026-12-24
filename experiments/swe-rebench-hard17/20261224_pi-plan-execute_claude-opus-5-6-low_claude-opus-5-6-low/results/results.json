@@ -161,7 +161,7 @@
       "suite": "swe-rebench-hard17",
       "pair": "20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-low",
       "pair_arm": "ext-pi-opus56-low-opus56-low-g",
-      "baseline_role": "planner alone",
+      "baseline_role": "both",
       "pair_ranked": false,
       "pair_coverage": "3/17",
       "wanted": "claude-opus-5-6 at low, alone, in pi",
@@ -197,49 +197,8 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model"
-      ]
-    },
-    {
-      "suite": "swe-rebench-hard17",
-      "pair": "20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-low",
-      "pair_arm": "ext-pi-opus56-low-opus56-low-g",
-      "baseline_role": "executor alone",
-      "pair_ranked": false,
-      "pair_coverage": "3/17",
-      "wanted": "claude-opus-5-6 at low, alone, in pi",
-      "baseline": "20261224_pi_claude-opus-5-6-low",
-      "baseline_arm": "base-pi-opus56-low-g",
-      "baseline_ranked": false,
-      "baseline_coverage": "3/17",
-      "common_tasks": 3,
-      "runs_pair": 3,
-      "runs_baseline": 3,
-      "resolved_rate": {
-        "pair": 0.3333,
-        "baseline": 0,
-        "diff": 0.3333,
-        "ci95": [
-          0,
-          1
-        ],
-        "excludes_zero": false,
-        "identical_on_every_task": false
-      },
-      "cost_usd": {
-        "pair": 0.3221,
-        "baseline": 0.2216,
-        "diff": 0.1005,
-        "ci95": [
-          0.0662,
-          0.143
-        ],
-        "excludes_zero": true,
-        "tasks": 3
-      },
-      "judged": [],
-      "notes": [
-        "shell allowlist: on for the pair's planner, never for a single model"
-      ]
+      ],
+      "better_model": true
     }
   ]
 }
