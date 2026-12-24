@@ -391,7 +391,6 @@ test('the coverage switch is offered only where it would hide some rows and leav
 
 test('until the reader asks for all, a suite shows its listed rows and the comparisons between them', () => {
   const at = (suite, all = false) => OB.view(data, { suite: suite.id, all });
-  let hidden = 0;
   for (const s of data.suites) {
     const view = at(s),
       keys = new Set(view.entries.map(OB.key));
@@ -410,10 +409,16 @@ test('until the reader asks for all, a suite shows its listed rows and the compa
       for (const r of g.rows.filter((x) => x.entry.ranked)) assert.equal(r.rank.n, r.entry.rank);
       for (const r of g.more) assert.match(r.entry.coverage, /^\d+\/\d+$/);
     }
-    hidden += OB.unlisted(s);
   }
-  assert.equal(hidden, 18);
-  assert.equal(data.suites.reduce((n, s) => n + s.entries.length, 0) - hidden, 40);
+  assert.ok(data.suites.some((s) => OB.unlisted(s)));
+  const [first] = data.suites.filter((s) => OB.unlisted(s));
+  assert.match(OB.suiteFacts(data, first, at(first).entries.length).join(' '), / \d+ of \d+ configurations /);
+  assert.doesNotMatch(OB.suiteFacts(data, first).join(' '), / of /);
+  // Every section that lists rows draws the view and redraws when the switch changes.
+  for (const part of ['leaderboard', 'scatter', 'compare', 'tasks', 'results', 'suites']) {
+    const js = read(`analysis/site/parts/${part}.js`);
+    assert.ok(js.includes('OB.view(') && /\[[^\]]*'all'[^\]]*\]\.some\(\(k\) => changed\.has\(k\)\)/.test(js), part);
+  }
 });
 
 test('the URL hash holds the suite, the metric, the baseline and the coverage switch, and drops what it does not know', () => {

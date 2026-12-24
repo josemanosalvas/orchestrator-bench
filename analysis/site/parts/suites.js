@@ -3,7 +3,7 @@
   'use strict';
   const f = OB.fmt;
   /** What a reader should know about a suite before its charts, as short facts. */
-  OB.suiteFacts = (data, suite) => {
+  OB.suiteFacts = (data, suite, shown = suite.entries.length) => {
     const t = suite.entries.map((e) => e.trials_per_task);
     const lo = Math.min(...t.map((x) => x.min)),
       hi = Math.max(...t.map((x) => x.max));
@@ -11,7 +11,7 @@
     return [
       parent ? `post-hoc subset of ${parent.short}` : null,
       f.plural(suite.tasks_in_suite, 'task'),
-      f.plural(suite.entries.length, 'configuration'),
+      `${shown < suite.entries.length ? `${shown} of ` : ''}${f.plural(suite.entries.length, 'configuration')}`,
       f.plural(suite.counted_runs, 'run'),
       `${lo === hi ? lo : `${lo}–${hi}`} ${hi === 1 ? 'trial' : 'trials'}/task`,
       suite.graded_by ? `graded by ${suite.graded_by}` : null,
@@ -52,9 +52,10 @@
       // Tabs are as wide as their font, so the chosen one is brought into view again at a new width.
       if (['mount', 'suite', 'width'].some((k) => changed.has(k))) tabs.set(suite.id);
       if (['mount', 'suite', 'all'].some((k) => changed.has(k))) all.update(suite);
-      if (!changed.has('mount') && !changed.has('suite')) return;
+      if (!['mount', 'suite', 'all'].some((k) => changed.has(k))) return;
+      const shown = OB.view(data, state).entries.length;
       named.textContent = suite.short;
-      facts.replaceChildren(...OB.suiteFacts(data, suite).map((t) => h('span', { text: t })));
+      facts.replaceChildren(...OB.suiteFacts(data, suite, shown).map((t) => h('span', { text: t })));
       OB.tip(facts, () => ({
         title: suite.title,
         note: [suite.selection ? `Holds ${suite.selection}.` : null, suite.grading].filter(Boolean).join(' '),

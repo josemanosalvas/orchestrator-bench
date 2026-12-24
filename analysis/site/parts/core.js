@@ -614,7 +614,8 @@
         on: {
           click: () => {
             const { top } = el.getBoundingClientRect();
-            OB.set({ all: !OB.state.all });
+            // The added rows are mostly partial ones, so a coverage filter left on would hide them again.
+            OB.set(OB.state.all ? { all: false } : { all: true, full: false });
             scrollBy({ top: el.getBoundingClientRect().top - top, behavior: 'instant' });
           },
         },
