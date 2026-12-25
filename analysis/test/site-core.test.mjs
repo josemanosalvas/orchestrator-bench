@@ -64,6 +64,31 @@ test('a label names every model of its configuration, and no two rows of a list 
   }
 });
 
+test('one tab holds SWE-rebench, with a switch between its task sets, and the page never says post-hoc', () => {
+  const suite = (id) => OB.suite(data, id);
+  const sets = [
+    { value: 'swe-rebench', label: 'All 44' },
+    { value: 'swe-rebench-hard17', label: 'Hard 17' },
+    { value: 'swe-rebench-varying14', label: 'Varying 14' },
+  ];
+  for (const { value } of sets) {
+    assert.deepEqual(plain(OB.taskSets(data, suite(value))), sets);
+    assert.equal(OB.tabOf(data, suite(value)).id, 'swe-rebench');
+    // A link made before the tabs were joined still opens its task set.
+    assert.equal(OB.parseHash(`#suite=${value}`, data).suite, value);
+  }
+  assert.deepEqual(plain(OB.taskSets(data, suite('long'))), []);
+  for (const s of data.suites) {
+    const shown = [
+      s.title,
+      s.short,
+      ...OB.suiteFacts(data, s),
+      ...s.entries.flatMap((e) => e.flags.flatMap((x) => [x.short, x.text])),
+    ];
+    for (const text of shown) assert.doesNotMatch(text, /post-?hoc/i, s.id);
+  }
+});
+
 test('a row that did not run in Pi says so, even where most rows of its list did not either', () => {
   const g = OB.groups(OB.suite(data, 'swe-rebench-varying14'))[0];
   const other = g.entries.filter((e) => e.scaffold === 'antigravity');

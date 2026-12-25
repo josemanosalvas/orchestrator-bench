@@ -63,6 +63,25 @@ export const SUITE_SHORT = {
   programbench: 'ProgramBench',
   fixtures: 'Fixtures',
 };
+/** The suites that hold some tasks of another one: their names on the page, and in the switch between a suite's task sets. */
+const SUBSET = {
+  'swe-rebench-hard17': { title: 'SWE-rebench, 17 hard tasks', set: 'Hard' },
+  'swe-rebench-varying14': { title: 'SWE-rebench, 14 varying tasks', set: 'Varying' },
+};
+/** A flag as the page words it: the docs define "post-hoc", the page says what it means. */
+const pageFlag = ({ code, short, text }) =>
+  code === 'posthoc'
+    ? {
+        code,
+        short: 'picked tasks',
+        text: text
+          .replace(
+            /^(on a post-hoc subset|task set chosen from earlier results): /,
+            'tasks picked after seeing earlier results: ',
+          )
+          .replace(/after it was chosen count$/, 'after the choice count'),
+      }
+    : { code, short, text };
 /** How each suite is graded, in a few words. The full rule is the suite's `grading`. */
 const GRADED_BY = {
   'swebench-pro-hard51': 'task tests',
@@ -307,7 +326,7 @@ export function siteData(model = buildModel()) {
               reference_fix_shown: u.reference_fix_shown,
             }))
           : [],
-        flags: e.flags.map((f) => ({ code: f.code, short: f.short, text: f.text })),
+        flags: e.flags.map(pageFlag),
         // Keep task means and individual durations so a comparison can restrict both sides to the same tasks.
         // [task index, counted trials, resolved trials, mean USD, wall times in ms]
         per_task: e.perTask
@@ -323,7 +342,9 @@ export function siteData(model = buildModel()) {
     const posthocEntry = new Set(s.entries.filter((e) => e.flags.some((f) => f.code === 'posthoc')).map((e) => e.id));
     return {
       ...out,
+      title: SUBSET[s.suite.id]?.title ?? out.title,
       short: SUITE_SHORT[s.suite.id] ?? s.suite.title,
+      ...(s.suite.posthoc ? { set_label: SUBSET[s.suite.id].set } : {}),
       // Coverage and post-hoc status are separate facts: on a post-hoc subset a side can have run every task and still be unranked.
       comparisons: out.comparisons.map((c) => ({
         ...c,

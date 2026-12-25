@@ -5,11 +5,13 @@
 .seg-tabs button:hover{color:var(--ink)}
 .seg-tabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
 .seg-tabs button:focus-visible{outline-offset:-3px}
-.seg-tag{font:400 10px/1 var(--mono);color:var(--muted);margin-left:1px}
+.suite-picked{font-size:13px;color:var(--ink-2)}
+.suite-line .seg button{height:30px;padding:0 11px;font-size:12.5px}
 .suite-facts{display:flex;align-items:center;gap:6px;font:400 12px/1.5 var(--mono);color:var(--muted);cursor:help;min-height:30px}
 .suite-line .print-only{margin-right:36px}
 .suite-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding-block:6px 10px;min-height:46px}
-.suite-line .suite-facts{margin-right:auto}
+.suite-line .switch{margin-left:auto}
 @media (min-width:990px) and (max-width:1080px){.seg-tabs{gap:10px}.seg-tabs button{font-size:12.5px}}
 @media print{.suite-line{display:block}}
 @media (max-width:640px){.suite-facts{font-size:11px}.suite-line{gap:3px 12px;padding-bottom:8px}}
+@media (max-width:800px){#leaderboard .suite-line .seg{order:-1;margin-block:4px 2px}}
