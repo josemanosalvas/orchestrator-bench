@@ -320,7 +320,6 @@ export function siteData(model = buildModel()) {
         executor: role(c.executor),
         ...(c.scout ? { scout: role(c.scout) } : {}),
         scaffold_display: c.scaffold_display,
-        ...(c.prompt_version ? { prompt_version: c.prompt_version } : {}),
         group_title: e.group.title,
         // False for a row that the page shows only after "Show all".
         listed: listed.has(e),

@@ -107,7 +107,7 @@ test('the default SWE-rebench cost ranking and plot include every screen configu
   const screen = (e) => e.screen;
   const rows = OB.leaderboard(view, metric('cost'))[0].rows.filter((r) => screen(r.entry));
   const points = OB.scatterPanels(view)[0].points.filter((p) => screen(p.entry));
-  assert.equal(rows.length, 11);
+  assert.equal(rows.length, 10);
   assert.deepEqual(new Set(points.filter((p) => p.entry.ranked).map((p) => p.key)), new Set(rows.map((r) => r.key)));
   for (const r of rows) {
     assert.ok(r.rank && r.value > 0);
@@ -117,7 +117,7 @@ test('the default SWE-rebench cost ranking and plot include every screen configu
     assert.equal(r.entry.tasks, 44);
   }
   // Sol → Luna has no single model to be compared with.
-  assert.equal(OB.quadrantPanels(view)[0].points.filter((p) => screen(p.entry)).length, 9);
+  assert.equal(OB.quadrantPanels(view)[0].points.filter((p) => screen(p.entry)).length, 8);
 });
 
 test("the leaderboard has a column for every measure, and its bars show the suite's own one", () => {

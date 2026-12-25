@@ -86,7 +86,6 @@
     OB.harness,
     (e) => e.session?.kind,
     (e) => e.session?.user?.replace('-', ' '),
-    (e) => (e.prompt_version ? `prompt v${e.prompt_version}` : null),
     (e) => OB.fmt.day(e.date),
   ];
   /**

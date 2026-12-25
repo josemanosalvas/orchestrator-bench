@@ -261,7 +261,7 @@ test('only configurations that completed every task of their task set are ranked
     ],
   );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 27, 41]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 27, 40]);
   const pilot = reb.groups[0].partial.filter((e) => e.configuration.pilot);
   // A screen of December 24 stopped before all 44 tasks, and no other run of that pair exists.
   const stopped = reb.groups[0].partial.filter((e) => e.configuration.screen);
@@ -272,7 +272,7 @@ test('only configurations that completed every task of their task set are ranked
   assert.ok(
     reb.groups[0].partial.every((e) => isGrid(e.configuration.arm) || pilot.includes(e) || stopped.includes(e)),
   );
-  assert.ok(pilot.length === 5 && pilot.every((e) => e.rows.length === 12 && e.id.endsWith('_pilot')));
+  assert.ok(pilot.length === 4 && pilot.every((e) => e.rows.length === 12 && e.id.endsWith('_pilot')));
   assert.deepEqual(
     reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]),
     [
@@ -283,8 +283,8 @@ test('only configurations that completed every task of their task set are ranked
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
   assert.deepEqual(
     [sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length],
-    [17, 0, 73],
-    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, five more of the planned runs, 39 of the grid, four of them pooled with planned trials, 11 of the Astra screen, one of them pooled with an earlier batch, three more of the Astra pilot and two more of the screens of December 24',
+    [17, 0, 72],
+    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, five more of the planned runs, 39 of the grid, four of them pooled with planned trials, 11 of the Astra screen, two of them pooled with an earlier batch, two more of the Astra pilot and two more of the screens of December 24',
   );
   assert.ok(
     !sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'),
@@ -502,11 +502,11 @@ test('arms that define one configuration are pooled into one entry, and no two e
   }
 });
 
-test('an entry whose batches ran differently worded prompts says so: only the Fable medium pair', () => {
+test('an entry whose batches ran differently worded prompts says so: Fable → Opus 5.5 and Astra → Sol', () => {
   const reworded = pooled.filter(({ e }) => rewordedPrompts(e.batchInfo).length).map(({ e }) => e);
   assert.deepEqual(
     reworded.map((e) => e.configuration.arm),
-    ['ext-pi-fable-medium-opus-high', 'ext-pi-fable-medium-opus-high'],
+    ['ext-pi-fable-medium-opus-high', 'sc63-astra-sol', 'ext-pi-fable-medium-opus-high', 'sc63-astra-sol'],
   );
   for (const e of model.suites.flatMap((s) => s.entries)) {
     assert.equal(
@@ -515,7 +515,7 @@ test('an entry whose batches ran differently worded prompts says so: only the Fa
       e.id,
     );
   }
-  const e = reworded.at(-1), // on the hard subset
+  const e = reworded.at(-2), // Fable → Opus 5.5 on the hard subset
     flag = e.flags.find((f) => f.code === 'batches'),
     page = files.get(`${e.dir}/README.md`);
   assert.equal(flag.short, '2 batches · prompt wording differs');
@@ -572,6 +572,13 @@ test('a screen or a pilot is pooled with the other runs of its configuration, an
       ],
       [
         [
+          ['astra63-sol', 12],
+          ['sc63-astra-sol', 44],
+        ],
+        false,
+      ],
+      [
+        [
           ['ext-pi-astra63-high-sonnet56-medium-scr', 34],
           ['sc63-astra-sonnet', 44],
         ],
@@ -589,6 +596,8 @@ test('a screen or a pilot is pooled with the other runs of its configuration, an
   const used = headlineComparisons(model).map((c) => c.pair_arm);
   assert.ok(used.includes('ext-pi-fable-medium-opus56-high'));
   assert.ok(!used.includes('ext-pi-fable-medium-opus56-high-scr'));
+  // A pilot does not replace a screen: this pair has no planned trials yet.
+  assert.ok(used.includes('sc63-astra-sol'));
 });
 
 test('a pooled entry counts every run of its batches once, is dated by the last one, and says so', () => {
@@ -783,7 +792,7 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
     }
 });
 
-test('the identity ignores the arm name, its prose and the wording of prompts of one version, and nothing else', () => {
+test('the identity ignores the arm name, its prose and the version and wording of the prompts, and nothing else', () => {
   const role = (model, thinking) => ({ provider: 'p', model, thinking, thinking_source: 'anywhere' });
   const c = {
     scaffold: 'pi-plan-execute',
@@ -811,13 +820,13 @@ test('the identity ignores the arm name, its prose and the wording of prompts of
     scout: of({ scout: { model: 'tiny' } }),
     session: of({ session: { kind: 'vague', user: 'direct' } }),
     guard: of({ bash_guard: 'off' }),
-    'prompt version': of({ prompt_version: 3 }),
     activation: of({}, { activation: { text: 'off' } }),
     extension: of({}, { extension: { reviewEvery: 5 } }),
     'own prompt': of({}, { extension: { plannerPromptPath: 'own.md' } }),
     environment: of({}, {}, [row('s', 1)]),
   }))
     assert.notEqual(other, of(), what);
+  assert.equal(of({ prompt_version: 3 }), of(), 'the prompt version does not separate arms');
   const reviews = ['never', 'stuck', 'final'].map((review) => of({ review }, { extension: { review } }));
   assert.equal(new Set(reviews).size, 3, 'arms with different review settings never pool');
   assert.equal(of({}, {}, [row('t')]), of(), 'the flag of the pooled entry states the wording instead');

@@ -329,7 +329,7 @@
             "20261225_pi-plan-execute_claude-fable-5-2-medium_gpt-6.3-astra-high_screen",
             "20261225_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium",
             "20261225_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-high",
-            "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
+            "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
             "20261225_pi_claude-opus-5-6-high",
             "20261225_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-medium",
             "20261225_pi_claude-sonnet-5-6-high",
@@ -352,7 +352,6 @@
             "20261212_pi-plan-execute_gpt-6.2-astra-high_claude-sonnet-5-5-medium_pilot",
             "20261212_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-5-high_pilot",
             "20261212_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-5-medium_pilot",
-            "20261212_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_pilot",
             "20261224_pi_claude-opus-5-6-low",
             "20261224_pi_claude-sonnet-5-6-xhigh",
             "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-high",
@@ -395,7 +394,6 @@
             "20261212_pi-plan-execute_gpt-6.2-astra-high_claude-sonnet-5-5-medium_pilot",
             "20261212_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-5-high_pilot",
             "20261212_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-5-medium_pilot",
-            "20261212_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_pilot",
             "20261224_pi_claude-opus-5-6-low",
             "20261224_pi_claude-sonnet-5-6-xhigh",
             "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-high",
@@ -451,8 +449,7 @@
                 "20261212_pi_gpt-6.2-astra-high_pilot",
                 "20261212_pi-plan-execute_gpt-6.2-astra-high_claude-sonnet-5-5-medium_pilot",
                 "20261212_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-5-high_pilot",
-                "20261212_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-5-medium_pilot",
-                "20261212_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_pilot"
+                "20261212_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-5-medium_pilot"
               ]
             },
             {
@@ -1489,39 +1486,94 @@
           "rank": 12,
           "coverage": "44/44",
           "task_set": "swe-rebench",
-          "entry": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
-          "path": "experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
+          "entry": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+          "path": "experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
           "arm": "sc63-astra-sol",
-          "screen": true,
+          "batches": [
+            {
+              "arm": "astra63-sol",
+              "defined_in": "harness/swebench/arms.json",
+              "runs": 12,
+              "trials_per_task": {
+                "min": 1,
+                "median": 1,
+                "max": 1
+              },
+              "first_run": "2026-12-11",
+              "last_run": "2026-12-12",
+              "machines": [
+                "A"
+              ],
+              "plan": "https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#astra-pilot",
+              "extension_commits": [
+                "7c0fdb1f15656b45c2ee529ce7f5c798ee20c361"
+              ],
+              "prompt_sha256": {
+                "planner": [
+                  "6e9aa7229b4e43c090ddd7283de9d809d5b9bf1126ee4987b4384cec2e7ce40f"
+                ],
+                "executor": [
+                  "098b816e7df18f0681ad5358cc98ab194bcf56a0a8b661bbab020af00cc02da6"
+                ]
+              }
+            },
+            {
+              "arm": "sc63-astra-sol",
+              "defined_in": "harness/swebench/arms.json",
+              "runs": 44,
+              "trials_per_task": {
+                "min": 1,
+                "median": 1,
+                "max": 1
+              },
+              "first_run": "2026-12-24",
+              "last_run": "2026-12-24",
+              "machines": [
+                "A"
+              ],
+              "plan": "https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#astra-63-screen",
+              "extension_commits": [
+                "37b14ef674ab4097395ce799070de183e6bf632c"
+              ],
+              "prompt_sha256": {
+                "planner": [
+                  "9e6ed5e4b30b2358bf69c524132fc45c6a971aaa763b2b163a4b890aa12944e6"
+                ],
+                "executor": [
+                  "098b816e7df18f0681ad5358cc98ab194bcf56a0a8b661bbab020af00cc02da6"
+                ]
+              }
+            }
+          ],
           "scaffold": "pi-plan-execute",
           "mode": "pair",
           "planner": "gpt-6.3-astra high",
           "executor": "gpt-6.2-sol high",
           "tasks": 44,
-          "runs": 44,
+          "runs": 56,
           "trials_per_task": {
             "min": 1,
             "median": 1,
-            "max": 1
+            "max": 2
           },
-          "resolved_runs": 27,
+          "resolved_runs": 36,
           "resolved_rate_runs": {
-            "value": 0.6136,
+            "value": 0.6429,
             "ci95": [
-              0.4662,
-              0.7428
+              0.4906,
+              0.7797
             ],
-            "method": "wilson"
+            "method": "task-bootstrap"
           },
           "resolved_rate_tasks": {
             "value": 0.6136,
             "ci95": [
-              0.4662,
-              0.7428
+              0.4773,
+              0.75
             ],
-            "method": "wilson"
+            "method": "task-bootstrap"
           },
-          "mean_cost_usd": 0.4207,
+          "mean_cost_usd": 0.4793,
           "price_tables": [
             "sbp-2026-12-05"
           ],
@@ -1530,6 +1582,8 @@
           "date": "2026-12-24",
           "flags": [
             "trials",
+            "unequal-trials",
+            "batches",
             "judged"
           ]
         },
@@ -2959,75 +3013,6 @@
             "method": "wilson"
           },
           "mean_cost_usd": 0.6306,
-          "price_tables": [
-            "sbp-2026-12-05"
-          ],
-          "price_assumed": false,
-          "judged": null,
-          "date": "2026-12-12",
-          "flags": [
-            "trials",
-            "tasks",
-            "judged",
-            "estimated"
-          ]
-        },
-        {
-          "ranked": false,
-          "rank": null,
-          "coverage": "12/44",
-          "task_set": "swe-rebench",
-          "partial_task_set": "B",
-          "estimate": {
-            "value": 0.5917,
-            "ci95": [
-              0.4351,
-              0.7349
-            ],
-            "place": 16,
-            "tasks_run": 12,
-            "tasks_filled": 32,
-            "runs": 12,
-            "reference_rows": 27,
-            "reference_on_tasks_run": 0.7507,
-            "reference_on_all_tasks": 0.5922,
-            "measured_shift": -0.0007,
-            "shift": -0.0005,
-            "prior_runs": 6
-          },
-          "entry": "20261212_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_pilot",
-          "path": "experiments/swe-rebench/20261212_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_pilot",
-          "arm": "astra63-sol",
-          "pilot": true,
-          "scaffold": "pi-plan-execute",
-          "mode": "pair",
-          "planner": "gpt-6.3-astra high",
-          "executor": "gpt-6.2-sol high",
-          "tasks": 12,
-          "runs": 12,
-          "trials_per_task": {
-            "min": 1,
-            "median": 1,
-            "max": 1
-          },
-          "resolved_runs": 9,
-          "resolved_rate_runs": {
-            "value": 0.75,
-            "ci95": [
-              0.4677,
-              0.9111
-            ],
-            "method": "wilson"
-          },
-          "resolved_rate_tasks": {
-            "value": 0.75,
-            "ci95": [
-              0.4677,
-              0.9111
-            ],
-            "method": "wilson"
-          },
-          "mean_cost_usd": 0.6944,
           "price_tables": [
             "sbp-2026-12-05"
           ],
@@ -6429,8 +6414,13 @@
         },
         {
           "suite": "swe-rebench",
-          "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
+          "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
           "pair_arm": "sc63-astra-sol",
+          "pair_batch": {
+            "arm": "sc63-astra-sol",
+            "runs": 44,
+            "entry_runs": 56
+          },
           "baseline_role": "planner",
           "pair_ranked": true,
           "pair_coverage": "44/44",
@@ -6472,14 +6462,20 @@
           "judged": [],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "pair: only the 44 runs of sc63-astra-sol, of the entry's 56",
             "baseline: only the 44 runs of sc63-astra, of the entry's 56, from the pair's planned run (swe-rebench-astra63-screen)"
           ],
           "better_model": true
         },
         {
           "suite": "swe-rebench",
-          "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
+          "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
           "pair_arm": "sc63-astra-sol",
+          "pair_batch": {
+            "arm": "sc63-astra-sol",
+            "runs": 44,
+            "entry_runs": 56
+          },
           "baseline_role": "executor",
           "pair_ranked": true,
           "pair_coverage": "44/44",
@@ -6515,7 +6511,8 @@
           },
           "judged": [],
           "notes": [
-            "shell allowlist: on for the pair's planner, never for a single model"
+            "shell allowlist: on for the pair's planner, never for a single model",
+            "pair: only the 44 runs of sc63-astra-sol, of the entry's 56"
           ],
           "better_model": false
         },
@@ -7525,6 +7522,99 @@
         },
         {
           "suite": "swe-rebench",
+          "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+          "pair_arm": "astra63-sol",
+          "pair_batch": {
+            "arm": "astra63-sol",
+            "runs": 12,
+            "entry_runs": 56
+          },
+          "baseline_role": "planner",
+          "pair_ranked": false,
+          "pair_coverage": "12/44",
+          "wanted": "gpt-6.3-astra at high, alone, in pi",
+          "baseline": "20261224_pi_gpt-6.3-astra-high",
+          "baseline_arm": "astra63-solo",
+          "baseline_batch": {
+            "arm": "astra63-solo",
+            "runs": 12,
+            "entry_runs": 56
+          },
+          "baseline_ranked": false,
+          "baseline_coverage": "12/44",
+          "common_tasks": 12,
+          "runs_pair": 12,
+          "runs_baseline": 12,
+          "resolved_rate": {
+            "pair": 0.75,
+            "baseline": 0.75,
+            "diff": 0,
+            "ci95": [
+              -0.2425,
+              0.2425
+            ],
+            "excludes_zero": false,
+            "identical_on_every_task": true
+          },
+          "cost_usd": {
+            "pair": 0.6944,
+            "baseline": 0.9511,
+            "diff": -0.2567,
+            "ci95": [
+              -0.4774,
+              -0.0968
+            ],
+            "excludes_zero": true,
+            "tasks": 12
+          },
+          "judged": [
+            {
+              "unit": "swe-rebench-settings",
+              "sets": 9,
+              "tasks": 9,
+              "preference": {
+                "pair": 0.6111,
+                "ci95": [
+                  0.3519,
+                  0.8333
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
+            "pair: only the 12 runs of astra63-sol, of the entry's 56",
+            "baseline: only the 12 runs of astra63-solo, of the entry's 56, from the pair's planned run (swe-rebench-astra-pilot)"
+          ],
+          "better_model": null
+        },
+        {
+          "suite": "swe-rebench",
+          "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+          "pair_arm": "astra63-sol",
+          "pair_batch": {
+            "arm": "astra63-sol",
+            "runs": 12,
+            "entry_runs": 56
+          },
+          "baseline_role": "executor",
+          "pair_ranked": false,
+          "pair_coverage": "12/44",
+          "wanted": "gpt-6.2-sol at high, alone, in pi",
+          "baseline": null,
+          "reason": "no proper baseline: the pair's planned run (swe-rebench-astra-pilot) has no counted run of gpt-6.2-sol at high alone; matching runs of other plans, not used: 20261224_pi_gpt-6.2-sol-high_screen",
+          "near_matches_not_used": [],
+          "notes": [],
+          "better_model": null
+        },
+        {
+          "suite": "swe-rebench",
           "pair": "20261225_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-medium",
           "pair_arm": "ext-pi-opus56-high-sonnet56-medium-g",
           "pair_batch": {
@@ -8088,88 +8178,6 @@
             "baseline from base-pi-sonnet, specified by the pair's plan (swe-rebench-astra-pilot)"
           ],
           "better_model": false
-        },
-        {
-          "suite": "swe-rebench",
-          "pair": "20261212_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_pilot",
-          "pair_arm": "astra63-sol",
-          "baseline_role": "planner",
-          "pair_ranked": false,
-          "pair_coverage": "12/44",
-          "wanted": "gpt-6.3-astra at high, alone, in pi",
-          "baseline": "20261224_pi_gpt-6.3-astra-high",
-          "baseline_arm": "astra63-solo",
-          "baseline_batch": {
-            "arm": "astra63-solo",
-            "runs": 12,
-            "entry_runs": 56
-          },
-          "baseline_ranked": false,
-          "baseline_coverage": "12/44",
-          "common_tasks": 12,
-          "runs_pair": 12,
-          "runs_baseline": 12,
-          "resolved_rate": {
-            "pair": 0.75,
-            "baseline": 0.75,
-            "diff": 0,
-            "ci95": [
-              -0.2425,
-              0.2425
-            ],
-            "excludes_zero": false,
-            "identical_on_every_task": true
-          },
-          "cost_usd": {
-            "pair": 0.6944,
-            "baseline": 0.9511,
-            "diff": -0.2567,
-            "ci95": [
-              -0.4774,
-              -0.0968
-            ],
-            "excludes_zero": true,
-            "tasks": 12
-          },
-          "judged": [
-            {
-              "unit": "swe-rebench-settings",
-              "sets": 9,
-              "tasks": 9,
-              "preference": {
-                "pair": 0.6111,
-                "ci95": [
-                  0.3519,
-                  0.8333
-                ],
-                "excludes_half": false
-              },
-              "pair": null,
-              "baseline": null,
-              "diff": null,
-              "ci95": null,
-              "excludes_zero": null
-            }
-          ],
-          "notes": [
-            "shell allowlist: on for the pair's planner, never for a single model",
-            "baseline: only the 12 runs of astra63-solo, of the entry's 56, from the pair's planned run (swe-rebench-astra-pilot)"
-          ],
-          "better_model": null
-        },
-        {
-          "suite": "swe-rebench",
-          "pair": "20261212_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_pilot",
-          "pair_arm": "astra63-sol",
-          "baseline_role": "executor",
-          "pair_ranked": false,
-          "pair_coverage": "12/44",
-          "wanted": "gpt-6.2-sol at high, alone, in pi",
-          "baseline": null,
-          "reason": "no proper baseline: the pair's planned run (swe-rebench-astra-pilot) has no counted run of gpt-6.2-sol at high alone; matching runs of other plans, not used: 20261224_pi_gpt-6.2-sol-high_screen",
-          "near_matches_not_used": [],
-          "notes": [],
-          "better_model": null
         },
         {
           "suite": "swe-rebench",
@@ -10715,7 +10723,6 @@
             "20261220_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high",
             "20261220_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
             "20261221_pi_claude-fable-5-2-medium",
-            "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
             "20261224_pi_gpt-6-luna-max_screen",
             "20261224_pi_gpt-6.2-sol-high_screen",
             "20261224_pi_gpt-6.3-astra-high",
@@ -10724,7 +10731,7 @@
             "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-6-high_screen",
             "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-6-medium_screen",
             "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6-luna-max_screen",
-            "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
+            "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
             "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.3-astra-high_screen",
             "20261225_pi_claude-haiku-5-5-medium",
             "20261225_pi_claude-opus-5-6-high",
@@ -10797,7 +10804,6 @@
                 "20261220_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high",
                 "20261220_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium",
                 "20261221_pi_claude-fable-5-2-medium",
-                "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
                 "20261224_pi_gpt-6-luna-max_screen",
                 "20261224_pi_gpt-6.2-sol-high_screen",
                 "20261224_pi_gpt-6.3-astra-high",
@@ -10806,7 +10812,7 @@
                 "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-6-high_screen",
                 "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-6-medium_screen",
                 "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6-luna-max_screen",
-                "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
+                "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
                 "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.3-astra-high_screen",
                 "20261225_pi_claude-haiku-5-5-medium",
                 "20261225_pi_claude-opus-5-6-high",
@@ -11378,58 +11384,6 @@
             "tasks",
             "batches",
             "dirty",
-            "judged",
-            "posthoc"
-          ]
-        },
-        {
-          "ranked": false,
-          "rank": null,
-          "coverage": "17/17",
-          "task_set": "swe-rebench-hard17",
-          "partial_task_set": "A",
-          "entry": "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
-          "path": "experiments/swe-rebench-hard17/20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
-          "arm": "astra63-sol",
-          "scaffold": "pi-plan-execute",
-          "mode": "pair",
-          "planner": "gpt-6.3-astra high",
-          "executor": "gpt-6.2-sol high",
-          "tasks": 17,
-          "runs": 20,
-          "trials_per_task": {
-            "min": 1,
-            "median": 1,
-            "max": 2
-          },
-          "resolved_runs": 5,
-          "resolved_rate_runs": {
-            "value": 0.25,
-            "ci95": [
-              0.05,
-              0.4762
-            ],
-            "method": "task-bootstrap"
-          },
-          "resolved_rate_tasks": {
-            "value": 0.2353,
-            "ci95": [
-              0.0588,
-              0.4706
-            ],
-            "method": "task-bootstrap"
-          },
-          "mean_cost_usd": 0.6091,
-          "price_tables": [
-            "sbp-2026-12-05"
-          ],
-          "price_assumed": false,
-          "judged": null,
-          "date": "2026-12-21",
-          "flags": [
-            "trials",
-            "unequal-trials",
-            "tasks",
             "judged",
             "posthoc"
           ]
@@ -12013,39 +11967,94 @@
           "coverage": "17/17",
           "task_set": "swe-rebench-hard17",
           "partial_task_set": "A",
-          "entry": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
-          "path": "experiments/swe-rebench-hard17/20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
+          "entry": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+          "path": "experiments/swe-rebench-hard17/20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
           "arm": "sc63-astra-sol",
-          "screen": true,
+          "batches": [
+            {
+              "arm": "astra63-sol",
+              "defined_in": "harness/swebench/arms.json",
+              "runs": 20,
+              "trials_per_task": {
+                "min": 1,
+                "median": 1,
+                "max": 2
+              },
+              "first_run": "2026-12-11",
+              "last_run": "2026-12-21",
+              "machines": [
+                "A"
+              ],
+              "plan": null,
+              "extension_commits": [
+                "7c0fdb1f15656b45c2ee529ce7f5c798ee20c361"
+              ],
+              "prompt_sha256": {
+                "planner": [
+                  "6e9aa7229b4e43c090ddd7283de9d809d5b9bf1126ee4987b4384cec2e7ce40f"
+                ],
+                "executor": [
+                  "098b816e7df18f0681ad5358cc98ab194bcf56a0a8b661bbab020af00cc02da6"
+                ]
+              }
+            },
+            {
+              "arm": "sc63-astra-sol",
+              "defined_in": "harness/swebench/arms.json",
+              "runs": 17,
+              "trials_per_task": {
+                "min": 1,
+                "median": 1,
+                "max": 1
+              },
+              "first_run": "2026-12-24",
+              "last_run": "2026-12-24",
+              "machines": [
+                "A"
+              ],
+              "plan": "https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#astra-63-screen",
+              "extension_commits": [
+                "37b14ef674ab4097395ce799070de183e6bf632c"
+              ],
+              "prompt_sha256": {
+                "planner": [
+                  "9e6ed5e4b30b2358bf69c524132fc45c6a971aaa763b2b163a4b890aa12944e6"
+                ],
+                "executor": [
+                  "098b816e7df18f0681ad5358cc98ab194bcf56a0a8b661bbab020af00cc02da6"
+                ]
+              }
+            }
+          ],
           "scaffold": "pi-plan-execute",
           "mode": "pair",
           "planner": "gpt-6.3-astra high",
           "executor": "gpt-6.2-sol high",
           "tasks": 17,
-          "runs": 17,
+          "runs": 37,
           "trials_per_task": {
-            "min": 1,
-            "median": 1,
-            "max": 1
+            "min": 2,
+            "median": 2,
+            "max": 3
           },
-          "resolved_runs": 3,
+          "resolved_runs": 8,
           "resolved_rate_runs": {
-            "value": 0.1765,
+            "value": 0.2162,
             "ci95": [
-              0.0619,
-              0.4103
+              0.0513,
+              0.4324
             ],
-            "method": "wilson"
+            "method": "task-bootstrap"
           },
           "resolved_rate_tasks": {
-            "value": 0.1765,
+            "value": 0.2059,
             "ci95": [
-              0.0619,
-              0.4103
+              0.0588,
+              0.4118
             ],
-            "method": "wilson"
+            "method": "task-bootstrap"
           },
-          "mean_cost_usd": 0.3513,
+          "mean_cost_usd": 0.4906,
           "price_tables": [
             "sbp-2026-12-05"
           ],
@@ -12054,7 +12063,9 @@
           "date": "2026-12-24",
           "flags": [
             "trials",
+            "unequal-trials",
             "tasks",
+            "batches",
             "judged",
             "posthoc"
           ]
@@ -15718,98 +15729,6 @@
         },
         {
           "suite": "swe-rebench-hard17",
-          "pair": "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
-          "pair_arm": "astra63-sol",
-          "baseline_role": "planner",
-          "pair_ranked": false,
-          "pair_coverage": "17/17",
-          "wanted": "gpt-6.3-astra at high, alone, in pi",
-          "baseline": "20261224_pi_gpt-6.3-astra-high",
-          "baseline_arm": "astra63-solo",
-          "baseline_batch": {
-            "arm": "astra63-solo",
-            "runs": 19,
-            "entry_runs": 36
-          },
-          "baseline_ranked": false,
-          "baseline_coverage": "17/17",
-          "common_tasks": 17,
-          "runs_pair": 20,
-          "runs_baseline": 19,
-          "resolved_rate": {
-            "pair": 0.2353,
-            "baseline": 0.1765,
-            "diff": 0.0588,
-            "ci95": [
-              0,
-              0.1765
-            ],
-            "excludes_zero": false,
-            "identical_on_every_task": false
-          },
-          "cost_usd": {
-            "pair": 0.5799,
-            "baseline": 0.8635,
-            "diff": -0.2837,
-            "ci95": [
-              -0.4074,
-              -0.1719
-            ],
-            "excludes_zero": true,
-            "tasks": 17
-          },
-          "judged": [],
-          "notes": [
-            "shell allowlist: on for the pair's planner, never for a single model",
-            "baseline: only the 19 runs of astra63-solo, of the entry's 36, from outside any planned run, as the pair is"
-          ],
-          "better_model": true
-        },
-        {
-          "suite": "swe-rebench-hard17",
-          "pair": "20261221_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
-          "pair_arm": "astra63-sol",
-          "baseline_role": "executor",
-          "pair_ranked": false,
-          "pair_coverage": "17/17",
-          "wanted": "gpt-6.2-sol at high, alone, in pi",
-          "baseline": "20261224_pi_gpt-6.2-sol-high_screen",
-          "baseline_arm": "sc63-sol",
-          "baseline_ranked": false,
-          "baseline_coverage": "17/17",
-          "common_tasks": 17,
-          "runs_pair": 20,
-          "runs_baseline": 17,
-          "resolved_rate": {
-            "pair": 0.2353,
-            "baseline": 0.0588,
-            "diff": 0.1765,
-            "ci95": [
-              0,
-              0.3529
-            ],
-            "excludes_zero": false,
-            "identical_on_every_task": false
-          },
-          "cost_usd": {
-            "pair": 0.5799,
-            "baseline": 0.248,
-            "diff": 0.3319,
-            "ci95": [
-              0.2405,
-              0.4323
-            ],
-            "excludes_zero": true,
-            "tasks": 17
-          },
-          "judged": [],
-          "notes": [
-            "shell allowlist: on for the pair's planner, never for a single model"
-          ],
-          "better_model": false
-        },
-        {
-          "suite": "swe-rebench-hard17",
           "pair": "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium_screen",
           "pair_arm": "ext-pi-fable-medium-sonnet56-medium-scr",
           "baseline_role": "planner",
@@ -16466,8 +16385,117 @@
         },
         {
           "suite": "swe-rebench-hard17",
-          "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
+          "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+          "pair_arm": "astra63-sol",
+          "pair_batch": {
+            "arm": "astra63-sol",
+            "runs": 20,
+            "entry_runs": 37
+          },
+          "baseline_role": "planner",
+          "pair_ranked": false,
+          "pair_coverage": "17/17",
+          "wanted": "gpt-6.3-astra at high, alone, in pi",
+          "baseline": "20261224_pi_gpt-6.3-astra-high",
+          "baseline_arm": "astra63-solo",
+          "baseline_batch": {
+            "arm": "astra63-solo",
+            "runs": 19,
+            "entry_runs": 36
+          },
+          "baseline_ranked": false,
+          "baseline_coverage": "17/17",
+          "common_tasks": 17,
+          "runs_pair": 20,
+          "runs_baseline": 19,
+          "resolved_rate": {
+            "pair": 0.2353,
+            "baseline": 0.1765,
+            "diff": 0.0588,
+            "ci95": [
+              0,
+              0.1765
+            ],
+            "excludes_zero": false,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 0.5799,
+            "baseline": 0.8635,
+            "diff": -0.2837,
+            "ci95": [
+              -0.4074,
+              -0.1719
+            ],
+            "excludes_zero": true,
+            "tasks": 17
+          },
+          "judged": [],
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
+            "pair: only the 20 runs of astra63-sol, of the entry's 37",
+            "baseline: only the 19 runs of astra63-solo, of the entry's 36, from outside any planned run, as the pair is"
+          ],
+          "better_model": true
+        },
+        {
+          "suite": "swe-rebench-hard17",
+          "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+          "pair_arm": "astra63-sol",
+          "pair_batch": {
+            "arm": "astra63-sol",
+            "runs": 20,
+            "entry_runs": 37
+          },
+          "baseline_role": "executor",
+          "pair_ranked": false,
+          "pair_coverage": "17/17",
+          "wanted": "gpt-6.2-sol at high, alone, in pi",
+          "baseline": "20261224_pi_gpt-6.2-sol-high_screen",
+          "baseline_arm": "sc63-sol",
+          "baseline_ranked": false,
+          "baseline_coverage": "17/17",
+          "common_tasks": 17,
+          "runs_pair": 20,
+          "runs_baseline": 17,
+          "resolved_rate": {
+            "pair": 0.2353,
+            "baseline": 0.0588,
+            "diff": 0.1765,
+            "ci95": [
+              0,
+              0.3529
+            ],
+            "excludes_zero": false,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 0.5799,
+            "baseline": 0.248,
+            "diff": 0.3319,
+            "ci95": [
+              0.2405,
+              0.4323
+            ],
+            "excludes_zero": true,
+            "tasks": 17
+          },
+          "judged": [],
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model",
+            "pair: only the 20 runs of astra63-sol, of the entry's 37"
+          ],
+          "better_model": false
+        },
+        {
+          "suite": "swe-rebench-hard17",
+          "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
           "pair_arm": "sc63-astra-sol",
+          "pair_batch": {
+            "arm": "sc63-astra-sol",
+            "runs": 17,
+            "entry_runs": 37
+          },
           "baseline_role": "planner",
           "pair_ranked": false,
           "pair_coverage": "17/17",
@@ -16509,14 +16537,20 @@
           "judged": [],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "pair: only the 17 runs of sc63-astra-sol, of the entry's 37",
             "baseline: only the 17 runs of sc63-astra, of the entry's 36, from the pair's planned run (swe-rebench-astra63-screen)"
           ],
           "better_model": true
         },
         {
           "suite": "swe-rebench-hard17",
-          "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
+          "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
           "pair_arm": "sc63-astra-sol",
+          "pair_batch": {
+            "arm": "sc63-astra-sol",
+            "runs": 17,
+            "entry_runs": 37
+          },
           "baseline_role": "executor",
           "pair_ranked": false,
           "pair_coverage": "17/17",
@@ -16552,7 +16586,8 @@
           },
           "judged": [],
           "notes": [
-            "shell allowlist: on for the pair's planner, never for a single model"
+            "shell allowlist: on for the pair's planner, never for a single model",
+            "pair: only the 17 runs of sc63-astra-sol, of the entry's 37"
           ],
           "better_model": false
         },

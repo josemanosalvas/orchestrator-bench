@@ -2,13 +2,13 @@
   "schema": "orchestrator-bench/results@1",
   "generated_by": "analysis/scripts/build-leaderboard.mjs",
   "suite": "swe-rebench",
-  "entry": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
-  "configuration": "sc63-astra-sol",
+  "entry": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+  "configuration": "astra63-sol+sc63-astra-sol",
   "selection": {
     "rule": "records/SELECTION.md",
     "code": "analysis/lib/selection.mjs",
     "records": "records/swe-rebench/results.jsonl",
-    "run_ids_in_records": 44,
+    "run_ids_in_records": 57,
     "superseded_by_version": 0
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
@@ -16,11 +16,11 @@
   "task_set": "swe-rebench",
   "submitted_instances": 44,
   "completed_instances": 44,
-  "submitted_runs": 44,
-  "completed_runs": 44,
-  "resolved_runs": 27,
-  "unresolved_runs": 17,
-  "void_runs": 0,
+  "submitted_runs": 57,
+  "completed_runs": 56,
+  "resolved_runs": 36,
+  "unresolved_runs": 20,
+  "void_runs": 1,
   "superseded_runs": 0,
   "timeout_runs": 0,
   "empty_patch_runs": 0,
@@ -118,6 +118,19 @@
     "instance_youssofal__mtplx-21"
   ],
   "submitted_ids": [
+    "astra63-p01-sol",
+    "astra63-p02-sol",
+    "astra63-p03-sol",
+    "astra63-p04-sol-retry1",
+    "astra63-p05-sol-retry1",
+    "astra63-p06-sol-retry1",
+    "astra63-p07-sol-retry2",
+    "astra63-p08-sol-retry2",
+    "astra63-p09-sol-retry3",
+    "astra63-p10-sol-retry3",
+    "astra63-p11-sol-retry3",
+    "astra63-p12-sol-retry3",
+    "astra63-p12-sol-retry4",
     "sbp-reb-azure-search-openai-demo-3025-sc63-astra-sol-r1",
     "sbp-reb-build-1027-sc63-astra-sol-r1",
     "sbp-reb-copier-2646-sc63-astra-sol-r1",
@@ -164,6 +177,18 @@
     "sbp-reb-wtforms-892-sc63-astra-sol-r1"
   ],
   "completed_ids": [
+    "astra63-p01-sol",
+    "astra63-p02-sol",
+    "astra63-p03-sol",
+    "astra63-p04-sol-retry1",
+    "astra63-p05-sol-retry1",
+    "astra63-p06-sol-retry1",
+    "astra63-p07-sol-retry2",
+    "astra63-p08-sol-retry2",
+    "astra63-p09-sol-retry3",
+    "astra63-p10-sol-retry3",
+    "astra63-p11-sol-retry3",
+    "astra63-p12-sol-retry4",
     "sbp-reb-azure-search-openai-demo-3025-sc63-astra-sol-r1",
     "sbp-reb-build-1027-sc63-astra-sol-r1",
     "sbp-reb-copier-2646-sc63-astra-sol-r1",
@@ -210,6 +235,15 @@
     "sbp-reb-wtforms-892-sc63-astra-sol-r1"
   ],
   "resolved_ids": [
+    "astra63-p02-sol",
+    "astra63-p03-sol",
+    "astra63-p04-sol-retry1",
+    "astra63-p06-sol-retry1",
+    "astra63-p08-sol-retry2",
+    "astra63-p09-sol-retry3",
+    "astra63-p10-sol-retry3",
+    "astra63-p11-sol-retry3",
+    "astra63-p12-sol-retry4",
     "sbp-reb-build-1027-sc63-astra-sol-r1",
     "sbp-reb-copier-2646-sc63-astra-sol-r1",
     "sbp-reb-cpp-linter-hooks-206-sc63-astra-sol-r1",
@@ -239,6 +273,9 @@
     "sbp-reb-vera-662-sc63-astra-sol-r1"
   ],
   "unresolved_ids": [
+    "astra63-p01-sol",
+    "astra63-p05-sol-retry1",
+    "astra63-p07-sol-retry2",
     "sbp-reb-azure-search-openai-demo-3025-sc63-astra-sol-r1",
     "sbp-reb-datamodel-code-generator-3070-sc63-astra-sol-r1",
     "sbp-reb-datamodel-code-generator-3071-sc63-astra-sol-r1",
@@ -257,7 +294,9 @@
     "sbp-reb-smolvm-172-sc63-astra-sol-r1",
     "sbp-reb-wtforms-892-sc63-astra-sol-r1"
   ],
-  "void_ids": [],
+  "void_ids": [
+    "astra63-p12-sol-retry3"
+  ],
   "superseded_ids": [],
   "timeout_ids": [],
   "empty_patch_ids": [],
@@ -266,20 +305,61 @@
     "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
     "earlier_grades_of_counted_attempts": 0,
     "infrastructure_failures": {
-      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
-      "run_ids": []
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id, except astra63-p04-sol, astra63-p05-sol, astra63-p06-sol, astra63-p07-sol, astra63-p08-sol, astra63-p09-sol, astra63-p10-sol, astra63-p11-sol, astra63-p12-sol, h17asb-p04, h17asb-p17, h17asc-p04",
+      "run_ids": [
+        "astra63-p04-sol",
+        "astra63-p05-sol",
+        "astra63-p06-sol",
+        "astra63-p07-sol",
+        "astra63-p08-sol",
+        "astra63-p09-sol",
+        "astra63-p10-sol",
+        "astra63-p11-sol",
+        "astra63-p12-sol",
+        "h17asb-p04",
+        "h17asb-p17",
+        "h17asc-p04"
+      ]
     },
     "reruns_after_a_real_attempt": {
       "definition": "a second real attempt under a run id; the first attempt counts",
       "run_ids": []
     },
-    "outcome_dependent": []
+    "outcome_dependent": [
+      {
+        "reason": "made on a post-hoc subset after it was chosen; counted in that subset's suite",
+        "counted_in": "swe-rebench-hard17",
+        "run_ids": [
+          "h17as-p01",
+          "h17as-p02",
+          "h17as-p03",
+          "h17as-p04",
+          "h17as-p05",
+          "h17as-p06",
+          "h17as-p07",
+          "h17as-p08",
+          "h17as-p09",
+          "h17as-p10",
+          "h17as-p11",
+          "h17as-p12",
+          "h17as-p13",
+          "h17as-p14",
+          "h17as-p15",
+          "h17as-p16",
+          "h17as-p17",
+          "h17asc-p17",
+          "h17asd-p04",
+          "h17asd-p17"
+        ]
+      }
+    ]
   },
   "per_task": {
     "instance_aallan__vera-662_interface": {
-      "trials": 1,
-      "resolved": 1,
+      "trials": 2,
+      "resolved": 2,
       "run_ids": [
+        "astra63-p08-sol-retry2",
         "sbp-reb-vera-662-sc63-astra-sol-r1"
       ]
     },
@@ -312,16 +392,18 @@
       ]
     },
     "instance_copier-org__copier-2646": {
-      "trials": 1,
-      "resolved": 1,
+      "trials": 2,
+      "resolved": 2,
       "run_ids": [
+        "astra63-p09-sol-retry3",
         "sbp-reb-copier-2646-sc63-astra-sol-r1"
       ]
     },
     "instance_cpp-linter__cpp-linter-hooks-206_interface": {
-      "trials": 1,
-      "resolved": 1,
+      "trials": 2,
+      "resolved": 2,
       "run_ids": [
+        "astra63-p04-sol-retry1",
         "sbp-reb-cpp-linter-hooks-206-sc63-astra-sol-r1"
       ]
     },
@@ -333,9 +415,10 @@
       ]
     },
     "instance_geopython__pygeoapi-2338": {
-      "trials": 1,
-      "resolved": 1,
+      "trials": 2,
+      "resolved": 2,
       "run_ids": [
+        "astra63-p10-sol-retry3",
         "sbp-reb-pygeoapi-2338-sc63-astra-sol-r1"
       ]
     },
@@ -347,9 +430,10 @@
       ]
     },
     "instance_graphistry__pygraphistry-1277": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
+        "astra63-p05-sol-retry1",
         "sbp-reb-pygraphistry-1277-sc63-astra-sol-r1"
       ]
     },
@@ -396,23 +480,26 @@
       ]
     },
     "instance_meltano__meltano-9929": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
+        "astra63-p01-sol",
         "sbp-reb-meltano-9929-sc63-astra-sol-r1"
       ]
     },
     "instance_meltano__meltano-9950": {
-      "trials": 1,
-      "resolved": 1,
+      "trials": 2,
+      "resolved": 2,
       "run_ids": [
+        "astra63-p03-sol",
         "sbp-reb-meltano-9950-sc63-astra-sol-r1"
       ]
     },
     "instance_mempalace__mempalace-1004": {
-      "trials": 1,
-      "resolved": 1,
+      "trials": 2,
+      "resolved": 2,
       "run_ids": [
+        "astra63-p02-sol",
         "sbp-reb-mempalace-1004-sc63-astra-sol-r1"
       ]
     },
@@ -438,9 +525,10 @@
       ]
     },
     "instance_olofk__fusesoc-776_interface": {
-      "trials": 1,
-      "resolved": 1,
+      "trials": 2,
+      "resolved": 2,
       "run_ids": [
+        "astra63-p11-sol-retry3",
         "sbp-reb-fusesoc-776-sc63-astra-sol-r1"
       ]
     },
@@ -480,9 +568,10 @@
       ]
     },
     "instance_pypa__build-1027": {
-      "trials": 1,
-      "resolved": 1,
+      "trials": 2,
+      "resolved": 2,
       "run_ids": [
+        "astra63-p12-sol-retry4",
         "sbp-reb-build-1027-sc63-astra-sol-r1"
       ]
     },
@@ -494,9 +583,10 @@
       ]
     },
     "instance_python-wheel-build__fromager-1106": {
-      "trials": 1,
-      "resolved": 1,
+      "trials": 2,
+      "resolved": 2,
       "run_ids": [
+        "astra63-p06-sol-retry1",
         "sbp-reb-fromager-1106-sc63-astra-sol-r1"
       ]
     },
@@ -515,9 +605,10 @@
       ]
     },
     "instance_raullenchai__rapid-mlx-289": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
+        "astra63-p07-sol-retry2",
         "sbp-reb-rapid-mlx-289-sc63-astra-sol-r1"
       ]
     },
@@ -587,64 +678,84 @@
   },
   "statistics": {
     "tasks": 44,
-    "runs": 44,
+    "runs": 56,
     "trials_per_task": {
       "min": 1,
       "median": 1,
-      "max": 1
+      "max": 2
     },
-    "resolved_runs": 27,
+    "resolved_runs": 36,
     "resolved_rate_runs": {
-      "value": 0.6136,
+      "value": 0.6429,
       "ci95": [
-        0.4662,
-        0.7428
+        0.4906,
+        0.7797
       ],
-      "method": "wilson"
+      "method": "task-bootstrap"
     },
     "resolved_rate_tasks": {
       "value": 0.6136,
       "ci95": [
-        0.4662,
-        0.7428
+        0.4773,
+        0.75
       ],
-      "method": "wilson"
+      "method": "task-bootstrap"
     },
     "cost_usd": {
-      "mean_per_run": 0.4207,
-      "median_per_run": 0.3279,
-      "total": 18.51,
-      "runs_with_cost": 44,
+      "mean_per_run": 0.4793,
+      "median_per_run": 0.3394,
+      "total": 26.84,
+      "runs_with_cost": 56,
       "price_tables": [
         {
           "version": "sbp-2026-12-05",
           "file": "harness/swebench/prices.json",
-          "runs": 44
+          "runs": 56
         }
       ],
       "price_assumed_runs": 0
     },
     "wall_clock_s": {
       "median": 224.2,
-      "mean": 328.1
+      "mean": 309.9
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-settings",
+        "file": "records/judging/swe-rebench-settings.jsonl",
+        "sets": 9
+      }
+    ]
   },
   "flags": [
     {
       "code": "trials",
-      "text": "fewer than 5 trials per task: 1 on every task"
+      "text": "fewer than 5 trials per task: 1 to 2 (median 1)"
+    },
+    {
+      "code": "unequal-trials",
+      "text": "tasks have different numbers of counted runs (1 to 2), so the run-level rate weights some tasks more than others; the task-averaged rate is 61.4%"
+    },
+    {
+      "code": "batches",
+      "text": "pools 2 batches on different extension commits, with the planner prompt worded differently: 12 of astra63-sol (machine A); 44 of sc63-astra-sol (machine A)"
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     }
   ],
   "paired_comparisons": [
     {
       "suite": "swe-rebench",
-      "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
+      "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
       "pair_arm": "sc63-astra-sol",
+      "pair_batch": {
+        "arm": "sc63-astra-sol",
+        "runs": 44,
+        "entry_runs": 56
+      },
       "baseline_role": "planner",
       "pair_ranked": true,
       "pair_coverage": "44/44",
@@ -686,14 +797,20 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
+        "pair: only the 44 runs of sc63-astra-sol, of the entry's 56",
         "baseline: only the 44 runs of sc63-astra, of the entry's 56, from the pair's planned run (swe-rebench-astra63-screen)"
       ],
       "better_model": true
     },
     {
       "suite": "swe-rebench",
-      "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high_screen",
+      "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
       "pair_arm": "sc63-astra-sol",
+      "pair_batch": {
+        "arm": "sc63-astra-sol",
+        "runs": 44,
+        "entry_runs": 56
+      },
       "baseline_role": "executor",
       "pair_ranked": true,
       "pair_coverage": "44/44",
@@ -729,9 +846,103 @@
       },
       "judged": [],
       "notes": [
-        "shell allowlist: on for the pair's planner, never for a single model"
+        "shell allowlist: on for the pair's planner, never for a single model",
+        "pair: only the 44 runs of sc63-astra-sol, of the entry's 56"
       ],
       "better_model": false
+    },
+    {
+      "suite": "swe-rebench",
+      "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+      "pair_arm": "astra63-sol",
+      "pair_batch": {
+        "arm": "astra63-sol",
+        "runs": 12,
+        "entry_runs": 56
+      },
+      "baseline_role": "planner",
+      "pair_ranked": false,
+      "pair_coverage": "12/44",
+      "wanted": "gpt-6.3-astra at high, alone, in pi",
+      "baseline": "20261224_pi_gpt-6.3-astra-high",
+      "baseline_arm": "astra63-solo",
+      "baseline_batch": {
+        "arm": "astra63-solo",
+        "runs": 12,
+        "entry_runs": 56
+      },
+      "baseline_ranked": false,
+      "baseline_coverage": "12/44",
+      "common_tasks": 12,
+      "runs_pair": 12,
+      "runs_baseline": 12,
+      "resolved_rate": {
+        "pair": 0.75,
+        "baseline": 0.75,
+        "diff": 0,
+        "ci95": [
+          -0.2425,
+          0.2425
+        ],
+        "excludes_zero": false,
+        "identical_on_every_task": true
+      },
+      "cost_usd": {
+        "pair": 0.6944,
+        "baseline": 0.9511,
+        "diff": -0.2567,
+        "ci95": [
+          -0.4774,
+          -0.0968
+        ],
+        "excludes_zero": true,
+        "tasks": 12
+      },
+      "judged": [
+        {
+          "unit": "swe-rebench-settings",
+          "sets": 9,
+          "tasks": 9,
+          "preference": {
+            "pair": 0.6111,
+            "ci95": [
+              0.3519,
+              0.8333
+            ],
+            "excludes_half": false
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
+        "pair: only the 12 runs of astra63-sol, of the entry's 56",
+        "baseline: only the 12 runs of astra63-solo, of the entry's 56, from the pair's planned run (swe-rebench-astra-pilot)"
+      ],
+      "better_model": null
+    },
+    {
+      "suite": "swe-rebench",
+      "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
+      "pair_arm": "astra63-sol",
+      "pair_batch": {
+        "arm": "astra63-sol",
+        "runs": 12,
+        "entry_runs": 56
+      },
+      "baseline_role": "executor",
+      "pair_ranked": false,
+      "pair_coverage": "12/44",
+      "wanted": "gpt-6.2-sol at high, alone, in pi",
+      "baseline": null,
+      "reason": "no proper baseline: the pair's planned run (swe-rebench-astra-pilot) has no counted run of gpt-6.2-sol at high alone; matching runs of other plans, not used: 20261224_pi_gpt-6.2-sol-high_screen",
+      "near_matches_not_used": [],
+      "notes": [],
+      "better_model": null
     }
   ]
 }

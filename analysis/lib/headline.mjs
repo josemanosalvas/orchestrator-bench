@@ -2,6 +2,7 @@
 // models working by itself. analysis/README.md ("The average pair") states the definitions in words.
 import { configurationSlug } from './configurations.mjs';
 import { isHeadline, SMALL_TASKS } from './model.mjs';
+import { batchesOf } from './ranking.mjs';
 import { planOf } from './selection.mjs';
 import { round, stratifiedBootstrap } from './stats.mjs';
 
@@ -11,8 +12,9 @@ export const HEADLINE_LABEL = 'headline/better-model';
 export const headlineComparisons = (model) =>
   model.suites.flatMap((s) => {
     // A screen that led to planned trials of the same pair leaves the comparison to them.
+    const planned = ({ configuration: c }) => !c.screen && !c.pilot;
     const led = (c) =>
-      Boolean(planOf(c.pair_arm)?.screen) && !s.entries.find((e) => e.id === c.pair).configuration.screen;
+      Boolean(planOf(c.pair_arm)?.screen) && batchesOf(s.entries.find((e) => e.id === c.pair)).some(planned);
     return s.comparisons.filter(
       (c) => isHeadline(c) && c.better_model === true && c.common_tasks >= SMALL_TASKS && !led(c),
     );

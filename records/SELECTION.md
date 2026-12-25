@@ -39,7 +39,7 @@ The [pilot](../docs/reports/2026-12-13-astra-pilot/README.md) ran `astra63-solo`
 
 - 57 attempts ended on a provider error, 56 on the usage limit and one on a failed credential check. Each was repeated under a new ID because of the error, whatever its patch did. They are published as void. Seven had produced output, and one patch passed; its repeat passed too.
 - The plan ends on December 13 at 00:00 UTC. Later runs of `astra63-solo` and `astra63-sol` count only on the 17-task subset.
-- The 12 runs of `astra63-solo` are [pooled](#batches-of-one-configuration) with the later runs of Astra 6.3 alone. The other five arms have rows of their own: no other batch has their models and prompt version.
+- The 12 runs each of `astra63-solo` and `astra63-sol` are [pooled](#batches-of-one-configuration) with later runs of the same models. The other four arms have rows of their own.
 - We added the plan to `PLANNED_RUNS` on December 25, with the results known. No rule changed.
 
 ### Planner prompt study
@@ -61,7 +61,7 @@ The [study](../docs/reports/2026-12-19-astra-lean-planner/README.md) of December
 
 A private plan fixed the [11 configurations](../docs/reports/2026-12-25-astra-6-3-screen/arms.json), all 44 tasks and one trial per task on December 24, 2026 at 16:54:04 UTC, before the first attempt. The plan kept the screen separate from confirmation. We decided to rank screens after publication. The [report](../docs/reports/2026-12-25-astra-6-3-screen/README.md) includes all 492 attempts. Six had no model output and two more ended at a provider limit, leaving 484 valid runs.
 
-The screen uses its own single models and the Fable, Opus and Sonnet baselines from #2, #26 and #30. Once all 660 trials of #83 are available, those trials replace the screen's in the Astra, Sol and Astra → Sol rows. The pilot's 12 runs of Astra alone stay. The other eight configurations keep their screen rows. All attempts remain in the records.
+The screen uses its own single models and the Fable, Opus and Sonnet baselines from #2, #26 and #30. Once all 660 trials of #83 are available, those trials replace the screen's in the Astra, Sol and Astra → Sol rows. The pilot's 12 runs each of Astra alone and Astra → Sol stay. The other eight configurations keep their screen rows. All attempts remain in the records.
 
 ### Mix screens
 
@@ -88,7 +88,7 @@ Keep the original rows in order. Rule 1 treats these sessions as infrastructure 
 
 ### Batches of one configuration
 
-An arm can be a copy of another under a new name, as the `-r2` arms are. Arms that define the same configuration within a suite share one leaderboard entry, which pools every run these rules count. The [identity](../analysis/lib/configurations.mjs) covers scaffold, models, thinking levels, scout, session, Bash guard, review setting, environment and prompt version. Machine, commit, date and the exact wording of the prompts do not separate arms. Comparisons still use a single batch per side.
+An arm can be a copy of another under a new name, as the `-r2` arms are. Arms that define the same configuration within a suite share one leaderboard entry, which pools every run these rules count. The [identity](../analysis/lib/configurations.mjs) covers scaffold, models, thinking levels, scout, session, Bash guard, review setting and environment. Machine, commit, date and the version or wording of the prompts do not separate arms. Comparisons still use a single batch per side.
 
 | Suite | Pooled arms | Runs |
 |---|---|---|
@@ -103,16 +103,18 @@ An arm can be a copy of another under a new name, as the `-r2` arms are. Arms th
 | swe-rebench | `ext-pi-fable-medium-luna-max-scr`, `ext-pi-fable-medium-luna-max` | 44 + 220 |
 | swe-rebench | `ext-pi-fable-medium-opus56-high-scr`, `ext-pi-fable-medium-opus56-high` | 44 + 220 |
 | swe-rebench | `astra63-solo`, `sc63-astra` | 12 + 44 |
+| swe-rebench | `astra63-sol`, `sc63-astra-sol` | 12 + 44 |
 | swe-rebench | `ext-pi-astra63-high-sonnet56-medium-scr`, `sc63-astra-sonnet` | 34 + 44 |
 | swe-rebench | `ext-pi-astra63-high-opus56-high-scr`, `sc63-astra-opus` | 18 + 44 |
 | swe-rebench-hard17 | `base-pi`, `base-pi-r2` | 17 + 85 |
 | swe-rebench-hard17 | `base-pi-fable-medium`, `base-pi-fable-medium-r2` | 49 + 84 |
 | swe-rebench-hard17 | `ext-pi-fable-medium-opus-high`, `ext-pi-fable-medium-opus-high-r2` | 21 + 84 |
 | swe-rebench-hard17 | `astra63-solo`, `sc63-astra` | 19 + 17 |
+| swe-rebench-hard17 | `astra63-sol`, `sc63-astra-sol` | 20 + 17 |
 
 The Opus 5.6, Sonnet 5.6 and mix screen arms above are pooled in both subsets too.
 
-The two batches of the Fable 5.2 → Opus 5.5 pair ran slightly differently worded prompts. The records give both as version 2, but the extension commit of the second batch numbers its wording 3. The second drops "as the only tool call" from both prompts and a paragraph about checkpoints from the executor's. Its extension also blocks the executor's other tools at a checkpoint until it asks for a review, but no run of either batch reached one. The runs of the [planner prompt study](#planner-prompt-study) used a third wording. The entry is flagged `prompt wording differs`, and its `metadata.yaml` lists the prompt hashes of each batch.
+The two batches of the Fable 5.2 → Opus 5.5 pair ran slightly differently worded prompts. The records give both as version 2, but the extension commit of the second batch numbers its wording 3. The second drops "as the only tool call" from both prompts and a paragraph about checkpoints from the executor's. Its extension also blocks the executor's other tools at a checkpoint until it asks for a review, but no run of either batch reached one. The runs of the [planner prompt study](#planner-prompt-study) used a third wording. The earlier batch of Astra 6.3 → Sol 6.2 ran prompt version 2, the screen version 3. Both entries are flagged `prompt wording differs`, and their `metadata.yaml` lists the prompt hashes of each batch.
 
 ### Tasks whose outcome varies
 
