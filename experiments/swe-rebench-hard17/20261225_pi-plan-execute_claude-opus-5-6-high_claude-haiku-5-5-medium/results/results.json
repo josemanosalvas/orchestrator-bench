@@ -576,7 +576,14 @@
       "median": 171.5,
       "mean": 312.8
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-opus56-haiku55",
+        "file": "records/judging/swe-rebench-opus56-haiku55.jsonl",
+        "sets": 3
+      }
+    ]
   },
   "flags": [
     {
@@ -585,7 +592,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     },
     {
       "code": "posthoc",
@@ -635,7 +642,26 @@
         "excludes_zero": true,
         "tasks": 17
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-opus56-haiku55",
+          "sets": 3,
+          "tasks": 3,
+          "preference": {
+            "pair": 0.25,
+            "ci95": [
+              0,
+              0.5
+            ],
+            "excludes_half": false
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-haiku55)"

@@ -1,6 +1,6 @@
 # Opus 5.6 planning for Haiku 5.5 on SWE-rebench
 
-Opus 5.6 planning for Haiku 5.5 cost 41% less than Opus 5.6 alone. Whether it solves more of the 44 tasks is unclear.
+Opus 5.6 planning for Haiku 5.5 cost 41% less than Opus 5.6 alone. Whether it solves more of the 44 tasks is unclear. Blind judges clearly preferred the patches of Opus alone.
 
 | Configuration | Resolved | USD per run | Timeouts |
 |---|---:|---:|---:|
@@ -32,6 +32,20 @@ The pair and Opus alone solved 39 of the 44 tasks equally often. The other five:
 | `smolvm-172` | 0/5 | 2/5 | 0/5 |
 
 Opus's part of an average run of the pair cost $0.29 and Haiku's $0.04.
+
+## Patch quality
+
+Two judges compared one patch of the pair with one of Opus alone on each of the 28 tasks both solved, without knowing which was which. 50% would be no preference.
+
+| Judge | Pair preferred | Tasks: pair ahead, even, Opus ahead |
+|---|---:|---:|
+| Both | **18% [9, 29]** | 2, 4, 22 |
+| Astra 6.3 high | 27% [12, 41] | 5, 5, 18 |
+| Opus 5.6 high | 9% [0, 20] | 2, 1, 25 |
+
+The usual reason was that the pair fixed the reported case and missed neighbouring ones. We did not check these reasons against the code. Opus 5.6 may favour its own patches, but Astra preferred those of Opus alone too.
+
+Each patch is from the first trial both solved, or each side's first solved trial on the two tasks where they share none. Every pair of patches was judged in both orders. All 112 judgements are valid; two replies were unreadable and asked for again. We chose the tasks, patches and judges before judging, after the results above were known. See the [method](../../../analysis/judging/README.md) and [records](../../../records/README.md#judging).
 
 ## Runs
 

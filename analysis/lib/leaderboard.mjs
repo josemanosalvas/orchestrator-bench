@@ -90,7 +90,10 @@ const rateCell = (s) => `${pct(s.resolved_rate_runs.value)} ${ciPct(s.resolved_r
 /** The judged sets both sides share, and their tasks where a task was judged more than once. */
 const judgedOn = (j) =>
   `${plural(j.sets, 'set')}${j.tasks < j.sets ? ` on ${plural(j.tasks, 'task')}` : ''}, ${j.unit}`;
-const judgedCell = (s) => (s.judged ? `${plural(s.judged.sets, 'set')}, ${s.judged.primary}` : '—');
+const judgedCell = (s) => {
+  const unit = s.judged ? { unit: s.judged.primary, sets: s.judged.sets } : s.ranked?.[0];
+  return unit ? `${plural(unit.sets, 'set')}, ${unit.unit}` : '—';
+};
 const md = (s) => String(s).replace(/\|/g, '\\|');
 
 const RANK_RULE =
@@ -201,7 +204,7 @@ function entryMetadata(s, e) {
     assets: {
       records: s.suite.records,
       run_ids: 'results/results.json (completed_ids)',
-      judging: e.stats.judged ? [...new Set(e.stats.judged.units.map((u) => u.file))] : [],
+      judging: [...new Set([...(e.stats.judged?.units ?? []), ...(e.stats.ranked ?? [])].map((u) => u.file))],
       trajectories: 'none published',
       patches: "none published; the records carry each patch's size and sha256 only",
     },
@@ -366,6 +369,8 @@ function entryReadme(s, e) {
   L.push(`- Mean cost per run: ${usd(st.cost_usd.mean_per_run)}.`);
   L.push(`- Time per run: median ${st.wall_clock_s.median} s, mean ${st.wall_clock_s.mean} s.`);
   if (st.judged) L.push(`- Judged: ${st.judged.units.map((u) => `${plural(u.sets, 'set')} (${u.unit})`).join(', ')}.`);
+  if (st.ranked)
+    L.push(`- Ranked by judges: ${st.ranked.map((u) => `${plural(u.sets, 'set')} (${u.unit})`).join(', ')}.`);
   L.push(`- Leaderboard: ${placeText(e)}`);
   if (e.voidRows.length) L.push(`- Void runs left out: ${e.voidRows.length}.`);
   if (e.supRows.length) L.push(`- Runs of a superseded version left out: ${e.supRows.length}.`);

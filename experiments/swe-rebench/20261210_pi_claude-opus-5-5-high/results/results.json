@@ -1559,7 +1559,14 @@
           "reference_fix_shown": false
         }
       ]
-    }
+    },
+    "ranked": [
+      {
+        "unit": "swe-rebench-settings",
+        "file": "records/judging/swe-rebench-settings.jsonl",
+        "sets": 13
+      }
+    ]
   },
   "flags": [
     {
