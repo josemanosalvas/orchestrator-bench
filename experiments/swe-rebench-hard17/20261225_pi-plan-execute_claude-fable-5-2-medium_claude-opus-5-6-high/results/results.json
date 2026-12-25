@@ -653,12 +653,12 @@
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "claude-opus-5-6 at high, alone, in pi",
-      "baseline": "20261224_pi_claude-opus-5-6-high",
+      "baseline": "20261225_pi_claude-opus-5-6-high",
       "baseline_arm": "base-pi-opus56-high",
       "baseline_batch": {
         "arm": "base-pi-opus56-high",
         "runs": 85,
-        "entry_runs": 88
+        "entry_runs": 173
       },
       "baseline_ranked": false,
       "baseline_coverage": "17/17",
@@ -690,7 +690,7 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
-        "baseline: only the 85 runs of base-pi-opus56-high, of the entry's 88, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-fable-pairs)"
+        "baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-fable-pairs)"
       ],
       "better_model": false
     }

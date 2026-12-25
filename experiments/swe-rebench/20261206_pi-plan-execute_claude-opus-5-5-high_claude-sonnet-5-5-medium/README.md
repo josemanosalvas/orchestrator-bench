@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 - Mean cost per run: $0.597.
 - Time per run: median 173.4 s, mean 287.2 s.
 - Judged: 18 sets (swe-rebench).
-- Leaderboard: ranked 6 of 7 by task-average resolution rate.
+- Leaderboard: ranked 10 of 11 by task-average resolution rate.
 - Set aside as outcome-dependent, 17 runs: made on a post-hoc subset after it was chosen; counted in that subset's suite (`swe-rebench-hard17`).
 
 ## Limitations

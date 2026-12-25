@@ -22,7 +22,7 @@ ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mj
 | Directory | Schema | Rows | Run ids | Tasks | Status of every row | Source |
 |---|---|---|---|---|---|---|
 | `swebench-pro/` | `sbp-result@1` | 1769 | 916 (883 HARD-51) | 54 | 1365 resolved, 292 unresolved, 112 void | A `sbp-results.jsonl` (1542 rows), then B `hard51-openai/sbp-results.jsonl` (224) and `hard51-openai/sbp-redo-results.jsonl` (3) |
-| `swe-rebench/` | `sbp-result@1` | 1970 | 1815 | 44 | 1018 resolved, 934 unresolved, 18 void | A `reb-results.jsonl` (297 rows), C `reb-results.jsonl` (813), then A `hard17/reb-results.jsonl` (41), `opus56/reb-results.jsonl` (220), `opus56-grid/reb-results.jsonl` (328), `agy-varying14/reb-results.jsonl` (28) and `agy-varying14/reb-results-quota.jsonl` (5), then B `fable-pairs/reb-results.jsonl` (222), then A `agy-neon-medium/reb-results.jsonl` (14) and `agy-neon-medium/reb-results-quota.jsonl` (2) |
+| `swe-rebench/` | `sbp-result@1` | 3076 | 2915 | 44 | 1691 resolved, 1367 unresolved, 18 void | A `reb-results.jsonl` (297 rows), C `reb-results.jsonl` (813), then A `hard17/reb-results.jsonl` (41), `opus56/reb-results.jsonl` (220), `opus56-grid/reb-results.jsonl` (328), `agy-varying14/reb-results.jsonl` (28) and `agy-varying14/reb-results-quota.jsonl` (5), then B `fable-pairs/reb-results.jsonl` (222), then A `agy-neon-medium/reb-results.jsonl` (14) and `agy-neon-medium/reb-results-quota.jsonl` (2), then C `opus56-sonnet56/reb-results.jsonl` (1106) |
 | `long/` | `sbp-result@1` | 127 | 126 | 6 | 126 resolved, 1 unresolved | A `long-results.jsonl` |
 | `session/` | `sbp-session@1` | 102 | 102 | 9 | 102 resolved | A `session-results.jsonl` |
 | `programbench/` | `pb-result@1` | 18 | 16 | 3 | 3 resolved, 12 unresolved, 3 void | A `pb-results.jsonl` |
@@ -40,7 +40,7 @@ Archive paths use `raw/<A>/` for the five suite result files and judging state, 
 
 `hard51-openai/` holds the runs of [issue #41](https://github.com/josemanosalvas/orchestrator-bench/issues/41), made on B on December 23 and 24 and also kept in a directory of its own. Beside it, `fable-pairs/` holds the 220 runs of [issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51), made on B on December 24 and 25. Two of its 222 rows are runs the provider refused before any output.
 
-C is the contributor's machine of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2). `raw/<C>/` holds the results file attached there on December 20, 2026, already scrubbed. The contributor keeps the patches and transcripts.
+C is the contributor's machine of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2). `raw/<C>/` holds the results file attached there on December 20, 2026, already scrubbed. `opus56-sonnet56/`, in a directory of its own, holds the 1,106 rows of [issue #30](https://github.com/josemanosalvas/orchestrator-bench/issues/30) (December 22–25), also scrubbed: 1,100 runs and six repeats. The contributor keeps the patches and transcripts.
 
 The h2h file contains 36 distinct runs across four fixtures, three arms and three repeats. We inferred the arms from `variant`, so they have no leaderboard entry.
 

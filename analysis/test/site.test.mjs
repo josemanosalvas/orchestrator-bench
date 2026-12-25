@@ -289,9 +289,11 @@ test('a row is listed when its models run at their listed levels, and the others
   assert.equal(grid.length, 40);
   assert.deepEqual(names(grid), [
     `${opus} high > ${sonnet} medium`,
+    `${opus} high > ${sonnet} high`,
     `${opus} high > ${opus} high`,
     `${opus} high > null`,
     `${sonnet} medium > null`,
+    `${sonnet} high > null`,
   ]);
 
   // A task set that never ran a model at its listed level keeps that model's rows; another task set does not count.
@@ -304,10 +306,10 @@ test('a row is listed when its models run at their listed levels, and the others
   assert.deepEqual(names(long), [long[0].id, long[2].id, long[3].id]);
   assert.deepEqual(names([...long, row(`${sonnet} medium`, null, 'other')]).length, 4);
   // No task set is left empty.
-  const crossed = [row(`${opus} medium`, `${sonnet} medium`), row(`${opus} high`, `${sonnet} high`)];
+  const crossed = [row(`${opus} medium`, `${sonnet} medium`), row(`${opus} high`, `${sonnet} low`)];
   assert.equal(names(crossed).length, 2);
 
-  // Neon was compared at two levels, so both are listed.
+  // Neon, like Sonnet 5.6 above, was compared at two levels, so both are listed.
   const neon = ['low', 'medium', 'high'].map((l) => row(`gemini-4-neon ${l}`));
   assert.deepEqual(names(neon), [neon[1].id, neon[2].id]);
 

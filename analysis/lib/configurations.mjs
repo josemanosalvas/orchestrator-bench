@@ -255,8 +255,8 @@ const LISTED_THINKING = [
   [/^claude-(sonnet|fable)-/, 'medium'],
   [/^gpt-[\d.]+-luna$/, 'max'],
 ];
-/** Neon has full coverage at two levels, which were run to be compared, so both are listed. */
-const ALSO_LISTED = { 'gemini-4-neon': ['medium'] };
+/** Neon and Sonnet 5.6 have full coverage at two levels, which were run to be compared, so both are listed. */
+const ALSO_LISTED = { 'gemini-4-neon': ['medium'], 'claude-sonnet-5-6': ['high'] };
 export const listedThinking = (model) => LISTED_THINKING.find(([id]) => id.test(model))?.[1] ?? 'high';
 
 /**

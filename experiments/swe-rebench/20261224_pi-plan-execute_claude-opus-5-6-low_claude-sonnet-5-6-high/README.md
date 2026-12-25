@@ -34,7 +34,7 @@ No shared judged sets.
 
 ### Against claude-sonnet-5-6 high
 
-| 8 shared tasks | Pair | [Baseline](../20261224_pi_claude-sonnet-5-6-high/README.md) | Difference [95%] |
+| 8 shared tasks | Pair | [Baseline](../20261225_pi_claude-sonnet-5-6-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 8 | 8 | — |
 | Resolved | 62.5% | 50.0% | +12.5 pts [0.0, 37.5] |
@@ -43,5 +43,6 @@ No shared judged sets.
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
+- baseline: only the 9 runs of base-pi-sonnet56-high-g, of the entry's 229, from the pair's planned run (swe-rebench-opus56-grid)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

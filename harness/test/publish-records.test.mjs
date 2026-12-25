@@ -98,6 +98,10 @@ function rawRecords() {
       resolved: false,
       void: null,
     })),
+    sonnet: [first('records/swe-rebench/results.jsonl')].map((x) => ({
+      ...x,
+      run_id: 'sbp-reb-x-ext-pi-opus56-high-sonnet56-high-r1',
+    })),
     openai: [{ ...structuredClone(pi), run_id: 'sbp-h51-x-base-pi-luna-max-r1' }],
     openaiRedo: [{ ...structuredClone(pi), run_id: 'sbp-h51-x-base-pi-luna-max-r2', rep: 2 }],
   };
@@ -217,7 +221,7 @@ function rankingCouncil(dir) {
   }
 }
 
-/** A synthetic archive with machines A (m1, later runs and judging in m4), B (m2, later runs in m5) and C (m3). */
+/** A synthetic archive with machines A (m1, later runs and judging in m4), B (m2, later runs in m5) and C (m3, later runs in m6). */
 function archive({ extraSbp = [] } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'publish-'));
   const r = rawRecords();
@@ -253,6 +257,8 @@ function archive({ extraSbp = [] } = {}) {
   w(join(lateB, 'sbp-redo-results.jsonl'), r.openaiRedo);
   mkdirSync(join(root, 'raw', 'm5', 'workspaces', 'fable-pairs'));
   w(join(root, 'raw', 'm5', 'workspaces', 'fable-pairs', 'reb-results.jsonl'), r.fable);
+  mkdirSync(join(root, 'raw', 'm6', 'workspaces', 'opus56-sonnet56'), { recursive: true });
+  w(join(root, 'raw', 'm6', 'workspaces', 'opus56-sonnet56', 'reb-results.jsonl'), r.sonnet);
   council(join(a, 'sbp-council'));
   rankingCouncil(join(root, 'raw', 'm4', 'workspaces', 'sbp-council-settings'));
   mkdirSync(join(a, 'selector-study'));
@@ -331,6 +337,7 @@ test('machines are told apart by content: A holds the five result files, B the h
     assert.match(m.C, /m3[/\\]workspaces$/);
     assert.match(m.late, /m4[/\\]workspaces$/);
     assert.match(m.lateB, /m5[/\\]workspaces$/);
+    assert.match(m.lateC, /m6[/\\]workspaces$/);
     rmSync(join(m.A, 'pb-results.jsonl'));
     assert.throws(() => locateMachines(root), /exactly one machine/);
   } finally {
@@ -410,7 +417,7 @@ test('every raw row is published in source order, with provenance and the named 
   }
 });
 
-test('a suite with several sources: rows of A, C and the later runs of A and B in one file, one manifest over all, and a run id in two is refused', () => {
+test('a suite with several sources: rows of A, C and the later runs of A, B and C in one file, one manifest over all, and a run id in two is refused', () => {
   const root = archive();
   try {
     const out = 'records/swe-rebench/results.jsonl';
@@ -430,6 +437,7 @@ test('a suite with several sources: rows of A, C and the later runs of A and B i
         ['B', 'workspaces/fable-pairs/reb-results.jsonl', 1],
         ['A', 'workspaces/agy-neon-medium/reb-results.jsonl', 1],
         ['A', 'workspaces/agy-neon-medium/reb-results-quota.jsonl', 1],
+        ['C', 'workspaces/opus56-sonnet56/reb-results.jsonl', 1],
       ],
     );
     const man = JSON.parse(files.get(out.replace('.jsonl', '.manifest.json')));
@@ -448,27 +456,29 @@ test('a suite with several sources: rows of A, C and the later runs of A and B i
         ['B', 1, src('m5', 'fable-pairs')],
         ['A', 1, src('m4', 'agy-neon-medium')],
         ['A', 1, src('m4', 'agy-neon-medium', 'reb-results-quota.jsonl')],
+        ['C', 1, src('m6', 'opus56-sonnet56')],
       ],
     );
-    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [10, 10, 10]);
+    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [11, 11, 11]);
     assert.equal(
       Object.values(man.counts.by_status).reduce((a, b) => a + b, 0),
-      10,
+      11,
     );
     assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-4), [
       ['relabel-swe-rebench', 3],
       ['price-from-pi', 1],
       ['void-quota-runs', 2],
-      ['add-provenance', 10],
+      ['add-provenance', 11],
     ]);
     assert.deepEqual(
-      recs.slice(-5).map((r) => [r.void, r.provenance.original?.void === null]),
+      recs.slice(-6).map((r) => [r.void, r.provenance.original?.void === null]),
       [
         [null, false],
         ['ended on a provider limit', true],
         [null, false],
         [null, false],
         ['ended on a provider limit', true],
+        [null, false],
       ],
       'only a run in a quota file becomes void, and its original value is kept',
     );

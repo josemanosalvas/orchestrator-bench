@@ -195,8 +195,13 @@
       "pair_ranked": false,
       "pair_coverage": "2/17",
       "wanted": "claude-sonnet-5-6 at medium, alone, in pi",
-      "baseline": "20261224_pi_claude-sonnet-5-6-medium",
+      "baseline": "20261225_pi_claude-sonnet-5-6-medium",
       "baseline_arm": "base-pi-sonnet56-medium-g",
+      "baseline_batch": {
+        "arm": "base-pi-sonnet56-medium-g",
+        "runs": 3,
+        "entry_runs": 88
+      },
       "baseline_ranked": false,
       "baseline_coverage": "3/17",
       "common_tasks": 2,
@@ -226,7 +231,8 @@
       },
       "judged": [],
       "notes": [
-        "shell allowlist: on for the pair's planner, never for a single model"
+        "shell allowlist: on for the pair's planner, never for a single model",
+        "baseline: only the 3 runs of base-pi-sonnet56-medium-g, of the entry's 88, from the pair's planned run (swe-rebench-opus56-grid)"
       ],
       "better_model": false
     }

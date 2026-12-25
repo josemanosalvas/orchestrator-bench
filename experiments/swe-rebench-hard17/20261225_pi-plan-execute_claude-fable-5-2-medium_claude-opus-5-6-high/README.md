@@ -37,7 +37,7 @@ No shared judged sets.
 
 ### Against claude-opus-5-6 high
 
-| 17 shared tasks | Pair | [Baseline](../20261224_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
+| 17 shared tasks | Pair | [Baseline](../20261225_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 85 | 85 | — |
 | Resolved | 23.5% | 12.9% | +10.6 pts [-9.4, 31.8] |
@@ -46,6 +46,6 @@ No shared judged sets.
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline: only the 85 runs of base-pi-opus56-high, of the entry's 88, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-fable-pairs)
+- baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-fable-pairs)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

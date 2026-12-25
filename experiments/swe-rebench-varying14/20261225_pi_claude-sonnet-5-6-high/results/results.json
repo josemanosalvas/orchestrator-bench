@@ -1,0 +1,546 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench-varying14",
+  "entry": "20261225_pi_claude-sonnet-5-6-high",
+  "configuration": "base-pi-sonnet56-high-g+base-pi-sonnet56-high",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 74,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 14,
+  "task_set": "swe-rebench-varying14",
+  "submitted_instances": 14,
+  "completed_instances": 14,
+  "submitted_runs": 74,
+  "completed_runs": 74,
+  "resolved_runs": 33,
+  "unresolved_runs": 41,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 7,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_celestoai__smolvm-172",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_mempalace__mempalace-1004",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ],
+  "completed_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_celestoai__smolvm-172",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_mempalace__mempalace-1004",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ],
+  "submitted_ids": [
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r1",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r2",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r3",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r4",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r5",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r1",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r2",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r3",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r4",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r5",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r1",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r2",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r3",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r4",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r5",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r1",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r2",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r3",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r4",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r5",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r1",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r2",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r3",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r4",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r5",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r1",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r2",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r3",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r4",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r5",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r1",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r2",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r3",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r4",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r5",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r1",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r2",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r3",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r4",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r5",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r1",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r2",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r3",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r4",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r5",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r1",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r2",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r3",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r4",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r5",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r1",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r2",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r3",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r4",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r5",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r1",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r2",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r3",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r4",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r5",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r1",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r2",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r3",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r4",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r5",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r1",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r2",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r3",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r4",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r5"
+  ],
+  "completed_ids": [
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r1",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r2",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r3",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r4",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r5",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r1",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r2",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r3",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r4",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r5",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r1",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r2",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r3",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r4",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r5",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r1",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r2",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r3",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r4",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r5",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r1",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r2",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r3",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r4",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r5",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r1",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r2",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r3",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r4",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r5",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r1",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r2",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r3",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r4",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r5",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r1",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r2",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r3",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r4",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r5",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r1",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r2",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r3",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r4",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r5",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r1",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r2",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r3",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r4",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r5",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r1",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r2",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r3",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r4",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r5",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r1",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r2",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r3",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r4",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r5",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r1",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r2",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r3",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r4",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r5",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r1",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r2",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r3",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r4",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r5"
+  ],
+  "resolved_ids": [
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r5",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r1",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r2",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r3",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r4",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r5",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r2",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r1",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r2",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r3",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r4",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r5",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r1",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r2",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r3",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r4",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-high-r5",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r2",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r1",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r2",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r3",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r4",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-high-r5",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r1",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r2",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r3",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r4",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r5",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r1",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r2",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r3",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r4"
+  ],
+  "unresolved_ids": [
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r1",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r2",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r3",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r4",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r1",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r2",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r3",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r4",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-high-r5",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r1",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r3",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r4",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r5",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r1",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r2",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r3",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r4",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r5",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r1",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r2",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r3",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r4",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-high-r5",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r1",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r2",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r3",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r4",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r5",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r1",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r3",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r4",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r5",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r1",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r2",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r3",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r4",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-high-r5",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r5"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r1",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-g-r1",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r1",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r5",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r2",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r3",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-high-r5"
+  ],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, cost or change, or a session lost to the machine stall in issue #30 (records/SELECTION.md)",
+      "run_ids": [
+        "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r3",
+        "sbp-reb-schemathesis-3933-base-pi-sonnet56-high-r3"
+      ]
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
+  "per_task": {
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 6,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-g-r1",
+        "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r1",
+        "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r2",
+        "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r3",
+        "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r4",
+        "sbp-reb-qwenpaw-3278-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_celestoai__smolvm-172": {
+      "trials": 6,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-smolvm-172-base-pi-sonnet56-high-g-r1",
+        "sbp-reb-smolvm-172-base-pi-sonnet56-high-r1",
+        "sbp-reb-smolvm-172-base-pi-sonnet56-high-r2",
+        "sbp-reb-smolvm-172-base-pi-sonnet56-high-r3",
+        "sbp-reb-smolvm-172-base-pi-sonnet56-high-r4",
+        "sbp-reb-smolvm-172-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 6,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-g-r1",
+        "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r1",
+        "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r2",
+        "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r3",
+        "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r4",
+        "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1277": {
+      "trials": 5,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r1",
+        "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r2",
+        "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r3",
+        "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r4",
+        "sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_mempalace__mempalace-1004": {
+      "trials": 5,
+      "resolved": 5,
+      "run_ids": [
+        "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r1",
+        "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r2",
+        "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r3",
+        "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r4",
+        "sbp-reb-mempalace-1004-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_nesquena__hermes-webui-1818": {
+      "trials": 5,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r1",
+        "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r2",
+        "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r3",
+        "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r4",
+        "sbp-reb-hermes-webui-1818-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_nesquena__hermes-webui-330_interface": {
+      "trials": 5,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r1",
+        "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r2",
+        "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r3",
+        "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r4",
+        "sbp-reb-hermes-webui-330-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_olofk__fusesoc-776_interface": {
+      "trials": 5,
+      "resolved": 5,
+      "run_ids": [
+        "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r1",
+        "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r2",
+        "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r3",
+        "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r4",
+        "sbp-reb-fusesoc-776-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_pdm-project__pdm-3759": {
+      "trials": 5,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pdm-3759-base-pi-sonnet56-high-r1",
+        "sbp-reb-pdm-3759-base-pi-sonnet56-high-r2",
+        "sbp-reb-pdm-3759-base-pi-sonnet56-high-r3",
+        "sbp-reb-pdm-3759-base-pi-sonnet56-high-r4",
+        "sbp-reb-pdm-3759-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1124": {
+      "trials": 5,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-fromager-1124-base-pi-sonnet56-high-r1",
+        "sbp-reb-fromager-1124-base-pi-sonnet56-high-r2",
+        "sbp-reb-fromager-1124-base-pi-sonnet56-high-r3",
+        "sbp-reb-fromager-1124-base-pi-sonnet56-high-r4",
+        "sbp-reb-fromager-1124-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_reframe-hpc__reframe-3660_interface": {
+      "trials": 5,
+      "resolved": 5,
+      "run_ids": [
+        "sbp-reb-reframe-3660-base-pi-sonnet56-high-r1",
+        "sbp-reb-reframe-3660-base-pi-sonnet56-high-r2",
+        "sbp-reb-reframe-3660-base-pi-sonnet56-high-r3",
+        "sbp-reb-reframe-3660-base-pi-sonnet56-high-r4",
+        "sbp-reb-reframe-3660-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3778": {
+      "trials": 6,
+      "resolved": 6,
+      "run_ids": [
+        "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-g-r1",
+        "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r1",
+        "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r2",
+        "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r3",
+        "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r4",
+        "sbp-reb-schemathesis-3778-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_vprusso__toqito-1538": {
+      "trials": 5,
+      "resolved": 4,
+      "run_ids": [
+        "sbp-reb-toqito-1538-base-pi-sonnet56-high-r1",
+        "sbp-reb-toqito-1538-base-pi-sonnet56-high-r2",
+        "sbp-reb-toqito-1538-base-pi-sonnet56-high-r3",
+        "sbp-reb-toqito-1538-base-pi-sonnet56-high-r4",
+        "sbp-reb-toqito-1538-base-pi-sonnet56-high-r5"
+      ]
+    },
+    "instance_youssofal__mtplx-21": {
+      "trials": 5,
+      "resolved": 5,
+      "run_ids": [
+        "sbp-reb-mtplx-21-base-pi-sonnet56-high-r1",
+        "sbp-reb-mtplx-21-base-pi-sonnet56-high-r2",
+        "sbp-reb-mtplx-21-base-pi-sonnet56-high-r3",
+        "sbp-reb-mtplx-21-base-pi-sonnet56-high-r4",
+        "sbp-reb-mtplx-21-base-pi-sonnet56-high-r5"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 14,
+    "runs": 74,
+    "trials_per_task": {
+      "min": 5,
+      "median": 5,
+      "max": 6
+    },
+    "resolved_runs": 33,
+    "resolved_rate_runs": {
+      "value": 0.4459,
+      "ci95": [
+        0.2162,
+        0.6849
+      ],
+      "method": "task-bootstrap"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.4524,
+      "ci95": [
+        0.2238,
+        0.6857
+      ],
+      "method": "task-bootstrap"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.4082,
+      "median_per_run": 0.3001,
+      "total": 30.21,
+      "runs_with_cost": 74,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 74
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 304.5,
+      "mean": 621.3
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "unequal-trials",
+      "text": "tasks have different numbers of counted runs (5 to 6), so the run-level rate weights some tasks more than others; the task-averaged rate is 45.2%"
+    },
+    {
+      "code": "tasks",
+      "text": "14 tasks (fewer than 20)"
+    },
+    {
+      "code": "batches",
+      "text": "pools 2 batches: 4 of base-pi-sonnet56-high-g (machine A); 70 of base-pi-sonnet56-high (machine C)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    },
+    {
+      "code": "posthoc",
+      "text": "on a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count"
+    }
+  ]
+}

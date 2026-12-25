@@ -23,7 +23,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against claude-opus-5-6 high
 
-| 4 shared tasks | Pair | [Baseline](../20261224_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
+| 4 shared tasks | Pair | [Baseline](../20261225_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 4 | 4 | — |
 | Resolved | 75.0% | 25.0% | +50.0 pts [0.0, 100.0] |
@@ -32,7 +32,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline: only the 4 runs of base-pi-opus56-high-g, of the entry's 74, from the pair's planned run (swe-rebench-opus56-grid)
+- baseline: only the 4 runs of base-pi-opus56-high-g, of the entry's 144, from the pair's planned run (swe-rebench-opus56-grid)
 
 ### Against claude-opus-5-6 xhigh, its better model
 
