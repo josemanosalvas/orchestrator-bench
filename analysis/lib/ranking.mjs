@@ -2,13 +2,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { RANKED_SCAFFOLDS } from './configurations.mjs';
-import { taskOf } from './selection.mjs';
+import { suiteById, taskOf } from './selection.mjs';
 import { round } from './stats.mjs';
 
 export const setFileAt = (rel) => JSON.parse(readFileSync(join(BENCH_ROOT, rel), 'utf8'));
 const manifests = {
   'swebench-pro-hard51': 'tasks/sets/hard-51.json',
-  'swe-rebench': 'tasks/sets/swe-rebench.json',
+  'swe-rebench': suiteById('swe-rebench').tasksFile,
 };
 export const manifestFor = (id) => setFileAt(manifests[id]);
 

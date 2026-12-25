@@ -18,7 +18,7 @@
 // machine B is the one whose workspaces/ holds h2h/results-h2h.jsonl; machine C,
 // a contributor's, is the one whose only result file is reb-results.jsonl. A
 // directory with hard17/reb-results.jsonl holds later runs and judging of machine A,
-// one folder per batch (hard17/, opus56/, opus56-grid/, agy-varying14/, agy-neon-medium/). A directory with hard51-openai/sbp-results.jsonl
+// one folder per batch (hard17/, opus56/, opus56-grid/, agy-varying14/, agy-neon-medium/, astra63-screen/). A directory with hard51-openai/sbp-results.jsonl
 // holds later runs of machine B (hard51-openai/, fable-pairs/), and one with
 // opus56-sonnet56/reb-results.jsonl later runs of machine C.
 //
@@ -55,7 +55,7 @@ import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.11.0';
+export const SCRIPT_VERSION = '1.12.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -331,6 +331,15 @@ export const RUN_SOURCES = [
     machine: 'C',
     dir: 'lateC',
     path: 'opus56-sonnet56/reb-results.jsonl',
+    out: 'records/swe-rebench/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: REBENCH_TRANSFORMS,
+  },
+  {
+    suite: 'swe-rebench',
+    machine: 'A',
+    dir: 'late',
+    path: 'astra63-screen/reb-results.jsonl',
     out: 'records/swe-rebench/results.jsonl',
     schema: SBP_RESULT,
     transforms: REBENCH_TRANSFORMS,

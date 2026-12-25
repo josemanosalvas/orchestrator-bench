@@ -381,9 +381,10 @@
       },
       "judged": [],
       "notes": [
-        "shell allowlist: on for the pair's planner, never for a single model"
+        "shell allowlist: on for the pair's planner, never for a single model",
+        "baseline from outside any planned run, as the pair is; also matching, not used: 20261224_pi_gpt-6.3-astra-high_screen"
       ],
-      "better_model": null
+      "better_model": true
     },
     {
       "suite": "swe-rebench-hard17",
@@ -393,11 +394,40 @@
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "gpt-6.2-sol at high, alone, in pi",
-      "baseline": null,
-      "reason": "no proper baseline: no single-model configuration of gpt-6.2-sol at high in pi ran in this suite",
-      "near_matches_not_used": [],
-      "notes": [],
-      "better_model": null
+      "baseline": "20261224_pi_gpt-6.2-sol-high_screen",
+      "baseline_arm": "sc63-sol",
+      "baseline_ranked": false,
+      "baseline_coverage": "17/17",
+      "common_tasks": 17,
+      "runs_pair": 18,
+      "runs_baseline": 17,
+      "resolved_rate": {
+        "pair": 0.2353,
+        "baseline": 0.0588,
+        "diff": 0.1765,
+        "ci95": [
+          0,
+          0.3529
+        ],
+        "excludes_zero": false,
+        "identical_on_every_task": false
+      },
+      "cost_usd": {
+        "pair": 0.5841,
+        "baseline": 0.248,
+        "diff": 0.3361,
+        "ci95": [
+          0.2441,
+          0.4362
+        ],
+        "excludes_zero": true,
+        "tasks": 17
+      },
+      "judged": [],
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ],
+      "better_model": false
     }
   ]
 }

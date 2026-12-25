@@ -37,7 +37,7 @@
     const all = OB.betterComparisons(suite);
     return OB.groups(suite, true)
       .map((g) => {
-        const notes = OB.notes(g.entries);
+        const notes = OB.notes(g.entries, { compact: true });
         const mine = all
           .filter((r) => r.pair?.task_set === g.id)
           .map((r) => ({
@@ -159,7 +159,7 @@
    * chart, so there the dots stand alone. `unnamed`: some pair has no label, so the page says that a tap names it.
    */
   OB.quadrantLayout = (panel, width, measure = (text) => text.length * 6.9, left = 58) => {
-    const height = OB.scatterHeight(width),
+    const height = OB.scatterHeight(width, panel.points),
       plot = { left, right: width - 1, top: 26, bottom: height - 46 },
       { ratio, span } = OB.quadrantScale(panel),
       { mid } = panel.height;
@@ -224,6 +224,11 @@
         all[i].label = box;
       },
     );
+    // A cluster at zero can block every leader. Label the centre line above the cluster instead.
+    if (!centre.label) {
+      const form = centre.forms[0];
+      centre.label = { form, x: centre.cx - w / 2, y: plot.top + STRIP - 6, w, h: form.h, align: 'middle' };
+    }
     return {
       width,
       height,
@@ -266,7 +271,11 @@
         .filter(([, b]) => b)
         .map(([side, b]) => `${side}: ${f.int(b.runs)} of its ${f.plural(b.entry_runs, 'run')}. `)
         .join('');
-      const name = (e, note, before = '') => [OB.target(e), before, OB.label(e), note ? ` · ${note}` : ''];
+      const name = (e, note, before = '') => [
+        OB.target(e),
+        before,
+        [OB.label(e), note, OB.trialNote(e)].filter(Boolean).join(' · '),
+      ];
       return h(
         'div',
         { class: 'cp-tip' },
