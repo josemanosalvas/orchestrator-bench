@@ -10,7 +10,6 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-opus56-high`](.
 - Mean cost per run: $0.540.
 - Time per run: median 180.2 s, mean 379.3 s.
 - Leaderboard: unranked (task set A). Compare only within this task set.
-- Retried infrastructure failures: 2.
 
 ## Limitations
 

@@ -10,7 +10,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-sonnet56-high-g
 - Mean cost per run: $0.408.
 - Time per run: median 304.5 s, mean 621.3 s.
 - Leaderboard: unranked (task set A). Compare only within this task set.
-- Retried infrastructure failures: 2.
+- Retried infrastructure failures: 1.
 
 ## Limitations
 

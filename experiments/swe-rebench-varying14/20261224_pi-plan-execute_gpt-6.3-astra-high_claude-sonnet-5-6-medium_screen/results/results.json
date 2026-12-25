@@ -117,9 +117,7 @@
     "earlier_grades_of_counted_attempts": 0,
     "infrastructure_failures": {
       "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
-      "run_ids": [
-        "sbp-reb-vera-662-sc63-astra-sonnet-r1"
-      ]
+      "run_ids": []
     },
     "reruns_after_a_real_attempt": {
       "definition": "a second real attempt under a run id; the first attempt counts",

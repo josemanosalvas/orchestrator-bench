@@ -380,6 +380,17 @@ test('rule 1 on the records: re-grades, infrastructure failures and second real 
   // Issue #2: 150 Fable cells the provider refused before any output, run again, and three records re-graded void. Three more are Astra runs, two are of issue #51 and six are the stalled sessions of issue #30. The Astra screen adds six.
   assert.deepEqual(kinds('swe-rebench'), { infrastructure: 167, regrade: 3 });
   for (const id of ['session', 'fixtures']) assert.deepEqual(kinds(id), {}, id);
+  // A subset reports only what was set aside on its own tasks.
+  for (const id of ['swe-rebench-hard17', 'swe-rebench-varying14']) {
+    const { suite, rerunRows } = selectSuite(id);
+    const { tasks } = JSON.parse(readFileSync(join(BENCH_ROOT, suite.posthoc.tasksFile), 'utf8'));
+    assert.ok(rerunRows.length > 0, id);
+    assert.deepEqual(
+      rerunRows.map((x) => x.row.task).filter((t) => !tasks.includes(t)),
+      [],
+      id,
+    );
+  }
   const sbp = selectSuite(everyProgram('swebench-pro-hard51'));
   assert.deepEqual(
     sbp.rerunRows

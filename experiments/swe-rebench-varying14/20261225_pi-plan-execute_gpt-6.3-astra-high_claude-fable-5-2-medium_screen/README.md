@@ -12,7 +12,7 @@ Pi + plan-execute extension (loop on) · [`sc63-astra-fable`](../../../harness/s
 - Time per run: median 245.7 s, mean 287.3 s.
 - Leaderboard: unranked (task set A). Compare only within this task set.
 - Void runs left out: 1.
-- Retried infrastructure failures: 2.
+- Retried infrastructure failures: 1.
 
 ## Limitations
 
