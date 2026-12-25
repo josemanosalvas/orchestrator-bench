@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Crowded charts on the [results page](site/index.html#suite=swe-rebench) name only the winning dots: in the quadrant the pairs that cost less and solve more than the single model, in the cost chart the rows that no other beats on both cost and quality. The others show their name on hover or tap.
 - Harness fixes. No published number changes.
   - A run whose Pi is killed from outside, for example when memory runs out, leaves a void record. Before, the harness stopped without one.
   - Session and ProgramBench runs cut off by a provider limit are void, as on the SWE suites. A scout cut off by one ends the run before the lead starts.
