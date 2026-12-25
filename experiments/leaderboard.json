@@ -21321,6 +21321,48 @@
       ]
     }
   ],
+  "antigravity": {
+    "title": "Antigravity",
+    "records": "records/swe-rebench/results.jsonl",
+    "note": "One run per task on 14 SWE-rebench tasks chosen because earlier results varied. Not ranked, and not comparable with the Pi runs. Costs are estimates.",
+    "reports": [
+      {
+        "title": "Medium against high thinking",
+        "path": "docs/reports/2026-12-25-neon-medium/README.md"
+      },
+      {
+        "title": "Orchestrator against Neon alone",
+        "path": "docs/reports/2026-12-25-antigravity-orchestrator/README.md"
+      }
+    ],
+    "tasks": 14,
+    "entries": [
+      {
+        "arm": "ref-agy-neon-medium",
+        "name": "Gemini 4 Neon",
+        "thinking": "medium",
+        "resolved_runs": 8,
+        "mean_cost_usd": 1.1725,
+        "median_wall_clock_s": 308.9
+      },
+      {
+        "arm": "ref-agy-neon",
+        "name": "Gemini 4 Neon",
+        "thinking": "high",
+        "resolved_runs": 7,
+        "mean_cost_usd": 2.5568,
+        "median_wall_clock_s": 616.2
+      },
+      {
+        "arm": "ref-agy-high",
+        "name": "Orchestrator (Neon)",
+        "thinking": "high",
+        "resolved_runs": 6,
+        "mean_cost_usd": 3.4823,
+        "median_wall_clock_s": 666.7
+      }
+    ]
+  },
   "excluded": [
     {
       "id": "swebench-pro-pilot",
@@ -21381,21 +21423,22 @@
     },
     {
       "id": "antigravity",
-      "title": "Antigravity",
+      "title": "Antigravity, outside the ranking",
       "records": [
         "records/fixtures/2026-11-29/results.jsonl",
         "records/swebench-pro/results.jsonl",
         "records/swe-rebench/results.jsonl"
       ],
-      "rows": 62,
-      "run_ids": 61,
+      "rows": 78,
+      "run_ids": 77,
       "tasks": 28,
       "arms": [
         "ref-agy",
         "ref-agy-high",
-        "ref-agy-neon"
+        "ref-agy-neon",
+        "ref-agy-neon-medium"
       ],
-      "reason": "Ran in Antigravity, not Pi."
+      "reason": "Ran in Antigravity, not Pi. The runs on 14 SWE-rebench tasks have a table of their own."
     }
   ]
 }

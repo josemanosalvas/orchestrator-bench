@@ -18,7 +18,7 @@
 // machine B is the one whose workspaces/ holds h2h/results-h2h.jsonl; machine C,
 // a contributor's, is the one whose only result file is reb-results.jsonl. A
 // directory with hard17/reb-results.jsonl holds later runs and judging of machine A,
-// one folder per batch (hard17/, opus56/, opus56-grid/, agy-varying14/). A directory with hard51-openai/sbp-results.jsonl
+// one folder per batch (hard17/, opus56/, opus56-grid/, agy-varying14/, agy-neon-medium/). A directory with hard51-openai/sbp-results.jsonl
 // holds later runs of machine B (hard51-openai/, fable-pairs/).
 //
 // What it writes (records/README.md describes every field and transformation):
@@ -54,7 +54,7 @@ import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.9.0';
+export const SCRIPT_VERSION = '1.10.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -78,7 +78,7 @@ const C_FILE = 'reb-results.jsonl';
 const LATE_FILE = join('hard17', 'reb-results.jsonl');
 const LATE_B_FILE = join('hard51-openai', 'sbp-results.jsonl');
 /** Antigravity runs that its quota cut off, kept apart from the graded ones when they were made. */
-const QUOTA_FILE = 'agy-varying14/reb-results-quota.jsonl';
+const QUOTA_FILES = ['agy-varying14/reb-results-quota.jsonl', 'agy-neon-medium/reb-results-quota.jsonl'];
 
 /**
  * { A, B, C, late, lateB }: the workspaces/ directory of each machine in the archive (all but A may be
@@ -162,9 +162,9 @@ export const TRANSFORMS = {
     },
   },
   'void-quota-runs': {
-    rule: `In rows of ${QUOTA_FILE}, set void to "ended on a provider limit". Each of these Antigravity runs failed with its quota error and left no patch. The runner reads that ending from Pi sessions only, so it wrote null. The original value is kept in provenance.original.void.`,
+    rule: `In rows of ${QUOTA_FILES.join(' and ')}, set void to "ended on a provider limit". Each of these Antigravity runs failed with its quota error and left no patch. The runner reads that ending from Pi sessions only, so it wrote null. The original value is kept in provenance.original.void.`,
     apply: (r, ctx) => {
-      if (ctx.path !== QUOTA_FILE || r.void !== null) return false;
+      if (!QUOTA_FILES.includes(ctx.path) || r.void !== null) return false;
       ctx.original.void = null;
       r.void = 'ended on a provider limit';
       return true;
@@ -282,7 +282,7 @@ export const RUN_SOURCES = [
     suite: 'swe-rebench',
     machine: 'A',
     dir: 'late',
-    path: QUOTA_FILE,
+    path: QUOTA_FILES[0],
     out: 'records/swe-rebench/results.jsonl',
     schema: SBP_RESULT,
     transforms: REBENCH_TRANSFORMS,
@@ -292,6 +292,24 @@ export const RUN_SOURCES = [
     machine: 'B',
     dir: 'lateB',
     path: 'fable-pairs/reb-results.jsonl',
+    out: 'records/swe-rebench/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: REBENCH_TRANSFORMS,
+  },
+  {
+    suite: 'swe-rebench',
+    machine: 'A',
+    dir: 'late',
+    path: 'agy-neon-medium/reb-results.jsonl',
+    out: 'records/swe-rebench/results.jsonl',
+    schema: SBP_RESULT,
+    transforms: REBENCH_TRANSFORMS,
+  },
+  {
+    suite: 'swe-rebench',
+    machine: 'A',
+    dir: 'late',
+    path: QUOTA_FILES[1],
     out: 'records/swe-rebench/results.jsonl',
     schema: SBP_RESULT,
     transforms: REBENCH_TRANSFORMS,

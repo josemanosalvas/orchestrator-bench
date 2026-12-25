@@ -46,4 +46,4 @@ node analysis/scripts/compare-settings.mjs --a arm=ref-agy-high --b arm=ref-agy-
 - **One run per task, 14 tasks.** That is too few to separate the two on tasks solved.
 - **Chosen tasks.** They were picked because Claude configurations sometimes solved and sometimes missed them. The solve rates do not carry over to all 44 tasks.
 - **Estimated prices.** The orchestrator is priced as Neon and its worker as Gemini Flash. Antigravity does not report cache writes, so they are missing on both sides.
-- **Antigravity only.** Its prompts and choice of worker are not public and can change. The [leaderboard](../../leaderboard.md) shows Pi runs only and leaves these out.
+- **Antigravity only.** Its prompts and choice of worker are not public and can change. The leaderboard ranks Pi runs only and lists these in a [table of their own](../../leaderboard.md#antigravity).

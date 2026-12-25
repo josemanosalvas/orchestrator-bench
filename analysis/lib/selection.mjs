@@ -375,14 +375,14 @@ export const EXCLUDED = [
   },
   {
     id: 'antigravity',
-    title: 'Antigravity',
+    title: 'Antigravity, outside the ranking',
     records: [
       'records/fixtures/2026-11-29/results.jsonl',
       'records/swebench-pro/results.jsonl',
       'records/swe-rebench/results.jsonl',
     ],
     include: (r) => programOf(r) === 'antigravity',
-    reason: 'Ran in Antigravity, not Pi.',
+    reason: 'Ran in Antigravity, not Pi. The runs on 14 SWE-rebench tasks have a table of their own.',
   },
 ];
 

@@ -727,6 +727,25 @@
       ]
     },
     {
+      "id": "ref-agy-neon-medium",
+      "harness": "t3",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "provider": "antigravity",
+        "id": "gemini-4-neon",
+        "t3Provider": "antigravity"
+      },
+      "executor": null,
+      "activation": {
+        "type": "model",
+        "note": "Gemini 4 Neon alone in Antigravity, thought_level medium"
+      },
+      "telemetry": [
+        "antigravity"
+      ]
+    },
+    {
       "id": "base-pi-r2",
       "harness": "pi",
       "protocol": false,
@@ -2052,6 +2071,13 @@
         "model": "gemini-4-neon",
         "options": {
           "thought_level": "high"
+        }
+      },
+      "ref-agy-neon-medium": {
+        "providerInstanceId": "antigravity",
+        "model": "gemini-4-neon",
+        "options": {
+          "thought_level": "medium"
         }
       }
     }

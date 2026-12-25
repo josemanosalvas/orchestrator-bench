@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
+import { antigravityTable } from './antigravity.mjs';
 import { roleLabel } from './configurations.mjs';
 import {
   PLANNED_RUNS,
@@ -462,6 +463,7 @@ export function leaderboardJson(model) {
         })),
       comparisons: s.comparisons.map(publishComparison),
     })),
+    antigravity: antigravityTable(),
     excluded: model.excluded,
   };
 }
@@ -702,6 +704,14 @@ function leaderboardMd(model) {
     }
   }
   L.push('');
+  const agy = antigravityTable();
+  L.push(`## ${agy.title}`, '', agy.note, '');
+  L.push('| Configuration | Thinking | Resolved | Mean cost per run | Median minutes |', '|---|---|---:|---:|---:|');
+  for (const e of agy.entries)
+    L.push(
+      `| ${e.name} | ${e.thinking} | ${e.resolved_runs}/${agy.tasks} | ${usd(e.mean_cost_usd)} (assumed price) | ${(e.median_wall_clock_s / 60).toFixed(1)} |`,
+    );
+  L.push('', `Reports: ${agy.reports.map((r) => `[${r.title}](../${r.path})`).join(' · ')}`, '');
   L.push('## Not in the leaderboard', '');
   for (const x of model.excluded) {
     const files = x.records.map((f) => `[${f.split('/').slice(1, -1).join('/')}](../${f})`).join(', ');

@@ -21,6 +21,7 @@
 ## Studies
 
 - [Fable 5.2 planning for Opus 5.6 on SWE-rebench](reports/2026-12-25-fable-opus-5-6/README.md)
+- [Gemini 4 Neon: medium against high thinking](reports/2026-12-25-neon-medium/README.md)
 - [Antigravity's orchestrator against Gemini 4 Neon alone](reports/2026-12-25-antigravity-orchestrator/README.md)
 - [Five OpenAI-only configurations on all of HARD-51](reports/2026-12-24-openai-hard51/README.md)
 - [Reasoning effort in Opus 5.6 pairs: stopped early](reports/2026-12-24-opus-5-6-effort-grid/README.md)
