@@ -24,16 +24,8 @@ import {
 import { BOOTSTRAP_B, BOOTSTRAP_SEED, round } from './stats.mjs';
 import { answer, headline, headlineComparisons, publishHeadline } from './headline.mjs';
 import { buildModel, FEW_JUDGED_SETS, isHeadline, MIN_TRIALS, SMALL_TASKS, pct, signed } from './model.mjs';
-export {
-  buildModel,
-  FEW_JUDGED_SETS,
-  isHeadline,
-  MIN_TRIALS,
-  SMALL_TASKS,
-  harnessVersions,
-  pickBaseline,
-} from './model.mjs';
 import { toYaml } from './yaml.mjs';
+export { buildModel };
 
 export const GENERATOR = 'analysis/scripts/build-leaderboard.mjs';
 export const RESULTS_SCHEMA = 'orchestrator-bench/results@1';
@@ -148,9 +140,6 @@ function entryMetadata(s, e) {
       ...(c.bash_guard_observed ? { bash_guard_observed: c.bash_guard_observed } : {}),
       ...(c.review ? { review: c.review } : {}),
       prompt_version: c.prompt_version,
-      ...(c.skill_version_defined != null
-        ? { skill_version_defined: c.skill_version_defined, skill_version_observed: c.skill_version_observed }
-        : {}),
       setup: c.setup,
       inferred: c.inferred,
       observed: c.observed,
@@ -362,7 +351,7 @@ function entryReadme(s, e) {
     L.push(`- Excluded repeat attempts: ${sa.reruns_after_a_real_attempt.run_ids.length}.`);
   for (const o of sa.outcome_dependent)
     L.push(
-      `- Set aside as outcome-dependent, ${o.run_ids.length} run${o.run_ids.length === 1 ? '' : 's'}: ${o.reason}${
+      `- Set aside as outcome-dependent, ${plural(o.run_ids.length, 'run')}: ${o.reason}${
         o.counted_in
           ? ` (${o.counted_in
               .split(', ')
@@ -474,10 +463,6 @@ export function leaderboardJson(model) {
 
 const notesCell = (c) => (c.notes.length ? md(c.notes.join('; ')) : '—');
 const pairLabel = (c) => `${roleLabel(c.planner)} → ${roleLabel(c.executor)}${c.review ? ` (review ${c.review})` : ''}`;
-/** The pair of a comparison as a table cell: scaffold, models with levels, a link to its entry (`up` leads from the page to the repository root). */
-function comparisonPairCell(pair, up) {
-  return `${pair.configuration.scaffold}: [${pairLabel(pair.configuration)}](${up}${pair.dir}/README.md)${pair.configuration.session ? ` (${pair.configuration.session.kind}, ${pair.configuration.session.user})` : ''}`;
-}
 /** The numbers of a comparison that has a baseline, as table cells. */
 function comparisonCells(c) {
   const r = c.resolved_rate;
@@ -552,16 +537,16 @@ function setAsideText(s, model) {
     outside ? `${plural(outside, 'row')} of other programs or tasks ([list](#not-in-the-leaderboard))` : null,
     ...[...elsewhere].map(([id, n]) => `${plural(n, 'Antigravity row')}, taken by \`${id}\` instead`),
     c.regrade_rows
-      ? `${c.regrade_rows} earlier grade${c.regrade_rows === 1 ? '' : 's'} of the same patch${c.regrade_rows_with_another_void_verdict ? ` (the re-grade changed ${c.regrade_rows_with_another_void_verdict} void decisions)` : ''}`
+      ? `${plural(c.regrade_rows, 'earlier grade')} of the same patch${c.regrade_rows_with_another_void_verdict ? ` (the re-grade changed ${c.regrade_rows_with_another_void_verdict} void decisions)` : ''}`
       : null,
     stalled
       ? `${plural(stalled, 'timeout')} during the machine stall in [issue #30](../records/SELECTION.md#issue-30-machine-stall)`
       : null,
     otherFailures
-      ? `${otherFailures} infrastructure failure${otherFailures === 1 ? '' : 's'} (no model output, zero cost, no change), replaced by a later run under the same id`
+      ? `${plural(otherFailures, 'infrastructure failure')} (no model output, zero cost, no change), replaced by a later run under the same id`
       : null,
     c.reruns_after_attempt
-      ? `${c.reruns_after_attempt} real attempt${c.reruns_after_attempt === 1 ? '' : 's'} under an ID already used for a real attempt`
+      ? `${plural(c.reruns_after_attempt, 'real attempt')} under an ID already used for a real attempt`
       : null,
     ...[...onSubsets].map(
       ([ids, n]) => `${plural(n, 'run')} made on a post-hoc subset after it was chosen, counted in ${ids} instead`,
@@ -573,7 +558,7 @@ function setAsideText(s, model) {
       ? `${od.chose_the_subset} runs whose outcomes chose this subset (${ph.definingRep === 1 ? 'run 1' : `runs 1–${ph.definingRep}`} of ${ph.selectedBy.map((x) => `\`${x}\``).join(', ')} on these tasks)`
       : null,
     od.before_the_subset ? `${od.before_the_subset} runs made on these tasks before the subset was chosen` : null,
-    c.void_runs ? `${c.void_runs} void run${c.void_runs === 1 ? '' : 's'}` : null,
+    c.void_runs ? plural(c.void_runs, 'void run') : null,
     c.held_out_ids ? `${c.held_out_ids.length} runs kept separate from the active screen or confirmation` : null,
     c.superseded_version_runs ? `${c.superseded_version_runs} runs of superseded versions` : null,
     c.never_attempted_run_ids ? `${c.never_attempted_run_ids} run ids with no real attempt` : null,
@@ -699,15 +684,15 @@ function leaderboardMd(model) {
     'Differences subtract the baseline from the pair. Resolution and cost weight shared tasks equally. Judge preference is the share of judgements that rank the patch of the pair above the baseline, averaged over the sets of each task, then over shared tasks: 50% is no preference. The paired bootstrap resamples tasks. Notes flag differences in run conditions.',
     '',
   );
-  L.push(outsideSummary(comparisonsOf(model)), '');
+  L.push(outsideSummary(model), '');
   L.push(
     '| Suite | Pair | Baseline | Better | Coverage (pair / single) | Common tasks | Runs (pair / single) | Resolved, pair vs single | Δ resolved [95%] | Δ cost per task [95%] | Judges prefer the pair [95%] (sets, unit) | Excludes zero (judges: 50%) | Notes |',
   );
   L.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const s of model.suites) {
     for (const c of s.comparisons) {
-      const pair = s.entries.find((e) => e.id === c.pair);
-      const pairCell = comparisonPairCell(pair, '../');
+      const { configuration: p, dir } = s.entries.find((e) => e.id === c.pair);
+      const pairCell = `${p.scaffold}: [${pairLabel(p)}](../${dir}/README.md)${p.session ? ` (${p.session.kind}, ${p.session.user})` : ''}`;
       if (!c.baseline) {
         L.push(
           `| ${s.suite.id} | ${pairCell} | none: ${md(c.reason.replace(/^no proper baseline: /, ''))}${c.near_matches_not_used.length ? `; not substituted: ${c.near_matches_not_used.map((n) => `\`${n.entry}\``).join(', ')}` : ''} | — | ${c.pair_coverage} / — | — | — | — | — | — | — | — | ${notesCell(c)} |`,
@@ -782,13 +767,6 @@ export const README_SUITE = 'swe-rebench';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-/** Every pair-versus-single comparison of the model, with its suite and pair entry. */
-function comparisonsOf(model) {
-  return model.suites.flatMap((s) =>
-    s.comparisons.map((c) => ({ s, c, pair: s.entries.find((e) => e.id === c.pair) })),
-  );
-}
-
 /** The text between the README's markers, as a Markdown fragment. Links are relative to the repository root. */
 export function readmeBlock(model) {
   const main = model.suites.find((s) => s.suite.id === README_SUITE);
@@ -843,7 +821,8 @@ function readmeSummary(model) {
 }
 
 /** The counts over the comparisons the README leaves out (partial coverage, post-hoc subsets, no baseline), written above the table of docs/leaderboard.md. */
-function outsideSummary(all) {
+function outsideSummary(model) {
+  const all = model.suites.flatMap((s) => s.comparisons.map((c) => ({ s, c })));
   const partial = all.filter((x) => !x.s.suite.posthoc && (!x.c.pair_ranked || (x.c.baseline && !isHeadline(x.c))));
   const partialMatched = partial.filter((x) => x.c.baseline);
   const partialEx = partialMatched.filter((x) => x.c.resolved_rate.excludes_zero);
