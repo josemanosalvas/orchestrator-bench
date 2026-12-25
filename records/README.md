@@ -22,7 +22,7 @@ ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mj
 | Directory | Schema | Rows | Run ids | Tasks | Status of every row | Source |
 |---|---|---|---|---|---|---|
 | `swebench-pro/` | `sbp-result@1` | 1769 | 916 (883 HARD-51) | 54 | 1365 resolved, 292 unresolved, 112 void | A `sbp-results.jsonl` (1542 rows), then B `hard51-openai/sbp-results.jsonl` (224) and `hard51-openai/sbp-redo-results.jsonl` (3) |
-| `swe-rebench/` | `sbp-result@1` | 1954 | 1799 | 44 | 1010 resolved, 928 unresolved, 16 void | A `reb-results.jsonl` (297 rows), C `reb-results.jsonl` (813), then A `hard17/reb-results.jsonl` (41), `opus56/reb-results.jsonl` (220), `opus56-grid/reb-results.jsonl` (328), `agy-varying14/reb-results.jsonl` (28) and `agy-varying14/reb-results-quota.jsonl` (5), then B `fable-pairs/reb-results.jsonl` (222) |
+| `swe-rebench/` | `sbp-result@1` | 1970 | 1815 | 44 | 1018 resolved, 934 unresolved, 18 void | A `reb-results.jsonl` (297 rows), C `reb-results.jsonl` (813), then A `hard17/reb-results.jsonl` (41), `opus56/reb-results.jsonl` (220), `opus56-grid/reb-results.jsonl` (328), `agy-varying14/reb-results.jsonl` (28) and `agy-varying14/reb-results-quota.jsonl` (5), then B `fable-pairs/reb-results.jsonl` (222), then A `agy-neon-medium/reb-results.jsonl` (14) and `agy-neon-medium/reb-results-quota.jsonl` (2) |
 | `long/` | `sbp-result@1` | 127 | 126 | 6 | 126 resolved, 1 unresolved | A `long-results.jsonl` |
 | `session/` | `sbp-session@1` | 102 | 102 | 9 | 102 resolved | A `session-results.jsonl` |
 | `programbench/` | `pb-result@1` | 18 | 16 | 3 | 3 resolved, 12 unresolved, 3 void | A `pb-results.jsonl` |
@@ -30,13 +30,13 @@ ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mj
 | `fixtures/2026-11-29/` | `result@1` | 100 | 100 | | committed earlier; see `docs/reports/2026-11-29-fixture-study/` | |
 | `judging/<council>.jsonl` | `judgement@1` | 850 | | | see [Judging](#judging) | A council state |
 
-Filter out non-null `void` values even when `resolved` is true. ProgramBench preserves the raw verdict. Evaluation access voided 109 SWE-bench Pro rows, two ProgramBench rows and two h2h rows. Host network use voided one ProgramBench row. A provider limit cut off the 16 void SWE-rebench rows and three SWE-bench Pro runs.
+Filter out non-null `void` values even when `resolved` is true. ProgramBench preserves the raw verdict. Evaluation access voided 109 SWE-bench Pro rows, two ProgramBench rows and two h2h rows. Host network use voided one ProgramBench row. A provider limit cut off the 18 void SWE-rebench rows and three SWE-bench Pro runs.
 
 The 69 SWE-bench Pro rows with `hard51: false` cover 33 pilot IDs outside the leaderboard. The [routing study](../analysis/model-selector-routing/README.md) publishes selector calls separately.
 
 ### Machines A, B and C
 
-Archive paths use `raw/<A>/` for the five suite result files and judging state, and `raw/<B>/` for fixtures. The 11 other result files on B contain earlier grades of the same 100 fixture runs and one smoke test. `hard17/reb-results.jsonl` holds the Astra 6.3 runs of December 19–21, 2026, made on A after `raw/<A>/` was copied and kept in a directory of its own. The same directory holds the `swe-rebench-settings` panel of December 21 and, in `opus56/`, the 220 Opus 5.6 runs of [issue #26](https://github.com/josemanosalvas/orchestrator-bench/issues/26), made on A on December 22. `opus56-grid/` holds the 328 runs of [issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) (December 23–24) and `agy-varying14/` the 33 [Antigravity runs](../docs/reports/2026-12-25-antigravity-orchestrator/README.md) of December 23–25.
+Archive paths use `raw/<A>/` for the five suite result files and judging state, and `raw/<B>/` for fixtures. The 11 other result files on B contain earlier grades of the same 100 fixture runs and one smoke test. `hard17/reb-results.jsonl` holds the Astra 6.3 runs of December 19–21, 2026, made on A after `raw/<A>/` was copied and kept in a directory of its own. The same directory holds the `swe-rebench-settings` panel of December 21 and, in `opus56/`, the 220 Opus 5.6 runs of [issue #26](https://github.com/josemanosalvas/orchestrator-bench/issues/26), made on A on December 22. `opus56-grid/` holds the 328 runs of [issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) (December 23–24), `agy-varying14/` the 33 [Antigravity runs](../docs/reports/2026-12-25-antigravity-orchestrator/README.md) of December 23–25, and `agy-neon-medium/` the 16 [at medium thinking](../docs/reports/2026-12-25-neon-medium/README.md) of December 25.
 
 `hard51-openai/` holds the runs of [issue #41](https://github.com/josemanosalvas/orchestrator-bench/issues/41), made on B on December 23 and 24 and also kept in a directory of its own. Beside it, `fable-pairs/` holds the 220 runs of [issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51), made on B on December 24 and 25. Two of its 222 rows are runs the provider refused before any output.
 
@@ -73,7 +73,7 @@ The [record schemas](../harness/lib/record-schemas.mjs) and [fixture schema](../
 | `rules` | Transcript rule counts: tool calls, blocked calls, edits, handoffs, accesses to evaluation internals by phase, reads outside the run directory, web calls. `protocol` is present for arms that run the plan-execute protocol, with `pass`. |
 | `usage` | Token counts and cost estimate per (provider, model, phase), with `price_table`. `price_assumed: true` with `cost_basis_missing: ["cache_write"]` marks the Antigravity arms (`ref-agy*`), whose logs do not report cache writes. |
 | `inputs` | Whether the final message, the event log and the usage log were available to the grader. |
-| `runner` | `harness: "pi"`: the exit reason, the error if any, `ended_on` when the session's last reply was a provider error (`provider-limit` or `provider-error`; so far only on 11 void SWE-rebench rows and three void SWE-bench Pro rows; the five void Antigravity rows lack it, see `void-quota-runs`), model ids, search tools, the prompt's section hashes and tool list, and the loop summary (segments, transitions, plan fingerprints). `harness: "t3"`: thread and run counts, log coverage, models seen, and mismatches. |
+| `runner` | `harness: "pi"`: the exit reason, the error if any, `ended_on` when the session's last reply was a provider error (`provider-limit` or `provider-error`; so far only on 11 void SWE-rebench rows and three void SWE-bench Pro rows; the seven void Antigravity rows lack it, see `void-quota-runs`), model ids, search tools, the prompt's section hashes and tool list, and the loop summary (segments, transitions, plan fingerprints). `harness: "t3"`: thread and run counts, log coverage, models seen, and mismatches. |
 | `variant` (optional) | `{arm, bash_guard, planner_prompt, executor_prompt, prompt_version, env_version, reported}`, and `review` (`never`, `stuck` or `final`) when the extension has that setting. Runs without it reviewed when the executor handed back, as `stuck` does. Prompts appear only as `custom` plus sha256. |
 | `versions` (optional) | Two layouts, never mixed. Combined (the other records from A and B): `repo: {commit, dirty}` and the `pi` / `t3` / `antigravity` program versions. Split (records from C, the Astra 6.3 and Opus 5.6 runs, the Antigravity runs of December 23–25, the runs of issues #41 and #51, and what the runner writes now): `harness` and `extension` (below) and the program versions, `null` for a program that is not installed. See below. |
 | `regraded` (optional) | A short note on a manual regrade (one row in `long/`). |
@@ -97,7 +97,7 @@ Before the repository split, `versions.repo` identified the combined harness and
 | Suite | Dirty | Clean | No `versions` |
 |---|---|---|---|
 | swebench-pro | 1442 | 312 | 15 |
-| swe-rebench | 256 | 1698 | 0 |
+| swe-rebench | 256 | 1714 | 0 |
 | long | 101 | 26 | 0 |
 | session | 56 | 46 | 0 |
 | programbench | 18 | 0 | 0 |
@@ -150,7 +150,7 @@ See `harness/lib/result-schema.mjs` and `docs/reports/2026-11-29-fixture-study/`
 | `drop-prompt-cwd-hash` | rows with `harness: "pi"` | Deletes `runner.prompt.sections.cwd`, and any `cwd` in `runner.prompt.updates[].sections`. This is a hash of the system-prompt section that states the absolute run directory under the home directory. The run directory is derived from the public run id, so the hash could be used to confirm a guessed user name. The other section hashes are kept. | 1752 swebench-pro, 1921 swe-rebench, 90 long, 90 session, 18 programbench, 36 h2h |
 | `relabel-swe-rebench` | `reb-results.jsonl` rows on a task of `tasks/sets/swe-rebench.json` with benchmark `{name: "swebench-pro-v2", commit: null}` | Sets `benchmark.name` to `swe-rebench`. The runner had written the SWE-bench Pro label on these SWE-rebench tasks. `commit` stays `null` because the task source has no version. The original value is kept in `provenance.original.benchmark`. | 1151 |
 | `price-from-pi` | `reb-results.jsonl` usage rows of a model the run's price table did not list, now in [prices.json](../harness/swebench/prices.json) | Sets the null `cost_usd_est` to `reported_cost_usd`, which Pi summed per request at the same rates, fills `price_key`, empties `cost_basis_missing` and sets the run's total. The 41 rows use Astra 6.3. Added in script version 1.3.0. | 41 |
-| `void-quota-runs` | rows of `agy-varying14/reb-results-quota.jsonl` | Sets `void` to `ended on a provider limit`. Antigravity's quota ended these runs before they left a patch. The runner detects that ending only in Pi sessions and had written `null`, which is kept in `provenance.original.void`. Added in script version 1.8.0. | 5 |
+| `void-quota-runs` | rows of `agy-varying14/reb-results-quota.jsonl` and `agy-neon-medium/reb-results-quota.jsonl` | Sets `void` to `ended on a provider limit`. Antigravity's quota ended these runs before they left a patch. The runner detects that ending only in Pi sessions and had written `null`, which is kept in `provenance.original.void`. Added in script version 1.8.0. | 7 |
 | `relabel-long` | `long-results.jsonl` rows with run id `sbp-long-*` and `benchmark.name: "swebench-pro-v2"` | Sets `benchmark.name` to `orchestrator-bench-long`. These are this benchmark's own long tasks (`tasks/long/`), not SWE-bench Pro tasks. `commit` stays as written: the long-tasks repository's commit. The original value is kept in `provenance.original.benchmark`. Added in script version 1.1.0. | 127 |
 | `add-provenance` | every run record | Adds `provenance`. | all |
 | `judgement-scores-only` | council state → `judging/` | See [Judging](#judging). | 850 |
@@ -170,7 +170,7 @@ The publisher reads result files, panel keys and state, and selector outputs. It
 | `provenance` | added | |
 | `patch`, `submission`, `turns[].patch` | kept: they hold only counts and sha256 | |
 | `variant.*_prompt` | kept: they hold only `custom` and sha256 | |
-| `void` (five Antigravity rows) | set; original in `provenance.original` | the runner missed the quota error |
+| `void` (seven Antigravity rows) | set; original in `provenance.original` | the runner missed the quota error |
 | `runner.error`, `void`, `regraded`, model ids, `price_key`, arm names | kept: fixed short strings | Every string is checked for leaks, and strings over 200 characters are refused. |
 | everything else | kept: numbers, booleans, timestamps, hashes, enums | |
 

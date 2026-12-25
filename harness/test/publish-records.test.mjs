@@ -88,6 +88,16 @@ function rawRecords() {
       resolved: false,
       void: null,
     })),
+    neon: [first('records/swe-rebench/results.jsonl')].map((x) => ({
+      ...x,
+      run_id: 'sbp-reb-x-ref-agy-neon-medium-r2',
+    })),
+    neonQuota: [first('records/swe-rebench/results.jsonl')].map((x) => ({
+      ...x,
+      run_id: 'sbp-reb-x-ref-agy-neon-medium-r1',
+      resolved: false,
+      void: null,
+    })),
     openai: [{ ...structuredClone(pi), run_id: 'sbp-h51-x-base-pi-luna-max-r1' }],
     openaiRedo: [{ ...structuredClone(pi), run_id: 'sbp-h51-x-base-pi-luna-max-r2', rep: 2 }],
   };
@@ -234,6 +244,9 @@ function archive({ extraSbp = [] } = {}) {
   mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'agy-varying14'));
   w(join(root, 'raw', 'm4', 'workspaces', 'agy-varying14', 'reb-results.jsonl'), r.agy);
   w(join(root, 'raw', 'm4', 'workspaces', 'agy-varying14', 'reb-results-quota.jsonl'), r.agyQuota);
+  mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'agy-neon-medium'));
+  w(join(root, 'raw', 'm4', 'workspaces', 'agy-neon-medium', 'reb-results.jsonl'), r.neon);
+  w(join(root, 'raw', 'm4', 'workspaces', 'agy-neon-medium', 'reb-results-quota.jsonl'), r.neonQuota);
   const lateB = join(root, 'raw', 'm5', 'workspaces', 'hard51-openai');
   mkdirSync(lateB, { recursive: true });
   w(join(lateB, 'sbp-results.jsonl'), r.openai);
@@ -415,6 +428,8 @@ test('a suite with several sources: rows of A, C and the later runs of A and B i
         ['A', 'workspaces/agy-varying14/reb-results.jsonl', 1],
         ['A', 'workspaces/agy-varying14/reb-results-quota.jsonl', 1],
         ['B', 'workspaces/fable-pairs/reb-results.jsonl', 1],
+        ['A', 'workspaces/agy-neon-medium/reb-results.jsonl', 1],
+        ['A', 'workspaces/agy-neon-medium/reb-results-quota.jsonl', 1],
       ],
     );
     const man = JSON.parse(files.get(out.replace('.jsonl', '.manifest.json')));
@@ -431,27 +446,31 @@ test('a suite with several sources: rows of A, C and the later runs of A and B i
         ['A', 1, src('m4', 'agy-varying14')],
         ['A', 1, src('m4', 'agy-varying14', 'reb-results-quota.jsonl')],
         ['B', 1, src('m5', 'fable-pairs')],
+        ['A', 1, src('m4', 'agy-neon-medium')],
+        ['A', 1, src('m4', 'agy-neon-medium', 'reb-results-quota.jsonl')],
       ],
     );
-    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [8, 8, 8]);
+    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [10, 10, 10]);
     assert.equal(
       Object.values(man.counts.by_status).reduce((a, b) => a + b, 0),
-      8,
+      10,
     );
     assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-4), [
       ['relabel-swe-rebench', 3],
       ['price-from-pi', 1],
-      ['void-quota-runs', 1],
-      ['add-provenance', 8],
+      ['void-quota-runs', 2],
+      ['add-provenance', 10],
     ]);
     assert.deepEqual(
-      recs.slice(-3).map((r) => [r.void, r.provenance.original?.void === null]),
+      recs.slice(-5).map((r) => [r.void, r.provenance.original?.void === null]),
       [
         [null, false],
         ['ended on a provider limit', true],
         [null, false],
+        [null, false],
+        ['ended on a provider limit', true],
       ],
-      'only a run in the quota file becomes void, and its original value is kept',
+      'only a run in a quota file becomes void, and its original value is kept',
     );
     const { usage, provenance } = recs[2];
     assert.ok(

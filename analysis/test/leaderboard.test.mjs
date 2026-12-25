@@ -178,7 +178,7 @@ test('entries: one per configuration, unique names, and the suites and exclusion
       ['swebench-pro-pilot', 69],
       ['fixtures-h2h', 36],
       ['claude-code', 77],
-      ['antigravity', 62],
+      ['antigravity', 78],
     ],
   );
   for (const s of model.suites)

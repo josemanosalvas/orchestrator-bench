@@ -1,0 +1,9 @@
+/* Antigravity: a small table with the results table's type and rules. */
+.agy-note{max-width:76ch;margin-bottom:18px;color:var(--ink-2);font-size:14px}
+.agy{border-collapse:collapse;width:100%;max-width:760px;font:400 13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+.agy th,.agy td{padding:9px 0 9px 14px;text-align:right;white-space:nowrap;font-weight:400;border-bottom:1px solid var(--grid)}
+.agy thead th{padding-top:0;color:var(--muted);font-size:11px;border-bottom-color:var(--ink)}
+.agy th:first-child{padding-left:0;text-align:left;white-space:normal}
+.agy tbody th{font-family:var(--sans);font-size:14px;color:var(--muted)}
+.agy tbody .nw{color:var(--ink);font-weight:500}
+@media (max-width:480px){.agy{font-size:12px}.agy th,.agy td{padding-left:10px}.agy tbody th{font-size:13px}}
