@@ -108,9 +108,8 @@ We selected the 17 tasks that none of the three 44-task configurations resolved 
 
 Not counted:
 
-- 3 earlier grades of the same patch (the re-grade changed 2 void decisions)
-- 6 timeouts during the machine stall in [issue #30](../records/SELECTION.md#issue-30-machine-stall)
-- 161 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
+- 2 earlier grades of the same patch (the re-grade changed 2 void decisions)
+- 65 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
 - 51 runs whose outcomes chose this subset (run 1 of `base-pi`, `ext-pi`, `base-pi-sonnet` on these tasks)
 - 9 void runs
 - 3 run ids with no real attempt
@@ -196,9 +195,9 @@ We selected the 14 tasks that the planned runs of issue #2 resolved at least onc
 
 Not counted:
 
-- 3 earlier grades of the same patch
-- 6 timeouts during the machine stall in [issue #30](../records/SELECTION.md#issue-30-machine-stall)
-- 161 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
+- 1 earlier grade of the same patch
+- 4 timeouts during the machine stall in [issue #30](../records/SELECTION.md#issue-30-machine-stall)
+- 55 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
 - 210 runs whose outcomes chose this subset (runs 1–5 of `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2`, `base-pi-r2` on these tasks)
 - 125 runs made on these tasks before the subset was chosen
 - 8 void runs

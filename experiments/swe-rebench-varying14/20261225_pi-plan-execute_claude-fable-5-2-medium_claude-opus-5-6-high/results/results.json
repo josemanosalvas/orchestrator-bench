@@ -286,8 +286,7 @@
     "infrastructure_failures": {
       "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
       "run_ids": [
-        "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r3",
-        "fp-wtforms-892-ext-pi-fable-medium-opus56-high-r3"
+        "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r3"
       ]
     },
     "reruns_after_a_real_attempt": {

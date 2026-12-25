@@ -670,7 +670,9 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
   const all = readRows(suite.records, root);
   const inSuite = all.filter(suite.include);
   const outside = all.length - inSuite.length;
-  const { chosen, setAside: rerunRows, neverAttempted } = chooseRows(inSuite);
+  const { chosen, setAside, neverAttempted: idsNeverAttempted } = chooseRows(inSuite);
+  let rerunRows = setAside;
+  let neverAttempted = idsNeverAttempted;
   const earlierRows = inSuite.length - chosen.length;
   let considered = chosen;
   const continued = suite.subsets ? continuedRuns(suite, chosen, suiteTasks(suite)) : new Set();
@@ -692,6 +694,10 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
       });
     }
     considered = onTasks.filter((r) => ownedBySubset(spec, sub, r));
+    // What rule 1 set aside is reported for the subset's tasks only, like everything else here.
+    rerunRows = rerunRows.filter((x) => sub.tasks.has(taskOf(x.row)));
+    const idsOnTasks = new Set(inSuite.filter((r) => sub.tasks.has(taskOf(r))).map((r) => r.run_id));
+    neverAttempted = neverAttempted.filter((id) => idsOnTasks.has(id));
   }
   if (suite.subsets) {
     // Runs made on a post-hoc subset after it was chosen are counted there, not in the full suite,

@@ -13,7 +13,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-medium-opus-high`](../..
 - Time per run: median 151.8 s, mean 230.2 s.
 - Leaderboard: unranked (task set A). Compare only within this task set.
 - Void runs left out: 1.
-- Retried infrastructure failures: 75.
+- Retried infrastructure failures: 30.
 
 ## Limitations
 

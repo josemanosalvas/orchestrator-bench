@@ -136,7 +136,6 @@
     "infrastructure_failures": {
       "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
       "run_ids": [
-        "sbp-reb-lsdb-1349-sc63-astra-fable-r1",
         "sbp-reb-qwenpaw-3278-sc63-astra-fable-r1"
       ]
     },
