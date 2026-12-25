@@ -4,7 +4,7 @@
 // file. The arm's model then gets the unchanged task text plus one paragraph
 // naming that file. The scout must leave the workspace as it found it apart
 // from the notes: this module states that to the scout and checks it.
-import { existsSync, lstatSync, readdirSync, rmSync, rmdirSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { cutOffReason } from '../lib/rules.mjs';
 import { sh } from '../lib/util.mjs';
@@ -178,30 +178,9 @@ export function scoutFailure(check, runner = null) {
   return null;
 }
 
-/** Remove the paths the scout added (files first, then the directories they leave empty). */
+/** Remove the paths the scout added. */
 export function removeAdded(runDir, added) {
-  const deepestFirst = [...added].sort((a, b) => b.split('/').length - a.split('/').length || b.localeCompare(a));
-  for (const p of deepestFirst) {
-    const f = join(runDir, p);
-    if (!existsSync(f) && !lstatExists(f)) continue;
-    if (lstatSync(f).isDirectory()) {
-      try {
-        rmdirSync(f);
-      } catch {
-        rmSync(f, { recursive: true, force: true });
-      }
-    } else rmSync(f, { force: true });
-  }
-  return deepestFirst.length;
-}
-
-function lstatExists(f) {
-  try {
-    lstatSync(f);
-    return true;
-  } catch {
-    return false;
-  }
+  for (const p of added) rmSync(join(runDir, p), { recursive: true, force: true });
 }
 
 /** The directory of the scout's own result files (session, telemetry, usage), under the run's results directory. */

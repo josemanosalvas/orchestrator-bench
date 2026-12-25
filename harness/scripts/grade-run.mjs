@@ -5,9 +5,9 @@
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { archiveRun } from '../lib/archive.mjs';
 import { dirname } from 'node:path';
-import { gradeRun, readOptionalJsonl, readOptionalText } from '../lib/grade.mjs';
+import { gradeRun } from '../lib/grade.mjs';
 import { runPaths } from '../lib/paths.mjs';
-import { parseArgs } from '../lib/util.mjs';
+import { parseArgs, readJsonl } from '../lib/util.mjs';
 
 const a = parseArgs(process.argv.slice(2), { archive: 'bool', compact: 'bool' });
 if (!a['run-id']) {
@@ -20,9 +20,9 @@ const p = runPaths(a['run-id']);
 const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
 const record = await gradeRun({
   manifest,
-  finalText: readOptionalText(a.final),
-  events: readOptionalJsonl(a.events),
-  usage: readOptionalJsonl(a.usage),
+  finalText: a.final ? readFileSync(a.final, 'utf8') : null,
+  events: a.events ? readJsonl(a.events) : null,
+  usage: a.usage ? readJsonl(a.usage) : null,
   arm: a.arm ?? manifest.arm ?? null,
   rep: a.rep ? Number(a.rep) : 1,
   timing: { started_at: a.started ?? null, ended_at: a.ended ?? null },

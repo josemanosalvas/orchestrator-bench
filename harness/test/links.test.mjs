@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
-import { REPO_ROOT } from '../lib/pins.mjs';
-import { anchors, links, readDoc } from '../lib/markdown.mjs';
+import { BENCH_ROOT } from '../lib/paths.mjs';
+import { anchors, links, requireDoc } from '../lib/markdown.mjs';
 import { repoFiles } from './helpers.mjs';
 
 const isSource = (rel) => rel.endsWith('.md') && !/^docs\/reports\/[^/]+\/results\.md$/.test(rel);
@@ -22,21 +22,26 @@ function checkLink(from, target) {
   const pathPart = decodeURIComponent(hash === -1 ? target : target.slice(0, hash)).replace(/\?.*$/, '');
   const anchor = hash === -1 ? null : decodeURIComponent(target.slice(hash + 1));
   const file =
-    pathPart === '' ? from : pathPart.startsWith('/') ? join(REPO_ROOT, pathPart) : resolve(dirname(from), pathPart);
-  if (!existsSync(file)) return [`${relative(REPO_ROOT, file)} does not exist`];
-  if (anchor && file.endsWith('.md') && statSync(file).isFile() && !anchors(readDoc(file)).has(anchor.toLowerCase())) {
-    return [`${relative(REPO_ROOT, file)} has no heading with anchor #${anchor}`];
+    pathPart === '' ? from : pathPart.startsWith('/') ? join(BENCH_ROOT, pathPart) : resolve(dirname(from), pathPart);
+  if (!existsSync(file)) return [`${relative(BENCH_ROOT, file)} does not exist`];
+  if (
+    anchor &&
+    file.endsWith('.md') &&
+    statSync(file).isFile() &&
+    !anchors(requireDoc(file)).has(anchor.toLowerCase())
+  ) {
+    return [`${relative(BENCH_ROOT, file)} has no heading with anchor #${anchor}`];
   }
   return [];
 }
 
 test('markdown links: every relative link and anchor in the repository docs resolves', () => {
-  const files = repoFiles(REPO_ROOT, isSource);
+  const files = repoFiles(BENCH_ROOT, isSource);
   assert.ok(files.length > 0);
   const problems = [];
   for (const f of files) {
-    for (const { target, line } of links(readDoc(f))) {
-      for (const p of checkLink(f, target)) problems.push(`${relative(REPO_ROOT, f)}:${line}: (${target}) ${p}`);
+    for (const { target, line } of links(requireDoc(f))) {
+      for (const p of checkLink(f, target)) problems.push(`${relative(BENCH_ROOT, f)}:${line}: (${target}) ${p}`);
     }
   }
   assert.deepEqual(

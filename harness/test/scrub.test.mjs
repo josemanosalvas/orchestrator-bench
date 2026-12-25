@@ -7,7 +7,8 @@ import { mkdtempSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findLeaks, scrubJsonl, scrubRecord } from '../scripts/scrub-results.mjs';
+import { findLeaks } from '../lib/leaks.mjs';
+import { scrubJsonl, scrubRecord } from '../scripts/scrub-results.mjs';
 import { cleanEnv, readJsonl } from '../lib/util.mjs';
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'scrub-results.mjs');

@@ -1,8 +1,7 @@
 // Reading the repository's Markdown for the doc checks (test/docs.test.mjs,
-// test/report-results.test.mjs, test/links.test.mjs). The readers return null
-// or [] for a missing file, section or table; the checks use the require*
-// helpers, which throw naming what was expected, so that a deleted doc or a
-// reworded heading or table header fails instead of being skipped.
+// test/report-results.test.mjs, test/links.test.mjs). The require* helpers throw
+// naming what was expected, so that a deleted doc or a reworded heading or table
+// header fails instead of being skipped.
 import { existsSync, readFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,31 +9,30 @@ import { fileURLToPath } from 'node:url';
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
 const shown = (file) => relative(REPO, file) || file;
 
-/** The file's text, or null when it does not exist. */
-export function readDoc(file) {
-  return existsSync(file) ? readFileSync(file, 'utf8') : null;
-}
-
 /** The file's text; throws when the file does not exist. */
 export function requireDoc(file) {
-  const md = readDoc(file);
-  if (md == null) throw new Error(`${shown(file)} does not exist; the doc checks read it`);
-  return md;
+  if (!existsSync(file)) throw new Error(`${shown(file)} does not exist; the doc checks read it`);
+  return readFileSync(file, 'utf8');
 }
 
-/** The section under heading `title`; throws naming the heading and the file when it is not there. */
+/** The section under the first heading `title` (to the next heading of the same or a higher level); throws naming the heading and the file when it is not there. */
 export function requireSection(md, title, file) {
-  const s = section(md, title);
-  if (s == null)
+  const hs = headings(md);
+  const i = hs.findIndex((h) => h.text === title);
+  if (i === -1)
     throw new Error(
       `${file}: no heading "${title}" (a doc check reads that section; restore the heading or change the check)`,
     );
-  return s;
+  const end = hs.slice(i + 1).find((h) => h.level <= hs[i].level);
+  return md
+    .split('\n')
+    .slice(hs[i].line + 1, end ? end.line : undefined)
+    .join('\n');
 }
 
 /** The table with exactly these header cells; throws naming the header and the file when it is not there. */
 export function requireTable(md, header, file) {
-  const t = findTable(md, header);
+  const t = tables(md).find((x) => x.header.length === header.length && x.header.every((c, i) => c === header[i]));
   if (!t)
     throw new Error(
       `${file}: no table with header | ${header.join(' | ')} | (a doc check reads it; restore the header or change the check)`,
@@ -74,19 +72,6 @@ export function headings(md) {
   return out;
 }
 
-/** The section under the first heading whose text equals `title` (to the next heading of the same or a higher level), or null. */
-export function section(md, title) {
-  if (md == null) return null;
-  const hs = headings(md);
-  const i = hs.findIndex((h) => h.text === title);
-  if (i === -1) return null;
-  const end = hs.slice(i + 1).find((h) => h.level <= hs[i].level);
-  return md
-    .split('\n')
-    .slice(hs[i].line + 1, end ? end.line : undefined)
-    .join('\n');
-}
-
 const cells = (line) =>
   line
     .trim()
@@ -97,7 +82,6 @@ const cells = (line) =>
 
 /** Every pipe table outside code fences, as { header: [cells], rows: [[cells]] }. */
 export function tables(md) {
-  if (md == null) return [];
   const lines = withoutFences(md).split('\n');
   const out = [];
   for (let i = 0; i + 1 < lines.length; i++) {
@@ -109,11 +93,6 @@ export function tables(md) {
     i = j - 1;
   }
   return out;
-}
-
-/** The table whose header cells equal `header`, or null. */
-export function findTable(md, header) {
-  return tables(md).find((t) => t.header.length === header.length && t.header.every((c, i) => c === header[i])) ?? null;
 }
 
 /** GitHub's anchor for a heading text: lower case, inline markup and punctuation dropped, spaces to hyphens. */

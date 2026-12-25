@@ -16,6 +16,7 @@ import {
 import { homedir } from 'node:os';
 import { delimiter, isAbsolute, join } from 'node:path';
 import { extensionPaths } from './extension.mjs';
+import { parseJsonl } from './util.mjs';
 
 /** Pi's own default credential store (never another tool's). */
 export function defaultPiAuthFile(env = process.env) {
@@ -50,12 +51,7 @@ export function piModels(cfg, { faux = false, arm = null } = {}) {
  * arm's `extension` block sets its own guard, review setting or prompt files.
  */
 export function armExtensionSettings(cfg, arm = null) {
-  const ext = arm?.extension ?? {};
-  const out = { bashGuard: ext.bashGuard ?? cfg.pi?.bashGuard ?? 'allowlist' };
-  if (ext.review) out.review = ext.review;
-  if (ext.plannerPromptPath) out.plannerPromptPath = ext.plannerPromptPath;
-  if (ext.executorPromptPath) out.executorPromptPath = ext.executorPromptPath;
-  return out;
+  return { bashGuard: cfg.pi?.bashGuard ?? 'allowlist', ...arm?.extension };
 }
 
 /**
@@ -103,15 +99,7 @@ export function redactPiSession(sessionText, texts) {
     if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, scrub(x)]));
     return v;
   };
-  const out = [];
-  for (const line of sessionText.split('\n')) {
-    if (!line.trim()) continue;
-    try {
-      out.push(JSON.stringify(scrub(JSON.parse(line))));
-    } catch {
-      /* torn line: dropped */
-    }
-  }
+  const out = parseJsonl(sessionText).map((e) => JSON.stringify(scrub(e)));
   return out.join('\n') + (out.length ? '\n' : '');
 }
 
@@ -123,16 +111,7 @@ export function redactPiSession(sessionText, texts) {
  * `envVersion` is the shared `pi.env_version` label of config/arms.json.
  */
 export function piVariant({ arm, settings, telemetryText, envVersion = null }) {
-  let reported = null;
-  for (const line of (telemetryText ?? '').split('\n')) {
-    if (!line.trim()) continue;
-    try {
-      const r = JSON.parse(line);
-      if (r.type === 'session_config') reported = r;
-    } catch {
-      /* torn */
-    }
-  }
+  const reported = parseJsonl(telemetryText ?? '').findLast((r) => r?.type === 'session_config');
   const prompt = (role, key) => {
     const r = reported?.[`${role}Prompt`];
     return { custom: r ? r.custom === true : !!settings[key], sha256: r?.hash ?? null };
@@ -214,24 +193,19 @@ export function prepareAgentDir({
     enabled: false,
     planner: m.planner,
     executor: m.executor,
-    bashGuard: extension.bashGuard,
+    ...extension,
     observeCommands: [...(cfg.pi?.observeCommands ?? []), ...observeCommands],
-    ...(extension.review ? { review: extension.review } : {}),
     reviewEveryToolCalls: 0,
-    ...(extension.plannerPromptPath ? { plannerPromptPath: extension.plannerPromptPath } : {}),
-    ...(extension.executorPromptPath ? { executorPromptPath: extension.executorPromptPath } : {}),
   };
   const configFile = join(dir, 'plan-execute.json');
   writeFileSync(configFile, JSON.stringify(pe, null, 2) + '\n');
   const extra = extraModelsFile(cfg, m, arm);
   if (extra) writeFileSync(join(dir, 'models.json'), JSON.stringify(extra, null, 2) + '\n');
-  let auth = 'none';
   if (!faux && authFile && existsSync(authFile)) {
     // A link, not a copy: token refreshes write back to Pi's own store.
     symlinkSync(authFile, join(dir, 'auth.json'));
-    auth = 'linked';
   }
-  return { dir, configFile, models: m, auth, extension };
+  return { dir, configFile, models: m, extension };
 }
 
 /**
@@ -246,7 +220,6 @@ export function piArgs({
   telemetryPath,
   configFile,
   model,
-  thinking,
   faux = false,
   extension = extensionPaths(process.env, { need: 'a Pi run' }),
 }) {
@@ -270,7 +243,7 @@ export function piArgs({
     '--model',
     `${model.provider}/${model.model}`,
     '--thinking',
-    thinking,
+    model.thinking,
     '--plan-execute-config',
     configFile,
     '--plan-execute-telemetry',
@@ -307,19 +280,9 @@ export function authReady({ pi = 'pi', agentDir, provider, env = process.env }) 
   return { ready: out.trim() === 'ready', status: out.trim() || `exit ${r.status}` };
 }
 
-function readNew(file, offset) {
-  if (!existsSync(file)) return [];
-  const text = readFileSync(file).subarray(offset).toString('utf8');
-  const out = [];
-  for (const line of text.split('\n')) {
-    if (!line.trim()) continue;
-    try {
-      out.push(JSON.parse(line));
-    } catch {
-      /* torn */
-    }
-  }
-  return out;
+/** The records of a JSONL file from a byte offset on (none while the file does not exist). */
+export function readNew(file, offset) {
+  return existsSync(file) ? parseJsonl(readFileSync(file).subarray(offset).toString('utf8')) : [];
 }
 
 /**

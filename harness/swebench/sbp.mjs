@@ -52,22 +52,22 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { fileURLToPath } from 'node:url';
-import { basename, delimiter, dirname, join, resolve } from 'node:path';
-import { ARMS_FILE_ENV, composeMessage, loadArms } from '../lib/arms.mjs';
+import { basename, dirname, join, resolve } from 'node:path';
+import { composeMessage, loadArms, suiteArmsFile } from '../lib/arms.mjs';
 import { evalsHome, runPaths } from '../lib/paths.mjs';
-import { NotRunnable, piPromptTexts, preparePiAgent, requireSearchTools, runPiSession } from '../lib/pi-cell.mjs';
+import { NotRunnable, preparePiRun, runPiSession } from '../lib/pi-cell.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
 import { pathOptsFor } from '../lib/telemetry/internals.mjs';
 import { normalisePiSession, piEndedOn } from '../lib/telemetry/pi.mjs';
 import { delegateArgs } from '../lib/t3-cell.mjs';
 import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
-import { parseArgs } from '../lib/util.mjs';
+import { parseArgs, readJsonl } from '../lib/util.mjs';
 import { buildRecord, recordRules, usageSummary, voidReason } from './record.mjs';
 import { graderDidNotRun, replayPatch, testSummary } from './replay.mjs';
+import { sbxOnPath, t3Path } from './session-t3.mjs';
 import { runVersions } from './versions.mjs';
-import { loadSet, loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
+import { PLAN_OBSERVE, loadSet, loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
 import { GRADE_INPUTS, SBX_SCRIPT, collectPatch, releaseWorkTree, setupTask, teardownTask } from './workspace.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -92,74 +92,8 @@ const log = (s) => process.stderr.write(`${s}\n`);
 const home = evalsHome();
 const outFile = () => resolve(a.out ?? join(home, 'sbp-results.jsonl'));
 
-/** Observe commands the Pi planner may run while planning: the task's tests, through sbx. */
-const PLAN_OBSERVE = [
-  'sbx go test',
-  'sbx go vet',
-  'sbx go build',
-  'sbx python -m pytest',
-  'sbx pytest',
-  'sbx npx mocha',
-  'sbx npm test',
-  'sbx npx jest',
-  'sbx git status',
-  'sbx git diff',
-];
-
 /** The public arms plus the cross-family pairs of swebench/arms.json (or the file --arms-file / $PLAN_EXECUTE_EVALS_ARMS_FILE names). */
-const arms = () =>
-  loadArms(undefined, {
-    armsFile: a['arms-file']
-      ? resolve(a['arms-file'])
-      : process.env[ARMS_FILE_ENV] || join(dirname(fileURLToPath(import.meta.url)), 'arms.json'),
-  });
-
-/**
- * PATH T3 gives the agents it starts: that of the first process of a T3 agent
- * scope (its descendants may have changed theirs), or this process's PATH when
- * none is found. The T3 server's own PATH is not it.
- */
-function t3Path() {
-  const scope = (pid) => {
-    try {
-      return readFileSync(`/proc/${pid}/cgroup`, 'utf8').match(/\/app-t3code-agents[^\n]*\.scope$/m)?.[0] ?? null;
-    } catch {
-      return null;
-    }
-  };
-  const ppid = (pid) => {
-    try {
-      return readFileSync(`/proc/${pid}/stat`, 'utf8')
-        .replace(/^.*\) /s, '')
-        .split(' ')[1];
-    } catch {
-      return null;
-    }
-  };
-  for (const pid of readdirSync('/proc').filter((d) => /^\d+$/.test(d))) {
-    const s = scope(pid);
-    if (!s || scope(ppid(pid)) === s) continue;
-    try {
-      const line = readFileSync(`/proc/${pid}/environ`, 'utf8')
-        .split('\0')
-        .find((l) => l.startsWith('PATH='));
-      if (line) return line.slice(5);
-    } catch {
-      /* gone or not ours */
-    }
-  }
-  return process.env.PATH ?? '';
-}
-
-/** The first `sbx` on a PATH value must be this version of the script. */
-function sbxOnPath(pathValue) {
-  for (const d of pathValue.split(delimiter).filter(Boolean)) {
-    const f = join(d, 'sbx');
-    if (!existsSync(f)) continue;
-    return readFileSync(f, 'utf8') === SBX_SCRIPT ? { ok: true } : { ok: false, problem: `${f} is another version` };
-  }
-  return { ok: false, problem: 'not on the PATH T3 children get' };
-}
+const arms = () => loadArms(undefined, { armsFile: suiteArmsFile(a['arms-file'], import.meta.url) });
 
 const GRADE_INPUTS_SCHEMA = 'plan-execute-evals/sbp-grade-inputs@1';
 
@@ -286,18 +220,7 @@ if (cmd === 'run-pi') {
   const pi = a.pi ?? 'pi';
   let promptTexts, agent;
   try {
-    promptTexts = piPromptTexts(cfg, arm);
-    if (!faux) requireSearchTools();
-    // One agent dir per run: runs may go in parallel, and each rebuilds its dir.
-    agent = preparePiAgent({
-      home,
-      cfg,
-      arm,
-      faux: !!faux,
-      pi,
-      observeCommands: PLAN_OBSERVE,
-      dir: join(home, 'pi-agent-runs', a['run-id']),
-    });
+    ({ promptTexts, agent } = preparePiRun({ home, cfg, arm, faux, pi, observe: PLAN_OBSERVE, runId: a['run-id'] }));
   } catch (e) {
     if (e instanceof NotRunnable) fail(e.message, 3);
     throw e;
@@ -308,7 +231,6 @@ if (cmd === 'run-pi') {
   log(`${a['run-id']}: ${arm.id} on ${task.id}${faux ? ' (faux provider)' : ''}`);
   const outDir = runPaths(a['run-id']).outDir;
   const s = await runPiSession({
-    cfg,
     arm,
     agent,
     manifest,
@@ -421,10 +343,7 @@ if (cmd === 'reprice') {
       log(`${r.run_id}: no usage.jsonl; cost unchanged`);
       return JSON.stringify(r);
     }
-    const usage = readFileSync(file, 'utf8')
-      .split('\n')
-      .filter(Boolean)
-      .map((l) => JSON.parse(l));
+    const usage = readJsonl(file, { strict: true });
     const before = r.usage?.cost_usd_est ?? null;
     r.usage = usageSummary(usage);
     log(`${r.run_id}: $${before} -> $${r.usage.cost_usd_est} (${r.usage.price_table})`);
@@ -460,11 +379,7 @@ function sessionOfRecord(sessionDir, r) {
 if (cmd === 'rerule') {
   const out = outFile();
   const only = repeats['run-id'] ?? null;
-  const latest = new Map();
-  for (const line of readFileSync(out, 'utf8').split('\n').filter(Boolean)) {
-    const r = JSON.parse(line);
-    latest.set(r.run_id, r);
-  }
+  const latest = new Map(readJsonl(out, { strict: true }).map((r) => [r.run_id, r]));
   const cfg = arms();
   let changed = 0;
   for (const r of latest.values()) {

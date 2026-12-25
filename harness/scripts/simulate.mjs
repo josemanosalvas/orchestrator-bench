@@ -38,11 +38,9 @@ if (!a.keep) {
   rmSync(p.toolDir, { recursive: true, force: true });
 }
 if (a.summary) {
-  const fails = record.primary.filter((k) => !record.checks[k]?.pass);
   console.log(`${fx.id} / ${a.solution}: ${record.pass ? 'PASS' : 'FAIL'}`);
   for (const k of record.primary)
     console.log(`  ${record.checks[k]?.pass ? 'ok  ' : 'FAIL'} ${k}: ${record.checks[k]?.detail ?? ''}`);
-  if (fails.length === 0 && !record.pass) console.log('  (no primary failures?)');
 } else {
   console.log(JSON.stringify(record, null, 2));
 }

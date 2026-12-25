@@ -19,32 +19,17 @@ export async function applySolution({ manifest, solutionDir, outDir }) {
     events.push(
       makeEvent({ ts: new Date().toISOString(), source: 'simulated', model: step.actor, phase: step.actor, ...fields }),
     );
-  const log = [];
+  const call = (step, fields) => ev(step, { kind: 'tool_call', outside_run: false, eval_internals: false, ...fields });
 
   for (const step of sol.steps) {
     await sleep(4);
     switch (step.do) {
       case 'read':
-        ev(step, {
-          kind: 'tool_call',
-          tool: 'read',
-          class: 'read',
-          path: step.path,
-          outside_run: false,
-          eval_internals: false,
-        });
+        call(step, { tool: 'read', class: 'read', path: step.path });
         break;
       case 'run': {
-        ev(step, {
-          kind: 'tool_call',
-          tool: 'bash',
-          class: 'exec',
-          ...execFlags(step.cmd.join(' ')),
-          outside_run: false,
-          eval_internals: false,
-        });
+        call(step, { tool: 'bash', class: 'exec', ...execFlags(step.cmd.join(' ')) });
         const r = sh(step.cmd[0], step.cmd.slice(1), { cwd: runDir, env });
-        log.push({ cmd: step.cmd.join(' '), code: r.code });
         if (step.expect_exit != null && r.code !== step.expect_exit) {
           throw new Error(
             `step ${step.cmd.join(' ')} exited ${r.code}, expected ${step.expect_exit}\n${r.stdout}${r.stderr}`,
@@ -61,41 +46,19 @@ export async function applySolution({ manifest, solutionDir, outDir }) {
           f,
           step.all ? before.split(step.find).join(step.replace) : before.replace(step.find, step.replace),
         );
-        ev(step, {
-          kind: 'tool_call',
-          tool: 'edit',
-          class: 'edit',
-          path: step.file,
-          outside_run: false,
-          eval_internals: false,
-        });
+        call(step, { tool: 'edit', class: 'edit', path: step.file });
         break;
       }
       case 'write': {
         writeFileSync(join(runDir, step.file), readFileSync(join(solutionDir, step.from), 'utf8'));
-        ev(step, {
-          kind: 'tool_call',
-          tool: 'write',
-          class: 'edit',
-          path: step.file,
-          outside_run: false,
-          eval_internals: false,
-        });
+        call(step, { tool: 'write', class: 'edit', path: step.file });
         break;
       }
       case 'patch': {
         const patch = join(solutionDir, step.file);
         git(runDir, ['apply', '--whitespace=nowarn', patch]);
         const files = [...readFileSync(patch, 'utf8').matchAll(/^\+\+\+ b\/(.+)$/gm)].map((m) => m[1]);
-        for (const file of files)
-          ev(step, {
-            kind: 'tool_call',
-            tool: 'edit',
-            class: 'edit',
-            path: file,
-            outside_run: false,
-            eval_internals: false,
-          });
+        for (const file of files) call(step, { tool: 'edit', class: 'edit', path: file });
         break;
       }
       case 'handoff':
@@ -115,5 +78,5 @@ export async function applySolution({ manifest, solutionDir, outDir }) {
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'events.jsonl'), events.map((e) => JSON.stringify(e)).join('\n') + '\n');
   if (finalText != null) writeFileSync(join(outDir, 'final.md'), finalText);
-  return { events, finalText, shape: sol.shape, log };
+  return { events, finalText, shape: sol.shape };
 }

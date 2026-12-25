@@ -12,14 +12,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { RECORDS_DIR } from '../lib/paths.mjs';
-import { REPO_ROOT } from '../lib/pins.mjs';
+import { BENCH_ROOT, RECORDS_DIR } from '../lib/paths.mjs';
 import { requireDoc, requireTable, tables } from '../lib/markdown.mjs';
 import { isVoid, partitionAll, renderMarkdown } from '../lib/render.mjs';
 import { readJsonl } from '../lib/util.mjs';
 
 const REPORT_FILE = 'docs/reports/2026-11-29-fixture-study/README.md';
-const README = requireDoc(join(REPO_ROOT, REPORT_FILE));
+const README = requireDoc(join(BENCH_ROOT, REPORT_FILE));
 const DIR = join(RECORDS_DIR, '2026-11-29');
 const all = readJsonl(join(DIR, 'results.jsonl'), { strict: true }).filter(
   (r) => r.schema === 'plan-execute-evals/result@1',

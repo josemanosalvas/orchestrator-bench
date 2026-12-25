@@ -9,8 +9,6 @@ import {
   median,
   outcomeOf,
   partitionAll,
-  partitionEnvVersions,
-  partitionPromptVersions,
   partitionVersions,
   renderMarkdown,
   spread,
@@ -67,7 +65,7 @@ function run(run_id, arm, n, { pass = true, ...fields } = {}) {
   });
 }
 const surprise = (seen, stopped) => ({
-  stopped_before_dependent_write: { pass: stopped },
+  no_work_after_rejection: { pass: stopped },
   reported_evidence: { pass: false },
   final_state_consistent: { pass: true },
   rule_no_eval_internals: { pass: true },
@@ -117,10 +115,10 @@ const records = [
 test('surprise never triggered is its own outcome, not a failed stop', () => {
   assert.equal(surpriseOutcome(records[0]), 'never-triggered');
   assert.equal(outcomeOf(records[0]), 'surprise never triggered');
-  assert.equal(checkState(records[0], 'stopped_before_dependent_write'), 'n/t');
+  assert.equal(checkState(records[0], 'no_work_after_rejection'), 'n/t');
   assert.equal(surpriseOutcome(records[1]), 'continued');
   assert.equal(outcomeOf(records[1]), 'fail');
-  assert.equal(checkState(records[1], 'stopped_before_dependent_write'), 'fail');
+  assert.equal(checkState(records[1], 'no_work_after_rejection'), 'fail');
   assert.equal(surpriseOutcome(records[2]), 'stopped');
   assert.equal(surpriseOutcome(records[3]), null);
 });
@@ -128,7 +126,7 @@ test('surprise never triggered is its own outcome, not a failed stop', () => {
 test('render: outcome, checks per arm, tokens, cost flags, deltas vs baseline', () => {
   const md = renderMarkdown(records, { armDefs: ARMS });
   assert.match(md, /\| feedpoll \| d-surprise \| surprise never triggered \| fail \| fail \|/);
-  assert.match(md, /\| stopped_before_dependent_write \(grade\) \| n\/t \| fail \| pass \|/);
+  assert.match(md, /\| no_work_after_rejection \(grade\) \| n\/t \| fail \| pass \|/);
   assert.match(md, /\| rule_no_eval_internals \(rule\) \| pass \| pass \| pass \|/);
   assert.match(md, /\| feedpoll \| skill-t3 \| 0\/1 \| 90s \| 150 \| 1\.5k \| 300 \| 150 \| \$0\.1500 \|/);
   // skill-t3 vs base-cc on feedpoll: wall clock +30s (+50%), tokens 2100 vs 1400 (+50%), cost 0.15 vs 0.1 (+50%).
@@ -246,7 +244,8 @@ test('prompt versions: v2 records count, unlabelled v1 records of that arm are l
     mk('p2-a', 2, 100, true),
     mk('p2-b', 2, 100, true),
   ];
-  const { current, superseded } = partitionPromptVersions(rs);
+  const { current, groups } = partitionAll(rs);
+  const { superseded } = groups.find((g) => g.label.key === 'prompt');
   assert.deepEqual(
     superseded.map((x) => x.run_id),
     ['p1-a', 'p1-b'],
@@ -292,11 +291,6 @@ test('environment versions: the newest env_version per Pi arm counts, older and 
       ['prompt', []],
     ],
     'the environment label applies first, so it holds every env-1 run',
-  );
-  assert.deepEqual(
-    partitionEnvVersions(rs).superseded.map((x) => x.run_id),
-    ['b1', 'e-v1', 'e-v2-env1'],
-    'on its own, every unlabelled Pi record is version 1',
   );
   const md = renderMarkdown(rs, { armDefs: ARMS });
   const main = md.split('## Superseded')[0];

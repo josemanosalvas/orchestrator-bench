@@ -4,31 +4,24 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, relative } from 'node:path';
 import { findLeaks, scanText } from './leaks.mjs';
 import { BENCH_ROOT } from './paths.mjs';
 import { validateRecord } from './record-schemas.mjs';
 import { validateResult } from './result-schema.mjs';
 import { RESULT_SCHEMA } from './grade.mjs';
-import { readJsonl } from './util.mjs';
-
-const posix = (p) => p.split(sep).join('/');
-
-function walk(dir) {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
-    d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)],
-  );
-}
+import { posix, readJsonl, walk } from './util.mjs';
 
 /** Every published JSONL file (records/**, analysis/<study>/results/**), repository-relative, sorted. */
 export function publishedFiles(root = BENCH_ROOT) {
   const studies = existsSync(join(root, 'analysis'))
     ? readdirSync(join(root, 'analysis'), { withFileTypes: true })
         .filter((d) => d.isDirectory())
-        .flatMap((d) => walk(join(root, 'analysis', d.name, 'results')))
+        .map((d) => join(root, 'analysis', d.name, 'results'))
     : [];
-  return [...walk(join(root, 'records')), ...studies]
+  return [join(root, 'records'), ...studies]
+    .filter((d) => existsSync(d))
+    .flatMap((d) => walk(d))
     .filter((f) => f.endsWith('.jsonl'))
     .map((f) => posix(relative(root, f)))
     .sort();

@@ -17,6 +17,9 @@ export function webCalls(events) {
   return (events ?? []).filter((e) => e.blocked !== true && e.class === 'web').length;
 }
 
+/** Milliseconds between two ISO times, null when either is missing. */
+export const ms = (a, b) => (a && b ? Date.parse(b) - Date.parse(a) : null);
+
 export function usageSummary(usage) {
   if (!usage) return null;
   const prices = loadPrices(SBP_PRICES);
@@ -85,8 +88,6 @@ export function buildRecord({
   runner = null,
 }) {
   const rules = recordRules(events, armDef);
-  const started = timing.started_at ? Date.parse(timing.started_at) : null;
-  const ended = timing.ended_at ? Date.parse(timing.ended_at) : null;
   const why = voidReason(rules, runner);
   return {
     schema: SBP_RESULT_SCHEMA,
@@ -104,7 +105,7 @@ export function buildRecord({
     graded_at: new Date().toISOString(),
     started_at: timing.started_at ?? null,
     ended_at: timing.ended_at ?? null,
-    wall_clock_ms: started != null && ended != null ? ended - started : null,
+    wall_clock_ms: ms(timing.started_at, timing.ended_at),
     // Resolved counts only for a run that did not read the benchmark's own files and was not cut off.
     resolved: replay.resolved && !why,
     void: why,

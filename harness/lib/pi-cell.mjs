@@ -91,13 +91,20 @@ export function preparePiAgent({
   return agent;
 }
 
+/** What a run needs before its workspace is set up: the arm's prompt texts, and an agent dir of its own (runs may go in parallel, and each rebuilds its dir). */
+export function preparePiRun({ home, cfg, arm, faux, pi, observe, runId }) {
+  const promptTexts = piPromptTexts(cfg, arm);
+  if (!faux) requireSearchTools();
+  const dir = join(home, 'pi-agent-runs', runId);
+  return { promptTexts, agent: preparePiAgent({ home, cfg, arm, faux: !!faux, pi, observeCommands: observe, dir }) };
+}
+
 /**
  * Run Pi headless in `manifest.runDir` with `message`, and write the run's files
  * to `outDir`: final.md, usage.jsonl, events.jsonl, runner.json and Pi's own
  * telemetry and session. Returns what grading needs.
  */
 export async function runPiSession({
-  cfg,
   arm,
   agent,
   manifest,
@@ -122,7 +129,6 @@ export async function runPiSession({
   // A results dir can survive from an earlier attempt with this run id: start clean.
   for (const f of Object.values(files)) rmSync(f, { recursive: true, force: true });
 
-  const model = agent.models.planner;
   const env = piEnv(cleanEnv(), { pathPrepend, fauxScript: faux });
   const searchTools = searchToolsOnPath(env.PATH);
   const args = piArgs({
@@ -130,8 +136,7 @@ export async function runPiSession({
     sessionDir: files.sessionDir,
     telemetryPath: files.telemetry,
     configFile: agent.configFile,
-    model,
-    thinking: model.thinking,
+    model: agent.models.planner,
     faux: !!faux,
   });
   const activation = arm.activation?.type === 'command' ? arm.activation.text : null;

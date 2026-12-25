@@ -22,14 +22,12 @@
 // 125-127 without a reward: not a grade, so no record is appended; the turns' patches and the
 // session state are saved, so run the same `collect` command again after fixing Docker), 64 usage.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { ARMS_FILE_ENV, composeMessage, loadArms } from '../lib/arms.mjs';
+import { composeMessage, loadArms, suiteArmsFile } from '../lib/arms.mjs';
 import { evalsHome, runPaths } from '../lib/paths.mjs';
 import { cellState, delegateArgs, withState } from '../lib/t3-cell.mjs';
 import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
-import { hashId } from '../lib/telemetry/schema.mjs';
 import { parseArgs } from '../lib/util.mjs';
 import { graderDidNotRun, replayPatch } from './replay.mjs';
 import { LOCATION_SENTENCE, buildSessionRecord, loadSession, readChecks, snapshotTree } from './session.mjs';
@@ -64,12 +62,7 @@ const fail = (msg, code = 64) => {
 };
 const log = (s) => process.stderr.write(`${s}\n`);
 const home = evalsHome();
-const arms = () =>
-  loadArms(undefined, {
-    armsFile: a['arms-file']
-      ? resolve(a['arms-file'])
-      : process.env[ARMS_FILE_ENV] || join(dirname(fileURLToPath(import.meta.url)), 'arms.json'),
-  });
+const arms = () => loadArms(undefined, { armsFile: suiteArmsFile(a['arms-file'], import.meta.url) });
 
 if (cmd === 'prepare') {
   if (!a.arm || !a.task || !a['run-id']) fail(USAGE);
@@ -234,7 +227,6 @@ for (const [i, x] of turns.entries()) {
 const run = { started_at: turns[0]?.started_at ?? null, ended_at: turns.at(-1)?.ended_at ?? null };
 const runner = {
   ...c.runner,
-  thread: hashId(a.thread),
   user_turns: turns.length,
   // The session's wall clock includes the caller's time between turns; this is the turns' own.
   turns_wall_clock_ms: turns.reduce((s, x) => s + (Date.parse(x.ended_at) - Date.parse(x.started_at) || 0), 0),

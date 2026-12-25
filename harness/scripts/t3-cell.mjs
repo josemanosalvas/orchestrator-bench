@@ -33,14 +33,13 @@ import { cleanEnv, parseArgs } from '../lib/util.mjs';
 import { runVersions } from '../swebench/versions.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
-const a = parseArgs(rest, { keep: 'bool', force: 'bool', json: 'bool', 'from-archive': 'bool' });
+const a = parseArgs(rest, { keep: 'bool', force: 'bool', 'from-archive': 'bool' });
 const cfg = loadArms();
 const roots = defaultRoots();
 const fail = (msg, code = 64) => {
   console.error(msg);
   process.exit(code);
 };
-const dump = (rows) => rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : '');
 
 function usageSummary(usage) {
   const prices = loadPrices();
