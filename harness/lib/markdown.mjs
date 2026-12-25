@@ -119,7 +119,7 @@ export function anchors(md) {
   return out;
 }
 
-/** Inline and reference-definition link targets outside code, as { target, line }. Images included. */
+/** Link and image targets outside code, as { target, line }: inline, reference definitions and HTML attributes. */
 export function links(md) {
   const out = [];
   withoutFences(md)
@@ -128,6 +128,7 @@ export function links(md) {
       const line = raw.replace(/(`+)[^`]*?\1/g, (s) => ' '.repeat(s.length));
       for (const m of line.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g))
         out.push({ target: m[1], line: i + 1 });
+      for (const m of line.matchAll(/\s(?:src|srcset|href)="([^"\s]+)/g)) out.push({ target: m[1], line: i + 1 });
       const def = /^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$/.exec(line);
       if (def) out.push({ target: def[1], line: i + 1 });
     });

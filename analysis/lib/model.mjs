@@ -269,7 +269,8 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
   }
   const runIds = new Set(rows.map((r) => r.run_id));
   // Judges saw the last row of each run id; a run id whose counted row is an earlier attempt has no judgement of its own.
-  const judged = judgedSummary(ctx.judging, new Set([...runIds].filter((id) => sel.judgeable.has(id))));
+  const judgedIds = new Set([...runIds].filter((id) => sel.judgeable.has(id)));
+  const judged = judgedSummary(ctx.judging, judgedIds);
   const primary = judged ? judged.units.find((u) => u.unit === judged.primary) : null;
   const allRows = all.filter(has);
   const voidRows = voided.filter(has);
@@ -392,6 +393,7 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
     voidRows,
     supRows,
     runIds,
+    judgedIds,
     setAside,
     ...(batches ? { batches, batchInfo: infos } : {}),
     identity: configurationIdentity(configuration, { def: ctx.defs.get(arm).def, rows }),
@@ -620,9 +622,9 @@ function compare(suite, entries, owner, pair, role, judging) {
   // Judged: per unit, the sets where both are candidates; the unit with most such sets is shown first. A task judged
   // in several sets counts once, by the mean over its sets. The tables show
   // the preference, how often judges rank the pair's patch above the baseline's; the score difference is published in JSON.
-  const sa = scoresFor(judging, pair.runIds);
-  const sb = scoresFor(judging, b.runIds);
-  const prefs = preferencesFor(judging, pair.runIds, b.runIds);
+  const sa = scoresFor(judging, pair.judgedIds);
+  const sb = scoresFor(judging, b.judgedIds);
+  const prefs = preferencesFor(judging, pair.judgedIds, b.judgedIds);
   const units = [];
   for (const [unit, ma] of sa) {
     const mb = sb.get(unit);

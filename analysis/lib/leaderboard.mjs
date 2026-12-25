@@ -217,8 +217,9 @@ const OD_REASONS = {
   'before-subset': 'made on these tasks before the subset was chosen',
 };
 /** The rows of an entry's configuration that the selection rule set aside, by reason (they stay in records/). */
-function setAsideOfEntry(e) {
+function setAsideOfEntry(s, e) {
   const ids = (rs) => rs.map((r) => r.run_id).sort();
+  const lone = ids(e.setAside.infrastructure).filter((id) => s.sel.neverAttempted.includes(id));
   const od = {};
   for (const x of e.setAside.outcomeDependent) {
     const countedIn = x.subsets?.join(', ');
@@ -235,7 +236,7 @@ function setAsideOfEntry(e) {
     infrastructure_failures: {
       definition: e.setAside.infrastructure.some(isIssue30Stall)
         ? 'no model output, cost or change, or a session lost to the machine stall in issue #30 (records/SELECTION.md)'
-        : 'no model output, zero estimated cost, no change; replaced by a later run under the same id',
+        : `no model output, zero estimated cost, no change; replaced by a later run under the same id${lone.length ? `, except ${lone.join(', ')}` : ''}`,
       run_ids: ids(e.setAside.infrastructure),
     },
     reruns_after_a_real_attempt: {
@@ -291,7 +292,7 @@ function entryResults(s, e) {
     timeout_ids: ids(counted.filter(isTimeout)),
     empty_patch_ids: ids(counted.filter(isEmptyPatch)),
     error_ids: ids(counted.filter(isError)),
-    set_aside: setAsideOfEntry(e),
+    set_aside: setAsideOfEntry(s, e),
     per_task: Object.fromEntries(
       e.perTask.map((t) => [t.task, { trials: t.trials, resolved: t.resolved, run_ids: [...t.run_ids].sort() }]),
     ),
@@ -368,9 +369,11 @@ function entryReadme(s, e) {
   L.push(`- Leaderboard: ${placeText(e)}`);
   if (e.voidRows.length) L.push(`- Void runs left out: ${e.voidRows.length}.`);
   if (e.supRows.length) L.push(`- Runs of a superseded version left out: ${e.supRows.length}.`);
-  const sa = setAsideOfEntry(e);
-  if (sa.infrastructure_failures.run_ids.length)
-    L.push(`- Retried infrastructure failures: ${sa.infrastructure_failures.run_ids.length}.`);
+  const sa = setAsideOfEntry(s, e);
+  const failures = sa.infrastructure_failures.run_ids;
+  const lone = failures.filter((id) => s.sel.neverAttempted.includes(id)).length;
+  if (failures.length > lone) L.push(`- Retried infrastructure failures: ${failures.length - lone}.`);
+  if (lone) L.push(`- Infrastructure failures not retried under the same ID: ${lone}.`);
   if (sa.reruns_after_a_real_attempt.run_ids.length)
     L.push(`- Excluded repeat attempts: ${sa.reruns_after_a_real_attempt.run_ids.length}.`);
   for (const o of sa.outcome_dependent)
@@ -572,8 +575,11 @@ function setAsideText(s, model) {
     if (other) elsewhere.set(other.suite.id, (elsewhere.get(other.suite.id) ?? 0) + 1);
   }
   const outside = s.sel.outside - [...elsewhere.values()].reduce((a, b) => a + b, 0);
-  const stalled = s.sel.rerunRows.filter((x) => x.kind === 'infrastructure' && isIssue30Stall(x.row)).length;
-  const otherFailures = c.infrastructure_failures - stalled;
+  const failures = s.sel.rerunRows.filter((x) => x.kind === 'infrastructure').map((x) => x.row);
+  const otherFailures = failures.filter((r) => !isIssue30Stall(r));
+  const stalled = failures.length - otherFailures.length;
+  const lone = otherFailures.filter((r) => s.sel.neverAttempted.includes(r.run_id)).length;
+  const failureText = (n) => `${plural(n, 'infrastructure failure')} (no model output, zero cost, no change)`;
   const parts = [
     outside ? `${plural(outside, 'row')} of other programs or tasks ([list](#not-in-the-leaderboard))` : null,
     ...[...elsewhere].map(([id, n]) => `${plural(n, 'Antigravity row')}, taken by \`${id}\` instead`),
@@ -583,9 +589,10 @@ function setAsideText(s, model) {
     stalled
       ? `${plural(stalled, 'timeout')} during the machine stall in [issue #30](../records/SELECTION.md#issue-30-machine-stall)`
       : null,
-    otherFailures
-      ? `${plural(otherFailures, 'infrastructure failure')} (no model output, zero cost, no change), replaced by a later run under the same id`
+    otherFailures.length > lone
+      ? `${failureText(otherFailures.length - lone)}, replaced by a later run under the same id`
       : null,
+    lone ? `${failureText(lone)}, not retried under the same id` : null,
     c.reruns_after_attempt
       ? `${plural(c.reruns_after_attempt, 'real attempt')} under an ID already used for a real attempt`
       : null,
@@ -602,7 +609,6 @@ function setAsideText(s, model) {
     c.void_runs ? plural(c.void_runs, 'void run') : null,
     c.held_out_ids ? `${c.held_out_ids.length} runs kept separate from the active screen or confirmation` : null,
     c.superseded_version_runs ? `${c.superseded_version_runs} runs of superseded versions` : null,
-    c.never_attempted_run_ids ? `${c.never_attempted_run_ids} run ids with no real attempt` : null,
   ].filter(Boolean);
   return parts.length ? `Not counted:\n\n- ${parts.join('\n- ')}` : 'All rows count.';
 }

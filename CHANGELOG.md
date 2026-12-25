@@ -15,6 +15,7 @@
   - Scripts stop on an option they do not know.
   - A grader that did not run is never a failed attempt. `pb.mjs grade-saved` finishes such a ProgramBench run.
   - A T3 run with a missing provider log is refused. Before, it was recorded as free and clean.
+- The leaderboard tells the three SWE-rebench infrastructure failures that never ran again under their ID from those that did. No rate, cost or rank changes.
 - `scrub-results.mjs` also drops the hash of the run directory, which could confirm a guessed user name. Removed it from 60 rows of the [fixture records](records/fixtures/2026-11-29/results.jsonl).
 - The two SWE-rebench subsets count the infrastructure failures, stalled sessions and earlier grades of their own tasks only. Before, they showed the full suite's. No rate, cost or rank changes.
 - Registered the plan of [issue #85](https://github.com/josemanosalvas/orchestrator-bench/issues/85): Antigravity's orchestrator and Gemini 4 Neon alone on the other 30 SWE-rebench tasks. Their runs on the 14 varying tasks count in the full suite once all 44 are done. No published number changes.
