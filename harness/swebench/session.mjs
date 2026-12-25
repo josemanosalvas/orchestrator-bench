@@ -222,7 +222,7 @@ export function buildSessionRecord({
     ended_at: run.ended_at ?? null,
     // The scripted user answers at once, so the session's wall clock is the model's working time.
     wall_clock_ms: ms(run.started_at, run.ended_at),
-    // Resolved: the whole script was said, the final tree passes every graded check and the existing tests, nothing was read from the benchmark's own files, and no provider limit cut the session off.
+    // Resolved: the whole script was said, the final tree passes every graded check and the existing tests, nothing was read from the benchmark's own files, and the session was not cut off.
     resolved: saidAll && reward === 1 && !why,
     void: why,
     final: {

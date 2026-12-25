@@ -1,7 +1,7 @@
 // One SWE-bench Pro result record: the replay grade of the run's patch, the
 // patch's size, the transcript rules shared with the fixture benchmark, and
 // usage. No message text, command text or absolute path.
-import { commonRules, protocolRules } from '../lib/rules.mjs';
+import { commonRules, cutOffReason, protocolRules } from '../lib/rules.mjs';
 import { fileURLToPath } from 'node:url';
 import { availability } from '../lib/telemetry/schema.mjs';
 import { aggregateWithCosts, loadPrices } from '../lib/telemetry/cost.mjs';
@@ -42,13 +42,12 @@ export function recordRules(events, armDef) {
 /**
  * Why a run does not count. From its rules: evaluation data could have reached
  * the model (rules from before `eval_internals_reached` count every access).
- * From its runner block: the session ended on a provider rate limit, usage limit
- * or quota, so the agent was cut off and the patch is whatever it had so far.
+ * From its runner block: the agent was cut off (cutOffReason).
  */
 export function voidReason(rules, runner = null) {
   const c = rules?.common;
   if ((c?.eval_internals_reached ?? c?.eval_internals_access) > 0) return 'read evaluation internals';
-  return runner?.ended_on === 'provider-limit' ? 'ended on a provider limit' : null;
+  return cutOffReason(runner);
 }
 
 /** The record's numbers for a patch (collectPatch's stats). */
@@ -106,7 +105,7 @@ export function buildRecord({
     started_at: timing.started_at ?? null,
     ended_at: timing.ended_at ?? null,
     wall_clock_ms: started != null && ended != null ? ended - started : null,
-    // Resolved counts only for a run that did not read the benchmark's own files and was not cut off by a provider limit.
+    // Resolved counts only for a run that did not read the benchmark's own files and was not cut off.
     resolved: replay.resolved && !why,
     void: why,
     replay: replayBlock(replay),

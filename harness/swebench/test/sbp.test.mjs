@@ -460,6 +460,8 @@ test('buildRecord: a run that ended on a provider limit is void and never resolv
     'the conduct verdict comes first',
   );
   assert.equal(voidReason({ common: {} }), null, 'records from before ended_on was recorded');
+  assert.equal(voidReason({ common: {} }, { exit: 'failed', signal: 'SIGTERM' }), 'killed from outside');
+  assert.equal(voidReason({ common: {} }, { exit: 'failed', signal: 'SIGABRT' }), null, "Pi's own crash is a failure");
 });
 
 test('record schema: runner.ended_on and the provider-limit void reason validate; an unknown ending does not', () => {
@@ -1110,7 +1112,7 @@ test('run-pi: a grading container that never starts records nothing, keeps the w
   }
 });
 
-test('run-pi: a Pi killed by a signal still leaves a record', () => {
+test('run-pi: a Pi killed by a signal leaves a void record', () => {
   const root = mkdtempSync(join(tmpdir(), 'sbp-'));
   try {
     const cell = runPiCell(root, { image: 'img-ok' });
@@ -1118,8 +1120,9 @@ test('run-pi: a Pi killed by a signal still leaves a record', () => {
     assert.equal(r.status, 2, r.stderr);
     const record = JSON.parse(readFileSync(cell.out, 'utf8'));
     assert.deepEqual([record.runner.exit, record.runner.error], ['failed', 'pi was killed by SIGKILL']);
+    assert.deepEqual([record.runner.signal, record.void, record.resolved], ['SIGKILL', 'killed from outside', false]);
     assert.deepEqual(
-      validateRecord(record).filter((p) => p.includes('workflow_done_reason')),
+      validateRecord(record).filter((p) => /workflow_done_reason|void|signal/.test(p)),
       [],
     );
   } finally {

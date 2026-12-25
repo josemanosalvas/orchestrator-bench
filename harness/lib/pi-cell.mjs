@@ -177,6 +177,7 @@ export async function runPiSession({
     harness: 'pi',
     exit: run.exit,
     error: run.error,
+    ...(run.signal ? { signal: run.signal } : {}),
     // The session's last reply was a provider error (lib/telemetry/pi.mjs piEndedOn): Pi settles and the extension reports `completed` all the same.
     ended_on: piEndedOn(sessionText),
     faux: !!faux,
