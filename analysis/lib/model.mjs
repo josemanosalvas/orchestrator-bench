@@ -18,14 +18,12 @@ import {
   REBENCH_VARYING14,
   SUITES,
   configKeyOf,
-  isEmptyPatch,
-  isError,
   isResolved,
-  isTimeout,
   planIn,
   planOf,
   readRows,
   selectSuite,
+  suiteById,
   taskOf,
 } from './selection.mjs';
 import { mean, median, pairedDiff, preference, resolvedRate, round, sum } from './stats.mjs';
@@ -39,8 +37,8 @@ export const FEW_JUDGED_SETS = 10;
 
 const PRICE_FILES = ['harness/config/prices.json', 'harness/swebench/prices.json'];
 
-/** A post-hoc subset of SWE-rebench. */
-function rebenchSubset(name, spec) {
+/** SWE-rebench: the whole suite, or with `name` a post-hoc subset of it. */
+function rebenchSuite(spec, name = null) {
   return (rows) => ({
     task_source: {
       benchmark: 'SWE-rebench',
@@ -48,7 +46,7 @@ function rebenchSubset(name, spec) {
       version: null,
       version_note: 'the download carries no version; records have benchmark.commit null',
       records_label: labels(rows),
-      subset: `post-hoc ${name} subset: ${spec.selection} (${spec.tasksFile})`,
+      ...(name ? { subset: `post-hoc ${name} subset: ${spec.selection} (${spec.tasksFile})` } : {}),
     },
     tasks_in_suite: setFileAt(spec.tasksFile).tasks.length,
     grading:
@@ -70,20 +68,9 @@ const SUITE_INFO = {
     grading:
       "Patch replay: the run's patch is applied to a fresh container of the task image and the task's own tests/test.sh runs unchanged (local Docker, not Modal). Resolved: reward 1 and not void. harness/swebench/README.md lists the differences from the benchmark's locked protocol.",
   }),
-  'swe-rebench': (rows) => ({
-    task_source: {
-      benchmark: 'SWE-rebench',
-      repository: 'swe-rebench-leaderboard, as downloaded through Harbor',
-      version: null,
-      version_note: 'the download carries no version; records have benchmark.commit null',
-      records_label: labels(rows),
-    },
-    tasks_in_suite: manifestFor('swe-rebench').tasks.length,
-    grading:
-      "Patch replay in the task image with the task's tests, as for SWE-bench Pro. Resolved: reward 1 and not void.",
-  }),
-  'swe-rebench-hard17': rebenchSubset('hard', REBENCH_HARD17),
-  'swe-rebench-varying14': rebenchSubset('varying', REBENCH_VARYING14),
+  'swe-rebench': rebenchSuite(suiteById('swe-rebench')),
+  'swe-rebench-hard17': rebenchSuite(REBENCH_HARD17, 'hard'),
+  'swe-rebench-varying14': rebenchSuite(REBENCH_VARYING14, 'varying'),
   long: (rows) => ({
     task_source: {
       benchmark: 'orchestrator-bench long tasks (this repository, tasks/long/)',
@@ -184,10 +171,7 @@ export function harnessVersions(rows) {
   return { dirty, noVersions, repoCommits, split, extensionCommits };
 }
 
-/**
- * Where and when one batch's runs were made: { arm, defined_in, runs, first_run, last_run, machines, plan, extension_commits },
- * and for a pair the hashes of its prompts, `prompt_sha256`. A single model runs with the loop off and is never sent them.
- */
+/** Where and when one batch's runs were made. A single model runs with the loop off and is never sent the prompts. */
 function batchInfo(b, suiteId) {
   const starts = b.rows.map((r) => r.started_at).sort();
   return {
@@ -253,19 +237,19 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
   );
   const id = `${date.replace(/-/g, '')}_${configurationSlug(configuration)}`;
 
-  const tasks = new Map();
-  for (const r of rows) {
-    const t = taskOf(r);
-    if (!tasks.has(t)) tasks.set(t, { task: t, trials: 0, resolved: 0, run_ids: [] });
-    const o = tasks.get(t);
-    o.trials++;
-    o.run_ids.push(r.run_id);
-    if (isResolved(suite, r)) o.resolved++;
-  }
-  const perTask = [...tasks.values()].sort((a, b) => a.task.localeCompare(b.task, 'en'));
+  const costsOf = (rs) => rs.map((r) => r.usage?.cost_usd_est).filter((x) => x != null);
+  const perTask = [...Map.groupBy(rows, taskOf)]
+    .map(([task, rs]) => ({
+      task,
+      trials: rs.length,
+      resolved: rs.filter((r) => isResolved(suite, r)).length,
+      run_ids: rs.map((r) => r.run_id),
+      cost: mean(costsOf(rs)),
+    }))
+    .sort((a, b) => a.task.localeCompare(b.task, 'en'));
   const trials = perTask.map((t) => t.trials);
   const rate = resolvedRate(perTask, `${suite.id}/${key}/resolved`);
-  const costs = rows.map((r) => r.usage?.cost_usd_est).filter((x) => x != null);
+  const costs = costsOf(rows);
   const assumedRuns = rows.filter((r) => (r.usage?.by_model_phase ?? []).some((m) => m.price_assumed));
   const aliases = [
     ...new Set(
@@ -390,14 +374,7 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
           primary: judged.primary,
           sets: primary.sets,
           mean: primary.mean,
-          units: judged.units.map((u) => ({
-            unit: u.unit,
-            file: u.file,
-            sets: u.sets,
-            mean: u.mean,
-            judges: u.judges,
-            reference_fix_shown: u.reference_fix_shown,
-          })),
+          units: judged.units,
         }
       : null,
   };
@@ -521,7 +498,8 @@ export function pickBaseline(pair, matched, role, suiteId) {
   const found = matched.filter((e) =>
     reference
       ? e.configuration.arm === reference
-      : planIn(suiteId, e.configuration.arm) === plan || Object.values(plan?.confirmation ?? {}).includes(e.configuration.arm),
+      : planIn(suiteId, e.configuration.arm) === plan ||
+        Object.values(plan?.confirmation ?? {}).includes(e.configuration.arm),
   );
   if (!plan && !found.length) return { found: matched, passedOver: [] };
   return { found, passedOver: matched.filter((e) => !found.includes(e)) };
@@ -630,13 +608,6 @@ function compare(suite, entries, owner, pair, role, judging) {
     .filter((t) => pt.has(t.task))
     .map((t) => t.task)
     .sort();
-  const costOf = (e, task) =>
-    mean(
-      e.rows
-        .filter((r) => taskOf(r) === task)
-        .map((r) => r.usage?.cost_usd_est)
-        .filter((x) => x != null),
-    );
   const bt = new Map(b.perTask.map((t) => [t.task, t]));
   const id = `${suite.id}/${pair.key}/${role}`;
   const res = pairedDiff(
@@ -645,7 +616,7 @@ function compare(suite, entries, owner, pair, role, judging) {
     { range: [-1, 1] },
   );
   const cost = pairedDiff(
-    common.map((t) => ({ a: costOf(pair, t), b: costOf(b, t) })).filter((p) => p.a != null && p.b != null),
+    common.map((t) => ({ a: pt.get(t).cost, b: bt.get(t).cost })).filter((p) => p.a != null && p.b != null),
     `${id}/cost`,
   );
   // Judged: per unit, the sets where both are candidates; the unit with most such sets is shown first. A task judged
@@ -760,8 +731,8 @@ function compare(suite, entries, owner, pair, role, judging) {
       task,
       pair: pt.get(task).resolved / pt.get(task).trials,
       baseline: bt.get(task).resolved / bt.get(task).trials,
-      pair_cost: costOf(pair, task),
-      baseline_cost: costOf(b, task),
+      pair_cost: pt.get(task).cost,
+      baseline_cost: bt.get(task).cost,
     })),
   };
 }
@@ -856,7 +827,7 @@ export function buildModel() {
     const tier = (c) => (isHeadline(c) ? 0 : c.pair_ranked ? 1 : 2);
     comparisons.sort((a, b) => tier(a) - tier(b));
     for (const e of entries) e.comparisons = comparisons.filter((c) => c.pair === e.id);
-    suites.push({ suite, sel, entries, comparisons, info, groups, rowsInFile: readRows(suite.records).length });
+    suites.push({ suite, sel, entries, comparisons, info, groups });
   }
   for (const parent of suites)
     parent.guests = parent.suite.subsets?.length

@@ -8,7 +8,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-haiku55-medium`
 - Resolved: 115 of 220 runs, 52.3% [38.6, 65.5] (95% interval).
 - Mean cost per run: $0.012.
 - Time per run: median 76.8 s, mean 219.9 s.
-- Leaderboard: ranked 21 of 24 by task-average resolution rate.
+- Leaderboard: ranked 22 of 25 by task-average resolution rate.
 
 ## Limitations
 

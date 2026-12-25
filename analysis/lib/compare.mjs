@@ -138,8 +138,8 @@ const costOfRow = (r) =>
     : null;
 
 /**
- * The attempts of one file: { path, attempts, runIds } with attempts
- * [{ run_id, task, resolved (1, 0 or null), cost (number or null), void, fields, source }].
+ * The attempts of one file: { attempts, runIds } with attempts
+ * [{ run_id, task, resolved (1, 0 or null), cost (number or null), void, fields }].
  * A CSV is one attempt per row (a repeated run_id is an error). A JSONL file
  * holds several rows per run id; rule 1 of selection.mjs picks the row of each.
  */
@@ -172,22 +172,15 @@ export function readAttempts(path) {
         cost: costOfCsv(row.estimated_usd),
         void: false,
         fields: row,
-        source: path,
       });
     }
-    return { path, attempts, runIds: seen };
+    return { attempts, runIds: seen };
   }
   let rows;
   try {
     rows = readJsonl(path, { strict: true });
   } catch (e) {
-    throw new CompareError(
-      e.code === 'ENOENT' || e.code === 'EISDIR' || e.code === 'EACCES'
-        ? `${path}: cannot read (${e.code})`
-        : e.message.startsWith(path)
-          ? e.message
-          : `${path}: ${e.message}`,
-    );
+    throw new CompareError(e instanceof SyntaxError ? e.message : `${path}: cannot read (${e.code ?? e.message})`);
   }
   rows.forEach((r, k) => {
     if (r === null || typeof r !== 'object' || Array.isArray(r))
@@ -212,10 +205,9 @@ export function readAttempts(path) {
       cost: costOfRow(r),
       void: isVoid(r),
       fields: { ...flat(r), ...(r.provenance?.source ? { source: r.provenance.source } : {}) },
-      source: path,
     };
   });
-  return { path, attempts, runIds };
+  return { attempts, runIds };
 }
 
 /**
@@ -251,13 +243,8 @@ const names = (xs, n = 5) => `${xs.slice(0, n).join(', ')}${xs.length > n ? `, �
 
 /** Per-task figures of one side: { n, share (resolved share), cost (mean cost) }. */
 function perTask(attempts) {
-  const by = new Map();
-  for (const a of attempts) {
-    if (!by.has(a.task)) by.set(a.task, []);
-    by.get(a.task).push(a);
-  }
   return new Map(
-    [...by].map(([task, xs]) => [
+    [...Map.groupBy(attempts, (a) => a.task)].map(([task, xs]) => [
       task,
       { n: xs.length, share: sum(xs.map((x) => x.resolved)) / xs.length, cost: mean(xs.map((x) => x.cost)) },
     ]),
@@ -391,14 +378,13 @@ export function compareFiles(paths, { a, b, where = [] }) {
 
 // --- output --------------------------------------------------------------------
 
-const pct = (x) => {
-  const v = round(x * 100, 0);
-  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`;
+const signed = (x, dp) => {
+  const v = round(x * 100, dp);
+  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(dp)}`;
 };
-const points = (x) => {
-  const v = round(x * 100, 1);
-  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
-};
+/** A share as a signed whole percentage, without its sign for percent. */
+export const pct = (x) => signed(x, 0);
+const points = (x) => signed(x, 1);
 const num = (x) => String(Number(x.toFixed(2)));
 const usd = (x) => x.toFixed(3);
 

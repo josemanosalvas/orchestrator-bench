@@ -603,12 +603,12 @@
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "claude-fable-5-2 at medium, alone, in pi",
-      "baseline": "20261210_pi_claude-fable-5-2-medium",
+      "baseline": "20261221_pi_claude-fable-5-2-medium",
       "baseline_arm": "base-pi-fable-medium-r2",
       "baseline_batch": {
         "arm": "base-pi-fable-medium-r2",
         "runs": 84,
-        "entry_runs": 118
+        "entry_runs": 133
       },
       "baseline_ranked": false,
       "baseline_coverage": "17/17",
@@ -640,7 +640,7 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
-        "baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 118, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-fable-pairs)"
+        "baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 133, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-fable-pairs)"
       ],
       "better_model": true
     },

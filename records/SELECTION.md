@@ -6,7 +6,7 @@ The [leaderboard](../docs/leaderboard.md) uses [selection.mjs](../analysis/lib/s
 
 1. Count the latest grade of the first real attempt per run ID. Matching `started_at` and `ended_at` identify a session. Regrades must agree on `patch.sha256`. Skip infrastructure failures with no model output, cost or change and the [six sessions lost to the #30 machine stall](#issue-30-machine-stall). An ID with no real attempt contributes nothing.
 2. Exclude rows with a non-null `void`. On HARD-51 this removes `base-pi` on `openlibrary-53d376b1` r2 and r3 and `openlibrary-6e889f4a` r2, plus `ext-pi` on `navidrome-874b17b8` r2, and three runs that a provider limit cut off: Terra → Luna on `ansible-de5858f4` and `ansible-e9e60012`, and Luna alone on `ansible-d72025be`. ProgramBench excludes Sonnet → Opus on dupl r1. SWE-rebench excludes three planned trials that a provider limit cut off: Fable medium on `hermes-webui-1818` r2 and `azure-search-openai-demo-3025` r3, and Fable medium → Opus on `azure-search-openai-demo-3025` r3. It also excludes Opus 5.6 → Haiku 5.5 on `toqito-1538` r5, which read evaluation files. Its hard subset excludes three Astra 6.3 runs for the same reason: Astra → Sol on `fromager-1124` and `dbt-databricks-1428`, and Astra alone on `mtplx-21`.
-3. Count failures. Empty patches fail. Timeouts retain the grade of the final patch. All six HARD-51 timeouts passed, as did 13 of 15 on SWE-rebench. Fable high timed out and failed on `pygraphistry-1277` in the hard subset.
+3. Count failures. Empty patches fail. Timeouts retain the grade of the final patch. All six HARD-51 timeouts passed, as did 57 of 71 on SWE-rebench. Fable high timed out and failed on `pygraphistry-1277` in the hard subset.
 4. Count a plan when its tasks, trials and configurations were fixed before anyone saw results and every attempt is published. Otherwise count only the first run per task on the 44-task SWE-rebench suite. Keep tasks and extra trials chosen after seeing outcomes out of the ranking. The [17-task](../tasks/sets/swe-rebench-hard17.json) and [14-task](../tasks/sets/swe-rebench-varying14.json) subsets count only runs after selection and have no ranking. A Pi configuration that ran only on a subset is listed in the 44-task table with an [estimated rate](../analysis/README.md#estimated-rate). The suite counts none of its runs.
 5. Compare a pair with a single model only within one program and setup. Rank and average Pi runs only. Antigravity runs count in their own comparison, and only the unranked [14-task SWE-rebench subset](../docs/leaderboard.md#swe-rebench-post-hoc-varying-subset-14-tasks) lists them beside Pi runs. Claude Code runs, made with a personal setup, stay in the records and the dated reports.
 6. Keep runs regardless of Pi version, commit or working tree status. Fixtures exclude superseded skill, environment and prompt versions.
@@ -33,6 +33,21 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 [Issue #85](https://github.com/josemanosalvas/orchestrator-bench/issues/85) registered `swe-rebench-antigravity` on December 25, 2026 at 12:33 UTC. It specifies one trial of `ref-agy-high` and `ref-agy-neon` on the 30 tasks they had not run. Their 28 earlier runs, on the [14 varying tasks](../tasks/sets/swe-rebench-varying14.json), also count in the full suite once both have a valid run on all 44 tasks. This is an exception to rule 4: those results were known when the plan was posted. The 14 tasks were chosen from Fable and Opus results. A run cut off by a quota is void and repeated under a new ID.
 
+### Planner prompt study
+
+The [study](../docs/reports/2026-12-19-astra-lean-planner/README.md) of December 19–21, 2026 compared planner prompts. Its 144 runs with the default prompt of the leaderboard's configurations are in the records. Its [other settings](../docs/reports/2026-12-19-astra-lean-planner/README.md#method) stay off the leaderboard. The plans were private notes, fixed before the runs they cover:
+
+| Fixed (UTC) | Runs, one trial per task |
+|---|---|
+| December 19, 15:51 | `ext-pi-fable-medium-sonnet-high` and `ext-pi-fable-medium-opus-high` on 12 tasks drawn at random on December 13 |
+| December 19, 23:06 | `ext-pi-fable-medium-sonnet-high` and `ext-pi` on the other 32 tasks |
+| December 21, 16:45 | `base-pi-fable-medium` on the same 32 tasks |
+
+- The pairs for the 32 tasks were chosen after the results on the 12 were known. Together the two stages give Fable 5.2 → Sonnet 5.5 one trial on all 44.
+- A second trial on the 12 tasks was added after the first was read. Its 24 runs count only in the 17-task subset, where every later run counts.
+- We added both plans to `PLANNED_RUNS` on December 25, with the results known. No rule changed.
+- The Fable pairs are compared with `base-pi-fable-medium-r2` and `base-pi-r2` from #2, which cover all 44 tasks. The study's Fable runs cover 32. `ext-pi` keeps its earlier baselines. The subsets keep their own.
+
 ### Astra 6.3 screen
 
 A private plan fixed the [11 configurations](../docs/reports/2026-12-25-astra-6-3-screen/arms.json), all 44 tasks and one trial per task on December 24, 2026 at 16:54:04 UTC, before the first attempt. The plan kept the screen separate from confirmation. We decided to rank screens after publication. The [report](../docs/reports/2026-12-25-astra-6-3-screen/README.md) includes all 492 attempts. Six had no model output and two more ended at a provider limit, leaving 484 valid runs.
@@ -57,18 +72,20 @@ An arm can be a copy of another under a new name, as the `-r2` arms are. Apart f
 | Suite | Pooled arms | Runs |
 |---|---|---|
 | swe-rebench | `base-pi`, `base-pi-r2` | 44 + 220 |
+| swe-rebench | `base-pi-fable-medium`, `base-pi-fable-medium-r2` | 32 + 218 |
+| swe-rebench | `ext-pi-fable-medium-opus-high`, `ext-pi-fable-medium-opus-high-r2` | 12 + 219 |
 | swe-rebench | `base-pi-opus56-high`, `base-pi-opus56-high-g`, `base-pi-opus56-high-r2` | 220 + 8 + 220 |
 | swe-rebench | `base-pi-sonnet56-medium-g`, `base-pi-sonnet56-medium` | 9 + 220 |
 | swe-rebench | `base-pi-sonnet56-high-g`, `base-pi-sonnet56-high` | 9 + 220 |
 | swe-rebench | `ext-pi-opus56-high-sonnet56-medium-g`, `ext-pi-opus56-high-sonnet56-medium` | 8 + 220 |
 | swe-rebench | `ext-pi-opus56-high-sonnet56-high-g`, `ext-pi-opus56-high-sonnet56-high` | 8 + 220 |
 | swe-rebench-hard17 | `base-pi`, `base-pi-r2` | 17 + 85 |
-| swe-rebench-hard17 | `base-pi-fable-medium`, `base-pi-fable-medium-r2` | 34 + 84 |
-| swe-rebench-hard17 | `ext-pi-fable-medium-opus-high`, `ext-pi-fable-medium-opus-high-r2` | 17 + 84 |
+| swe-rebench-hard17 | `base-pi-fable-medium`, `base-pi-fable-medium-r2` | 49 + 84 |
+| swe-rebench-hard17 | `ext-pi-fable-medium-opus-high`, `ext-pi-fable-medium-opus-high-r2` | 21 + 84 |
 
 The Opus 5.6 and Sonnet 5.6 arms above are pooled in both subsets too.
 
-The two batches of the Fable 5.2 → Opus 5.5 pair ran slightly differently worded prompts. The records give both as version 2, but the extension commit of the second batch numbers its wording 3. The second drops "as the only tool call" from both prompts and a paragraph about checkpoints from the executor's. Its extension also blocks the executor's other tools at a checkpoint until it asks for a review, but no run of either batch reached one. The entry is flagged `prompt wording differs`, and its `metadata.yaml` lists the prompt hashes of each batch.
+The two batches of the Fable 5.2 → Opus 5.5 pair ran slightly differently worded prompts. The records give both as version 2, but the extension commit of the second batch numbers its wording 3. The second drops "as the only tool call" from both prompts and a paragraph about checkpoints from the executor's. Its extension also blocks the executor's other tools at a checkpoint until it asks for a review, but no run of either batch reached one. The runs of the [planner prompt study](#planner-prompt-study) used a third wording. The entry is flagged `prompt wording differs`, and its `metadata.yaml` lists the prompt hashes of each batch.
 
 ### Tasks whose outcome varies
 
@@ -78,7 +95,7 @@ Only runs started after December 21, 2026 at 11:30 UTC count, and the `swe-reben
 
 ### Tasks whose outcome changes
 
-The [24-task list](../tasks/sets/swe-rebench-changing24.json) holds the tasks that the 2,857 valid Pi runs started before December 25, 2026 at 09:00 UTC resolved at least once and failed at least once. The Astra screen and issues #56 and #63 were unfinished at the cutoff and did not choose the list. Of the other 20 tasks, those runs always resolved 14 and never resolved 6. The list sets how many trials a task gets in a screen or a ranked entry. Every task still runs and counts.
+The [24-task list](../tasks/sets/swe-rebench-changing24.json) holds the tasks that the 2,857 valid Pi runs started before December 25, 2026 at 09:00 UTC resolved at least once and failed at least once. The Astra screen and issues #56 and #63 were unfinished at the cutoff and did not choose the list. Neither did the 144 runs of the [planner prompt study](#planner-prompt-study), published later. The list is the same with them. Of the other 20 tasks, those runs always resolved 14 and never resolved 6. The list sets how many trials a task gets in a screen or a ranked entry. Every task still runs and counts.
 
 ## Per table
 
@@ -148,11 +165,12 @@ HARD-51 regrades changed transcript classifications only. ProgramBench cleared t
 | SWE-rebench | base-pi, ext-pi, base-pi-sonnet | rep 1: 1 on all 44 | — | The 44 tasks are the candidates that passed the environment gate before any agent ran (`sbp-rebench/start-rebench.sh` `ec534523a5ef`, `start-rebench2.sh` `6afd564db01b`) | Not outcome-dependent |
 | SWE-rebench | base-pi and ext-pi, second runs | a second run on exactly the 17 tasks none of the three resolved on rep 1; Sonnet alone none | Yes, completely: a second run exactly where the first runs failed | `sbp-rebench/start-fable.sh` (`0561d345fbec`, Opus alone as the control) and `hint-queue.sh` (`fa6f6e8cfe5e`, `ext-pi:2`) on the tasks of `fable-tasks.tsv` (`8b3be755cab1`) | Outcome-dependent and uneven: it could only raise the pair's and Opus alone's task averages, never Sonnet alone's. Full-suite statistics now use first runs; the second runs count only on the subset. |
 | SWE-rebench | the three `-r2` configurations of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) | 5 on all 44, except where a run is void: Fable medium 4 on two tasks, the pair 4 on one | No | Trials, tasks and order were posted before the first run. Reruns replaced infrastructure failures only. | Not outcome-dependent: every planned trial counts |
+| SWE-rebench | the four configurations of the [planner prompt study](#planner-prompt-study) | 1 more on each of the tasks planned: 44, 32, 32 and 12 | Of the full suite's runs, no | Stages of 12 and 32 tasks. The 12 were drawn at random and the 32 are the rest. The second trial on the 12 was added after the first was read. | The planned trial counts. The second trial counts only on the 17-task subset, where it covers two tasks. |
 | SWE-rebench | `base-pi-opus56-high` of [issue #26](https://github.com/josemanosalvas/orchestrator-bench/issues/26) | 5 on all 44 | No | Trials, tasks and order were posted before the first run. No reruns. | Not outcome-dependent: every planned trial counts, in both subsets too |
 | SWE-rebench | `ext-pi-fable-medium-opus56-high` of [issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51) | 5 on all 44 | No | Trials, tasks and order were posted before the first run. Five runs were started again under the same ID: a provider limit refused two before any output, and a reboot cut off three before they left a record. | Not outcome-dependent: every planned trial counts, in both subsets too |
 | SWE-rebench | the five configurations of [issue #30](https://github.com/josemanosalvas/orchestrator-bench/issues/30) | 5 on all 44 | No | Trials and tasks were posted before the first run, the fifth configuration before any score was read. Six stalled runs were repeated under the same ID, chosen before their scores were read. | Not outcome-dependent: every planned trial counts, in both subsets too |
 | SWE-rebench | `ext-pi-opus56-high-haiku55-medium` and `base-pi-haiku55-medium` of [issue #56](https://github.com/josemanosalvas/orchestrator-bench/issues/56) | 5 on all 44, except the pair on `toqito-1538`: 4, one run is void | No | Trials, tasks and order were posted before the first run. No reruns. | Not outcome-dependent: every planned trial counts, in both subsets too |
-| SWE-rebench subset | the Fable configurations | Fable medium and Fable medium → Sonnet high 2 on every subset task; Fable low and Fable medium → Opus 1 | No (within the subset) | Every subset task (`fable-queue.sh` `2f3ab425529a`, `hint-queue.sh`) | All runs count on the subset |
+| SWE-rebench subset | the Fable configurations | Fable medium and Fable medium → Sonnet high 2 on every subset task; Fable low and Fable medium → Opus 1. The [planner prompt study](#planner-prompt-study) adds 1 on most tasks and 2 on two. | No (within the subset) | Every subset task (`fable-queue.sh` `2f3ab425529a`, `hint-queue.sh`) | All runs count on the subset |
 | SWE-rebench subset | Astra 6.3 alone and Astra 6.3 → Sol 6.2 | 1 on every subset task, except 2 for the pair on `dbt-databricks-1428` | No | One queue over `tasks-hard17` (`48d56d2327f8`) with `job.sh` (`64ece5794a34`), December 19–21. Runs that a provider limit stopped were repeated. The second `dbt-databricks-1428` run was queued by mistake. Both resolved. | All valid runs count on the subset. The task average gives the repeated task no extra weight. |
 | SWE-rebench subset | Fable high alone (16 tasks), Fable high → Sonnet high (13) | 1 | The task set is | Stage 2 of `start-fable.sh`: only the tasks on which Fable medium alone, or the Fable medium pair, did not resolve its first run | Nested post-hoc subset, flagged. No comparison sets a Fable-high row against the Fable-medium configuration that chose its tasks. |
 | SWE-rebench, 14-task subset | Antigravity: Orchestrator (Neon), and Neon alone at high and at medium thinking | 1 on every subset task | No (within the subset) | In the subset's order, December 23–25: the orchestrator and Neon high in pairs, then Neon medium. The seven runs that a quota limit cut off were repeated once under new IDs (`-r2`). | Not outcome-dependent. Outside the ranking (rule 5). |

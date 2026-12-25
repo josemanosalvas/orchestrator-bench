@@ -38,7 +38,7 @@ No shared judged sets.
 
 ### Against claude-fable-5-2 medium
 
-| 17 shared tasks | Pair | [Baseline](../20261210_pi_claude-fable-5-2-medium/README.md) | Difference [95%] |
+| 17 shared tasks | Pair | [Baseline](../20261221_pi_claude-fable-5-2-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 17 | 84 | — |
 | Resolved | 11.8% | 21.2% | −9.4 pts [-29.4, 10.6] |
@@ -47,6 +47,6 @@ No shared judged sets.
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 118, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-astra63-screen)
+- baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 133, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-astra63-screen)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

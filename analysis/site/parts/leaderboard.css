@@ -119,11 +119,9 @@
   .lb-gap{font-size:11px;order:1;min-height:22px;gap:2px}
 }
 @media (max-width:480px){
-  #leaderboard .sec-head{gap:9px}
+  #leaderboard .sec-head{gap:9px;margin-bottom:10px}
   .lb-highlights{padding-block:8px}
   .lb-best{padding-inline:5px}
-  #leaderboard .sec-head{margin-bottom:10px}
-  #leaderboard .sec-head h2{font-size:27px}
   .lb-find{flex:1;min-width:0;max-width:166px}
   .lb-find input{width:100%;min-width:0;font-size:16px}
   .lb-find input::placeholder{font-size:12px}

@@ -359,7 +359,7 @@
     const out = [],
       others = dots.filter((d) => d !== dot);
     /** Adds a place if it is free, with its cost. */
-    const consider = (form, f, extra, [x, y, k, align], corner, clear = 2, over = false) => {
+    const consider = (form, f, extra, [x, y, k, align], corner, clear = 2, over = false, across = false) => {
       if (k + extra + 1.2 * f >= dot.weight) return;
       const { w, h } = form,
         box = { x, y, w, h };
@@ -378,7 +378,8 @@
         return;
       const leader = unclear || own > dot.r + 11 ? leaderOf(dot, box, corner) : null;
       if (corner && (!leader || crosses(box, ...leader))) return;
-      if (leader && others.some((d) => toSegment(d.cx, d.cy, ...leader) < d.r + clear)) return;
+      if (leader && others.some((d) => (d.primary || !across) && toSegment(d.cx, d.cy, ...leader) < d.r + clear))
+        return;
       // Right beside another first-view mark a label reads as that mark's, leader or not.
       let cost =
         k +
@@ -448,17 +449,19 @@
       }
     });
     // The best row is never without its label: any free place in the plot will do, the nearest first. In a crowd that
-    // leaves none, its leader may pass close by a mark, and at last the label may stand on a line.
+    // leaves none, its leader may pass close by a mark, and at last the label may stand on a line and its leader
+    // may cross partial rows.
     // `wide` adds the free places of the whole plot for a row whose near ones all went to its neighbours.
-    for (const [clear, over] of [
+    for (const [clear, over, across] of [
       [2, false],
       [0.5, false],
       [0.5, true],
+      [0.5, true, true],
     ])
       if (wide ? clear === 2 : dot.first && !out.length)
         dot.forms.forEach((form, f) => {
-          for (let y = plot.top + 2; y + form.h <= plot.bottom - 2; y += wide ? 20 : 5)
-            for (let x = plot.left + 4; x + form.w <= plot.right - 2; x += wide ? 32 : 8)
+          for (let y = plot.top + 2; y + form.h <= plot.bottom - 2; y += wide ? 10 : 5)
+            for (let x = plot.left + 4; x + form.w <= plot.right - 2; x += wide ? 16 : 8)
               for (const corner of [null, ...CORNERS]) {
                 consider(
                   form,
@@ -468,6 +471,7 @@
                   corner,
                   clear,
                   over,
+                  across,
                 );
               }
         });
@@ -480,7 +484,7 @@
     (p.leader && q.leader && meet(...p.leader, ...q.leader));
   /**
    * Places labels so that none covers another or a dot. `dots`: [{ cx, cy, r, weight, forms }], where weight is what
-   * leaving the label out costs, and a dot that has a `label` keeps it; one that `must` have a label gets a second try over the whole plot; `lines`: [{ path, head, strong, first, bar }], where `bar` is an interval. Returns a box or null for each dot. A label may push
+   * leaving the label out costs, and a dot that has a `label` keeps it; one that `must` have a label gets a second try over the whole plot; `routes`: [{ path, head, strong, first, bar }], where `bar` is an interval. Returns a box or null for each dot. A label may push
    * others out when the whole gets better, which is repeated until nothing improves.
    */
   OB.placeLabels = (dots, routes, plot, wide = []) => {
@@ -582,7 +586,7 @@
     points.some(
       (o) => o.primary && o.key !== point.key && o.x <= point.x && o.y >= point.y && (o.x < point.x || o.y > point.y),
     );
-  /** A panel in pixels, its plot starting at `left`: { width, height, plot, x, y, xTicks, yTicks, dots, lines }. Each dot carries its label's box in `label`, or null, and its pointer area in `area`. */
+  /** A panel in pixels, its plot starting at `left`: { height, plot, x, y, xTicks, yTicks, dots, lines }. Each dot carries its label's box in `label`, or null, and its pointer area in `area`. */
   OB.scatterLayout = (panel, width, measure = roughly, left = 58) => {
     const narrow = width < 420,
       height = chartHeight(width, panel.points);
@@ -694,7 +698,6 @@
         lines,
       );
     return {
-      width,
       height,
       plot,
       x,
@@ -913,7 +916,7 @@
               tabindex: -1,
               role: 'img',
               'aria-label': `${[OB.label(d.entry), d.note].filter(Boolean).join(', ')}: ${metric.format(d.y)}, ${OB.valueText(
-                OB.METRICS.find((m) => m.value === 'cost'),
+                OB.metricOf('cost'),
                 d.entry,
               )}`,
             },
@@ -1003,13 +1006,13 @@
   let observer, pending;
   const renderPlots = () => {
     if (!pending) return;
-    observer?.disconnect();
+    observer.disconnect();
     pending();
     pending = null;
     if (OB.state.hover) OB.paintHover();
   };
   const draw = (state, ctx) => {
-    observer?.disconnect();
+    observer.disconnect();
     pending = null;
     const suite = OB.view(ctx.data, state),
       panels = OB.scatterPanels(suite),
@@ -1028,23 +1031,20 @@
     );
     root.replaceChildren(plots, legend(points, left));
     pending = () => panels.forEach((p, i) => slots[i].replaceWith(chart(p, suite, width, left)));
-    if (observer) observer.observe(plots);
-    else renderPlots();
+    observer.observe(plots);
   };
   OB.register({
     id: 'scatter',
     mount(el) {
       root = el;
-      if (typeof IntersectionObserver !== 'undefined') {
-        observer = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((e) => e.isIntersecting && root.contains(e.target))) renderPlots();
-          },
-          { rootMargin: '480px 0px' },
-        );
-        addEventListener('beforeprint', renderPlots);
-        el.closest('section').addEventListener('focusin', renderPlots);
-      }
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting && root.contains(e.target))) renderPlots();
+        },
+        { rootMargin: '480px 0px' },
+      );
+      addEventListener('beforeprint', renderPlots);
+      el.closest('section').addEventListener('focusin', renderPlots);
     },
     update(state, changed, ctx) {
       if (['mount', 'suite', 'all', 'width'].some((k) => changed.has(k))) draw(state, ctx);

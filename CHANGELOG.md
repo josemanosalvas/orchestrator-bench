@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- The 144 default-prompt runs of the [planner prompt study](docs/reports/2026-12-19-astra-lean-planner/README.md) of December 19–21 are in the records and [120 count on SWE-rebench](records/SELECTION.md#planner-prompt-study). The headline's 14% saving and its verdict do not change.
+  - Fable 5.2 → Sonnet 5.5 at high enters the rankings first, at 65.9% in one trial per task. Its lead is within the uncertainty: 1.4 points over Fable alone (−3.6 to +7.3), at 22% more cost.
+  - Opus 5.5 → Sonnet 5.5 at medium goes from 52.3% to 51.1%, and now clearly costs more than Opus 5.5 alone.
+  - On the 17 hard tasks, the leads of Fable → Sonnet 5.5 and Fable → Opus 5.5 over Fable alone are no longer clear.
+- The study's [other 168 valid runs](docs/reports/2026-12-19-astra-lean-planner/runs-pilot.csv) on 12 tasks are listed with its report. They use other prompts or settings and stay off the leaderboard.
+- The publisher (1.14.0) reads the 144 runs. In the quadrant, a batch that ran part of the tasks is drawn as partial.
 - Opus 5.6 planning for Haiku 5.5 cost 41% less than Opus 5.6 alone on SWE-rebench. Whether it solves more is unclear. The [440 runs of issue #56](docs/reports/2026-12-25-opus-haiku-5-5/README.md) add the pair and Haiku 5.5 alone to the rankings. The headline covers 17 pairs, and their saving goes from 12% to 14%.
 - The publisher (1.13.0) reads those runs. The results page lists Haiku at medium, and a crowded chart no longer drops the name of a winning pair.
 - A configuration that ran part of a task set stands in the rankings with an [estimated rate](analysis/README.md#estimated-rate), marked ≈, and the place it would take: 39 on SWE-rebench, 11 on HARD-51 and one on ProgramBench. On the [results page](site/index.html#suite=swe-rebench) the ones at listed levels are in the first view. No rank and no measured number changes.

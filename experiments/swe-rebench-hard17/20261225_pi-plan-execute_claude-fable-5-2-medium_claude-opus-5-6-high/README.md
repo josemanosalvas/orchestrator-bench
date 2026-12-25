@@ -24,7 +24,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against claude-fable-5-2 medium, its better model
 
-| 17 shared tasks | Pair | [Baseline](../20261210_pi_claude-fable-5-2-medium/README.md) | Difference [95%] |
+| 17 shared tasks | Pair | [Baseline](../20261221_pi_claude-fable-5-2-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 85 | 84 | — |
 | Resolved | 23.5% | 21.2% | +2.4 pts [-4.7, 9.4] |
@@ -33,7 +33,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 118, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-fable-pairs)
+- baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 133, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-fable-pairs)
 
 ### Against claude-opus-5-6 high
 

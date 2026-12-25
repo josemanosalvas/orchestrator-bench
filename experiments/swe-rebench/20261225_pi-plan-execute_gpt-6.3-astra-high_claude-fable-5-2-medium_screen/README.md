@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`sc63-astra-fable`](../../../harness/s
 - Resolved: 25 of 44 runs, 56.8% [42.2, 70.3] (95% interval).
 - Mean cost per run: $1.162.
 - Time per run: median 235.7 s, mean 335.5 s.
-- Leaderboard: ranked 16 of 24 by task-average resolution rate.
+- Leaderboard: ranked 17 of 25 by task-average resolution rate.
 - Void runs left out: 2.
 - Retried infrastructure failures: 2.
 
@@ -36,7 +36,7 @@ No shared judged sets.
 
 ### Against claude-fable-5-2 medium, its better model
 
-| 44 shared tasks | Pair | [Baseline](../20261210_pi_claude-fable-5-2-medium/README.md) | Difference [95%] |
+| 44 shared tasks | Pair | [Baseline](../20261221_pi_claude-fable-5-2-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 44 | 218 | — |
 | Resolved | 56.8% | 64.5% | −7.7 pts [-17.3, 1.4] |
@@ -45,6 +45,6 @@ No shared judged sets.
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-astra63-screen)
+- baseline: only the 218 runs of base-pi-fable-medium-r2, of the entry's 250, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-astra63-screen)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

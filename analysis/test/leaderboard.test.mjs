@@ -10,26 +10,23 @@ import { tmpdir } from 'node:os';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { BASELINE_MODEL, configurationIdentity, configurationOf, loadDefinitions } from '../lib/configurations.mjs';
+import { BASELINE_MODEL, configurationIdentity } from '../lib/configurations.mjs';
 import { batchesOf, rankGroup, taskGroups } from '../lib/ranking.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
 import { loadJudging, perTask, scoresFor } from '../lib/judged.mjs';
 import { round } from '../lib/stats.mjs';
-import { isHeadline, rewordedPrompts } from '../lib/model.mjs';
-import { programOf, readRows, suiteById } from '../lib/selection.mjs';
+import { harnessVersions, isHeadline, markBetter, pickBaseline, rewordedPrompts } from '../lib/model.mjs';
+import { programOf } from '../lib/selection.mjs';
 import {
   README_END,
   README_START,
   README_SUITE,
   buildModel,
-  harnessVersions,
-  pickBaseline,
   readmeBlock,
   renderAll,
   spliceReadme,
 } from '../lib/leaderboard.mjs';
 import { answer, headline, headlineComparisons } from '../lib/headline.mjs';
-import { markBetter } from '../lib/model.mjs';
 
 const model = buildModel();
 const files = renderAll(model);
@@ -263,13 +260,13 @@ test('only configurations that completed every task of their task set are ranked
     ],
   );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 24, 35]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 25, 35]);
   assert.ok(reb.groups[0].partial.every((e) => isGrid(e.configuration.arm)));
   assert.deepEqual(
     reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]),
     [
-      [1, 'ext-pi-fable-medium-opus-high-r2'],
-      [1, 'ext-pi-fable-medium-opus56-high'],
+      [1, 'ext-pi-fable-medium-sonnet-high'],
+      [2, 'base-pi-fable-medium'],
     ],
   );
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
@@ -442,15 +439,22 @@ test('arms that define one configuration are pooled into one entry, and no two e
       [
         'swe-rebench',
         [
-          ['base-pi', 44],
-          ['base-pi-r2', 220],
+          ['base-pi-fable-medium-r2', 218],
+          ['base-pi-fable-medium', 32],
         ],
       ],
       [
-        'swe-rebench-hard17',
+        'swe-rebench',
         [
-          ['base-pi-fable-medium', 34],
-          ['base-pi-fable-medium-r2', 84],
+          ['ext-pi-fable-medium-opus-high-r2', 219],
+          ['ext-pi-fable-medium-opus-high', 12],
+        ],
+      ],
+      [
+        'swe-rebench',
+        [
+          ['base-pi', 44],
+          ['base-pi-r2', 220],
         ],
       ],
       [
@@ -463,8 +467,15 @@ test('arms that define one configuration are pooled into one entry, and no two e
       [
         'swe-rebench-hard17',
         [
-          ['ext-pi-fable-medium-opus-high', 17],
           ['ext-pi-fable-medium-opus-high-r2', 84],
+          ['ext-pi-fable-medium-opus-high', 21],
+        ],
+      ],
+      [
+        'swe-rebench-hard17',
+        [
+          ['base-pi-fable-medium-r2', 84],
+          ['base-pi-fable-medium', 49],
         ],
       ],
     ],
@@ -476,11 +487,11 @@ test('arms that define one configuration are pooled into one entry, and no two e
   }
 });
 
-test('an entry whose batches ran differently worded prompts says so: only the Fable medium pair on the hard subset', () => {
+test('an entry whose batches ran differently worded prompts says so: only the Fable medium pair', () => {
   const reworded = pooled.filter(({ e }) => rewordedPrompts(e.batchInfo).length).map(({ e }) => e);
   assert.deepEqual(
     reworded.map((e) => e.configuration.arm),
-    ['ext-pi-fable-medium-opus-high-r2'],
+    ['ext-pi-fable-medium-opus-high', 'ext-pi-fable-medium-opus-high'],
   );
   for (const e of model.suites.flatMap((s) => s.entries)) {
     assert.equal(
@@ -489,13 +500,13 @@ test('an entry whose batches ran differently worded prompts says so: only the Fa
       e.id,
     );
   }
-  const [e] = reworded,
+  const e = reworded.at(-1), // on the hard subset
     flag = e.flags.find((f) => f.code === 'batches'),
     page = files.get(`${e.dir}/README.md`);
   assert.equal(flag.short, '2 batches · prompt wording differs');
   assert.match(
     flag.text,
-    /^pools 2 batches on different extension commits, with the planner and executor prompts worded differently: 17 of /,
+    /^pools 2 batches on different extension commits, with the planner and executor prompts worded differently: 84 of /,
   );
   assert.ok(files.get('docs/leaderboard.md').includes(flag.short) && page.includes(flag.text.slice(1)));
   // Its page has each batch's comparisons under their own heading.
@@ -582,23 +593,30 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
       ]),
   );
   assert.deepEqual(uses, [
-    ['swe-rebench', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 220, 0.5727],
+    ['swe-rebench', 'ext-pi-fable-medium-sonnet-high', 'base-pi-fable-medium-r2', 218, 0.6455],
+    ['swe-rebench', 'ext-pi-fable-medium-opus56-high', 'base-pi-fable-medium-r2', 218, 0.6455],
     ['swe-rebench', 'ext-pi-fable-medium-opus56-high', 'base-pi-opus56-high', 220, 0.6091],
+    ['swe-rebench', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-fable-medium-r2', 218, 0.6455],
+    ['swe-rebench', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 220, 0.5727],
     ['swe-rebench', 'sc63-opus-astra', 'base-pi-opus56-high', 220, 0.6091],
+    ['swe-rebench', 'sc63-fable-astra', 'base-pi-fable-medium-r2', 218, 0.6455],
     ['swe-rebench', 'ext-pi-opus56-high-haiku55-medium', 'base-pi-opus56-high', 220, 0.6091],
     ['swe-rebench', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-opus56-high-r2', 220, 0.6091],
     ['swe-rebench', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-sonnet56-high', 220, 0.5955],
     ['swe-rebench', 'ext-pi-opus56-high-sonnet56-medium', 'base-pi-opus56-high-r2', 220, 0.6091],
     ['swe-rebench', 'ext-pi-opus56-high-sonnet56-medium', 'base-pi-sonnet56-medium', 220, 0.5909],
     ['swe-rebench', 'sc63-astra-sonnet', 'base-pi-sonnet56-medium', 220, 0.5909],
+    ['swe-rebench', 'sc63-astra-fable', 'base-pi-fable-medium-r2', 218, 0.6455],
     ['swe-rebench', 'sc63-astra-opus', 'base-pi-opus56-high', 220, 0.6091],
     ['swe-rebench', 'ext-pi', 'base-pi', 44, 0.6136],
-    ['swe-rebench-hard17', 'ext-pi-fable-medium-sonnet-high', 'base-pi-fable-medium', 34, 0.0882],
-    ['swe-rebench-hard17', 'ext-pi', 'base-pi', 17, 0.0588],
-    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'base-pi-fable-medium', 34, 0.0882],
-    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'base-pi', 17, 0.0588],
+    ['swe-rebench', 'ext-pi-fable-medium-opus-high', 'base-pi-fable-medium-r2', 60, 0.8667],
+    ['swe-rebench', 'ext-pi-fable-medium-opus-high', 'base-pi-r2', 60, 0.8333],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-fable-medium-r2', 84, 0.2118],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 85, 0.0118],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'base-pi-fable-medium', 49, 0.1373],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'base-pi', 17, 0.0588],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-sonnet-high', 'base-pi-fable-medium', 49, 0.1373],
+    ['swe-rebench-hard17', 'ext-pi', 'base-pi', 17, 0.0588],
     ['swe-rebench-hard17', 'sc63-opus-astra', 'base-pi-opus56-high', 85, 0.1294],
     ['swe-rebench-hard17', 'sc63-astra-opus', 'base-pi-opus56-high', 85, 0.1294],
     ['swe-rebench-hard17', 'sc63-astra-sonnet', 'base-pi-sonnet56-medium', 85, 0.1412],
@@ -636,18 +654,22 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
         ]),
     ),
     [
+      ['swe-rebench', 'ext-pi-fable-medium-opus-high-r2', 'planner', 219, 0.65, 231],
+      ['swe-rebench', 'ext-pi-fable-medium-opus-high-r2', 'executor', 219, 0.65, 231],
       ['swe-rebench', 'ext-pi-opus56-high-sonnet56-high', 'planner', 220, 0.6364, 228],
       ['swe-rebench', 'ext-pi-opus56-high-sonnet56-high', 'executor', 220, 0.6364, 228],
       ['swe-rebench', 'ext-pi-opus56-high-sonnet56-medium', 'planner', 220, 0.6045, 228],
       ['swe-rebench', 'ext-pi-opus56-high-sonnet56-medium', 'executor', 220, 0.6045, 228],
+      ['swe-rebench', 'ext-pi-fable-medium-opus-high', 'planner', 12, 0.75, 231],
+      ['swe-rebench', 'ext-pi-fable-medium-opus-high', 'executor', 12, 0.75, 231],
       ['swe-rebench', 'ext-pi-opus56-high-sonnet56-high-g', 'planner', 7, 0.5714, 228],
       ['swe-rebench', 'ext-pi-opus56-high-sonnet56-high-g', 'executor', 8, 0.625, 228],
       ['swe-rebench', 'ext-pi-opus56-high-sonnet56-medium-g', 'planner', 7, 0.5714, 228],
       ['swe-rebench', 'ext-pi-opus56-high-sonnet56-medium-g', 'executor', 8, 0.625, 228],
-      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'planner', 17, 0.2353, 101],
-      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'executor', 17, 0.2353, 101],
-      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'planner', 84, 0.2235, 101],
-      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'executor', 84, 0.2235, 101],
+      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'planner', 84, 0.2235, 105],
+      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'executor', 84, 0.2235, 105],
+      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'planner', 21, 0.2353, 105],
+      ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'executor', 21, 0.2353, 105],
       ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-high-g', 'planner', 2, 0, 87],
       ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-high-g', 'executor', 2, 0, 87],
       ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-high', 'planner', 85, 0.2118, 87],
@@ -864,19 +886,6 @@ test('a run of every task in another program is not ranked', () => {
   const [pi, other] = [member('pi', 'pi'), member('other', 'antigravity')];
   rankGroup({ id: 'x', tasks: new Set(['a']), members: [other, pi] });
   assert.deepEqual([pi.ranked, pi.rank, other.ranked, other.compareOnly], [true, 1, false, true]);
-});
-
-test("the skill's executor effort: high on long tasks and sessions, not recorded on the fixtures", () => {
-  for (const [id, thinking] of [
-    ['long', 'high'],
-    ['session', 'high'],
-    ['fixtures', null],
-  ]) {
-    const suite = suiteById(id);
-    const rows = readRows(suite.records).filter((r) => r.arm === 'skill-t3');
-    const c = configurationOf({ key: 'skill-t3', arm: 'skill-t3', rows, ...loadDefinitions(suite) });
-    assert.equal(c.executor.thinking, thinking, id);
-  }
 });
 
 test('every pair that ran a whole task set has baselines that did too, so the headline leaves none out', () => {

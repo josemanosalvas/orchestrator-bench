@@ -1,32 +1,10 @@
 // The selection rule: which published rows count, and what a counted run's
-// outcome is. records/SELECTION.md states the rule and where it came from;
-// this module is the only implementation of it. Everything that turns records
-// into numbers (analysis/scripts/build-leaderboard.mjs, the tests that pin the
-// 2026-12-07 report's counts) calls it.
+// outcome is. records/SELECTION.md states the numbered rules that the comments
+// below cite; this module is their only implementation for the leaderboard.
 //
-// Rules shared by every suite (records/SELECTION.md, "Rules shared by every table"):
-//   1. One row per run id: the grade of the first real attempt. Rows of one agent
-//      session are re-grades of the same patch (the last grade counts); a session
-//      in which no model produced output, at zero cost and with no change, is an
-//      infrastructure failure, as are the six sessions interrupted by the #30
-//      stall. A real attempt after the counted one is set aside as outcome-dependent.
-//   2. Void runs (void non-null) are dropped.
-//   3. Failed runs are kept as counted runs: timeouts (runner.exit "timeout")
-//      and empty patches (replay.apply "empty"). Each is graded like any other
-//      run: an empty patch never resolves; a timed-out run whose saved patch
-//      passes the replay is resolved.
-//   4. Outcome-dependent runs do not count: a run may not count toward a statistic
-//      if the decision to make it, or the choice of the task set it is evaluated
-//      on, depended on outcomes the same statistic includes. SWE-rebench counts
-//      first runs only; its post-hoc subsets are suites of their own that count only
-//      runs made after they were chosen (REBENCH_HARD17, REBENCH_VARYING14). A
-//      run on a task of both counts in both. A planned run, whose
-//      tasks, trials and configurations were fixed before results were seen
-//      (PLANNED_RUNS), is exempt from both: every planned trial counts in the
-//      suite it was planned for.
-//   5. Only runs in the programs of COMPARED_PROGRAMS count, and only Pi runs are ranked
-//      (RANKED_SCAFFOLDS in configurations.mjs). Both sides of a comparison ran in one program.
-//   6. Nothing else is filtered: not base_dirty, not versions.repo.dirty.
+// Rule 4 in general form: a run may not count toward a statistic if the decision
+// to make it, or the choice of the task set it is evaluated on, depended on
+// outcomes the same statistic includes.
 //
 // The fixture study of 2026-11-29 predates the rule and has its own, stated in
 // docs/reports/2026-11-29-fixture-study/README.md ("What was run", "Passes"):
@@ -38,6 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { isVoid as fixtureVoid, partitionAll } from '../../harness/lib/render.mjs';
+import { readJsonl } from '../../harness/lib/util.mjs';
 
 /**
  * Post-hoc subsets: task sets chosen from earlier outcomes (records/SELECTION.md,
@@ -119,11 +98,9 @@ export const PLANNED_RUNS = [
     trials: 5,
     fixedAt: '2026-12-08T17:39:33Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/2',
-    description:
-      'Fable 5.2 (medium) planning with Opus 5.5 (high) executing, and both models alone, 5 trials on each of the 44 tasks',
   },
-  // The default-prompt runs of the planner prompt study (records/SELECTION.md, "Planner prompt study"). Its private plan
-  // gave each arm one trial per task. A second trial on 12 tasks was added after results were seen, so it stays unplanned.
+  // The default-prompt runs of the planner prompt study: one trial per task. The second trial on 12 tasks was added
+  // after results were seen, so it stays unplanned.
   {
     id: 'swe-rebench-prompt-study-fable',
     suite: 'swe-rebench',
@@ -135,8 +112,6 @@ export const PLANNED_RUNS = [
     fixedAt: '2026-12-19T15:51:48Z',
     armsFixedAt: { 'base-pi-fable-medium': '2026-12-21T16:45:48Z' },
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#planner-prompt-study',
-    description:
-      'Fable 5.2 (medium) planning with Sonnet 5.5 (high) on all 44 tasks and with Opus 5.5 (high) on 12, and Fable alone on 32, 1 trial per task',
   },
   {
     id: 'swe-rebench-prompt-study-opus',
@@ -147,7 +122,6 @@ export const PLANNED_RUNS = [
     trials: 1,
     fixedAt: '2026-12-19T23:06:01Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#planner-prompt-study',
-    description: 'Opus 5.5 (high) planning with Sonnet 5.5 (medium) executing, 1 more trial on 32 of the 44 tasks',
   },
   {
     id: 'swe-rebench-opus56',
@@ -156,7 +130,6 @@ export const PLANNED_RUNS = [
     trials: 5,
     fixedAt: '2026-12-21T21:09:47Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/26',
-    description: 'Opus 5.6 (high) alone, 5 trials on each of the 44 tasks',
   },
   {
     id: 'swe-rebench-opus56-sonnet56',
@@ -174,8 +147,6 @@ export const PLANNED_RUNS = [
     fixedAt: '2026-12-22T20:05:06Z',
     armsFixedAt: { 'base-pi-opus56-high-r2': '2026-12-23T09:17:11Z' },
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/30',
-    description:
-      'Opus 5.6 (high) planning with Sonnet 5.6 (medium and high) executing, Sonnet 5.6 alone at both levels and Opus 5.6 (high) alone, 5 trials on each of the 44 tasks',
   },
   {
     id: 'swe-rebench-opus56-grid',
@@ -223,11 +194,10 @@ export const PLANNED_RUNS = [
       'base-pi-sonnet56-high-g',
       'base-pi-sonnet56-xhigh-g',
     ],
+    // 2 trials were planned; an amendment cut them to 1 before any score was read.
     trials: 1,
     fixedAt: '2026-12-23T11:16:10Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/34',
-    description:
-      'Opus 5.6 planning at low, medium, high and xhigh with Sonnet 5.6 and with Opus 5.6 executing at the same four levels, and both models alone at each level, 1 trial on each of the 44 tasks (2 were planned; cut to 1 before any score was read)',
   },
   {
     id: 'swe-rebench-fable-pairs',
@@ -238,7 +208,6 @@ export const PLANNED_RUNS = [
     trials: 5,
     fixedAt: '2026-12-24T12:16:01Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/51',
-    description: 'Fable 5.2 (medium) planning with Opus 5.6 (high) executing, 5 trials on each of the 44 tasks',
   },
   {
     id: 'swe-rebench-opus56-haiku55',
@@ -249,8 +218,6 @@ export const PLANNED_RUNS = [
     trials: 5,
     fixedAt: '2026-12-24T22:00:06Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/56',
-    description:
-      'Opus 5.6 (high) planning with Haiku 5.5 (medium) executing, and Haiku 5.5 (medium) alone, 5 trials on each of the 44 tasks',
   },
   {
     id: 'swe-rebench-fable-luna',
@@ -261,7 +228,6 @@ export const PLANNED_RUNS = [
     trials: 5,
     fixedAt: '2026-12-25T07:56:51Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/63',
-    description: 'Fable 5.2 (medium) planning with Luna 6 (max) executing, 5 trials on each of the 44 tasks',
   },
   {
     id: 'swe-rebench-astra63-screen',
@@ -293,7 +259,6 @@ export const PLANNED_RUNS = [
     trials: 1,
     fixedAt: '2026-12-24T16:54:04Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#astra-63-screen',
-    description: 'Astra 6.3 screen, 11 configurations with 1 run per task on all 44 tasks',
   },
   {
     id: 'swe-rebench-astra63-sol62',
@@ -302,8 +267,6 @@ export const PLANNED_RUNS = [
     trials: 5,
     fixedAt: '2026-12-25T12:14:19Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/83',
-    description:
-      'Astra 6.3 (high) planning with Sol 6.2 (high) executing, and both models alone, 5 trials on each of the 44 tasks',
   },
   {
     id: 'swe-rebench-antigravity',
@@ -314,8 +277,6 @@ export const PLANNED_RUNS = [
     trials: 1,
     fixedAt: '2026-12-25T12:33:24Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/85',
-    description:
-      "Antigravity's Orchestrator (Neon) and Gemini 4 Neon alone, both at high, 1 trial on each of the 44 tasks (14 of them run before the plan)",
   },
 ];
 /** The planned run an arm belongs to, or null. */
@@ -407,7 +368,6 @@ export const SUITES = [
     include: isCompared,
     armsFile: 'harness/swebench/arms.json',
     tasksFile: 'tasks/sets/swe-rebench.json',
-    outcome: 'resolved',
     firstRunOnly: true,
     subsets: [REBENCH_HARD17, REBENCH_VARYING14],
   },
@@ -417,7 +377,6 @@ export const SUITES = [
     records: 'records/swe-rebench/results.jsonl',
     include: isCompared,
     armsFile: 'harness/swebench/arms.json',
-    outcome: 'resolved',
     posthoc: REBENCH_HARD17,
   },
   {
@@ -426,7 +385,6 @@ export const SUITES = [
     records: 'records/swe-rebench/results.jsonl',
     include: isCompared,
     armsFile: 'harness/swebench/arms.json',
-    outcome: 'resolved',
     posthoc: REBENCH_VARYING14,
     listsEveryProgram: true,
   },
@@ -436,7 +394,6 @@ export const SUITES = [
     records: 'records/swebench-pro/results.jsonl',
     include: (r) => r.hard51 === true && isCompared(r),
     armsFile: 'harness/swebench/arms.json',
-    outcome: 'resolved',
     flaggedTaskSets: [HARD51_MIX],
   },
   {
@@ -445,7 +402,6 @@ export const SUITES = [
     records: 'records/long/results.jsonl',
     include: isCompared,
     armsFile: 'harness/swebench/arms.json',
-    outcome: 'resolved',
   },
   {
     id: 'session',
@@ -453,7 +409,6 @@ export const SUITES = [
     records: 'records/session/results.jsonl',
     include: isCompared,
     armsFile: 'harness/swebench/arms.json',
-    outcome: 'resolved',
   },
   {
     id: 'programbench',
@@ -461,7 +416,6 @@ export const SUITES = [
     records: 'records/programbench/results.jsonl',
     include: isCompared,
     armsFile: 'harness/programbench/arms.json',
-    outcome: 'resolved',
   },
   {
     id: 'fixtures',
@@ -469,7 +423,6 @@ export const SUITES = [
     records: 'records/fixtures/2026-11-29/results.jsonl',
     include: (r) => programOf(r) === 'pi',
     armsFile: null,
-    outcome: 'pass',
     fixtureRule: true,
   },
 ];
@@ -524,14 +477,7 @@ const cache = new Map();
 /** Every row of a published run-record file, in file order. */
 export function readRows(rel, root = BENCH_ROOT) {
   const key = join(root, rel);
-  if (!cache.has(key))
-    cache.set(
-      key,
-      readFileSync(key, 'utf8')
-        .split('\n')
-        .filter((l) => l.trim())
-        .map((l) => JSON.parse(l)),
-    );
+  if (!cache.has(key)) cache.set(key, readJsonl(key, { strict: true }));
   return cache.get(key);
 }
 
@@ -607,15 +553,10 @@ export function chooseRow(rows) {
 
 /** The row each run id counts with (rule 1), in order of the run id's first appearance, and the rows set aside. */
 export function chooseRows(rows) {
-  const by = new Map();
-  for (const r of rows) {
-    if (!by.has(r.run_id)) by.set(r.run_id, []);
-    by.get(r.run_id).push(r);
-  }
   const chosen = [];
   const setAside = [];
   const neverAttempted = [];
-  for (const [id, rs] of by) {
+  for (const [id, rs] of Map.groupBy(rows, (r) => r.run_id)) {
     const c = chooseRow(rs);
     if (c.chosen) chosen.push(c.chosen);
     else neverAttempted.push(id);
@@ -647,13 +588,16 @@ export function firstRuns(rows) {
   return { first: rows.filter((r) => keep.has(r)), later: rows.filter((r) => !keep.has(r)) };
 }
 
+/** Whether a run is one of those whose outcomes chose a post-hoc subset. */
+const choseSubset = (spec, r) => spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep;
+
+/** The published task list of a suite with subsets, or of a subset. */
+const suiteTasks = ({ tasksFile }) => JSON.parse(readFileSync(join(BENCH_ROOT, tasksFile), 'utf8')).tasks;
 /** The task list is fixed. The cutoff is the spec's `fixedAt`, or else the end of the choosing runs in the supplied records. */
 export function posthocSubset(spec, rows) {
-  const file = JSON.parse(readFileSync(join(BENCH_ROOT, spec.tasksFile), 'utf8'));
   // The first run of a trial number: a later plan can number its own trials from 1 again (the planner prompt study).
   const first = new Map();
-  for (const r of rows) {
-    if (!spec.selectedBy.includes(configKeyOf(r)) || (r.rep ?? 1) > spec.definingRep) continue;
+  for (const r of rows.filter((r) => choseSubset(spec, r))) {
     const k = [configKeyOf(r), taskOf(r), r.rep ?? 1].join('\n');
     if (!first.has(k) || Date.parse(r.started_at) < Date.parse(first.get(k).started_at)) first.set(k, r);
   }
@@ -664,10 +608,8 @@ export function posthocSubset(spec, rows) {
       .map((r) => r.ended_at)
       .sort((a, b) => Date.parse(a) - Date.parse(b))
       .at(-1);
-  return { file, tasks: new Set(file.tasks), chosenAt };
+  return { tasks: new Set(suiteTasks(spec)), chosenAt };
 }
-/** The published task list of a suite with subsets. */
-const suiteTasks = (suite) => JSON.parse(readFileSync(join(BENCH_ROOT, suite.tasksFile), 'utf8')).tasks;
 /**
  * Whether a run belongs to a post-hoc subset: on one of its tasks, started after the subset was chosen, and not one of the
  * runs that chose it. A cutoff taken from those runs already leaves them out, and a later run can share their trial number.
@@ -675,7 +617,7 @@ const suiteTasks = (suite) => JSON.parse(readFileSync(join(BENCH_ROOT, suite.tas
 export const ownedBySubset = (spec, sub, r) =>
   sub.tasks.has(taskOf(r)) &&
   Date.parse(r.started_at) > Date.parse(sub.chosenAt) &&
-  !(spec.fixedAt && spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep);
+  !(spec.fixedAt && choseSubset(spec, r));
 
 // A confirmation replaces its screen rows together. Check every scheduled cell in the
 // parent suite even when building a subset. A duplicate cannot fill a missing cell.
@@ -703,7 +645,7 @@ function inactiveArms(suite, chosen) {
 
 /**
  * The counted runs of a suite and what was set aside:
- * { counted, voided, superseded (fixture versions), heldOut (screen or confirmation), outcomeDependent, rerunRows, earlierRows, outside, considered }.
+ * { counted, voided, superseded (fixture versions), heldOut (screen or confirmation), outcomeDependent, rerunRows, outside, considered }.
  * `considered` are the rows chosen by rule 1 that the suite's allocation keeps (void included);
  * `counted` are those that are not void and not of a superseded fixture version, in file order.
  * `rerunRows` are the rows set aside by rule 1, with their kind; `outcomeDependent` the runs set
@@ -718,7 +660,6 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
   const { chosen, setAside, neverAttempted: idsNeverAttempted } = chooseRows(inSuite);
   let rerunRows = setAside;
   let neverAttempted = idsNeverAttempted;
-  const earlierRows = inSuite.length - chosen.length;
   let considered = chosen;
   const continued = suite.subsets ? continuedRuns(suite, chosen, suiteTasks(suite)) : new Set();
   const everyTrial = (r) => isPlanned(suite, r) || continued.has(r);
@@ -727,18 +668,11 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
     // A post-hoc subset counts only runs made after it was chosen, never the runs whose outcomes chose it.
     const spec = suite.posthoc;
     const sub = posthocSubset(spec, chosen);
-    const onTasks = chosen.filter((r) => sub.tasks.has(taskOf(r)));
-    for (const r of onTasks) {
-      if (ownedBySubset(spec, sub, r)) continue;
-      outcomeDependent.push({
-        row: r,
-        reason:
-          spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep
-            ? 'chose-subset'
-            : 'before-subset',
-      });
+    considered = [];
+    for (const r of chosen.filter((x) => sub.tasks.has(taskOf(x)))) {
+      if (ownedBySubset(spec, sub, r)) considered.push(r);
+      else outcomeDependent.push({ row: r, reason: choseSubset(spec, r) ? 'chose-subset' : 'before-subset' });
     }
-    considered = onTasks.filter((r) => ownedBySubset(spec, sub, r));
     // What rule 1 set aside is reported for the subset's tasks only, like everything else here.
     rerunRows = rerunRows.filter((x) => sub.tasks.has(taskOf(x.row)));
     const idsOnTasks = new Set(inSuite.filter((r) => sub.tasks.has(taskOf(r))).map((r) => r.run_id));
@@ -792,7 +726,6 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
     outcomeDependent,
     rerunRows,
     neverAttempted,
-    earlierRows,
     outside,
     judgeable,
     planned,
@@ -801,13 +734,12 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
 
 /** Rule 3: a counted run's outcome, from its grade (`resolved`, or `pass` for fixtures). Timeouts and empty patches are graded, not dropped. */
 export function isResolved(suite, r) {
-  if (suite.outcome === 'pass') return r.pass === true;
-  return r.resolved === true;
+  return suite.fixtureRule ? r.pass === true : r.resolved === true;
 }
 
 export const isTimeout = (r) => r.runner?.exit === 'timeout';
 export const isEmptyPatch = (r) => r.replay?.apply === 'empty';
-/** A runner exit other than done or timeout (none in the published records; counted as unresolved). */
+/** A runner exit other than done or timeout (none in the published records; graded like any other run). */
 export const isError = (r) => r.runner?.exit != null && r.runner.exit !== 'done' && r.runner.exit !== 'timeout';
 
 /** The task key of a row: the upstream instance id, or the fixture name. */

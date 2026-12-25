@@ -20,8 +20,8 @@ leaderboard:
   tasks_in_task_set: 44
   coverage: "44/44"
   ranked: true
-  rank: 17
-  ranked_configurations: 24
+  rank: 18
+  ranked_configurations: 25
   rule: "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them."
 configuration:
   arm: sc63-sol
