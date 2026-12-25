@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Blind judges preferred the patches of Opus 5.6 alone to those of Opus 5.6 planning for Haiku 5.5: the pair's won 18% of 112 [judgements](docs/reports/2026-12-25-opus-haiku-5-5/README.md#patch-quality). The preference is in the leaderboard and on the results page. No rank changes.
+- Judges are asked through [the `claude` and `codex` programs](analysis/judging/README.md#running-it-again), with tools off. Before, each judgement opened a T3 thread. `pair/build_sets.py` builds the sets for any pair and single model on SWE-rebench.
+- The leaderboard shows preferences from panels that only ranked. It says "ranked, not scored" for their configurations, not "not judged".
+- The publisher (1.15.0) reads the new panel.
 - The results page opens by saying what is tested and measured.
 - Opus 5.6 planning for Haiku 5.5 cost 41% less than Opus 5.6 alone on SWE-rebench. Whether it solves more is unclear. The [440 runs of issue #56](docs/reports/2026-12-25-opus-haiku-5-5/README.md) add the pair and Haiku 5.5 alone to the rankings. The headline covers 17 pairs, and their saving goes from 12% to 14%.
 - The publisher (1.13.0) reads those runs. The results page lists Haiku at medium, and a crowded chart no longer drops the name of a winning pair.

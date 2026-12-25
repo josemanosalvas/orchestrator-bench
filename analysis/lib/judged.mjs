@@ -17,6 +17,7 @@ export const UNIT_ORDER = [
   'swebench-pro-thinking-screen',
   'swebench-pro-hard51-noref',
   'swe-rebench',
+  'swe-rebench-opus56-haiku55',
   'long-vague-session/r1',
   'long-vague-session/r2',
   'long-vague-session/r3',
@@ -128,7 +129,22 @@ export function primaryUnit(sizes) {
   return [...sizes].sort((a, b) => b[1] - a[1] || unitRank(a[0]) - unitRank(b[0]))[0]?.[0] ?? null;
 }
 
-/** Judged summary of one configuration: { primary, units: [...] } or null when never judged. */
+/** The units whose judges ranked these runs and gave no scores: [{ unit, file, sets }]. */
+export function rankedOnly(units, runIds) {
+  return [...units.values()]
+    .filter((u) => !u.sets.values().some((scores) => scores.size))
+    .map((u) => ({
+      unit: u.unit,
+      file: u.file,
+      sets: u.rankings
+        .values()
+        .filter((rs) => rs.some((ranks) => ranks.keys().some((run) => runIds.has(run))))
+        .toArray().length,
+    }))
+    .filter((u) => u.sets);
+}
+
+/** Scored summary of one configuration: { primary, units: [...] } or null when judges never scored it. */
 export function judgedSummary(units, runIds) {
   const by = scoresFor(units, runIds);
   if (!by.size) return null;

@@ -4803,7 +4803,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-opus56-haiku55",
+              "sets": 28,
+              "tasks": 28,
+              "preference": {
+                "pair": 0.1786,
+                "ci95": [
+                  0.0893,
+                  0.2857
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 220 runs of base-pi-opus56-high, of the entry's 448, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-haiku55)"
@@ -13644,7 +13663,26 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-opus56-haiku55",
+              "sets": 3,
+              "tasks": 3,
+              "preference": {
+                "pair": 0.25,
+                "ci95": [
+                  0,
+                  0.5
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-haiku55)"
@@ -20949,7 +20987,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-opus56-haiku55",
+              "sets": 8,
+              "tasks": 8,
+              "preference": {
+                "pair": 0.0938,
+                "ci95": [
+                  0,
+                  0.2188
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 70 runs of base-pi-opus56-high, of the entry's 144, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-haiku55)"

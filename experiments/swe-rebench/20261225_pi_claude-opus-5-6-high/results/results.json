@@ -2260,7 +2260,14 @@
       "median": 221.2,
       "mean": 497.3
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-opus56-haiku55",
+        "file": "records/judging/swe-rebench-opus56-haiku55.jsonl",
+        "sets": 28
+      }
+    ]
   },
   "flags": [
     {
@@ -2273,7 +2280,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     }
   ]
 }
