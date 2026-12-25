@@ -8,7 +8,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { antigravityTable } from './antigravity.mjs';
 import { roleLabel } from './configurations.mjs';
 import {
   PLANNED_RUNS,
@@ -18,6 +17,7 @@ import {
   isIssue30Stall,
   isTimeout,
   isResolved,
+  readRows,
   sessionOf,
   taskOf,
 } from './selection.mjs';
@@ -463,7 +463,6 @@ export function leaderboardJson(model) {
         })),
       comparisons: s.comparisons.map(publishComparison),
     })),
-    antigravity: antigravityTable(),
     excluded: model.excluded,
   };
 }
@@ -523,7 +522,7 @@ function setAsideCounts(s) {
   };
 }
 
-function setAsideText(s) {
+function setAsideText(s, model) {
   const c = setAsideCounts(s);
   const od = c.outcome_dependent;
   const ph = s.suite.posthoc;
@@ -534,11 +533,18 @@ function setAsideText(s) {
       onSubsets.set(k, (onSubsets.get(k) ?? 0) + 1);
     }
   }
-  const outside = s.sel.outside;
+  // Rows this suite rejects that another suite of the same file takes, by that suite.
+  const elsewhere = new Map();
+  for (const r of readRows(s.suite.records).filter((r) => !s.suite.include(r))) {
+    const other = model.suites.find((x) => x.suite.records === s.suite.records && x.suite.include(r));
+    if (other) elsewhere.set(other.suite.id, (elsewhere.get(other.suite.id) ?? 0) + 1);
+  }
+  const outside = s.sel.outside - [...elsewhere.values()].reduce((a, b) => a + b, 0);
   const stalled = s.sel.rerunRows.filter((x) => x.kind === 'infrastructure' && isIssue30Stall(x.row)).length;
   const otherFailures = c.infrastructure_failures - stalled;
   const parts = [
     outside ? `${plural(outside, 'row')} of other programs or tasks ([list](#not-in-the-leaderboard))` : null,
+    ...[...elsewhere].map(([id, n]) => `${plural(n, 'Antigravity row')}, taken by \`${id}\` instead`),
     c.regrade_rows
       ? `${c.regrade_rows} earlier grade${c.regrade_rows === 1 ? '' : 's'} of the same patch${c.regrade_rows_with_another_void_verdict ? ` (the re-grade changed ${c.regrade_rows_with_another_void_verdict} void decisions)` : ''}`
       : null,
@@ -628,7 +634,7 @@ function leaderboardMd(model) {
         `We selected ${s.suite.posthoc.selection} (\`${s.suite.posthoc.tasksFile}\`). Only subsequent runs count. These results apply to the selected tasks alone.`,
         '',
       );
-    L.push(setAsideText(s), '');
+    L.push(setAsideText(s, model), '');
     for (const w of model.waiting.filter((x) => x.posthoc.parent === s.suite.id)) {
       L.push(`No run counts yet on \`${w.id}\`: ${w.posthoc.selection} ([task list](../${w.posthoc.tasksFile})).`, '');
     }
@@ -704,14 +710,6 @@ function leaderboardMd(model) {
     }
   }
   L.push('');
-  const agy = antigravityTable();
-  L.push(`## ${agy.title}`, '', agy.note, '');
-  L.push('| Configuration | Thinking | Resolved | Mean cost per run | Median minutes |', '|---|---|---:|---:|---:|');
-  for (const e of agy.entries)
-    L.push(
-      `| ${e.name} | ${e.thinking} | ${e.resolved_runs}/${agy.tasks} | ${usd(e.mean_cost_usd)} (assumed price) | ${(e.median_wall_clock_s / 60).toFixed(1)} |`,
-    );
-  L.push('', `Reports: ${agy.reports.map((r) => `[${r.title}](../${r.path})`).join(' · ')}`, '');
   L.push('## Not in the leaderboard', '');
   for (const x of model.excluded) {
     const files = x.records.map((f) => `[${f.split('/').slice(1, -1).join('/')}](../${f})`).join(', ');

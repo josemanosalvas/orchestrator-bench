@@ -178,7 +178,7 @@ test('entries: one per configuration, unique names, and the suites and exclusion
       ['swebench-pro-pilot', 69],
       ['fixtures-h2h', 36],
       ['claude-code', 77],
-      ['antigravity', 78],
+      ['antigravity', 29],
     ],
   );
   for (const s of model.suites)
@@ -673,15 +673,36 @@ test('no comparison publishes an interval of zero width, and one without spread 
   assert.ok(identical > 0);
 });
 
-test('every entry ran in Pi, with the plan-execute extension or without it', () => {
+test('every entry ran in Pi, except the Antigravity ones of the unranked varying subset', () => {
+  const other = [];
   for (const s of model.suites)
     for (const e of s.entries) {
+      if (e.configuration.scaffold === 'antigravity') {
+        other.push([
+          s.suite.id,
+          e.configuration.arm,
+          e.ranked,
+          e.stats.resolved_runs,
+          e.stats.runs,
+          e.configuration.mismatches,
+        ]);
+        continue;
+      }
       assert.ok(['pi', 'pi-plan-execute'].includes(e.configuration.scaffold), e.dir);
       assert.ok(
         e.rows.every((r) => r.runner.harness === 'pi'),
         e.dir,
       );
     }
+  const id = 'swe-rebench-varying14';
+  assert.deepEqual(
+    other.sort((a, b) => (a[1] < b[1] ? -1 : 1)),
+    [
+      [id, 'ref-agy-high', false, 6, 14, []],
+      [id, 'ref-agy-neon', false, 7, 14, []],
+      [id, 'ref-agy-neon-medium', false, 8, 14, []],
+    ],
+  );
 });
 
 test("the skill's executor effort: high on long tasks and sessions, not recorded on the fixtures", () => {
