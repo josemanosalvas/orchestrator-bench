@@ -391,10 +391,10 @@ test('the chart uses the same configuration selection as the leaderboard', () =>
   }
 });
 
-test('at full width no leader of a full-coverage row crosses a line between two of them on the opening suite', () => {
+test('at full width no leader of a full-coverage row crosses a line between two of them as the page opens', () => {
   const side = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])),
     cross = (a, b, c, d) => side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b);
-  for (const panel of OB.scatterPanels(data.suites[0])) {
+  for (const panel of OB.scatterPanels(OB.defaultView(data.suites[0]))) {
     const lay = OB.scatterLayout(panel, 1040);
     for (const d of lay.dots.filter((x) => x.label?.leader))
       for (const l of lay.lines.filter((x) => x.first))

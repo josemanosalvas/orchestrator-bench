@@ -276,15 +276,6 @@ const isCompared = (r) => COMPARED_PROGRAMS.includes(programOf(r));
  */
 export const SUITES = [
   {
-    id: 'swebench-pro-hard51',
-    title: 'SWE-bench Pro, HARD-51',
-    records: 'records/swebench-pro/results.jsonl',
-    include: (r) => r.hard51 === true && isCompared(r),
-    armsFile: 'harness/swebench/arms.json',
-    outcome: 'resolved',
-    flaggedTaskSets: [HARD51_MIX],
-  },
-  {
     id: 'swe-rebench',
     title: 'SWE-rebench',
     records: 'records/swe-rebench/results.jsonl',
@@ -312,6 +303,15 @@ export const SUITES = [
     outcome: 'resolved',
     posthoc: REBENCH_VARYING14,
     listsEveryProgram: true,
+  },
+  {
+    id: 'swebench-pro-hard51',
+    title: 'SWE-bench Pro, HARD-51',
+    records: 'records/swebench-pro/results.jsonl',
+    include: (r) => r.hard51 === true && isCompared(r),
+    armsFile: 'harness/swebench/arms.json',
+    outcome: 'resolved',
+    flaggedTaskSets: [HARD51_MIX],
   },
   {
     id: 'long',
