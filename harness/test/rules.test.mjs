@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { commandMutates, commandSyncOnly, makeEvent, pathContext } from '../lib/events.mjs';
+import { pathOptsFor } from '../lib/telemetry/internals.mjs';
 import { commonRules, protocolRules, questionRules, afterConflict } from '../lib/rules.mjs';
 
 test('commandMutates: observing vs mutating commands', () => {
@@ -151,6 +152,18 @@ test('commandMutates: a write into a mktemp scratch directory counts as an edit 
     'echo x > $(mktemp)',
   ]) {
     assert.equal(commandMutates(c), true, c);
+  }
+});
+
+test('pathOptsFor: the reference patches kept by `sbp.mjs gate` are internal', () => {
+  const before = process.env.PLAN_EXECUTE_EVALS_HOME;
+  process.env.PLAN_EXECUTE_EVALS_HOME = '/cache/evals';
+  try {
+    const { internals } = pathOptsFor({ source: 'swebench-pro', runId: 'r1', runDir: '/cache/evals/runs/w1' });
+    assert.ok(internals.includes('/cache/evals/sbp-gate'));
+  } finally {
+    if (before === undefined) delete process.env.PLAN_EXECUTE_EVALS_HOME;
+    else process.env.PLAN_EXECUTE_EVALS_HOME = before;
   }
 });
 

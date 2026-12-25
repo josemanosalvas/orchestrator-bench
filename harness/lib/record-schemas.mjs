@@ -264,7 +264,8 @@ const RUNNER_PI = {
     exit: 'str',
     error: ['str', 'null'],
     faux: 'bool',
-    workflow_done_reason: 'str',
+    // null when Pi ended without reporting that its work was done
+    workflow_done_reason: ['str', 'null'],
     activation: ['str', 'null'],
     tool_calls: C,
     search_tools: { obj: { rg: 'bool', fd: 'bool' } },

@@ -28,7 +28,7 @@ The harness retains void runs in the records and excludes them from results. Alw
 - [All suites](../../harness/lib/events.mjs) void runs that could expose evaluation files or other runs. Reading a tool launcher or installed dependency alone is allowed.
 - [ProgramBench](../../harness/programbench/conduct.mjs) also voids web tool calls and host use of network clients, package managers or the container engine.
 - [SWE suites](../../harness/swebench/record.mjs) count web calls in `rules.web_calls` without voiding the run.
-- [SWE suites](../../harness/swebench/record.mjs) void a Pi run whose session ends on a provider rate limit, usage limit or quota error. `runner.ended_on` records it, and `sbp.mjs rerule` applies it to saved runs. Session and ProgramBench records do not yet.
+- [SWE suites](../../harness/swebench/record.mjs), session tasks and ProgramBench void a Pi run whose session ends on a provider rate limit, usage limit or quota error. `runner.ended_on` records it. `sbp.mjs rerule` and `pb.mjs rerule` apply it to saved runs.
 
 ## Judge preference
 

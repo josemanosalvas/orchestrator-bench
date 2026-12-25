@@ -223,5 +223,8 @@ log(
   `${runId}: ${record.resolved ? 'RESOLVED' : 'NOT RESOLVED'}${record.void ? ` (void: ${record.void})` : ''}; ${record.turns.length} turns; ${Math.round((record.wall_clock_ms ?? 0) / 1000)}s; est $${record.usage?.cost_usd_est ?? '?'}`,
 );
 log(`record appended to ${out}`);
-const complete = s.run.exit === 'done' && turns.filter((t) => t.kind === 'script').length === session.turns.length;
+const complete =
+  s.run.exit === 'done' &&
+  !s.runner.ended_on &&
+  turns.filter((t) => t.kind === 'script').length === session.turns.length;
 process.exit(complete ? 0 : 2);

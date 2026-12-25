@@ -9,14 +9,14 @@
 //   Arms: config/arms.json plus programbench/arms.json (another file with --arms-file).
 //   An arm with a `scout` block runs in two phases (scout.mjs): the scout's model writes notes on the
 //   reference first, then the arm's model does the task with the notes in the workspace. When the scout
-//   leaves the workspace unusable the arm's model does not start, and the record has no score.
+//   leaves the workspace unusable or a provider limit cuts it off, the arm's model does not start, and the record has no score.
 //   node harness/programbench/pb.mjs grade --task <id> --submission <submission.tar.gz> --dir <directory> [--eval-cpus <n>]
 //        grade any submission (a published one checks the grader on this machine); prints the score
 //   node harness/programbench/pb.mjs regrade --run-id <id> [--eval-cpus <n>]
 //        grade the saved submission again (prints the score; appends nothing)
 //   node harness/programbench/pb.mjs rerule [--run-id <id>] [--out <file>]
 //        re-derive the rules and void reason of runs from their saved Pi sessions with the current
-//        classifier; appends a superseding record for each run whose rules change
+//        classifier; appends a superseding record for each run whose rules or ending change
 //   node harness/programbench/pb.mjs prompt
 //        print the task text every arm gets
 //
@@ -33,7 +33,7 @@ import { evalsHome, runPaths } from '../lib/paths.mjs';
 import { NotRunnable, piPromptTexts, preparePiAgent, requireSearchTools, runPiSession } from '../lib/pi-cell.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
 import { pathOptsFor } from '../lib/telemetry/internals.mjs';
-import { normalisePiSession } from '../lib/telemetry/pi.mjs';
+import { normalisePiSession, piEndedOn } from '../lib/telemetry/pi.mjs';
 import { parseArgs } from '../lib/util.mjs';
 import { runVersions } from '../swebench/versions.mjs';
 import { defaultEvalCpus, gradeSubmission, graderSpec } from './grade.mjs';
@@ -117,7 +117,7 @@ async function runScout({ cfg, arm, scout, agent, manifest, outDir, faux, pi }) 
     log,
   });
   const { check, added } = checkWorkspace(before, manifest.runDir);
-  const failure = scoutFailure(check);
+  const failure = scoutFailure(check, s.runner.ended_on);
   if (!failure) removeAdded(manifest.runDir, added);
   const sessionText = savedSession(scoutOutDir(outDir));
   return {
@@ -311,7 +311,7 @@ if (cmd === 'run-pi') {
   log(
     `${record.run_id}: ${scoreLine(g)}${record.void ? ` (void: ${record.void})` : ''}; ${Math.round((record.wall_clock_ms ?? 0) / 1000)}s; est $${record.usage?.cost_usd_est ?? '?'}${sc ? ` (scout $${record.phases.scout.usage?.cost_usd_est ?? '?'})` : ''}`,
   );
-  process.exit(s.run.exit === 'done' && g.score ? 0 : 2);
+  process.exit(s.run.exit === 'done' && !s.runner.ended_on && g.score ? 0 : 2);
 }
 
 if (cmd === 'grade') {
@@ -363,8 +363,12 @@ if (cmd === 'rerule') {
       cfg.arms.find((x) => x.id === r.arm),
       sessionText,
     );
-    if (JSON.stringify(rules) === JSON.stringify(r.rules)) continue;
-    const why = voidReason(rules);
+    // Runs from before `runner.ended_on` was recorded get it here. A limit in either phase cut the run off.
+    const endings = [scoutText, leadText].filter((t) => t != null).map(piEndedOn);
+    const endedOn = endings.includes('provider-limit') ? 'provider-limit' : endings.at(-1);
+    const runner = (r.runner?.ended_on ?? null) === endedOn ? r.runner : { ...r.runner, ended_on: endedOn };
+    if (JSON.stringify(rules) === JSON.stringify(r.rules) && runner === r.runner) continue;
+    const why = voidReason(rules, runner);
     const score = why ? 0 : (r.eval?.score ?? 0);
     appendFileSync(
       out,
@@ -372,6 +376,7 @@ if (cmd === 'rerule') {
         ...r,
         graded_at: new Date().toISOString(),
         rules,
+        runner,
         void: why,
         score,
         resolved: !why && r.eval?.score === 1,

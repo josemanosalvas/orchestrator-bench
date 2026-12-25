@@ -406,8 +406,14 @@ if (cmd === 'install-sbx') {
 if (cmd === 'reprice') {
   const out = outFile();
   const lines = readFileSync(out, 'utf8').split('\n').filter(Boolean);
-  const kept = lines.map((line) => {
-    const r = JSON.parse(line);
+  const rows = lines.map((l) => JSON.parse(l));
+  // A repeated run (--force) replaces the files in its results directory: they are the last attempt's, not an earlier one's.
+  const lastStart = new Map(rows.map((r) => [r.run_id, r.started_at]));
+  const kept = rows.map((r) => {
+    if (r.started_at !== lastStart.get(r.run_id)) {
+      log(`${r.run_id}: an earlier attempt, its files were replaced; row unchanged`);
+      return JSON.stringify(r);
+    }
     const dir = runPaths(r.run_id).outDir;
     if (r.replay && r.replay.tests == null) r.replay.tests = testSummary(join(dir, 'verifier'));
     const file = join(dir, 'usage.jsonl');

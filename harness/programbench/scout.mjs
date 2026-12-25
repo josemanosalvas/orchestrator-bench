@@ -167,7 +167,8 @@ export function checkWorkspace(before, runDir) {
 }
 
 /** Why the lead does not start, or null. */
-export function scoutFailure(check) {
+export function scoutFailure(check, endedOn = null) {
+  if (endedOn === 'provider-limit') return 'the scout ended on a provider limit';
   if (!check.reference_intact) return 'the scout removed or replaced the reference executable';
   if (check.changed > 0 || check.removed > 0) return 'the scout changed or deleted files of the task';
   if (check.committed) return 'the scout committed to the workspace repository';
