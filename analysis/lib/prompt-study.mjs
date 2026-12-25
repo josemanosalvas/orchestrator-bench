@@ -10,7 +10,7 @@
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { readJsonl } from '../../harness/lib/util.mjs';
-import { compareAttempts, parseFilter, readInputs } from './compare.mjs';
+import { compareAttempts, parseFilter, pct as signed, readInputs } from './compare.mjs';
 import { mean, pairedDiff, preference } from './stats.mjs';
 
 export const REPORT = 'docs/reports/2026-12-19-astra-lean-planner';
@@ -95,18 +95,14 @@ export function loadRankings(root = BENCH_ROOT) {
  * and orders, then the mean over tasks with an interval that resamples tasks. Null when no judgement ranks both.
  */
 export function rankedAbove(judgements, a, b, label) {
-  const by = new Map();
-  for (const j of judgements) {
-    if (j.rank[a] == null || j.rank[b] == null) continue;
-    if (!by.has(j.task)) by.set(j.task, []);
-    by.get(j.task).push(j.rank[a] < j.rank[b] ? 1 : 0);
-  }
-  if (!by.size) return null;
-  const shares = [...by.keys()].sort().map((t) => mean(by.get(t)));
+  const both = judgements.filter((j) => j.rank[a] != null && j.rank[b] != null);
+  if (!both.length) return null;
+  const by = Map.groupBy(both, (j) => j.task);
+  const shares = [...by.keys()].sort().map((t) => mean(by.get(t).map((j) => (j.rank[a] < j.rank[b] ? 1 : 0))));
   const p = preference(shares, label);
   return {
     tasks: p.n,
-    judgements: [...by.values()].reduce((n, xs) => n + xs.length, 0),
+    judgements: both.length,
     share: p.share,
     ci95: p.ci,
     excludes_half: p.excludes_half,
@@ -207,10 +203,6 @@ export function promptStudy(root = BENCH_ROOT) {
 
 // --- output --------------------------------------------------------------------
 
-const signed = (x) => {
-  const v = Math.round(x * 100);
-  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}`;
-};
 const pct = (x) => `${Math.round(x * 100)}%`;
 const num = (x) => String(Number(x.toFixed(1)));
 const range = ([lo, hi], f) => `${f(lo)} to ${f(hi)}`;
