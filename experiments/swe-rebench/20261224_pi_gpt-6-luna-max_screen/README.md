@@ -8,7 +8,7 @@ Pi, plan-execute extension loaded with its loop off · [`sc63-luna`](../../../ha
 - Resolved: 22 of 44 runs, 50.0% [35.8, 64.2] (95% interval).
 - Mean cost per run: $0.026.
 - Time per run: median 414.8 s, mean 465.9 s.
-- Leaderboard: ranked 24 of 25 by task-average resolution rate.
+- Leaderboard: ranked 28 of 29 by task-average resolution rate.
 
 ## Limitations
 

@@ -1,0 +1,30 @@
+# SWE-rebench, post-hoc hard subset (17 tasks): gpt-6.2-sol high → gpt-6-luna max
+
+Pi + plan-execute extension (loop on) · [`ext-pi-sol62-high-luna-max-scr`](../../../harness/swebench/arms.json) · pair
+
+- Bash guard: allowlist.
+
+## Results
+
+- Coverage: 16/17 tasks, 1 trial per task.
+- Resolved: 1 of 16 runs, 6.3% [1.1, 28.3] (95% interval).
+- Mean cost per run: $0.125.
+- Time per run: median 393.5 s, mean 475.7 s.
+- Leaderboard: unranked (task set C). Compare only within this task set.
+
+## Limitations
+
+- No judge scores.
+- On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
+
+## Single-model comparisons
+
+### Against gpt-6.2-sol high
+
+The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.2-sol at high alone; matching runs of other plans, not used: 20261224_pi_gpt-6.2-sol-high_screen.
+
+### Against gpt-6-luna max
+
+The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6-luna at max alone; matching runs of other plans, not used: 20261224_pi_gpt-6-luna-max_screen.
+
+[Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

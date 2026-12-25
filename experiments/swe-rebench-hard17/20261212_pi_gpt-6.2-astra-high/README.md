@@ -8,7 +8,7 @@ Pi, plan-execute extension loaded with its loop off · [`astra62-solo`](../../..
 - Resolved: 0 of 2 runs, 0.0% [0.0, 65.8] (95% interval).
 - Mean cost per run: $1.450.
 - Time per run: median 404.3 s, mean 404.3 s.
-- Leaderboard: unranked (task set E). Compare only within this task set.
+- Leaderboard: unranked (task set G). Compare only within this task set.
 - Infrastructure failures not retried under the same ID: 1.
 
 ## Limitations

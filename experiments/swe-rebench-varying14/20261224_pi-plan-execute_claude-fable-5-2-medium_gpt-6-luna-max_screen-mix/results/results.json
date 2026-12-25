@@ -1,0 +1,321 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench-varying14",
+  "entry": "20261224_pi-plan-execute_claude-fable-5-2-medium_gpt-6-luna-max_screen-mix",
+  "configuration": "ext-pi-fable-medium-luna-max-scr",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 14,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 14,
+  "task_set": "swe-rebench-varying14",
+  "submitted_instances": 14,
+  "completed_instances": 14,
+  "submitted_runs": 14,
+  "completed_runs": 14,
+  "resolved_runs": 11,
+  "unresolved_runs": 3,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_celestoai__smolvm-172",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_mempalace__mempalace-1004",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ],
+  "completed_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_celestoai__smolvm-172",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_mempalace__mempalace-1004",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ],
+  "submitted_ids": [
+    "scr-dbt-databricks-1428-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-fromager-1124-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-fusesoc-776-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-hermes-webui-1818-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-hermes-webui-330-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-mempalace-1004-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-mtplx-21-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-pdm-3759-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-pygraphistry-1277-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-qwenpaw-3278-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-reframe-3660-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-schemathesis-3778-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-smolvm-172-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-toqito-1538-ext-pi-fable-medium-luna-max-scr-r1"
+  ],
+  "completed_ids": [
+    "scr-dbt-databricks-1428-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-fromager-1124-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-fusesoc-776-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-hermes-webui-1818-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-hermes-webui-330-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-mempalace-1004-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-mtplx-21-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-pdm-3759-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-pygraphistry-1277-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-qwenpaw-3278-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-reframe-3660-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-schemathesis-3778-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-smolvm-172-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-toqito-1538-ext-pi-fable-medium-luna-max-scr-r1"
+  ],
+  "resolved_ids": [
+    "scr-dbt-databricks-1428-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-fromager-1124-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-fusesoc-776-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-hermes-webui-330-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-mempalace-1004-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-mtplx-21-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-pdm-3759-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-qwenpaw-3278-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-reframe-3660-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-schemathesis-3778-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-toqito-1538-ext-pi-fable-medium-luna-max-scr-r1"
+  ],
+  "unresolved_ids": [
+    "scr-hermes-webui-1818-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-pygraphistry-1277-ext-pi-fable-medium-luna-max-scr-r1",
+    "scr-smolvm-172-ext-pi-fable-medium-luna-max-scr-r1"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
+  "per_task": {
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "scr-qwenpaw-3278-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_celestoai__smolvm-172": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "scr-smolvm-172-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "scr-dbt-databricks-1428-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1277": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "scr-pygraphistry-1277-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_mempalace__mempalace-1004": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "scr-mempalace-1004-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-1818": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "scr-hermes-webui-1818-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-330_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "scr-hermes-webui-330-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_olofk__fusesoc-776_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "scr-fusesoc-776-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_pdm-project__pdm-3759": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "scr-pdm-3759-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1124": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "scr-fromager-1124-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_reframe-hpc__reframe-3660_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "scr-reframe-3660-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3778": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "scr-schemathesis-3778-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_vprusso__toqito-1538": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "scr-toqito-1538-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    },
+    "instance_youssofal__mtplx-21": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "scr-mtplx-21-ext-pi-fable-medium-luna-max-scr-r1"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 14,
+    "runs": 14,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 11,
+    "resolved_rate_runs": {
+      "value": 0.7857,
+      "ci95": [
+        0.5241,
+        0.9243
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.7857,
+      "ci95": [
+        0.5241,
+        0.9243
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.6366,
+      "median_per_run": 0.7463,
+      "total": 8.91,
+      "runs_with_cost": 14,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 14
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 282.6,
+      "mean": 391
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "14 tasks (fewer than 20)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    },
+    {
+      "code": "posthoc",
+      "text": "on a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "swe-rebench-varying14",
+      "pair": "20261224_pi-plan-execute_claude-fable-5-2-medium_gpt-6-luna-max_screen-mix",
+      "pair_arm": "ext-pi-fable-medium-luna-max-scr",
+      "baseline_role": "planner",
+      "pair_ranked": false,
+      "pair_coverage": "14/14",
+      "wanted": "claude-fable-5-2 at medium, alone, in pi",
+      "baseline": null,
+      "reason": "no proper baseline: the planned reference base-pi-fable-medium-r2 has no matching runs in this suite",
+      "near_matches_not_used": [],
+      "notes": [],
+      "better_model": null
+    },
+    {
+      "suite": "swe-rebench-varying14",
+      "pair": "20261224_pi-plan-execute_claude-fable-5-2-medium_gpt-6-luna-max_screen-mix",
+      "pair_arm": "ext-pi-fable-medium-luna-max-scr",
+      "baseline_role": "executor",
+      "pair_ranked": false,
+      "pair_coverage": "14/14",
+      "wanted": "gpt-6-luna at max, alone, in pi",
+      "baseline": null,
+      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6-luna at max alone; matching runs of other plans, not used: 20261224_pi_gpt-6-luna-max_screen",
+      "near_matches_not_used": [],
+      "notes": [],
+      "better_model": null
+    }
+  ]
+}

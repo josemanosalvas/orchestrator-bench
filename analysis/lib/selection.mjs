@@ -273,6 +273,36 @@ export const PLANNED_RUNS = [
     fixedAt: '2026-12-24T16:54:04Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#astra-63-screen',
   },
+  // Three screens of December 24 with one rule: one run per task, the tasks Opus 5.6 alone fails most often first, and
+  // a stop once the verdict could no longer change. Three arms stopped before all 44 tasks.
+  {
+    id: 'swe-rebench-mix-screens',
+    screen: true,
+    series: 'mix',
+    suite: 'swe-rebench',
+    arms: [
+      'ext-pi-fable-medium-opus56-high-scr',
+      'ext-pi-fable-medium-sonnet56-medium-scr',
+      'ext-pi-fable-medium-luna-max-scr',
+      'ext-pi-astra63-high-opus56-high-scr',
+      'ext-pi-astra63-high-sonnet56-medium-scr',
+      'ext-pi-sol62-high-luna-max-scr',
+    ],
+    baselines: {
+      'claude-fable-5-2': 'base-pi-fable-medium-r2',
+      'claude-opus-5-6': 'base-pi-opus56-high',
+      'claude-sonnet-5-6': 'base-pi-sonnet56-medium',
+    },
+    trials: 1,
+    fixedAt: '2026-12-24T06:09:40Z',
+    armsFixedAt: {
+      'ext-pi-fable-medium-luna-max-scr': '2026-12-24T12:09:33Z',
+      'ext-pi-astra63-high-opus56-high-scr': '2026-12-24T12:09:33Z',
+      'ext-pi-astra63-high-sonnet56-medium-scr': '2026-12-24T12:09:33Z',
+      'ext-pi-sol62-high-luna-max-scr': '2026-12-24T12:10:34Z',
+    },
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#mix-screens',
+  },
   {
     id: 'swe-rebench-astra63-sol62',
     suite: 'swe-rebench',

@@ -88,7 +88,7 @@
     OB.harness,
     (e) => e.session?.kind,
     (e) => e.session?.user?.replace('-', ' '),
-    (e) => (e.screen ? '44-task suite' : e.pilot ? `${e.tasks}-task pilot` : null),
+    (e) => (e.series ? `${e.tasks}-task screen` : e.screen ? '44-task suite' : e.pilot ? `${e.tasks}-task pilot` : null),
     (e) => OB.fmt.day(e.date),
   ];
   /**

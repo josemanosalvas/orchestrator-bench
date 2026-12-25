@@ -261,22 +261,27 @@ test('only configurations that completed every task of their task set are ranked
     ],
   );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 25, 41]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 29, 44]);
   const pilot = reb.groups[0].partial.filter((e) => e.configuration.pilot);
-  assert.ok(reb.groups[0].partial.every((e) => isGrid(e.configuration.arm) || pilot.includes(e)));
+  // Three arms of the screens of December 24 stopped before all 44 tasks.
+  const stopped = reb.groups[0].partial.filter((e) => e.configuration.series === 'mix');
+  assert.deepEqual(stopped.map((e) => e.rows.length).sort(), [18, 29, 34]);
+  assert.ok(
+    reb.groups[0].partial.every((e) => isGrid(e.configuration.arm) || pilot.includes(e) || stopped.includes(e)),
+  );
   assert.ok(pilot.length === 6 && pilot.every((e) => e.rows.length === 12 && e.id.endsWith('_pilot')));
   assert.deepEqual(
     reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]),
     [
-      [1, 'ext-pi-fable-medium-sonnet-high'],
-      [2, 'base-pi-fable-medium'],
+      [1, 'ext-pi-fable-medium-luna-max-scr'],
+      [2, 'ext-pi-fable-medium-luna-max'],
     ],
   );
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
   assert.deepEqual(
     [sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length],
-    [17, 0, 71],
-    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, four more of the planned runs, 39 of the grid, four of them pooled with planned trials, 11 of the Astra screen and four of the Astra pilot',
+    [17, 0, 78],
+    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, five more of the planned runs, 39 of the grid, four of them pooled with planned trials, 11 of the Astra screen, four of the Astra pilot and six of the screens of December 24',
   );
   assert.ok(
     !sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'),
@@ -586,7 +591,7 @@ test('a pooled entry counts every run of its batches once, is dated by the last 
 test('a comparison with a pooled entry uses the runs of one batch, links to the entry and names the batch', () => {
   const uses = model.suites.flatMap((s) =>
     s.comparisons
-      .filter((c) => c.baseline_batch && !isGrid(c.pair_arm))
+      .filter((c) => c.baseline_batch && !isGrid(c.pair_arm) && !c.pair_arm.endsWith('-scr'))
       .map((c) => [
         s.suite.id,
         c.pair_arm,
@@ -596,6 +601,7 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
       ]),
   );
   assert.deepEqual(uses, [
+    ['swe-rebench', 'ext-pi-fable-medium-luna-max', 'base-pi-fable-medium-r2', 218, 0.6455],
     ['swe-rebench', 'ext-pi-fable-medium-sonnet-high', 'base-pi-fable-medium-r2', 218, 0.6455],
     ['swe-rebench', 'ext-pi-fable-medium-opus56-high', 'base-pi-fable-medium-r2', 218, 0.6455],
     ['swe-rebench', 'ext-pi-fable-medium-opus56-high', 'base-pi-opus56-high', 220, 0.6091],
@@ -626,6 +632,7 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
     ['swe-rebench-hard17', 'sc63-astra-sonnet', 'base-pi-sonnet56-medium', 85, 0.1412],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus56-high', 'base-pi-fable-medium-r2', 84, 0.2118],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus56-high', 'base-pi-opus56-high', 85, 0.1294],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-luna-max', 'base-pi-fable-medium-r2', 84, 0.2118],
     ['swe-rebench-hard17', 'sc63-fable-astra', 'base-pi-fable-medium-r2', 84, 0.2118],
     ['swe-rebench-hard17', 'ext-pi-opus56-high-haiku55-medium', 'base-pi-opus56-high', 85, 0.1294],
     ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-opus56-high-r2', 85, 0.1412],

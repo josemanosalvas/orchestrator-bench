@@ -208,6 +208,7 @@ test('only the complete 660 trials of #83 replace the three screen rows, without
 const inPromptStudy = (r) => /\/prompt-study\//.test(r.provenance.source);
 /** The attempts of the Astra pilot, made on December 11 and 12. */
 const inAstraPilot = (r) => /\/astra-pilot\//.test(r.provenance.source);
+const inMixScreens = (r) => /\/mix-screens\//.test(r.provenance.source);
 
 test('the post-hoc subset: Fable rows as in the report, the later runs of Opus and the pair, no Sonnet row', () => {
   const { suite, counted: all, outcomeDependent } = selectSuite('swe-rebench-hard17');
@@ -821,6 +822,7 @@ test('the 24 changing tasks are those whose outcome differed between the valid P
       r.void == null &&
       !inPromptStudy(r) && // published after the list was fixed, like the next
       !inAstraPilot(r) &&
+      !inMixScreens(r) &&
       programOf(r) === 'pi' &&
       Date.parse(r.started_at) < Date.parse(file.fixed_at) &&
       !running.includes(planOf(r.arm)?.id),

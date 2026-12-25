@@ -171,7 +171,8 @@ export function pairedDiff(pairs, label, { range = null } = {}) {
     b: mean(pairs.map((p) => p.b)),
     diff: mean(d),
     ci,
-    excludes_zero: ci ? ci[0] > 0 || ci[1] < 0 : null,
+    // Decided on the interval as published: an end that rounds to 0 does not exclude it.
+    excludes_zero: ci ? round(ci[0]) > 0 || round(ci[1]) < 0 : null,
     identical: d.every((x) => x === 0),
   };
 }

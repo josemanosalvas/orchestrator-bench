@@ -10,14 +10,14 @@ Pi + plan-execute extension (loop on) · [`astra63-opus`](../../../harness/swebe
 - Resolved: 10 of 12 runs, 83.3% [55.2, 95.3] (95% interval).
 - Mean cost per run: $1.011.
 - Time per run: median 171.2 s, mean 355.5 s.
-- Leaderboard: not ranked: it ran 12/44 tasks (task set A). Estimated on all 44: ≈64.4% [51.1, 78.6], about place 5 of the 25 ranked.
+- Leaderboard: not ranked: it ran 12/44 tasks (task set D). Estimated on all 44: ≈64.5% [51.1, 78.5], about place 8 of the 29 ranked.
 - Void runs left out: 1.
 - Infrastructure failures not retried under the same ID: 8.
 
 ## Limitations
 
 - No judge scores.
-- Ran 12/44 tasks: the rate on all 44 is estimated from the 25 ranked rows.
+- Ran 12/44 tasks: the rate on all 44 is estimated from the 29 ranked rows.
 
 ## Single-model comparisons
 

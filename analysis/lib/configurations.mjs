@@ -164,6 +164,7 @@ export function configurationOf({ key, arm, rows, defs, cfg, session = null, sui
     arm,
     defined_in: file,
     ...(planOf(arm)?.screen ? { screen: true } : {}),
+    ...(planOf(arm)?.series ? { series: planOf(arm).series } : {}),
     ...(planIn(suiteId, arm)?.pilot ? { pilot: true } : {}),
     scaffold,
     scaffold_display: SCAFFOLDS[scaffold],
@@ -225,6 +226,8 @@ export function configurationIdentity(c, { def, rows }) {
   return JSON.stringify({
     // Screen and pilot trials stand on their own, even where the same model ran before or after.
     screen: c.screen ?? false,
+    // A plan can name its series of screens, which then stand apart from other screens of the same models.
+    series: c.series ?? null,
     pilot: c.pilot ?? false,
     scaffold: c.scaffold,
     harness: c.harness,
@@ -290,7 +293,7 @@ export function configurationSlug(c) {
   const part = (r) => `${r.model.replace(/[^a-z0-9.]+/gi, '-')}${r.thinking ? `-${r.thinking}` : ''}`;
   const bits = [c.scaffold, part(c.planner)];
   if (c.executor) bits.push(part(c.executor));
-  if (c.screen) bits.push('screen');
+  if (c.screen) bits.push(c.series ? `screen-${c.series}` : 'screen');
   if (c.pilot) bits.push('pilot');
   if (c.review) bits.push(`review-${c.review}`);
   if (c.scout) bits.push(`scout-${part(c.scout)}`);
