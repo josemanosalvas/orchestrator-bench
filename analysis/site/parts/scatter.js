@@ -328,6 +328,11 @@
       k = (dot.r + 1) / far;
     return [[dot.cx + (to[0] - dot.cx) * k, dot.cy + (to[1] - dot.cy) * k], to];
   };
+  /** The point `far` pixels along a segment. */
+  const along = ([a, b], far) => {
+    const k = far / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1);
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  };
   const CORNERS = [
     [0, 0],
     [0.25, 0],
@@ -383,6 +388,8 @@
         if (leader && l.strong && l.path.some((p, i) => i && meet(leader[0], leader[1], l.path[i - 1], p)))
           cost += l.first ? 40 : 2.5;
         if (leader && l.strong && toSegment(...l.path.at(-1), ...leader) < 6) cost += 3;
+        // A leader that sets out along an interval would read as a longer one.
+        if (leader && l.bar && toSegment(...along(leader, 8), ...l.path) < 3) cost += 30;
         if (!hit(box, l.bounds)) continue;
         if (crossesPath(box, l.path)) cost += l.strong ? 3 : 1;
         if (l.strong && crossesPath({ x: x - 4, y: y - 1, w: w + 8, h: h + 2 }, l.head)) cost += 6;
@@ -462,7 +469,7 @@
     (p.leader && q.leader && meet(...p.leader, ...q.leader));
   /**
    * Places labels so that none covers another or a dot. `dots`: [{ cx, cy, r, weight, forms }], where weight is what
-   * leaving the label out costs, and a dot that has a `label` keeps it; `lines`: [{ path, head, strong }]. Returns a box or null for each dot. A label may push
+   * leaving the label out costs, and a dot that has a `label` keeps it; `lines`: [{ path, head, strong, first, bar }], where `bar` is an interval. Returns a box or null for each dot. A label may push
    * others out when the whole gets better, which is repeated until nothing improves.
    */
   OB.placeLabels = (dots, routes, plot) => {
@@ -520,13 +527,13 @@
 
   // ---------------------------------------------------------------- layout
 
-  const chartHeight = (width) => (width < 600 ? 372 : 452);
+  const chartHeight = (OB.scatterHeight = (width) => (width < 600 ? 372 : 452));
   const roughly = (text, kind) => text.length * (kind === 'note' ? 6.2 : 6.9);
   /**
    * Moves dots that would hide each other apart sideways until each shows: only where they coincide, and each as little
    * as the others allow. A crowd stands a little closer where that keeps every dot within 10px of its value.
    */
-  const spread = (dots, plot) => {
+  OB.scatterSpread = (dots, plot) => {
     const by = [...dots].sort((a, b) => a.cx - b.cx || a.cy - b.cy),
       back = [...by].reverse();
     const settle = (apart) => {
@@ -570,7 +577,7 @@
       x = OB.log(domain, [plot.left, plot.right]);
     const linked = new Set(panel.links.filter((l) => l.strong).flatMap((l) => [l.from, l.to]));
     const dots = panel.points.map((p) => ({ ...p, cx: x(p.x), cy: y(p.y), r: (p.pair ? 7 : 5) * size(p.primary) }));
-    spread(dots, plot);
+    OB.scatterSpread(dots, plot);
     const at = new Map(dots.map((d) => [d.key, d]));
     const lines = panel.links.map((l) => {
       const from = at.get(l.from),
@@ -656,7 +663,7 @@
   let root;
   let pen;
   /** Text widths as the browser will draw them; the fonts here are those of scatter.css. */
-  const measure = (text, kind) => {
+  const measure = (OB.scatterMeasure = (text, kind) => {
     pen ??= document.createElement('canvas').getContext('2d');
     const css = getComputedStyle(document.documentElement);
     pen.font =
@@ -664,7 +671,7 @@
         ? `400 10.5px ${css.getPropertyValue('--mono')}`
         : `${kind === 'name' ? 500 : 400} 12px ${css.getPropertyValue('--sans')}`;
     return pen.measureText(text).width;
-  };
+  });
   const n = (v) => Number(v.toFixed(2));
   const moneyTick = (v) => `$${v}`;
   // As many decimals as the step between ticks needs, the same for every tick.
@@ -676,7 +683,7 @@
   };
 
   /** A point's Target. Partial coverage is smaller and paler. An assumed price breaks the outline. Without providers it takes the colour around it. */
-  const shape = (cx, cy, { pair, primary, assumed, provider, dot }) => {
+  const shape = (OB.scatterShape = (cx, cy, { pair, primary, assumed, provider, dot }) => {
     const cls = (name, id, broken) => [name, id && `p-${id}`, broken && 'assumed'].filter(Boolean).join(' '),
       k = PX * size(primary);
     return [
@@ -691,9 +698,9 @@
         : null,
       s('circle', { class: cls('sc-core', dot, assumed && !pair), cx, cy, r: n(core({ pair, primary })) }),
     ];
-  };
+  });
   const at = ([x, y]) => `${n(x)} ${n(y)}`;
-  const label = (d, attrs) =>
+  const label = (OB.scatterText = (d, attrs) =>
     s(
       'g',
       attrs,
@@ -719,7 +726,7 @@
           });
         });
       }),
-    );
+    ));
   /** The line from the single model to the pair: it gains strength towards the pair and ends in a small arrowhead. */
   const link = (l, id) => {
     const start = l.path[0],
@@ -748,10 +755,8 @@
     );
   };
 
-  /** One tab stop per chart; the arrow keys move over its points. */
-  const arrows = (svg, panel) => {
-    const marks = new Map([...svg.querySelectorAll('.sc-dot')].map((m) => [m.dataset.cfg, m])),
-      list = OB.scatterTour(panel).map((key) => marks.get(key));
+  /** One tab stop per chart; the arrow keys move over `list`, its points in order. */
+  const arrows = (OB.scatterArrows = (svg, list) => {
     let at = null;
     const rest = (m) => {
       at?.setAttribute('tabindex', '-1');
@@ -772,7 +777,7 @@
       list[Math.max(0, Math.min(list.length - 1, step))].focus();
     });
     rest(list[0]);
-  };
+  });
 
   const chart = (panel, suite, width, left) => {
     const lay = OB.scatterLayout(panel, width, measure, left),
@@ -873,10 +878,15 @@
           ),
       ),
     );
-    arrows(svg, panel);
+    const marks = new Map([...svg.querySelectorAll('.sc-dot')].map((m) => [m.dataset.cfg, m]));
+    arrows(
+      svg,
+      OB.scatterTour(panel).map((key) => marks.get(key)),
+    );
     return svg;
   };
-  const legend = (points, left) => {
+  /** What the colours and shapes of these points mean. `more` are further items for the shapes. */
+  const legend = (OB.scatterLegend = (points, left, more = []) => {
     const key = (point, ...text) =>
       h(
         'li',
@@ -919,9 +929,10 @@
         points.some((p) => p.assumed)
           ? key({ pair: points.every((p) => !p.assumed || p.pair), primary: true, assumed: true }, 'Assumed price')
           : null,
+        more,
       ),
     );
-  };
+  });
 
   // Reserve the exact plot heights so a jump to a later section stays put.
   // Keep only the latest layout request while the plot is off screen.
