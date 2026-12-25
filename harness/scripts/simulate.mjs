@@ -7,10 +7,16 @@ import { applySolution } from '../lib/simulate.mjs';
 import { gradeRun } from '../lib/grade.mjs';
 import { loadFixture } from '../lib/fixtures.mjs';
 import { runPaths } from '../lib/paths.mjs';
-import { parseArgs } from '../lib/util.mjs';
+import { scriptArgs } from '../lib/util.mjs';
 import { rmSync } from 'node:fs';
 
-const a = parseArgs(process.argv.slice(2), { keep: 'bool', summary: 'bool' });
+const a = scriptArgs(process.argv.slice(2), {
+  keep: 'bool',
+  summary: 'bool',
+  fixture: 'value',
+  solution: 'value',
+  'run-id': 'value',
+});
 if (!a.fixture || !a.solution) {
   console.error('usage: simulate.mjs --fixture <id> --solution <name> [--run-id <id>] [--keep] [--summary]');
   process.exit(64);

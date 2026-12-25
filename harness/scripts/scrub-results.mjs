@@ -19,7 +19,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { findLeaks, privateNames } from '../lib/leaks.mjs';
-import { parseArgs, parseJsonl } from '../lib/util.mjs';
+import { parseJsonl, scriptArgs } from '../lib/util.mjs';
 
 /** Fields removed from every record, as key paths. */
 export const DROP = [['runner', 'thread']];
@@ -61,7 +61,7 @@ export function scrubJsonl(input, opts = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const a = parseArgs(process.argv.slice(2));
+  const a = scriptArgs(process.argv.slice(2), { out: 'value' });
   if (!a._[0] || !a.out) {
     console.error('usage: scrub-results.mjs <results.jsonl> --out <published.jsonl>');
     process.exit(64);

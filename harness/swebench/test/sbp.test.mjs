@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -26,7 +35,7 @@ import {
 import { graderDidNotRun, replayPatch, testSummary } from '../replay.mjs';
 import { recordVersions, repoVersion, runVersions } from '../versions.mjs';
 import { EXTENSION_DIR_ENV, ExtensionNotFound } from '../../lib/extension.mjs';
-import { readJsonl } from '../../lib/util.mjs';
+import { parseArgs, readJsonl } from '../../lib/util.mjs';
 import { git, inTempDir, put } from '../../test/helpers.mjs';
 
 test('taskPrompt: swaps the container location for the project directory and adds the sbx note', () => {
@@ -807,6 +816,32 @@ test('gate: repeated --task checks every task, and a grading container that does
     assert.equal(repeat.status, 64);
     assert.match(repeat.stderr, /prepare: --task given more than once/);
     assert.equal(run(['gate', '--task', 'instance_a__a-1', '--run-id', 'a', '--run-id', 'b']).status, 64);
+    const typo = run(['gate', '--task', 'instance_b__b-2', '--timout', '60']);
+    assert.deepEqual([typo.status, typo.stderr], [64, 'unknown option --timout\n']);
+  }));
+
+test('parseArgs: an option the command does not name and a value for a bool option are errors', () => {
+  const spec = { force: 'bool', out: 'value', task: 'list' };
+  assert.deepEqual(parseArgs(['x', '--force', '--out=a', '--task', 'b', '--task', 'c'], spec), {
+    _: ['x'],
+    force: true,
+    out: 'a',
+    task: ['b', 'c'],
+  });
+  assert.throws(() => parseArgs(['--ouput', 'a'], spec), /unknown option --ouput/);
+  assert.throws(() => parseArgs(['--force=false'], spec), /--force takes no value/);
+});
+
+test('collect-t3: a run whose arm is not in the arms config is refused', () =>
+  inTempDir((home) => {
+    put(home, { 'manifests/r.json': JSON.stringify({ runId: 'r', arm: 'gone', task: 'instance_a__a-1' }) });
+    const sbp = fileURLToPath(new URL('../sbp.mjs', import.meta.url));
+    const r = spawnSync(process.execPath, [sbp, 'collect-t3', '--run-id', 'r', '--thread', 't'], {
+      encoding: 'utf8',
+      env: { ...process.env, PLAN_EXECUTE_EVALS_HOME: home },
+    });
+    assert.equal(r.status, 3, r.stderr);
+    assert.match(r.stderr, /arm gone is not in the arms config/);
   }));
 
 test('rerule: repeated --run-id handles every run named', () =>
@@ -850,6 +885,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   out({ type: 'response', id: r.id, success: true, data: {} });
   if (r.message === '/plan-execute on') return;
   if (process.env.FAKE_PI_KILLED) return process.kill(process.pid, 'SIGKILL');
+  appendFileSync(telemetry, JSON.stringify({ type: 'assistant_message', enabled: false, provider: 'anthropic', model: 'claude-opus-5-6', usage: { input: 10, output: 1000, cacheRead: 0, cacheWrite: 0 } }) + '\\n');
   if (!process.env.FAKE_PI_HANG) setTimeout(() => { appendFileSync(telemetry, JSON.stringify({ type: 'workflow_done', reason: 'completed' }) + '\\n'); out({ type: 'agent_settled' }); }, 20);
 });
 `;
@@ -979,6 +1015,8 @@ test('run-pi: a grade that ran is appended and the workspace is removed; the rec
       const [record] = readJsonl(cell.out, { strict: true });
       assert.equal(record.benchmark.name, BENCHMARK_NAMES[source]);
       assert.equal(record.replay.reward, 0, 'an empty patch');
+      assert.ok(record.usage.cost_usd_est > 0);
+      assert.equal(record.runner.loop.segments[0].cost_usd_est, record.usage.cost_usd_est, 'one price table');
       assert.equal(
         record.base_dirty,
         false,
@@ -1409,6 +1447,7 @@ test('sbp-session: unreadable files are freed after a finished turn without stop
         join(cell.taskDir, 'session.json'),
         JSON.stringify({ kind: 'vague', turns: [{ id: 't1', text: 'Fix it.' }] }),
       );
+      put(cell.home, { 'results/sess-r1/turns/02-nudge-1/model.patch': 'of an earlier attempt' });
       const r = cell.run(
         [
           'run',
@@ -1436,6 +1475,8 @@ test('sbp-session: unreadable files are freed after a finished turn without stop
         record.turns.map((t) => [t.exit, t.patch.files]),
         [[hang ? 'timeout' : 'done', 1]],
       );
+      assert.equal(record.runner.loop.segments[0].cost_usd_est, record.usage.cost_usd_est);
+      assert.deepEqual(readdirSync(join(cell.home, 'results', 'sess-r1', 'turns')), ['01-t1']);
       const calls = cell.calls();
       assert.equal(
         calls.some((c) => c.startsWith('restart ')),

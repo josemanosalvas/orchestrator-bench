@@ -54,11 +54,25 @@ test('codex: per-response usage records, cached is a subset of input', () => {
   );
   const ev = r.events.map((e) => [e.kind, e.tool, e.class]);
   assert.deepEqual(ev, [
-    ['tool_call', 'exec', 'exec'],
     ['tool_call', 'command', 'read'],
     ['tool_call', 'exec', 'edit'],
     ['final', null, null],
   ]);
+  // The same log cut off during one more command: the last message was not the end.
+  const more = JSON.stringify({
+    timestamp: '2026-01-10T11:00:08.000Z',
+    type: 'response_item',
+    payload: { type: 'custom_tool_call', name: 'exec', input: 'await tools.exec_command({cmd:"npm test"})' },
+  });
+  const cut = normaliseCodex(`${sample('codex-rollout.jsonl').trim()}\n${more}\n`, ctx);
+  assert.deepEqual(
+    cut.events.map((e) => [e.kind, e.class]),
+    [
+      ['tool_call', 'read'],
+      ['tool_call', 'edit'],
+      ['tool_call', 'exec'],
+    ],
+  );
 });
 
 test('codex legacy: falls back to token_count, deduping repeated totals', () => {
@@ -101,6 +115,9 @@ test('antigravity: uncached input, no cache-write or reasoning counters, phases 
       ['final', 'planner', null, false],
     ],
   );
+  const plain = JSON.stringify({ source: 'MODEL', model: 'gemini-4-neon-high', input_tokens: 1, output_tokens: 1 });
+  assert.equal(normaliseAntigravity(plain, { ...ctx, phase: 'executor' }).usage[0].phase, 'executor');
+  assert.equal(normaliseAntigravity(plain, ctx).usage[0].phase, 'solo');
 });
 
 test('antigravity: JSON-encoded string arguments are decoded before path and command checks', () => {

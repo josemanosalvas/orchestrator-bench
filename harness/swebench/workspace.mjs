@@ -205,8 +205,8 @@ export function setupTask({ task, runId, arm = null, force = false, env = proces
     if (!force) throw new Error(`run ${runId} already exists at ${p.runDir} (use --force to recreate)`);
     teardownTask({ manifest: { runKey: p.key, runDir: p.runDir, toolDir: p.toolDir } });
   }
-  // An earlier attempt's inputs do not belong to the new workspace.
-  rmSync(join(p.outDir, GRADE_INPUTS), { force: true });
+  // An earlier attempt's inputs and turn patches do not belong to the new workspace.
+  for (const f of [GRADE_INPUTS, 'turns']) rmSync(join(p.outDir, f), { recursive: true, force: true });
   if (docker(['image', 'inspect', task.image], { allowFail: true }).code !== 0) docker(['pull', '-q', task.image]);
   // An opaque local tag: nothing the agent can list names the benchmark or the task.
   docker(['tag', task.image, localImage(p.key)]);

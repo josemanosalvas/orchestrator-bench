@@ -14,26 +14,38 @@
 //        final message, times, usage and events, grade, archive, append one record;
 //        --from-archive first unpacks the run's archive (regrade an archived cell
 //        with the current graders, from the same native logs)
-//   node harness/scripts/t3-cell.mjs probe --thread <child thread id> [--label <name>] [--out results.jsonl]
-//        usage-only record for a non-benchmark child (smoke test)
+//   node harness/scripts/t3-cell.mjs probe --thread <child thread id> [--label <name>] [--out <file>]
+//        prints a usage-only record for a non-benchmark child (smoke test); --out also appends it to a file
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { loadArms } from '../lib/arms.mjs';
+import { ARMS_FILE_ENV, loadArms } from '../lib/arms.mjs';
 import { archiveRun } from '../lib/archive.mjs';
 import { gradeRun } from '../lib/grade.mjs';
 import { EVALS_ROOT, evalsHome, runPaths } from '../lib/paths.mjs';
 import { cellState, checkCallerCwd, delegateArgs, skillPreflight, withState } from '../lib/t3-cell.mjs';
-import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
+import { NotCollected, collectT3Cell } from '../lib/t3-collect.mjs';
 import { collectThread } from '../lib/telemetry/collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
 import { aggregate, availability, hashId } from '../lib/telemetry/schema.mjs';
 import { loadPrices, withCosts } from '../lib/telemetry/cost.mjs';
-import { cleanEnv, parseArgs } from '../lib/util.mjs';
+import { cleanEnv, scriptArgs } from '../lib/util.mjs';
 import { runVersions } from '../swebench/versions.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
-const a = parseArgs(rest, { keep: 'bool', force: 'bool', 'from-archive': 'bool' });
+const a = scriptArgs(rest, {
+  keep: 'bool',
+  force: 'bool',
+  'from-archive': 'bool',
+  arm: 'value',
+  fixture: 'value',
+  'run-id': 'value',
+  thread: 'value',
+  out: 'value',
+  rep: 'value',
+  'skill-version': 'value',
+  label: 'value',
+});
 const cfg = loadArms();
 const roots = defaultRoots();
 const fail = (msg, code = 64) => {
@@ -106,18 +118,26 @@ if (cmd === 'collect') {
       'usage: t3-cell.mjs collect --run-id <id> --thread <child thread id> [--out results.jsonl] [--keep] [--force]',
     );
   const p = runPaths(a['run-id']);
+  // Until the run is graded, a failure removes what was unpacked: the archive still holds it.
+  let unpacked = false;
+  process.on('exit', () => {
+    if (unpacked) for (const d of [p.runDir, p.toolDir]) rmSync(d, { recursive: true, force: true });
+  });
   if (a['from-archive']) {
     if (existsSync(p.runDir)) fail(`run dir already present: ${p.runDir}`, 3);
     const x = spawnSync('tar', ['xzf', p.archive, '-C', p.home], { encoding: 'utf8' });
     if (x.status !== 0) fail(`cannot unpack ${p.archive}: ${x.stderr.trim()}`, 3);
+    unpacked = true;
   }
   const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
   const arm = manifest.arm;
+  const armDef = cfg.arms.find((x) => x.id === arm);
+  if (!armDef) fail(`${a['run-id']}: arm ${arm} is not in the arms config (set ${ARMS_FILE_ENV} as the run did)`, 3);
   let collected;
   try {
-    collected = collectT3Cell({ threadId: a.thread, roots, manifest, outDir: p.outDir, force: a.force });
+    collected = collectT3Cell({ threadId: a.thread, roots, manifest, armDef, outDir: p.outDir, force: a.force });
   } catch (e) {
-    if (e instanceof NotSettled) fail(e.message, 2);
+    if (e instanceof NotCollected) fail(e.message, e.exitCode);
     throw e;
   }
   const { state, finalText, usage, events, runner } = collected;
@@ -128,9 +148,11 @@ if (cmd === 'collect') {
     events,
     usage,
     arm,
+    armDef,
     rep: a.rep ? Number(a.rep) : 1,
     timing: { started_at: state.started_at, ended_at: state.ended_at },
   });
+  unpacked = false;
   record.runner = runner;
   if (a['skill-version'] != null) record.skill_version = Number(a['skill-version']);
   // The versions as they are now: a regrade from the archive ran on older ones, so it states none.
@@ -154,7 +176,7 @@ if (cmd === 'collect') {
 }
 
 if (cmd === 'probe') {
-  if (!a.thread) fail('usage: t3-cell.mjs probe --thread <child thread id> [--label name] [--out results.jsonl]');
+  if (!a.thread) fail('usage: t3-cell.mjs probe --thread <child thread id> [--label name] [--out file]');
   const state = withState(roots.t3State, (db) => cellState(db, a.thread));
   const { nodes, usage, events } = collectThread({
     threadId: a.thread,
@@ -179,8 +201,10 @@ if (cmd === 'probe') {
     events: events.length,
     usage: usageSummary(usage),
   };
-  const out = resolve(a.out ?? join(evalsHome(), 'results.jsonl'));
-  appendFileSync(out, JSON.stringify(rec) + '\n');
+  if (a.out) {
+    mkdirSync(dirname(resolve(a.out)), { recursive: true });
+    appendFileSync(a.out, JSON.stringify(rec) + '\n');
+  }
   console.log(JSON.stringify(rec, null, 2));
   process.exit(0);
 }

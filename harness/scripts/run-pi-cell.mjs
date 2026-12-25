@@ -23,9 +23,21 @@ import { NotRunnable, piPromptTexts, preparePiAgent, requireSearchTools, runPiSe
 import { piVariant } from '../lib/pi-runner.mjs';
 import { cutOffReason } from '../lib/rules.mjs';
 import { runVersions } from '../swebench/versions.mjs';
-import { cleanEnv, parseArgs } from '../lib/util.mjs';
+import { cleanEnv, scriptArgs } from '../lib/util.mjs';
 
-const a = parseArgs(process.argv.slice(2), { keep: 'bool', force: 'bool' });
+const a = scriptArgs(process.argv.slice(2), {
+  keep: 'bool',
+  force: 'bool',
+  arm: 'value',
+  fixture: 'value',
+  'run-id': 'value',
+  'arms-file': 'value',
+  out: 'value',
+  timeout: 'value',
+  rep: 'value',
+  pi: 'value',
+  faux: 'value',
+});
 if (!a.arm || !a.fixture || !a['run-id']) {
   console.error(
     'usage: run-pi-cell.mjs --arm <pi arm> --fixture <id> --run-id <id> [--arms-file arms.json] [--out results.jsonl] [--timeout sec] [--faux script.json] [--keep] [--force]',

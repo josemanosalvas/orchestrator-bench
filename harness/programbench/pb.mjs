@@ -31,9 +31,11 @@ import { composeMessage, loadArms, suiteArmsFile } from '../lib/arms.mjs';
 import { evalsHome, runPaths } from '../lib/paths.mjs';
 import { NotRunnable, preparePiAgent, preparePiRun, runPiSession } from '../lib/pi-cell.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
+import { loadPrices } from '../lib/telemetry/cost.mjs';
 import { pathOptsFor } from '../lib/telemetry/internals.mjs';
 import { normalisePiSession, piEndedOn } from '../lib/telemetry/pi.mjs';
-import { parseArgs, readJsonl } from '../lib/util.mjs';
+import { readJsonl, scriptArgs } from '../lib/util.mjs';
+import { SBP_PRICES } from '../swebench/record.mjs';
 import { runVersions } from '../swebench/versions.mjs';
 import { defaultEvalCpus, gradeSubmission, graderSpec } from './grade.mjs';
 import { voidReason } from './conduct.mjs';
@@ -54,7 +56,26 @@ import { IMAGE_TAG, benchRoot, commitOf, loadBaseline, loadTask, promptRoot, tas
 import { packSubmission, setupTask, teardownTask } from './workspace.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
-const a = parseArgs(rest, { keep: 'bool', force: 'bool' });
+const a = scriptArgs(rest, {
+  keep: 'bool',
+  force: 'bool',
+  arm: 'value',
+  task: 'value',
+  'run-id': 'value',
+  rep: 'value',
+  faux: 'value',
+  'faux-scout': 'value',
+  timeout: 'value',
+  cpus: 'value',
+  'memory-gb': 'value',
+  'eval-cpus': 'value',
+  out: 'value',
+  pi: 'value',
+  uvx: 'value',
+  'arms-file': 'value',
+  submission: 'value',
+  dir: 'value',
+});
 const fail = (msg, code = 64) => {
   console.error(msg);
   process.exit(code);
@@ -107,6 +128,7 @@ async function runScout({ arm, scout, agent, manifest, outDir, faux, pi }) {
     faux,
     pi,
     timeoutSec: scout.timeoutSec,
+    prices: loadPrices(SBP_PRICES),
     log,
   });
   const { check, added } = checkWorkspace(before, manifest.runDir);
@@ -241,6 +263,7 @@ if (cmd === 'run-pi') {
     pi,
     timeoutSec: Number(a.timeout ?? baseline.wallTimeSec),
     promptTexts,
+    prices: loadPrices(SBP_PRICES),
     log,
   });
   const variant = piVariant({
