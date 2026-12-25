@@ -3889,7 +3889,7 @@ body:has(.hh[open]){overflow:hidden}
       gap = 40,
       left = total < 700 ? 44 : 58;
     const width = Math.floor((total - gap * (across - 1)) / across);
-    const slots = panels.map(() => h('div', { style: { height: `${chartHeight(width)}px` } }));
+    const slots = panels.map((p) => h('div', { style: { height: `${chartHeight(width, p.points)}px` } }));
     const plots = h(
       'div',
       { class: 'sc-panels', style: { '--n': across } },
