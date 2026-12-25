@@ -2,10 +2,36 @@
 
 ## Adding a configuration
 
-1. Open a "new configuration" issue before the first run. List the software that runs the models (the scaffold), model IDs, thinking levels, suites and planned trials. Agree with the maintainer on how to share results.
-2. For SWE-rebench, register the public plan in `PLANNED_RUNS` in [selection.mjs](../../analysis/lib/selection.mjs). Otherwise [only the first attempt per task counts](../../records/SELECTION.md).
-3. Define the configuration and its baselines. [Run](quickstart.md) every task from clean harness and extension checkouts. Aim for five trials per task.
+1. Open a "new configuration" issue before the first run. List the software that runs the models (the scaffold), model IDs, thinking levels and suites. Agree with the maintainer on how to share results.
+2. Define the configuration and its baselines. [Run](quickstart.md) from clean harness and extension checkouts.
+3. On SWE-rebench, [screen](#screen-first) the configuration. If the screen says go on, run the [ranked entry](#ranked-entry).
 4. Once the maintainer publishes the records, [rebuild the leaderboard](../../analysis/README.md) and run `npm test`.
+
+## Screen first
+
+The screen is 68 runs: every one of the [44 tasks](../../tasks/sets/swe-rebench.json) once, and the [24 whose outcome changes](../../tasks/sets/swe-rebench-changing24.json) a second time. Post it in the issue before the first run.
+
+Compare a pair with its better model, the one with the higher solve rate on the [leaderboard](../leaderboard.md), using that model's published runs:
+
+```sh
+npm run screen -- --a arm=<screen arm> --b arm=<baseline arm> <screen results.jsonl> records/swe-rebench/results.jsonl
+```
+
+| Tasks solved, against the better model | Verdict |
+|---|---|
+| More than 2.5 points above | Go on |
+| More than 2.5 points below | Abandon |
+| In between | Go on if at least 10% cheaper per run, otherwise abandon |
+
+If only one of the pair's models has published runs, screen against that one. If the pair goes on, run the other model alone as a ranked entry and apply the rule again against it.
+
+The screen tells a gap of 10 points from none. It misjudges about one gap of 5 points in ten. Share every screen, abandoned or not. The maintainer publishes it as a dated [report](../README.md#studies), outside the leaderboard.
+
+## Ranked entry
+
+A ranked entry is 92 new runs under a new arm name: three on each of the 24 changing tasks and one on each of the other 20. Screen runs never count toward it.
+
+Post the plan in the issue before the first run and register it in `PLANNED_RUNS` in [selection.mjs](../../analysis/lib/selection.mjs) with `...RANKED_ENTRY`. Otherwise [only the first attempt per task counts](../../records/SELECTION.md). Plans posted before December 25, 2026 keep their five trials.
 
 ## How an arm is defined
 

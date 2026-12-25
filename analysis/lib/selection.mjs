@@ -101,7 +101,15 @@ export const HARD51_MIX = {
  * it was chosen). A row is planned when its configuration is one of `arms`, its
  * rep is at most `trials`, and it started after `fixedAt`, the time the plan was
  * posted. An arm added to a plan later has its own time in `armsFixedAt`. Rows of these arms outside that are counted by the suite's usual rule.
+ * A plan can repeat only some tasks (`repeats: { tasksFile, otherTrials }`): `trials` then holds for the tasks of that
+ * file and `otherTrials` for the rest, as in the ranked entry of docs/guides/configurations.md (`RANKED_ENTRY`).
  */
+export const CHANGING24_FILE = 'tasks/sets/swe-rebench-changing24.json';
+/** The trials of a ranked entry: 3 on the 24 tasks whose outcome changes, 1 on the other 20. Spread into its plan. */
+export const RANKED_ENTRY = Object.freeze({
+  trials: 3,
+  repeats: Object.freeze({ tasksFile: CHANGING24_FILE, otherTrials: 1 }),
+});
 export const PLANNED_RUNS = [
   {
     id: 'swe-rebench-r2',
@@ -232,6 +240,14 @@ export const PLANNED_RUNS = [
 export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;
 /** The time from which an arm's runs count under its plan: the plan's, or the arm's own if it joined the plan later. */
 export const fixedAtOf = (plan, arm) => plan.armsFixedAt?.[arm] ?? plan.fixedAt;
+const repeated = new Map();
+/** The trials a plan gives a task: `trials`, or `repeats.otherTrials` on a task outside the file the plan repeats. */
+export function plannedTrials(plan, task) {
+  if (!plan.repeats) return plan.trials;
+  const rel = plan.repeats.tasksFile;
+  if (!repeated.has(rel)) repeated.set(rel, new Set(JSON.parse(readFileSync(join(BENCH_ROOT, rel), 'utf8')).tasks));
+  return repeated.get(rel).has(task) ? plan.trials : plan.repeats.otherTrials;
+}
 /** Whether a row is a planned trial of a planned run of this suite. */
 export function isPlanned(suite, r) {
   const arm = configKeyOf(r);
@@ -241,7 +257,7 @@ export function isPlanned(suite, r) {
     p.suite === suite.id &&
     Number.isInteger(r.rep) &&
     r.rep >= 1 &&
-    r.rep <= p.trials &&
+    r.rep <= plannedTrials(p, taskOf(r)) &&
     Date.parse(r.started_at) > Date.parse(fixedAtOf(p, arm)),
   );
 }

@@ -68,6 +68,14 @@ Each task weighs the same: its attempts are averaged first, so a task with more 
 
 On a results file it applies rules 1 and 2 of [selection](../records/SELECTION.md#rules-shared-by-every-table) and not rule 4, so pick trials with a filter such as `rep=1`.
 
+## Screen a configuration
+
+```sh
+npm run screen -- --a arm=<screen arm> --b arm=base-pi-opus56-high <screen results.jsonl> records/swe-rebench/results.jsonl
+```
+
+The [command](scripts/screen.mjs) prints the same figures and the verdict of the [entry screen](../docs/guides/configurations.md#screen-first). It refuses runs that are not the screen's 68.
+
 ## Planner prompt study
 
 ```sh
