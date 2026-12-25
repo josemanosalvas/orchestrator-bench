@@ -48,7 +48,7 @@ An arm is a named configuration. Runners load [shared settings](../../harness/co
 | `prompt_version`, `skill_version` | Prompt or skill revision |
 | `extension` | Pi prompt paths, `bashGuard` (`allowlist` or `off`) and `review`: `never`, `stuck` (when the executor hands back; the default) or `final` (then and once more at the end). `review` needs an extension checkout that has the setting. |
 | `scout` | ProgramBench model that probes the reference first |
-| `baseline` | Optional comparison arm ID. The leaderboard matches baselines independently. |
+| `baseline` | Fixture arms only: the arm the fixture report compares it with. The leaderboard finds baselines itself. |
 
 Run each member of a pair alone in the same suite at the same thinking level. For Pi, set `protocol` to `false` as in `base-pi-sonnet`.
 

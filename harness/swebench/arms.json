@@ -1,12 +1,11 @@
 {
-  "note": "Planner/executor pairs (ext-pi with other models) and single-model baselines (base-pi with other models). Thinking keys override the shared levels. Antigravity arms with a pinned thinking level (targets under t3). Run with sbp.mjs, which loads this file.",
+  "note": "Planner/executor pairs (ext-pi with other models) and single-model baselines (base-pi with other models). Thinking keys override the shared levels. Antigravity arms with a pinned thinking level (targets under t3). Run with sbp.mjs, which loads this file. Arms ending in -g belong to the reasoning-effort grid of issue #34 (plan swe-rebench-opus56-grid in analysis/lib/selection.mjs): the suffix keeps their rows apart, and the pairs ran prompt version 3 with extension c8260c5.",
   "arms": [
     {
       "id": "ext-pi-sol-opus",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "openai-codex",
         "id": "gpt-6.2-sol"
@@ -19,17 +18,13 @@
         "type": "command",
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
-      },
-      "telemetry": [
-        "pi"
-      ]
+      }
     },
     {
       "id": "ext-pi-opus-sol",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
@@ -42,17 +37,13 @@
         "type": "command",
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
-      },
-      "telemetry": [
-        "pi"
-      ]
+      }
     },
     {
       "id": "ext-pi-opus-haiku-max",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
@@ -66,9 +57,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "executorThinking": "max"
     },
     {
@@ -76,7 +64,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
@@ -90,9 +77,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "executorThinking": "max"
     },
     {
@@ -100,7 +84,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "openai-codex",
         "id": "gpt-6.2-sol"
@@ -114,9 +97,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "executorThinking": "max"
     },
     {
@@ -124,7 +104,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "openai-codex",
         "id": "gpt-6.2-sol"
@@ -138,25 +117,18 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "executorThinking": "max"
     },
     {
       "id": "base-pi-haiku-max",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-haiku-5-5"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with haiku as the only model, at max reasoning.",
       "plannerThinking": "max"
     },
@@ -164,16 +136,12 @@
       "id": "base-pi-luna-max",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "openai-codex",
         "id": "gpt-6-luna"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with luna as the only model, at max reasoning.",
       "plannerThinking": "max"
     },
@@ -181,16 +149,12 @@
       "id": "base-pi-sonnet",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-sonnet-5-5"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with sonnet as the only model, at the thinking level it has as ext-pi executor.",
       "plannerThinking": "medium"
     },
@@ -198,16 +162,12 @@
       "id": "base-pi-sol",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "openai-codex",
         "id": "gpt-6.2-sol"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with sol as the only model, at the planner thinking level (high)."
     },
     {
@@ -215,7 +175,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
@@ -229,9 +188,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "executorThinking": "max"
     },
     {
@@ -239,7 +195,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
@@ -253,43 +208,19 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
       "executorThinking": "max"
-    },
-    {
-      "id": "base-pi-sonnet-max",
-      "harness": "pi",
-      "protocol": false,
-      "baseline": null,
-      "planner": {
-        "provider": "anthropic",
-        "id": "claude-sonnet-5-5"
-      },
-      "executor": null,
-      "activation": null,
-      "telemetry": [
-        "pi"
-      ],
-      "setup": "base-pi with sonnet as the only model, at max reasoning.",
-      "plannerThinking": "max"
     },
     {
       "id": "base-pi-opus-medium",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with opus as the only model, at medium reasoning.",
       "plannerThinking": "medium"
     },
@@ -298,7 +229,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
@@ -312,9 +242,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "executorThinking": "high"
     },
     {
@@ -322,7 +249,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
@@ -336,9 +262,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
       "executorThinking": "high"
     },
@@ -346,16 +269,12 @@
       "id": "base-pi-sonnet-high",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-sonnet-5-5"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with sonnet as the only model, at high reasoning.",
       "plannerThinking": "high"
     },
@@ -364,7 +283,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
@@ -378,9 +296,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "executorThinking": "xhigh"
     },
     {
@@ -388,7 +303,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
@@ -402,9 +316,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
       "executorThinking": "xhigh"
     },
@@ -412,16 +323,12 @@
       "id": "base-pi-sonnet-xhigh",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-sonnet-5-5"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with sonnet as the only model, at xhigh reasoning.",
       "plannerThinking": "xhigh"
     },
@@ -430,7 +337,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-sonnet-5-5"
@@ -444,9 +350,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "executorThinking": "max"
     },
@@ -455,7 +358,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
@@ -469,9 +371,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
       "executorThinking": "max"
     },
@@ -480,7 +379,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
@@ -494,9 +392,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
       "executorThinking": "high"
     },
@@ -505,7 +400,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "openai-codex",
         "id": "gpt-6.2-sol"
@@ -519,9 +413,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "executorThinking": "high"
     },
@@ -530,7 +421,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "openai-codex",
         "id": "gpt-6.1-terra"
@@ -544,9 +434,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "executorThinking": "max"
     },
@@ -554,16 +441,12 @@
       "id": "base-pi-terra",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "openai-codex",
         "id": "gpt-6.1-terra"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with terra as the only model, at high reasoning.",
       "plannerThinking": "high"
     },
@@ -572,7 +455,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-fable-5-2"
@@ -586,9 +468,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "executorThinking": "high",
       "plannerThinking": "medium"
     },
@@ -597,7 +476,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-fable-5-2"
@@ -611,9 +489,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "executorThinking": "high",
       "plannerThinking": "medium"
     },
@@ -621,16 +496,12 @@
       "id": "base-pi-fable-medium",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-fable-5-2"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with fable as the only model, at medium reasoning.",
       "plannerThinking": "medium"
     },
@@ -638,16 +509,12 @@
       "id": "base-pi-fable-low",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-fable-5-2"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with fable as the only model, at low reasoning.",
       "plannerThinking": "low"
     },
@@ -656,7 +523,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-fable-5-2"
@@ -670,25 +536,18 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "executorThinking": "high"
     },
     {
       "id": "base-pi-fable",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-fable-5-2"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with fable as the only model, at high reasoning.",
       "plannerThinking": "high"
     },
@@ -696,22 +555,17 @@
       "id": "ref-agy-high",
       "harness": "t3",
       "protocol": true,
-      "baseline": null,
       "planner": "$reference",
       "executor": null,
       "activation": {
         "type": "model",
         "note": "Orchestrator (Neon) with thought_level pinned at high; its worker model is chosen by Antigravity"
-      },
-      "telemetry": [
-        "antigravity"
-      ]
+      }
     },
     {
       "id": "ref-agy-neon",
       "harness": "t3",
       "protocol": true,
-      "baseline": null,
       "planner": {
         "provider": "antigravity",
         "id": "gemini-4-neon",
@@ -721,16 +575,12 @@
       "activation": {
         "type": "model",
         "note": "Gemini 4 Neon alone in Antigravity, thought_level high"
-      },
-      "telemetry": [
-        "antigravity"
-      ]
+      }
     },
     {
       "id": "ref-agy-neon-medium",
       "harness": "t3",
       "protocol": true,
-      "baseline": null,
       "planner": {
         "provider": "antigravity",
         "id": "gemini-4-neon",
@@ -740,22 +590,15 @@
       "activation": {
         "type": "model",
         "note": "Gemini 4 Neon alone in Antigravity, thought_level medium"
-      },
-      "telemetry": [
-        "antigravity"
-      ]
+      }
     },
     {
       "id": "base-pi-r2",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": "$planner",
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "Pi with the plan-execute extension loaded and its loop off (enabled: false); nothing extra is sent.",
       "note": "Copy of base-pi for the 5-trial SWE-rebench run of issue #2 (josemanosalvas/orchestrator-bench), extension e246eb3; a separate id so its rows do not join the earlier base-pi rows."
     },
@@ -763,16 +606,12 @@
       "id": "base-pi-fable-medium-r2",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-fable-5-2"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with fable as the only model, at medium reasoning.",
       "plannerThinking": "medium",
       "note": "Copy of base-pi-fable-medium for the 5-trial SWE-rebench run of issue #2 (josemanosalvas/orchestrator-bench), extension e246eb3; a separate id so its rows do not join the earlier base-pi-fable-medium rows."
@@ -782,7 +621,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-fable-5-2"
@@ -796,9 +634,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "executorThinking": "high",
       "plannerThinking": "medium",
       "note": "Copy of ext-pi-fable-medium-opus-high for the 5-trial SWE-rebench run of issue #2 (josemanosalvas/orchestrator-bench), extension e246eb3; a separate id so its rows do not join the earlier ext-pi-fable-medium-opus-high rows."
@@ -808,7 +643,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "openai-codex",
         "id": "gpt-6.3-astra"
@@ -822,9 +656,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "executorThinking": "high",
       "note": "Astra 6.3 high plans, Sol 6.2 high executes. Ran on the 17 hard SWE-rebench tasks, December 19-21, 2026."
@@ -833,16 +664,12 @@
       "id": "astra63-solo",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "openai-codex",
         "id": "gpt-6.3-astra"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "note": "Astra 6.3 high alone. Ran on the 17 hard SWE-rebench tasks, December 19-21, 2026."
     },
@@ -850,16 +677,12 @@
       "id": "base-pi-opus56-high",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Opus 5.6 as the only model, at high reasoning.",
       "plannerThinking": "high"
     },
@@ -867,16 +690,12 @@
       "id": "base-pi-opus56-medium",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Opus 5.6 as the only model, at medium reasoning.",
       "plannerThinking": "medium"
     },
@@ -885,7 +704,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -899,9 +717,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "executorThinking": "medium",
       "note": "Prompt version 3: the planner and executor prompts of extension c8260c5, which differ from those of e246eb3 that the version 2 pairs of issue #2 ran. The runs of issue #30 made from db79cff record the label 2, which that commit carried; they ran the same c8260c5 prompts, as the prompt hashes in their records show, and count like the others."
@@ -911,7 +726,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -925,9 +739,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "executorThinking": "high",
       "note": "Prompt version 3: the planner and executor prompts of extension c8260c5, which differ from those of e246eb3 that the version 2 pairs of issue #2 ran. The runs of issue #30 made from db79cff record the label 2, which that commit carried; they ran the same c8260c5 prompts, as the prompt hashes in their records show, and count like the others."
@@ -936,16 +747,12 @@
       "id": "base-pi-sonnet56-medium",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-sonnet-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Sonnet 5.6 as the only model, at medium reasoning.",
       "plannerThinking": "medium"
     },
@@ -953,16 +760,12 @@
       "id": "base-pi-sonnet56-high",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-sonnet-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Sonnet 5.6 as the only model, at high reasoning.",
       "plannerThinking": "high"
     },
@@ -970,16 +773,12 @@
       "id": "base-pi-opus56-high-r2",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Opus 5.6 as the only model, at high reasoning.",
       "plannerThinking": "high",
       "note": "Copy of base-pi-opus56-high for the 5-trial SWE-rebench run of issue #30 (josemanosalvas/orchestrator-bench), extension c8260c5; a separate id so its rows do not join the base-pi-opus56-high rows of issue #26, which ran on another machine with extension e246eb3."
@@ -989,7 +788,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-fable-5-2"
@@ -1003,9 +801,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
       "executorThinking": "high",
       "note": "Fable 5.2 medium plans, Opus 5.6 high executes, prompt version 3 (extension 37b14ef, whose default prompts are those of c8260c5). Arm of the 5-trial SWE-rebench run of issue #51 (josemanosalvas/orchestrator-bench)."
@@ -1015,7 +810,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-fable-5-2"
@@ -1029,9 +823,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
       "executorThinking": "max",
       "note": "Fable 5.2 medium plans, Luna 6 max executes, prompt version 3 (extension 37b14ef, whose default prompts are those of c8260c5). Arm of the 5-trial SWE-rebench run of issue #63 (josemanosalvas/orchestrator-bench)."
@@ -1041,7 +832,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1055,9 +845,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "executorThinking": "medium",
       "note": "Opus 5.6 high plans, Haiku 5.5 medium executes, prompt version 3 (extension 37b14ef, whose default prompts are those of c8260c5). Arm of the 5-trial SWE-rebench run of issue #56 (josemanosalvas/orchestrator-bench)."
@@ -1066,16 +853,12 @@
       "id": "base-pi-haiku55-medium",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-haiku-5-5"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Haiku 5.5 as the only model, at medium reasoning.",
       "plannerThinking": "medium",
       "note": "Arm of the 5-trial SWE-rebench run of issue #56 (josemanosalvas/orchestrator-bench)."
@@ -1085,7 +868,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1099,19 +881,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "low",
-      "executorThinking": "low",
-      "note": "Opus 5.6 low plans, Sonnet 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "low"
     },
     {
       "id": "ext-pi-opus56-low-sonnet56-medium-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1125,19 +902,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "low",
-      "executorThinking": "medium",
-      "note": "Opus 5.6 low plans, Sonnet 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "medium"
     },
     {
       "id": "ext-pi-opus56-low-sonnet56-high-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1151,19 +923,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "low",
-      "executorThinking": "high",
-      "note": "Opus 5.6 low plans, Sonnet 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "high"
     },
     {
       "id": "ext-pi-opus56-low-sonnet56-xhigh-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1177,19 +944,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "low",
-      "executorThinking": "xhigh",
-      "note": "Opus 5.6 low plans, Sonnet 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "xhigh"
     },
     {
       "id": "ext-pi-opus56-medium-sonnet56-low-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1203,19 +965,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
-      "executorThinking": "low",
-      "note": "Opus 5.6 medium plans, Sonnet 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "low"
     },
     {
       "id": "ext-pi-opus56-medium-sonnet56-medium-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1229,19 +986,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
-      "executorThinking": "medium",
-      "note": "Opus 5.6 medium plans, Sonnet 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "medium"
     },
     {
       "id": "ext-pi-opus56-medium-sonnet56-high-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1255,19 +1007,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
-      "executorThinking": "high",
-      "note": "Opus 5.6 medium plans, Sonnet 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "high"
     },
     {
       "id": "ext-pi-opus56-medium-sonnet56-xhigh-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1281,19 +1028,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
-      "executorThinking": "xhigh",
-      "note": "Opus 5.6 medium plans, Sonnet 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "xhigh"
     },
     {
       "id": "ext-pi-opus56-high-sonnet56-low-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1307,19 +1049,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
-      "executorThinking": "low",
-      "note": "Opus 5.6 high plans, Sonnet 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "low"
     },
     {
       "id": "ext-pi-opus56-high-sonnet56-medium-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1333,19 +1070,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
-      "executorThinking": "medium",
-      "note": "Opus 5.6 high plans, Sonnet 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "medium"
     },
     {
       "id": "ext-pi-opus56-high-sonnet56-high-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1359,19 +1091,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
-      "executorThinking": "high",
-      "note": "Opus 5.6 high plans, Sonnet 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "high"
     },
     {
       "id": "ext-pi-opus56-high-sonnet56-xhigh-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1385,19 +1112,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
-      "executorThinking": "xhigh",
-      "note": "Opus 5.6 high plans, Sonnet 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "xhigh"
     },
     {
       "id": "ext-pi-opus56-xhigh-sonnet56-low-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1411,19 +1133,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "xhigh",
-      "executorThinking": "low",
-      "note": "Opus 5.6 xhigh plans, Sonnet 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "low"
     },
     {
       "id": "ext-pi-opus56-xhigh-sonnet56-medium-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1437,19 +1154,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "xhigh",
-      "executorThinking": "medium",
-      "note": "Opus 5.6 xhigh plans, Sonnet 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "medium"
     },
     {
       "id": "ext-pi-opus56-xhigh-sonnet56-high-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1463,19 +1175,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "xhigh",
-      "executorThinking": "high",
-      "note": "Opus 5.6 xhigh plans, Sonnet 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "high"
     },
     {
       "id": "ext-pi-opus56-xhigh-sonnet56-xhigh-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1489,19 +1196,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "xhigh",
-      "executorThinking": "xhigh",
-      "note": "Opus 5.6 xhigh plans, Sonnet 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "xhigh"
     },
     {
       "id": "ext-pi-opus56-low-opus56-low-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1515,19 +1217,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "low",
-      "executorThinking": "low",
-      "note": "Opus 5.6 low plans, Opus 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "low"
     },
     {
       "id": "ext-pi-opus56-low-opus56-medium-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1541,19 +1238,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "low",
-      "executorThinking": "medium",
-      "note": "Opus 5.6 low plans, Opus 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "medium"
     },
     {
       "id": "ext-pi-opus56-low-opus56-high-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1567,19 +1259,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "low",
-      "executorThinking": "high",
-      "note": "Opus 5.6 low plans, Opus 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "high"
     },
     {
       "id": "ext-pi-opus56-low-opus56-xhigh-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1593,19 +1280,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "low",
-      "executorThinking": "xhigh",
-      "note": "Opus 5.6 low plans, Opus 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "xhigh"
     },
     {
       "id": "ext-pi-opus56-medium-opus56-low-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1619,19 +1301,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
-      "executorThinking": "low",
-      "note": "Opus 5.6 medium plans, Opus 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "low"
     },
     {
       "id": "ext-pi-opus56-medium-opus56-medium-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1645,19 +1322,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
-      "executorThinking": "medium",
-      "note": "Opus 5.6 medium plans, Opus 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "medium"
     },
     {
       "id": "ext-pi-opus56-medium-opus56-high-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1671,19 +1343,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
-      "executorThinking": "high",
-      "note": "Opus 5.6 medium plans, Opus 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "high"
     },
     {
       "id": "ext-pi-opus56-medium-opus56-xhigh-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1697,19 +1364,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
-      "executorThinking": "xhigh",
-      "note": "Opus 5.6 medium plans, Opus 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "xhigh"
     },
     {
       "id": "ext-pi-opus56-high-opus56-low-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1723,19 +1385,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
-      "executorThinking": "low",
-      "note": "Opus 5.6 high plans, Opus 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "low"
     },
     {
       "id": "ext-pi-opus56-high-opus56-medium-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1749,19 +1406,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
-      "executorThinking": "medium",
-      "note": "Opus 5.6 high plans, Opus 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "medium"
     },
     {
       "id": "ext-pi-opus56-high-opus56-high-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1775,19 +1427,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
-      "executorThinking": "high",
-      "note": "Opus 5.6 high plans, Opus 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "high"
     },
     {
       "id": "ext-pi-opus56-high-opus56-xhigh-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1801,19 +1448,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
-      "executorThinking": "xhigh",
-      "note": "Opus 5.6 high plans, Opus 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "xhigh"
     },
     {
       "id": "ext-pi-opus56-xhigh-opus56-low-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1827,19 +1469,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "xhigh",
-      "executorThinking": "low",
-      "note": "Opus 5.6 xhigh plans, Opus 5.6 low executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "low"
     },
     {
       "id": "ext-pi-opus56-xhigh-opus56-medium-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1853,19 +1490,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "xhigh",
-      "executorThinking": "medium",
-      "note": "Opus 5.6 xhigh plans, Opus 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "medium"
     },
     {
       "id": "ext-pi-opus56-xhigh-opus56-high-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1879,19 +1511,14 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "xhigh",
-      "executorThinking": "high",
-      "note": "Opus 5.6 xhigh plans, Opus 5.6 high executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "high"
     },
     {
       "id": "ext-pi-opus56-xhigh-opus56-xhigh-g",
       "harness": "pi",
       "protocol": true,
       "prompt_version": 3,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
@@ -1905,178 +1532,129 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "xhigh",
-      "executorThinking": "xhigh",
-      "note": "Opus 5.6 xhigh plans, Opus 5.6 xhigh executes, prompt version 3 (extension c8260c5). Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "executorThinking": "xhigh"
     },
     {
       "id": "base-pi-opus56-low-g",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Opus 5.6 as the only model, at low reasoning.",
-      "plannerThinking": "low",
-      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "plannerThinking": "low"
     },
     {
       "id": "base-pi-opus56-medium-g",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Opus 5.6 as the only model, at medium reasoning.",
-      "plannerThinking": "medium",
-      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "plannerThinking": "medium"
     },
     {
       "id": "base-pi-opus56-high-g",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Opus 5.6 as the only model, at high reasoning.",
-      "plannerThinking": "high",
-      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "plannerThinking": "high"
     },
     {
       "id": "base-pi-opus56-xhigh-g",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Opus 5.6 as the only model, at xhigh reasoning.",
-      "plannerThinking": "xhigh",
-      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "plannerThinking": "xhigh"
     },
     {
       "id": "base-pi-sonnet56-low-g",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-sonnet-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Sonnet 5.6 as the only model, at low reasoning.",
-      "plannerThinking": "low",
-      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "plannerThinking": "low"
     },
     {
       "id": "base-pi-sonnet56-medium-g",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-sonnet-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Sonnet 5.6 as the only model, at medium reasoning.",
-      "plannerThinking": "medium",
-      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "plannerThinking": "medium"
     },
     {
       "id": "base-pi-sonnet56-high-g",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-sonnet-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Sonnet 5.6 as the only model, at high reasoning.",
-      "plannerThinking": "high",
-      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "plannerThinking": "high"
     },
     {
       "id": "base-pi-sonnet56-xhigh-g",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-sonnet-5-6"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with Sonnet 5.6 as the only model, at xhigh reasoning.",
-      "plannerThinking": "xhigh",
-      "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+      "plannerThinking": "xhigh"
     },
     {
       "id": "base-pi-astra63-high",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "id": "gpt-6.3-astra",
         "provider": "openai-codex"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high"
     },
     {
       "id": "ext-pi-astra63-high-sol62-high",
       "harness": "pi",
       "protocol": true,
-      "baseline": null,
       "planner": {
         "id": "gpt-6.3-astra",
         "provider": "openai-codex"
@@ -2089,9 +1667,6 @@
         "type": "command",
         "text": "/plan-execute on"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "prompt_version": 3,
       "executorThinking": "high"
@@ -2100,39 +1675,30 @@
       "id": "base-pi-sol62-high",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "id": "gpt-6.2-sol",
         "provider": "openai-codex"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high"
     },
     {
       "id": "sc63-astra",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "id": "gpt-6.3-astra",
         "provider": "openai-codex"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high"
     },
     {
       "id": "sc63-astra-sol",
       "harness": "pi",
       "protocol": true,
-      "baseline": null,
       "planner": {
         "id": "gpt-6.3-astra",
         "provider": "openai-codex"
@@ -2145,9 +1711,6 @@
         "type": "command",
         "text": "/plan-execute on"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "prompt_version": 3,
       "executorThinking": "high"
@@ -2156,23 +1719,18 @@
       "id": "sc63-sol",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "id": "gpt-6.2-sol",
         "provider": "openai-codex"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high"
     },
     {
       "id": "sc63-fable-astra",
       "harness": "pi",
       "protocol": true,
-      "baseline": null,
       "planner": {
         "id": "claude-fable-5-2",
         "provider": "anthropic"
@@ -2185,9 +1743,6 @@
         "type": "command",
         "text": "/plan-execute on"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "medium",
       "prompt_version": 3,
       "executorThinking": "high"
@@ -2196,7 +1751,6 @@
       "id": "sc63-astra-fable",
       "harness": "pi",
       "protocol": true,
-      "baseline": null,
       "planner": {
         "id": "gpt-6.3-astra",
         "provider": "openai-codex"
@@ -2209,9 +1763,6 @@
         "type": "command",
         "text": "/plan-execute on"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "prompt_version": 3,
       "executorThinking": "medium"
@@ -2220,7 +1771,6 @@
       "id": "sc63-astra-opus",
       "harness": "pi",
       "protocol": true,
-      "baseline": null,
       "planner": {
         "id": "gpt-6.3-astra",
         "provider": "openai-codex"
@@ -2233,9 +1783,6 @@
         "type": "command",
         "text": "/plan-execute on"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "prompt_version": 3,
       "executorThinking": "high"
@@ -2244,7 +1791,6 @@
       "id": "sc63-astra-sonnet",
       "harness": "pi",
       "protocol": true,
-      "baseline": null,
       "planner": {
         "id": "gpt-6.3-astra",
         "provider": "openai-codex"
@@ -2257,9 +1803,6 @@
         "type": "command",
         "text": "/plan-execute on"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "prompt_version": 3,
       "executorThinking": "medium"
@@ -2268,7 +1811,6 @@
       "id": "sc63-astra-astra",
       "harness": "pi",
       "protocol": true,
-      "baseline": null,
       "planner": {
         "id": "gpt-6.3-astra",
         "provider": "openai-codex"
@@ -2281,9 +1823,6 @@
         "type": "command",
         "text": "/plan-execute on"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "prompt_version": 3,
       "executorThinking": "high"
@@ -2292,7 +1831,6 @@
       "id": "sc63-opus-astra",
       "harness": "pi",
       "protocol": true,
-      "baseline": null,
       "planner": {
         "id": "claude-opus-5-6",
         "provider": "anthropic"
@@ -2305,9 +1843,6 @@
         "type": "command",
         "text": "/plan-execute on"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "prompt_version": 3,
       "executorThinking": "high"
@@ -2316,7 +1851,6 @@
       "id": "sc63-astra-luna",
       "harness": "pi",
       "protocol": true,
-      "baseline": null,
       "planner": {
         "id": "gpt-6.3-astra",
         "provider": "openai-codex"
@@ -2329,9 +1863,6 @@
         "type": "command",
         "text": "/plan-execute on"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "high",
       "prompt_version": 3,
       "executorThinking": "max"
@@ -2340,16 +1871,12 @@
       "id": "sc63-luna",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "id": "gpt-6-luna",
         "provider": "openai-codex"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "max"
     }
   ],

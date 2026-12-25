@@ -6,15 +6,7 @@
     "suite": "swe-rebench (records/swe-rebench/results.jsonl)",
     "rule": "https://github.com/josemanosalvas/orchestrator-bench/issues/12"
   },
-  "selection": "The tasks that the counted swe-rebench-r2 runs (three configurations, five trials each, void runs left out) resolved at least once and failed at least once. analysis/test/selection.test.mjs checks this against the records.",
-  "selected_by": {
-    "configurations": [
-      "ext-pi-fable-medium-opus-high-r2",
-      "base-pi-fable-medium-r2",
-      "base-pi-r2"
-    ],
-    "runs": "reps 1 to 5"
-  },
+  "selection": "The tasks that the counted swe-rebench-r2 runs (ext-pi-fable-medium-opus-high-r2, base-pi-fable-medium-r2 and base-pi-r2, five trials each, void runs left out) resolved at least once and failed at least once. analysis/test/selection.test.mjs checks this against the records.",
   "tasks": [
     "instance_agentscope-ai__qwenpaw-3278",
     "instance_celestoai__smolvm-172",
