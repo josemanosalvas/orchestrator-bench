@@ -1,0 +1,180 @@
+{
+  "arms": [
+    {
+      "id": "ext-pi-fable-medium-sonnet56-medium-b1",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-fable-5-2"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "medium",
+      "note": "Fable 5.2 medium plans, Sonnet 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the two-trial comparison of Fable 5.2 and Opus 5.6 planning for Sonnet 5.6 on SWE-rebench; the -b1 suffix keeps its rows apart from the arms of issues #2, #26, #30 and #34."
+    },
+    {
+      "id": "ext-pi-opus56-high-sonnet56-medium-b1",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "medium",
+      "note": "Opus 5.6 high plans, Sonnet 5.6 medium executes, prompt version 3 (extension c8260c5). Arm of the two-trial comparison of Fable 5.2 and Opus 5.6 planning for Sonnet 5.6 on SWE-rebench; the -b1 suffix keeps its rows apart from the arms of issues #2, #26, #30 and #34."
+    },
+    {
+      "id": "base-pi-fable-medium-b1",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-fable-5-2"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Fable 5.2 as the only model, at medium reasoning.",
+      "plannerThinking": "medium",
+      "note": "Arm of the two-trial comparison of Fable 5.2 and Opus 5.6 planning for Sonnet 5.6 on SWE-rebench; the -b1 suffix keeps its rows apart from the arms of issues #2, #26, #30 and #34."
+    },
+    {
+      "id": "base-pi-opus56-high-b1",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Opus 5.6 as the only model, at high reasoning.",
+      "plannerThinking": "high",
+      "note": "Arm of the two-trial comparison of Fable 5.2 and Opus 5.6 planning for Sonnet 5.6 on SWE-rebench; the -b1 suffix keeps its rows apart from the arms of issues #2, #26, #30 and #34."
+    },
+    {
+      "id": "base-pi-sonnet56-medium-b1",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Sonnet 5.6 as the only model, at medium reasoning.",
+      "plannerThinking": "medium",
+      "note": "Arm of the two-trial comparison of Fable 5.2 and Opus 5.6 planning for Sonnet 5.6 on SWE-rebench; the -b1 suffix keeps its rows apart from the arms of issues #2, #26, #30 and #34."
+    },
+    {
+      "id": "ext-pi-opus56-high-haiku55-medium-b2",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-haiku-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "medium",
+      "note": "Opus 5.6 high plans, Haiku 5.5 medium executes, prompt version 3 (extension c8260c5). Copy of ext-pi-opus56-high-sonnet56-medium-b1 with another executor, for a one-trial test of Haiku 5.5 as the executor on SWE-rebench on the same tasks, seed and machines as the -b1 arms; the -b2 suffix keeps its rows apart from every other arm."
+    },
+    {
+      "id": "ext-pi-fable-medium-haiku55-medium-b2",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-fable-5-2"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-haiku-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "medium",
+      "note": "Fable 5.2 medium plans, Haiku 5.5 medium executes, prompt version 3 (extension c8260c5). Copy of ext-pi-fable-medium-sonnet56-medium-b1 with another executor, for a one-trial test of Haiku 5.5 as the executor on SWE-rebench on the same tasks, seed and machines as the -b1 arms; the -b2 suffix keeps its rows apart from every other arm."
+    },
+    {
+      "id": "base-pi-haiku55-medium-b2",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-haiku-5-5"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "setup": "base-pi with Haiku 5.5 as the only model, at medium reasoning.",
+      "plannerThinking": "medium",
+      "note": "Copy of base-pi-sonnet56-medium-b1 with another model, for a one-trial test of Haiku 5.5 as the executor on SWE-rebench on the same tasks, seed and machines as the -b1 arms; the -b2 suffix keeps its rows apart from every other arm."
+    }
+  ]
+}
