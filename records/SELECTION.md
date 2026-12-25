@@ -13,7 +13,7 @@ The [leaderboard](../docs/leaderboard.md) uses [selection.mjs](../analysis/lib/s
 
 ### Planned trials
 
-A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number falls within the plan and it started after publication. Count it in the full suite and any applicable subset selected earlier. Use the earlier baseline named by the plan for each role, or the plan's own baseline if none is named. Unplanned pairs prefer unplanned baselines.
+A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number falls within the plan and it started after publication. A plan can give some tasks fewer trials: a [ranked entry](../docs/guides/configurations.md#ranked-entry) has three on the [24 tasks whose outcome changes](#tasks-whose-outcome-changes) and one on the other 20. The [screen](../docs/guides/configurations.md#screen-first) that chose a configuration runs under another arm name and stays out of the records. Count it in the full suite and any applicable subset selected earlier. Use the earlier baseline named by the plan for each role, or the plan's own baseline if none is named. Unplanned pairs prefer unplanned baselines.
 
 [Issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) registered `swe-rebench-r2` on December 8, 2026 at 17:39 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2` and `base-pi-r2`.
 
@@ -67,6 +67,10 @@ The two batches of the Fable 5.2 → Opus 5.5 pair ran slightly differently word
 The [14-task subset](../tasks/sets/swe-rebench-varying14.json) holds the tasks that the counted `swe-rebench-r2` trials resolved at least once and failed at least once. They resolved 20 of the other 30 tasks every time and 10 never. [Issue #12](https://github.com/josemanosalvas/orchestrator-bench/issues/12) fixed this rule before the per-task results were published.
 
 Only runs started after December 21, 2026 at 11:30 UTC count, and the `swe-rebench-r2` trials never do. Compare a pair with baselines run on the subset after that time. Seven tasks are also in the 17-task subset, and a run on one of them counts in both.
+
+### Tasks whose outcome changes
+
+The [24-task list](../tasks/sets/swe-rebench-changing24.json) holds the tasks that the 2,857 valid Pi runs started before December 25, 2026 at 09:00 UTC resolved at least once and failed at least once. Runs of the two plans then unfinished (issues #56 and #63) are left out. Of the other 20 tasks, those runs always resolved 14 and never resolved 6. The list sets how many trials a task gets in a screen or a ranked entry. Every task still runs and counts.
 
 ## Per table
 

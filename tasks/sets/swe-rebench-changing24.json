@@ -1,0 +1,36 @@
+{
+  "name": "swe-rebench-changing24",
+  "purpose": "The SWE-rebench tasks whose outcome has changed between runs. The entry screen and the ranked entry of docs/guides/configurations.md repeat these tasks and run the other 20 once. It is a schedule of trials, not a suite: every plan still runs all 44 tasks.",
+  "source": {
+    "benchmark": "SWE-rebench",
+    "suite": "swe-rebench (records/swe-rebench/results.jsonl)"
+  },
+  "selection": "The tasks that the valid Pi runs started before 2026-12-25T09:00:00Z resolved at least once and failed at least once: 2857 runs, the first real attempt of each run id, void runs left out, as are the two plans then running (issues #56 and #63). The other 20 tasks had one outcome in all of them: 14 always resolved and 6 never. analysis/test/selection.test.mjs checks this against the records.",
+  "fixed_at": "2026-12-25T09:00:00Z",
+  "tasks": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_celestoai__smolvm-172",
+    "instance_copier-org__copier-2646",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_geopython__pygeoapi-2338",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_mempalace__mempalace-1004",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
+    "instance_pypa__build-1027",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_raullenchai__rapid-mlx-289",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_schemathesis__schemathesis-3933",
+    "instance_tobymao__sqlglot-7479",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ]
+}

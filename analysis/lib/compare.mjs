@@ -359,11 +359,11 @@ export function compareAttempts(attempts, { a, b, where = [] }) {
     change,
     interval,
     intervalNote,
-    // One entry per shared task, in task order: the resolved share and the mean cost of each side.
+    // One entry per shared task, in task order: the attempts, the resolved share and the mean cost of each side.
     perTask: clusters.map((c) => ({
       task: c.task,
-      a: { share: c.a.share, cost: c.a.cost },
-      b: { share: c.b.share, cost: c.b.cost },
+      a: { n: c.a.n, share: c.a.share, cost: c.a.cost },
+      b: { n: c.b.n, share: c.b.share, cost: c.b.cost },
     })),
   };
 }
