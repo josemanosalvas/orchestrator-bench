@@ -103,6 +103,8 @@ export const HARD51_MIX = {
  * posted. An arm added to a plan later has its own time in `armsFixedAt`. Rows of these arms outside that are counted by the suite's usual rule.
  * A plan can repeat only some tasks (`repeats: { tasksFile, otherTrials }`): `trials` then holds for the tasks of that
  * file and `otherTrials` for the rest, as in the ranked entry of docs/guides/configurations.md (`RANKED_ENTRY`).
+ * A plan can finish a task set begun on a post-hoc subset: `continues` names that subset, and its runs of the plan's
+ * arms count in the full suite too, but only once every arm has a valid run on every task (continuedRuns).
  */
 export const CHANGING24_FILE = 'tasks/sets/swe-rebench-changing24.json';
 /** The trials of a ranked entry: 3 on the 24 tasks whose outcome changes, 1 on the other 20. Spread into its plan. */
@@ -245,6 +247,18 @@ export const PLANNED_RUNS = [
     description:
       'Astra 6.3 (high) planning with Sol 6.2 (high) executing, and both models alone, 5 trials on each of the 44 tasks',
   },
+  {
+    id: 'swe-rebench-antigravity',
+    suite: 'swe-rebench',
+    arms: ['ref-agy-high', 'ref-agy-neon'],
+    // Issue #85 runs the 30 tasks outside the 14 varying ones, which both arms had run before it was posted.
+    continues: REBENCH_VARYING14.id,
+    trials: 1,
+    fixedAt: '2026-12-25T12:33:24Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/85',
+    description:
+      "Antigravity's Orchestrator (Neon) and Gemini 4 Neon alone, both at high, 1 trial on each of the 44 tasks (14 of them run before the plan)",
+  },
 ];
 /** The planned run an arm belongs to, or null. */
 export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;
@@ -270,6 +284,25 @@ export function isPlanned(suite, r) {
     r.rep <= plannedTrials(p, taskOf(r)) &&
     Date.parse(r.started_at) > Date.parse(fixedAtOf(p, arm)),
   );
+}
+
+/**
+ * The runs made before a plan that count in the full suite because the plan finished their task set (`continues`), as a
+ * Set of rows. Empty until every arm of the plan has a valid run on each of the suite's `tasks`: until then the subset's
+ * tasks, chosen from outcomes, would stand for the suite.
+ */
+export function continuedRuns(suite, rows, tasks) {
+  const out = new Set();
+  for (const p of PLANNED_RUNS.filter((x) => x.continues && x.suite === suite.id)) {
+    const spec = suite.subsets.find((x) => x.id === p.continues);
+    const sub = posthocSubset(spec, rows);
+    const mine = rows.filter((r) => p.arms.includes(configKeyOf(r)));
+    const earlier = mine.filter((r) => !isPlanned(suite, r) && r.rep <= p.trials && ownedBySubset(spec, sub, r));
+    const valid = [...earlier, ...mine.filter((r) => isPlanned(suite, r))].filter((r) => !isVoid(suite, r));
+    const done = new Set(valid.map((r) => `${configKeyOf(r)}\n${taskOf(r)}`));
+    if (p.arms.every((a) => tasks.every((t) => done.has(`${a}\n${t}`)))) for (const r of earlier) out.add(r);
+  }
+  return out;
 }
 
 /**
@@ -307,6 +340,7 @@ export const SUITES = [
     records: 'records/swe-rebench/results.jsonl',
     include: isCompared,
     armsFile: 'harness/swebench/arms.json',
+    tasksFile: 'tasks/sets/swe-rebench.json',
     outcome: 'resolved',
     firstRunOnly: true,
     subsets: [REBENCH_HARD17, REBENCH_VARYING14],
@@ -559,6 +593,8 @@ export function posthocSubset(spec, rows) {
       .at(-1);
   return { file, tasks: new Set(file.tasks), chosenAt };
 }
+/** The published task list of a suite with subsets. */
+const suiteTasks = (suite) => JSON.parse(readFileSync(join(BENCH_ROOT, suite.tasksFile), 'utf8')).tasks;
 /** Whether a run belongs to a post-hoc subset: on one of its tasks, started after the subset was chosen, and not one of the runs that chose it. */
 export const ownedBySubset = (spec, sub, r) =>
   sub.tasks.has(taskOf(r)) &&
@@ -582,6 +618,8 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
   const { chosen, setAside: rerunRows, neverAttempted } = chooseRows(inSuite);
   const earlierRows = inSuite.length - chosen.length;
   let considered = chosen;
+  const continued = suite.subsets ? continuedRuns(suite, chosen, suiteTasks(suite)) : new Set();
+  const everyTrial = (r) => isPlanned(suite, r) || continued.has(r);
   const outcomeDependent = [];
   if (suite.posthoc) {
     // A post-hoc subset counts only runs made after it was chosen, never the runs whose outcomes chose it.
@@ -602,10 +640,10 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
   }
   if (suite.subsets) {
     // Runs made on a post-hoc subset after it was chosen are counted there, not in the full suite,
-    // unless they are planned trials of the full suite.
+    // unless they are planned trials of the full suite, or a plan finished the suite for them.
     const subs = suite.subsets.map((spec) => ({ spec, sub: posthocSubset(spec, chosen) }));
     const ownersOf = (x) =>
-      isPlanned(suite, x) ? [] : subs.filter(({ spec, sub }) => ownedBySubset(spec, sub, x)).map(({ spec }) => spec.id);
+      everyTrial(x) ? [] : subs.filter(({ spec, sub }) => ownedBySubset(spec, sub, x)).map(({ spec }) => spec.id);
     for (const r of considered) {
       const subsets = ownersOf(r);
       if (subsets.length) outcomeDependent.push({ row: r, reason: 'on-subset', subsets });
@@ -614,7 +652,7 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
   }
   if (suite.firstRunOnly) {
     // Full-suite statistics use the first run of each configuration on each task, and every planned trial.
-    const later = firstRuns(considered).later.filter((r) => !isPlanned(suite, r));
+    const later = firstRuns(considered).later.filter((r) => !everyTrial(r));
     const drop = new Set(later);
     for (const r of later) outcomeDependent.push({ row: r, reason: 'later-run' });
     considered = considered.filter((r) => !drop.has(r));
