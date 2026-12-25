@@ -56,6 +56,8 @@ test('a label names every model of its configuration, and no two rows of a list 
       const notes = OB.notes(g.entries);
       const list = g.entries.map((e) => `${OB.label(e)} | ${notes.get(e.entry)}`);
       assert.equal(new Set(list).size, list.length, `${g.id}: ${list.join('\n')}`);
+      for (const note of notes.values())
+        assert.doesNotMatch(note, /[A-Z][a-z]{2} \d+$/, `${g.id}: a date tells no reader what differs`);
     }
     for (const e of s.entries) {
       assert.equal(OB.label(e).includes('→'), e.mode === 'pair', e.entry);
@@ -143,14 +145,6 @@ test('a row that did not run in Pi says so, even where most rows of its list did
       assert.equal(notes.get(e.entry).includes('Antigravity'), e.scaffold === 'antigravity', e.entry);
   }
   assert.equal(other.length, 3);
-});
-
-test('no two rows of a list need a date to be told apart, and no label is listed twice', () => {
-  for (const s of data.suites)
-    for (const g of OB.groups(s)) {
-      for (const note of OB.notes(g.entries).values())
-        assert.doesNotMatch(note, /[A-Z][a-z]{2} \d+$/, `${g.id}: a date tells no reader what differs`);
-    }
 });
 
 test('a row that pools batches says so in its flags', () => {

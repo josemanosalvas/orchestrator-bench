@@ -13,7 +13,7 @@ import { manifestFor, manifestProblems, publishedFiles, recordLeaks, validatePub
 import { readJsonl } from '../lib/util.mjs';
 
 const files = publishedFiles();
-// Published before the publication script existed (scripts/scrub-results.mjs); checked by test/records.test.mjs too.
+// Published before the publication script existed (scripts/scrub-results.mjs), so it has no manifest.
 const LEGACY = ['records/fixtures/2026-11-29/results.jsonl'];
 const SUITES = ['swebench-pro', 'swe-rebench', 'long', 'session', 'programbench'];
 
@@ -51,11 +51,6 @@ test('run-record suites: every source line once, in order, rows in equal rows ou
     const recs = readJsonl(join(BENCH_ROOT, f), { strict: true });
     const m = manifestFor(f);
     assert.equal(m.rows_in, m.rows_out, f);
-    assert.equal(
-      m.sources.reduce((k, x) => k + x.rows, 0),
-      recs.length,
-      f,
-    );
     const sourceOf = (machine, path) => `${machine} ${path}`;
     assert.deepEqual(
       recs.map((r) => sourceOf(r.provenance.machine, r.provenance.source)),

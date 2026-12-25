@@ -6,7 +6,7 @@ import { ARCHETYPES } from './fixtures.mjs';
 import { COUNTERS } from './telemetry/schema.mjs';
 import { PROVENANCE, check } from './record-schemas.mjs';
 
-export const VOID_REASONS = ['read evaluation internals'];
+export const VOID_REASONS = ['read evaluation internals', 'ended on a provider limit', 'killed from outside'];
 const TOP = [
   'schema',
   'run_id',

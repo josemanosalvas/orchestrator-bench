@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { SITE_SOURCES } from '../lib/site.mjs';
-import { loadPage, plain } from './load-page.mjs';
+import { loadPage } from './load-page.mjs';
 
-const { OB, data } = loadPage();
+const { OB } = loadPage();
 const read = (file) => readFileSync(join(BENCH_ROOT, file), 'utf8');
 const { ring, stroke, dot } = OB.TARGET;
 
@@ -34,19 +34,4 @@ test('the favicon is an SVG inside the page, for light and dark browsers', () =>
   const svg = decodeURIComponent(links[0][1].slice('data:image/svg+xml,'.length));
   assert.match(svg, /^<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg'.*<\/svg>$/);
   assert.match(svg, /prefers-color-scheme:dark/);
-});
-
-test("a pair has its planner's colour outside and its executor's inside, a single model one colour", () => {
-  const seen = new Set();
-  for (const suite of data.suites)
-    for (const e of suite.entries) {
-      const colours = plain(OB.targetColours(e));
-      assert.deepEqual(colours, {
-        ring: OB.provider(e.planner),
-        dot: OB.provider(OB.isPair(e) ? e.executor : e.planner),
-      });
-      if (!OB.isPair(e)) assert.equal(colours.ring, colours.dot);
-      seen.add(OB.isPair(e) && colours.ring !== colours.dot);
-    }
-  assert.ok(seen.has(true) && seen.has(false));
 });

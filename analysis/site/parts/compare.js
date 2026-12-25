@@ -156,8 +156,13 @@
   /**
    * A quadrant in pixels: { width, height, plot, x, y, mid, xTicks, yTicks, dots, unnamed, centre }. A dot carries its label's box
    * in `label`, its pointer area in `area` and its intervals as segments in `bars`. On a phone several names would cover the
-   * chart, so there the dots stand alone. `unnamed`: some pair has no label, so the page says that a tap names it.
+   * chart, so there the dots stand alone. Among more than QUADRANT_NAMES pairs only those in the winning corner have a
+   * name: cheaper than the single model and solving more. `unnamed`: some pair has no label, so the page says that a
+   * tap names it.
    */
+  OB.QUADRANT_NAMES = 8;
+  /** Whether a pair stands in the winning corner: it costs less than the single model and does better. */
+  OB.quadrantWins = (point, panel) => point.x < 1 && point.y > panel.height.mid;
   OB.quadrantLayout = (panel, width, measure = (text) => text.length * 6.9, left = 58) => {
     const height = OB.scatterHeight(width, panel.points),
       plot = { left, right: width - 1, top: 26, bottom: height - 46 },
@@ -171,7 +176,8 @@
       dots[i].area = area;
     });
     const centre = { cx: x(1), cy: y(mid), r: 5 };
-    const named = dots.filter((d) => d.primary || !dots.some((o) => o.primary)),
+    const due = dots.filter((d) => d.primary || !dots.some((o) => o.primary)),
+      named = due.length > OB.QUADRANT_NAMES ? due.filter((d) => OB.quadrantWins(d, panel)) : due,
       alone = width < 600 && named.length > 1;
     for (const d of dots) {
       const across = d.primary && d.xci?.map((v) => (v > 0 ? Math.max(plot.left, x(v)) : plot.left)),
@@ -239,7 +245,7 @@
       xTicks: OB.quadrantCosts(ratio),
       yTicks: OB.niceTicks(mid - span, mid + span, 4),
       dots,
-      unnamed: named.some((d) => !d.label),
+      unnamed: due.some((d) => !d.label),
       centre,
     };
   };

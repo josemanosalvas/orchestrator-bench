@@ -8,16 +8,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import {
-  CompareError,
-  UsageError,
-  compareAttempts,
-  compareFiles,
-  formatReport,
-  parseCsv,
-  parseFilter,
-  readAttempts,
-} from '../lib/compare.mjs';
+import { CompareError, UsageError, compareFiles, formatReport, parseCsv, parseFilter } from '../lib/compare.mjs';
 import { round } from '../lib/stats.mjs';
 
 const REPORT = 'docs/reports/2026-12-19-astra-lean-planner';
@@ -46,137 +37,26 @@ const row = (run_id, task, arm, rep, resolved, cost, extra = {}) => ({
   usage: { cost_usd_est: cost, by_model_phase: [{ output: 100, cost_usd_est: cost }] },
   ...extra,
 });
-const flt = (s) => parseFilter(s);
 const compare = (files, a, b, where = []) => compareFiles(files, { a, b, where });
 const cmd = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', cwd: BENCH_ROOT });
 
 // --- the report's rows -----------------------------------------------------------
 
-// [A, B, extra filter, tasks, solved A, solved B, usd A, usd B, change %, interval % (null: the report gives none)]
+// [pair, setting A, setting B, extra filter, tasks, solved A, solved B, usd A, usd B, change %, interval % (null: the report gives none)]
 const ROWS = [
-  [
-    'pair=fable-sonnet,setting=lean,trial=1',
-    'pair=fable-sonnet,setting=default',
-    [],
-    32,
-    18,
-    19,
-    0.404,
-    0.649,
-    -38,
-    [-46, -29],
-  ],
-  [
-    'pair=opus-sonnet,setting=lean,trial=1',
-    'pair=opus-sonnet,setting=default',
-    [],
-    32,
-    14,
-    14,
-    0.285,
-    0.624,
-    -54,
-    [-62, -45],
-  ],
-  [
-    'pair=fable-sonnet,setting=lean-shell-free',
-    'pair=fable-sonnet,setting=default',
-    [],
-    32,
-    19,
-    19,
-    0.428,
-    0.649,
-    -34,
-    [-40, -27],
-  ],
-  [
-    'pair=fable-sonnet,setting=lean-shell-free',
-    'pair=fable-sonnet,setting=lean,trial=1',
-    [],
-    32,
-    19,
-    18,
-    0.428,
-    0.404,
-    6,
-    [-3, 17],
-  ],
-  [
-    'pair=opus-sonnet,setting=default-shell-free',
-    'pair=opus-sonnet,setting=default',
-    [],
-    32,
-    16,
-    14,
-    0.536,
-    0.624,
-    -14,
-    [-24, -3],
-  ],
-  [
-    'pair=opus-sonnet,setting=lean,trial=1',
-    'pair=opus-sonnet,setting=default-shell-free',
-    [],
-    32,
-    14,
-    16,
-    0.285,
-    0.536,
-    -47,
-    [-53, -40],
-  ],
-  ['pair=opus-sonnet,setting=neon', 'pair=opus-sonnet,setting=default', [], 32, 16, 14, 0.544, 0.624, -13, [-24, -0.4]],
-  ['pair=fable-sonnet,setting=neon', 'pair=fable-sonnet,setting=default', [], 32, 18, 19, 0.654, 0.649, 1, [-15, 16]],
-  [
-    'pair=opus-sonnet,setting=lean,trial=1',
-    'pair=opus-sonnet,setting=neon',
-    [],
-    32,
-    14,
-    16,
-    0.285,
-    0.544,
-    -48,
-    [-57, -37],
-  ],
-  [
-    'pair=fable-sonnet,setting=lean,trial=1',
-    'pair=fable-sonnet,setting=neon',
-    [],
-    32,
-    18,
-    18,
-    0.404,
-    0.654,
-    -38,
-    [-45, -30],
-  ],
-  [
-    'pair=fable-sonnet,setting=lean',
-    'pair=fable-sonnet,setting=default',
-    ['hard17=1'],
-    15,
-    4,
-    3,
-    null,
-    null,
-    -33,
-    null,
-  ],
-  [
-    'pair=opus-sonnet,setting=lean',
-    'pair=opus-sonnet,setting=default',
-    ['hard17=1'],
-    15,
-    1.5,
-    1,
-    null,
-    null,
-    -45,
-    null,
-  ],
-];
+  ['fable-sonnet', 'lean,trial=1', 'default', [], 32, 18, 19, 0.404, 0.649, -38, [-46, -29]],
+  ['opus-sonnet', 'lean,trial=1', 'default', [], 32, 14, 14, 0.285, 0.624, -54, [-62, -45]],
+  ['fable-sonnet', 'lean-shell-free', 'default', [], 32, 19, 19, 0.428, 0.649, -34, [-40, -27]],
+  ['fable-sonnet', 'lean-shell-free', 'lean,trial=1', [], 32, 19, 18, 0.428, 0.404, 6, [-3, 17]],
+  ['opus-sonnet', 'default-shell-free', 'default', [], 32, 16, 14, 0.536, 0.624, -14, [-24, -3]],
+  ['opus-sonnet', 'lean,trial=1', 'default-shell-free', [], 32, 14, 16, 0.285, 0.536, -47, [-53, -40]],
+  ['opus-sonnet', 'neon', 'default', [], 32, 16, 14, 0.544, 0.624, -13, [-24, -0.4]],
+  ['fable-sonnet', 'neon', 'default', [], 32, 18, 19, 0.654, 0.649, 1, [-15, 16]],
+  ['opus-sonnet', 'lean,trial=1', 'neon', [], 32, 14, 16, 0.285, 0.544, -48, [-57, -37]],
+  ['fable-sonnet', 'lean,trial=1', 'neon', [], 32, 18, 18, 0.404, 0.654, -38, [-45, -30]],
+  ['fable-sonnet', 'lean', 'default', ['hard17=1'], 15, 4, 3, null, null, -33, null],
+  ['opus-sonnet', 'lean', 'default', ['hard17=1'], 15, 1.5, 1, null, null, -45, null],
+].map(([pair, a, b, ...rest]) => [`pair=${pair},setting=${a}`, `pair=${pair},setting=${b}`, ...rest]);
 for (const [a, b, where, tasks, sa, sb, ua, ub, change, ci] of ROWS) {
   test(`report row: ${a} against ${b}${where.length ? ` (${where})` : ''}`, () => {
     const r = compare([CLAUDE_CSV], a, b, where);
@@ -193,18 +73,6 @@ for (const [a, b, where, tasks, sa, sb, ua, ub, change, ci] of ROWS) {
     else assert.ok(r.interval);
   });
 }
-
-test('report rows with unequal attempts: both lean trials against one default, two tasks only A ran', () => {
-  const r = compare([CLAUDE_CSV], 'pair=fable-sonnet,setting=lean', 'pair=fable-sonnet,setting=default', ['hard17=1']);
-  assert.deepEqual(r.attempts, { a: 30, b: 15 });
-  assert.deepEqual(r.onlyA, ['instance_graphistry__pygraphistry-1277', 'instance_meltano__meltano-9929']);
-  assert.deepEqual(r.onlyB, []);
-  const text = formatReport(r);
-  assert.match(text, /Tasks only A ran: 2/);
-  assert.match(text, /pygraphistry-1277/);
-  assert.match(text, /meltano-9929/);
-  assert.match(text, /Tasks only B ran: 0/);
-});
 
 test('the report rows do not depend on row order and repeat exactly', () => {
   const lines = readFileSync(CLAUDE_CSV, 'utf8').trim().split('\n');
@@ -241,7 +109,6 @@ test("tasks weigh the same: each task's attempts are averaged first, so pooling 
   assert.equal(r.usd.b, 3);
   assert.equal(r.change, -0.5);
   assert.deepEqual(r.attempts, { a: 4, b: 2 });
-  assert.notEqual(round(r.change, 3), round(1.75 / 3 - 1, 3));
 });
 
 test('tasks run on one side only are left out of every figure and named', () => {
@@ -256,20 +123,6 @@ test('tasks run on one side only are left out of every figure and named', () => 
   // The same figures without the one-sided tasks.
   const trimmed = compare([csv(UNEQUAL.slice(0, 6))], 'setting=A', 'setting=B');
   assert.deepEqual({ ...trimmed, onlyA: [], onlyB: [] }, { ...r, onlyA: [], onlyB: [] });
-});
-
-test('a task whose attempts on a side were all void is a one-sided task', () => {
-  const file = jsonl([
-    row('a1', 't1', 'x', 1, true, 1),
-    row('a2', 't2', 'x', 1, true, 1, { void: 'limit' }),
-    row('b1', 't1', 'y', 1, false, 2),
-    row('b2', 't2', 'y', 1, false, 2),
-  ]);
-  const r = compare([file], 'arm=x', 'arm=y');
-  assert.equal(r.tasks, 1);
-  assert.deepEqual(r.onlyB, ['t2']);
-  assert.deepEqual(r.voided, { a: 1, b: 0 });
-  assert.match(formatReport(r), /Void attempts left out: A 1, B 0/);
 });
 
 test('one shared task: figures, and the interval is unavailable', () => {
@@ -351,6 +204,7 @@ test('JSONL without provenance: rule 1 picks the row of each run id and void row
   assert.deepEqual(r.attempts, { a: 2, b: 2 });
   assert.deepEqual(r.voided, { a: 1, b: 0 });
   assert.deepEqual(r.onlyB, ['t3']);
+  assert.match(formatReport(r), /Void attempts left out: A 1, B 0/);
   assert.equal(r.solved.a, 1);
   assert.equal(r.usd.a, 2);
   assert.equal(r.usd.b, 2);
@@ -397,21 +251,13 @@ test('CSV strings and JSONL numbers match the same filter, and one side can come
   assert.equal(compare([fromCsv, fromJsonl], 'setting=lean', 'arm=base', ['task=t2']).tasks, 1);
 });
 
-test('published records read as they are: SWE-rebench has one counted row per run id', () => {
-  const file = join(BENCH_ROOT, 'records/swe-rebench/results.jsonl');
-  const { attempts } = readAttempts(file);
-  assert.equal(attempts.length, new Set(attempts.map((a) => a.run_id)).size);
-  const r = compare([file], 'arm=ext-pi-fable-medium-sonnet-high', 'arm=base-pi-fable-medium');
-  assert.ok(r.tasks >= 17);
-});
-
 // --- errors ------------------------------------------------------------------------
 
 const BASE = [
   ['t1', 'a1', 'A', 1, 1, 1],
   ['t1', 'b1', 'B', 1, 0, 2],
 ];
-const bad = (files, a, b, where, error, message) =>
+const bad = (files, a, b, message, error = CompareError, where = []) =>
   assert.throws(
     () => compare(files, a, b, where),
     (e) => e instanceof error && message.test(e.message),
@@ -429,11 +275,11 @@ test('malformed filters', () => {
 
 test('a field in no row, a side with no rows, an attempt on both sides, no shared task', () => {
   const f = csv(BASE);
-  bad([f], 'nosuch=1', 'setting=B', [], CompareError, /no input row has a scalar field "nosuch"/);
-  bad([f], 'setting=A', 'setting=B', ['nosuch=1'], CompareError, /"nosuch"/);
-  bad([f], 'setting=Z', 'setting=B', [], CompareError, /side A \(setting=Z\) matches no attempt/);
-  bad([f], 'setting=A', 'setting=Z', [], CompareError, /side B \(setting=Z\) matches no attempt/);
-  bad([f], 'setting=A', 'trial=1', [], CompareError, /match both sides \(a1\)/);
+  bad([f], 'nosuch=1', 'setting=B', /no input row has a scalar field "nosuch"/);
+  bad([f], 'setting=A', 'setting=B', /"nosuch"/, CompareError, ['nosuch=1']);
+  bad([f], 'setting=Z', 'setting=B', /side A \(setting=Z\) matches no attempt/);
+  bad([f], 'setting=A', 'setting=Z', /side B \(setting=Z\) matches no attempt/);
+  bad([f], 'setting=A', 'trial=1', /match both sides \(a1\)/);
   bad(
     [
       csv([
@@ -443,16 +289,12 @@ test('a field in no row, a side with no rows, an attempt on both sides, no share
     ],
     'setting=A',
     'setting=B',
-    [],
-    CompareError,
     /no task has a counted attempt on both sides/,
   );
   bad(
     [jsonl([row('a', 't1', 'x', 1, true, 1, { void: 'limit' }), row('b', 't1', 'y', 1, true, 1)])],
     'arm=x',
     'arm=y',
-    [],
-    CompareError,
     /no task has a counted attempt on both sides.*1 and 0 void/,
   );
 });
@@ -462,34 +304,26 @@ test('a counted attempt with no readable outcome or no valid cost, naming the ru
     [csv([...BASE, ['t2', 'a2', 'A', 1, 1, '']])],
     'setting=A',
     'setting=B',
-    [],
-    CompareError,
     /side A: 1 attempt\(s\) with a missing or invalid cost \(a2\)/,
   );
-  bad([csv([...BASE, ['t2', 'b2', 'B', 1, 1, 'abc']])], 'setting=A', 'setting=B', [], CompareError, /side B.*\(b2\)/);
-  bad([csv([...BASE, ['t2', 'b2', 'B', 1, 1, '-1']])], 'setting=A', 'setting=B', [], CompareError, /side B.*\(b2\)/);
+  bad([csv([...BASE, ['t2', 'b2', 'B', 1, 1, 'abc']])], 'setting=A', 'setting=B', /side B.*\(b2\)/);
+  bad([csv([...BASE, ['t2', 'b2', 'B', 1, 1, '-1']])], 'setting=A', 'setting=B', /side B.*\(b2\)/);
   bad(
     [csv([...BASE, ['t2', 'a2', 'A', 1, 'maybe', 1]])],
     'setting=A',
     'setting=B',
-    [],
-    CompareError,
     /side A: 1 attempt\(s\) with no readable outcome \(a2\)/,
   );
   bad(
     [jsonl([row('a', 't1', 'x', 1, true, 1), row('b', 't1', 'y', 1, true, undefined)])],
     'arm=x',
     'arm=y',
-    [],
-    CompareError,
     /missing or invalid cost \(b\)/,
   );
   bad(
     [jsonl([row('a', 't1', 'x', 1, 'yes', 1), row('b', 't1', 'y', 1, true, 1)])],
     'arm=x',
     'arm=y',
-    [],
-    CompareError,
     /no readable outcome \(a\)/,
   );
   // A void attempt need not have either.
@@ -509,38 +343,22 @@ test('a counted attempt with no readable outcome or no valid cost, naming the ru
 });
 
 test('the same run_id twice in a CSV or across files, unsupported and malformed files', () => {
-  bad(
-    [csv([...BASE, ['t2', 'a1', 'A', 1, 1, 1]])],
-    'setting=A',
-    'setting=B',
-    [],
-    CompareError,
-    /run_id a1 appears twice/,
-  );
+  bad([csv([...BASE, ['t2', 'a1', 'A', 1, 1, 1]])], 'setting=A', 'setting=B', /run_id a1 appears twice/);
   const one = jsonl([row('r1', 't1', 'x', 1, true, 1)]);
   const two = jsonl([row('r1', 't1', 'y', 1, true, 1)]);
-  bad([one, two], 'arm=x', 'arm=y', [], CompareError, /run_id r1 appears in .* and in /);
-  bad([one, csv([['t1', 'r1', 'B', 1, 1, 1]])], 'arm=x', 'setting=B', [], CompareError, /run_id r1 appears in/);
-  bad([write('runs.txt', 'x')], 'a=1', 'b=1', [], UsageError, /unsupported file type ".txt"/);
-  bad([join(dir, 'missing.csv')], 'a=1', 'b=1', [], CompareError, /cannot read/);
+  bad([one, two], 'arm=x', 'arm=y', /run_id r1 appears in .* and in /);
+  bad([one, csv([['t1', 'r1', 'B', 1, 1, 1]])], 'arm=x', 'setting=B', /run_id r1 appears in/);
+  bad([write('runs.txt', 'x')], 'a=1', 'b=1', /unsupported file type ".txt"/, UsageError);
+  bad([join(dir, 'missing.csv')], 'a=1', 'b=1', /cannot read/);
   bad(
     [write('short.csv', 'task,run_id,resolved,estimated_usd\nt1,a,1\n')],
     'a=1',
     'b=1',
-    [],
-    CompareError,
     /line 2 has 3 fields, the header has 4/,
   );
-  bad(
-    [write('nocols.csv', 'task,run_id\nt1,a\n')],
-    'a=1',
-    'b=1',
-    [],
-    CompareError,
-    /no column resolved, estimated_usd/,
-  );
-  bad([write('bad.jsonl', '{"run_id":"a"}\nnot json\n')], 'a=1', 'b=1', [], CompareError, /line 2 is not JSON/);
-  bad([write('norun.jsonl', '{"task":"t1"}\n')], 'a=1', 'b=1', [], CompareError, /line 1 has no run_id/);
+  bad([write('nocols.csv', 'task,run_id\nt1,a\n')], 'a=1', 'b=1', /no column resolved, estimated_usd/);
+  bad([write('bad.jsonl', '{"run_id":"a"}\nnot json\n')], 'a=1', 'b=1', /line 2 is not JSON/);
+  bad([write('norun.jsonl', '{"task":"t1"}\n')], 'a=1', 'b=1', /line 1 has no run_id/);
   assert.throws(() => compareFiles([], { a: 'a=1', b: 'b=1' }), UsageError);
 });
 
@@ -558,22 +376,6 @@ test('CSV: quoted fields, doubled quotes, CRLF, and a stray quote is rejected', 
 });
 
 // --- the command -------------------------------------------------------------------
-
-test('the command prints the first report row', () => {
-  const r = cmd(
-    '--a',
-    'pair=fable-sonnet,setting=lean,trial=1',
-    '--b',
-    'pair=fable-sonnet,setting=default',
-    join(REPORT, 'runs-claude.csv'),
-  );
-  assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /Tasks compared: 32/);
-  assert.match(r.stdout, /Solved +18 +19/);
-  assert.match(r.stdout, /USD per attempt +0\.404 +0\.649/);
-  assert.match(r.stdout, /−38% \(95% interval −46% to −29%\)/);
-  assert.match(r.stdout, /Tasks only A ran: 0\nTasks only B ran: 0/);
-});
 
 test('the command prints the main comparison of issue #26: Opus 5.6 against Opus 5.5, five planned trials each', () => {
   const r = cmd('--a', 'arm=base-pi-opus56-high', '--b', 'arm=base-pi-r2', 'records/swe-rebench/results.jsonl');
@@ -598,6 +400,7 @@ test('the command prints one-sided tasks and still exits 0', () => {
     r.stdout,
     /Tasks only A ran: 2 \(left out of every figure\)\n {2}instance_graphistry__pygraphistry-1277\n {2}instance_meltano__meltano-9929\n/,
   );
+  assert.match(r.stdout, /Attempts counted +30 +15/);
   assert.match(r.stdout, /Solved +1\.5 +1\n/);
 });
 
@@ -623,13 +426,9 @@ test('the command fails with a message and a non-zero exit', () => {
     [['--b', 'setting=lean', file], 64, /--a is required/],
     [['--a', 'setting=lean', file], 64, /--b is required/],
     [['--a', 'setting=lean', '--b', 'setting=default'], 64, /no input file/],
-    [['--a', 'setting', '--b', 'setting=default', file], 64, /malformed filter/],
     [['--a', 'setting=lean', '--a', 'setting=default', '--b', 'x=1', file], 64, /--a given 2 times/],
     [['--a', 'setting=lean', '--b', 'setting=default', '--frobnicate', 'x', file], 64, /unknown option --frobnicate/],
-    [['--a', 'setting=lean', '--b', 'setting=default', 'README.md'], 64, /unsupported file type/],
     [['--a', 'setting=nosuch', '--b', 'setting=default', file], 1, /side A \(setting=nosuch\) matches no attempt/],
-    [['--a', 'nosuch=1', '--b', 'setting=default', file], 1, /no input row has a scalar field "nosuch"/],
-    [['--a', 'pair=fable-sonnet', '--b', 'pair=fable-sonnet,setting=lean', file], 1, /match both sides/],
   ];
   for (const [args, status, message] of cases) {
     const r = cmd(...args);
@@ -645,15 +444,9 @@ test('the example in analysis/README.md runs as written and gives the first repo
   assert.ok(line, 'no example command in analysis/README.md');
   const r = spawnSync(process.execPath, line.split(/\s+/).slice(1), { encoding: 'utf8', cwd: BENCH_ROOT });
   assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Tasks compared: 32/);
   assert.match(r.stdout, /Solved +18 +19/);
+  assert.match(r.stdout, /USD per attempt +0\.404 +0\.649/);
   assert.match(r.stdout, /−38% \(95% interval −46% to −29%\)/);
-});
-
-test('compareAttempts is exported for callers that hold attempts already', () => {
-  const attempts = readAttempts(CLAUDE_CSV).attempts;
-  const r = compareAttempts(attempts, {
-    a: flt('pair=fable-sonnet,setting=lean,trial=1'),
-    b: flt('pair=fable-sonnet,setting=default'),
-  });
-  assert.equal(r.tasks, 32);
+  assert.match(r.stdout, /Tasks only A ran: 0\nTasks only B ran: 0/);
 });

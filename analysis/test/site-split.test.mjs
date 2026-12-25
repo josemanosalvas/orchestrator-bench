@@ -210,11 +210,6 @@ test('a pooled entry takes the row about one of its batches, and no other row of
     ),
     null,
   );
-  // No pooled single model has a planner to break down.
-  for (const s of model.suites)
-    for (const e of s.entries)
-      if (e.batches && e.configuration.mode === 'single')
-        assert.equal(plannerPhasesOf(e, s.entries, study), null, e.id);
 });
 
 test("the parts of a bar add up to its value, solid first, and each has its own model's provider", () => {

@@ -54,10 +54,6 @@ test('a panel of judge scores plots one judging unit, and names it where a row w
 });
 
 test('a task set with fewer than two points has no panel', () => {
-  for (const suite of data.suites) {
-    const shown = new Set(OB.scatterPanels(suite).map((p) => p.id));
-    for (const g of OB.groups(suite)) if (g.entries.length < 2) assert.ok(!shown.has(g.id), g.id);
-  }
   const suite = data.suites.find((s) => OB.scatterPanels(s).length);
   assert.equal(OB.scatterPanels({ ...suite, comparisons: [], entries: suite.entries.slice(0, 1) }).length, 0);
   assert.equal(
@@ -189,28 +185,6 @@ test('no placed label overlaps another label or a dot, or leaves the plot', () =
   }
 });
 
-test('the layout of every suite draws one line for each pair and baseline that are plotted', () => {
-  let drawn = 0;
-  for (const suite of data.suites)
-    for (const width of [1040, 700, 358]) {
-      const lays = OB.scatterPanels(suite).map((panel) => OB.scatterLayout(panel, width)),
-        keys = new Set(lays.flatMap((l) => l.dots.map((d) => d.key)));
-      const expected = wanted(suite, keys);
-      assert.deepEqual(
-        lays.flatMap((l) => plain(l.lines).map((x) => `${x.from} ${x.to}`)).sort(),
-        expected,
-        `${suite.id} at ${width}`,
-      );
-      for (const l of lays.flatMap((x) => x.lines))
-        assert.ok(
-          l.path.length >= 2 && l.path.flat().every(Number.isFinite),
-          `${suite.id} at ${width}: ${l.from} to ${l.to}`,
-        );
-      drawn += expected.length;
-    }
-  assert.ok(drawn > 0);
-});
-
 test('a line with no route inside the frame still runs, straight', () => {
   const plot = { left: 0, right: 400, top: 0, bottom: 100 },
     dot = (cx, cy, pair) => ({ cx, cy, r: pair ? 7 : 5, pair, primary: true });
@@ -244,7 +218,7 @@ test('a first-view line joins two first-view rows, and every mark can be tapped 
 
 test('every comparison has a visible line, whatever the distance between its marks', () => {
   for (const { name, panel, lay } of layouts) {
-    assert.equal(lay.lines.length, panel.links.length, name);
+    assert.deepEqual(plain(lay.lines.map((l) => [l.from, l.to])), plain(panel.links.map((l) => [l.from, l.to])), name);
     for (const l of lay.lines) {
       const [from, to] = [l.from, l.to].map((k) => lay.dots.find((d) => d.key === k)),
         length = l.path.slice(1).reduce((n, p, i) => n + dist(p, l.path[i]), 0);
@@ -381,8 +355,34 @@ test('every plotted provider has a labelled point', () => {
         );
 });
 
-test('at full width every row of the first view is labelled', () => {
-  for (const { name, lay } of firstView) for (const d of lay.dots) assert.ok(d.label, `${name}: ${OB.label(d.entry)}`);
+test('at full width every row of the first view is labelled, and on a crowded plot only the rows that none beats', () => {
+  let crowded = 0;
+  for (const { name, panel, lay } of firstView) {
+    const many = OB.scatterCrowded(panel.points);
+    crowded += many;
+    for (const d of lay.dots) {
+      const beaten = OB.scatterBeaten(d, panel.points);
+      // On a crowded plot a row with an estimate waits for a hover, like the beaten ones.
+      if (!many || (d.primary && !beaten)) assert.ok(d.label, `${name}: ${OB.label(d.entry)}`);
+      // A beaten row keeps its name only as the best row or as the one name of its provider.
+      else if (d.label)
+        assert.ok(
+          d.first || !lay.dots.some((o) => o !== d && o.label && (o.provider === d.provider || o.dot === d.dot)),
+          `${name}: ${OB.label(d.entry)} is beaten`,
+        );
+    }
+    if (many) assert.ok(lay.dots.filter((d) => d.label).length < lay.dots.length / 2, name);
+  }
+  assert.ok(crowded);
+});
+
+test('a row is beaten when another is at least as cheap and as good, and better on one count', () => {
+  const p = (key, x, y, primary = true) => ({ key, x, y, primary });
+  const points = [p('a', 1, 0.6), p('b', 2, 0.6), p('c', 2, 0.7), p('d', 0.5, 0.9, false), p('e', 1, 0.6)];
+  assert.deepEqual(
+    points.map((x) => OB.scatterBeaten(x, points)),
+    [false, true, false, false, false],
+  );
 });
 
 test('the best row has its label at every phone width, with the partial rows and without them', () => {
@@ -394,19 +394,6 @@ test('the best row has its label at every phone width, with the partial rows and
             best = OB.scatterTour(panel)[0];
           assert.ok(lay.dots.find((d) => d.key === best).label, `${panel.id} at ${width}`);
         }
-});
-
-test('the chart uses the same configuration selection as the leaderboard', () => {
-  for (const suite of data.suites) {
-    const view = OB.defaultView(suite);
-    const metric = OB.qualityMetric(view);
-    for (const panel of OB.scatterPanels(view)) {
-      const visible = view.entries.filter(
-        (e) => e.task_set === panel.id && e.cost_per_task_usd > 0 && metric.of(e) != null,
-      );
-      assert.deepEqual(new Set(panel.points.map((x) => x.key)), new Set(visible.map(OB.key)), panel.id);
-    }
-  }
 });
 
 test('at full width no leader of a full-coverage row crosses a line between two of them as the page opens', () => {

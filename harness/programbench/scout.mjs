@@ -6,6 +6,7 @@
 // from the notes: this module states that to the scout and checks it.
 import { existsSync, lstatSync, readdirSync, rmSync, rmdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { cutOffReason } from '../lib/rules.mjs';
 import { sh } from '../lib/util.mjs';
 import { COMMAND_TIMEOUT_SEC } from './tasks.mjs';
 
@@ -167,8 +168,9 @@ export function checkWorkspace(before, runDir) {
 }
 
 /** Why the lead does not start, or null. */
-export function scoutFailure(check, endedOn = null) {
-  if (endedOn === 'provider-limit') return 'the scout ended on a provider limit';
+export function scoutFailure(check, runner = null) {
+  const cutOff = cutOffReason(runner);
+  if (cutOff) return `the scout was cut off: ${cutOff}`;
   if (!check.reference_intact) return 'the scout removed or replaced the reference executable';
   if (check.changed > 0 || check.removed > 0) return 'the scout changed or deleted files of the task';
   if (check.committed) return 'the scout committed to the workspace repository';

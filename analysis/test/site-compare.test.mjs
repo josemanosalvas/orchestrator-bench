@@ -106,20 +106,25 @@ test('an interval crosses a centre line exactly when the record calls the differ
     }
 });
 
-test('the first view names every pair on a wide screen, unless many overlap; on a phone several pairs stand without names', () => {
+test('the first view names every pair on a wide screen, and among many only those in the winning corner; on a phone several pairs stand without names', () => {
   for (const suite of data.suites)
     for (const panel of OB.quadrantPanels(OB.defaultView(suite)))
       for (const width of [288, 343, 560, 700, 1136]) {
         const { dots, unnamed, centre } = OB.quadrantLayout(panel, width),
           what = `${panel.id} at ${width}`,
+          named = dots.filter((d) => d.label),
           // A pair that missed tasks stands without a name beside pairs that ran them all.
-          due = dots.filter((d) => d.primary || !dots.some((o) => o.primary)),
-          named = due.filter((d) => d.label).length;
+          full = dots.filter((d) => d.primary || !dots.some((o) => o.primary)),
+          due = full.length > OB.QUADRANT_NAMES ? full.filter((d) => OB.quadrantWins(d, panel)) : full;
         assert.ok(centre.label, what);
-        assert.equal(unnamed, named < due.length, what);
-        // The nine pairs of the hard subset lie within a few points of each other.
-        if (width > 1000) assert.ok(named === due.length || (due.length > 8 && named > due.length / 2), what);
-        if (width < 600 && due.length > 1) assert.equal(named, 0, what);
+        assert.equal(
+          unnamed,
+          full.some((d) => !d.label),
+          what,
+        );
+        for (const d of named) assert.ok(due.includes(d), `${what}: ${d.key}`);
+        if (width > 1000) assert.equal(named.length, due.length, what);
+        if (width < 600 && due.length > 1) assert.equal(named.length, 0, what);
       }
 });
 

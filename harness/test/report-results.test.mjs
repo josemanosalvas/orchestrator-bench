@@ -77,21 +77,7 @@ const x = (cell) => cell.replace(/x$/, '');
 const k1 = (n) => `${(n / 1000).toFixed(1)}k`;
 const pct = (a, bb) => String(Math.round((a / bb) * 100));
 const usd = (s) => Number(s.replace(/[$+]/g, ''));
-const WORDS = [
-  'zero',
-  'one',
-  'two',
-  'three',
-  'four',
-  'five',
-  'six',
-  'seven',
-  'eight',
-  'nine',
-  'ten',
-  'eleven',
-  'twelve',
-];
+const WORDS = ['zero', 'one', 'two', 'three'];
 const word = (n) => WORDS[n] ?? String(n);
 const mean = (xs) => xs.reduce((s, v) => s + v, 0) / xs.length;
 const same = (xs) => (xs.every((v) => v === xs[0]) ? xs[0] : `differs: ${xs.join('/')}`);
@@ -113,17 +99,15 @@ function compareTable(header, keyOf, expect, keys) {
   for (const k of keys) if (!seen.has(k)) problems.push(`row "${k}": missing`);
   for (const [k, n] of seen) if (n > 1) problems.push(`row "${k}": appears ${n} times`);
   for (const row of rows.rows) {
-    const want = expect(keyOf(row[0]), row);
+    const want = expect(keyOf(row[0]));
     if (want === undefined) {
-      problems.push(`row "${row[0]}": no pin for this row in test/readme-results.test.mjs`);
+      problems.push(`row "${row[0]}": no pin for this row in test/report-results.test.mjs`);
       continue;
     }
     want.forEach((w, i) => {
       const got = row[i + 1];
-      if (w instanceof RegExp ? !w.test(got) : got !== w)
-        problems.push(
-          `row "${row[0]}", column "${header[i + 1]}": report says "${got}", the records give ${w instanceof RegExp ? w : `"${w}"`}`,
-        );
+      if (got !== w)
+        problems.push(`row "${row[0]}", column "${header[i + 1]}": report says "${got}", the records give "${w}"`);
     });
   }
   assert.deepEqual(

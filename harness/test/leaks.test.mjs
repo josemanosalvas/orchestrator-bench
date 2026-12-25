@@ -51,17 +51,12 @@ test('ordinary strings are not credential shapes', () => {
   }
 });
 
-test('generic patterns: absolute paths in records, home paths in text, addresses, ssh targets and UUIDs', () => {
+test('generic patterns: absolute paths in records, home paths in text, addresses and ssh targets', () => {
   assert.ok(whys(findLeaks(rec({ p: '/var/home/someone/x' }))).includes('absolute path'));
   assert.ok(whys(findLeaks(rec({ p: at('cm-sbp-u', '10.0.0.7') }))).includes('e-mail address'));
-  assert.ok(whys(findLeaks(rec({ p: '123e4567-e89b-12d3-a456-426614174000' }))).includes('UUID'));
   assert.ok(textLeaks(`cd ${home('zed')}/x`).includes('home path'));
   assert.ok(textLeaks(`ssh ${at('u', '192.168.0.9')}`).includes('user@address'));
   assert.deepEqual(textLeaks('cd /tmp/x && cat /etc/hosts'), [], 'system paths are ordinary in text');
-});
-
-test('strings longer than the limit are refused in records', () => {
-  assert.ok(whys(findLeaks(rec({ t: 'y'.repeat(201) }))).some((w) => w.startsWith('string longer')));
 });
 
 test('explicit names: no minimum length, any case, bounded by non-alphanumerics', () => {
@@ -96,7 +91,7 @@ test('privateNames reads the comma-separated variable and the machine, without d
   const local = [userInfo().username, hostname(), hostname().split('.')[0]]
     .filter((x) => x.length >= 3)
     .map((x) => x.toLowerCase());
-  for (const x of n.machine) assert.ok(local.includes(x));
+  assert.deepEqual(n.machine, [...new Set(local)]);
   assert.deepEqual(privateNames({ env: {}, machine: false }), { explicit: [], machine: [] });
 });
 

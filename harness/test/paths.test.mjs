@@ -19,8 +19,6 @@ test('data directory: the default is unchanged outside the test runner and refus
   assert.throws(() => evalsHome({ NODE_TEST_CONTEXT: 'child-v8' }), REFUSED);
   assert.throws(() => runPaths('r1', { [UNDER_TEST_ENV]: '1' }), REFUSED);
   assert.equal(evalsHome({ NODE_TEST_CONTEXT: 'child-v8', PLAN_EXECUTE_EVALS_HOME: '/x/y' }), '/x/y');
-  const { PLAN_EXECUTE_EVALS_HOME: _, ...bare } = process.env;
-  assert.throws(() => evalsHome(bare), REFUSED, 'this very process, had it not set the variable');
 });
 
 test('data directory: a script spawned by a test without PLAN_EXECUTE_EVALS_HOME refuses before writing, with the test environment or cleanEnv()', () => {

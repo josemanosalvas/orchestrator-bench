@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { readJsonl } from '../../harness/lib/util.mjs';
-import { parseCsv } from '../lib/compare.mjs';
+import { readInputs } from '../lib/compare.mjs';
 import {
   ALONE,
   COUNCIL_FILE,
@@ -146,20 +146,8 @@ test("rankedAbove: the share of a task's judgements, then the mean over tasks", 
 });
 
 test('every judged patch belongs to a published run of its pair and setting', () => {
-  const lists = new Map();
-  for (const g of PAIRS)
-    for (const f of g.settings.flatMap((s) => s.files)) {
-      if (lists.has(f)) continue;
-      lists.set(
-        f,
-        new Set(
-          f.endsWith('.csv')
-            ? parseCsv(read(f), f).rows.map((r) => r.run_id)
-            : readJsonl(join(BENCH_ROOT, f), { strict: true }).map((r) => r.run_id),
-        ),
-      );
-    }
-  const known = new Set([...lists.values()].flatMap((s) => [...s]));
+  const lists = new Set(PAIRS.flatMap((g) => g.settings.flatMap((s) => s.files)));
+  const known = new Set(readInputs([...lists].map((f) => join(BENCH_ROOT, f))).map((r) => r.run_id));
   const rows = readJsonl(join(BENCH_ROOT, COUNCIL_FILE), { strict: true });
   for (const j of rows) {
     assert.ok(

@@ -6,23 +6,14 @@
 // published data, pinned byte for byte by test/render.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { REPO_ROOT } from '../lib/pins.mjs';
 import { anchors, links, readDoc } from '../lib/markdown.mjs';
+import { repoFiles } from './helpers.mjs';
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', join('tasks', 'fixtures')]);
-
-function markdownFiles(dir = REPO_ROOT) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
-    const p = join(dir, d.name);
-    const rel = relative(REPO_ROOT, p);
-    if (d.isDirectory()) return SKIP_DIRS.has(rel) || SKIP_DIRS.has(d.name) ? [] : markdownFiles(p);
-    if (/^docs\/reports\/[^/]+\/results\.md$/.test(rel.split(sep).join('/'))) return [];
-    return d.name.endsWith('.md') ? [p] : [];
-  });
-}
+const isSource = (rel) => rel.endsWith('.md') && !/^docs\/reports\/[^/]+\/results\.md$/.test(rel);
 
 /** Problems with one link target written in `from`, or []. */
 function checkLink(from, target) {
@@ -40,7 +31,7 @@ function checkLink(from, target) {
 }
 
 test('markdown links: every relative link and anchor in the repository docs resolves', () => {
-  const files = markdownFiles();
+  const files = repoFiles(REPO_ROOT, isSource);
   assert.ok(files.length > 0);
   const problems = [];
   for (const f of files) {

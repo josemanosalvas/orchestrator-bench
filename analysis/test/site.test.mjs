@@ -10,11 +10,9 @@ import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { listedEntries, listedThinking } from '../lib/configurations.mjs';
 import { buildModel, leaderboardJson, readmeBlock } from '../lib/leaderboard.mjs';
 import {
-  SITE_FILE,
   SITE_FONTS,
   SITE_GENERATOR,
   SITE_MARKS,
-  SITE_SCHEMA,
   limitations,
   perTaskMean,
   renderSite,
@@ -37,13 +35,13 @@ test('the page embeds its data once, as JSON that parses back to the same object
   const m = [...html.matchAll(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/g)];
   assert.equal(m.length, 1);
   assert.deepEqual(JSON.parse(m[0][1]), JSON.parse(JSON.stringify(data)));
-  assert.equal(data.schema, SITE_SCHEMA);
   assert.equal(data.generated_by, SITE_GENERATOR);
   for (const marker of ['/*@fonts*/', '<!--@marks-->', '/*@css*/', '/*@js*/', '/*@data*/'])
     assert.ok(!html.includes(marker), `${marker} was not filled`);
 });
 
 test('the page is self-contained: no script, style sheet, image, font or request from another origin', () => {
+  assert.match(html, /^<!doctype html>/i);
   assert.doesNotMatch(html, /<script[^>]*\ssrc=/i);
   assert.doesNotMatch(html, /<link[^>]*\srel=["']?stylesheet/i);
   assert.doesNotMatch(html, /<(img|iframe|video|audio|source|object|embed)[^>]*\ssrc=["']?(https?:)?\/\//i);
@@ -245,12 +243,20 @@ test('the page carries docs/limitations.md: every how-to-read sentence and every
     ).how_to_read,
     ['Use the paired difference.', 'A 95% interval says more.'],
   );
-  assert.throws(() => limitations('\n## Known limitations\n\n- no title\n'), /no section|bold title/);
+  assert.throws(() => limitations('\n## Known limitations\n\n- no title\n'), /bold title/);
 });
 
 test('totals count distinct runs and tasks, and task labels are short and unique within a suite', () => {
   // SWE-rebench and its post-hoc subset share a records file: a run or task in both counts once.
-  assert.ok(data.totals.counted_runs <= data.suites.reduce((n, s) => n + s.counted_runs, 0));
+  const distinct = (ids) => new Set(model.suites.flatMap((s) => ids(s).map((id) => `${s.suite.records}|${id}`))).size;
+  assert.equal(
+    data.totals.counted_runs,
+    distinct((s) => s.entries.flatMap((e) => [...e.runIds])),
+  );
+  assert.equal(
+    data.totals.tasks,
+    distinct((s) => s.groups.flatMap((g) => [...g.tasks])),
+  );
   assert.equal(
     data.totals.configurations,
     data.suites.reduce((n, s) => n + s.entries.filter((e) => !e.guest_of).length, 0),
@@ -264,11 +270,6 @@ test('totals count distinct runs and tasks, and task labels are short and unique
   );
   assert.deepEqual(taskLabel('instance_aallan__vera-662_interface'), { label: 'vera-662_interface', owner: 'aallan' });
   assert.deepEqual(taskLabel('bytefmt'), { label: 'bytefmt', owner: null });
-  assert.equal(
-    readFileSync(join(BENCH_ROOT, SITE_FILE), 'utf8').startsWith('<!DOCTYPE html>') ||
-      readFileSync(join(BENCH_ROOT, SITE_FILE), 'utf8').startsWith('<!doctype html>'),
-    true,
-  );
 });
 
 test('a row is listed when its models run at their listed levels, and the others wait behind "Show all"', () => {

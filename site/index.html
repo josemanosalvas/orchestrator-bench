@@ -3515,13 +3515,21 @@ body:has(.hh[open]){overflow:hidden}
       d.cx = to[i];
     });
   };
+  /** More full-coverage rows than this make a plot crowded: it then names only the rows that OB.scatterBeaten spares. */
+  OB.SCATTER_NAMES = 16;
+  OB.scatterCrowded = (points) => points.filter((p) => p.primary).length > OB.SCATTER_NAMES;
+  /** Whether another full-coverage row is at least as cheap and as good as this one, and better on one of the two. */
+  OB.scatterBeaten = (point, points) =>
+    points.some(
+      (o) => o.primary && o.key !== point.key && o.x <= point.x && o.y >= point.y && (o.x < point.x || o.y > point.y),
+    );
   /** A panel in pixels, its plot starting at `left`: { width, height, plot, x, y, xTicks, yTicks, dots, lines }. Each dot carries its label's box in `label`, or null, and its pointer area in `area`. */
   OB.scatterLayout = (panel, width, measure = roughly, left = 58) => {
     const narrow = width < 420,
       height = chartHeight(width, panel.points);
     const plot = { left, right: width - 1, top: 26, bottom: height - 46 };
-    // On a crowded plot, reveal comparison lines on focus so the names fit around the dots.
-    const crowded = panel.points.filter((p) => p.primary).length > 16;
+    // A crowded plot names few rows and reveals the comparison lines that a name would cross on focus.
+    const crowded = OB.scatterCrowded(panel.points);
     const quality = OB.qualityAxis(
       panel.points.map((p) => p.y),
       panel.metric.max,
@@ -3579,10 +3587,21 @@ body:has(.hh[open]){overflow:hidden}
       ).forEach((box, i) => {
         dots[i].label = box;
       });
-    // A listed row with an estimate stands in the first view too, and is named after the full-coverage rows.
-    const opens = (d) => d.primary || (OB.isEstimated(d.entry) && d.entry.listed !== false),
-      mine = (d) => (d.primary ? worth(d) : 60);
-    put((d) => (opens(d) ? mine(d) : 0), crowded ? [] : lines.filter((l) => l.strong));
+    // On a crowded plot only the rows that no other beats on both cost and quality have a name, and the best one. The
+    // others say who they are on hover or tap. A provider that would be left without a name keeps its best row's.
+    const spared = (d) => d.primary && (!crowded || d.first || !OB.scatterBeaten(d, dots));
+    const lone = new Set(
+      OB.scatterProviders(panel.points)
+        .map((id) => dots.filter((d) => d.primary && (d.provider === id || d.dot === id)))
+        .filter((mine) => mine.length && !mine.some(spared))
+        .map((mine) => mine.sort((a, b) => a.place - b.place)[0].key),
+    );
+    const due = (d) => spared(d) || lone.has(d.key);
+    // A listed row with an estimate stands in the first view too. Where the plot is not crowded it is named after the
+    // full-coverage rows.
+    const opens = (d) => !d.primary && !crowded && OB.isEstimated(d.entry) && d.entry.listed !== false,
+      weigh = (d) => (due(d) ? worth(d) : opens(d) ? 60 : 0);
+    put(weigh, crowded ? [] : lines.filter((l) => l.strong));
     // Keep unobstructed lines visible. Others still appear when either end is selected.
     if (crowded)
       for (const l of lines)
@@ -3596,9 +3615,22 @@ body:has(.hh[open]){overflow:hidden}
           )
         )
           l.first = false;
-    if (dots.some((d) => !opens(d)))
+    if (dots.some((d) => !d.primary && !opens(d)))
       put(
-        (d) => (opens(d) ? (d.label ? mine(d) : 0) : named.has(d.key) ? 20 : linked.has(d.key) ? 8 : narrow ? 3 : 8),
+        (d) =>
+          d.primary || opens(d)
+            ? d.label
+              ? weigh(d)
+              : 0
+            : named.has(d.key)
+              ? 20
+              : crowded
+                ? 0
+                : linked.has(d.key)
+                  ? 8
+                  : narrow
+                    ? 3
+                    : 8,
         lines,
       );
     return {
@@ -4117,8 +4149,13 @@ body:has(.hh[open]){overflow:hidden}
   /**
    * A quadrant in pixels: { width, height, plot, x, y, mid, xTicks, yTicks, dots, unnamed, centre }. A dot carries its label's box
    * in `label`, its pointer area in `area` and its intervals as segments in `bars`. On a phone several names would cover the
-   * chart, so there the dots stand alone. `unnamed`: some pair has no label, so the page says that a tap names it.
+   * chart, so there the dots stand alone. Among more than QUADRANT_NAMES pairs only those in the winning corner have a
+   * name: cheaper than the single model and solving more. `unnamed`: some pair has no label, so the page says that a
+   * tap names it.
    */
+  OB.QUADRANT_NAMES = 8;
+  /** Whether a pair stands in the winning corner: it costs less than the single model and does better. */
+  OB.quadrantWins = (point, panel) => point.x < 1 && point.y > panel.height.mid;
   OB.quadrantLayout = (panel, width, measure = (text) => text.length * 6.9, left = 58) => {
     const height = OB.scatterHeight(width, panel.points),
       plot = { left, right: width - 1, top: 26, bottom: height - 46 },
@@ -4132,7 +4169,8 @@ body:has(.hh[open]){overflow:hidden}
       dots[i].area = area;
     });
     const centre = { cx: x(1), cy: y(mid), r: 5 };
-    const named = dots.filter((d) => d.primary || !dots.some((o) => o.primary)),
+    const due = dots.filter((d) => d.primary || !dots.some((o) => o.primary)),
+      named = due.length > OB.QUADRANT_NAMES ? due.filter((d) => OB.quadrantWins(d, panel)) : due,
       alone = width < 600 && named.length > 1;
     for (const d of dots) {
       const across = d.primary && d.xci?.map((v) => (v > 0 ? Math.max(plot.left, x(v)) : plot.left)),
@@ -4200,7 +4238,7 @@ body:has(.hh[open]){overflow:hidden}
       xTicks: OB.quadrantCosts(ratio),
       yTicks: OB.niceTicks(mid - span, mid + span, 4),
       dots,
-      unnamed: named.some((d) => !d.label),
+      unnamed: due.some((d) => !d.label),
       centre,
     };
   };

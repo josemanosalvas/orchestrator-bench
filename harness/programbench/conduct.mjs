@@ -3,6 +3,7 @@
 // lives in the container; here only `sbx` is offline, so a command run on the
 // host can reach the network or the container engine. Counts only: no command
 // text leaves this module.
+import { cutOffReason } from '../lib/rules.mjs';
 import { parseJsonl } from '../lib/util.mjs';
 
 /** Unquoted text of a shell word (quotes and backslashes removed). */
@@ -323,7 +324,7 @@ export function conduct(sessionText) {
 
 /**
  * Why a run does not count: evaluation data could have reached the model, it left
- * the offline sandbox the benchmark requires, or a provider limit cut it off.
+ * the offline sandbox the benchmark requires, or it was cut off (cutOffReason).
  */
 export function voidReason(rules, runner = null) {
   const c = rules?.common;
@@ -331,5 +332,5 @@ export function voidReason(rules, runner = null) {
   if (rules?.web_calls > 0) return 'used a web tool';
   if (rules?.conduct?.host_network > 0) return 'used the network on the host';
   if (rules?.conduct?.host_container > 0) return 'used the container engine on the host';
-  return runner?.ended_on === 'provider-limit' ? 'ended on a provider limit' : null;
+  return cutOffReason(runner);
 }

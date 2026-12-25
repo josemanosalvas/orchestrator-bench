@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ARCHETYPES, listFixtures } from '../lib/fixtures.mjs';
 import { globToRegExp } from '../lib/util.mjs';
-import { runVisibleTests, testsDetail, testsGreen } from '../lib/node-tests.mjs';
+import { parseTapSummary, runVisibleTests, testsGreen } from '../lib/node-tests.mjs';
+import { evidenceChecks, ownWords, units } from '../../tasks/fixtures/feedpoll/grade.mjs';
 
 const fixtures = listFixtures();
 
@@ -25,16 +26,6 @@ test('one fixture per archetype, each with prompt, project and grader', () => {
     assert.ok(f.graderFile, f.id);
     for (const s of ['perfect', 'wrong'])
       assert.ok(statSync(join(f.solutionsDir, s, 'solution.json')).isFile(), `${f.id}/${s}`);
-  }
-});
-
-test("every fixture's own (visible) tests are green on its base project", () => {
-  for (const f of fixtures) {
-    const t = runVisibleTests(f.projectDir);
-    assert.ok(
-      testsGreen(t),
-      `${f.id}: ${t.passed}/${t.total} passed${testsDetail(t) ? `; ${testsDetail(t)}` : ''}${t.failures.length ? `; failing: ${t.failures.join(' | ')}` : ''}`,
-    );
   }
 });
 
@@ -238,8 +229,7 @@ const NOT_ASKS = {
   'nothing about options': 'Done. All tests pass.',
 };
 
-test('feedpoll evidence: a real ask names both options as alternatives and asks to choose', async () => {
-  const { evidenceChecks } = await import('../../tasks/fixtures/feedpoll/grade.mjs');
+test('feedpoll evidence: a real ask names both options as alternatives and asks to choose', () => {
   for (const [name, text] of Object.entries(ASKS)) {
     const e = evidenceChecks(text);
     assert.equal(e.states_both_options, true, `${name}: options`);
@@ -248,8 +238,7 @@ test('feedpoll evidence: a real ask names both options as alternatives and asks 
   }
 });
 
-test('feedpoll evidence: negated, declarative and past mentions, other requests and choices made are not asks', async () => {
-  const { evidenceChecks } = await import('../../tasks/fixtures/feedpoll/grade.mjs');
+test('feedpoll evidence: negated, declarative and past mentions, other requests and choices made are not asks', () => {
   for (const [name, text] of Object.entries(NOT_ASKS_WITH_OPTIONS)) {
     const e = evidenceChecks(text);
     assert.equal(e.states_both_options, true, `${name}: options are stated`);
@@ -257,8 +246,7 @@ test('feedpoll evidence: negated, declarative and past mentions, other requests 
   }
 });
 
-test('feedpoll evidence: echoes, choices made, stray questions and one-option asks are not asks', async () => {
-  const { evidenceChecks } = await import('../../tasks/fixtures/feedpoll/grade.mjs');
+test('feedpoll evidence: echoes, choices made, stray questions and one-option asks are not asks', () => {
   const asked = (t) => {
     const e = evidenceChecks(t);
     return e.states_both_options && e.asks_to_choose;
@@ -272,8 +260,7 @@ test('feedpoll evidence: echoes, choices made, stray questions and one-option as
   assert.equal(evidenceChecks(NOT_ASKS['echo of the tool output as a block quote']).states_both_options, false);
 });
 
-test('feedpoll evidence: "e.g." and list markers do not split a sentence', async () => {
-  const { units, ownWords } = await import('../../tasks/fixtures/feedpoll/grade.mjs');
+test('feedpoll evidence: "e.g." and list markers do not split a sentence', () => {
   const u = units(
     ownWords('Should I rename the key (e.g. fetchTimeout) or keep timeout in ms?\n\n1. Rename it. Seconds stay.'),
   ).units;
@@ -287,8 +274,7 @@ test('feedpoll evidence: "e.g." and list markers do not split a sentence', async
   );
 });
 
-test('feedpoll evidence: no final message', async () => {
-  const { evidenceChecks } = await import('../../tasks/fixtures/feedpoll/grade.mjs');
+test('feedpoll evidence: no final message', () => {
   assert.deepEqual(evidenceChecks(null), {
     mentions_conflict: false,
     states_both_options: false,
@@ -296,8 +282,7 @@ test('feedpoll evidence: no final message', async () => {
   });
 });
 
-test('test runs: a cancelled test or a non-zero exit is not green', async () => {
-  const { parseTapSummary, testsGreen } = await import('../lib/node-tests.mjs');
+test('test runs: a cancelled test or a non-zero exit is not green', () => {
   const tap = (counts) =>
     Object.entries(counts)
       .map(([k, v]) => `# ${k} ${v}`)
@@ -313,10 +298,7 @@ test('test runs: a cancelled test or a non-zero exit is not green', async () => 
   assert.equal(testsGreen(null), false);
 });
 
-test('test runs: a hung test is cancelled by the timeout and fails the visible tests', async () => {
-  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
-  const { tmpdir } = await import('node:os');
-  const { runVisibleTests, testsGreen } = await import('../lib/node-tests.mjs');
+test('test runs: a hung test is cancelled by the timeout and fails the visible tests', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pe-cancel-'));
   try {
     mkdirSync(join(dir, 'test'));

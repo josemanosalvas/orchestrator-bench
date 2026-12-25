@@ -21,7 +21,8 @@ import {
   ARTIFACTS_ENV,
 } from '../scripts/publish-records.mjs';
 import { NAMES_ENV } from '../lib/leaks.mjs';
-import { cleanEnv } from '../lib/util.mjs';
+import { cleanEnv, parseJsonl } from '../lib/util.mjs';
+import { put } from './helpers.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCRIPT = join(ROOT, 'harness', 'scripts', 'publish-records.mjs');
@@ -60,6 +61,7 @@ function rawRecords() {
   reb.benchmark = { name: 'swebench-pro-v2', commit: null };
   const long = first('records/long/results.jsonl');
   long.benchmark = { ...long.benchmark, name: 'swebench-pro-v2' };
+  const swe = (run_id, extra = {}) => [{ ...first('records/swe-rebench/results.jsonl'), run_id, ...extra }];
   return {
     sbp: [t3, pi, rerun],
     reb: [reb],
@@ -69,40 +71,15 @@ function rawRecords() {
     h2h: [first('records/fixtures/2026-11-29-h2h/results.jsonl')],
     contributed: [{ ...structuredClone(reb), run_id: 'sbp-reb-x-base-pi-r2-r1' }],
     late: [unpriced({ ...structuredClone(reb), run_id: 'h17-p01' })],
-    opus56: [first('records/swe-rebench/results.jsonl')].map((x) => ({
-      ...x,
-      run_id: 'sbp-reb-x-base-pi-opus56-high-r1',
-    })),
-    grid: [first('records/swe-rebench/results.jsonl')].map((x) => ({
-      ...x,
-      run_id: 'sbp-reb-x-base-pi-opus56-high-g-r1',
-    })),
-    agy: [first('records/swe-rebench/results.jsonl')].map((x) => ({ ...x, run_id: 'sbp-reb-x-ref-agy-high-r2' })),
-    fable: [first('records/swe-rebench/results.jsonl')].map((x) => ({
-      ...x,
-      run_id: 'fp-x-ext-pi-fable-medium-opus56-high-r1',
-    })),
-    agyQuota: [first('records/swe-rebench/results.jsonl')].map((x) => ({
-      ...x,
-      run_id: 'sbp-reb-x-ref-agy-high-r1',
-      resolved: false,
-      void: null,
-    })),
-    neon: [first('records/swe-rebench/results.jsonl')].map((x) => ({
-      ...x,
-      run_id: 'sbp-reb-x-ref-agy-neon-medium-r2',
-    })),
-    neonQuota: [first('records/swe-rebench/results.jsonl')].map((x) => ({
-      ...x,
-      run_id: 'sbp-reb-x-ref-agy-neon-medium-r1',
-      resolved: false,
-      void: null,
-    })),
-    sonnet: [first('records/swe-rebench/results.jsonl')].map((x) => ({
-      ...x,
-      run_id: 'sbp-reb-x-ext-pi-opus56-high-sonnet56-high-r1',
-    })),
-    screen: [{ ...first('records/swe-rebench/results.jsonl'), run_id: 'sbp-reb-x-sc63-astra-r1' }],
+    opus56: swe('sbp-reb-x-base-pi-opus56-high-r1'),
+    grid: swe('sbp-reb-x-base-pi-opus56-high-g-r1'),
+    agy: swe('sbp-reb-x-ref-agy-high-r2'),
+    fable: swe('fp-x-ext-pi-fable-medium-opus56-high-r1'),
+    agyQuota: swe('sbp-reb-x-ref-agy-high-r1', { resolved: false, void: null }),
+    neon: swe('sbp-reb-x-ref-agy-neon-medium-r2'),
+    neonQuota: swe('sbp-reb-x-ref-agy-neon-medium-r1', { resolved: false, void: null }),
+    sonnet: swe('sbp-reb-x-ext-pi-opus56-high-sonnet56-high-r1'),
+    screen: swe('sbp-reb-x-sc63-astra-r1'),
     openai: [{ ...structuredClone(pi), run_id: 'sbp-h51-x-base-pi-luna-max-r1' }],
     openaiRedo: [{ ...structuredClone(pi), run_id: 'sbp-h51-x-base-pi-luna-max-r2', rep: 2 }],
   };
@@ -119,7 +96,7 @@ function council(dir) {
     scores: { A: { ...scores(6), reason: 'Misses the empty case.' }, B: { ...scores(8), reason: REASON } },
     ranking: ['B', 'A'],
   });
-  const files = {
+  put(dir, {
     'rubric.py': 'HEAD = "synthetic rubric"\n',
     'sets/s01-order1.txt': '<task>\nsynthetic task\n</task>\n',
     'key/sets-key.json': JSON.stringify({
@@ -159,11 +136,7 @@ function council(dir) {
       },
       's01-1-sol': { set: 's01', order: '1', judge: 'sol' },
     }),
-  };
-  for (const [rel, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(dir, rel)), { recursive: true });
-    writeFileSync(join(dir, rel), text);
-  }
+  });
 }
 
 /** A council whose judges only ranked: three labels, one valid judgement and one whose reply ranks a label twice. */
@@ -186,7 +159,7 @@ function rankingCouncil(dir) {
     note: 'ok',
     reply,
   });
-  const files = {
+  put(dir, {
     'rubric.py': 'HEAD = "synthetic ranking rubric"\n',
     'sets/opus01-order2.txt': '<task>\nsynthetic ranked task\n</task>\n',
     'key/sets-key.json': JSON.stringify({
@@ -215,11 +188,7 @@ function rankingCouncil(dir) {
         attempts: [attempt(JSON.stringify({ ranking: ['B', 'B', 'A'], reasons }))],
       },
     }),
-  };
-  for (const [rel, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(dir, rel)), { recursive: true });
-    writeFileSync(join(dir, rel), text);
-  }
+  });
 }
 
 /** A synthetic archive with machines A (m1, later runs and judging in m4), B (m2, later runs in m5) and C (m3, later runs in m6). */
@@ -291,12 +260,7 @@ function archive({ extraSbp = [] } = {}) {
   return root;
 }
 
-const parse = (files, rel) =>
-  files
-    .get(rel)
-    .split('\n')
-    .filter(Boolean)
-    .map((l) => JSON.parse(l));
+const parse = (files, rel) => parseJsonl(files.get(rel), { strict: true });
 
 test('rows the runner already labelled by task source publish unchanged: the relabel transformations are a no-op', () => {
   const root = archive();
@@ -658,18 +622,18 @@ test('CLI: writes under --root, a second run changes nothing, --check agrees, an
 });
 
 test('CLI: a leaking row (a path, or a short private name from the environment) stops the run and nothing is written', () => {
-  const pathLeak = { ...rawRecords().sbp[1], run_id: 'sbp-leak-r1', task: 'instance_x', hard51: false };
-  pathLeak.runner = { ...pathLeak.runner, error: ['', 'srv', 'data', 'x'].join('/') };
-  for (const [extra, names, want] of [
-    [[pathLeak], '', /absolute path/],
-    [[], 'zq', null],
+  const [, pi] = rawRecords().sbp;
+  const pathLeak = {
+    ...pi,
+    run_id: 'sbp-leak-r1',
+    runner: { ...pi.runner, error: ['', 'srv', 'data', 'x'].join('/') },
+  };
+  const nameLeak = { ...pi, run_id: 'sbp-h51-zq-r9' };
+  for (const [row, names, want] of [
+    [pathLeak, '', /absolute path/],
+    [nameLeak, 'zq', /private name/],
   ]) {
-    const sbp = structuredClone(rawRecords().sbp[1]);
-    if (!extra.length) {
-      sbp.run_id = 'sbp-h51-zq-r9';
-      extra.push(sbp);
-    }
-    const root = archive({ extraSbp: extra });
+    const root = archive({ extraSbp: [row] });
     const out = mkdtempSync(join(tmpdir(), 'publish-out-'));
     try {
       const r = spawnSync(process.execPath, [SCRIPT, '--write', '--root', out], {
@@ -677,7 +641,7 @@ test('CLI: a leaking row (a path, or a short private name from the environment) 
         env: cleanEnv({ [ARTIFACTS_ENV]: root, [NAMES_ENV]: names }),
       });
       assert.equal(r.status, 1, r.stdout);
-      assert.match(r.stderr, want ?? /private name/);
+      assert.match(r.stderr, want);
       assert.match(r.stderr, /nothing written/);
       assert.equal(existsSync(join(out, 'records')), false);
     } finally {

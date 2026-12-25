@@ -238,7 +238,9 @@ export function runPiTurns({
     });
     child.on('error', (e) => finish('failed', `cannot start ${pi}: ${e.message}`));
     child.on('exit', (code, signal) => {
-      if (!finished) finish('failed', signal ? `pi was killed by ${signal}` : `pi exited early with code ${code}`);
+      if (finished) return;
+      if (signal) out.signal = signal;
+      finish('failed', signal ? `pi was killed by ${signal}` : `pi exited early with code ${code}`);
     });
 
     if (activation) send({ id: 'activation', type: 'prompt', message: activation });
@@ -340,6 +342,7 @@ export async function runPiTurnSession({
     harness: 'pi',
     exit: run.exit,
     error: run.error,
+    ...(run.signal ? { signal: run.signal } : {}),
     ended_on: piEndedOn(sessionText),
     faux: !!faux,
     workflow_done_reason: run.turns.at(-1)?.done_reason ?? null,

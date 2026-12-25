@@ -9,7 +9,7 @@
 //   Arms: config/arms.json plus programbench/arms.json (another file with --arms-file).
 //   An arm with a `scout` block runs in two phases (scout.mjs): the scout's model writes notes on the
 //   reference first, then the arm's model does the task with the notes in the workspace. When the scout
-//   leaves the workspace unusable or a provider limit cuts it off, the arm's model does not start, and the record has no score.
+//   leaves the workspace unusable or is cut off, the arm's model does not start, and the record has no score.
 //   node harness/programbench/pb.mjs grade --task <id> --submission <submission.tar.gz> --dir <directory> [--eval-cpus <n>]
 //        grade any submission (a published one checks the grader on this machine); prints the score
 //   node harness/programbench/pb.mjs regrade --run-id <id> [--eval-cpus <n>]
@@ -117,7 +117,7 @@ async function runScout({ cfg, arm, scout, agent, manifest, outDir, faux, pi }) 
     log,
   });
   const { check, added } = checkWorkspace(before, manifest.runDir);
-  const failure = scoutFailure(check, s.runner.ended_on);
+  const failure = scoutFailure(check, s.runner);
   if (!failure) removeAdded(manifest.runDir, added);
   const sessionText = savedSession(scoutOutDir(outDir));
   return {
