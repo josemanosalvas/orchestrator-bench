@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Registered the plan of [issue #78](https://github.com/josemanosalvas/orchestrator-bench/issues/78): Antigravity's orchestrator and Gemini 4 Neon alone on the other 30 SWE-rebench tasks. Their runs on the 14 varying tasks count in the full suite once all 44 are done. No published number changes.
 - A pair may run in a program other than Pi if its single model ran in the same one. Such pairs appear only in the comparison of pair and single model. Rankings and the headline still cover Pi only. This adds Antigravity's orchestrator on six HARD-51 tasks and seven of the 17 hard SWE-rebench tasks, under "Show all".
 - The [quadrant](site/index.html#suite=swe-rebench-varying14) of the 14 varying tasks shows Antigravity's Orchestrator (Neon) against Gemini 4 Neon alone. The match is our choice, because Antigravity logs the orchestrator under a name of its own. No ranking changes.
 - SWE-rebench ranks eleven configurations, up from seven. The [1,100 runs of issue #30](docs/reports/2026-12-25-opus-sonnet-5-6/README.md), made by leothiemard, add Opus 5.6 planning for Sonnet 5.6 at medium and high, and Sonnet 5.6 alone at both. Neither pair solved clearly more or fewer tasks than Opus 5.6 alone. The one with Sonnet at medium cost 16% less. The headline covers eight pairs, and their extra cost goes from 21% to 13%.
