@@ -193,6 +193,7 @@
         ],
       ].filter(Boolean);
       d.weight = named.includes(d) && !alone ? 100 : 0;
+      d.must = named !== due && d.weight > 0;
       // The single model goes on a line of its own under the pair's name.
       const vs = `vs ${OB.label(d.baseline)}`,
         w = measure(vs, 'effort');

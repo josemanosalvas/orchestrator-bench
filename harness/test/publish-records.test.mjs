@@ -80,6 +80,7 @@ function rawRecords() {
     neonQuota: swe('sbp-reb-x-ref-agy-neon-medium-r1', { resolved: false, void: null }),
     sonnet: swe('sbp-reb-x-ext-pi-opus56-high-sonnet56-high-r1'),
     screen: swe('sbp-reb-x-sc63-astra-r1'),
+    haiku: swe('sbp-reb-x-base-pi-haiku55-medium-r1'),
     openai: [{ ...structuredClone(pi), run_id: 'sbp-h51-x-base-pi-luna-max-r1' }],
     openaiRedo: [{ ...structuredClone(pi), run_id: 'sbp-h51-x-base-pi-luna-max-r2', rep: 2 }],
   };
@@ -223,6 +224,8 @@ function archive({ extraSbp = [] } = {}) {
   w(join(root, 'raw', 'm4', 'workspaces', 'agy-neon-medium', 'reb-results-quota.jsonl'), r.neonQuota);
   mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'astra63-screen'));
   w(join(root, 'raw', 'm4', 'workspaces', 'astra63-screen', 'reb-results.jsonl'), r.screen);
+  mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'opus56-haiku55'));
+  w(join(root, 'raw', 'm4', 'workspaces', 'opus56-haiku55', 'reb-results.jsonl'), r.haiku);
   const lateB = join(root, 'raw', 'm5', 'workspaces', 'hard51-openai');
   mkdirSync(lateB, { recursive: true });
   w(join(lateB, 'sbp-results.jsonl'), r.openai);
@@ -406,6 +409,7 @@ test('a suite with several sources: rows of A, C and the later runs of A, B and 
         ['A', 'workspaces/agy-neon-medium/reb-results-quota.jsonl', 1],
         ['C', 'workspaces/opus56-sonnet56/reb-results.jsonl', 1],
         ['A', 'workspaces/astra63-screen/reb-results.jsonl', 1],
+        ['A', 'workspaces/opus56-haiku55/reb-results.jsonl', 1],
       ],
     );
     const man = JSON.parse(files.get(out.replace('.jsonl', '.manifest.json')));
@@ -426,27 +430,29 @@ test('a suite with several sources: rows of A, C and the later runs of A, B and 
         ['A', 1, src('m4', 'agy-neon-medium', 'reb-results-quota.jsonl')],
         ['C', 1, src('m6', 'opus56-sonnet56')],
         ['A', 1, src('m4', 'astra63-screen')],
+        ['A', 1, src('m4', 'opus56-haiku55')],
       ],
     );
-    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [12, 12, 12]);
+    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [13, 13, 13]);
     assert.equal(
       Object.values(man.counts.by_status).reduce((a, b) => a + b, 0),
-      12,
+      13,
     );
     assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-4), [
       ['relabel-swe-rebench', 3],
       ['price-from-pi', 1],
       ['void-quota-runs', 2],
-      ['add-provenance', 12],
+      ['add-provenance', 13],
     ]);
     assert.deepEqual(
-      recs.slice(-7).map((r) => [r.void, r.provenance.original?.void === null]),
+      recs.slice(-8).map((r) => [r.void, r.provenance.original?.void === null]),
       [
         [null, false],
         ['ended on a provider limit', true],
         [null, false],
         [null, false],
         ['ended on a provider limit', true],
+        [null, false],
         [null, false],
         [null, false],
       ],
