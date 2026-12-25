@@ -11,6 +11,8 @@ export const FIXTURES_DIR = join(BENCH_ROOT, 'tasks', 'fixtures');
 export const CONFIG_DIR = join(EVALS_ROOT, 'config');
 /** Published fixture records, one directory per study date: records/fixtures/<date>/results.jsonl. */
 export const RECORDS_DIR = join(BENCH_ROOT, 'records', 'fixtures');
+/** The environment variable that names the private archive of raw run data. */
+export const ARTIFACTS_ENV = 'ORCHESTRATOR_BENCH_ARTIFACTS';
 
 const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 

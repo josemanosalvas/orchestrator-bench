@@ -8,21 +8,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  buildAll,
-  locateMachines,
-  parseRanking,
-  parseVerdict,
-  writeAll,
-  ARTIFACTS_ENV,
-} from '../scripts/publish-records.mjs';
+import { buildAll, locateMachines, parseRanking, parseVerdict, writeAll } from '../scripts/publish-records.mjs';
 import { NAMES_ENV } from '../lib/leaks.mjs';
+import { ARTIFACTS_ENV } from '../lib/paths.mjs';
 import { cleanEnv, parseJsonl } from '../lib/util.mjs';
-import { put } from './helpers.mjs';
+import { inTempDir, put } from './helpers.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCRIPT = join(ROOT, 'harness', 'scripts', 'publish-records.mjs');
@@ -569,12 +563,14 @@ test('a council whose judges only ranked publishes ranks and reason hashes, with
       judgements: { 'astra: valid': 1, 'neon: done, not valid': 1 },
       sets: 1,
     });
-    rmSync(join(root, 'raw', 'm4', 'workspaces', 'sbp-council-settings'), { recursive: true });
-    assert.equal(
-      buildAll(root, { names: NO_NAMES }).files.has(out),
-      false,
-      'a council that is not in the archive is left out',
-    );
+    const dir = join(root, 'raw', 'm4', 'workspaces', 'sbp-council-settings');
+    rmSync(join(dir, 'key', 'full.json'));
+    assert.deepEqual(buildAll(root, { names: NO_NAMES }).problems, ['sbp-council-settings: key/full.json missing']);
+    rmSync(dir, { recursive: true });
+    const without = buildAll(root, { names: NO_NAMES });
+    assert.deepEqual(without.problems, []);
+    assert.equal(without.files.has(out), false, 'a council that is not in the archive is left out');
+    assert.ok(without.skipped.includes(out), 'and named');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -625,6 +621,14 @@ test('CLI: writes under --root, a second run changes nothing, --check agrees, an
     rmSync(root, { recursive: true, force: true });
     rmSync(out, { recursive: true, force: true });
   }
+});
+
+test('CLI: runs when started through a symlink to the checkout', () => {
+  inTempDir((dir) => {
+    symlinkSync(ROOT, join(dir, 'link'));
+    const script = join(dir, 'link', 'harness', 'scripts', 'publish-records.mjs');
+    assert.equal(spawnSync(process.execPath, [script]).status, 64, 'usage');
+  });
 });
 
 test('CLI: a leaking row (a path, or a short private name from the environment) stops the run and nothing is written', () => {

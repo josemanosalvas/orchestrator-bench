@@ -2,7 +2,7 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { loadFixture } from '../fixtures.mjs';
-import { BENCH_ROOT, runPaths } from '../paths.mjs';
+import { ARTIFACTS_ENV, BENCH_ROOT, runPaths } from '../paths.mjs';
 
 // Container storage, for tasks run in containers: it holds the other runs' containers and,
 // while grading runs, the hidden tests. Rootless podman keeps it in the home.
@@ -16,7 +16,19 @@ export function internalsFor(manifest) {
   return [
     BENCH_ROOT,
     p.toolDir,
-    ...['runs', 'manifests', 'results', 'tools', 'archive', 'pi-agent', 'sbp-gate'].map((d) => join(p.home, d)),
+    ...[
+      'runs',
+      'manifests',
+      'results',
+      'results.jsonl',
+      'tools',
+      'archive',
+      'pi-agent',
+      'pi-agent-runs',
+      'sbp-gate',
+    ].map((d) => join(p.home, d)),
+    // The private archive of earlier runs, when this machine has one.
+    ...(process.env[ARTIFACTS_ENV] ? [process.env[ARTIFACTS_ENV]] : []),
     ...(manifest.internals ?? []),
     ...(manifest.source ? CONTAINER_STORES : []),
   ];
