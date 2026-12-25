@@ -441,7 +441,9 @@ export function leaderboardJson(model) {
             ranked: false,
           }
         : {}),
-      ...(s.suite.firstRunOnly ? { runs_counted: 'first run of each configuration on each task' } : {}),
+      ...(s.suite.firstRunOnly
+        ? { runs_counted: 'first run per configuration and task, plus all planned trials' }
+        : {}),
       ...(s.sel.planned.length ? { planned_runs: plannedRunsOf(s) } : {}),
       rank_rule: RANK_RULE,
       task_sets: s.groups.map((g) => ({
@@ -482,6 +484,7 @@ export function leaderboardJson(model) {
           entry: e.id,
           path: e.dir,
           arm: e.configuration.arm,
+          ...(e.configuration.screen ? { screen: true } : {}),
           ...(e.batchInfo ? { batches: e.batchInfo } : {}),
           scaffold: e.configuration.scaffold,
           mode: e.configuration.mode,
@@ -561,6 +564,7 @@ function setAsideCounts(s) {
     },
     void_runs: s.sel.voided.length,
     superseded_version_runs: s.sel.superseded.length,
+    ...(s.sel.heldOut.length ? { held_out_ids: s.sel.heldOut.map((r) => r.run_id).sort() } : {}),
     never_attempted_run_ids: s.sel.neverAttempted.length,
   };
 }
@@ -611,6 +615,7 @@ function setAsideText(s, model) {
       : null,
     od.before_the_subset ? `${od.before_the_subset} runs made on these tasks before the subset was chosen` : null,
     c.void_runs ? `${c.void_runs} void run${c.void_runs === 1 ? '' : 's'}` : null,
+    c.held_out_ids ? `${c.held_out_ids.length} runs kept separate from the active screen or confirmation` : null,
     c.superseded_version_runs ? `${c.superseded_version_runs} runs of superseded versions` : null,
     c.never_attempted_run_ids ? `${c.never_attempted_run_ids} run ids with no real attempt` : null,
   ].filter(Boolean);
@@ -628,13 +633,14 @@ function plannedRunsOf(s) {
     ...(p.repeats ? { repeats: { tasks_file: p.repeats.tasksFile, other_trials: p.repeats.otherTrials } } : {}),
     arms: p.arms,
     ...(p.baselines ? { baselines: p.baselines } : {}),
+    ...(p.screen ? { screen: true, confirmation: p.confirmation } : {}),
     counted_runs: s.sel.planned.filter((r) => p.arms.includes(configKeyOf(r))).length,
   }));
 }
 function plannedText(s) {
   const runs = plannedRunsOf(s);
   if (!runs.length) return '';
-  return ` For plans published in advance, every scheduled trial counts across all ${s.info.tasks_in_suite} tasks (${runs.map((p) => `${p.arms.map((a) => `\`${a}\``).join(', ')}: ${p.trials_per_task} trials${p.repeats ? ` on the tasks of ${p.repeats.tasks_file} and ${p.repeats.other_trials} on the others` : ''}, planned in ${p.plan}`).join('; ')}).`;
+  return ` For plans fixed before seeing results, every scheduled trial counts across all ${s.info.tasks_in_suite} tasks (${runs.map((p) => `${p.arms.map((a) => `\`${a}\``).join(', ')}: ${plural(p.trials_per_task, 'trial')}${p.repeats ? ` on the tasks of ${p.repeats.tasks_file} and ${p.repeats.other_trials} on the others` : ''}, documented in ${p.plan}`).join('; ')}).`;
 }
 
 function leaderboardMd(model) {

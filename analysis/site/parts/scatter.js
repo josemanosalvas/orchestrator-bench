@@ -16,7 +16,7 @@
     const metric = OB.qualityMetric(suite);
     return OB.groups(suite)
       .map((g) => {
-        const notes = OB.notes(g.entries),
+        const notes = OB.notes(g.entries, { compact: true }),
           { primary, partial } = OB.ordered(suite, g.entries, metric),
           order = [...primary, ...partial];
         const points = g.entries
@@ -190,9 +190,11 @@
     const others = dots.filter((o) => o !== from && o !== to),
       angle = Math.atan2(-u[1], -u[0]);
     let best = null;
-    search: for (const bow of [0, 8, -8, 12, -12, 16, -16, 22, -22, 30, -30, 35, -35, 40, -40])
+    search: for (const bow of [
+      0, 8, -8, 12, -12, 16, -16, 22, -22, 30, -30, 35, -35, 40, -40, 55, -55, 75, -75, 100, -100,
+    ])
       for (const turn of [0, 25, -25, 50, -50, 60, -60, 70, -70]) {
-        if (Math.abs(bow) > d * 0.22) continue;
+        if (Math.abs(bow) > Math.min(d, plot.bottom - plot.top) * 0.48) continue;
         if (best && best.cost <= Math.abs(bow) / 10) break search;
         if (best && best.cost <= Math.abs(bow) / 10 + Math.abs(turn) / 40) continue;
         const end = along(b, [Math.cos(angle + (turn * Math.PI) / 180), Math.sin(angle + (turn * Math.PI) / 180)], rb);
@@ -201,6 +203,8 @@
           far = Math.hypot(aim[0] - a[0], aim[1] - a[1]) || 1,
           start = along(a, [(aim[0] - a[0]) / far, (aim[1] - a[1]) / far], ra);
         const path = curve(start, bend, end);
+        // A tight turn must still meet the target from outside its ring.
+        if (turn && path.some(([x, y]) => Math.hypot(x - to.cx, y - to.cy) < to.r)) continue;
         const outside = path.some(
           (p) => p[1] < plot.top + 3 || p[1] > plot.bottom - 3 || p[0] < plot.left + 2 || p[0] > plot.right - 2,
         );
@@ -533,7 +537,10 @@
 
   // ---------------------------------------------------------------- layout
 
-  const chartHeight = (OB.scatterHeight = (width) => (width < 600 ? 372 : 452));
+  const chartHeight = (OB.scatterHeight = (width, points) => {
+    const extra = Math.max(0, points.filter((p) => p.primary).length - 10);
+    return width < 600 ? 372 + 9 * extra : 452 + 20 * extra;
+  });
   const roughly = (text, kind) => text.length * (kind === 'note' ? 6.2 : 6.9);
   /**
    * Moves dots that would hide each other apart sideways until each shows: only where they coincide, and each as little
@@ -567,8 +574,10 @@
   /** A panel in pixels, its plot starting at `left`: { width, height, plot, x, y, xTicks, yTicks, dots, lines }. Each dot carries its label's box in `label`, or null, and its pointer area in `area`. */
   OB.scatterLayout = (panel, width, measure = roughly, left = 58) => {
     const narrow = width < 420,
-      height = chartHeight(width);
+      height = chartHeight(width, panel.points);
     const plot = { left, right: width - 1, top: 26, bottom: height - 46 };
+    // On a crowded plot, reveal comparison lines on focus so the names fit around the dots.
+    const crowded = panel.points.filter((p) => p.primary).length > 16;
     const quality = OB.qualityAxis(
       panel.points.map((p) => p.y),
       panel.metric.max,
@@ -577,7 +586,7 @@
     // The scale stops short of the frame, so a point at the metric's end is not cut by it.
     const y = OB.linear(quality.domain, [
       plot.bottom - (quality.domain[0] === 0 ? 0 : 14),
-      plot.top + (narrow ? 24 : 32),
+      plot.top + (crowded && !narrow ? 96 : narrow ? 24 : 32),
     ]);
     const domain = OB.costDomain(panel.points.map((p) => p.x)),
       x = OB.log(domain, [plot.left, plot.right]);
@@ -629,10 +638,20 @@
     // A listed row with an estimate stands in the first view too, and is named after the full-coverage rows.
     const opens = (d) => d.primary || (OB.isEstimated(d.entry) && d.entry.listed !== false),
       mine = (d) => (d.primary ? worth(d) : 60);
-    put(
-      (d) => (opens(d) ? mine(d) : 0),
-      lines.filter((l) => l.strong),
-    );
+    put((d) => (opens(d) ? mine(d) : 0), crowded ? [] : lines.filter((l) => l.strong));
+    // Keep unobstructed lines visible. Others still appear when either end is selected.
+    if (crowded)
+      for (const l of lines)
+        if (
+          l.first &&
+          dots.some(
+            ({ label: b }) =>
+              b &&
+              (crossesPath({ x: b.x - 3, y: b.y, w: b.w + 6, h: b.h }, l.path) ||
+                (b.leader && l.path.some((p, i) => i && meet(...b.leader, l.path[i - 1], p)))),
+          )
+        )
+          l.first = false;
     if (dots.some((d) => !opens(d)))
       put(
         (d) => (opens(d) ? (d.label ? mine(d) : 0) : named.has(d.key) ? 20 : linked.has(d.key) ? 8 : narrow ? 3 : 8),
@@ -965,7 +984,7 @@
       gap = 40,
       left = total < 700 ? 44 : 58;
     const width = Math.floor((total - gap * (across - 1)) / across);
-    const slots = panels.map(() => h('div', { style: { height: `${chartHeight(width)}px` } }));
+    const slots = panels.map((p) => h('div', { style: { height: `${chartHeight(width, p.points)}px` } }));
     const plots = h(
       'div',
       { class: 'sc-panels', style: { '--n': across } },

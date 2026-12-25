@@ -83,18 +83,21 @@
   };
   OB.harness = (entry) => HARNESS[entry.scaffold] ?? entry.scaffold_display ?? entry.scaffold;
 
+  OB.trialNote = (e) => (e.screen && e.trials_per_task.max === 1 ? '1 run per task' : '');
+
   // The facts that can tell two rows with one label apart, in the order they are tried.
   const FACTS = [
     OB.harness,
     (e) => e.session?.kind,
     (e) => e.session?.user?.replace('-', ' '),
+    (e) => (e.screen ? '44-task suite' : null),
     (e) => OB.fmt.day(e.date),
   ];
   /**
    * Map of entry key → the muted note its label needs in this list ('' for none): the harness where it is not Pi, and
    * whatever separates rows whose labels are the same.
    */
-  OB.notes = (entries) => {
+  OB.notes = (entries, { compact = false } = {}) => {
     const same = new Map();
     for (const e of entries) {
       const l = OB.label(e);
@@ -111,6 +114,7 @@
       for (const e of group) {
         const f = facts.get(e).filter(Boolean);
         if (OB.harness(e) !== HARNESS.pi && !f.includes(OB.harness(e))) f.unshift(OB.harness(e));
+        if (!compact && OB.trialNote(e)) f.push(OB.trialNote(e));
         notes.set(OB.key(e), f.join(' · '));
       }
     }
@@ -641,7 +645,7 @@
       : other
         ? ['Judge score', `${f.score(other.mean)}, ${OB.unitName(other.unit) || 'other judges'}`]
         : null;
-    const runs = ['Runs', f.int(entry.runs)],
+    const runs = ['Runs', [f.int(entry.runs), OB.trialNote(entry)].filter(Boolean).join(' · ')],
       time = ['Time, median', f.time(entry.wall_clock_s?.median)];
     const pair = OB.splitParts(entry)?.length > 1;
     const rows = {

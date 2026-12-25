@@ -2,7 +2,7 @@
 
 ## How to read the tables
 
-Compare configurations on the same tasks. Matching letters identify identical subsets within a group. For pairs, use the [paired difference](leaderboard.md#pair-versus-each-model-alone). A 95% interval that includes zero leaves the direction uncertain. A rate marked ≈ is an [estimate](../analysis/README.md#estimated-rate) for a configuration that ran part of the tasks. In tests it was off by 4 to 5 points on SWE-rebench and by more on HARD-51.
+Compare configurations on the same tasks. Matching letters identify identical subsets within a group. For pairs, use the [paired difference](leaderboard.md#pair-versus-each-model-alone). A 95% interval that includes zero leaves the direction uncertain. A rate marked ≈ is an [estimate](../analysis/README.md#estimated-rate) for a configuration that ran part of the tasks. In tests it was off by 3 to 6 points on SWE-rebench and by more on HARD-51.
 
 ## Known limitations
 

@@ -8,11 +8,11 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-opus56-xhigh-g`
 - Resolved: 5 of 8 runs, 62.5% [30.6, 86.3] (95% interval).
 - Mean cost per run: $1.070.
 - Time per run: median 425.3 s, mean 995.3 s.
-- Leaderboard: not ranked: it ran 8/44 tasks (task set B). Estimated on all 44: ≈63.2% [45.6, 81.6], about place 5 of the 11 ranked.
+- Leaderboard: not ranked: it ran 8/44 tasks (task set B). Estimated on all 44: ≈63.0% [41.8, 82.7], about place 8 of the 22 ranked.
 
 ## Limitations
 
 - No judge scores.
-- Ran 8/44 tasks: the rate on all 44 is estimated from the 11 ranked rows.
+- Ran 8/44 tasks: the rate on all 44 is estimated from the 22 ranked rows.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

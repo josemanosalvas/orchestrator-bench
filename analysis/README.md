@@ -43,10 +43,10 @@ To test it, each ranked row in turn was cut down to one run per task on part of 
 
 | Suite | Tasks kept | Typical error, in points | Largest |
 |---|---|---|---|
-| SWE-rebench | the [24 changing](../tasks/sets/swe-rebench-changing24.json) | 3.9 | 8.2 |
-| SWE-rebench | the 14 varying | 4.1 | 7.7 |
-| SWE-rebench | the 17 hard | 4.3 | 10.8 |
-| SWE-rebench | 6 to 9, as in the [effort grid](../docs/reports/2026-12-24-opus-5-6-effort-grid/README.md) | 5.1 to 5.2 | 9.4 |
+| SWE-rebench | the [24 changing](../tasks/sets/swe-rebench-changing24.json) | 3.3 | 9.2 |
+| SWE-rebench | the 14 varying | 3.9 | 7.1 |
+| SWE-rebench | the 17 hard | 4.1 | 12.0 |
+| SWE-rebench | 6 to 9, as in the [effort grid](../docs/reports/2026-12-24-opus-5-6-effort-grid/README.md) | 4.8 to 5.8 | 10.8 |
 | HARD-51 | 5 to 15 | 5.4 to 9.9, two to four points too low on average | 22.7 |
 
 The typical error is the root mean square. Ranked rows are often closer to each other than that, so read the place of an estimate as a range. [estimate.test.mjs](test/estimate.test.mjs) repeats the test.

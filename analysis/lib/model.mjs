@@ -509,13 +509,18 @@ function conditionNotes(pair, b, units) {
   return notes;
 }
 
-// A plan can name an earlier batch for each role. Otherwise match its own
-// runs, even if the only available batch belongs to a different plan.
+// A screen with several pairs can name the same earlier batch for a model in either role.
+const referenceFor = (pair, role) => {
+  const baselines = planOf(pair.configuration.arm)?.baselines;
+  return baselines?.[role] ?? baselines?.[pair.configuration[role]?.model];
+};
 export function pickBaseline(pair, matched, role) {
   const plan = planOf(pair.configuration.arm);
-  const reference = plan?.baselines?.[role];
+  const reference = referenceFor(pair, role);
   const found = matched.filter((e) =>
-    reference ? e.configuration.arm === reference : planOf(e.configuration.arm) === plan,
+    reference
+      ? e.configuration.arm === reference
+      : planOf(e.configuration.arm) === plan || Object.values(plan?.confirmation ?? {}).includes(e.configuration.arm),
   );
   if (!plan && !found.length) return { found: matched, passedOver: [] };
   return { found, passedOver: matched.filter((e) => !found.includes(e)) };
@@ -593,7 +598,7 @@ function compare(suite, entries, owner, pair, role, judging) {
               e.configuration.planner.thinking === want.thinking,
           );
   const plan = planOf(pair.configuration.arm);
-  const reference = plan?.baselines?.[role];
+  const reference = referenceFor(pair, role);
   const { found, passedOver } = pickBaseline(pair, matched, role);
   if (found.length > 1) throw new Error(`${suite.id}: ${found.length} baselines for ${pair.id} (${role})`);
   if (!found.length) {
@@ -683,12 +688,15 @@ function compare(suite, entries, owner, pair, role, judging) {
     notes.push(
       `pair: only the ${pair.rows.length} runs of ${pair.configuration.arm}, of the entry's ${owner.rows.length}`,
     );
-  if (reference || passedOver.length) {
+  const replacement = plan?.confirmation && Object.values(plan.confirmation).includes(b.configuration.arm);
+  if (reference || passedOver.length || replacement) {
     const why = reference
       ? `from ${reference}, specified by the pair's plan (${plan.id})`
-      : plan
-        ? `from the pair's planned run (${plan.id})`
-        : 'from outside any planned run, as the pair is';
+      : replacement
+        ? `from the confirmation (${planOf(b.configuration.arm).id})`
+        : plan
+          ? `from the pair's planned run (${plan.id})`
+          : 'from outside any planned run, as the pair is';
     const others = passedOver
       .filter((e) => !batchesOf(baselineOwner).includes(e))
       .map((e) => entries.find((x) => batchesOf(x).includes(e)).id);
@@ -765,11 +773,17 @@ function compare(suite, entries, owner, pair, role, judging) {
  */
 function guestsOf(parent, subsets) {
   const g = parent.groups[0];
-  const here = new Set(parent.entries.map((e) => e.identity));
+  // A configuration is here when the suite has a row of the same program, models and levels, whatever else differs:
+  // an estimate beside a rate measured for the same models would only repeat it less well.
+  const models = ({ configuration: c }) =>
+    JSON.stringify(
+      [c.scaffold, c.planner, c.executor, c.scout, c.session].map((r) => r && (r.model ? [r.model, r.thinking] : r)),
+    );
+  const here = new Set(parent.entries.map(models));
   const by = new Map();
   for (const s of subsets)
     for (const e of s.entries) {
-      if (here.has(e.identity) || !RANKED_SCAFFOLDS.includes(e.configuration.scaffold)) continue;
+      if (here.has(models(e)) || !RANKED_SCAFFOLDS.includes(e.configuration.scaffold)) continue;
       by.set(e.identity, [...(by.get(e.identity) ?? []), { s, e }]);
     }
   const guests = [];

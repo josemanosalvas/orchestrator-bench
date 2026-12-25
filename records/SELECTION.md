@@ -7,13 +7,13 @@ The [leaderboard](../docs/leaderboard.md) uses [selection.mjs](../analysis/lib/s
 1. Count the latest grade of the first real attempt per run ID. Matching `started_at` and `ended_at` identify a session. Regrades must agree on `patch.sha256`. Skip infrastructure failures with no model output, cost or change and the [six sessions lost to the #30 machine stall](#issue-30-machine-stall). An ID with no real attempt contributes nothing.
 2. Exclude rows with a non-null `void`. On HARD-51 this removes `base-pi` on `openlibrary-53d376b1` r2 and r3 and `openlibrary-6e889f4a` r2, plus `ext-pi` on `navidrome-874b17b8` r2, and three runs that a provider limit cut off: Terra → Luna on `ansible-de5858f4` and `ansible-e9e60012`, and Luna alone on `ansible-d72025be`. ProgramBench excludes Sonnet → Opus on dupl r1. SWE-rebench excludes three planned trials that a provider limit cut off: Fable medium on `hermes-webui-1818` r2 and `azure-search-openai-demo-3025` r3, and Fable medium → Opus on `azure-search-openai-demo-3025` r3. Its hard subset excludes three Astra 6.3 runs for the same reason: Astra → Sol on `fromager-1124` and `dbt-databricks-1428`, and Astra alone on `mtplx-21`.
 3. Count failures. Empty patches fail. Timeouts retain the grade of the final patch. All six HARD-51 timeouts passed, as did 13 of 15 on SWE-rebench. Fable high timed out and failed on `pygraphistry-1277` in the hard subset.
-4. Exclude runs selected using outcomes in the same statistic. The 44-task SWE-rebench suite counts the first run per task unless a public plan specified repeats in advance. Its [17-task](../tasks/sets/swe-rebench-hard17.json) and [14-task](../tasks/sets/swe-rebench-varying14.json) subsets count only runs after selection and have no ranking. A Pi configuration that ran only on a subset is listed in the 44-task table with an [estimated rate](../analysis/README.md#estimated-rate). The suite counts none of its runs.
+4. Count a plan when its tasks, trials and configurations were fixed before anyone saw results and every attempt is published. Otherwise count only the first run per task on the 44-task SWE-rebench suite. Keep tasks and extra trials chosen after seeing outcomes out of the ranking. The [17-task](../tasks/sets/swe-rebench-hard17.json) and [14-task](../tasks/sets/swe-rebench-varying14.json) subsets count only runs after selection and have no ranking. A Pi configuration that ran only on a subset is listed in the 44-task table with an [estimated rate](../analysis/README.md#estimated-rate). The suite counts none of its runs.
 5. Compare a pair with a single model only within one program and setup. Rank and average Pi runs only. Antigravity runs count in their own comparison, and only the unranked [14-task SWE-rebench subset](../docs/leaderboard.md#swe-rebench-post-hoc-varying-subset-14-tasks) lists them beside Pi runs. Claude Code runs, made with a personal setup, stay in the records and the dated reports.
 6. Keep runs regardless of Pi version, commit or working tree status. Fixtures exclude superseded skill, environment and prompt versions.
 
 ### Planned trials
 
-A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number falls within the plan and it started after publication. A plan can give some tasks fewer trials: a [ranked entry](../docs/guides/configurations.md#ranked-entry) has three on the [24 tasks whose outcome changes](#tasks-whose-outcome-changes) and one on the other 20. The [screen](../docs/guides/configurations.md#screen-first) that chose a configuration runs under another arm name and stays out of the records. Count it in the full suite and any applicable subset selected earlier. Use the earlier baseline named by the plan for each role, or the plan's own baseline if none is named. Unplanned pairs prefer unplanned baselines.
+A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number falls within the plan and it started after the plan was fixed. A plan can give some tasks fewer trials: a [ranked entry](../docs/guides/configurations.md#ranked-entry) has three on the [24 tasks whose outcome changes](#tasks-whose-outcome-changes) and one on the other 20. A [screen](../docs/guides/configurations.md#screen-first) has its own rows in the full suite and any applicable subset selected earlier. Its runs never join a later confirmation. Use the earlier baseline named by the plan for each role or model, or the plan's own baseline if none is named. Unplanned pairs prefer unplanned baselines.
 
 [Issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) registered `swe-rebench-r2` on December 8, 2026 at 17:39 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-opus-high-r2`, `base-pi-fable-medium-r2` and `base-pi-r2`.
 
@@ -29,9 +29,15 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 [Issue #63](https://github.com/josemanosalvas/orchestrator-bench/issues/63) registered `swe-rebench-fable-luna` on December 25, 2026 at 07:56 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-luna-max`. The primary comparison uses Opus alone (`base-pi-opus56-high` from #26). A screen of one run per task chose the pair; its runs used other arm names and are not published.
 
-[Issue #83](https://github.com/josemanosalvas/orchestrator-bench/issues/83) registered `swe-rebench-astra63-sol62` on December 25, 2026 at 12:14 UTC. It specifies five fresh trials on all 44 tasks for `base-pi-astra63-high`, `ext-pi-astra63-high-sol62-high` and `base-pi-sol62-high`. The primary comparison is with Astra alone. The [exploratory screen](../docs/reports/2026-12-25-astra-6-3-screen/README.md) chose the pair and contributes no trials.
+[Issue #83](https://github.com/josemanosalvas/orchestrator-bench/issues/83) registered `swe-rebench-astra63-sol62` on December 25, 2026 at 12:14 UTC. It specifies five fresh trials on all 44 tasks for `base-pi-astra63-high`, `ext-pi-astra63-high-sol62-high` and `base-pi-sol62-high`. The primary comparison is with Astra alone. The screen contributes no trials to #83.
 
 [Issue #85](https://github.com/josemanosalvas/orchestrator-bench/issues/85) registered `swe-rebench-antigravity` on December 25, 2026 at 12:33 UTC. It specifies one trial of `ref-agy-high` and `ref-agy-neon` on the 30 tasks they had not run. Their 28 earlier runs, on the [14 varying tasks](../tasks/sets/swe-rebench-varying14.json), also count in the full suite once both have a valid run on all 44 tasks. This is an exception to rule 4: those results were known when the plan was posted. The 14 tasks were chosen from Fable and Opus results. A run cut off by a quota is void and repeated under a new ID.
+
+### Astra 6.3 screen
+
+A private plan fixed the [11 configurations](../docs/reports/2026-12-25-astra-6-3-screen/arms.json), all 44 tasks and one trial per task on December 24, 2026 at 16:54:04 UTC, before the first attempt. The plan kept the screen separate from confirmation. We decided to rank screens after publication. The [report](../docs/reports/2026-12-25-astra-6-3-screen/README.md) includes all 492 attempts. Six had no model output and two more ended at a provider limit, leaving 484 valid runs.
+
+The screen uses its own single models and the Fable, Opus and Sonnet baselines from #2, #26 and #30. Once all 660 trials of #83 are available, only those trials supply the Astra, Sol and Astra → Sol rows. The other eight configurations keep their screen rows. All attempts remain in the records.
 
 ### Issue 30 machine stall
 
@@ -46,7 +52,7 @@ Keep the original rows in order. Rule 1 treats these sessions as infrastructure 
 
 ### Batches of one configuration
 
-An arm can be a copy of another under a new name, as the `-r2` arms are. Within a suite, arms that define the same configuration share one leaderboard entry, which pools every run these rules count. The [identity](../analysis/lib/configurations.mjs) covers scaffold, models, thinking levels, scout, session, Bash guard, review setting, environment and prompt version. Machine, commit, date and the exact wording of the prompts do not separate arms. Comparisons still use a single batch per side.
+An arm can be a copy of another under a new name, as the `-r2` arms are. Apart from separate screen rows, arms that define the same configuration within a suite share one leaderboard entry, which pools every run these rules count. The [identity](../analysis/lib/configurations.mjs) covers scaffold, models, thinking levels, scout, session, Bash guard, review setting, environment and prompt version. Machine, commit, date and the exact wording of the prompts do not separate arms. Comparisons still use a single batch per side.
 
 | Suite | Pooled arms | Runs |
 |---|---|---|
@@ -72,7 +78,7 @@ Only runs started after December 21, 2026 at 11:30 UTC count, and the `swe-reben
 
 ### Tasks whose outcome changes
 
-The [24-task list](../tasks/sets/swe-rebench-changing24.json) holds the tasks that the 2,857 valid Pi runs started before December 25, 2026 at 09:00 UTC resolved at least once and failed at least once. Runs of the two plans then unfinished (issues #56 and #63) are left out. Of the other 20 tasks, those runs always resolved 14 and never resolved 6. The list sets how many trials a task gets in a screen or a ranked entry. Every task still runs and counts.
+The [24-task list](../tasks/sets/swe-rebench-changing24.json) holds the tasks that the 2,857 valid Pi runs started before December 25, 2026 at 09:00 UTC resolved at least once and failed at least once. The Astra screen and issues #56 and #63 were unfinished at the cutoff and did not choose the list. Of the other 20 tasks, those runs always resolved 14 and never resolved 6. The list sets how many trials a task gets in a screen or a ranked entry. Every task still runs and counts.
 
 ## Per table
 
@@ -112,7 +118,7 @@ We compared trial counts with first-attempt outcomes and checked queue scripts u
 | swebench-pro, pilot rows (no entry) | 36 | | 0 | 0 |
 | long | 1 (the first grading container failed to start, exit 125, no test ran; the same patch was replayed) | 0 | 0 | 0 |
 | programbench | 2 | 2 | 0 | 0 |
-| swe-rebench | 3 (planned trials) | 3 set (a provider limit ended the run) | 158 (Fable medium 75, Fable medium → Opus 5.5 75, Fable medium → Opus 5.6 2, and the [six stalled sessions](#issue-30-machine-stall)) | 0 |
+| swe-rebench | 3 (planned trials) | 3 set (a provider limit ended the run) | 164 (Fable medium 75, Fable medium → Opus 5.5 75, Fable medium → Opus 5.6 2, the [six stalled sessions](#issue-30-machine-stall) and six Astra screen attempts) | 0 |
 | session, fixtures | 0 | | 0 | 0 |
 
 On December 6, `provider-errored.sh` (`dba595319b74`) identified 82 HARD-51 runs in `sbp-coordination-backup-2026-12-06/provider-errored.txt` (`b51ee24dfa1a`). Retries began at 07:36 UTC.
@@ -125,7 +131,7 @@ Counting the first real attempt changed one outcome. Opus → Sonnet fell from 1
 
 Of the other SWE-rebench failures, 150 are trials of issue #2. A provider rate limit refused their Fable calls on December 9 and 10, before any output. They ran again under the same IDs on December 10, 6–14 hours after the matching Opus-alone trials. The last two are trials of issue #51, refused on December 24 and run again nine hours later.
 
-Astra reruns got new run IDs, so the table leaves them out. Three attempts that the provider refused before any output count as infrastructure failures.
+The earlier 17-task Astra reruns got new run IDs, so the table leaves them out. Three attempts that the provider refused before any output count as infrastructure failures.
 
 HARD-51 regrades changed transcript classifications only. ProgramBench cleared two void verdicts for Opus alone. tty-clock r1 then counted as resolved and dupl r2 still failed. The classifier change explains one of the two ProgramBench successes.
 

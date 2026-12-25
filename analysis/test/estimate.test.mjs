@@ -154,12 +154,14 @@ test('a Pi configuration that ran only on a post-hoc subset is a guest of the su
   let guests = 0;
   for (const s of model.suites) {
     if (!s.suite.subsets?.length) assert.deepEqual(s.guests, [], s.suite.id);
-    const here = new Set(s.entries.map((e) => e.identity));
+    const models = ({ configuration: c }) =>
+      [c.scaffold, c.planner, c.executor].map((r) => (r?.model ? `${r.model} ${r.thinking}` : r)).join('|');
+    const here = new Set(s.entries.map(models));
     for (const x of s.guests) {
       guests++;
       const subset = model.suites.find((o) => o.suite.id === x.from.suite);
       assert.ok(s.suite.subsets.some((o) => o.id === subset.suite.id) && subset.suite.posthoc);
-      assert.ok(!here.has(x.identity), `${x.id} has an entry of its own`);
+      assert.ok(!here.has(models(x)), `${x.id}: the suite has a row for the same models`);
       assert.ok(RANKED_SCAFFOLDS.includes(x.configuration.scaffold), x.id);
       assert.equal(
         subset.entries.find((e) => e.id === x.id),

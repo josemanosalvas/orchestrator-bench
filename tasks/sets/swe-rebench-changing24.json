@@ -5,7 +5,7 @@
     "benchmark": "SWE-rebench",
     "suite": "swe-rebench (records/swe-rebench/results.jsonl)"
   },
-  "selection": "The tasks that the valid Pi runs started before 2026-12-25T09:00:00Z resolved at least once and failed at least once: 2857 runs, the first real attempt of each run id, void runs left out, as are the two plans then running (issues #56 and #63). The other 20 tasks had one outcome in all of them: 14 always resolved and 6 never. analysis/test/selection.test.mjs checks this against the records.",
+  "selection": "The tasks that the valid Pi runs started before 2026-12-25T09:00:00Z resolved at least once and failed at least once: 2857 runs, the first real attempt of each run id, void runs left out, as are the plans then running (issues #56 and #63 and the Astra screen). The other 20 tasks had one outcome in all of them: 14 always resolved and 6 never. analysis/test/selection.test.mjs checks this against the records.",
   "fixed_at": "2026-12-25T09:00:00Z",
   "tasks": [
     "instance_agentscope-ai__qwenpaw-3278",

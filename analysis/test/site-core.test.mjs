@@ -98,6 +98,21 @@ test('one tab holds SWE-rebench, with a menu of its task sets, and the page neve
   }
 });
 
+test('the default SWE-rebench cost ranking and plot include all 11 one-run screen configurations', () => {
+  const view = OB.view(data, { suite: 'swe-rebench', metric: 'cost' });
+  const rows = OB.leaderboard(view, metric('cost'))[0].rows.filter((r) => r.entry.screen);
+  const points = OB.scatterPanels(view)[0].points.filter((p) => p.entry.screen);
+  assert.equal(rows.length, 11);
+  assert.deepEqual(new Set(points.map((p) => p.key)), new Set(rows.map((r) => r.key)));
+  for (const r of rows) {
+    assert.ok(r.rank && r.value > 0);
+    assert.equal(r.note, '1 run per task');
+    assert.equal(r.entry.runs, 44);
+    assert.equal(r.entry.tasks, 44);
+  }
+  assert.equal(OB.quadrantPanels(view)[0].points.filter((p) => p.entry.screen).length, 8);
+});
+
 test("the leaderboard has a column for every measure, and its bars show the suite's own one", () => {
   for (const s of data.suites)
     for (const view of [s, OB.defaultView(s)]) {

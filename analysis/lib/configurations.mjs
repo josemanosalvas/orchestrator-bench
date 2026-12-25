@@ -5,6 +5,7 @@
 // A field that no definition gives is marked in `inferred` with its source.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { planOf } from './selection.mjs';
 import { loadArms } from '../../harness/lib/arms.mjs';
 import { BENCH_ROOT, CONFIG_DIR } from '../../harness/lib/paths.mjs';
 
@@ -179,6 +180,7 @@ export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
     key,
     arm,
     defined_in: file,
+    ...(planOf(arm)?.screen ? { screen: true } : {}),
     scaffold,
     scaffold_display: SCAFFOLDS[scaffold],
     harness: def.harness,
@@ -240,6 +242,8 @@ export function configurationIdentity(c, { def, rows }) {
     ...settings
   } = def;
   return JSON.stringify({
+    // Screen trials stand on their own, even where an earlier subset ran the same model.
+    screen: c.screen ?? false,
     scaffold: c.scaffold,
     harness: c.harness,
     mode: c.mode,
@@ -300,6 +304,7 @@ export function configurationSlug(c) {
   const part = (r) => `${r.model.replace(/[^a-z0-9.]+/gi, '-')}${r.thinking ? `-${r.thinking}` : ''}`;
   const bits = [c.scaffold, part(c.planner)];
   if (c.executor) bits.push(part(c.executor));
+  if (c.screen) bits.push('screen');
   if (c.review) bits.push(`review-${c.review}`);
   if (c.scout) bits.push(`scout-${part(c.scout)}`);
   if (c.session) bits.push(`${c.session.kind}-${c.session.user}`);

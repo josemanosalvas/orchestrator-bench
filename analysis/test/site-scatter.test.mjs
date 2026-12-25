@@ -123,7 +123,17 @@ test('every point lies inside the plot, where its values put it', () => {
           d.cy <= lay.plot.bottom,
         `${name}: ${d.key}`,
       );
-      assert.ok(Math.abs(d.cx - lay.x(d.x)) <= 10 && d.cy === lay.y(d.y), `${name}: ${d.key} moved`);
+      // Ten tied results can occupy just 17px on a phone. Allow only the extra displacement
+      // required to give each point its minimum 4.6px spacing, shared equally at both ends.
+      const tied = lay.dots
+        .filter((o) => o.y === d.y)
+        .map((o) => lay.x(o.x))
+        .sort((a, b) => a - b);
+      const limit = Math.max(
+        10,
+        ...tied.flatMap((x, i) => tied.slice(i + 1).map((end, j) => (4.6 * (j + 1) - (end - x)) / 2 + 1e-8)),
+      );
+      assert.ok(Math.abs(d.cx - lay.x(d.x)) <= limit && d.cy === lay.y(d.y), `${name}: ${d.key} moved`);
     }
   }
 });
@@ -218,8 +228,16 @@ test('a line with no route inside the frame still runs, straight', () => {
 test('a first-view line joins two first-view rows, and every mark can be tapped on a phone', () => {
   for (const { name, panel, lay, width } of layouts) {
     const primary = new Set(panel.points.filter((p) => p.primary).map((p) => p.key));
-    for (const l of lay.lines)
-      assert.equal(l.first, primary.has(l.from) && primary.has(l.to), `${name}: ${l.from} to ${l.to}`);
+    for (const l of lay.lines) {
+      const both = primary.has(l.from) && primary.has(l.to);
+      if (primary.size <= 16 || !both) assert.equal(l.first, both, `${name}: ${l.from} to ${l.to}`);
+      if (both) assert.ok(l.strong, name);
+    }
+    if (primary.size > 16)
+      assert.ok(
+        lay.lines.some((l) => l.first),
+        name,
+      );
     if (width === 358) for (const d of lay.dots) assert.ok(d.area.length >= 3, `${name}: ${d.key} cannot be tapped`);
   }
 });
