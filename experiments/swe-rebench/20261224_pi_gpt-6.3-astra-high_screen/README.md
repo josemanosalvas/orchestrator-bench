@@ -8,7 +8,7 @@ Pi, plan-execute extension loaded with its loop off · [`sc63-astra`](../../../h
 - Resolved: 28 of 44 runs, 63.6% [48.9, 76.2] (95% interval).
 - Mean cost per run: $1.083.
 - Time per run: median 260.7 s, mean 389.5 s.
-- Leaderboard: ranked 4 of 22 by task-average resolution rate.
+- Leaderboard: ranked 4 of 24 by task-average resolution rate.
 
 ## Limitations
 

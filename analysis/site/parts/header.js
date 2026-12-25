@@ -141,42 +141,43 @@
       const points = (v) => f.points(v),
         percent = (v) => f.points(v - 1, 0);
       el.append(
-        OB.tip(
-          h(
-            'p',
-            { class: 'answer', tabindex: '0' },
-            h('b', { text: a.answer.verdict }),
-            ' ',
-            h('span', { class: 'short-answer', text: OB.costSummary(a.cost) }),
-            h('span', { id: 'full-answer', text: a.answer.text }),
-            OB.icon('info', 14),
-            h(
-              'button',
-              {
-                type: 'button',
-                class: 'head-toggle',
-                'aria-expanded': 'false',
-                'aria-controls': 'full-answer benchmark-facts',
-                'aria-label': 'Benchmark details',
-                on: {
-                  click: ({ currentTarget: button }) =>
-                    button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true')),
-                },
-              },
-              'Details',
-              OB.icon('down', 14),
-            ),
+        h(
+          'p',
+          { class: 'answer' },
+          h('b', { text: a.answer.verdict }),
+          ' ',
+          h('span', { class: 'short-answer', text: OB.costSummary(a.cost) }),
+          h('span', { id: 'full-answer', text: a.answer.text }),
+          OB.tip(
+            h('span', { class: 'answer-info', role: 'img', 'aria-label': 'Uncertainty', tabindex: '0' }, OB.icon('info', 14)),
+            () => ({
+              title: 'Pair minus its better model',
+              rows: [
+                ['Tasks resolved, points', points(a.resolved.diff)],
+                ['', a.resolved.ci95.map(points).join(' to ')],
+                ['Cost, percent', percent(a.cost.ratio)],
+                ['', a.cost.ci95.map(percent).join(' to ')],
+              ],
+              note: `${f.pct(data.bootstrap.level, 0)} intervals resample tasks with the same pairs and choice of better model.`,
+            }),
           ),
-          () => ({
-            title: 'Pair minus its better model',
-            rows: [
-              ['Tasks resolved, points', points(a.resolved.diff)],
-              ['', a.resolved.ci95.map(points).join(' to ')],
-              ['Cost, percent', percent(a.cost.ratio)],
-              ['', a.cost.ci95.map(percent).join(' to ')],
-            ],
-            note: `${f.pct(data.bootstrap.level, 0)} intervals resample tasks with the same pairs and choice of better model.`,
-          }),
+          ' ',
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'head-toggle',
+              'aria-expanded': 'false',
+              'aria-controls': 'full-answer benchmark-facts',
+              'aria-label': 'Benchmark details',
+              on: {
+                click: ({ currentTarget: button }) =>
+                  button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true')),
+              },
+            },
+            'Details',
+            OB.icon('down', 14),
+          ),
         ),
       );
     },

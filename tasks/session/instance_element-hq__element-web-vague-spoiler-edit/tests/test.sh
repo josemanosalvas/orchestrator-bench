@@ -24,7 +24,10 @@ PY
 
 # ---- existing: type check (errors in project files only) and the four suites
 npx tsc --noEmit --jsx react > $L/tsc.txt 2>&1
+tsc_rc=$?
 nerr=$(grep -cE '^(src|test)/.*error TS' $L/tsc.txt)
+# A type check that finished passes or lists errors.
+if [ "$tsc_rc" -ne 0 ] && ! grep -q 'error TS' $L/tsc.txt; then echo "the type check did not finish: exit $tsc_rc"; nerr=1; fi
 echo "type errors in src/ and test/: $nerr"
 grep -E '^(src|test)/.*error TS' $L/tsc.txt | head -50
 

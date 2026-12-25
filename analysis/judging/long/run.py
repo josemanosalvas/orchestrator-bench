@@ -6,7 +6,7 @@ import sys, json, os, subprocess, threading, secrets, time, re, sqlite3
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from rubric import PRE, HEAD, POST, CRIT
-import paths
+import paths, verdict
 
 REPO = paths.JUDGE_CWD
 DB = paths.T3_STATE_DB
@@ -101,29 +101,7 @@ def usage(thread):
 
 
 def parse(reply, labels):
-    if not reply:
-        return None, 'no reply'
-    t = reply.strip()
-    m = re.search(r'\{.*\}', t, re.S)
-    if not m:
-        return None, 'no JSON'
-    try:
-        d = json.loads(m.group(0))
-    except Exception as e:
-        return None, f'bad JSON: {e}'
-    sc = d.get('scores', {})
-    rk = d.get('ranking', [])
-    if sorted(sc) != labels:
-        return None, f'labels {sorted(sc)}'
-    if sorted(rk) != labels:
-        return None, f'ranking {rk}'
-    for L in labels:
-        for c in CRIT:
-            if not isinstance(sc[L].get(c), int) or not 0 <= sc[L][c] <= 10:
-                return None, f'{L}.{c}={sc[L].get(c)}'
-        if not sc[L].get('reason'):
-            return None, f'{L} no reason'
-    return d, 'ok' if m.group(0) == t else 'ok (extra text)'
+    return verdict.parse(reply, labels, CRIT)
 
 
 def save(man, path):
@@ -277,8 +255,8 @@ if __name__ == '__main__':
     path = f'key/{rnd}-run.json'
     judges = arg('--judges', 'opus,sol').split(',')
     sets = arg('--sets', None)
-    neon_sets = arg('--neon-sets', None)
     key = json.load(open(f'key/{rnd}-key.json'))['sets']
+    paths.only_process(path)
     man = json.load(open(path)) if os.path.exists(path) else {}
     for s in sorted(key):
         for j in judges:
@@ -294,11 +272,7 @@ if __name__ == '__main__':
         q = [
             k
             for k, e in sorted(man.items(), key=lambda kv: (key[kv[1]['set']]['rep'], key[kv[1]['set']]['chars']))
-            if e['judge'] == j
-            and not e.get('done')
-            and tries(e) < 3
-            and (not sets or e['set'] in sets.split(','))
-            and (j not in ('neon', 'sol') or not neon_sets or e['set'] in neon_sets.split(','))
+            if e['judge'] == j and not e.get('done') and tries(e) < 3 and (not sets or e['set'] in sets.split(','))
         ]
         st = {'stop': False, 'consec': 0}
         print(j, 'queued', len(q), flush=True)

@@ -38,7 +38,7 @@ def split(text, reference):
 def tool_items(thread):
     bad = []
     for typ, status, pj in items(thread):
-        if typ in ('user_message', 'reasoning', 'assistant_message', 'checkpoint'):
+        if typ in ('user_message', 'reasoning', 'assistant_message', 'checkpoint', 'system_notice'):
             continue
         p = json.loads(pj) if pj else {}
         if 'native-item:workspace-preparation' in (p.get('id') or '') and not p.get('nativeItemRef'):
@@ -201,6 +201,7 @@ def main(panel=None, parse_reply=parse):
     sets = args.sets.split(',') if args.sets else None
     judges = args.judges.split(',')
     par = dict(x.split('=') for x in args.par.split(','))
+    paths.only_process(MAN)
     man = json.loads(Path(MAN).read_text())
 
     def run(k):

@@ -40,7 +40,7 @@ def report(N, P):
 
     full = [s for s in key if not key[s]['missing']]
     print('sets with all patches:', len(full))
-    print('\narm | all sets (n) | six-patch sets | opus | neon | no-tests mean | tests | mean rank')
+    print('\narm | all sets (n) | sets with all patches | opus | neon | no-tests mean | tests | mean rank')
     for a in N:
         sc = setscore(a)
         f = [sc[s] for s in full if s in sc]

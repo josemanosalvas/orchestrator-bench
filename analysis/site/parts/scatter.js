@@ -355,7 +355,7 @@
    * Every free place for a dot's label, each with a cost: beside the dot is best, far away or across a line is worse. A
    * place away from its dot, or about as near to another one, has a leader, and is left out where that has no room.
    */
-  const places = (dot, dots, lines, plot) => {
+  const places = (dot, dots, lines, plot, wide) => {
     const out = [],
       others = dots.filter((d) => d !== dot);
     /** Adds a place if it is free, with its cost. */
@@ -449,15 +449,16 @@
     });
     // The best row is never without its label: any free place in the plot will do, the nearest first. In a crowd that
     // leaves none, its leader may pass close by a mark, and at last the label may stand on a line.
+    // `wide` adds the free places of the whole plot for a row whose near ones all went to its neighbours.
     for (const [clear, over] of [
       [2, false],
       [0.5, false],
       [0.5, true],
     ])
-      if (dot.first && !out.length)
+      if (wide ? clear === 2 : dot.first && !out.length)
         dot.forms.forEach((form, f) => {
-          for (let y = plot.top + 2; y + form.h <= plot.bottom - 2; y += 5)
-            for (let x = plot.left + 4; x + form.w <= plot.right - 2; x += 8)
+          for (let y = plot.top + 2; y + form.h <= plot.bottom - 2; y += wide ? 20 : 5)
+            for (let x = plot.left + 4; x + form.w <= plot.right - 2; x += wide ? 32 : 8)
               for (const corner of [null, ...CORNERS]) {
                 consider(
                   form,
@@ -479,10 +480,10 @@
     (p.leader && q.leader && meet(...p.leader, ...q.leader));
   /**
    * Places labels so that none covers another or a dot. `dots`: [{ cx, cy, r, weight, forms }], where weight is what
-   * leaving the label out costs, and a dot that has a `label` keeps it; `routes`: [{ path, head, strong, first, bar }], where `bar` is an interval. Returns a box or null for each dot. A label may push
+   * leaving the label out costs, and a dot that has a `label` keeps it; one that `must` have a label gets a second try over the whole plot; `routes`: [{ path, head, strong, first, bar }], where `bar` is an interval. Returns a box or null for each dot. A label may push
    * others out when the whole gets better, which is repeated until nothing improves.
    */
-  OB.placeLabels = (dots, routes, plot) => {
+  OB.placeLabels = (dots, routes, plot, wide = []) => {
     const lines = routes.map((l) => {
       const [xs, ys] = [0, 1].map((k) => l.path.map((p) => p[k])),
         x = Math.min(...xs) - 6,
@@ -490,10 +491,10 @@
       return { ...l, bounds: { x, y, w: Math.max(...xs) + 6 - x, h: Math.max(...ys) + 3 - y } };
     });
     let count = 0;
-    const options = dots.map((d) =>
-      (d.label ? [d.label] : places(d, dots, lines, plot))
+    const options = dots.map((d, i) =>
+      (d.label ? [d.label] : places(d, dots, lines, plot, wide.includes(i)))
         .filter((p) => p.cost < d.weight)
-        .slice(0, 160)
+        .slice(0, wide.includes(i) ? 400 : 160)
         .map((p) => ({ ...p, id: count++ })),
     );
     // Each pair of places is compared many times.
@@ -532,6 +533,8 @@
         }
       }
     }
+    const left = dots.flatMap((d, i) => (d.must && !best[i] ? [i] : []));
+    if (left.length && !wide.length) return OB.placeLabels(dots, routes, plot, left);
     return best;
   };
 
@@ -653,6 +656,7 @@
         .map((mine) => mine.sort((a, b) => a.place - b.place)[0].key),
     );
     const due = (d) => spared(d) || lone.has(d.key);
+    for (const d of dots) d.must = lone.has(d.key);
     // A listed row with an estimate stands in the first view too. Where the plot is not crowded it is named after the
     // full-coverage rows.
     const opens = (d) => !d.primary && !crowded && OB.isEstimated(d.entry) && d.entry.listed !== false,

@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 - The results page opens by saying what is tested and measured.
+- Opus 5.6 planning for Haiku 5.5 cost 41% less than Opus 5.6 alone on SWE-rebench. Whether it solves more is unclear. The [440 runs of issue #56](docs/reports/2026-12-25-opus-haiku-5-5/README.md) add the pair and Haiku 5.5 alone to the rankings. The headline covers 17 pairs, and their saving goes from 12% to 14%.
+- The publisher (1.13.0) reads those runs. The results page lists Haiku at medium, and a crowded chart no longer drops the name of a winning pair.
 - A configuration that ran part of a task set stands in the rankings with an [estimated rate](analysis/README.md#estimated-rate), marked ≈, and the place it would take: 39 on SWE-rebench, 11 on HARD-51 and one on ProgramBench. On the [results page](site/index.html#suite=swe-rebench) the ones at listed levels are in the first view. No rank and no measured number changes.
 - Crowded charts on the [results page](site/index.html#suite=swe-rebench) name only the winning dots: in the quadrant the pairs that cost less and solve more than the single model, in the cost chart the rows that no other beats on both cost and quality. The others show their name on hover or tap.
 - Harness fixes. No published number changes.

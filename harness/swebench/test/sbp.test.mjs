@@ -957,10 +957,10 @@ test('run-pi: a Pi killed by a signal leaves a void record', () => {
     const record = JSON.parse(readFileSync(cell.out, 'utf8'));
     assert.deepEqual([record.runner.exit, record.runner.error], ['failed', 'pi was killed by SIGKILL']);
     assert.deepEqual([record.runner.signal, record.void, record.resolved], ['SIGKILL', 'killed from outside', false]);
-    assert.deepEqual(
-      validateRecord(record).filter((p) => /workflow_done_reason|void|signal/.test(p)),
-      [],
-    );
+    assert.deepEqual([record.rules, record.runner.prompt], [null, null], 'Pi left no session file');
+    // A dry run has no env_version, and provenance is added on publication.
+    record.variant.env_version = 2;
+    assert.deepEqual(validateRecord(record), [`${record.run_id}.provenance: missing`]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

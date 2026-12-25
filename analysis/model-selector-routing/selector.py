@@ -112,7 +112,7 @@ def call(job):
     wk = week_percent() if not MODELS[sel].startswith('gpt-') else codex_week()
     if wk is None or wk >= (WEEK_STOP if not MODELS[sel].startswith('gpt-') else 95):
         stop.set()
-        print(f'STOP: Claude week at {wk}', flush=True)
+        print(f"STOP: {'Codex' if MODELS[sel].startswith('gpt-') else 'Claude'} week at {wk}", flush=True)
         return
     with lock:
         if spent >= BUDGET_STOP:
@@ -220,6 +220,7 @@ def main():
         if (a.set, t, s, rep) not in done
     ]
     print(f'{len(jobs)} calls to make, ${spent:.2f} spent so far, Claude week {week_percent()}%', flush=True)
+    os.makedirs(EMPTY, exist_ok=True)
     with ThreadPoolExecutor(a.jobs) as ex:
         list(ex.map(call, jobs))
     print(f'done, total ${spent:.2f}', flush=True)
