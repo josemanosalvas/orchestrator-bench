@@ -141,32 +141,15 @@
       const points = (v) => f.points(v),
         percent = (v) => f.points(v - 1, 0);
       el.append(
-        h(
-          'p',
-          { class: 'answer' },
-          h('b', { text: a.answer.verdict }),
-          ' ',
-          h('span', { class: 'short-answer', text: OB.costSummary(a.cost) }),
-          h('span', { id: 'full-answer', text: a.answer.text }),
-        ),
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'head-toggle',
-            'aria-expanded': 'false',
-            'aria-controls': 'full-answer answer-basis benchmark-facts',
-            'aria-label': 'Benchmark details',
-            on: {
-              click: ({ currentTarget: button }) =>
-                button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true')),
-            },
-          },
-          'Details',
-          OB.icon('down', 14),
-        ),
         OB.tip(
-          h('p', { id: 'answer-basis', class: 'note', tabindex: '0' }, a.answer.basis, OB.icon('info', 14)),
+          h(
+            'p',
+            { class: 'answer', tabindex: '0' },
+            h('b', { text: a.answer.verdict }),
+            ' ',
+            h('span', { class: 'short-answer', text: OB.costSummary(a.cost) }),
+            h('span', { id: 'full-answer', text: a.answer.text }),
+          ),
           () => ({
             title: 'Pair minus its better model',
             rows: [
@@ -177,6 +160,22 @@
             ],
             note: `${f.pct(data.bootstrap.level, 0)} intervals resample tasks with the same pairs and choice of better model.`,
           }),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'head-toggle',
+            'aria-expanded': 'false',
+            'aria-controls': 'full-answer benchmark-facts',
+            'aria-label': 'Benchmark details',
+            on: {
+              click: ({ currentTarget: button }) =>
+                button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true')),
+            },
+          },
+          'Details',
+          OB.icon('down', 14),
         ),
       );
     },
