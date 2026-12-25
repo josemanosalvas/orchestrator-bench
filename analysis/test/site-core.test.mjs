@@ -79,7 +79,9 @@ test('one tab holds SWE-rebench, with a switch between its task sets, and the pa
   }
   assert.deepEqual(plain(OB.taskSets(data, suite('long'))), []);
   for (const s of data.suites) {
+    assert.equal(Boolean(s.set_note), OB.isPosthoc(s), `${s.id} says why its tasks were picked`);
     const shown = [
+      s.set_note ?? '',
       s.title,
       s.short,
       ...OB.suiteFacts(data, s),

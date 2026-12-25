@@ -63,10 +63,18 @@ export const SUITE_SHORT = {
   programbench: 'ProgramBench',
   fixtures: 'Fixtures',
 };
-/** The suites that hold some tasks of another one: their names on the page, and in the switch between a suite's task sets. */
+/** The suites that hold some tasks of another one: their names on the page and in the switch between a suite's task sets, and why their tasks were picked. */
 const SUBSET = {
-  'swe-rebench-hard17': { title: 'SWE-rebench, 17 hard tasks', set: 'Hard' },
-  'swe-rebench-varying14': { title: 'SWE-rebench, 14 varying tasks', set: 'Varying' },
+  'swe-rebench-hard17': {
+    title: 'SWE-rebench, 17 hard tasks',
+    set: 'Hard',
+    note: 'Picked because the first three setups all missed them. No ranks.',
+  },
+  'swe-rebench-varying14': {
+    title: 'SWE-rebench, 14 varying tasks',
+    set: 'Varying',
+    note: 'Picked because earlier runs solved them only sometimes. No ranks.',
+  },
 };
 /** A flag as the page words it: the docs define "post-hoc", the page says what it means. */
 const pageFlag = ({ code, short, text }) =>
@@ -344,7 +352,7 @@ export function siteData(model = buildModel()) {
       ...out,
       title: SUBSET[s.suite.id]?.title ?? out.title,
       short: SUITE_SHORT[s.suite.id] ?? s.suite.title,
-      ...(s.suite.posthoc ? { set_label: SUBSET[s.suite.id].set } : {}),
+      ...(s.suite.posthoc ? { set_label: SUBSET[s.suite.id].set, set_note: SUBSET[s.suite.id].note } : {}),
       // Coverage and post-hoc status are separate facts: on a post-hoc subset a side can have run every task and still be unranked.
       comparisons: out.comparisons.map((c) => ({
         ...c,

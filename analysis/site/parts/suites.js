@@ -41,7 +41,7 @@
         options: data.suites.filter((s) => !OB.isPosthoc(s)).map((s) => ({ value: s.id, label: s.short })),
       });
       sets = OB.segmented({ label: 'Tasks', value: null, onChange: (suite) => OB.set({ suite }), options: [] });
-      picked = h('p', { class: 'suite-picked', text: 'Tasks picked after seeing earlier results, so no ranks.' });
+      picked = h('p', { class: 'suite-picked' });
       facts = h('p', { class: 'suite-facts', tabindex: '0', 'aria-live': 'polite' });
       el.append(tabs.el);
       named = h('strong', { class: 'print-only' });
@@ -72,7 +72,8 @@
         if (options.map((o) => o.value).join() !== [...sets.el.children].map((b) => b.dataset.value).join())
           sets.setOptions(options);
         sets.set(suite.id);
-        picked.hidden = !OB.isPosthoc(suite);
+        picked.hidden = !suite.set_note;
+        picked.textContent = suite.set_note ?? '';
       }
       const view = OB.view(data, state);
       all.hidden = OB.defaultView(suite) === suite;
