@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Registered the plan of [issue #85](https://github.com/josemanosalvas/orchestrator-bench/issues/85): Antigravity's orchestrator and Gemini 4 Neon alone on the other 30 SWE-rebench tasks. Their runs on the 14 varying tasks count in the full suite once all 44 are done. No published number changes.
 - Registered [issue #83](https://github.com/josemanosalvas/orchestrator-bench/issues/83) for five new trials of Astra 6.3 planning for Sol 6.2 and each model alone on all 44 SWE-rebench tasks.
 - A new SWE-rebench configuration is [screened](docs/guides/configurations.md#screen-first) in 68 runs, and a [ranked entry](docs/guides/configurations.md#ranked-entry) takes 92 new runs instead of 220. `npm run screen` gives the screen's verdict. Plans already posted keep five trials.
 - [Astra 6.3 on SWE-rebench](docs/reports/2026-12-25-astra-6-3-screen/README.md) covers 11 configurations in one trial per task. Astra planning for Sol solved one fewer task than Astra alone at 61% lower cost. All 11 rows appear in the rankings. The publisher (1.12.0) includes all 492 attempts. The three rows covered by #83 switch to its fresh trials once complete.

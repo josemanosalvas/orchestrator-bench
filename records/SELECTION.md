@@ -31,6 +31,8 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 [Issue #83](https://github.com/josemanosalvas/orchestrator-bench/issues/83) registered `swe-rebench-astra63-sol62` on December 25, 2026 at 12:14 UTC. It specifies five fresh trials on all 44 tasks for `base-pi-astra63-high`, `ext-pi-astra63-high-sol62-high` and `base-pi-sol62-high`. The primary comparison is with Astra alone. The screen contributes no trials to #83.
 
+[Issue #85](https://github.com/josemanosalvas/orchestrator-bench/issues/85) registered `swe-rebench-antigravity` on December 25, 2026 at 12:33 UTC. It specifies one trial of `ref-agy-high` and `ref-agy-neon` on the 30 tasks they had not run. Their 28 earlier runs, on the [14 varying tasks](../tasks/sets/swe-rebench-varying14.json), also count in the full suite once both have a valid run on all 44 tasks. This is an exception to rule 4: those results were known when the plan was posted. The 14 tasks were chosen from Fable and Opus results. A run cut off by a quota is void and repeated under a new ID.
+
 ### Astra 6.3 screen
 
 A private plan fixed the [11 configurations](../docs/reports/2026-12-25-astra-6-3-screen/arms.json), all 44 tasks and one trial per task on December 24, 2026 at 16:54:04 UTC, before the first attempt. The plan kept the screen separate from confirmation. We decided to rank screens after publication. The [report](../docs/reports/2026-12-25-astra-6-3-screen/README.md) includes all 492 attempts. Six had no model output and two more ended at a provider limit, leaving 484 valid runs.
