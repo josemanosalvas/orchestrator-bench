@@ -4,6 +4,7 @@
 
 - SWE-rebench ranks eleven configurations, up from seven. The [1,100 runs of issue #30](docs/reports/2026-12-25-opus-sonnet-5-6/README.md), made by leothiemard, add Opus 5.6 planning for Sonnet 5.6 at medium and high, and Sonnet 5.6 alone at both. Neither pair solved clearly more or fewer tasks than Opus 5.6 alone. The one with Sonnet at medium cost 16% less. The headline covers eight pairs, and their extra cost goes from 21% to 13%.
 - The publisher (1.11.0) reads those runs.
+- [Exploratory runs on 157 SWE-rebench tasks](docs/reports/2026-12-24-fable-opus-sonnet-157-tasks/README.md) by leothiemard, off the leaderboard: Opus 5.6 planning for Haiku 5.5 solved more than Opus 5.6 alone at a third less cost, in one trial. No published number changes.
 - The results page lists Sonnet 5.6 at medium and at high. On narrow phones the centre of a crowded quadrant keeps its name.
 - The results page opens with a [quadrant](site/index.html#compare), which replaces the list of pairs against their better model: higher solves more, further left costs less, and the single model is the centre. Judge preference is in the tooltip. On phones a tap on a dot names the pair.
 - On the results page, the column headings sort the leaderboard, in place of the measure buttons. Tokens are in the Results table.
