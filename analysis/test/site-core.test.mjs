@@ -58,6 +58,8 @@ test('a label names every model of its configuration, and no two rows of a list 
       assert.equal(new Set(list).size, list.length, `${g.id}: ${list.join('\n')}`);
       for (const note of notes.values())
         assert.doesNotMatch(note, /[A-Z][a-z]{2} \d+$/, `${g.id}: a date tells no reader what differs`);
+      // A note tells rows apart. How many runs a row has stands in its own column.
+      for (const note of notes.values()) assert.doesNotMatch(note, /run|screen|pilot|suite/, g.id);
     }
     for (const e of s.entries) {
       assert.equal(OB.label(e).includes('→'), e.mode === 'pair', e.entry);
@@ -109,8 +111,8 @@ test('the default SWE-rebench cost ranking and plot include every screen configu
   assert.deepEqual(new Set(points.filter((p) => p.entry.ranked).map((p) => p.key)), new Set(rows.map((r) => r.key)));
   for (const r of rows) {
     assert.ok(r.rank && r.value > 0);
+    assert.equal(r.note, '');
     // Two pairs ran in two screens, the second time on part of the tasks.
-    assert.equal(r.note, r.entry.batches ? '' : '1 run per task');
     assert.ok(r.entry.batches ? r.entry.runs > 44 : r.entry.runs === 44);
     assert.equal(r.entry.tasks, 44);
   }

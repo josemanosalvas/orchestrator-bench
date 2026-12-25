@@ -6,7 +6,7 @@
 - The 213 runs of the [mix screens](records/SELECTION.md#mix-screens) of December 24 are in the records: six pairs, one run per task. Three stopped before all 44 tasks. A screen shares one row with the other runs of its configuration, and the headline uses the planned trials where they exist.
   - Fable 5.2 → Luna 6 is first at 67.4% of 264 runs, screen included.
   - The headline gains Fable 5.2 → Sonnet 5.6 at medium: 18 pairs, 13% cheaper instead of 14%. Its verdict does not change.
-- On the results page, a pair has one row and one dot in the pair comparison, from its largest batch.
+- On the results page, a pair has one row and one dot in the pair comparison, from its largest batch. The notes "44-task screen" and "1 run per task" are gone.
 - The publisher (1.18.0) reads both. On the charts, a name that must show takes a far place when no near one is free, and a line has one more bend to try. A difference whose interval ends at a rounded 0 counts as unclear.
 - The 72 runs of the [Astra pilot](docs/reports/2026-12-13-astra-pilot/README.md) of December 11–12 are in the records and [count on SWE-rebench](records/SELECTION.md#astra-pilot): six configurations, one run on each of 12 tasks, with estimated rates. Its 57 interrupted attempts are published as void. The headline does not change.
   - Astra 6.3 → Opus 5.5, Astra 6.3 → Sonnet 5.5, Astra 6.2 → Sonnet 5.5 and Astra 6.2 alone are new on SWE-rebench. The pilot's runs of Astra 6.3 alone join its row of all 44 tasks. Astra 6.3 → Sol 6.2 ran with an older prompt version in the pilot, so that row stays apart, under "Show all".

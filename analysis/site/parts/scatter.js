@@ -16,7 +16,7 @@
     const metric = OB.qualityMetric(suite);
     return OB.groups(suite)
       .map((g) => {
-        const notes = OB.notes(g.entries, { compact: true }),
+        const notes = OB.notes(g.entries),
           { primary, partial } = OB.ordered(suite, g.entries, metric),
           order = [...primary, ...partial];
         const points = g.entries
