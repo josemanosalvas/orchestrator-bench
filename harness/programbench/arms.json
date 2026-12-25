@@ -5,16 +5,12 @@
       "id": "base-pi-opus-xhigh",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with opus as the only model, at xhigh reasoning.",
       "plannerThinking": "xhigh"
     },
@@ -22,16 +18,12 @@
       "id": "base-pi-sonnet-high",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-sonnet-5-5"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "base-pi with sonnet as the only model, at high reasoning.",
       "plannerThinking": "high"
     },
@@ -40,7 +32,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
@@ -54,9 +45,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "plannerThinking": "xhigh",
       "executorThinking": "high",
       "extension": {
@@ -68,7 +56,6 @@
       "harness": "pi",
       "protocol": true,
       "prompt_version": 2,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-sonnet-5-5"
@@ -82,9 +69,6 @@
         "text": "/plan-execute on",
         "note": "sent as its own input before the task message"
       },
-      "telemetry": [
-        "pi"
-      ],
       "setup": "The inverted pair: the cheaper model explores and plans, the stronger one carries the plan out. The extension's prompts are unchanged, so they still call the executor the cheaper model.",
       "plannerThinking": "high",
       "executorThinking": "xhigh",
@@ -96,16 +80,12 @@
       "id": "scout-pi-haiku-max-opus-xhigh",
       "harness": "pi",
       "protocol": false,
-      "baseline": null,
       "planner": {
         "provider": "anthropic",
         "id": "claude-opus-5-5"
       },
       "executor": null,
       "activation": null,
-      "telemetry": [
-        "pi"
-      ],
       "setup": "Two phases without the extension: haiku at max reasoning probes the reference for at most 20 minutes and writes notes, then opus alone at xhigh reasoning does the task with the notes in the workspace.",
       "plannerThinking": "xhigh",
       "scout": {

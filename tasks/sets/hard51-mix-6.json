@@ -7,13 +7,6 @@
     "list": "the private archive's workspaces/sbp-queue/mix-tasks.tsv (sha256 c97fcdf63456...)"
   },
   "selection": "The queue script states: tasks where Sonnet alone at medium fails most often and Opus alone resolves every run. All six are among the first 15 tasks of the HARD-51 queue order; on them Opus alone at high (base-pi) resolved all three runs and Sonnet alone at medium (base-pi-sonnet) failed at least one. The stated criterion also admits a seventh of those 15 tasks (flipt-2ca5dfb3, Sonnet 0 of 1 on rep 1, 2 of 3 overall) that is not in the set; the exact rule that produced the file was not recorded.",
-  "selected_by": {
-    "configurations": [
-      "base-pi",
-      "base-pi-sonnet"
-    ],
-    "runs": "reps 1 to 3"
-  },
   "tasks": [
     "instance_NodeBB__NodeBB-8168c6c40707478f71b8af60300830fe554c778c-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
     "instance_navidrome__navidrome-69e0a266f48bae24a11312e9efbe495a337e4c84",
