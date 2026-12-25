@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +35,8 @@ import {
   yamlBlock,
 } from '../tasks.mjs';
 import { sbxScript } from '../workspace.mjs';
+import { readJsonl } from '../../lib/util.mjs';
+import { git, inTempDir, put } from '../../test/helpers.mjs';
 
 const BASELINE = [
   'agent:',
@@ -60,20 +61,16 @@ const BASELINE = [
   '',
 ].join('\n');
 
-/** A synthetic benchmark home: one task and the baseline config. */
-function pbHome() {
-  const home = mkdtempSync(join(tmpdir(), 'pb-'));
-  const write = (f, text) => {
-    mkdirSync(join(f, '..'), { recursive: true });
-    writeFileSync(f, text);
-  };
-  write(
-    join(home, 'ProgramBench', 'src', 'programbench', 'data', 'tasks', 'acme__clock.0a1b2c3', 'task.yaml'),
-    'repository: acme/clock\ncommit: 0a1b2c3d\nlanguage: c\ndifficulty: easy\neval_clean_hashes:\n- abc\n',
-  );
-  write(join(home, 'mini-swe-agent', 'src', 'minisweagent', 'config', 'benchmarks', 'programbench.yaml'), BASELINE);
-  return home;
-}
+/** Calls `fn` with a temporary synthetic benchmark home: one task and the baseline config. */
+const inPbHome = (fn) =>
+  inTempDir((home) => {
+    put(home, {
+      'ProgramBench/src/programbench/data/tasks/acme__clock.0a1b2c3/task.yaml':
+        'repository: acme/clock\ncommit: 0a1b2c3d\nlanguage: c\ndifficulty: easy\neval_clean_hashes:\n- abc\n',
+      'mini-swe-agent/src/minisweagent/config/benchmarks/programbench.yaml': BASELINE,
+    });
+    return fn(home);
+  });
 
 test("imageName: the benchmark's image for a task id", () => {
   assert.equal(imageName('acme__clock.0a1b2c3'), 'programbench/acme_1776_clock.0a1b2c3:task_cleanroom_v6');
@@ -86,9 +83,8 @@ test('parseTaskYaml: top-level values only', () => {
   });
 });
 
-test('loadTask: reads a task of the checkout and refuses other ids', () => {
-  const home = pbHome();
-  try {
+test('loadTask: reads a task of the checkout and refuses other ids', () =>
+  inPbHome((home) => {
     const env = { PLAN_EXECUTE_PB_HOME: home };
     assert.deepEqual(loadTask('acme__clock.0a1b2c3', { env }), {
       id: 'acme__clock.0a1b2c3',
@@ -99,19 +95,15 @@ test('loadTask: reads a task of the checkout and refuses other ids', () => {
     });
     assert.throws(() => loadTask('acme__other.0a1b2c3', { env }), /not found/);
     assert.throws(() => loadTask('../x', { env }), /invalid task id/);
-  } finally {
-    rmSync(home, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('yamlBlock: a literal block, dedented, up to the next key', () => {
   assert.equal(yamlBlock(BASELINE, 'system_template'), 'Recreate the program.\n\n<RULES>\n  - no source\n</RULES>\n');
   assert.throws(() => yamlBlock(BASELINE, 'missing'), /found 0/);
 });
 
-test('taskPrompt: the baseline text with its command-loop section replaced by the sandbox note', () => {
-  const home = pbHome();
-  try {
+test('taskPrompt: the baseline text with its command-loop section replaced by the sandbox note', () =>
+  inPbHome((home) => {
     const baseline = loadBaseline({ env: { PLAN_EXECUTE_PB_HOME: home } });
     assert.equal(baseline.wallTimeSec, 21600);
     const text = taskPrompt(baseline);
@@ -120,19 +112,15 @@ test('taskPrompt: the baseline text with its command-loop section replaced by th
     assert.ok(!text.includes('echo DONE'));
     assert.ok(text.trimEnd().endsWith(SANDBOX_NOTE));
     assert.ok(SANDBOX_NOTE.includes(`${COMMAND_TIMEOUT_SEC} seconds`));
-  } finally {
-    rmSync(home, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('taskPrompt: refuses a baseline text of another shape', () => {
   assert.throws(() => taskPrompt({ system: 's', instance: 'no section' }), /found 0/);
   assert.throws(() => taskPrompt({ system: 's {{x}}', instance: 'a\n## Command Execution Rules\nb' }), /placeholder/);
 });
 
-test("sbx: runs the command line in the run's container, in the matching directory, with the timeout", () => {
-  const root = mkdtempSync(join(tmpdir(), 'pb-'));
-  try {
+test("sbx: runs the command line in the run's container, in the matching directory, with the timeout", () =>
+  inTempDir((root) => {
     const run = join(root, "run it's"),
       bin = join(root, 'bin'),
       log = join(root, 'docker.log');
@@ -165,10 +153,7 @@ test("sbx: runs the command line in the run's container, in the matching directo
     const outside = spawnSync('sbx', ['ls'], { cwd: root, env, encoding: 'utf8' });
     assert.equal(outside.status, 125);
     assert.match(outside.stderr, /inside the project directory/);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('shellSegments: splits at unquoted separators, keeps quoted text whole, drops here-document bodies', () => {
   assert.deepEqual(shellSegments(`cd src && sbx 'make | tail; echo done' ; ls`), [
@@ -331,31 +316,16 @@ test('buildRecord: the score counts only for a run that stayed in the sandbox', 
 
 test("graderSpec: the benchmark repository at the checkout's commit, unless another requirement is named", () => {
   assert.equal(graderSpec({ PLAN_EXECUTE_PB_GRADER: 'programbench==1.2.5' }), 'programbench==1.2.5');
-  const home = pbHome();
-  try {
-    const git = (...args) =>
-      assert.equal(
-        spawnSync('git', ['-C', join(home, 'ProgramBench'), ...args], {
-          env: {
-            ...process.env,
-            GIT_AUTHOR_NAME: 't',
-            GIT_AUTHOR_EMAIL: 't@localhost',
-            GIT_COMMITTER_NAME: 't',
-            GIT_COMMITTER_EMAIL: 't@localhost',
-          },
-        }).status,
-        0,
-      );
-    git('init', '-q');
-    git('add', '-A');
-    git('commit', '-q', '-m', 'x');
+  inPbHome((home) => {
+    const repo = join(home, 'ProgramBench');
+    git(repo, 'init', '-q');
+    git(repo, 'add', '-A');
+    git(repo, 'commit', '-q', '-m', 'x');
     assert.match(
       graderSpec({ PLAN_EXECUTE_PB_HOME: home }),
       /^git\+https:\/\/github\.com\/facebookresearch\/ProgramBench@[0-9a-f]{40}$/,
     );
-  } finally {
-    rmSync(home, { recursive: true, force: true });
-  }
+  });
 });
 
 test('arms: every ProgramBench arm is a Pi arm whose models have a price', () => {
@@ -409,9 +379,8 @@ test('scout texts: the scout is told to write only the notes; the lead gets the 
   assert.ok(lead.trimEnd().endsWith(LEAD_NOTE) && LEAD_NOTE.includes(SCOUT_NOTES));
 });
 
-test('checkWorkspace: what the scout did to the workspace, and whether the lead can start', () => {
-  const root = mkdtempSync(join(tmpdir(), 'pb-'));
-  try {
+test('checkWorkspace: what the scout did to the workspace, and whether the lead can start', () =>
+  inTempDir((root) => {
     const fresh = (name) => {
       const dir = join(root, name);
       mkdirSync(join(dir, 'docs'), { recursive: true });
@@ -476,10 +445,7 @@ test('checkWorkspace: what the scout did to the workspace, and whether the lead 
     const e = checkWorkspace(editedBefore, edited).check;
     assert.deepEqual([e.changed, e.removed, e.ok], [1, 1, false]);
     assert.equal(scoutFailure(e), 'the scout changed or deleted files of the task');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('phaseSummary, inPhase: each phase of a two-phase run on its own, and the record covering both', () => {
   const row = (model, output) => ({
@@ -558,26 +524,20 @@ test('phaseSummary, inPhase: each phase of a two-phase run on its own, and the r
   );
 });
 
-test("rerule: re-derives a run's rules from its saved session and appends a superseding record only when they change", () => {
-  const home = mkdtempSync(join(tmpdir(), 'pb-'));
-  try {
+test("rerule: re-derives a run's rules from its saved session and appends a superseding record only when they change", () =>
+  inTempDir((home) => {
     const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
-    const write = (f, text) => {
-      mkdirSync(join(f, '..'), { recursive: true });
-      writeFileSync(f, text);
-    };
     const record = (id, command) => {
-      write(
-        join(home, 'manifests', `${id}.json`),
-        JSON.stringify({
+      put(home, {
+        [`manifests/${id}.json`]: JSON.stringify({
           source: 'programbench',
           runId: id,
           runDir: join(home, 'runs', `w-${id}`),
           internals: [],
           launchers: [],
         }),
-      );
-      write(join(home, 'results', id, 'pi-session', 's.jsonl'), session(command) + '\n');
+        [`results/${id}/pi-session/s.jsonl`]: session(command) + '\n',
+      });
       return {
         run_id: id,
         arm: 'base-pi-opus-xhigh',
@@ -594,21 +554,18 @@ test("rerule: re-derives a run's rules from its saved session and appends a supe
     const remote = record('pb-b-r1', 'git clone https://example.org/acme/clock');
     // The scout ran into a usage limit; the lead ended normally.
     const cut = { ...record('pb-c-r1', 'sbx make'), void: null, score: 1, runner: { harness: 'pi', exit: 'done' } };
-    write(
-      join(scoutOutDir(join(home, 'results', 'pb-c-r1')), 'pi-session', 's.jsonl'),
-      JSON.stringify({
-        type: 'message',
-        message: { role: 'assistant', stopReason: 'error', errorMessage: '429 rate_limit_error', content: [] },
-      }) + '\n',
-    );
+    put(scoutOutDir(join(home, 'results', 'pb-c-r1')), {
+      'pi-session/s.jsonl':
+        JSON.stringify({
+          type: 'message',
+          message: { role: 'assistant', stopReason: 'error', errorMessage: '429 rate_limit_error', content: [] },
+        }) + '\n',
+    });
     writeFileSync(out, [local, remote, cut].map((r) => JSON.stringify(r)).join('\n') + '\n');
     const pb = fileURLToPath(new URL('../pb.mjs', import.meta.url));
     const r = spawnSync(process.execPath, [pb, 'rerule'], { env, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
-    const lines = readFileSync(out, 'utf8')
-      .trim()
-      .split('\n')
-      .map((l) => JSON.parse(l));
+    const lines = readJsonl(out, { strict: true });
     assert.equal(lines.length, 6);
     const a = lines.findLast((x) => x.run_id === 'pb-a-r1');
     assert.deepEqual(
@@ -624,7 +581,4 @@ test("rerule: re-derives a run's rules from its saved session and appends a supe
     assert.deepEqual([c.void, c.score, c.runner.ended_on], ['ended on a provider limit', 0, 'provider-limit']);
     assert.equal(spawnSync(process.execPath, [pb, 'rerule'], { env, encoding: 'utf8' }).status, 0);
     assert.equal(readFileSync(out, 'utf8').trim().split('\n').length, 6, 'a second pass changes nothing');
-  } finally {
-    rmSync(home, { recursive: true, force: true });
-  }
-});
+  }));

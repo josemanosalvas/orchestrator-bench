@@ -1,5 +1,5 @@
 // Reading the repository's Markdown for the doc checks (test/docs.test.mjs,
-// test/readme-results.test.mjs, test/links.test.mjs). The readers return null
+// test/report-results.test.mjs, test/links.test.mjs). The readers return null
 // or [] for a missing file, section or table; the checks use the require*
 // helpers, which throw naming what was expected, so that a deleted doc or a
 // reworded heading or table header fails instead of being skipped.

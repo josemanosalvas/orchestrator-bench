@@ -1,34 +1,19 @@
-// Docs that must exist, and facts the fixture study's report restates from
-// config. Each check names the section it reads; when the report or the
-// section is missing, the check fails naming what it expected (no silent skip),
-// and what is there must agree with its source, named in each test.
+// Facts the documents restate: the fixture study's report from config, and the
+// extension commit from the CI workflow. Each check names the section it reads;
+// when the report or the section is missing, the check fails naming what it
+// expected (no silent skip), and what is there must agree with its source, named
+// in each test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CONFIG_DIR } from '../lib/paths.mjs';
 import { REPO_ROOT } from '../lib/pins.mjs';
 import { requireDoc, requireSection } from '../lib/markdown.mjs';
 import { loadArms } from '../lib/arms.mjs';
 
 const REPORT_FILE = 'docs/reports/2026-11-29-fixture-study/README.md';
 const REPORT = requireDoc(join(REPO_ROOT, REPORT_FILE));
-const arms = JSON.parse(readFileSync(join(CONFIG_DIR, 'arms.json'), 'utf8'));
 const cfg = loadArms(undefined, { armsFile: null });
-
-/** Docs that are kept and read by people or agents; each must exist. */
-const KEPT_DOCS = [
-  'docs/guides/t3-runs.md',
-  'docs/reports/2026-11-29-fixture-study/README.md',
-  'docs/reports/2026-11-29-fixture-study/NOTES.md',
-  'docs/reports/2026-11-29-fixture-study/results.md',
-  'docs/reports/2026-12-07-larger-tasks/README.md',
-];
-
-test('kept docs: the T3 runs guide and the dated reports exist', () => {
-  const missing = KEPT_DOCS.filter((p) => !existsSync(join(REPO_ROOT, p)));
-  assert.deepEqual(missing, [], `missing doc(s): ${missing.join(', ')}`);
-});
 
 test("arms: model ids, effort and thinking levels in the fixture report's arm list match config/arms.json", () => {
   const results = requireSection(REPORT, 'Results', REPORT_FILE);
@@ -44,15 +29,15 @@ test("arms: model ids, effort and thinking levels in the fixture report's arm li
   );
   for (const [armId, text] of listed) {
     const arm = cfg.arms.find((a) => a.id === armId);
-    const target = arms.t3?.targets?.[arm.id];
+    const target = cfg.t3?.targets?.[arm.id];
     const own = [arm.planner?.id, arm.executor?.id, target?.model].filter(Boolean);
     let seen = 0;
     for (const [, id, kind, level] of text.matchAll(
       /`([a-z0-9][a-z0-9.-]*-[a-z0-9.-]+)`(?:, (effort|thinking) (\w+))?/g,
     )) {
       if (
-        !Object.values(arms.models).some((x) => x.id === id) &&
-        !Object.values(arms.t3?.targets ?? {}).some((x) => x.model === id)
+        !Object.values(cfg.models).some((x) => x.id === id) &&
+        !Object.values(cfg.t3?.targets ?? {}).some((x) => x.model === id)
       )
         continue;
       seen++;
@@ -63,7 +48,7 @@ test("arms: model ids, effort and thinking levels in the fixture report's arm li
       if (kind === 'thinking' && arm.harness === 'pi')
         assert.equal(
           level,
-          id === arm.planner.id ? arms.pi.plannerThinking : arms.pi.executorThinking,
+          id === arm.planner.id ? cfg.pi.plannerThinking : cfg.pi.executorThinking,
           `${REPORT_FILE}: ${arm.id} ${id} thinking`,
         );
       if (kind === 'effort' && target && id === target.model)

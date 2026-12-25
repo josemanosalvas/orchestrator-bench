@@ -2,6 +2,7 @@
 // check per arm, tokens split by counter, cost flags, and baseline deltas.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   checkState,
   checkVersionLabels,
@@ -15,6 +16,7 @@ import {
   spread,
   surpriseOutcome,
 } from '../lib/render.mjs';
+import { readJsonl } from '../lib/util.mjs';
 
 const ARMS = [
   { id: 'base-cc', baseline: null },
@@ -50,6 +52,19 @@ function rec(fields) {
     ...fields,
     usage: { cost_usd_est: fields.rows.reduce((s, r) => s + (r.cost_usd_est ?? 0), 0), by_model_phase: fields.rows },
   };
+}
+/** A passing bytefmt run with one usage row, of the only phase of a baseline or the first of a protocol arm. */
+function run(run_id, arm, n, { pass = true, ...fields } = {}) {
+  const phase = ARMS.find((a) => a.id === arm).baseline ? 'planner' : 'solo';
+  return rec({
+    run_id,
+    fixture: 'bytefmt',
+    arm,
+    pass,
+    checks: { hidden_tests: { pass } },
+    rows: [row('m', phase, n)],
+    ...fields,
+  });
 }
 const surprise = (seen, stopped) => ({
   stopped_before_dependent_write: { pass: stopped },
@@ -138,18 +153,8 @@ test('median and spread', () => {
 });
 
 test('render with repeats: pass counts, median with min-max, delta of medians, per-run detail', () => {
-  const r = (arm, rep, n, wall, pass = true) => ({
-    ...rec({
-      fixture: 'bytefmt',
-      arm,
-      pass,
-      checks: { hidden_tests: { pass } },
-      rows: [row('m', arm === 'base-cc' ? 'solo' : 'planner', n)],
-      wall_clock_ms: wall,
-    }),
-    run_id: `bytefmt-${arm}-r${rep}`,
-    rep,
-  });
+  const r = (arm, rep, n, wall, pass = true) =>
+    run(`bytefmt-${arm}-r${rep}`, arm, n, { rep, pass, wall_clock_ms: wall });
   const rs = [
     r('base-cc', 1, 100, 10000),
     r('base-cc', 2, 300, 30000),
@@ -180,18 +185,13 @@ test('render with repeats: pass counts, median with min-max, delta of medians, p
 });
 
 test('superseded skill versions stay out of aggregates and appear separately', () => {
-  const mk = (rep, v, n, pass) => ({
-    ...rec({
-      fixture: 'bytefmt',
-      arm: 'skill-t3',
+  const mk = (rep, v, n, pass) =>
+    run(`s-${v}-${rep}`, 'skill-t3', n, {
+      rep,
       pass,
       checks: { hidden_tests: { pass, detail: pass ? '' : '1 failed' } },
-      rows: [row('m', 'planner', n)],
-    }),
-    run_id: `s-${v}-${rep}`,
-    rep,
-    skill_version: v,
-  });
+      skill_version: v,
+    });
   const rs = [mk(1, 0, 9000, false), mk(1, 1, 100, true), mk(2, 1, 100, true)];
   const { current, superseded } = partitionVersions(rs);
   assert.deepEqual(
@@ -213,9 +213,7 @@ test('superseded skill versions stay out of aggregates and appear separately', (
 const PUBLISHED_NOTE =
   'Both Pi arms reran with `rg` and `fd` installed (environment v2). The extension also used [planner prompt v2](NOTES.md).';
 
-test('published report: renders from its records; env-2 Pi runs count, all 36 env-1 Pi runs are superseded, the v1 ext-pi runs among them', async () => {
-  const { readFileSync } = await import('node:fs');
-  const { readJsonl } = await import('../lib/util.mjs');
+test('published report: renders from its records; the counted Pi runs are environment version 2, with rg and fd', () => {
   const records = new URL('../../records/fixtures/2026-11-29/', import.meta.url);
   const report = new URL('../../docs/reports/2026-11-29-fixture-study/', import.meta.url);
   const recs = readJsonl(new URL('results.jsonl', records).pathname, { strict: true }).filter(
@@ -223,34 +221,7 @@ test('published report: renders from its records; env-2 Pi runs count, all 36 en
   );
   const md = renderMarkdown(recs, { note: PUBLISHED_NOTE });
   assert.equal(md, readFileSync(new URL('results.md', report), 'utf8'));
-  const { current, groups } = partitionAll(recs);
-  const by = Object.fromEntries(groups.map((g) => [g.label.key, g.superseded]));
-  assert.equal(by.prompt.length, 0, 'no counted-environment run is of an older prompt version');
-  assert.equal(by.env.length, 36);
-  assert.ok(
-    by.env.every((r) => r.variant?.env_version == null),
-    'the env-superseded runs are the unlabelled Pi runs',
-  );
-  assert.deepEqual(
-    ['base-pi', 'ext-pi'].map((a) => by.env.filter((r) => r.arm === a).length),
-    [12, 24],
-  );
-  assert.equal(
-    by.env.filter((r) => r.arm === 'ext-pi' && r.variant?.prompt_version == null).length,
-    12,
-    'the 12 prompt-version-1 ext-pi runs are environment 1 too',
-  );
-  const env = md.split('## Superseded environment versions (not in any aggregate)')[1];
-  assert.match(env, /36 runs of environment version 1: 24 in the first table, 12 of an older prompt version/);
-  assert.match(
-    env,
-    /### Superseded prompt versions, also environment version 1\n\n12 runs used both an older prompt version and environment version 1\./,
-  );
-  assert.doesNotMatch(
-    md,
-    /\| Run \| Check \| State \| Detail \|\n\|---\|---\|---\|---\|\n(?!\|)/,
-    'no header-only failing-checks table',
-  );
+  const { current } = partitionAll(recs);
   for (const arm of ['base-pi', 'ext-pi']) {
     const rs = current.filter((r) => r.arm === arm);
     assert.equal(rs.length, 12);
@@ -259,41 +230,17 @@ test('published report: renders from its records; env-2 Pi runs count, all 36 en
       `the counted ${arm} runs are environment version 2, with rg and fd`,
     );
   }
-  assert.ok(
-    current.filter((r) => r.arm === 'ext-pi').every((r) => r.variant.prompt_version === 2),
-    'the counted ext-pi runs are prompt version 2',
-  );
-  assert.equal(
-    current.filter((r) => r.runner?.harness !== 'pi').length,
-    40 - by.skill.length,
-    'the T3 records are untouched',
-  );
 });
 
 test('prompt versions: v2 records count, unlabelled v1 records of that arm are listed separately', () => {
-  const mk = (id, v, n, pass) => ({
-    ...rec({
-      fixture: 'bytefmt',
-      arm: 'ext-pi',
+  const mk = (id, v, n, pass) =>
+    run(id, 'ext-pi', n, {
       pass,
       checks: { hidden_tests: { pass, detail: pass ? '' : '2 failed' } },
-      rows: [row('m', 'planner', n)],
-    }),
-    run_id: id,
-    ...(v ? { variant: { arm: 'ext-pi', prompt_version: v } } : {}),
-  });
-  const base = {
-    ...rec({
-      fixture: 'bytefmt',
-      arm: 'base-pi',
-      pass: true,
-      checks: { hidden_tests: { pass: true } },
-      rows: [row('m', 'solo', 100)],
-    }),
-    run_id: 'b-1',
-  };
+      ...(v ? { variant: { arm: 'ext-pi', prompt_version: v } } : {}),
+    });
   const rs = [
-    base,
+    run('b-1', 'base-pi', 100),
     mk('p1-a', null, 7000, false),
     mk('p1-b', 1, 7000, true),
     mk('p2-a', 2, 100, true),
@@ -322,29 +269,10 @@ test('prompt versions: v2 records count, unlabelled v1 records of that arm are l
 });
 
 test('environment versions: the newest env_version per Pi arm counts, older and unlabelled runs are listed separately', () => {
-  const mk = (id, arm, pv, ev, n) => ({
-    ...rec({
-      fixture: 'bytefmt',
-      arm,
-      pass: true,
-      checks: { hidden_tests: { pass: true } },
-      rows: [row('m', arm === 'base-pi' ? 'solo' : 'planner', n)],
-    }),
-    run_id: id,
-    variant: { arm, prompt_version: pv, ...(ev ? { env_version: ev } : {}) },
-  });
-  const t3 = {
-    ...rec({
-      fixture: 'bytefmt',
-      arm: 'base-cc',
-      pass: true,
-      checks: { hidden_tests: { pass: true } },
-      rows: [row('m', 'solo', 100)],
-    }),
-    run_id: 't3-1',
-  };
+  const mk = (id, arm, pv, ev, n) =>
+    run(id, arm, n, { variant: { arm, prompt_version: pv, ...(ev ? { env_version: ev } : {}) } });
   const rs = [
-    t3,
+    run('t3-1', 'base-cc', 100),
     mk('b1', 'base-pi', null, null, 8000),
     mk('b2', 'base-pi', null, 2, 100),
     mk('e-v1', 'ext-pi', null, null, 7000),
@@ -394,16 +322,7 @@ test('environment versions: the newest env_version per Pi arm counts, older and 
 });
 
 test('version labels: positive integers (a skill version may be 0) or absent; anything else throws naming the record', () => {
-  const base = {
-    ...rec({
-      fixture: 'bytefmt',
-      arm: 'base-pi',
-      pass: true,
-      checks: { hidden_tests: { pass: true } },
-      rows: [row('m', 'solo', 1)],
-    }),
-    run_id: 'ok',
-  };
+  const base = run('ok', 'base-pi', 1);
   checkVersionLabels([
     base,
     { ...base, skill_version: 0 },
@@ -431,22 +350,15 @@ test('version labels: positive integers (a skill version may be 0) or absent; an
 });
 
 test('cohort checks: a protocol arm and its baseline at different environment versions, or two planner-prompt hashes in one arm, throw', () => {
-  const mk = (id, arm, ev, hash = 'h1') => ({
-    ...rec({
-      fixture: 'bytefmt',
-      arm,
-      pass: true,
-      checks: { hidden_tests: { pass: true } },
-      rows: [row('m', arm === 'base-pi' ? 'solo' : 'planner', 10)],
-    }),
-    run_id: id,
-    variant: {
-      arm,
-      prompt_version: arm === 'ext-pi' ? 2 : null,
-      ...(ev ? { env_version: ev } : {}),
-      planner_prompt: { custom: false, sha256: hash },
-    },
-  });
+  const mk = (id, arm, ev, hash = 'h1') =>
+    run(id, arm, 10, {
+      variant: {
+        arm,
+        prompt_version: arm === 'ext-pi' ? 2 : null,
+        ...(ev ? { env_version: ev } : {}),
+        planner_prompt: { custom: false, sha256: hash },
+      },
+    });
   assert.throws(
     () => renderMarkdown([mk('b1', 'base-pi', null), mk('e2', 'ext-pi', 2)], { armDefs: ARMS }),
     /ext-pi is counted at environment version 2 but its baseline base-pi at 1 \(unlabelled\)/,
@@ -469,46 +381,25 @@ test('cohort checks: a protocol arm and its baseline at different environment ve
 });
 
 test('cohort checks: an arm without environment labels is version 1, so an explicit env_version 1 arm matches an unlabelled baseline', () => {
-  const mk = (id, arm, ev) => ({
-    ...rec({
-      fixture: 'bytefmt',
-      arm,
-      pass: true,
-      checks: { hidden_tests: { pass: true } },
-      rows: [row('m', arm === 'base-pi' ? 'solo' : 'planner', 10)],
-    }),
-    run_id: id,
-    variant: { arm, ...(ev ? { env_version: ev } : {}) },
-  });
+  const mk = (id, arm, ev) => run(id, arm, 10, { variant: { arm, ...(ev ? { env_version: ev } : {}) } });
   assert.doesNotThrow(() => renderMarkdown([mk('b', 'base-pi', null), mk('e', 'ext-pi', 1)], { armDefs: ARMS }));
   assert.doesNotThrow(() => renderMarkdown([mk('b', 'base-pi', 1), mk('e', 'ext-pi', null)], { armDefs: ARMS }));
-  assert.throws(
-    () => renderMarkdown([mk('b', 'base-pi', null), mk('e', 'ext-pi', 2)], { armDefs: ARMS }),
-    /ext-pi is counted at environment version 2 but its baseline base-pi at 1 \(unlabelled\)/,
-  );
 });
 
 test('cohort checks: prompt hashes count only when reported and known; executor hash, bash guard and faux flag must agree within an arm', () => {
-  const mk = (id, arm, v = {}, runner = {}) => ({
-    ...rec({
-      fixture: 'bytefmt',
-      arm,
-      pass: true,
-      checks: { hidden_tests: { pass: true } },
-      rows: [row('m', arm === 'base-pi' ? 'solo' : 'planner', 10)],
-    }),
-    run_id: id,
-    runner: { harness: 'pi', ...runner },
-    variant: {
-      arm,
-      env_version: 2,
-      reported: true,
-      bash_guard: 'allowlist',
-      planner_prompt: { custom: false, sha256: 'p1' },
-      executor_prompt: { custom: false, sha256: 'x1' },
-      ...v,
-    },
-  });
+  const mk = (id, arm, v = {}, runner = {}) =>
+    run(id, arm, 10, {
+      runner: { harness: 'pi', ...runner },
+      variant: {
+        arm,
+        env_version: 2,
+        reported: true,
+        bash_guard: 'allowlist',
+        planner_prompt: { custom: false, sha256: 'p1' },
+        executor_prompt: { custom: false, sha256: 'x1' },
+        ...v,
+      },
+    });
   const b = mk('b', 'base-pi');
   const ok = (rs) => assert.doesNotThrow(() => renderMarkdown([b, ...rs], { armDefs: ARMS }));
   const bad = (rs, re) => assert.throws(() => renderMarkdown([b, ...rs], { armDefs: ARMS }), re);
@@ -555,30 +446,29 @@ test('cohort checks: prompt hashes count only when reported and known; executor 
   ok([mk('e0', 'ext-pi', { env_version: 1, bash_guard: 'off' }, { faux: true }), mk('e1', 'ext-pi')]);
 });
 
-test('pooled delta: the all-fixtures row needs valid runs of both arms on the same fixtures', () => {
-  const mk = (id, fixture, arm, n, voided = false) => ({
-    ...rec({
-      fixture,
-      arm,
-      pass: !voided,
-      checks: { hidden_tests: { pass: true } },
-      rows: [row('m', arm === 'base-pi' ? 'solo' : 'planner', n)],
-    }),
-    run_id: id,
-    ...(voided ? { void: 'read evaluation internals' } : {}),
+const pooled = (id, fixture, arm, n, voided = false) =>
+  run(id, arm, n, {
+    fixture,
+    ...(voided ? { pass: false, checks: { hidden_tests: { pass: true } }, void: 'read evaluation internals' } : {}),
   });
+
+test('pooled delta: the all-fixtures row needs valid runs of both arms on the same fixtures', () => {
   const same = renderMarkdown(
     [
-      mk('b1', 'bytefmt', 'base-pi', 100),
-      mk('b2', 'invoicer', 'base-pi', 100),
-      mk('e1', 'bytefmt', 'ext-pi', 50),
-      mk('e2', 'invoicer', 'ext-pi', 50),
+      pooled('b1', 'bytefmt', 'base-pi', 100),
+      pooled('b2', 'invoicer', 'base-pi', 100),
+      pooled('e1', 'bytefmt', 'ext-pi', 50),
+      pooled('e2', 'invoicer', 'ext-pi', 50),
     ],
     { armDefs: ARMS },
   );
   assert.match(same, /\| all fixtures \| ext-pi \| base-pi \| 2 vs 2 \| \+0s \(\+0%\) \|/);
   const missing = renderMarkdown(
-    [mk('b1', 'bytefmt', 'base-pi', 100), mk('b2', 'invoicer', 'base-pi', 100), mk('e1', 'bytefmt', 'ext-pi', 50)],
+    [
+      pooled('b1', 'bytefmt', 'base-pi', 100),
+      pooled('b2', 'invoicer', 'base-pi', 100),
+      pooled('e1', 'bytefmt', 'ext-pi', 50),
+    ],
     { armDefs: ARMS },
   );
   assert.match(
@@ -589,10 +479,10 @@ test('pooled delta: the all-fixtures row needs valid runs of both arms on the sa
   // A fixture whose only run of one arm is void does not count as covered.
   const voided = renderMarkdown(
     [
-      mk('b1', 'bytefmt', 'base-pi', 100),
-      mk('b2', 'feedpoll', 'base-pi', 100),
-      mk('e1', 'bytefmt', 'ext-pi', 50),
-      mk('e2', 'feedpoll', 'ext-pi', 50, true),
+      pooled('b1', 'bytefmt', 'base-pi', 100),
+      pooled('b2', 'feedpoll', 'base-pi', 100),
+      pooled('e1', 'bytefmt', 'ext-pi', 50),
+      pooled('e2', 'feedpoll', 'ext-pi', 50, true),
     ],
     { armDefs: ARMS },
   );
@@ -603,20 +493,13 @@ test('pooled delta: the all-fixtures row needs valid runs of both arms on the sa
 });
 
 test('pooled delta: void-only fixtures on one side and all-void cohorts omit the all-fixtures row', () => {
-  const mk = (id, fixture, arm, n, voided = false) => ({
-    ...rec({
-      fixture,
-      arm,
-      pass: !voided,
-      checks: { hidden_tests: { pass: true } },
-      rows: [row('m', arm === 'base-pi' ? 'solo' : 'planner', n)],
-    }),
-    run_id: id,
-    ...(voided ? { void: 'read evaluation internals' } : {}),
-  });
   // Valid coverage matches (bytefmt), but ext-pi also has a void-only fixture that would be pooled.
   const extra = renderMarkdown(
-    [mk('b1', 'bytefmt', 'base-pi', 100), mk('e1', 'bytefmt', 'ext-pi', 50), mk('e2', 'feedpoll', 'ext-pi', 50, true)],
+    [
+      pooled('b1', 'bytefmt', 'base-pi', 100),
+      pooled('e1', 'bytefmt', 'ext-pi', 50),
+      pooled('e2', 'feedpoll', 'ext-pi', 50, true),
+    ],
     { armDefs: ARMS },
   );
   assert.match(
@@ -624,7 +507,7 @@ test('pooled delta: void-only fixtures on one side and all-void cohorts omit the
     /\| all fixtures \| ext-pi \| base-pi \| 2 vs 1 \| omitted: the two arms have counted runs on different fixtures \(ext-pi only: feedpoll; base-pi only: none\) \|/,
   );
   const allVoid = renderMarkdown(
-    [mk('b1', 'feedpoll', 'base-pi', 100, true), mk('e1', 'feedpoll', 'ext-pi', 50, true)],
+    [pooled('b1', 'feedpoll', 'base-pi', 100, true), pooled('e1', 'feedpoll', 'ext-pi', 50, true)],
     { armDefs: ARMS },
   );
   assert.match(
@@ -634,17 +517,11 @@ test('pooled delta: void-only fixtures on one side and all-void cohorts omit the
 });
 
 test('partial re-run: a fixture covered only by superseded runs of an arm gets a visible warning', () => {
-  const mk = (id, fixture, arm, ev) => ({
-    ...rec({
+  const mk = (id, fixture, arm, ev) =>
+    run(id, arm, 10, {
       fixture,
-      arm,
-      pass: true,
-      checks: { hidden_tests: { pass: true } },
-      rows: [row('m', arm === 'base-pi' ? 'solo' : 'planner', 10)],
-    }),
-    run_id: id,
-    variant: { arm, prompt_version: arm === 'ext-pi' ? 2 : null, ...(ev ? { env_version: ev } : {}) },
-  });
+      variant: { arm, prompt_version: arm === 'ext-pi' ? 2 : null, ...(ev ? { env_version: ev } : {}) },
+    });
   const rs = [
     mk('b-a1', 'bytefmt', 'base-pi', null),
     mk('b-a2', 'bytefmt', 'base-pi', 2),

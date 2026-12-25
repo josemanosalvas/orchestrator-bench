@@ -1,7 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +15,7 @@ import {
   turnWindow,
   writeState,
 } from '../session-t3.mjs';
+import { inTempDir } from '../../test/helpers.mjs';
 
 const script = {
   kind: 'session',
@@ -194,9 +193,8 @@ test('treeRuns: root and child runs with what started each', () => {
   assert.equal(turnWindow(runs, null).ended_at, at(11));
 });
 
-test('state file: round trip, refuses another schema', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'sess-t3-'));
-  try {
+test('state file: round trip, refuses another schema', () =>
+  inTempDir((dir) => {
     const file = join(dir, 'state.json');
     assert.equal(readState(file), null);
     const s = newState({ runId: 'r', arm: 'skill-t3', task: 'instance_x__y-1', rep: 2, baseTree: 'base' });
@@ -204,21 +202,14 @@ test('state file: round trip, refuses another schema', () => {
     assert.deepEqual(readState(file), s);
     writeState(file, { ...s, schema: 'other' });
     assert.throws(() => readState(file), /unknown schema/);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('sbp-session-t3.mjs: prints its usage and exits 64 without a subcommand', () => {
-  const home = mkdtempSync(join(tmpdir(), 'sess-t3-home-'));
-  try {
+test('sbp-session-t3.mjs: prints its usage and exits 64 without a subcommand', () =>
+  inTempDir((home) => {
     const r = spawnSync(process.execPath, [fileURLToPath(new URL('../sbp-session-t3.mjs', import.meta.url))], {
       encoding: 'utf8',
       env: { ...process.env, PLAN_EXECUTE_EVALS_HOME: home },
     });
     assert.equal(r.status, 64);
     assert.match(r.stderr, /^usage: /m);
-  } finally {
-    rmSync(home, { recursive: true, force: true });
-  }
-});
+  }));

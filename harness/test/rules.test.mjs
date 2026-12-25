@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { homedir } from 'node:os';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { commandMutates, commandSyncOnly, makeEvent, pathContext } from '../lib/events.mjs';
 import { pathOptsFor } from '../lib/telemetry/internals.mjs';
@@ -467,10 +468,7 @@ test('commandSyncOnly: a sync with nothing else that writes', () => {
   assert.equal(commandMutates('npm run config:sync'), true);
 });
 
-test('path context: the run path itself is not internal; symlinked aliases match; regex tokens are not paths', async () => {
-  const { mkdtempSync, mkdirSync, symlinkSync, rmSync } = await import('node:fs');
-  const { tmpdir } = await import('node:os');
-  const { join } = await import('node:path');
+test('path context: the run path itself is not internal; symlinked aliases match; regex tokens are not paths', () => {
   const base = mkdtempSync(join(tmpdir(), 'pe-pathctx-'));
   try {
     const real = join(base, 'real');
