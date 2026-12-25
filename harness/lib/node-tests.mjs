@@ -28,8 +28,16 @@ function runNodeTests(args, { cwd, env, timeoutMs }) {
       cwd,
       env: cleanEnv(env),
       timeout: timeoutMs,
+      killSignal: 'SIGKILL',
+      detached: true, // a process group of its own, so that a timeout can end the test processes too
     },
   );
+  if (r.signal)
+    try {
+      process.kill(-r.pid, 'SIGKILL');
+    } catch {
+      /* none left */
+    }
   const summary = { ...parseTapSummary(r.stdout), exit_code: r.code };
   if (r.signal) summary.error = `killed by ${r.signal} (timeout ${timeoutMs} ms)`;
   else if (summary.total === 0 && r.code !== 0)
