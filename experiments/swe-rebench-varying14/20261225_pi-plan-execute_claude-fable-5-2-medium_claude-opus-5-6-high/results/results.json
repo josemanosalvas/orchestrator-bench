@@ -1,0 +1,579 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench-varying14",
+  "entry": "20261225_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-6-high",
+  "configuration": "ext-pi-fable-medium-opus56-high",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 70,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 14,
+  "task_set": "swe-rebench-varying14",
+  "submitted_instances": 14,
+  "completed_instances": 14,
+  "submitted_runs": 70,
+  "completed_runs": 70,
+  "resolved_runs": 44,
+  "unresolved_runs": 26,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_celestoai__smolvm-172",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_mempalace__mempalace-1004",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ],
+  "completed_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_celestoai__smolvm-172",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_mempalace__mempalace-1004",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ],
+  "submitted_ids": [
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r1",
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r2",
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r3",
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r4",
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r5",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r1",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r2",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r3",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r4",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r5",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r1",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r2",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r3",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r4",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r5",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r1",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r2",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r3",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r4",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r5",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r1",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r2",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r3",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r4",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r5",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r1",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r2",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r3",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r4",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r5",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r1",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r2",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r3",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r4",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r5",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r1",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r2",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r3",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r4",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r5",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r1",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r2",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r3",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r4",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r5",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r1",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r2",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r3",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r4",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r5",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r1",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r2",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r3",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r4",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r5",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r1",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r2",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r3",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r4",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r5",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r1",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r2",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r3",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r4",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r5",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r1",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r2",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r3",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r4",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r5"
+  ],
+  "completed_ids": [
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r1",
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r2",
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r3",
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r4",
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r5",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r1",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r2",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r3",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r4",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r5",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r1",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r2",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r3",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r4",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r5",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r1",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r2",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r3",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r4",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r5",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r1",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r2",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r3",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r4",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r5",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r1",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r2",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r3",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r4",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r5",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r1",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r2",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r3",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r4",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r5",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r1",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r2",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r3",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r4",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r5",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r1",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r2",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r3",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r4",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r5",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r1",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r2",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r3",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r4",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r5",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r1",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r2",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r3",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r4",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r5",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r1",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r2",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r3",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r4",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r5",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r1",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r2",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r3",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r4",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r5",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r1",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r2",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r3",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r4",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r5"
+  ],
+  "resolved_ids": [
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r1",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r2",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r3",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r4",
+    "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r5",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r1",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r2",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r3",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r4",
+    "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r5",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r1",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r2",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r3",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r4",
+    "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r5",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r2",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r3",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r4",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r5",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r1",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r2",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r3",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r4",
+    "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r5",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r4",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r5",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r1",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r2",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r5",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r1",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r2",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r3",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r4",
+    "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r5",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r1",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r2",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r3",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r4",
+    "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r5",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r1",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r2",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r3",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r4",
+    "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r5"
+  ],
+  "unresolved_ids": [
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r1",
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r2",
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r3",
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r4",
+    "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r5",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r1",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r2",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r3",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r4",
+    "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r5",
+    "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r1",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r1",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r2",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r3",
+    "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r5",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r1",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r2",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r3",
+    "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r4",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r3",
+    "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r4",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r1",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r2",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r3",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r4",
+    "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r5"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": [
+        "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r3",
+        "fp-wtforms-892-ext-pi-fable-medium-opus56-high-r3"
+      ]
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
+  "per_task": {
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 5,
+      "resolved": 3,
+      "run_ids": [
+        "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r1",
+        "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r2",
+        "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r3",
+        "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r4",
+        "fp-qwenpaw-3278-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_celestoai__smolvm-172": {
+      "trials": 5,
+      "resolved": 0,
+      "run_ids": [
+        "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r1",
+        "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r2",
+        "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r3",
+        "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r4",
+        "fp-smolvm-172-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 5,
+      "resolved": 0,
+      "run_ids": [
+        "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r1",
+        "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r2",
+        "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r3",
+        "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r4",
+        "fp-dbt-databricks-1428-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1277": {
+      "trials": 5,
+      "resolved": 1,
+      "run_ids": [
+        "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r1",
+        "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r2",
+        "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r3",
+        "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r4",
+        "fp-pygraphistry-1277-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_mempalace__mempalace-1004": {
+      "trials": 5,
+      "resolved": 4,
+      "run_ids": [
+        "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r1",
+        "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r2",
+        "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r3",
+        "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r4",
+        "fp-mempalace-1004-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_nesquena__hermes-webui-1818": {
+      "trials": 5,
+      "resolved": 0,
+      "run_ids": [
+        "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r1",
+        "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r2",
+        "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r3",
+        "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r4",
+        "fp-hermes-webui-1818-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_nesquena__hermes-webui-330_interface": {
+      "trials": 5,
+      "resolved": 5,
+      "run_ids": [
+        "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r1",
+        "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r2",
+        "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r3",
+        "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r4",
+        "fp-hermes-webui-330-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_olofk__fusesoc-776_interface": {
+      "trials": 5,
+      "resolved": 5,
+      "run_ids": [
+        "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r1",
+        "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r2",
+        "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r3",
+        "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r4",
+        "fp-fusesoc-776-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_pdm-project__pdm-3759": {
+      "trials": 5,
+      "resolved": 1,
+      "run_ids": [
+        "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r1",
+        "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r2",
+        "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r3",
+        "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r4",
+        "fp-pdm-3759-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1124": {
+      "trials": 5,
+      "resolved": 5,
+      "run_ids": [
+        "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r1",
+        "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r2",
+        "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r3",
+        "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r4",
+        "fp-fromager-1124-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_reframe-hpc__reframe-3660_interface": {
+      "trials": 5,
+      "resolved": 5,
+      "run_ids": [
+        "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r1",
+        "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r2",
+        "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r3",
+        "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r4",
+        "fp-reframe-3660-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3778": {
+      "trials": 5,
+      "resolved": 5,
+      "run_ids": [
+        "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r1",
+        "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r2",
+        "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r3",
+        "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r4",
+        "fp-schemathesis-3778-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_vprusso__toqito-1538": {
+      "trials": 5,
+      "resolved": 5,
+      "run_ids": [
+        "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r1",
+        "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r2",
+        "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r3",
+        "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r4",
+        "fp-toqito-1538-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    },
+    "instance_youssofal__mtplx-21": {
+      "trials": 5,
+      "resolved": 5,
+      "run_ids": [
+        "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r1",
+        "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r2",
+        "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r3",
+        "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r4",
+        "fp-mtplx-21-ext-pi-fable-medium-opus56-high-r5"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 14,
+    "runs": 70,
+    "trials_per_task": {
+      "min": 5,
+      "median": 5,
+      "max": 5
+    },
+    "resolved_runs": 44,
+    "resolved_rate_runs": {
+      "value": 0.6286,
+      "ci95": [
+        0.4,
+        0.8429
+      ],
+      "method": "task-bootstrap"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.6286,
+      "ci95": [
+        0.4,
+        0.8429
+      ],
+      "method": "task-bootstrap"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.8991,
+      "median_per_run": 0.7381,
+      "total": 62.94,
+      "runs_with_cost": 70,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 70
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 184.6,
+      "mean": 230.7
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "tasks",
+      "text": "14 tasks (fewer than 20)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    },
+    {
+      "code": "posthoc",
+      "text": "on a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "swe-rebench-varying14",
+      "pair": "20261225_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-6-high",
+      "pair_arm": "ext-pi-fable-medium-opus56-high",
+      "baseline_role": "planner",
+      "pair_ranked": false,
+      "pair_coverage": "14/14",
+      "wanted": "claude-fable-5-2 at medium, alone, in pi",
+      "baseline": null,
+      "reason": "no proper baseline: the planned reference base-pi-fable-medium-r2 has no matching runs in this suite",
+      "near_matches_not_used": [],
+      "notes": [],
+      "better_model": null
+    },
+    {
+      "suite": "swe-rebench-varying14",
+      "pair": "20261225_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-6-high",
+      "pair_arm": "ext-pi-fable-medium-opus56-high",
+      "baseline_role": "executor",
+      "pair_ranked": false,
+      "pair_coverage": "14/14",
+      "wanted": "claude-opus-5-6 at high, alone, in pi",
+      "baseline": "20261224_pi_claude-opus-5-6-high",
+      "baseline_arm": "base-pi-opus56-high",
+      "baseline_batch": {
+        "arm": "base-pi-opus56-high",
+        "runs": 70,
+        "entry_runs": 74
+      },
+      "baseline_ranked": false,
+      "baseline_coverage": "14/14",
+      "common_tasks": 14,
+      "runs_pair": 70,
+      "runs_baseline": 70,
+      "resolved_rate": {
+        "pair": 0.6286,
+        "baseline": 0.4857,
+        "diff": 0.1429,
+        "ci95": [
+          -0.0429,
+          0.3571
+        ],
+        "excludes_zero": false,
+        "identical_on_every_task": false
+      },
+      "cost_usd": {
+        "pair": 0.8991,
+        "baseline": 0.6646,
+        "diff": 0.2346,
+        "ci95": [
+          0.1213,
+          0.3338
+        ],
+        "excludes_zero": true,
+        "tasks": 14
+      },
+      "judged": [],
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
+        "baseline: only the 70 runs of base-pi-opus56-high, of the entry's 74, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-fable-pairs)"
+      ],
+      "better_model": null
+    }
+  ]
+}

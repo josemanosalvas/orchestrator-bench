@@ -78,6 +78,10 @@ function rawRecords() {
       run_id: 'sbp-reb-x-base-pi-opus56-high-g-r1',
     })),
     agy: [first('records/swe-rebench/results.jsonl')].map((x) => ({ ...x, run_id: 'sbp-reb-x-ref-agy-high-r2' })),
+    fable: [first('records/swe-rebench/results.jsonl')].map((x) => ({
+      ...x,
+      run_id: 'fp-x-ext-pi-fable-medium-opus56-high-r1',
+    })),
     agyQuota: [first('records/swe-rebench/results.jsonl')].map((x) => ({
       ...x,
       run_id: 'sbp-reb-x-ref-agy-high-r1',
@@ -234,6 +238,8 @@ function archive({ extraSbp = [] } = {}) {
   mkdirSync(lateB, { recursive: true });
   w(join(lateB, 'sbp-results.jsonl'), r.openai);
   w(join(lateB, 'sbp-redo-results.jsonl'), r.openaiRedo);
+  mkdirSync(join(root, 'raw', 'm5', 'workspaces', 'fable-pairs'));
+  w(join(root, 'raw', 'm5', 'workspaces', 'fable-pairs', 'reb-results.jsonl'), r.fable);
   council(join(a, 'sbp-council'));
   rankingCouncil(join(root, 'raw', 'm4', 'workspaces', 'sbp-council-settings'));
   mkdirSync(join(a, 'selector-study'));
@@ -391,7 +397,7 @@ test('every raw row is published in source order, with provenance and the named 
   }
 });
 
-test('a suite with several sources: rows of A, C and the later runs of A in one file, one manifest over all, and a run id in two is refused', () => {
+test('a suite with several sources: rows of A, C and the later runs of A and B in one file, one manifest over all, and a run id in two is refused', () => {
   const root = archive();
   try {
     const out = 'records/swe-rebench/results.jsonl';
@@ -408,6 +414,7 @@ test('a suite with several sources: rows of A, C and the later runs of A in one 
         ['A', 'workspaces/opus56-grid/reb-results.jsonl', 1],
         ['A', 'workspaces/agy-varying14/reb-results.jsonl', 1],
         ['A', 'workspaces/agy-varying14/reb-results-quota.jsonl', 1],
+        ['B', 'workspaces/fable-pairs/reb-results.jsonl', 1],
       ],
     );
     const man = JSON.parse(files.get(out.replace('.jsonl', '.manifest.json')));
@@ -423,24 +430,26 @@ test('a suite with several sources: rows of A, C and the later runs of A in one 
         ['A', 1, src('m4', 'opus56-grid')],
         ['A', 1, src('m4', 'agy-varying14')],
         ['A', 1, src('m4', 'agy-varying14', 'reb-results-quota.jsonl')],
+        ['B', 1, src('m5', 'fable-pairs')],
       ],
     );
-    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [7, 7, 7]);
+    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [8, 8, 8]);
     assert.equal(
       Object.values(man.counts.by_status).reduce((a, b) => a + b, 0),
-      7,
+      8,
     );
     assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-4), [
       ['relabel-swe-rebench', 3],
       ['price-from-pi', 1],
       ['void-quota-runs', 1],
-      ['add-provenance', 7],
+      ['add-provenance', 8],
     ]);
     assert.deepEqual(
-      recs.slice(-2).map((r) => [r.void, r.provenance.original?.void === null]),
+      recs.slice(-3).map((r) => [r.void, r.provenance.original?.void === null]),
       [
         [null, false],
         ['ended on a provider limit', true],
+        [null, false],
       ],
       'only a run in the quota file becomes void, and its original value is kept',
     );
