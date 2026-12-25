@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-sol62-high-luna-max-scr`](../.
 - Resolved: 9 of 29 runs, 31.0% [17.3, 49.2] (95% interval).
 - Mean cost per run: $0.123.
 - Time per run: median 395.8 s, mean 544.3 s.
-- Leaderboard: not ranked: it ran 29/44 tasks (task set A). Estimated on all 44: ≈49.6% [34.6, 64.3], about place 27 of the 27 ranked.
+- Leaderboard: not ranked: it ran 29/44 tasks (task set A). Estimated on all 44: ≈49.7% [34.6, 64.4], about place 27 of the 27 ranked.
 
 ## Limitations
 
@@ -21,7 +21,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-sol62-high-luna-max-scr`](../.
 
 ### Against gpt-6.2-sol high
 
-The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.2-sol at high alone; matching runs of other plans, not used: 20261224_pi_gpt-6.2-sol-high_screen.
+The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.2-sol at high alone; matching runs of other plans, not used: 20261225_pi_gpt-6.2-sol-high.
 
 ### Against gpt-6-luna max
 

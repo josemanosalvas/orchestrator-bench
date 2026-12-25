@@ -800,36 +800,36 @@
       "pair_ranked": true,
       "pair_coverage": "44/44",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
-      "baseline": "20261224_pi_gpt-6.3-astra-high",
-      "baseline_arm": "sc63-astra",
+      "baseline": "20261225_pi_gpt-6.3-astra-high",
+      "baseline_arm": "base-pi-astra63-high",
       "baseline_batch": {
-        "arm": "sc63-astra",
-        "runs": 44,
-        "entry_runs": 56
+        "arm": "base-pi-astra63-high",
+        "runs": 220,
+        "entry_runs": 232
       },
       "baseline_ranked": true,
       "baseline_coverage": "44/44",
       "common_tasks": 44,
       "runs_pair": 44,
-      "runs_baseline": 44,
+      "runs_baseline": 220,
       "resolved_rate": {
         "pair": 0.5909,
-        "baseline": 0.6364,
-        "diff": -0.0455,
+        "baseline": 0.6045,
+        "diff": -0.0136,
         "ci95": [
-          -0.1364,
-          0.0455
+          -0.1136,
+          0.0818
         ],
         "excludes_zero": false,
         "identical_on_every_task": false
       },
       "cost_usd": {
         "pair": 0.3656,
-        "baseline": 1.0827,
-        "diff": -0.717,
+        "baseline": 1.1261,
+        "diff": -0.7605,
         "ci95": [
-          -0.8986,
-          -0.5557
+          -0.9956,
+          -0.557
         ],
         "excludes_zero": true,
         "tasks": 44
@@ -838,7 +838,7 @@
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "pair: only the 44 runs of sc63-astra-sonnet, of the entry's 78",
-        "baseline: only the 44 runs of sc63-astra, of the entry's 56, from the pair's planned run (swe-rebench-astra63-screen)"
+        "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)"
       ],
       "better_model": true
     },
@@ -911,7 +911,7 @@
       "pair_coverage": "34/44",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
       "baseline": null,
-      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261212_pi_gpt-6.3-astra-high_pilot, 20261224_pi_gpt-6.3-astra-high_screen",
+      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261212_pi_gpt-6.3-astra-high_pilot, 20261225_pi_gpt-6.3-astra-high",
       "near_matches_not_used": [],
       "notes": [],
       "better_model": null

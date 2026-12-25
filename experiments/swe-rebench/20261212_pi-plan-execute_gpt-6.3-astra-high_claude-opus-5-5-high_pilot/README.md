@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`astra63-opus`](../../../harness/swebe
 - Resolved: 10 of 12 runs, 83.3% [55.2, 95.3] (95% interval).
 - Mean cost per run: $1.011.
 - Time per run: median 171.2 s, mean 355.5 s.
-- Leaderboard: not ranked: it ran 12/44 tasks (task set B). Estimated on all 44: ≈64.5% [51.2, 78.7], about place 6 of the 27 ranked.
+- Leaderboard: not ranked: it ran 12/44 tasks (task set B). Estimated on all 44: ≈64.6% [51.4, 78.8], about place 6 of the 27 ranked.
 - Void runs left out: 1.
 - Infrastructure failures not retried under the same ID: 8.
 
@@ -25,7 +25,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against gpt-6.3-astra high
 
-| 12 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
+| 12 shared tasks | Pair | [Baseline](../20261225_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 12 | 12 | — |
 | Resolved | 83.3% | 75.0% | +8.3 pts [0.0, 25.0] |
@@ -34,7 +34,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline: only the 12 runs of astra63-solo, of the entry's 56, from the pair's planned run (swe-rebench-astra-pilot)
+- baseline: only the 12 runs of astra63-solo, of the entry's 232, from the pair's planned run (swe-rebench-astra-pilot)
 
 ### Against claude-opus-5-5 high, its better model
 

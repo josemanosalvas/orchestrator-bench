@@ -297,38 +297,39 @@
       "pair_ranked": false,
       "pair_coverage": "14/14",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
-      "baseline": "20261224_pi_gpt-6.3-astra-high_screen",
-      "baseline_arm": "sc63-astra",
+      "baseline": "20261225_pi_gpt-6.3-astra-high",
+      "baseline_arm": "base-pi-astra63-high",
       "baseline_ranked": false,
       "baseline_coverage": "14/14",
       "common_tasks": 14,
       "runs_pair": 14,
-      "runs_baseline": 14,
+      "runs_baseline": 70,
       "resolved_rate": {
         "pair": 0.3571,
-        "baseline": 0.5714,
-        "diff": -0.2143,
+        "baseline": 0.4571,
+        "diff": -0.1,
         "ci95": [
-          -0.4286,
-          0
+          -0.3571,
+          0.1429
         ],
         "excludes_zero": false,
         "identical_on_every_task": false
       },
       "cost_usd": {
         "pair": 0.3254,
-        "baseline": 1.2802,
-        "diff": -0.9548,
+        "baseline": 1.3924,
+        "diff": -1.067,
         "ci95": [
-          -1.3315,
-          -0.6355
+          -1.5988,
+          -0.6499
         ],
         "excludes_zero": true,
         "tasks": 14
       },
       "judged": [],
       "notes": [
-        "shell allowlist: on for the pair's planner, never for a single model"
+        "shell allowlist: on for the pair's planner, never for a single model",
+        "baseline from the confirmation (swe-rebench-astra63-sol62)"
       ],
       "better_model": true
     },

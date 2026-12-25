@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-astra63-high-opus56-high-scr`]
 - Task average: 55.7% [40.9, 69.3].
 - Mean cost per run: $0.751.
 - Time per run: median 175.9 s, mean 375 s.
-- Leaderboard: ranked 20 of 27 by task-average resolution rate.
+- Leaderboard: ranked 21 of 27 by task-average resolution rate.
 
 ## Limitations
 
@@ -22,21 +22,21 @@ Pi + plan-execute extension (loop on) · [`ext-pi-astra63-high-opus56-high-scr`]
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### `sc63-astra-opus` against gpt-6.3-astra high, its better model
+### `sc63-astra-opus` against gpt-6.3-astra high
 
-| 44 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
+| 44 shared tasks | Pair | [Baseline](../20261225_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 44 | 44 | — |
-| Resolved | 54.5% | 63.6% | −9.1 pts [-20.5, 0.0] |
-| Mean cost per task | $0.709 | $1.083 | −$0.374 [-0.495, -0.264] |
+| Trials | 44 | 220 | — |
+| Resolved | 54.5% | 60.5% | −5.9 pts [-15.0, 1.8] |
+| Mean cost per task | $0.709 | $1.126 | −$0.417 [-0.582, -0.270] |
 
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 44 runs of sc63-astra-opus, of the entry's 62
-- baseline: only the 44 runs of sc63-astra, of the entry's 56, from the pair's planned run (swe-rebench-astra63-screen)
+- baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)
 
-### `sc63-astra-opus` against claude-opus-5-6 high
+### `sc63-astra-opus` against claude-opus-5-6 high, its better model
 
 | 44 shared tasks | Pair | [Baseline](../20261225_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -52,7 +52,7 @@ No shared judged sets.
 
 ### `ext-pi-astra63-high-opus56-high-scr` against gpt-6.3-astra high
 
-The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261212_pi_gpt-6.3-astra-high_pilot, 20261224_pi_gpt-6.3-astra-high_screen.
+The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261212_pi_gpt-6.3-astra-high_pilot, 20261225_pi_gpt-6.3-astra-high.
 
 ### `ext-pi-astra63-high-opus56-high-scr` against claude-opus-5-6 high
 

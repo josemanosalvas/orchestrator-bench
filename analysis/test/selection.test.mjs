@@ -147,9 +147,9 @@ test('SWE-rebench counts every planned trial of issue #2: 143/219, 142/218, 126/
   );
 });
 
-test('the Astra screen publishes every attempt and counts one planned run per task and configuration', () => {
+test('the Astra screen keeps all attempts in the records and yields three rows to #83', () => {
   const screen = planOf('sc63-astra');
-  const { rows, planned, voided, rerunRows } = selectSuite('swe-rebench');
+  const { rows, planned, voided, rerunRows, heldOut } = selectSuite('swe-rebench');
   const fromScreen = (r) => screen.arms.includes(r.arm);
   const published = readRows('docs/reports/2026-12-25-astra-6-3-screen/results.jsonl');
   assert.deepEqual(
@@ -159,13 +159,38 @@ test('the Astra screen publishes every attempt and counts one planned run per ta
   assert.equal(published.length, 492);
   assert.equal(rerunRows.filter((x) => fromScreen(x.row) && x.kind === 'infrastructure').length, 6);
   assert.equal(voided.filter(fromScreen).length, 2);
-  const runs = planned.filter(fromScreen);
+  assert.equal(heldOut.length, 132);
+  assert.ok(heldOut.every((r) => r.arm in screen.confirmation));
+  assert.ok(!planned.some((r) => r.arm in screen.confirmation));
+  const runs = [...planned.filter(fromScreen), ...heldOut];
   assert.equal(runs.length, 484);
   assert.equal(screen.arms.length, 11);
   for (const arm of screen.arms) assert.equal(new Set(runs.filter((r) => r.arm === arm).map(taskOf)).size, 44);
 });
 
-test('only the complete 660 trials of #83 replace the three screen rows, without pooling', (t) => {
+test('#83 covers all 660 slots, including one void and two graded timeouts', () => {
+  const { suite, planned, voided } = selectSuite('swe-rebench');
+  const { arms } = planOf('base-pi-astra63-high');
+  const runs = planned.filter((r) => arms.includes(r.arm));
+  const excluded = voided.filter((r) => arms.includes(r.arm));
+  assert.deepEqual(
+    excluded.map((r) => r.run_id),
+    ['sbp-reb-spack-52244-ext-pi-astra63-high-sol62-high-r3'],
+  );
+  assert.equal(new Set([...runs, ...excluded].map((r) => [r.arm, r.task, r.rep].join('/'))).size, 660);
+  assert.deepEqual(
+    arms.map((arm) =>
+      tally(
+        suite,
+        runs.filter((r) => r.arm === arm),
+      ),
+    ),
+    ['133/220', '127/219', '125/220'],
+  );
+  assert.equal(tally(suite, runs.filter(isTimeout)), '1/2');
+});
+
+test('a confirmation replaces its screen only after every scheduled attempt, including voids', (t) => {
   const suite = suiteById('swe-rebench');
   const screen = planOf('sc63-astra');
   const plan = planOf('base-pi-astra63-high');
@@ -192,8 +217,16 @@ test('only the complete 660 trials of #83 replace the three screen rows, without
     writeFileSync(join(root, records), [...first, ...trials].map((r) => JSON.stringify(r)).join('\n'));
     return selectSuite({ ...suite, records }, { root });
   };
-  const incomplete = [...fresh.slice(1), { ...fresh[1], run_id: 'duplicate' }, { ...fresh[0], void: 'interrupted' }];
+  const incomplete = [...fresh.slice(1), { ...fresh[1], run_id: 'duplicate' }];
   assert.deepEqual(select('partial.jsonl', incomplete).counted, first);
+  const oneVoid = [{ ...fresh[0], void: 'read evaluation internals' }, ...fresh.slice(1)];
+  const completed = select('void.jsonl', oneVoid);
+  assert.deepEqual(completed.voided, [oneVoid[0]]);
+  assert.deepEqual(
+    completed.counted.filter((r) => plan.arms.includes(r.arm)),
+    fresh.slice(1),
+  );
+  assert.throws(() => select('duplicate.jsonl', [...oneVoid, incomplete.at(-1)]), /unexpected confirmation trials/);
   const { counted, heldOut } = select('complete.jsonl', fresh);
   assert.deepEqual(
     heldOut,
@@ -461,13 +494,17 @@ test('rule 3: timeouts and empty patches stay as counted runs; a timeout is grad
   const sbp = selectSuite('swebench-pro-hard51');
   const reb = selectSuite('swe-rebench');
   assert.equal(sbp.counted.filter(isTimeout).length, 6);
-  // One first run, eight planned trials of issue #2, six of issue #26, 27 of issue #34, two of issue #51, 25 of issue #30 and two of the planner prompt study. A Fable run on the post-hoc subset, which is its own suite, also timed out.
-  assert.deepEqual([reb.counted.filter(isTimeout).length, reb.planned.filter(isTimeout).length], [71, 70]);
+  // One first run, eight planned trials of issue #2, six of issue #26, 27 of issue #34, two of issue #51, 25 of issue #30, two of the planner prompt study and two of issue #83. A Fable run on the post-hoc subset, which is its own suite, also timed out.
+  assert.deepEqual([reb.counted.filter(isTimeout).length, reb.planned.filter(isTimeout).length], [73, 72]);
   assert.deepEqual(
     selectSuite('swe-rebench-hard17')
       .counted.filter(isTimeout)
       .map((r) => r.run_id),
-    ['sbp-reb-pygraphistry-1277-base-pi-fable-r1', 'sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r1'],
+    [
+      'sbp-reb-pygraphistry-1277-base-pi-fable-r1',
+      'sbp-reb-pygraphistry-1277-base-pi-sonnet56-high-r1',
+      'sbp-reb-pygraphistry-1277-base-pi-astra63-high-r1',
+    ],
   );
   // Two in HARD-51: Luna's flipt-c1728053 run, and the first real attempt of tutanota-f373ac38 ext-pi r3 (rule 1).
   assert.equal(sbp.counted.filter(isEmptyPatch).length, 2);
@@ -478,7 +515,7 @@ test('rule 3: timeouts and empty patches stay as counted runs; a timeout is grad
   // report counts them as resolved: forcing them unresolved would give base-pi 144/150
   // on HARD-51 and 26/44 on SWE-rebench, not the reported 145/150 and 27/44.
   assert.equal(sbp.counted.filter((r) => isTimeout(r) && isResolved(sbp.suite, r)).length, 6);
-  assert.equal(reb.counted.filter((r) => isTimeout(r) && isResolved(reb.suite, r)).length, 57);
+  assert.equal(reb.counted.filter((r) => isTimeout(r) && isResolved(reb.suite, r)).length, 58);
   assert.ok(sbp.counted.some((r) => r.arm === 'base-pi' && isTimeout(r) && isResolved(sbp.suite, r)));
   assert.ok(reb.counted.some((r) => r.arm === 'base-pi' && r.rep === 1 && isTimeout(r) && isResolved(reb.suite, r)));
 });

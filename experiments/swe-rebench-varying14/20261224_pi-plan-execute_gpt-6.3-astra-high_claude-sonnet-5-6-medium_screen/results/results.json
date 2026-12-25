@@ -351,7 +351,7 @@
       "pair_coverage": "10/14",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
       "baseline": null,
-      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261224_pi_gpt-6.3-astra-high_screen",
+      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261225_pi_gpt-6.3-astra-high",
       "near_matches_not_used": [],
       "notes": [],
       "better_model": null
@@ -424,31 +424,31 @@
       "pair_ranked": false,
       "pair_coverage": "14/14",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
-      "baseline": "20261224_pi_gpt-6.3-astra-high_screen",
-      "baseline_arm": "sc63-astra",
+      "baseline": "20261225_pi_gpt-6.3-astra-high",
+      "baseline_arm": "base-pi-astra63-high",
       "baseline_ranked": false,
       "baseline_coverage": "14/14",
       "common_tasks": 14,
       "runs_pair": 14,
-      "runs_baseline": 14,
+      "runs_baseline": 70,
       "resolved_rate": {
         "pair": 0.5,
-        "baseline": 0.5714,
-        "diff": -0.0714,
+        "baseline": 0.4571,
+        "diff": 0.0429,
         "ci95": [
-          -0.2143,
-          0
+          -0.1714,
+          0.2571
         ],
         "excludes_zero": false,
         "identical_on_every_task": false
       },
       "cost_usd": {
         "pair": 0.4166,
-        "baseline": 1.2802,
-        "diff": -0.8636,
+        "baseline": 1.3924,
+        "diff": -0.9758,
         "ci95": [
-          -1.1949,
-          -0.5839
+          -1.4897,
+          -0.5693
         ],
         "excludes_zero": true,
         "tasks": 14
@@ -456,9 +456,10 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
-        "pair: only the 14 runs of sc63-astra-sonnet, of the entry's 24"
+        "pair: only the 14 runs of sc63-astra-sonnet, of the entry's 24",
+        "baseline from the confirmation (swe-rebench-astra63-sol62)"
       ],
-      "better_model": true
+      "better_model": false
     },
     {
       "suite": "swe-rebench-varying14",
@@ -513,7 +514,7 @@
         "pair: only the 14 runs of sc63-astra-sonnet, of the entry's 24",
         "baseline: only the 70 runs of base-pi-sonnet56-medium, of the entry's 74, from base-pi-sonnet56-medium, specified by the pair's plan (swe-rebench-astra63-screen)"
       ],
-      "better_model": false
+      "better_model": true
     }
   ]
 }

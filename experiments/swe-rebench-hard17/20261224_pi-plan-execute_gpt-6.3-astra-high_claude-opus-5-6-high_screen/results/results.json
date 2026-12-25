@@ -407,7 +407,7 @@
       "pair_coverage": "15/17",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
       "baseline": null,
-      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261221_pi_gpt-6.3-astra-high, 20261224_pi_gpt-6.3-astra-high_screen",
+      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261221_pi_gpt-6.3-astra-high, 20261225_pi_gpt-6.3-astra-high",
       "near_matches_not_used": [],
       "notes": [],
       "better_model": null
@@ -480,24 +480,24 @@
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
-      "baseline": "20261224_pi_gpt-6.3-astra-high",
-      "baseline_arm": "sc63-astra",
+      "baseline": "20261225_pi_gpt-6.3-astra-high",
+      "baseline_arm": "base-pi-astra63-high",
       "baseline_batch": {
-        "arm": "sc63-astra",
-        "runs": 17,
-        "entry_runs": 36
+        "arm": "base-pi-astra63-high",
+        "runs": 85,
+        "entry_runs": 104
       },
       "baseline_ranked": false,
       "baseline_coverage": "17/17",
       "common_tasks": 17,
       "runs_pair": 17,
-      "runs_baseline": 17,
+      "runs_baseline": 85,
       "resolved_rate": {
         "pair": 0.1176,
-        "baseline": 0.2353,
-        "diff": -0.1176,
+        "baseline": 0.1765,
+        "diff": -0.0588,
         "ci95": [
-          -0.2941,
+          -0.1765,
           0
         ],
         "excludes_zero": false,
@@ -505,11 +505,11 @@
       },
       "cost_usd": {
         "pair": 0.5781,
-        "baseline": 0.8424,
-        "diff": -0.2644,
+        "baseline": 0.9308,
+        "diff": -0.3527,
         "ci95": [
-          -0.388,
-          -0.1501
+          -0.5976,
+          -0.1789
         ],
         "excludes_zero": true,
         "tasks": 17
@@ -518,7 +518,7 @@
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "pair: only the 17 runs of sc63-astra-opus, of the entry's 32",
-        "baseline: only the 17 runs of sc63-astra, of the entry's 36, from the pair's planned run (swe-rebench-astra63-screen)"
+        "baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from the confirmation (swe-rebench-astra63-sol62)"
       ],
       "better_model": true
     },

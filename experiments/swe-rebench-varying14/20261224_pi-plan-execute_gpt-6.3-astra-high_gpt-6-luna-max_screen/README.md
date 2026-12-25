@@ -23,15 +23,16 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against gpt-6.3-astra high, its better model
 
-| 14 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high_screen/README.md) | Difference [95%] |
+| 14 shared tasks | Pair | [Baseline](../20261225_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 14 | 14 | — |
-| Resolved | 35.7% | 57.1% | −21.4 pts [-42.9, 0.0] |
-| Mean cost per task | $0.325 | $1.280 | −$0.955 [-1.331, -0.636] |
+| Trials | 14 | 70 | — |
+| Resolved | 35.7% | 45.7% | −10.0 pts [-35.7, 14.3] |
+| Mean cost per task | $0.325 | $1.392 | −$1.067 [-1.599, -0.650] |
 
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
+- baseline from the confirmation (swe-rebench-astra63-sol62)
 
 ### Against gpt-6-luna max
 

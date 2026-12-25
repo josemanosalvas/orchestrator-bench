@@ -75,6 +75,7 @@ function rawRecords() {
     neon: swe('sbp-reb-x-ref-agy-neon-medium-r2'),
     neonQuota: swe('sbp-reb-x-ref-agy-neon-medium-r1', { resolved: false, void: null }),
     sonnet: swe('sbp-reb-x-ext-pi-opus56-high-sonnet56-high-r1'),
+    astraSol: swe('sbp-reb-x-ext-pi-astra63-high-sol62-high-r1'),
     screen: swe('sbp-reb-x-sc63-astra-r1'),
     haiku: swe('sbp-reb-x-base-pi-haiku55-medium-r1'),
     pilot: swe('dffs-p01'),
@@ -237,6 +238,8 @@ function archive({ extraSbp = [] } = {}) {
   mkdirSync(astra);
   w(join(astra, 'reb-results.jsonl'), r.astra);
   w(join(astra, 'reb-results-aborted.jsonl'), r.astraAborted);
+  mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'astra63-sol62'));
+  w(join(root, 'raw', 'm4', 'workspaces', 'astra63-sol62', 'reb-results.jsonl'), r.astraSol);
   const lateB = join(root, 'raw', 'm5', 'workspaces', 'hard51-openai');
   mkdirSync(lateB, { recursive: true });
   w(join(lateB, 'sbp-results.jsonl'), r.openai);
@@ -435,6 +438,7 @@ test('a suite with several sources: rows of A, C and the later runs of A, B and 
         ['A', 'workspaces/astra-pilot/reb-results-aborted.jsonl', 2],
         ['B', 'workspaces/mix-screens/reb-results.jsonl', 1],
         ['B', 'workspaces/fable-luna/reb-results.jsonl', 1],
+        ['A', 'workspaces/astra63-sol62/reb-results.jsonl', 1],
       ],
     );
     const man = JSON.parse(files.get(out.replace('.jsonl', '.manifest.json')));
@@ -462,19 +466,20 @@ test('a suite with several sources: rows of A, C and the later runs of A, B and 
         ['A', 2, src('m4', 'astra-pilot', 'reb-results-aborted.jsonl')],
         ['B', 1, src('m5', 'mix-screens')],
         ['B', 1, src('m5', 'fable-luna')],
+        ['A', 1, src('m4', 'astra63-sol62')],
       ],
     );
-    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [20, 20, 20]);
+    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [21, 21, 21]);
     assert.equal(
       Object.values(man.counts.by_status).reduce((a, b) => a + b, 0),
-      20,
+      21,
     );
     assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-5), [
       ['relabel-swe-rebench', 3],
       ['price-from-pi', 1],
       ['void-quota-runs', 2],
       ['void-pilot-aborted', 2],
-      ['add-provenance', 20],
+      ['add-provenance', 21],
     ]);
     assert.deepEqual(
       recs.slice(5, 13).map((r) => [r.void, r.provenance.original?.void === null]),
@@ -491,9 +496,9 @@ test('a suite with several sources: rows of A, C and the later runs of A, B and 
       'only a run in a quota file becomes void, and its original value is kept',
     );
     assert.deepEqual(
-      recs.slice(-5, -2).map((r) => [r.void, r.resolved, r.provenance.original ?? null]),
+      recs.slice(-6, -3).map((r) => [r.void, r.resolved, r.provenance.original ?? null]),
       [
-        [null, recs.at(-5).resolved, null],
+        [null, recs.at(-6).resolved, null],
         ['ended on a provider limit', false, { void: null, resolved: true }],
         ['ended on a provider error', false, { void: null }],
       ],

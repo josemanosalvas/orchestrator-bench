@@ -474,7 +474,7 @@
       "pair_coverage": "29/44",
       "wanted": "gpt-6.2-sol at high, alone, in pi",
       "baseline": null,
-      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.2-sol at high alone; matching runs of other plans, not used: 20261224_pi_gpt-6.2-sol-high_screen",
+      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.2-sol at high alone; matching runs of other plans, not used: 20261225_pi_gpt-6.2-sol-high",
       "near_matches_not_used": [],
       "notes": [],
       "better_model": null

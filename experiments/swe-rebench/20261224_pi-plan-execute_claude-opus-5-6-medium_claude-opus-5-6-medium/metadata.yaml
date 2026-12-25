@@ -24,19 +24,19 @@ leaderboard:
   ranked_configurations: 27
   partial_task_set: I
   estimate:
-    value: 0.6059
+    value: 0.6029
     ci95:
-      - 0.4411
-      - 0.7705
+      - 0.4387
+      - 0.7657
     place: 14
     tasks_run: 6
     tasks_filled: 38
     runs: 6
     reference_rows: 27
-    reference_on_tasks_run: 0.4699
-    reference_on_all_tasks: 0.5922
-    measured_shift: 0.0301
-    shift: 0.015
+    reference_on_tasks_run: 0.4736
+    reference_on_all_tasks: 0.5908
+    measured_shift: 0.0264
+    shift: 0.0132
     prior_runs: 6
   rule: "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them."
 configuration:

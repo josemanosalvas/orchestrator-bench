@@ -25,7 +25,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### `ext-pi-astra63-high-sonnet56-medium-scr` against gpt-6.3-astra high
 
-The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261224_pi_gpt-6.3-astra-high_screen.
+The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261225_pi_gpt-6.3-astra-high.
 
 ### `ext-pi-astra63-high-sonnet56-medium-scr` against claude-sonnet-5-6 medium
 
@@ -41,20 +41,21 @@ No shared judged sets.
 - pair: only the 10 runs of ext-pi-astra63-high-sonnet56-medium-scr, of the entry's 24
 - baseline: only the 70 runs of base-pi-sonnet56-medium, of the entry's 74, from base-pi-sonnet56-medium, specified by the pair's plan (swe-rebench-mix-screens)
 
-### `sc63-astra-sonnet` against gpt-6.3-astra high, its better model
+### `sc63-astra-sonnet` against gpt-6.3-astra high
 
-| 14 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high_screen/README.md) | Difference [95%] |
+| 14 shared tasks | Pair | [Baseline](../20261225_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 14 | 14 | — |
-| Resolved | 50.0% | 57.1% | −7.1 pts [-21.4, 0.0] |
-| Mean cost per task | $0.417 | $1.280 | −$0.864 [-1.195, -0.584] |
+| Trials | 14 | 70 | — |
+| Resolved | 50.0% | 45.7% | +4.3 pts [-17.1, 25.7] |
+| Mean cost per task | $0.417 | $1.392 | −$0.976 [-1.490, -0.569] |
 
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 14 runs of sc63-astra-sonnet, of the entry's 24
+- baseline from the confirmation (swe-rebench-astra63-sol62)
 
-### `sc63-astra-sonnet` against claude-sonnet-5-6 medium
+### `sc63-astra-sonnet` against claude-sonnet-5-6 medium, its better model
 
 | 14 shared tasks | Pair | [Baseline](../20261225_pi_claude-sonnet-5-6-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|

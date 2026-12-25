@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`sc63-astra-luna`](../../../harness/sw
 - Resolved: 24 of 44 runs, 54.5% [40.1, 68.3] (95% interval).
 - Mean cost per run: $0.288.
 - Time per run: median 407.3 s, mean 535.6 s.
-- Leaderboard: ranked 21 of 27 by task-average resolution rate.
+- Leaderboard: ranked 22 of 27 by task-average resolution rate.
 
 ## Limitations
 
@@ -22,16 +22,16 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against gpt-6.3-astra high, its better model
 
-| 44 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
+| 44 shared tasks | Pair | [Baseline](../20261225_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 44 | 44 | — |
-| Resolved | 54.5% | 63.6% | −9.1 pts [-20.5, 0.0] |
-| Mean cost per task | $0.288 | $1.083 | −$0.795 [-0.995, -0.611] |
+| Trials | 44 | 220 | — |
+| Resolved | 54.5% | 60.5% | −5.9 pts [-16.8, 4.5] |
+| Mean cost per task | $0.288 | $1.126 | −$0.838 [-1.082, -0.620] |
 
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline: only the 44 runs of sc63-astra, of the entry's 56, from the pair's planned run (swe-rebench-astra63-screen)
+- baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)
 
 ### Against gpt-6-luna max
 

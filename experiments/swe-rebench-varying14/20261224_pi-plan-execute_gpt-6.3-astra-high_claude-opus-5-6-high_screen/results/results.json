@@ -343,7 +343,7 @@
       "pair_coverage": "8/14",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
       "baseline": null,
-      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261224_pi_gpt-6.3-astra-high_screen",
+      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261225_pi_gpt-6.3-astra-high",
       "near_matches_not_used": [],
       "notes": [],
       "better_model": null
@@ -416,19 +416,19 @@
       "pair_ranked": false,
       "pair_coverage": "14/14",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
-      "baseline": "20261224_pi_gpt-6.3-astra-high_screen",
-      "baseline_arm": "sc63-astra",
+      "baseline": "20261225_pi_gpt-6.3-astra-high",
+      "baseline_arm": "base-pi-astra63-high",
       "baseline_ranked": false,
       "baseline_coverage": "14/14",
       "common_tasks": 14,
       "runs_pair": 14,
-      "runs_baseline": 14,
+      "runs_baseline": 70,
       "resolved_rate": {
         "pair": 0.3571,
-        "baseline": 0.5714,
-        "diff": -0.2143,
+        "baseline": 0.4571,
+        "diff": -0.1,
         "ci95": [
-          -0.4286,
+          -0.2714,
           0
         ],
         "excludes_zero": false,
@@ -436,11 +436,11 @@
       },
       "cost_usd": {
         "pair": 0.788,
-        "baseline": 1.2802,
-        "diff": -0.4922,
+        "baseline": 1.3924,
+        "diff": -0.6044,
         "ci95": [
-          -0.7465,
-          -0.2907
+          -0.9564,
+          -0.3011
         ],
         "excludes_zero": true,
         "tasks": 14
@@ -448,9 +448,10 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
-        "pair: only the 14 runs of sc63-astra-opus, of the entry's 22"
+        "pair: only the 14 runs of sc63-astra-opus, of the entry's 22",
+        "baseline from the confirmation (swe-rebench-astra63-sol62)"
       ],
-      "better_model": true
+      "better_model": false
     },
     {
       "suite": "swe-rebench-varying14",
@@ -505,7 +506,7 @@
         "pair: only the 14 runs of sc63-astra-opus, of the entry's 22",
         "baseline: only the 70 runs of base-pi-opus56-high, of the entry's 144, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)"
       ],
-      "better_model": false
+      "better_model": true
     }
   ]
 }

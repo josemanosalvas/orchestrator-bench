@@ -670,7 +670,8 @@ function inactiveArms(suite, chosen) {
   for (const screen of PLANNED_RUNS) {
     if (screen.suite !== parent.id || !screen.confirmation) continue;
     const arms = Object.values(screen.confirmation);
-    const rows = chosen.filter((r) => arms.includes(r.arm) && !isVoid(parent, r));
+    // A void attempt fills its scheduled slot (#83 forbids replacements). selectSuite excludes it from scores.
+    const rows = chosen.filter((r) => arms.includes(r.arm));
     const tasks = suiteTasks(parent);
     const cells = new Set(rows.filter((r) => isPlanned(parent, r)).map((r) => [r.arm, taskOf(r), r.rep].join('/')));
     const complete = arms.every((arm) =>

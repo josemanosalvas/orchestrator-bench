@@ -23,20 +23,20 @@ Pi + plan-execute extension (loop on) · [`sc63-astra-fable`](../../../harness/s
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against gpt-6.3-astra high, its better model
+### Against gpt-6.3-astra high
 
-| 17 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
+| 17 shared tasks | Pair | [Baseline](../20261225_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 17 | 17 | — |
-| Resolved | 11.8% | 23.5% | −11.8 pts [-29.4, 0.0] |
-| Mean cost per task | $0.962 | $0.842 | +$0.119 [0.008, 0.223] |
+| Trials | 17 | 85 | — |
+| Resolved | 11.8% | 17.6% | −5.9 pts [-23.5, 11.8] |
+| Mean cost per task | $0.962 | $0.931 | +$0.031 [-0.203, 0.202] |
 
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline: only the 17 runs of sc63-astra, of the entry's 36, from the pair's planned run (swe-rebench-astra63-screen)
+- baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from the confirmation (swe-rebench-astra63-sol62)
 
-### Against claude-fable-5-2 medium
+### Against claude-fable-5-2 medium, its better model
 
 | 17 shared tasks | Pair | [Baseline](../20261221_pi_claude-fable-5-2-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|
