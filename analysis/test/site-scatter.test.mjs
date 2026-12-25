@@ -355,8 +355,33 @@ test('every plotted provider has a labelled point', () => {
         );
 });
 
-test('at full width every row of the first view is labelled', () => {
-  for (const { name, lay } of firstView) for (const d of lay.dots) assert.ok(d.label, `${name}: ${OB.label(d.entry)}`);
+test('at full width every row of the first view is labelled, and on a crowded plot only the rows that none beats', () => {
+  let crowded = 0;
+  for (const { name, panel, lay } of firstView) {
+    const many = OB.scatterCrowded(panel.points);
+    crowded += many;
+    for (const d of lay.dots) {
+      const beaten = OB.scatterBeaten(d, panel.points);
+      if (!many || !beaten) assert.ok(d.label, `${name}: ${OB.label(d.entry)}`);
+      // A beaten row keeps its name only as the best row or as the one name of its provider.
+      else if (d.label)
+        assert.ok(
+          d.first || !lay.dots.some((o) => o !== d && o.label && (o.provider === d.provider || o.dot === d.dot)),
+          `${name}: ${OB.label(d.entry)} is beaten`,
+        );
+    }
+    if (many) assert.ok(lay.dots.filter((d) => d.label).length < lay.dots.length / 2, name);
+  }
+  assert.ok(crowded);
+});
+
+test('a row is beaten when another is at least as cheap and as good, and better on one count', () => {
+  const p = (key, x, y, primary = true) => ({ key, x, y, primary });
+  const points = [p('a', 1, 0.6), p('b', 2, 0.6), p('c', 2, 0.7), p('d', 0.5, 0.9, false), p('e', 1, 0.6)];
+  assert.deepEqual(
+    points.map((x) => OB.scatterBeaten(x, points)),
+    [false, true, false, false, false],
+  );
 });
 
 test('the best row has its label at every phone width, with the partial rows and without them', () => {

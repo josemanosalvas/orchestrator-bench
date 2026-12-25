@@ -5,7 +5,7 @@
 // repository (tasks/long/, tasks/session/: <instance_id>/ directly under the
 // root, without solution/) are read the same way with the root set to that
 // directory.
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -106,12 +106,6 @@ export function loadTask(id, { root = sbpRoot() } = {}) {
   };
 }
 
-export function listTaskIds({ root = sbpRoot() } = {}) {
-  return readdirSync(join(root, 'v2', 'tasks'))
-    .filter((d) => ID.test(d))
-    .sort();
-}
-
 /** A named task set (tasks/sets/<name>.json): `{ name, tasks: [ids], ... }`. */
 export function loadSet(name) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) throw new Error(`invalid set name: ${name}`);
@@ -123,7 +117,7 @@ export function loadSet(name) {
 
 // The task text names the container path of the repository; the agent gets the
 // project directory instead (composeMessage names it), and `sbx` to run code.
-const LOCATION = /A code repository is available in the `\/(?:app|testbed)` directory\./g;
+export const LOCATION = /A code repository is available in the `\/(?:app|testbed)` directory\./g;
 
 export const SANDBOX_NOTE = [
   'Running code:',
@@ -133,6 +127,20 @@ export const SANDBOX_NOTE = [
   'For example `sbx <test command>`, or `sbx "<command> && <command>"` for a shell command line.',
   'Edits you make to the project files are visible to `sbx` at once, and files `sbx` writes appear in the project.',
 ].join('\n');
+
+/** Observe commands the Pi planner may run while planning: the task's tests, through sbx. */
+export const PLAN_OBSERVE = [
+  'sbx go test',
+  'sbx go vet',
+  'sbx go build',
+  'sbx python -m pytest',
+  'sbx pytest',
+  'sbx npx mocha',
+  'sbx npm test',
+  'sbx npx jest',
+  'sbx git status',
+  'sbx git diff',
+];
 
 /** The task text as every arm gets it. Throws when the location sentence is not there exactly once. */
 export function taskPrompt(instruction) {

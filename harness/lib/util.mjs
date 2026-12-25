@@ -1,5 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, sep } from 'node:path';
 
 /** Set in place of NODE_TEST_CONTEXT, so that lib/paths.mjs still knows a child runs under the test runner. */
 export const UNDER_TEST_ENV = 'PLAN_EXECUTE_EVALS_UNDER_TEST';
@@ -43,10 +45,20 @@ export function sh(cmd, args, opts = {}) {
 
 export function git(cwd, args, opts = {}) {
   const r = sh('git', args, { cwd, ...opts });
-  if (r.code !== 0 && !opts.allowFail) {
+  if (r.code !== 0) {
     throw new Error(`git ${args.join(' ')} failed (${r.code}): ${r.stderr.trim()}`);
   }
   return r;
+}
+
+export const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+export const posix = (p) => p.split(sep).join('/');
+
+/** Every file under `dir`, at any depth. */
+export function walk(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+    d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)],
+  );
 }
 
 /** Minimal glob: `**` spans directories, `*` stays within one segment, `?` one char. */
@@ -121,6 +133,3 @@ export function parseArgs(argv, spec = {}) {
   }
   return out;
 }
-
-export const iso = (ms) => (ms == null || Number.isNaN(ms) ? null : new Date(ms).toISOString());
-export const toMs = (v) => (v == null ? null : typeof v === 'number' ? v : Date.parse(v));

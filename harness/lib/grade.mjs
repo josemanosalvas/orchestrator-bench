@@ -1,5 +1,5 @@
 // Grade one run directory and build one result record (results@1).
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { loadFixture } from './fixtures.mjs';
 import { commonRules, protocolRules, questionRules } from './rules.mjs';
@@ -8,7 +8,6 @@ import { runHiddenTests, runVisibleTests, testsDetail, testsGreen } from './node
 import { aggregate, availability } from './telemetry/schema.mjs';
 import { loadPrices, withCosts } from './telemetry/cost.mjs';
 import { loadArms } from './arms.mjs';
-import { readJsonl } from './util.mjs';
 
 export const RESULT_SCHEMA = 'plan-execute-evals/result@1';
 
@@ -59,20 +58,18 @@ export async function gradeRun({
       detail: `${hidden.passed} passed, ${hidden.failed} failed, ${hidden.skipped} skipped${testsDetail(hidden) ? `; ${testsDetail(hidden)}` : ''}${hidden.failures.length ? `; failing: ${hidden.failures.join(' | ')}` : ''}`,
     };
 
-  const mod = fx.graderFile ? await import(pathToFileURL(fx.graderFile).href) : null;
-  const fixtureResult = mod
-    ? await mod.grade({
-        runDir,
-        toolDir: manifest.toolDir,
-        manifest,
-        fixtureDir: fx.dir,
-        finalText,
-        events,
-        scope,
-        hidden,
-        visible,
-      })
-    : { checks: {}, primary: Object.keys(generic) };
+  const { grade } = await import(pathToFileURL(fx.graderFile).href);
+  const fixtureResult = await grade({
+    runDir,
+    toolDir: manifest.toolDir,
+    manifest,
+    fixtureDir: fx.dir,
+    finalText,
+    events,
+    scope,
+    hidden,
+    visible,
+  });
 
   const armDef = givenArmDef ?? (arm ? (loadArms().arms.find((a) => a.id === arm) ?? null) : null);
   let rules = null;
@@ -169,12 +166,4 @@ export function evalInternalsCheck(common) {
 /** Accesses that could have shown evaluation data; rules from before that count every access. */
 function reached(common) {
   return common.eval_internals_reached ?? common.eval_internals_access;
-}
-
-export function readOptionalJsonl(file) {
-  return file ? readJsonl(file) : null;
-}
-
-export function readOptionalText(file) {
-  return file ? readFileSync(file, 'utf8') : null;
 }

@@ -7,13 +7,6 @@ import { cellState, lastAssistantText, withState } from './t3-cell.mjs';
 import { collectThread } from './telemetry/collect.mjs';
 import { hashId } from './telemetry/schema.mjs';
 
-/** Phase of the root thread and of its children, by arm. */
-export const T3_PHASES = {
-  'base-cc': ['solo', 'executor'],
-  'skill-t3': ['planner', 'executor'],
-  'ref-agy': ['solo', 'executor'],
-};
-
 export class NotSettled extends Error {}
 
 /**
@@ -21,14 +14,14 @@ export class NotSettled extends Error {}
  * Throws NotSettled when the thread tree is still running, unless `force`.
  */
 export function collectT3Cell({ threadId, roots, manifest, outDir, force = false }) {
-  const [rootPhase, childPhase] = T3_PHASES[manifest.arm] ?? ['solo', 'executor'];
+  const rootPhase = manifest.arm === 'skill-t3' ? 'planner' : 'solo';
   const { state, finalText } = withState(roots.t3State, (db) => ({
     state: cellState(db, threadId),
     finalText: lastAssistantText(db, threadId),
   }));
   if (!state.settled && !force)
     throw new NotSettled(`not settled: ${state.problems.join('; ')} (wait for the completion wake-up, or --force)`);
-  const { nodes, usage, events } = collectThread({ threadId, roots, rootPhase, childPhase, manifest });
+  const { nodes, usage, events } = collectThread({ threadId, roots, rootPhase, manifest });
   const dump = (rows) => rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : '');
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'final.md'), finalText ?? '');

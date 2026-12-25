@@ -326,13 +326,11 @@ test('recordVersions: records from before the split (versions.repo) and after it
     layout: 'combined',
     harness: { commit: c, dirty: false },
     extension: { commit: c, dirty: false, prompts: null, skill: null },
-    programs: { pi: '0.80.0' },
   });
   assert.deepEqual(recordVersions({ versions: { repo: null, t3: '1.2.3', antigravity: '2.0' } }), {
     layout: 'combined',
     harness: null,
     extension: null,
-    programs: { t3: '1.2.3', antigravity: '2.0' },
   });
   const ext = {
     repo: 'pi-orchestrator-mode',
@@ -349,14 +347,12 @@ test('recordVersions: records from before the split (versions.repo) and after it
       layout: 'split',
       harness: { repo: 'orchestrator-bench', commit: c, dirty: false },
       extension: ext,
-      programs: { pi: '0.81.0' },
     },
   );
   assert.deepEqual(recordVersions({ versions: { harness: null, extension: null, t3: null } }), {
     layout: 'split',
     harness: null,
     extension: null,
-    programs: { t3: null },
   });
   assert.equal(recordVersions({}), null);
   assert.equal(recordVersions({ versions: null }), null);

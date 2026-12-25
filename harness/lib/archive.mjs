@@ -4,8 +4,8 @@ import { dirname } from 'node:path';
 import { runPaths } from './paths.mjs';
 import { sh } from './util.mjs';
 
-export function archiveRun(manifest, env = process.env) {
-  const p = runPaths(manifest.runId, env);
+export function archiveRun(manifest) {
+  const p = runPaths(manifest.runId);
   mkdirSync(dirname(p.archive), { recursive: true });
   const parts = [`runs/${p.key}`, `manifests/${manifest.runId}.json`];
   if (manifest.toolDir) parts.push(`tools/${p.key}`);

@@ -89,7 +89,6 @@ const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
 // 3-4. Run Pi headless in the run directory; normalise its telemetry.
 log(`${a['run-id']}: ${a.arm} on ${a.fixture}${faux ? ' (faux provider)' : ''}`);
 const { run, usage, events, runner, telemetryText } = await runPiSession({
-  cfg,
   arm,
   agent,
   manifest,

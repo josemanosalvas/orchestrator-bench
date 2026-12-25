@@ -12,20 +12,17 @@
 //   node harness/swebench/rebench.mjs --src <export>/swe-rebench-leaderboard --out <dir>
 //        (--set <name> | --task <id> ...) [--build]
 //
-// For each task it writes <out>/instance_<id>/ with a task.toml the runner
-// reads (the Harbor one is kept as task.harbor.toml), instruction.md as the
-// recorded runs had it (the original kept as instruction.harbor.md), tests/ as
-// it is, solution/gold_patch.diff taken from solve.sh, and environment/: the
-// Harbor one with the task's Python environment put first on PATH, as in the
-// recorded runs' images. With --build it also builds that environment/ as the
-// image the new task.toml names. Point $PLAN_EXECUTE_SBP_ROOT at <out> to run
-// the tasks. Both directories stay outside this repository.
+// Each <out>/instance_<id>/ keeps the originals as task.harbor.toml and
+// instruction.harbor.md, copies tests/ unchanged and puts the task's Python
+// environment first on PATH in environment/. --build also builds the image the
+// new task.toml names. Point $PLAN_EXECUTE_SBP_ROOT at <out> to run the tasks.
+// Both directories stay outside this repository.
 // Exit codes: 0 every task converted, 1 a task failed, 64 usage.
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sh } from '../lib/util.mjs';
-import { loadSet, parseTaskToml } from './tasks.mjs';
+import { LOCATION, loadSet, parseTaskToml } from './tasks.mjs';
 
 /** `8G`, `512M` or a number of megabytes, as Harbor writes `[environment] memory`, in megabytes. */
 export function memoryMb(value) {
@@ -71,13 +68,8 @@ export function convertTaskToml(harborToml, image) {
  */
 export const TASK_PREAMBLE =
   'A code repository is available in the `/testbed` directory. Your task is to make the changes necessary to resolve the following issue:';
-const LOCATION = /A code repository is available in the `\/(?:app|testbed)` directory\./g;
 
-/**
- * The task text of the recorded runs, from the export's instruction.md, which
- * is the bare issue text: the preamble, a blank line, then the issue text
- * trimmed and with CRLF line endings made LF, ending with one newline.
- */
+/** The task text exactly as the recorded runs had it, from the export's instruction.md (the bare issue text). */
 export function taskInstruction(issue) {
   if (issue.match(LOCATION)) throw new Error('instruction.md: already has the location sentence');
   return `${TASK_PREAMBLE}\n\n${issue.replace(/\r\n/g, '\n').trim()}\n`;
@@ -97,7 +89,6 @@ export function goldPatchFromSolve(solve) {
  */
 export const PATH_LINE = 'ENV PATH=/opt/conda/envs/testbed/bin:$PATH';
 
-/** The Harbor Dockerfile with PATH_LINE at the end. */
 export function dockerfileWithPath(dockerfile) {
   return `${dockerfile.replace(/\n*$/, '\n')}${PATH_LINE}\n`;
 }

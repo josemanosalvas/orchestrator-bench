@@ -70,5 +70,5 @@ The runner substitutes "the project directory" for the path. The first recorded 
 1. Agree on schema and publisher changes in an issue. Document upstream licences and mark any you cannot verify.
 2. Convert tasks outside the repository. Check that the [reference patch passes and an empty patch fails](../../harness/swebench/README.md#run).
 3. Add `tasks/sets/<name>.json` following [hard-51.json](../../tasks/sets/hard-51.json).
-4. Define [arms](configurations.md), register the suite in [`SUITES`](../../analysis/lib/selection.mjs) and [`SUITE_INFO`](../../analysis/lib/leaderboard.mjs), and test the grading rule.
+4. Define [arms](configurations.md), register the suite in [`SUITES`](../../analysis/lib/selection.mjs) and [`SUITE_INFO`](../../analysis/lib/model.mjs), and test the grading rule.
 5. Run the suite, [publish the records](../../records/README.md#regenerate-the-records) and rebuild the leaderboard.

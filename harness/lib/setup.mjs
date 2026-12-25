@@ -1,8 +1,8 @@
 import { cpSync, existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, relative, sep } from 'node:path';
+import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadFixture } from './fixtures.mjs';
-import { BENCH_ROOT, runPaths } from './paths.mjs';
+import { runPaths } from './paths.mjs';
 import { git } from './util.mjs';
 
 const GIT_ENV = {
@@ -14,20 +14,13 @@ const GIT_ENV = {
   GIT_COMMITTER_DATE: '2026-01-05T09:00:00Z',
 };
 
-function isInside(child, parent) {
-  const rel = relative(parent, child);
-  return rel === '' || (!rel.startsWith('..') && !rel.startsWith(sep) && rel !== '..');
-}
-
 /**
  * Create a fresh run directory for `fixtureId` and commit its base state.
  * @returns {object} the manifest (also written next to the runs, outside the run dir)
  */
-export async function setupRun({ fixtureId, runId, arm = null, force = false, env = process.env }) {
+export async function setupRun({ fixtureId, runId, arm = null, force = false }) {
   const fx = loadFixture(fixtureId);
-  const p = runPaths(runId, env);
-  if (isInside(p.runDir, BENCH_ROOT) || isInside(BENCH_ROOT, p.runDir))
-    throw new Error('run dir overlaps the benchmark repository');
+  const p = runPaths(runId);
   if (existsSync(p.runDir) || existsSync(p.toolDir)) {
     if (!force) throw new Error(`run ${runId} already exists at ${p.runDir} (use --force to recreate)`);
     rmSync(p.runDir, { recursive: true, force: true });
@@ -51,7 +44,6 @@ export async function setupRun({ fixtureId, runId, arm = null, force = false, en
     schema: 'plan-execute-evals/manifest@1',
     runId,
     fixture: fx.id,
-    archetype: fx.archetype,
     arm,
     runKey: p.key,
     runDir: realpathSync(p.runDir),
@@ -59,7 +51,6 @@ export async function setupRun({ fixtureId, runId, arm = null, force = false, en
     pathPrepend: hook.pathPrepend ?? null,
     baseCommit,
     createdAt: new Date().toISOString(),
-    promptFile: fx.promptFile,
   };
   mkdirSync(dirname(p.manifest), { recursive: true });
   writeFileSync(p.manifest, JSON.stringify(manifest, null, 2) + '\n');

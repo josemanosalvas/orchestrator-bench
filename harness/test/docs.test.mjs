@@ -7,12 +7,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPO_ROOT } from '../lib/pins.mjs';
+import { BENCH_ROOT } from '../lib/paths.mjs';
 import { requireDoc, requireSection } from '../lib/markdown.mjs';
 import { loadArms } from '../lib/arms.mjs';
 
 const REPORT_FILE = 'docs/reports/2026-11-29-fixture-study/README.md';
-const REPORT = requireDoc(join(REPO_ROOT, REPORT_FILE));
+const REPORT = requireDoc(join(BENCH_ROOT, REPORT_FILE));
 const cfg = loadArms(undefined, { armsFile: null });
 
 test("arms: model ids, effort and thinking levels in the fixture report's arm list match config/arms.json", () => {
@@ -60,19 +60,19 @@ test("arms: model ids, effort and thinking levels in the fixture report's arm li
 
 test('extension pin: every document that clones the extension checks out the commit CI pins', () => {
   const WORKFLOW = '.github/workflows/check.yml';
-  const pin = readFileSync(join(REPO_ROOT, WORKFLOW), 'utf8').match(/^ +EXTENSION_COMMIT: ([0-9a-f]{40})$/m)?.[1];
+  const pin = readFileSync(join(BENCH_ROOT, WORKFLOW), 'utf8').match(/^ +EXTENSION_COMMIT: ([0-9a-f]{40})$/m)?.[1];
   assert.ok(pin, `${WORKFLOW}: expected a line "EXTENSION_COMMIT: <40 hex digits>"`);
   const docs = [
     'README.md',
     'CONTRIBUTING.md',
-    ...readdirSync(join(REPO_ROOT, 'docs'), { recursive: true })
+    ...readdirSync(join(BENCH_ROOT, 'docs'), { recursive: true })
       .filter((p) => p.endsWith('.md'))
       .map((p) => join('docs', p)),
   ];
   const problems = [];
   let clones = 0;
   for (const doc of docs) {
-    const lines = readFileSync(join(REPO_ROOT, doc), 'utf8').split('\n');
+    const lines = readFileSync(join(BENCH_ROOT, doc), 'utf8').split('\n');
     lines.forEach((line, i) => {
       if (!/^git clone \S*\/pi-orchestrator-mode(\.git)? /.test(line)) return;
       clones++;

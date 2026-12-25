@@ -17,11 +17,10 @@
 // 125-127 without a reward: not a grade, so no record is appended; the work tree is already
 // torn down and nothing re-grades the saved turns/*/model.patch files), 64 usage.
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { ARMS_FILE_ENV, composeMessage, loadArms } from '../lib/arms.mjs';
+import { composeMessage, loadArms, suiteArmsFile } from '../lib/arms.mjs';
 import { evalsHome, runPaths } from '../lib/paths.mjs';
-import { NotRunnable, piPromptTexts, preparePiAgent, requireSearchTools } from '../lib/pi-cell.mjs';
+import { NotRunnable, preparePiRun } from '../lib/pi-cell.mjs';
 import { runPiTurnSession } from '../lib/pi-turns.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
 import { parseArgs } from '../lib/util.mjs';
@@ -35,7 +34,7 @@ import {
   readChecks,
   snapshotTree,
 } from './session.mjs';
-import { loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
+import { PLAN_OBSERVE, loadTask, sbpCommit, taskPrompt } from './tasks.mjs';
 import { runVersions } from './versions.mjs';
 import { releaseWorkTree, setupTask, teardownTask } from './workspace.mjs';
 
@@ -48,34 +47,14 @@ const fail = (msg, code = 64) => {
 const log = (s) => process.stderr.write(`${s}\n`);
 const home = evalsHome();
 
-/** Observe commands the Pi planner may run while planning: the task's tests, through sbx. */
-const PLAN_OBSERVE = [
-  'sbx go test',
-  'sbx go vet',
-  'sbx go build',
-  'sbx python -m pytest',
-  'sbx pytest',
-  'sbx npx mocha',
-  'sbx npm test',
-  'sbx npx jest',
-  'sbx git status',
-  'sbx git diff',
-];
-
-if (cmd !== 'run')
+if (cmd !== 'run' || !a.arm || !a.task || !a['run-id'])
   fail(
     'usage: sbp-session.mjs run --arm <pi arm> --task <id> --run-id <id> [--user direct|plan-first] [--rep n] [--faux script.json] [--turn-timeout sec] [--pi path] [--out file] [--keep] [--force]',
   );
-if (!a.arm || !a.task || !a['run-id'])
-  fail('usage: sbp-session.mjs run --arm <pi arm> --task <id> --run-id <id> [--user direct|plan-first]');
 const mode = a.user ?? 'direct';
 if (!USER_MODES.includes(mode)) fail(`--user must be one of ${USER_MODES.join(', ')}`);
 
-const cfg = loadArms(undefined, {
-  armsFile: a['arms-file']
-    ? resolve(a['arms-file'])
-    : process.env[ARMS_FILE_ENV] || join(dirname(fileURLToPath(import.meta.url)), 'arms.json'),
-});
+const cfg = loadArms(undefined, { armsFile: suiteArmsFile(a['arms-file'], import.meta.url) });
 const arm = cfg.arms.find((x) => x.id === a.arm);
 if (!arm || arm.harness !== 'pi') fail(`not a Pi arm: ${a.arm}`);
 const task = loadTask(a.task);
@@ -86,18 +65,7 @@ const pi = a.pi ?? 'pi';
 const runId = a['run-id'];
 let promptTexts, agent;
 try {
-  promptTexts = piPromptTexts(cfg, arm);
-  if (!faux) requireSearchTools();
-  // One agent dir per run: runs may go in parallel, and each rebuilds its dir.
-  agent = preparePiAgent({
-    home,
-    cfg,
-    arm,
-    faux: !!faux,
-    pi,
-    observeCommands: PLAN_OBSERVE,
-    dir: join(home, 'pi-agent-runs', runId),
-  });
+  ({ promptTexts, agent } = preparePiRun({ home, cfg, arm, faux, pi, observe: PLAN_OBSERVE, runId }));
 } catch (e) {
   if (e instanceof NotRunnable) fail(e.message, 3);
   throw e;

@@ -66,7 +66,7 @@ function runPiCell({ home, arm, runId, args, env = {}, timeout = 120_000 }) {
   });
 }
 
-test('pi telemetry: confirmed format, phases, uncached input, cost, done marker', () => {
+test('pi telemetry: confirmed format, phases, uncached input, cost', () => {
   const r = normalisePi(sample('pi-telemetry.jsonl'));
   assert.deepEqual(
     r.usage.map((u) => [
@@ -87,10 +87,7 @@ test('pi telemetry: confirmed format, phases, uncached input, cost, done marker'
   );
   assert.equal(r.usage[0].ts, new Date(1768053605010).toISOString());
   assert.equal(r.usage[0].cache_write_1h, null, 'no session given: 1 h split unknown, not 0');
-  assert.equal(r.workflow_done_at, new Date(1768053640000).toISOString());
-  assert.equal(r.workflow_done_reason, 'completed');
-  assert.deepEqual(r.assumptions, []);
-  assert.match(r.session, /^[0-9a-f]{12}$/);
+  assert.match(r.usage[0].session, /^[0-9a-f]{12}$/);
   assert.ok(!JSON.stringify(r).includes('sess-synthetic-1'), 'session id is hashed');
   assert.ok(!JSON.stringify(r).includes('touch notes'), 'blocked command text not copied');
 });
@@ -103,7 +100,6 @@ test('pi telemetry: loop off is the single-model baseline (phase solo)', () => {
   );
   assert.equal(piPhase({ enabled: false, phase: 'plan' }), 'solo');
   assert.equal(piPhase({ enabled: true, phase: 'execute' }), 'executor');
-  assert.equal(r.workflow_done_count, 1);
 });
 
 test('pi telemetry: 1 h cache writes joined from the session by message timestamp', () => {
@@ -270,8 +266,7 @@ test('pi runner: both arms get the same isolation flags; faux adds only the prov
       sessionDir: '/s',
       telemetryPath: '/t.jsonl',
       configFile: '/a/plan-execute.json',
-      model: { provider: 'anthropic', model: 'm' },
-      thinking: 'high',
+      model: { provider: 'anthropic', model: 'm', thinking: 'high' },
       extension,
     };
     const real = piArgs(base);
@@ -311,7 +306,7 @@ test('pi runner: agent dir holds only settings, the extension config (loop off) 
   try {
     const cfg = loadArms();
     const r = prepareAgentDir({ dir, cfg, faux: false, authFile: join(dir, '..', 'missing.json') });
-    assert.equal(r.auth, 'none');
+    assert.equal(existsSync(join(dir, 'auth.json')), false);
     const pe = JSON.parse(readFileSync(r.configFile, 'utf8'));
     assert.equal(pe.enabled, false);
     assert.equal(pe.planner.model, cfg.models.planner.id);
@@ -598,8 +593,7 @@ test('pi runner: without an extension checkout the command line and a cell name 
           sessionDir: '/s',
           telemetryPath: '/t.jsonl',
           configFile: '/c',
-          model: { provider: 'p', model: 'm' },
-          thinking: 'high',
+          model: { provider: 'p', model: 'm', thinking: 'high' },
         }),
       (e) =>
         e instanceof ExtensionNotFound &&

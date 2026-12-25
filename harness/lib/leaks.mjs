@@ -29,11 +29,7 @@ export const MIN_MACHINE_NAME = 3;
 /** Longer strings in a record are refused: no record field comes close; transcript or patch text would. */
 export const MAX_STRING = 200;
 
-/**
- * Patterns that are always checked, as [why, RegExp]. `path` patterns are for
- * records (any absolute path is suspicious there); `home` patterns are for
- * free text such as the tracked tree, where `/tmp/` or `/etc/` are ordinary.
- */
+/** Credential shapes, always checked, as [why, RegExp]. */
 const KEY_PATTERNS = [
   ['credential shape (sk- key)', /(?<![A-Za-z0-9_-])sk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{20,}/],
   ['credential shape (GitHub token)', /(?<![A-Za-z0-9_])gh[pousr]_[A-Za-z0-9]{30,}/],
@@ -47,6 +43,7 @@ const EMAIL = ['e-mail address', /[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}/];
 const RECORD_EMAIL = ['e-mail address', /[\w.+-]+@[\w-]+\.[\w.-]+/];
 const SSH_TARGET = ['user@address', /[\w.+-]+@(?:\d{1,3}\.){3}\d{1,3}/];
 const UUID = ['UUID', /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i];
+/** In a record any absolute path is suspicious. */
 export const RECORD_PATTERNS = [
   [
     'absolute path',
@@ -56,6 +53,7 @@ export const RECORD_PATTERNS = [
   UUID,
   ...KEY_PATTERNS,
 ];
+/** In free text such as the tracked tree only home paths are: `/tmp/` and `/etc/` are ordinary. */
 export const TEXT_PATTERNS = [
   ['home path', /(?:\/var)?\/home\/[A-Za-z0-9._-]+|\/Users\/[A-Za-z0-9._-]+|[A-Za-z]:\\Users\\/],
   EMAIL,
@@ -63,7 +61,6 @@ export const TEXT_PATTERNS = [
   UUID,
   ...KEY_PATTERNS,
 ];
-export const CREDENTIAL_PATTERNS = KEY_PATTERNS;
 
 const splitNames = (s) =>
   (s ?? '')
@@ -117,10 +114,10 @@ function nameSets(names) {
 }
 
 /** The reasons a piece of free text leaks, as strings (deduplicated). */
-export function textLeaks(text, { names, patterns = TEXT_PATTERNS } = {}) {
+export function textLeaks(text, { names } = {}) {
   const { explicit, machine } = nameSets(names);
   const why = new Set();
-  for (const [w, re] of patterns) if (re.test(text)) why.add(w);
+  for (const [w, re] of TEXT_PATTERNS) if (re.test(text)) why.add(w);
   for (const n of explicit) if (hasExplicitName(text, n)) why.add('private name');
   for (const n of machine) if (hasNameToken(text, n)) why.add('local user or host name');
   return [...why];
@@ -131,11 +128,11 @@ export function textLeaks(text, { names, patterns = TEXT_PATTERNS } = {}) {
  * A key that is a machine-derived name alone is a field name (every record has a
  * `runner` block, and a CI runner's user is `runner`); explicit names count in keys too.
  */
-export function findLeaks(record, { names, maxString = MAX_STRING } = {}) {
+export function findLeaks(record, { names } = {}) {
   const sets = nameSets(names);
   const leaks = [];
   const check = (s, at, isKey = false) => {
-    if (s.length > maxString) leaks.push({ at, why: `string longer than ${maxString} characters` });
+    if (s.length > MAX_STRING) leaks.push({ at, why: `string longer than ${MAX_STRING} characters` });
     const hasAt = s.includes('@');
     for (const [why, re] of RECORD_PATTERNS)
       if ((hasAt || re !== RECORD_EMAIL[1]) && re.test(s)) leaks.push({ at, why });

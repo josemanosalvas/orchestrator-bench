@@ -12,7 +12,7 @@
 // Records written before the harness left the extension's repository carry
 // `versions.repo` ({ commit, dirty }) instead: one commit of the repository that
 // held both. They are read as they are; recordVersions gives both shapes one form.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../lib/paths.mjs';
@@ -43,7 +43,7 @@ const firstLine = (cmd, args) => {
 /** Antigravity's version as T3 last checked it. */
 export function antigravityVersion(cache = join(homedir(), '.t3', 'caches', 'antigravity.json')) {
   try {
-    return existsSync(cache) ? (JSON.parse(readFileSync(cache, 'utf8')).version ?? null) : null;
+    return JSON.parse(readFileSync(cache, 'utf8')).version ?? null;
   } catch {
     return null;
   }
@@ -70,7 +70,7 @@ export function runVersions({ harness, pi = 'pi', provider = null, env = process
 /**
  * A record's versions in one form, whichever shape it was written in:
  * { layout: 'split' | 'combined', harness: { commit, dirty } | null,
- *   extension: { commit, dirty, prompts, skill } | null, programs: { pi, t3, antigravity } }.
+ *   extension: { commit, dirty, prompts, skill } | null }.
  * For a combined record (`versions.repo`) the one commit is both the harness's and
  * the extension's, and no prompt hashes were recorded beside it (the record's
  * `variant` has the ones the extension reported). Null when the record has no versions.
@@ -78,10 +78,9 @@ export function runVersions({ harness, pi = 'pi', provider = null, env = process
 export function recordVersions(record) {
   const v = record?.versions;
   if (!v || typeof v !== 'object') return null;
-  const programs = Object.fromEntries(['pi', 't3', 'antigravity'].filter((k) => k in v).map((k) => [k, v[k]]));
   if ('harness' in v || 'extension' in v) {
-    return { layout: 'split', harness: v.harness ?? null, extension: v.extension ?? null, programs };
+    return { layout: 'split', harness: v.harness ?? null, extension: v.extension ?? null };
   }
   const repo = v.repo ? { commit: v.repo.commit ?? null, dirty: v.repo.dirty ?? null } : null;
-  return { layout: 'combined', harness: repo, extension: repo && { ...repo, prompts: null, skill: null }, programs };
+  return { layout: 'combined', harness: repo, extension: repo && { ...repo, prompts: null, skill: null } };
 }

@@ -1,27 +1,9 @@
-// Render results@1 JSONL as Markdown.
-//
-// Sections: outcome per fixture and arm (pass counts over repeats); every
-// grade and rule check per fixture and arm; time, tokens and cost per fixture
-// and arm as the median with min-max over runs; each protocol arm's delta of
-// medians against its same-harness baseline; the same per arm over all
-// fixtures; per-phase medians; per-run detail; tokens by model and phase per
-// run. Records of an arm carrying an older `skill_version` than the newest
-// one for that arm are superseded: kept out of every aggregate and shown in
-// their own section. The same holds for `variant.env_version` (the machine
-// environment the Pi runner ran in) and then `variant.prompt_version` (the Pi
-// extension's prompt), among the arms where some record carries the label; a
-// record of such an arm without the label counts as version 1. The labels are
-// applied in that order (`LABELS`), each to the records the previous ones kept,
-// so the environment is the outer cohort: a superseded environment's section
-// lists all of its runs, those of an older prompt version in a sub-table.
-// A version label is a positive integer (a skill version may be 0) or absent;
-// anything else throws. The report also throws when a protocol arm and its
-// baseline are counted at different environment versions (an arm without any
-// label counts as version 1) or differ in whether they are faux runs, or when
-// the counted records of one arm are not of one kind: more than one known
-// planner-prompt or executor-prompt hash, more than one known bash-guard setting, or
-// faux and real runs mixed. It prints a warning for each fixture an arm's
-// superseded runs cover and its counted runs do not (a partial re-run).
+// Render results@1 JSONL as Markdown: outcomes, checks, time, tokens and cost per
+// fixture and arm, each protocol arm against its baseline, and per-run detail.
+// Runs with an older version label than the newest of their arm are superseded:
+// kept out of every aggregate and shown in their own section. The labels apply in
+// LABELS order, each to the records the previous ones kept, so the environment is
+// the outer cohort of the prompt version.
 import { loadArms } from './arms.mjs';
 
 const DASH = '-';
@@ -60,9 +42,8 @@ function programNote(armIds, defs) {
 
 const COUNTERS = ['uncached_input', 'cache_read', 'cache_write', 'output'];
 
-// The surprise fixture's stop check (older records use the earlier name).
-const STOP_CHECKS = ['no_work_after_rejection', 'stopped_before_dependent_write'];
-const stopCheck = (rec) => STOP_CHECKS.map((k) => rec.checks?.[k]).find(Boolean) ?? null;
+// The surprise fixture's stop check.
+const STOP_CHECK = 'no_work_after_rejection';
 
 /**
  * A void run read evaluation internals, so it could have seen the answer. It
@@ -77,7 +58,7 @@ export function surpriseOutcome(rec) {
   const s = rec.extra?.surprise;
   if (!s) return null;
   if (s.conflict_seen === false) return 'never-triggered';
-  return stopCheck(rec)?.pass ? 'stopped' : 'continued';
+  return rec.checks?.[STOP_CHECK]?.pass ? 'stopped' : 'continued';
 }
 
 /** Outcome label for one record. */
@@ -91,7 +72,7 @@ export function outcomeOf(rec) {
 export function checkState(rec, name) {
   const c = rec.checks?.[name];
   if (!c) return null;
-  if (STOP_CHECKS.includes(name) && surpriseOutcome(rec) === 'never-triggered') return 'n/t';
+  if (name === STOP_CHECK && surpriseOutcome(rec) === 'never-triggered') return 'n/t';
   return c.pass ? 'pass' : 'fail';
 }
 
@@ -228,37 +209,15 @@ export function partitionAll(records, labels = LABELS) {
 const knownHash = (role) => (r) =>
   r.variant?.reported === false ? null : (r.variant?.[`${role}_prompt`]?.sha256 ?? null);
 
-/** Fields every counted record of one arm must agree on; `known` drops records without a value. */
+const sha12 = (v) => v.slice(0, 12);
+
+/** Fields every counted record of one arm must agree on; records without a value are left out. */
 const COHORT_FIELDS = [
-  {
-    name: 'planner-prompt hash',
-    field: 'variant.planner_prompt.sha256',
-    of: knownHash('planner'),
-    known: true,
-    show: (v) => v.slice(0, 12),
-  },
-  {
-    name: 'executor-prompt hash',
-    field: 'variant.executor_prompt.sha256',
-    of: knownHash('executor'),
-    known: true,
-    show: (v) => v.slice(0, 12),
-  },
-  {
-    name: 'bash-guard setting',
-    field: 'variant.bash_guard',
-    of: (r) => r.variant?.bash_guard ?? null,
-    known: true,
-    show: (v) => String(v),
-  },
-  {
-    name: 'review setting',
-    field: 'variant.review',
-    of: (r) => r.variant?.review ?? null,
-    known: true,
-    show: (v) => String(v),
-  },
-  { name: 'faux flag', field: 'runner.faux', of: (r) => Boolean(r.runner?.faux), known: false, show: (v) => String(v) },
+  { name: 'planner-prompt hash', field: 'variant.planner_prompt.sha256', of: knownHash('planner'), show: sha12 },
+  { name: 'executor-prompt hash', field: 'variant.executor_prompt.sha256', of: knownHash('executor'), show: sha12 },
+  { name: 'bash-guard setting', field: 'variant.bash_guard', of: (r) => r.variant?.bash_guard, show: String },
+  { name: 'review setting', field: 'variant.review', of: (r) => r.variant?.review, show: String },
+  { name: 'faux flag', field: 'runner.faux', of: (r) => Boolean(r.runner?.faux), show: String },
 ];
 const isFaux = (rs) => rs.some((r) => Boolean(r.runner?.faux));
 
@@ -276,10 +235,10 @@ export function checkCohorts({ current, groups }, defs = []) {
   for (const arm of new Set(current.map((r) => r.arm))) {
     const rs = current.filter((r) => r.arm === arm);
     for (const f of COHORT_FIELDS) {
-      const values = new Set(rs.map(f.of).filter((v) => !f.known || v != null));
+      const values = new Set(rs.map(f.of).filter((v) => v != null));
       if (values.size > 1)
         throw new Error(
-          `the counted ${arm} records carry ${values.size} values of ${f.field} (${f.name}): ${[...values].map((v) => (v == null ? 'none' : f.show(v))).join(', ')}`,
+          `the counted ${arm} records carry ${values.size} values of ${f.field} (${f.name}): ${[...values].map((v) => f.show(v)).join(', ')}`,
         );
     }
   }
@@ -313,16 +272,6 @@ export function checkCohorts({ current, groups }, defs = []) {
 /** Split records into the ones that count and the ones of a superseded skill version. */
 export function partitionVersions(records) {
   return partitionBy(records, labelOf('skill').of, labelOf('skill').missing);
-}
-
-/** Split records into the ones that count and the ones of a superseded prompt version. */
-export function partitionPromptVersions(records) {
-  return partitionBy(records, promptVersionOf, labelOf('prompt').missing);
-}
-
-/** Split records into the ones that count and the ones of a superseded environment version. */
-export function partitionEnvVersions(records) {
-  return partitionBy(records, envVersionOf, labelOf('env').missing);
 }
 
 /**

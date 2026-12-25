@@ -571,13 +571,21 @@
       d.cx = to[i];
     });
   };
+  /** More full-coverage rows than this make a plot crowded: it then names only the rows that OB.scatterBeaten spares. */
+  OB.SCATTER_NAMES = 16;
+  OB.scatterCrowded = (points) => points.filter((p) => p.primary).length > OB.SCATTER_NAMES;
+  /** Whether another full-coverage row is at least as cheap and as good as this one, and better on one of the two. */
+  OB.scatterBeaten = (point, points) =>
+    points.some(
+      (o) => o.primary && o.key !== point.key && o.x <= point.x && o.y >= point.y && (o.x < point.x || o.y > point.y),
+    );
   /** A panel in pixels, its plot starting at `left`: { height, plot, x, y, xTicks, yTicks, dots, lines }. Each dot carries its label's box in `label`, or null, and its pointer area in `area`. */
   OB.scatterLayout = (panel, width, measure = roughly, left = 58) => {
     const narrow = width < 420,
       height = chartHeight(width, panel.points);
     const plot = { left, right: width - 1, top: 26, bottom: height - 46 };
-    // On a crowded plot, reveal comparison lines on focus so the names fit around the dots.
-    const crowded = panel.points.filter((p) => p.primary).length > 16;
+    // A crowded plot names few rows and reveals the comparison lines that a name would cross on focus.
+    const crowded = OB.scatterCrowded(panel.points);
     const quality = OB.qualityAxis(
       panel.points.map((p) => p.y),
       panel.metric.max,
@@ -635,7 +643,17 @@
       ).forEach((box, i) => {
         dots[i].label = box;
       });
-    put((d) => (d.primary ? worth(d) : 0), crowded ? [] : lines.filter((l) => l.strong));
+    // On a crowded plot only the rows that no other beats on both cost and quality have a name, and the best one. The
+    // others say who they are on hover or tap. A provider that would be left without a name keeps its best row's.
+    const spared = (d) => d.primary && (!crowded || d.first || !OB.scatterBeaten(d, dots));
+    const lone = new Set(
+      OB.scatterProviders(panel.points)
+        .map((id) => dots.filter((d) => d.primary && (d.provider === id || d.dot === id)))
+        .filter((mine) => mine.length && !mine.some(spared))
+        .map((mine) => mine.sort((a, b) => a.place - b.place)[0].key),
+    );
+    const due = (d) => spared(d) || lone.has(d.key);
+    put((d) => (due(d) ? worth(d) : 0), crowded ? [] : lines.filter((l) => l.strong));
     // Keep unobstructed lines visible. Others still appear when either end is selected.
     if (crowded)
       for (const l of lines)
@@ -651,7 +669,20 @@
           l.first = false;
     if (dots.some((d) => !d.primary))
       put(
-        (d) => (d.primary ? (d.label ? worth(d) : 0) : named.has(d.key) ? 20 : linked.has(d.key) ? 8 : narrow ? 3 : 8),
+        (d) =>
+          d.primary
+            ? d.label
+              ? worth(d)
+              : 0
+            : named.has(d.key)
+              ? 20
+              : crowded
+                ? 0
+                : linked.has(d.key)
+                  ? 8
+                  : narrow
+                    ? 3
+                    : 8,
         lines,
       );
     return {

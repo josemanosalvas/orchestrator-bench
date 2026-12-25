@@ -4,20 +4,13 @@
 // database is only read.
 import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
-import { childThreads } from '../lib/telemetry/t3-state.mjs';
+import { childThreads, json } from '../lib/telemetry/t3-state.mjs';
 import { nextUserMessage } from './session.mjs';
 import { SBX_SCRIPT } from './workspace.mjs';
 
 export const T3_SESSION_STATE_SCHEMA = 'plan-execute-evals/sbp-session-t3-state@1';
 export const STATE_FILE = 't3-session.json';
 
-const json = (s) => {
-  try {
-    return JSON.parse(s);
-  } catch {
-    return null;
-  }
-};
 const t = (iso) => {
   const v = Date.parse(iso ?? '');
   return Number.isNaN(v) ? null : v;
@@ -165,7 +158,8 @@ export function splitByTurns(rows, turns) {
 
 /**
  * PATH T3 gives the agents it starts: that of the first process of a T3 agent
- * scope, or this process's PATH when none is found (as in sbp.mjs).
+ * scope (its descendants may have changed theirs), or this process's PATH when
+ * none is found. The T3 server's own PATH is not it.
  */
 export function t3Path() {
   const scope = (pid) => {
