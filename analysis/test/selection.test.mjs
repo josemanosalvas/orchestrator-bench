@@ -1,10 +1,7 @@
-// The selection rule (analysis/lib/selection.mjs) against the numbers the
-// 2026-12-07 report and the 2026-11-29 fixture study state. Each count below is
-// written in docs/reports/2026-12-07-larger-tasks/README.md or
-// docs/reports/2026-11-29-fixture-study/README.md, except where a comment says
-// the rule of 2026-12-08 changed it (a second real attempt under a run id no
-// longer replaces the first; see records/SELECTION.md). If the records or the
-// rule change so that any of them moves, this test fails.
+// The selection rule (analysis/lib/selection.mjs) against the published records.
+// "The report" below is docs/reports/2026-12-07-larger-tasks/README.md, and the fixture
+// counts are those of docs/reports/2026-11-29-fixture-study/README.md. The rule counts the first
+// real attempt under a run id, where the report counted the last (records/SELECTION.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

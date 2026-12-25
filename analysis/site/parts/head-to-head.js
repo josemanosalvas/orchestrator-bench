@@ -61,11 +61,10 @@
   };
 
   OB.intervalText = (ci, level) => {
-    if (!ci) return '';
     const bounds = ci.map((v) => f.points(v, Math.abs(v) > 0 && Math.abs(v) < 0.0005 ? 3 : 1));
     return `${f.pct(level, 0)} interval ${bounds[0]} to ${bounds[1]}`;
   };
-  OB.uncertain = (ci) => ci && ci[0] <= 0 && ci[1] >= 0;
+  OB.uncertain = (ci) => ci[0] <= 0 && ci[1] >= 0;
   if (typeof document === 'undefined') return;
   const { h } = OB;
   const signedTime = (v) => (Math.round(Math.abs(v)) === 0 ? '' : v < 0 ? '−' : '+') + f.time(Math.abs(v));
