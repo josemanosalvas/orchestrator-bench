@@ -128,7 +128,7 @@ test('t3 cell: delegate arguments carry explicit options and the message unchang
     assert.equal(d.isolation, 'shared');
     assert.equal(d.mode, 'async');
     assert.equal(d.task, 'MSG\n');
-    assert.ok(d.target.options && typeof d.target.options === 'object', 'options always present');
+    assert.deepEqual(d.target.options, cfg.t3.targets[id].options);
     const model = arm.planner;
     assert.equal(d.target.model, model.id);
     assert.equal(d.target.providerInstanceId, model.t3Provider);

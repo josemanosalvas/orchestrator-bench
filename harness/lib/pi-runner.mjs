@@ -280,15 +280,11 @@ export function piArgs({
   return args;
 }
 
-/**
- * Caller variables piEnv removes: every name with one of these prefixes, and these names.
- * Frozen, lists included.
- * @type {Readonly<{ prefixes: readonly string[], names: readonly string[] }>}
- */
-export const PI_ENV_REMOVED = Object.freeze({
-  prefixes: Object.freeze(['PI_PLAN_EXECUTE_', 'PI_CODING_AGENT_']),
-  names: Object.freeze(['NODE_TEST_CONTEXT', 'NODE_OPTIONS']),
-});
+/** Caller variables piEnv removes: every name with one of these prefixes, and these names. */
+const PI_ENV_REMOVED = {
+  prefixes: ['PI_PLAN_EXECUTE_', 'PI_CODING_AGENT_'],
+  names: ['NODE_TEST_CONTEXT', 'NODE_OPTIONS'],
+};
 
 /** Environment for Pi: the caller's, minus anything that would steer Pi or the extension. */
 export function piEnv(base, { pathPrepend = null, fauxScript = null } = {}) {

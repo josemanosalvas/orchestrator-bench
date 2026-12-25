@@ -4,9 +4,8 @@
 // skill hashes, never a path.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -20,35 +19,9 @@ import {
   failWhenExtensionSet,
   skipWithoutExtension,
 } from '../lib/extension.mjs';
+import { fakeCheckout, git } from './helpers.mjs';
 
 const sha = (t) => createHash('sha256').update(t, 'utf8').digest('hex');
-const git = (cwd, ...args) => {
-  const r = spawnSync(
-    'git',
-    ['-C', cwd, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args],
-    { encoding: 'utf8' },
-  );
-  assert.equal(r.status, 0, r.stderr);
-  return r.stdout.trim();
-};
-
-/** A git repository laid out like the extension: entry point, prompts with two guards, the skill. */
-function fakeCheckout() {
-  const root = mkdtempSync(join(tmpdir(), 'pe-ext-'));
-  const ext = join(root, 'extensions', 'plan-execute');
-  mkdirSync(join(ext, 'prompts', 'bash-guard'), { recursive: true });
-  mkdirSync(join(root, 'skills', 'plan-execute'), { recursive: true });
-  writeFileSync(join(ext, 'index.ts'), '');
-  writeFileSync(join(ext, 'prompts', 'planner.md'), 'Plan.\n  {{bash_guard}}\nThen hand off.\n');
-  writeFileSync(join(ext, 'prompts', 'executor.md'), 'Execute.\n');
-  writeFileSync(join(ext, 'prompts', 'bash-guard', 'allowlist.md'), 'Only reads.\nNo writes.\n');
-  writeFileSync(join(ext, 'prompts', 'bash-guard', 'off.md'), 'Anything.\n');
-  writeFileSync(join(root, 'skills', 'plan-execute', 'SKILL.md'), 'skill\n');
-  git(root, 'init', '-q');
-  git(root, 'add', '-A');
-  git(root, 'commit', '-q', '-m', 'x');
-  return root;
-}
 
 test('extension resolver: unset, empty and wrong values are refused with a message naming PI_ORCHESTRATOR_MODE_DIR', () => {
   assert.equal(EXTENSION_DIR_ENV, 'PI_ORCHESTRATOR_MODE_DIR');

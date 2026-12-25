@@ -31,7 +31,6 @@ import {
   redactPiSession,
   searchToolsOnPath,
   sha256,
-  PI_ENV_REMOVED,
 } from '../lib/pi-runner.mjs';
 import {
   EXTENSION_DIR_ENV,
@@ -45,9 +44,27 @@ import {
 import { ARMS_FILE_ENV, REVIEW_MODES, loadArms } from '../lib/arms.mjs';
 import { hashId } from '../lib/telemetry/schema.mjs';
 import { EVALS_ROOT } from '../lib/paths.mjs';
+import { readJsonl } from '../lib/util.mjs';
 
 const sample = (f) => readFileSync(new URL(`./samples/${f}`, import.meta.url), 'utf8');
 const ctx = { runDir: '/work/run1', internals: ['/home/someone/evals'] };
+const fauxScript = (name) => join(EVALS_ROOT, 'test', 'pi-faux', name);
+
+/** Runs scripts/run-pi-cell.mjs on bytefmt with `home` as the data directory. A variable set to undefined is unset. */
+function runPiCell({ home, arm, runId, args, env = {}, timeout = 120_000 }) {
+  const script = join(EVALS_ROOT, 'scripts', 'run-pi-cell.mjs');
+  return spawnSync(process.execPath, [script, '--arm', arm, '--fixture', 'bytefmt', '--run-id', runId, ...args], {
+    env: {
+      ...process.env,
+      PLAN_EXECUTE_EVALS_HOME: home,
+      NODE_TEST_CONTEXT: undefined,
+      [ARMS_FILE_ENV]: undefined,
+      ...env,
+    },
+    encoding: 'utf8',
+    timeout,
+  });
+}
 
 test('pi telemetry: confirmed format, phases, uncached input, cost, done marker', () => {
   const r = normalisePi(sample('pi-telemetry.jsonl'));
@@ -287,12 +304,6 @@ test('pi runner: both arms get the same isolation flags; faux adds only the prov
   assert.deepEqual(piEnv({ NODE_OPTIONS: '--x', NODE_TEST_CONTEXT: 'child', PI_CODING_AGENT_X: '1', KEEP: '1' }), {
     KEEP: '1',
   });
-  assert.ok(
-    Object.isFrozen(PI_ENV_REMOVED) &&
-      Object.isFrozen(PI_ENV_REMOVED.prefixes) &&
-      Object.isFrozen(PI_ENV_REMOVED.names),
-    'PI_ENV_REMOVED is read-only',
-  );
 });
 
 test('pi runner: agent dir holds only settings, the extension config (loop off) and a credential link', () => {
@@ -560,24 +571,14 @@ test('pi runner: a real cell without rg or fd on PATH exits 3 before anything is
     mkdirSync(bin);
     writeFileSync(join(bin, 'rg'), '#!/bin/sh\n');
     chmodSync(join(bin, 'rg'), 0o755);
-    const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home, PATH: bin };
-    delete env.NODE_TEST_CONTEXT;
-    delete env[ARMS_FILE_ENV];
-    const r = spawnSync(
-      process.execPath,
-      [
-        join(EVALS_ROOT, 'scripts', 'run-pi-cell.mjs'),
-        '--arm',
-        'base-pi',
-        '--fixture',
-        'bytefmt',
-        '--run-id',
-        't-nosearch',
-        '--pi',
-        join(bin, 'no-pi'),
-      ],
-      { env, encoding: 'utf8', timeout: 30_000 },
-    );
+    const r = runPiCell({
+      home,
+      arm: 'base-pi',
+      runId: 't-nosearch',
+      args: ['--pi', join(bin, 'no-pi')],
+      env: { PATH: bin },
+      timeout: 30_000,
+    });
     assert.equal(r.status, 3, r.stderr);
     assert.match(r.stderr, /^fd not found on PATH: Pi's grep and find tools would fail; not running/);
     assert.deepEqual(readdirSync(home), ['bin'], 'no agent dir, run dir or record');
@@ -610,27 +611,15 @@ test('pi runner: without an extension checkout the command line and a cell name 
   const home = mkdtempSync(join(tmpdir(), 'pe-noext-'));
   try {
     for (const value of [undefined, join(home, 'nowhere')]) {
-      const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
-      delete env.NODE_TEST_CONTEXT;
-      delete env[ARMS_FILE_ENV];
-      if (value === undefined) delete env[EXTENSION_DIR_ENV];
-      else env[EXTENSION_DIR_ENV] = value;
       // --faux: no rg/fd or credential check runs first, so the missing extension is what stops the cell.
-      const r = spawnSync(
-        process.execPath,
-        [
-          join(EVALS_ROOT, 'scripts', 'run-pi-cell.mjs'),
-          '--arm',
-          'base-pi',
-          '--fixture',
-          'bytefmt',
-          '--run-id',
-          't-noext',
-          '--faux',
-          join(EVALS_ROOT, 'test', 'pi-faux', 'bytefmt-base-pi.json'),
-        ],
-        { env, encoding: 'utf8', timeout: 30_000 },
-      );
+      const r = runPiCell({
+        home,
+        arm: 'base-pi',
+        runId: 't-noext',
+        args: ['--faux', fauxScript('bytefmt-base-pi.json')],
+        env: { [EXTENSION_DIR_ENV]: value },
+        timeout: 30_000,
+      });
       assert.equal(r.status, 3, r.stderr);
       assert.match(
         r.stderr,
@@ -675,34 +664,16 @@ test('pi runner end to end with the faux provider (base-pi and ext-pi on bytefmt
   failWhenExtensionSet(e2e.reason);
   const home = mkdtempSync(join(tmpdir(), 'pe-pi-e2e-'));
   try {
-    const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
-    delete env.NODE_TEST_CONTEXT;
     for (const arm of ['base-pi', 'ext-pi']) {
-      const r = spawnSync(
-        process.execPath,
-        [
-          join(EVALS_ROOT, 'scripts', 'run-pi-cell.mjs'),
-          '--arm',
-          arm,
-          '--fixture',
-          'bytefmt',
-          '--run-id',
-          `t-bytefmt-${arm}`,
-          '--faux',
-          join(EVALS_ROOT, 'test', 'pi-faux', `bytefmt-${arm}.json`),
-          '--timeout',
-          '60',
-          '--pi',
-          e2e.pi,
-        ],
-        { env, encoding: 'utf8', timeout: 120_000 },
-      );
+      const r = runPiCell({
+        home,
+        arm,
+        runId: `t-bytefmt-${arm}`,
+        args: ['--faux', fauxScript(`bytefmt-${arm}.json`), '--timeout', '60', '--pi', e2e.pi],
+      });
       assert.equal(r.status, 0, r.stderr);
     }
-    const recs = readFileSync(join(home, 'results.jsonl'), 'utf8')
-      .trim()
-      .split('\n')
-      .map((l) => JSON.parse(l));
+    const recs = readJsonl(join(home, 'results.jsonl'), { strict: true });
     assert.deepEqual(
       recs.map((x) => [x.arm, x.pass, x.runner.exit, x.runner.workflow_done_reason]),
       [
@@ -784,36 +755,17 @@ test(
     const v = variantArmsDir();
     try {
       // The ext-pi script with its blocked `touch` swapped for `date`: refused under the allowlist, run with the guard off.
-      const steps = JSON.parse(readFileSync(join(EVALS_ROOT, 'test', 'pi-faux', 'bytefmt-ext-pi.json'), 'utf8'));
+      const steps = JSON.parse(readFileSync(fauxScript('bytefmt-ext-pi.json'), 'utf8'));
       const touch = steps.find((st) => st.toolCalls?.[0]?.arguments?.command === 'touch NOTES.md');
       touch.toolCalls[0].arguments.command = 'date';
       const script = join(v.dir, 'script.json');
       writeFileSync(script, JSON.stringify(steps));
-      const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
-      delete env.NODE_TEST_CONTEXT;
-      delete env[ARMS_FILE_ENV];
-      const r = spawnSync(
-        process.execPath,
-        [
-          join(EVALS_ROOT, 'scripts', 'run-pi-cell.mjs'),
-          '--arm',
-          'ext-pi-variant',
-          '--arms-file',
-          v.file,
-          '--fixture',
-          'bytefmt',
-          '--run-id',
-          't-bytefmt-variant',
-          '--faux',
-          script,
-          '--timeout',
-          '60',
-          '--keep',
-          '--pi',
-          e2e.pi,
-        ],
-        { env, encoding: 'utf8', timeout: 120_000 },
-      );
+      const r = runPiCell({
+        home,
+        arm: 'ext-pi-variant',
+        runId: 't-bytefmt-variant',
+        args: ['--arms-file', v.file, '--faux', script, '--timeout', '60', '--keep', '--pi', e2e.pi],
+      });
       assert.equal(r.status, 0, r.stderr);
       const out = readFileSync(join(home, 'results.jsonl'), 'utf8');
       const rec = JSON.parse(out.trim());
@@ -888,10 +840,7 @@ test(
           })),
         }),
       );
-      const steps = JSON.parse(readFileSync(join(EVALS_ROOT, 'test', 'pi-faux', 'bytefmt-ext-pi.json'), 'utf8'));
-      const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
-      delete env.NODE_TEST_CONTEXT;
-      delete env[ARMS_FILE_ENV];
+      const steps = JSON.parse(readFileSync(fauxScript('bytefmt-ext-pi.json'), 'utf8'));
       for (const review of ['never', 'final']) {
         const script = join(home, `${review}.json`);
         writeFileSync(
@@ -900,33 +849,15 @@ test(
             review === 'final' ? [...steps, { expectModel: 'planner-model', text: 'Right and complete.' }] : steps,
           ),
         );
-        const r = spawnSync(
-          process.execPath,
-          [
-            join(EVALS_ROOT, 'scripts', 'run-pi-cell.mjs'),
-            '--arm',
-            `ext-pi-${review}`,
-            '--arms-file',
-            armsFile,
-            '--fixture',
-            'bytefmt',
-            '--run-id',
-            `t-bytefmt-${review}`,
-            '--faux',
-            script,
-            '--timeout',
-            '60',
-            '--pi',
-            e2e.pi,
-          ],
-          { env, encoding: 'utf8', timeout: 120_000 },
-        );
+        const r = runPiCell({
+          home,
+          arm: `ext-pi-${review}`,
+          runId: `t-bytefmt-${review}`,
+          args: ['--arms-file', armsFile, '--faux', script, '--timeout', '60', '--pi', e2e.pi],
+        });
         assert.equal(r.status, 0, r.stderr);
       }
-      const [never, final] = readFileSync(join(home, 'results.jsonl'), 'utf8')
-        .trim()
-        .split('\n')
-        .map((l) => JSON.parse(l));
+      const [never, final] = readJsonl(join(home, 'results.jsonl'), { strict: true });
       assert.deepEqual([never.variant.review, final.variant.review], ['never', 'final']);
       const kinds = (x) => x.runner.loop.segments.map((s) => s.kind);
       assert.deepEqual(kinds(never), ['plan', 'execute']);

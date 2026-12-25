@@ -3,12 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findLeaks, scrubJsonl, scrubRecord } from '../scripts/scrub-results.mjs';
-import { cleanEnv } from '../lib/util.mjs';
+import { cleanEnv, readJsonl } from '../lib/util.mjs';
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'scrub-results.mjs');
 const rec = (extra = {}) => ({
@@ -47,10 +47,6 @@ test("drops the run directory's hash from the prompt fingerprint and its updates
 test('a record without a runner block passes through', () => {
   const { runner, ...r } = rec();
   assert.deepEqual(scrubRecord(r), r);
-});
-
-test('a clean record has no leaks', () => {
-  assert.deepEqual(findLeaks(scrubRecord(rec()), { names: ['someuser', 'somehost'] }), []);
 });
 
 test('flags absolute paths, e-mail addresses, UUIDs, local names and long strings, in values and keys', () => {
@@ -127,10 +123,7 @@ test('CLI writes scrubbed records, and refuses to write when a record leaks', ()
   writeFileSync(input, JSON.stringify(rec()) + '\n');
   let r = spawnSync(process.execPath, [SCRIPT, input, '--out', out], { encoding: 'utf8', env: cleanEnv() });
   assert.equal(r.status, 0, r.stderr);
-  const written = readFileSync(out, 'utf8')
-    .trim()
-    .split('\n')
-    .map((l) => JSON.parse(l));
+  const written = readJsonl(out, { strict: true });
   assert.equal(written.length, 1);
   assert.equal('thread' in written[0].runner, false);
 

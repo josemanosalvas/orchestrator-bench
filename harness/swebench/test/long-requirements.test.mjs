@@ -3,10 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { git, inTempDir, put } from '../../test/helpers.mjs';
 
 const LONG = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'tasks', 'long');
 const taskDir = (part) =>
@@ -15,37 +15,13 @@ const taskDir = (part) =>
     readdirSync(LONG).find((d) => d.includes(part)),
   );
 
-function put(root, files) {
-  for (const [path, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), text);
-  }
-}
-
 // What requirements.py reports when `base` is committed and `change` lies on top, as in the grading container.
 function breaches(part, base, change) {
-  const root = mkdtempSync(join(tmpdir(), 'long-req-'));
-  try {
-    const git = (...a) =>
-      assert.equal(
-        spawnSync('git', [
-          '-C',
-          root,
-          '-c',
-          'user.name=t',
-          '-c',
-          'user.email=t@example.invalid',
-          '-c',
-          'commit.gpgsign=false',
-          ...a,
-        ]).status,
-        0,
-        a[0],
-      );
+  return inTempDir((root) => {
     put(root, base);
-    git('init', '-q');
-    git('add', '-A');
-    git('commit', '-qm', 'base');
+    git(root, 'init', '-q');
+    git(root, 'add', '-A');
+    git(root, 'commit', '-qm', 'base');
     put(root, change);
     const r = spawnSync('python3', [join(taskDir(part), 'tests', 'requirements.py'), root], {
       encoding: 'utf8',
@@ -53,9 +29,7 @@ function breaches(part, base, change) {
     });
     assert.equal(r.status, 0, r.stderr);
     return JSON.parse(r.stdout).breaches;
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
+  });
 }
 
 // `valid` maps names to changes that must pass; `wrong` maps names to [change, what the report says].
@@ -335,7 +309,7 @@ suite(
   {
     valid: { 'waits and requests that end with the context': lookup() },
     wrong: {
-      'a wait that ignores the context': [lookup({ wait: '' }), /waitAll (?:sends or )?waits/],
+      'a wait that ignores the context': [lookup({ wait: '' }), /waitAll waits for responses/],
       'a request that ignores the context': [lookup({ send: '_ = ctx' }), /send sends or waits and ignores/],
       'a context kept in a struct': [
         lookup({ holder: 'type client struct {\n\tctx context.Context\n}\n' }),

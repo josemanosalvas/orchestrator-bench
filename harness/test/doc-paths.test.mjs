@@ -10,22 +10,13 @@
 // byte for byte).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { REPO_ROOT } from '../lib/pins.mjs';
 import { jsTokens } from '../lib/js-literals.mjs';
+import { repoFiles } from './helpers.mjs';
 
-const SKIP = new Set(['.git', 'node_modules', join('tasks', 'fixtures')]);
 const CODE = /\.(mjs|cjs|js|ts)$/;
-
-function files(dir = REPO_ROOT) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
-    const p = join(dir, d.name);
-    const rel = relative(REPO_ROOT, p);
-    if (d.isDirectory()) return SKIP.has(rel) || SKIP.has(d.name) ? [] : files(p);
-    return /\.(mjs|cjs|js|ts|json|ya?ml)$/.test(d.name) ? [p] : [];
-  });
-}
 
 /** Test files: their strings are test data (helpers next to them, such as require-node.mjs, print messages). */
 const isTest = (rel) => /\.test\.[cm]?[jt]s$/.test(rel);
@@ -79,7 +70,7 @@ export function resolves(rel, path) {
 test('doc paths: every .md doc named in a comment, message or --help text exists', () => {
   const problems = [];
   const seen = new Set();
-  for (const f of files()) {
+  for (const f of repoFiles(REPO_ROOT, (rel) => /\.(mjs|cjs|js|ts|json|ya?ml)$/.test(rel))) {
     const rel = relative(REPO_ROOT, f).split(sep).join('/');
     for (const text of readerText(rel, readFileSync(f, 'utf8'))) {
       for (const p of mdPaths(text)) {

@@ -1,9 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { runPiRpc } from '../../lib/pi-runner.mjs';
 import { runPiTurns, turnTelemetry } from '../../lib/pi-turns.mjs';
 import {
@@ -18,6 +16,8 @@ import {
   snapshotTree,
   turnGrade,
 } from '../session.mjs';
+import { parseJsonl } from '../../lib/util.mjs';
+import { git, inTempDir } from '../../test/helpers.mjs';
 
 const vague = {
   kind: 'vague',
@@ -113,9 +113,8 @@ test("turnGrade: the turn's own check and probe, and whether earlier checks stil
   );
 });
 
-test("loadSession and readChecks: read the task's script and a replay's checks.json", () => {
-  const root = mkdtempSync(join(tmpdir(), 'sess-'));
-  try {
+test("loadSession and readChecks: read the task's script and a replay's checks.json", () =>
+  inTempDir((root) => {
     const task = { id: 'instance_x__y-1', dir: root };
     assert.throws(() => loadSession(task), /no session.json/);
     writeFileSync(join(root, 'session.json'), JSON.stringify(long));
@@ -129,45 +128,27 @@ test("loadSession and readChecks: read the task's script and a replay's checks.j
     mkdirSync(join(root, 'verifier', 'verifier'), { recursive: true });
     writeFileSync(join(root, 'verifier', 'verifier', 'checks.json'), '{"existing":true,"t1":false}');
     assert.deepEqual(readChecks(root), { existing: true, t1: false });
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('snapshotTree: the tree and patch after a turn, without touching the index or HEAD', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sess-'));
-  const git = (...args) => {
-    const r = spawnSync('git', args, {
-      cwd: join(root, 'run'),
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        GIT_AUTHOR_NAME: 't',
-        GIT_AUTHOR_EMAIL: 't@localhost',
-        GIT_COMMITTER_NAME: 't',
-        GIT_COMMITTER_EMAIL: 't@localhost',
-      },
-    });
-    assert.equal(r.status, 0, r.stderr);
-    return r.stdout.trim();
-  };
-  try {
-    mkdirSync(join(root, 'run'));
+test('snapshotTree: the tree and patch after a turn, without touching the index or HEAD', () =>
+  inTempDir((root) => {
+    const run = join(root, 'run');
+    mkdirSync(run);
     mkdirSync(join(root, 'tools'));
-    git('init', '-q');
-    writeFileSync(join(root, 'run', 'a.txt'), 'one\n');
-    git('add', '-A');
-    git('commit', '-q', '-m', 'base');
+    git(run, 'init', '-q');
+    writeFileSync(join(run, 'a.txt'), 'one\n');
+    git(run, 'add', '-A');
+    git(run, 'commit', '-q', '-m', 'base');
     const manifest = {
-      runDir: join(root, 'run'),
+      runDir: run,
       toolDir: join(root, 'tools'),
-      baseTree: git('rev-parse', 'HEAD^{tree}'),
+      baseTree: git(run, 'rev-parse', 'HEAD^{tree}'),
     };
     const s0 = snapshotTree(manifest, 'turn-0');
     assert.equal(s0.tree, manifest.baseTree);
     assert.equal(s0.patch, '');
-    writeFileSync(join(root, 'run', 'a.txt'), 'one\ntwo\n');
-    writeFileSync(join(root, 'run', 'new.txt'), 'x\n');
+    writeFileSync(join(run, 'a.txt'), 'one\ntwo\n');
+    writeFileSync(join(run, 'new.txt'), 'x\n');
     const s1 = snapshotTree(manifest, 'turn-1');
     assert.notEqual(s1.tree, manifest.baseTree);
     assert.deepEqual(
@@ -176,7 +157,7 @@ test('snapshotTree: the tree and patch after a turn, without touching the index 
     );
     assert.match(s1.patch, /new\.txt/);
     assert.equal(
-      git('status', '--porcelain').split('\n').length,
+      git(run, 'status', '--porcelain').split('\n').length,
       2,
       "the model's index still shows both changes as unstaged",
     );
@@ -184,48 +165,29 @@ test('snapshotTree: the tree and patch after a turn, without touching the index 
     const core = Buffer.alloc(64);
     core.write('7f454c46020101', 'hex');
     core.writeUInt16LE(4, 16);
-    writeFileSync(join(root, 'run', 'core.9'), core);
+    writeFileSync(join(run, 'core.9'), core);
     const s3 = snapshotTree(manifest, 'turn-3');
     assert.deepEqual(
       [s3.tree, s3.patch, s3.stats.core_dumps_left_out],
       [s1.tree, s1.patch, 1],
       'a core dump is not part of the turn',
     );
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('snapshotTree: edits to a tracked file that .gitignore matches are in the snapshot; new ignored files are not', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sess-'));
-  const run = join(root, 'run');
-  const git = (...args) => {
-    const r = spawnSync('git', args, {
-      cwd: run,
-      encoding: 'utf8',
-      env: {
-        ...process.env,
-        GIT_AUTHOR_NAME: 't',
-        GIT_AUTHOR_EMAIL: 't@localhost',
-        GIT_COMMITTER_NAME: 't',
-        GIT_COMMITTER_EMAIL: 't@localhost',
-      },
-    });
-    assert.equal(r.status, 0, r.stderr);
-    return r.stdout.trim();
-  };
-  try {
+test('snapshotTree: edits to a tracked file that .gitignore matches are in the snapshot; new ignored files are not', () =>
+  inTempDir((root) => {
+    const run = join(root, 'run');
     mkdirSync(join(run, 'src'), { recursive: true });
     mkdirSync(join(run, 'dist'));
     mkdirSync(join(root, 'tools'));
-    git('init', '-q');
+    git(run, 'init', '-q');
     writeFileSync(join(run, '.gitignore'), 'dist/\n');
     writeFileSync(join(run, 'src', 'a.js'), 'a1\n');
     writeFileSync(join(run, 'dist', 'b.js'), 'b1\n');
-    git('add', '-A');
-    git('add', '-f', 'dist/b.js');
-    git('commit', '-q', '-m', 'base');
-    const manifest = { runDir: run, toolDir: join(root, 'tools'), baseTree: git('rev-parse', 'HEAD^{tree}') };
+    git(run, 'add', '-A');
+    git(run, 'add', '-f', 'dist/b.js');
+    git(run, 'commit', '-q', '-m', 'base');
+    const manifest = { runDir: run, toolDir: join(root, 'tools'), baseTree: git(run, 'rev-parse', 'HEAD^{tree}') };
     assert.equal(
       snapshotTree(manifest, 'turn-0').tree,
       manifest.baseTree,
@@ -239,10 +201,7 @@ test('snapshotTree: edits to a tracked file that .gitignore matches are in the s
     assert.match(s.patch, /^diff --git a\/dist\/b.js/m);
     assert.match(s.patch, /^diff --git a\/src\/a.js/m);
     assert.ok(!s.patch.includes('new.js'));
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
 // A stand-in for `pi --mode rpc`: every prompt is one turn that writes workflow_done to the
 // telemetry file and settles; a message containing "handoff" settles once without it first,
@@ -284,9 +243,8 @@ function fakePi(root) {
   };
 }
 
-test('runPiTurns: one turn per message, a hand-off does not end a turn, each turn knows its own telemetry', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'turns-'));
-  try {
+test('runPiTurns: one turn per message, a hand-off does not end a turn, each turn knows its own telemetry', () =>
+  inTempDir(async (root) => {
     const messages = [
       { id: 'a', message: 'first' },
       { id: 'b', message: 'second with handoff' },
@@ -316,12 +274,7 @@ test('runPiTurns: one turn per message, a hand-off does not end a turn, each tur
     );
     assert.equal(run.tool_calls, 4);
     const telemetry = readFileSync(join(root, 'telemetry.jsonl'));
-    const perTurn = run.turns.map((t) =>
-      turnTelemetry(telemetry, t.telemetry)
-        .trim()
-        .split('\n')
-        .map((l) => JSON.parse(l)),
-    );
+    const perTurn = run.turns.map((t) => parseJsonl(turnTelemetry(telemetry, t.telemetry), { strict: true }));
     assert.deepEqual(
       perTurn.map((rows) => rows.map((r) => r.n ?? r.type)),
       [
@@ -330,14 +283,10 @@ test('runPiTurns: one turn per message, a hand-off does not end a turn, each tur
         [3, 'workflow_done'],
       ],
     );
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('runPiTurns: a turn that never finishes times out and ends the session with the turns so far', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'turns-'));
-  try {
+test('runPiTurns: a turn that never finishes times out and ends the session with the turns so far', () =>
+  inTempDir(async (root) => {
     const messages = [
       { id: 'a', message: 'first' },
       { id: 'b', message: 'hang' },
@@ -348,7 +297,7 @@ test('runPiTurns: a turn that never finishes times out and ends the session with
       cwd: root,
       env: process.env,
       next: (turns) => messages[turns.length] ?? null,
-      turnTimeoutMs: 300,
+      turnTimeoutMs: 2000,
     });
     assert.equal(run.exit, 'timeout');
     assert.deepEqual(
@@ -359,14 +308,10 @@ test('runPiTurns: a turn that never finishes times out and ends the session with
       ],
     );
     assert.match(run.error, /message b/);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('a Pi killed by a signal ends the run as failed, with the turns so far', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'turns-'));
-  try {
+test('a Pi killed by a signal ends the run as failed, with the turns so far', () =>
+  inTempDir(async (root) => {
     const messages = [
       { id: 'a', message: 'first' },
       { id: 'b', message: 'killed' },
@@ -391,22 +336,15 @@ test('a Pi killed by a signal ends the run as failed, with the turns so far', as
       [['a', 'done']],
       'a finished turn is kept when Pi dies before giving its text',
     );
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('a message Pi never reads ends the run as failed', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'turns-'));
-  try {
+test('a message Pi never reads ends the run as failed', () =>
+  inTempDir(async (root) => {
     const opts = { pi: '/bin/false', args: [], cwd: root, env: process.env, telemetryPath: join(root, 't.jsonl') };
     const message = 'x'.repeat(1 << 20);
     assert.equal((await runPiRpc({ ...opts, message })).exit, 'failed');
     assert.equal((await runPiTurns({ ...opts, next: () => ({ id: 'a', message }) })).exit, 'failed');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('buildSessionRecord: per-turn grades, resolved only for a full script with reward 1, void when the benchmark files were read', () => {
   const manifest = { runId: 'r1', arm: 'base-pi', baseTree: 'b', baseDirty: false };

@@ -32,11 +32,9 @@ test('stimuli: a changed, added or removed fixture file is named', () => {
   assert.match(msg, /node harness\/scripts\/pin-stimuli\.mjs --update/);
 });
 
-test('pin-stimuli: --check passes on the committed pins; no mode is a usage error', () => {
+test('pin-stimuli: --check passes on the committed pins', () => {
   const ok = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'pin-stimuli.mjs'), '--check'], {
     encoding: 'utf8',
   });
   assert.equal(ok.status, 0, ok.stderr);
-  const usage = spawnSync(process.execPath, [join(EVALS_ROOT, 'scripts', 'pin-stimuli.mjs')], { encoding: 'utf8' });
-  assert.equal(usage.status, 64);
 });

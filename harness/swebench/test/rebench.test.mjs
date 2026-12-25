@@ -1,14 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   PATH_LINE,
   TASK_PREAMBLE,
   convertTask,
-  convertTaskToml,
   dockerfileWithPath,
   goldPatchFromSolve,
   imageTag,
@@ -16,6 +14,8 @@ import {
   taskInstruction,
 } from '../rebench.mjs';
 import { loadSet, loadTask, taskPrompt } from '../tasks.mjs';
+import { readJsonl } from '../../lib/util.mjs';
+import { inTempDir } from '../../test/helpers.mjs';
 
 // A synthetic task in the shape of a Harbor export of swe-rebench-leaderboard.
 const HARBOR_TOML = [
@@ -23,7 +23,7 @@ const HARBOR_TOML = [
   'name = "swe-rebench/acme__widget-12"',
   '',
   '[verifier]',
-  'timeout_sec = 3000',
+  'timeout_sec = 2700',
   '',
   '[agent]',
   'timeout_sec = 6000',
@@ -63,16 +63,6 @@ test('memoryMb: reads Harbor memory values', () => {
   assert.throws(() => memoryMb('lots'), /cannot read/);
 });
 
-test('convertTaskToml: names the image and carries the limits the runner reads', () => {
-  const toml = convertTaskToml(HARBOR_TOML, 'orchbench-reb/acme__widget-12:local');
-  assert.match(
-    toml,
-    /^\[environment\]\ndocker_image = "orchbench-reb\/acme__widget-12:local"\ncpus = 2\nmemory_mb = 16384\n/,
-  );
-  assert.match(toml, /\[agent\]\ntimeout_sec = 6000\n/);
-  assert.match(toml, /\[verifier\]\ntimeout_sec = 3000\n/);
-});
-
 test('taskInstruction: the preamble, a blank line, then the issue trimmed with LF line endings', () => {
   const out = taskInstruction('\n  Fix the parser.\r\nIt fails on tabs.\r\n\r\n');
   assert.equal(out, `${TASK_PREAMBLE}\n\nFix the parser.\nIt fails on tabs.\n`);
@@ -101,9 +91,8 @@ test('goldPatchFromSolve: returns the here-document without its trailing blank l
   assert.throws(() => goldPatchFromSolve('#!/bin/bash\ngit apply fix.diff\n'), /__SOLUTION__/);
 });
 
-test('convertTask: writes a task tasks.mjs loads, and builds the environment when asked', () => {
-  const root = mkdtempSync(join(tmpdir(), 'rebench-'));
-  try {
+test('convertTask: writes a task tasks.mjs loads, and builds the environment when asked', () =>
+  inTempDir((root) => {
     const src = join(root, 'export');
     const out = join(root, 'tasks');
     harborTask(src, 'acme__widget-12');
@@ -141,7 +130,7 @@ test('convertTask: writes a task tasks.mjs loads, and builds the environment whe
     assert.equal(task.cpus, 2);
     assert.equal(task.memoryMb, 16384);
     assert.equal(task.agentTimeoutSec, 6000);
-    assert.equal(task.verifierTimeoutSec, 3000);
+    assert.equal(task.verifierTimeoutSec, 2700);
     assert.equal(readFileSync(task.goldPatchFile, 'utf8'), `${PATCH}\n`);
     assert.equal(
       readFileSync(join(task.testsDir, 'test.sh'), 'utf8'),
@@ -163,20 +152,12 @@ test('convertTask: writes a task tasks.mjs loads, and builds the environment whe
       /docker build .*pull access denied/,
     );
     assert.throws(() => convertTask({ src, out, id: 'instance_acme__missing-1' }), /no task\.toml/);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('swe-rebench set: the 44 tasks of the records, and the post-hoc subsets within them', () => {
   const set = loadSet('swe-rebench');
   const records = fileURLToPath(new URL('../../../records/swe-rebench/results.jsonl', import.meta.url));
-  const inRecords = new Set(
-    readFileSync(records, 'utf8')
-      .trim()
-      .split('\n')
-      .map((l) => JSON.parse(l).task),
-  );
+  const inRecords = new Set(readJsonl(records, { strict: true }).map((l) => l.task));
   assert.equal(set.tasks.length, 44);
   assert.deepEqual([...set.tasks].sort(), [...inRecords].sort());
   for (const [name, n] of [

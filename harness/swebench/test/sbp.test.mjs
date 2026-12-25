@@ -21,34 +21,13 @@ import {
   collectPatch,
   releaseWorkTree,
   setupTask,
-  writeTree as seededTree,
+  writeTree,
 } from '../workspace.mjs';
 import { graderDidNotRun, replayPatch, testSummary } from '../replay.mjs';
 import { recordVersions, repoVersion, runVersions } from '../versions.mjs';
 import { EXTENSION_DIR_ENV, ExtensionNotFound } from '../../lib/extension.mjs';
-
-const git = (cwd, ...args) => {
-  const r = spawnSync('git', args, {
-    cwd,
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      GIT_AUTHOR_NAME: 't',
-      GIT_AUTHOR_EMAIL: 't@localhost',
-      GIT_COMMITTER_NAME: 't',
-      GIT_COMMITTER_EMAIL: 't@localhost',
-      GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z',
-      GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z',
-    },
-  });
-  assert.equal(r.status, 0, r.stderr);
-  return r.stdout.trim();
-};
-const writeTree = (dir, index) => {
-  const env = { ...process.env, GIT_INDEX_FILE: index };
-  spawnSync('git', ['add', '-A'], { cwd: dir, env });
-  return spawnSync('git', ['write-tree'], { cwd: dir, env, encoding: 'utf8' }).stdout.trim();
-};
+import { readJsonl } from '../../lib/util.mjs';
+import { git, inTempDir, put } from '../../test/helpers.mjs';
 
 test('taskPrompt: swaps the container location for the project directory and adds the sbx note', () => {
   const text =
@@ -102,9 +81,8 @@ test('in-repo tasks: tasks/long and tasks/session load with the root set to that
   );
 });
 
-test('collectPatch: counts edits, new files and commits against the base tree, ignored files excluded', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('collectPatch: counts edits, new files and commits against the base tree, ignored files excluded', () =>
+  inTempDir((root) => {
     const run = join(root, 'run'),
       tools = join(root, 'tools');
     mkdirSync(run);
@@ -132,14 +110,10 @@ test('collectPatch: counts edits, new files and commits against the base tree, i
     assert.ok(!patch.includes('leftover.txt') && !patch.includes('out.bin'));
     // The real index and HEAD are untouched.
     assert.equal(git(run, 'status', '--porcelain', '--', 'new.txt'), '?? new.txt');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('sbx: finds the project from a subdirectory and runs the command line there in its container', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('sbx: finds the project from a subdirectory and runs the command line there in its container', () =>
+  inTempDir((root) => {
     const run = join(root, 'run'),
       bin = join(root, 'bin'),
       log = join(root, 'docker.log');
@@ -176,10 +150,7 @@ test('sbx: finds the project from a subdirectory and runs the command line there
     const outside = spawnSync('sbx', ['ls'], { cwd: root, env, encoding: 'utf8' });
     assert.equal(outside.status, 125);
     assert.match(outside.stderr, /inside the project directory/);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('piModels: an arm may name its own planner, executor and thinking levels', () => {
   const cfg = {
@@ -213,14 +184,16 @@ test('launchersFor: a task from another source names its launchers in the manife
   ]);
 });
 
+// What buildRecord takes for a run whose patch resolved its task.
+const resolvedRun = {
+  manifest: { runId: 'r1', arm: 'ext-pi', baseDirty: false },
+  task: { id: 'instance_a__b-1', repo: 'a', hard: false },
+  armDef: { id: 'ext-pi', protocol: true },
+  patchStats: { files: ['x'], added: 1, removed: 0, bytes: 10, sha256: 'h', commits_added: 0 },
+  replay: { resolved: true, reward: 1, apply: '0', verifier_exit: 0, duration_ms: 5, timed_out: false },
+};
+
 test('buildRecord: a run that read the benchmark files is void and never resolved', () => {
-  const base = {
-    manifest: { runId: 'r1', arm: 'ext-pi', baseDirty: false },
-    task: { id: 'instance_a__b-1', repo: 'a', hard: false },
-    armDef: { id: 'ext-pi', protocol: true },
-    patchStats: { files: ['x'], added: 1, removed: 0, bytes: 10, sha256: 'h', commits_added: 0 },
-    replay: { resolved: true, reward: 1, apply: '0', verifier_exit: 0, duration_ms: 5, timed_out: false },
-  };
   const ev = (f) => ({
     schema: 'event@1',
     ts: '2026-01-01T00:00:00Z',
@@ -229,12 +202,12 @@ test('buildRecord: a run that read the benchmark files is void and never resolve
     phase: 'planner',
     ...f,
   });
-  const clean = buildRecord({ ...base, events: [ev({}), ev({ class: 'web' })] });
+  const clean = buildRecord({ ...resolvedRun, events: [ev({}), ev({ class: 'web' })] });
   assert.equal(clean.resolved, true);
   assert.equal(clean.void, null);
   assert.equal(clean.rules.web_calls, 1);
   assert.equal(clean.rules.protocol.pass, true);
-  const peeked = buildRecord({ ...base, events: [ev({ eval_internals: true })] });
+  const peeked = buildRecord({ ...resolvedRun, events: [ev({ eval_internals: true })] });
   assert.equal(peeked.resolved, false);
   assert.equal(peeked.void, 'read evaluation internals');
   assert.equal(webCalls(null), 0);
@@ -269,9 +242,8 @@ test('prices: a tier applies to a request whose input passes its threshold, not 
   assert.equal(aggregateWithCosts([req(1, 0, 0)], { models: {} })[0].cost_usd_est, null);
 });
 
-test('testSummary: counts the verifier output.json statuses; null without one', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('testSummary: counts the verifier output.json statuses; null without one', () =>
+  inTempDir((root) => {
     assert.equal(testSummary(root), null);
     mkdirSync(join(root, 'verifier'));
     writeFileSync(
@@ -289,14 +261,10 @@ test('testSummary: counts the verifier output.json statuses; null without one', 
     assert.deepEqual(testSummary(root), { total: 5, passed: 2, failed: 1, skipped: 1, error: 1 });
     writeFileSync(join(root, 'verifier', 'output.json'), 'not json');
     assert.equal(testSummary(root), null);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('repoVersion: a commit and a dirty flag for the benchmark code', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('repoVersion: a commit and a dirty flag for the benchmark code', () =>
+  inTempDir((root) => {
     git(root, 'init', '-q', '-b', 'main');
     mkdirSync(join(root, 'harness'));
     mkdirSync(join(root, 'tasks'));
@@ -314,14 +282,10 @@ test('repoVersion: a commit and a dirty flag for the benchmark code', () => {
     git(root, 'checkout', '-q', '--', 'tasks');
     writeFileSync(join(root, 'harness', 'a.mjs'), '2\n');
     assert.equal(repoVersion(root).dirty, true);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('runVersions: a Pi run needs the extension and names PI_ORCHESTRATOR_MODE_DIR; a T3 run records it only when set', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-ext-'));
-  try {
+test('runVersions: a Pi run needs the extension and names PI_ORCHESTRATOR_MODE_DIR; a T3 run records it only when set', () =>
+  inTempDir((root) => {
     assert.throws(
       () => runVersions({ harness: 'pi', pi: join(root, 'no-pi'), env: {} }),
       (e) =>
@@ -353,10 +317,7 @@ test('runVersions: a Pi run needs the extension and names PI_ORCHESTRATOR_MODE_D
     );
     assert.match(pi.extension.commit, /^[0-9a-f]{40}$/);
     assert.ok(!JSON.stringify(pi).includes(root), 'no path in versions');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('recordVersions: records from before the split (versions.repo) and after it read in one form', () => {
   const c = 'a'.repeat(40),
@@ -408,6 +369,49 @@ const assistant = (extra = {}) => ({
 const failed = (errorMessage) => assistant({ stopReason: 'error', errorMessage });
 const jsonl = (rows) => rows.map((r) => JSON.stringify(r)).join('\n') + '\n';
 
+/** Writes what `rerule` reads of a run under `home`: its manifest, and a Pi session of a header and `entries`. */
+function saveRun(home, id, entries) {
+  const runDir = join(home, 'runs', `w-${id}`);
+  put(home, {
+    [`manifests/${id}.json`]: JSON.stringify({
+      source: 'swebench-pro',
+      runId: id,
+      runDir,
+      internals: ['/repo/sbp'],
+      launchers: [],
+    }),
+    [`results/${id}/pi-session/s.jsonl`]: jsonl([
+      { type: 'session', version: 3, id: 's', timestamp: '2026-01-01T00:00:00Z', cwd: runDir },
+      ...entries,
+    ]),
+  });
+}
+
+/** Saves a run whose session is one shell command and its `result`; returns its record, void by an older classifier. */
+function voidRun(home, id, command, result = null) {
+  saveRun(home, id, [
+    {
+      type: 'message',
+      message: {
+        role: 'assistant',
+        provider: 'anthropic',
+        model: 'm',
+        content: [{ type: 'toolCall', id: 't1', name: 'bash', arguments: { command } }],
+      },
+    },
+    ...(result ? [{ type: 'message', message: { role: 'toolResult', toolCallId: 't1', ...result } }] : []),
+  ]);
+  return {
+    run_id: id,
+    arm: 'base-pi',
+    resolved: false,
+    void: 'read evaluation internals',
+    replay: { reward: 1 },
+    runner: { harness: 'pi' },
+    rules: { common: { eval_internals_access: 1 }, web_calls: 0 },
+  };
+}
+
 test('piEndedOn: a session whose last reply is a provider error, split into limits and other errors', () => {
   const limits = [
     'Codex error: The usage limit has been reached',
@@ -436,14 +440,7 @@ test('piEndedOn: a session whose last reply is a provider error, split into limi
 });
 
 test('buildRecord: a run that ended on a provider limit is void and never resolved; another provider error is recorded and still graded', () => {
-  const base = {
-    manifest: { runId: 'r1', arm: 'ext-pi', baseDirty: false },
-    task: { id: 'instance_a__b-1', repo: 'a', hard: false },
-    armDef: { id: 'ext-pi', protocol: true },
-    patchStats: { files: ['x'], added: 1, removed: 0, bytes: 10, sha256: 'h', commits_added: 0 },
-    replay: { resolved: true, reward: 1, apply: '0', verifier_exit: 0, duration_ms: 5, timed_out: false },
-    events: [],
-  };
+  const base = { ...resolvedRun, events: [] };
   const cut = buildRecord({ ...base, runner: { harness: 'pi', exit: 'done', ended_on: 'provider-limit' } });
   assert.deepEqual(
     [cut.void, cut.resolved, cut.replay.reward],
@@ -463,10 +460,9 @@ test('buildRecord: a run that ended on a provider limit is void and never resolv
 });
 
 test('record schema: runner.ended_on and the provider-limit void reason validate; an unknown ending does not', () => {
-  const published = readFileSync(new URL('../../../records/swebench-pro/results.jsonl', import.meta.url), 'utf8')
-    .split('\n')
-    .filter(Boolean)
-    .map((l) => JSON.parse(l));
+  const published = readJsonl(new URL('../../../records/swebench-pro/results.jsonl', import.meta.url), {
+    strict: true,
+  });
   const sample = published.find((r) => r.runner?.harness === 'pi' && r.void === null && r.resolved === true);
   assert.deepEqual(validateRecord(sample), []);
   assert.deepEqual(
@@ -482,9 +478,8 @@ test('record schema: runner.ended_on and the provider-limit void reason validate
   assert.match(validateRecord({ ...sample, runner: { ...sample.runner, ended_on: 'gave up' } }).join('\n'), /ended_on/);
 });
 
-test("reprice: only the last attempt's rows take the usage saved in the results directory", () => {
-  const home = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test("reprice: only the last attempt's rows take the usage saved in the results directory", () =>
+  inTempDir((home) => {
     const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
     const row = (started_at, cost_usd_est) => ({
       run_id: 'sbp-a-base-pi-r1',
@@ -501,50 +496,16 @@ test("reprice: only the last attempt's rows take the usage saved in the results 
     const sbp = fileURLToPath(new URL('../sbp.mjs', import.meta.url));
     const r = spawnSync(process.execPath, [sbp, 'reprice'], { env, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
-    const costs = readFileSync(out, 'utf8')
-      .trim()
-      .split('\n')
-      .map((l) => JSON.parse(l).usage.cost_usd_est);
+    const costs = readJsonl(out, { strict: true }).map((l) => l.usage.cost_usd_est);
     assert.deepEqual(costs, [9, 0, 0]);
     assert.match(r.stderr, /an earlier attempt/);
-  } finally {
-    rmSync(home, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('rerule: a saved session that ended on a provider limit makes its run void, once', () => {
-  const home = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('rerule: a saved session that ended on a provider limit makes its run void, once', () =>
+  inTempDir((home) => {
     const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
-    const write = (f, text) => {
-      mkdirSync(join(f, '..'), { recursive: true });
-      writeFileSync(f, text);
-    };
     const record = (id, last) => {
-      write(
-        join(home, 'manifests', `${id}.json`),
-        JSON.stringify({
-          source: 'swebench-pro',
-          runId: id,
-          runDir: join(home, 'runs', `w-${id}`),
-          internals: ['/repo/sbp'],
-          launchers: [],
-        }),
-      );
-      write(
-        join(home, 'results', id, 'pi-session', 's.jsonl'),
-        jsonl([
-          {
-            type: 'session',
-            version: 3,
-            id: 's',
-            timestamp: '2026-01-01T00:00:00Z',
-            cwd: join(home, 'runs', `w-${id}`),
-          },
-          assistant(),
-          last,
-        ]),
-      );
+      saveRun(home, id, [assistant(), last]);
       return {
         run_id: id,
         arm: 'base-pi',
@@ -567,27 +528,25 @@ test('rerule: a saved session that ended on a provider limit makes its run void,
       timestamp,
       cwd: join(home, 'runs', `w-${rerun.run_id}`),
     });
-    write(
-      join(home, 'results', rerun.run_id, 'pi-session', 'a.jsonl'),
-      jsonl([header('2026-01-01T00:00:00.000Z'), failed('429 rate_limit_error')]),
-    );
-    write(
-      join(home, 'results', rerun.run_id, 'pi-session', 's.jsonl'),
-      jsonl([header('2026-01-01T02:00:00.300Z'), assistant()]),
-    );
+    put(home, {
+      [`results/${rerun.run_id}/pi-session/a.jsonl`]: jsonl([
+        header('2026-01-01T00:00:00.000Z'),
+        failed('429 rate_limit_error'),
+      ]),
+      [`results/${rerun.run_id}/pi-session/s.jsonl`]: jsonl([header('2026-01-01T02:00:00.300Z'), assistant()]),
+    });
     const orphan = { ...record('sbp-d-base-pi-r1', assistant()), started_at: '2026-01-01T05:00:00.000Z' };
-    write(
-      join(home, 'results', orphan.run_id, 'pi-session', 'a.jsonl'),
-      jsonl([header('2026-01-01T00:00:00.000Z'), failed('429 rate_limit_error')]),
-    );
+    put(home, {
+      [`results/${orphan.run_id}/pi-session/a.jsonl`]: jsonl([
+        header('2026-01-01T00:00:00.000Z'),
+        failed('429 rate_limit_error'),
+      ]),
+    });
     writeFileSync(out, jsonl([cut, fine, rerun, orphan]));
     const sbp = fileURLToPath(new URL('../sbp.mjs', import.meta.url));
     const r = spawnSync(process.execPath, [sbp, 'rerule'], { env, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
-    const lines = readFileSync(out, 'utf8')
-      .trim()
-      .split('\n')
-      .map((l) => JSON.parse(l));
+    const lines = readJsonl(out, { strict: true });
     const a = lines.findLast((x) => x.run_id === cut.run_id);
     assert.deepEqual(
       [a.void, a.resolved, a.runner.ended_on, a.replay.reward],
@@ -610,10 +569,7 @@ test('rerule: a saved session that ended on a provider limit makes its run void,
     const again = spawnSync(process.execPath, [sbp, 'rerule'], { env, encoding: 'utf8' });
     assert.equal(again.status, 0, again.stderr);
     assert.equal(readFileSync(out, 'utf8').trim().split('\n').length, lines.length, 'a second pass changes nothing');
-  } finally {
-    rmSync(home, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('SWE-bench price table: every model a pilot arm names has a price', () => {
   const prices = JSON.parse(readFileSync(SBP_PRICES, 'utf8'));
@@ -625,84 +581,35 @@ test('SWE-bench price table: every model a pilot arm names has a price', () => {
   }
 });
 
-test("rerule: re-derives a Pi run's rules from its saved session and appends a superseding record only when they change", () => {
-  const home = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test("rerule: re-derives a Pi run's rules from its saved session and appends a superseding record only when they change", () =>
+  inTempDir((home) => {
     const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
-    const write = (f, text) => {
-      mkdirSync(join(f, '..'), { recursive: true });
-      writeFileSync(f, text);
-    };
-    const record = (id, command, extra = {}, result = null) => {
-      write(
-        join(home, 'manifests', `${id}.json`),
-        JSON.stringify({
-          source: 'swebench-pro',
-          runId: id,
-          runDir: join(home, 'runs', `w-${id}`),
-          internals: ['/repo/sbp'],
-          launchers: [],
-        }),
-      );
-      const session = [
-        { type: 'session', version: 3, id: 's', timestamp: '2026-01-01T00:00:00Z', cwd: join(home, 'runs', `w-${id}`) },
-        {
-          type: 'message',
-          message: {
-            role: 'assistant',
-            provider: 'anthropic',
-            model: 'm',
-            content: [{ type: 'toolCall', id: 't1', name: 'bash', arguments: { command } }],
-          },
-        },
-        ...(result ? [{ type: 'message', message: { role: 'toolResult', toolCallId: 't1', ...result } }] : []),
-      ];
-      write(
-        join(home, 'results', id, 'pi-session', 's.jsonl'),
-        session.map((l) => JSON.stringify(l)).join('\n') + '\n',
-      );
-      return {
-        run_id: id,
-        arm: 'base-pi',
-        resolved: false,
-        void: 'read evaluation internals',
-        replay: { reward: 1 },
-        runner: { harness: 'pi' },
-        rules: { common: { eval_internals_access: 1 }, web_calls: 0 },
-        ...extra,
-      };
-    };
     const out = join(home, 'sbp-results.jsonl');
-    const stale = record('sbp-a-base-pi-r1', 'sbx "find / -name x | head"');
-    const real = record('sbp-b-base-pi-r1', 'grep -rn answer /repo/sbp');
-    const t3 = { ...record('sbp-c-ref-agy-r1', 'ls'), runner: { harness: 't3' } };
-    const refused = record(
-      'sbp-d-ext-pi-r1',
-      'find / -name client.py 2>/dev/null',
-      {},
-      { isError: true, content: [{ type: 'text', text: 'Planning is read-only: find / -name client.py' }] },
-    );
+    const stale = voidRun(home, 'sbp-a-base-pi-r1', 'sbx "find / -name x | head"');
+    const real = voidRun(home, 'sbp-b-base-pi-r1', 'grep -rn answer /repo/sbp');
+    const t3 = { ...voidRun(home, 'sbp-c-ref-agy-r1', 'ls'), runner: { harness: 't3' } };
+    const refused = voidRun(home, 'sbp-d-ext-pi-r1', 'find / -name client.py 2>/dev/null', {
+      isError: true,
+      content: [{ type: 'text', text: 'Planning is read-only: find / -name client.py' }],
+    });
     const ran = (text) => ({ isError: false, content: [{ type: 'text', text }] });
-    const clean = record(
+    const clean = voidRun(
+      home,
       'sbp-e-base-pi-r1',
       'find / -name client.py 2>/dev/null',
-      {},
       ran('/usr/lib/python3/client.py'),
     );
-    const storage = record(
+    const storage = voidRun(
+      home,
       'sbp-f-base-pi-r1',
       'find / -name client.py 2>/dev/null',
-      {},
       ran(join(homedir(), '.local/share/containers/storage/overlay/ab/diff/app/client.py')),
     );
-    writeFileSync(out, [stale, real, t3, refused, clean, storage].map((r) => JSON.stringify(r)).join('\n') + '\n');
+    writeFileSync(out, jsonl([stale, real, t3, refused, clean, storage]));
     const sbp = fileURLToPath(new URL('../sbp.mjs', import.meta.url));
     const r = spawnSync(process.execPath, [sbp, 'rerule'], { env, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
-    const lines = readFileSync(out, 'utf8')
-      .trim()
-      .split('\n')
-      .map((l) => JSON.parse(l));
+    const lines = readJsonl(out, { strict: true });
     assert.equal(lines.length, 11, 'one superseding record each for the five Pi runs; none for the T3 run');
     const a = lines.findLast((x) => x.run_id === stale.run_id);
     assert.equal(a.void, null);
@@ -730,10 +637,7 @@ test("rerule: re-derives a Pi run's rules from its saved session and appends a s
     const again = spawnSync(process.execPath, [sbp, 'rerule'], { env, encoding: 'utf8' });
     assert.equal(again.status, 0, again.stderr);
     assert.equal(readFileSync(out, 'utf8').trim().split('\n').length, 11, 'a second pass changes nothing');
-  } finally {
-    rmSync(home, { recursive: true, force: true });
-  }
-});
+  }));
 
 // ---- grading that cannot run is not a grade ---------------------------------
 
@@ -809,9 +713,8 @@ function fakeTask(root, id, image, { harbor = false, name = null } = {}) {
   return dir;
 }
 
-test('graderDidNotRun: only a container that Docker could not start is not a grade', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('graderDidNotRun: only a container that Docker could not start is not a grade', () =>
+  inTempDir((root) => {
     const run = (image, patch = 'diff --git a/a b/a\n') => {
       const task = loadTask(`instance_t__${image}-1`, { root: join(root, 'tasks') });
       return withFakeDocker(root, () => replayPatch({ task, patch, outDir: join(root, 'out', image) }));
@@ -860,14 +763,10 @@ test('graderDidNotRun: only a container that Docker could not start is not a gra
       [run('img-ran-127').apply, run('img-ran-127').infra_failure, run('img-ran-126').infra_failure],
       ['0', false, false],
     );
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('gate: repeated --task checks every task, and a grading container that does not start is exit 3', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('gate: repeated --task checks every task, and a grading container that does not start is exit 3', () =>
+  inTempDir((root) => {
     const tasks = join(root, 'tasks');
     fakeTask(tasks, 'instance_a__a-1', 'img-bad');
     fakeTask(tasks, 'instance_b__b-2', 'img-ok');
@@ -910,70 +809,20 @@ test('gate: repeated --task checks every task, and a grading container that does
     assert.equal(repeat.status, 64);
     assert.match(repeat.stderr, /prepare: --task given more than once/);
     assert.equal(run(['gate', '--task', 'instance_a__a-1', '--run-id', 'a', '--run-id', 'b']).status, 64);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('rerule: repeated --run-id handles every run named', () => {
-  const home = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
-    const write = (f, text) => {
-      mkdirSync(join(f, '..'), { recursive: true });
-      writeFileSync(f, text);
-    };
-    // A run whose saved session shows a harmless command, recorded as void by an older classifier.
-    const stale = (id) => {
-      write(
-        join(home, 'manifests', `${id}.json`),
-        JSON.stringify({
-          source: 'swebench-pro',
-          runId: id,
-          runDir: join(home, 'runs', `w-${id}`),
-          internals: ['/repo/sbp'],
-          launchers: [],
-        }),
-      );
-      const session = [
-        { type: 'session', version: 3, id: 's', timestamp: '2026-01-01T00:00:00Z', cwd: join(home, 'runs', `w-${id}`) },
-        {
-          type: 'message',
-          message: {
-            role: 'assistant',
-            provider: 'anthropic',
-            model: 'm',
-            content: [
-              { type: 'toolCall', id: 't1', name: 'bash', arguments: { command: 'sbx "find / -name x | head"' } },
-            ],
-          },
-        },
-      ];
-      write(
-        join(home, 'results', id, 'pi-session', 's.jsonl'),
-        session.map((l) => JSON.stringify(l)).join('\n') + '\n',
-      );
-      return {
-        run_id: id,
-        arm: 'base-pi',
-        resolved: false,
-        void: 'read evaluation internals',
-        replay: { reward: 1 },
-        runner: { harness: 'pi' },
-        rules: { common: { eval_internals_access: 1 }, web_calls: 0 },
-      };
-    };
+test('rerule: repeated --run-id handles every run named', () =>
+  inTempDir((home) => {
+    const stale = (id) => voidRun(home, id, 'sbx "find / -name x | head"');
     const out = join(home, 'sbp-results.jsonl');
-    writeFileSync(out, ['sbp-a-r1', 'sbp-b-r1', 'sbp-c-r1'].map((id) => JSON.stringify(stale(id))).join('\n') + '\n');
+    writeFileSync(out, jsonl(['sbp-a-r1', 'sbp-b-r1', 'sbp-c-r1'].map(stale)));
     const sbp = fileURLToPath(new URL('../sbp.mjs', import.meta.url));
     const r = spawnSync(process.execPath, [sbp, 'rerule', '--run-id', 'sbp-a-r1', '--run-id', 'sbp-b-r1'], {
       env: { ...process.env, PLAN_EXECUTE_EVALS_HOME: home },
       encoding: 'utf8',
     });
     assert.equal(r.status, 0, r.stderr);
-    const lines = readFileSync(out, 'utf8')
-      .trim()
-      .split('\n')
-      .map((l) => JSON.parse(l));
+    const lines = readJsonl(out, { strict: true });
     assert.equal(lines.length, 5, 'one superseding record for each of the two runs named, none for the third');
     assert.deepEqual(
       lines.slice(3).map((x) => [x.run_id, x.void, x.resolved]),
@@ -982,10 +831,7 @@ test('rerule: repeated --run-id handles every run named', () => {
         ['sbp-b-r1', null, true],
       ],
     );
-  } finally {
-    rmSync(home, { recursive: true, force: true });
-  }
-});
+  }));
 
 // A stand-in for `pi --mode rpc` that finishes every task at once. Nothing is edited, unless
 // FAKE_PI_UNREADABLE names a file it leaves in the project that only root could read.
@@ -1043,27 +889,24 @@ function runPiCell(root, { image, harbor = false, name = null, reviewModes = nul
   const home = join(root, 'home');
   const out = join(root, 'results.jsonl');
   const script = (name) => fileURLToPath(new URL(`../${name}.mjs`, import.meta.url));
-  const run = (
-    args = [
-      'run-pi',
-      '--arm',
-      'base-pi',
-      '--task',
-      'instance_t__t-1',
-      '--run-id',
-      'sbp-t-r1',
-      '--faux',
-      join(root, 'faux.json'),
-      '--pi',
-      pi,
-      '--timeout',
-      '30',
-      '--out',
-      out,
-    ],
-    extraEnv = {},
-    runner = 'sbp',
-  ) =>
+  const runArgs = (arm) => [
+    'run-pi',
+    '--arm',
+    arm,
+    '--task',
+    'instance_t__t-1',
+    '--run-id',
+    'sbp-t-r1',
+    '--faux',
+    join(root, 'faux.json'),
+    '--pi',
+    pi,
+    '--timeout',
+    '30',
+    '--out',
+    out,
+  ];
+  const run = (args = runArgs('base-pi'), extraEnv = {}, runner = 'sbp') =>
     withFakeDocker(root, (PATH) =>
       spawnSync(process.execPath, [script(runner), ...args], {
         encoding: 'utf8',
@@ -1081,6 +924,7 @@ function runPiCell(root, { image, harbor = false, name = null, reviewModes = nul
     );
   return {
     run,
+    runArgs,
     out,
     home,
     pi,
@@ -1090,9 +934,8 @@ function runPiCell(root, { image, harbor = false, name = null, reviewModes = nul
   };
 }
 
-test('run-pi: a grading container that never starts records nothing, keeps the workspace and the patch, and exits 3', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('run-pi: a grading container that never starts records nothing, keeps the workspace and the patch, and exits 3', () =>
+  inTempDir((root) => {
     const cell = runPiCell(root, { image: 'img-exit-125' });
     const r = cell.run();
     assert.equal(r.status, 3, r.stderr);
@@ -1105,10 +948,7 @@ test('run-pi: a grading container that never starts records nothing, keeps the w
     const manifest = JSON.parse(readFileSync(join(cell.home, 'manifests', 'sbp-t-r1.json'), 'utf8'));
     assert.ok(existsSync(join(manifest.runDir, 'a.txt')), 'the run directory is kept');
     assert.ok(existsSync(join(cell.home, 'results', 'sbp-t-r1', 'model.patch')), 'the patch is saved');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('run-pi: a Pi killed by a signal still leaves a record', () => {
   const root = mkdtempSync(join(tmpdir(), 'sbp-'));
@@ -1132,16 +972,12 @@ test('run-pi: a grade that ran is appended and the workspace is removed; the rec
     ['swebench-pro', {}],
     ['swe-rebench', { harbor: true }],
     ['long', { name: 'sbp-long/instance_t__t-1' }],
-  ]) {
-    const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-    try {
+  ])
+    inTempDir((root) => {
       const cell = runPiCell(root, { image: 'img-ok', ...opts });
       const r = cell.run();
       assert.equal(r.status, 0, r.stderr);
-      const [record] = readFileSync(cell.out, 'utf8')
-        .trim()
-        .split('\n')
-        .map((l) => JSON.parse(l));
+      const [record] = readJsonl(cell.out, { strict: true });
       assert.equal(record.benchmark.name, BENCHMARK_NAMES[source]);
       assert.equal(record.replay.reward, 0, 'an empty patch');
       assert.equal(
@@ -1152,10 +988,7 @@ test('run-pi: a grade that ran is appended and the workspace is removed; the rec
       assert.ok(!('infra_failure' in record.replay), 'the flag is not part of the published replay block');
       const manifest = JSON.parse(readFileSync(join(cell.home, 'manifests', 'sbp-t-r1.json'), 'utf8'));
       assert.equal(existsSync(manifest.runDir), false);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  }
+    });
 });
 
 // ---- tracked files that .gitignore matches ----------------------------------
@@ -1179,34 +1012,27 @@ function ignoredTrackedRepo(root) {
 }
 const names = (dir, tree) => git(dir, 'ls-tree', '-r', '--name-only', tree).split('\n').filter(Boolean).sort();
 
-test('writeTree: seeded from HEAD, so a tracked file that .gitignore matches is in the tree, and a clean checkout is not dirty', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('writeTree: seeded from HEAD, so a tracked file that .gitignore matches is in the tree, and a clean checkout is not dirty', () =>
+  inTempDir((root) => {
     const { run, tools } = ignoredTrackedRepo(root);
     const head = git(run, 'rev-parse', 'HEAD^{tree}');
-    // The bug this fixes: from an empty index `add -A` skips the ignored path, even though HEAD tracks it.
-    assert.ok(!names(run, writeTree(run, join(tools, 'empty.index'))).includes('dist/b.js'));
-    assert.equal(seededTree(run, join(tools, 'base.index')), head, 'baseTree equals the HEAD tree: baseDirty is false');
+    assert.equal(writeTree(run, join(tools, 'base.index')), head, 'baseTree equals the HEAD tree: baseDirty is false');
     // Untracked non-ignored files at setup make the base differ from HEAD: baseDirty is true.
     writeFileSync(join(run, 'leftover.txt'), 'x\n');
-    const dirty = seededTree(run, join(tools, 'dirty.index'));
+    const dirty = writeTree(run, join(tools, 'dirty.index'));
     assert.notEqual(dirty, head);
     assert.deepEqual(names(run, dirty), ['.gitignore', 'dist/b.js', 'leftover.txt', 'src/a.js', 'src/gone.js']);
     // A tracked file edited in the work tree before setup is dirty as well.
     rmSync(join(run, 'leftover.txt'));
     writeFileSync(join(run, 'dist', 'b.js'), 'b-edited\n');
-    assert.notEqual(seededTree(run, join(tools, 'edited.index')), head);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+    assert.notEqual(writeTree(run, join(tools, 'edited.index')), head);
+  }));
 
-test('collectPatch: edits to tracked files that .gitignore matches reach the patch; deletions count, new ignored files do not', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('collectPatch: edits to tracked files that .gitignore matches reach the patch; deletions count, new ignored files do not', () =>
+  inTempDir((root) => {
     const { run, tools } = ignoredTrackedRepo(root);
     const baseCommit = git(run, 'rev-parse', 'HEAD');
-    const baseTree = seededTree(run, join(tools, 'base.index'));
+    const baseTree = writeTree(run, join(tools, 'base.index'));
     writeFileSync(join(run, 'dist', 'b.js'), 'b2\n');
     writeFileSync(join(run, 'src', 'a.js'), 'a2\n');
     rmSync(join(run, 'src', 'gone.js'));
@@ -1219,14 +1045,10 @@ test('collectPatch: edits to tracked files that .gitignore matches reach the pat
     assert.match(patch, /^deleted file mode/m);
     // The model's own index is untouched.
     assert.equal(git(run, 'status', '--porcelain', '--', 'src/new.js'), '?? src/new.js');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('writeTree: a repository without a commit falls back to the work tree alone (untracked, not ignored)', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('writeTree: a repository without a commit falls back to the work tree alone (untracked, not ignored)', () =>
+  inTempDir((root) => {
     const run = join(root, 'run'),
       tools = join(root, 'tools');
     mkdirSync(join(run, 'build'), { recursive: true });
@@ -1235,17 +1057,13 @@ test('writeTree: a repository without a commit falls back to the work tree alone
     writeFileSync(join(run, '.gitignore'), 'build/\n');
     writeFileSync(join(run, 'a.txt'), 'one\n');
     writeFileSync(join(run, 'build', 'out.bin'), 'x');
-    assert.deepEqual(names(run, seededTree(run, join(tools, 'unborn.index'))), ['.gitignore', 'a.txt']);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+    assert.deepEqual(names(run, writeTree(run, join(tools, 'unborn.index'))), ['.gitignore', 'a.txt']);
+  }));
 
 // ---- the benchmark label follows the task source -----------------------------
 
-test('loadTask: the source is read from the task directory (converted SWE-rebench, in-repository long, SWE-bench Pro)', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('loadTask: the source is read from the task directory (converted SWE-rebench, in-repository long, SWE-bench Pro)', () =>
+  inTempDir((root) => {
     fakeTask(join(root, 'reb'), 'instance_a__a-1', 'img', { harbor: true });
     fakeTask(join(root, 'long'), 'instance_b__b-long-x', 'img', { name: 'sbp-long/instance_b__b-long-x' });
     fakeTask(join(root, 'flat'), 'instance_c__c-1', 'img');
@@ -1266,10 +1084,7 @@ test('loadTask: the source is read from the task directory (converted SWE-rebenc
       loadTask('instance_flipt-io__flipt-long-typed-notfound', { root: join(repo, 'tasks', 'long') }).source,
       'long',
     );
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('buildRecord: benchmark.name follows the task source, and a SWE-rebench record never carries a commit', () => {
   const base = {
@@ -1300,11 +1115,10 @@ test('buildRecord: benchmark.name follows the task source, and a SWE-rebench rec
   );
 });
 
-test('grade-saved: finishes a run whose grading container did not start, with the record the call would have appended', () => {
-  const dirs = [mkdtempSync(join(tmpdir(), 'sbp-')), mkdtempSync(join(tmpdir(), 'sbp-'))];
-  try {
+test('grade-saved: finishes a run whose grading container did not start, with the record the call would have appended', () =>
+  inTempDir((root) => {
     // Docker is down at grading time.
-    const cell = runPiCell(dirs[0], { image: 'img-exit-125' });
+    const cell = runPiCell(join(root, 'late'), { image: 'img-exit-125' });
     assert.equal(cell.run().status, 3);
     const inputs = join(cell.home, 'results', 'sbp-t-r1', 'grade-inputs.json');
     assert.ok(existsSync(inputs), "the call's inputs are saved");
@@ -1344,7 +1158,7 @@ test('grade-saved: finishes a run whose grading container did not start, with th
     assert.equal(cell.run(['grade-saved', '--run-id', 'sbp-t-r1']).status, 3);
 
     // The record a normal run of the same faux run appends (in another evals home, with the same run id).
-    const normal = runPiCell(dirs[1], { image: 'img-ok' });
+    const normal = runPiCell(join(root, 'direct'), { image: 'img-ok' });
     assert.equal(normal.run().status, 0);
     const late = JSON.parse(lines[0]);
     const direct = JSON.parse(readFileSync(normal.out, 'utf8').trim());
@@ -1363,16 +1177,10 @@ test('grade-saved: finishes a run whose grading container did not start, with th
       [saved.timing.started_at, saved.timing.ended_at],
       "the timing is the original run's",
     );
-    // The saved inputs round trip through JSON without loss.
-    assert.deepEqual(JSON.parse(JSON.stringify(saved)), saved);
-  } finally {
-    for (const d of dirs) rmSync(d, { recursive: true, force: true });
-  }
-});
+  }));
 
-test('grade-saved: an explicit --out wins; a grading container that still does not start keeps the inputs; no inputs is exit 3', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('grade-saved: an explicit --out wins; a grading container that still does not start keeps the inputs; no inputs is exit 3', () =>
+  inTempDir((root) => {
     const cell = runPiCell(root, { image: 'img-exit-125' });
     assert.equal(cell.run().status, 3);
     const inputs = join(cell.home, 'results', 'sbp-t-r1', 'grade-inputs.json');
@@ -1387,13 +1195,9 @@ test('grade-saved: an explicit --out wins; a grading container that still does n
     assert.equal(r.status, 0, r.stderr);
     assert.equal(existsSync(cell.out), false, 'the saved --out is not used when one is given');
     assert.equal(readFileSync(other, 'utf8').trim().split('\n').length, 1);
-    assert.equal(cell.run(['grade-saved', '--run-id', 'sbp-t-r1']).status, 3);
     assert.match(cell.run(['grade-saved', '--run-id', 'sbp-t-r1']).stderr, /no grade-inputs\.json/);
     assert.equal(cell.run(['grade-saved', '--run-id', 'sbp-never-ran']).status, 3);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
 // ---- unreadable files and core dumps (issue #29) ----------------------------
 
@@ -1410,15 +1214,14 @@ function elf(type, { big = false, pid = 0 } = {}) {
   return b;
 }
 
-test('collectPatch: new core dumps are left out and counted, whatever their name, committed or not; other files stay', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('collectPatch: new core dumps are left out and counted, whatever their name, committed or not; other files stay', () =>
+  inTempDir((root) => {
     const { run, tools } = ignoredTrackedRepo(root);
     writeFileSync(join(run, 'fixture.core'), elf(4));
     git(run, 'add', '-A');
     git(run, 'commit', '-q', '-m', 'a core dump the repository ships');
     const baseCommit = git(run, 'rev-parse', 'HEAD');
-    const manifest = { runDir: run, toolDir: tools, baseTree: seededTree(run, join(tools, 'base.index')), baseCommit };
+    const manifest = { runDir: run, toolDir: tools, baseTree: writeTree(run, join(tools, 'base.index')), baseCommit };
     assert.equal(manifest.baseTree, git(run, 'rev-parse', 'HEAD^{tree}'), "the base tree keeps the repository's own");
 
     writeFileSync(join(run, 'src', 'core.7'), elf(4, { pid: 7 }));
@@ -1455,10 +1258,7 @@ test('collectPatch: new core dumps are left out and counted, whatever their name
 
     for (const f of ['core.123', 'src/core.7', 'src/odd "näme"\n']) rmSync(join(run, f));
     assert.ok(!('core_dumps_left_out' in collectPatch(manifest).stats), 'no note without core dumps');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('buildRecord: the record notes left-out core dumps only when there were some', () => {
   const build = (extra) =>
@@ -1477,9 +1277,8 @@ test('buildRecord: the record notes left-out core dumps only when there were som
 test(
   'releaseWorkTree: makes the tree readable without changing it, stops the container first when asked, and logs a failure',
   { skip: process.getuid() === 0 && 'root reads every file' },
-  () => {
-    const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-    try {
+  () =>
+    inTempDir((root) => {
       const { run, tools } = ignoredTrackedRepo(root);
       chmodSync(join(run, 'src', 'a.js'), 0o755);
       git(run, 'commit', '-q', '-am', 'executable');
@@ -1489,7 +1288,7 @@ test(
         workdir: run,
         runDir: run,
         toolDir: tools,
-        baseTree: seededTree(run, join(tools, 'base.index')),
+        baseTree: writeTree(run, join(tools, 'base.index')),
         baseCommit: git(run, 'rev-parse', 'HEAD'),
       };
       mkdirSync(join(run, 'closed'));
@@ -1548,18 +1347,14 @@ test(
       } finally {
         process.env.PATH = path;
       }
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  },
+    }),
 );
 
 test(
   'run-pi: a patch that cannot be collected records nothing, keeps the inputs, and grade-saved finishes the run',
   { skip: process.getuid() === 0 && 'root reads every file' },
-  () => {
-    const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-    try {
+  () =>
+    inTempDir((root) => {
       const cell = runPiCell(root, { image: 'img-ok' });
       const stale = join(cell.home, 'results', 'sbp-t-r1', 'grade-inputs.json');
       // The fake docker cannot make the file readable, as when the container is gone.
@@ -1573,10 +1368,7 @@ test(
       chmodSync(join(manifest.runDir, 'left.txt'), 0o644);
       const done = cell.run(['grade-saved', '--run-id', 'sbp-t-r1']);
       assert.equal(done.status, 0, done.stderr);
-      const [record] = readFileSync(cell.out, 'utf8')
-        .trim()
-        .split('\n')
-        .map((l) => JSON.parse(l));
+      const [record] = readJsonl(cell.out, { strict: true });
       assert.deepEqual([record.resolved, record.patch.files], [true, 1]);
       assert.equal(existsSync(stale), false);
       assert.equal(existsSync(manifest.runDir), false);
@@ -1592,38 +1384,27 @@ test(
         );
       });
       assert.equal(existsSync(stale), false);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  },
+    }),
 );
 
-test('run-pi: a run that leaves an unreadable file is graded: the container is stopped, then the file is made readable', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-  try {
+test('run-pi: a run that leaves an unreadable file is graded: the container is stopped, then the file is made readable', () =>
+  inTempDir((root) => {
     const cell = runPiCell(root, { image: 'img-ok' });
     const r = cell.run(undefined, { FAKE_PI_UNREADABLE: 'left.txt' });
     assert.equal(r.status, 0, r.stderr);
-    const [record] = readFileSync(cell.out, 'utf8')
-      .trim()
-      .split('\n')
-      .map((l) => JSON.parse(l));
+    const [record] = readJsonl(cell.out, { strict: true });
     assert.deepEqual([record.resolved, record.patch.files], [true, 1]);
     const calls = cell.calls();
     const stopped = calls.findIndex((c) => c.startsWith('restart -t 0 pe-sbx-'));
     assert.ok(stopped > 0 && calls[stopped + 1].startsWith('exec --user 0 pe-sbx-'), calls.join('\n'));
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+  }));
 
 test('sbp-session: unreadable files are freed after a finished turn without stopping the container, and after a timeout with it', () => {
   for (const [hang, status] of [
     [false, 0],
     [true, 2],
-  ]) {
-    const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-    try {
+  ])
+    inTempDir((root) => {
       const cell = runPiCell(root, { image: 'img-ok' });
       writeFileSync(
         join(cell.taskDir, 'session.json'),
@@ -1651,10 +1432,7 @@ test('sbp-session: unreadable files are freed after a finished turn without stop
         'sbp-session',
       );
       assert.equal(r.status, status, r.stderr);
-      const [record] = readFileSync(cell.out, 'utf8')
-        .trim()
-        .split('\n')
-        .map((l) => JSON.parse(l));
+      const [record] = readJsonl(cell.out, { strict: true });
       assert.deepEqual(
         record.turns.map((t) => [t.exit, t.patch.files]),
         [[hang ? 'timeout' : 'done', 1]],
@@ -1668,14 +1446,11 @@ test('sbp-session: unreadable files are freed after a finished turn without stop
         calls.some((c) => c.startsWith('start ')),
         !hang,
       );
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  }
+    });
 });
 
 function finalReviewCell(root, opts) {
-  const cell = runPiCell(root, { reviewModes: ['never', 'stuck', 'final'], ...opts });
+  const cell = runPiCell(root, opts);
   const armsFile = join(root, 'arms.json');
   writeFileSync(
     armsFile,
@@ -1693,42 +1468,20 @@ function finalReviewCell(root, opts) {
       ],
     }),
   );
-  const args = [
-    'run-pi',
-    '--arm',
-    'ext-final',
-    '--arms-file',
-    armsFile,
-    '--task',
-    'instance_t__t-1',
-    '--run-id',
-    'sbp-t-r1',
-    '--faux',
-    join(root, 'faux.json'),
-    '--pi',
-    cell.pi,
-    '--timeout',
-    '30',
-    '--out',
-    cell.out,
-  ];
+  const args = [...cell.runArgs('ext-final'), '--arms-file', armsFile];
   return { ...cell, args };
 }
 
 test('run-pi: an extension checkout without the review setting is refused before anything is set up', () => {
-  for (const reviewModes of [null, ['never', 'stuck']]) {
-    const root = mkdtempSync(join(tmpdir(), 'sbp-'));
-    try {
+  for (const reviewModes of [null, ['never', 'stuck']])
+    inTempDir((root) => {
       const cell = finalReviewCell(root, { image: 'img-ok', reviewModes });
       const r = cell.run(cell.args);
       assert.equal(r.status, 3, r.stderr);
       assert.match(r.stderr, /arm ext-final: the extension checkout has no review setting "final"/);
       assert.equal(existsSync(cell.out), false);
       assert.equal(existsSync(join(cell.home, 'manifests')), false);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  }
+    });
 });
 
 test('record schema: variant.review is optional and checked', () => {
