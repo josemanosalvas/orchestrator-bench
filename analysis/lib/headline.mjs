@@ -2,7 +2,7 @@
 // models working by itself. analysis/README.md ("The average pair") states the definitions in words.
 import { configurationSlug } from './configurations.mjs';
 import { isHeadline, SMALL_TASKS } from './model.mjs';
-import { mean, round, stratifiedBootstrap } from './stats.mjs';
+import { round, stratifiedBootstrap } from './stats.mjs';
 
 export const HEADLINE_LABEL = 'headline/better-model';
 
@@ -11,6 +11,19 @@ export const headlineComparisons = (model) =>
   model.suites
     .flatMap((s) => s.comparisons)
     .filter((c) => isHeadline(c) && c.better_model === true && c.common_tasks >= SMALL_TASKS);
+
+/** The mean of one field over the rows that have it. */
+function meanOf(rows, field) {
+  let total = 0,
+    n = 0;
+  for (const row of rows) {
+    const v = row[field];
+    if (v == null) continue;
+    total += v;
+    n++;
+  }
+  return n ? total / n : null;
+}
 
 /**
  * The average over pairs, each with equal weight: the mean difference in the resolved share and the geometric mean of the
@@ -41,9 +54,8 @@ export function headline(model) {
       logRatio = 0;
     for (const { at, tasks, weight } of sides) {
       const xs = samples[at].map((t) => tasks.get(t));
-      const over = (f) => mean(xs.map(f).filter((v) => v != null));
-      diff += weight * (over((t) => t.pair) - over((t) => t.baseline));
-      logRatio += weight * Math.log(over((t) => t.pair_cost) / over((t) => t.baseline_cost));
+      diff += weight * (meanOf(xs, 'pair') - meanOf(xs, 'baseline'));
+      logRatio += weight * Math.log(meanOf(xs, 'pair_cost') / meanOf(xs, 'baseline_cost'));
     }
     return [diff, Math.exp(logRatio)];
   };
