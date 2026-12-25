@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The [quadrant](site/index.html#suite=swe-rebench-varying14) of the 14 varying tasks shows Antigravity's Orchestrator (Neon) against Gemini 4 Neon alone. The match is our choice, because Antigravity logs the orchestrator under a name of its own. No ranking changes.
 - SWE-rebench ranks eleven configurations, up from seven. The [1,100 runs of issue #30](docs/reports/2026-12-25-opus-sonnet-5-6/README.md), made by leothiemard, add Opus 5.6 planning for Sonnet 5.6 at medium and high, and Sonnet 5.6 alone at both. Neither pair solved clearly more or fewer tasks than Opus 5.6 alone. The one with Sonnet at medium cost 16% less. The headline covers eight pairs, and their extra cost goes from 21% to 13%.
 - The publisher (1.11.0) reads those runs.
 - [Exploratory runs on 157 SWE-rebench tasks](docs/reports/2026-12-24-fable-opus-sonnet-157-tasks/README.md) by leothiemard, off the leaderboard: Opus 5.6 planning for Haiku 5.5 solved more than Opus 5.6 alone at a third less cost, in one trial. No published number changes.

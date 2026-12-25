@@ -22,14 +22,23 @@ Antigravity (through T3) · [`ref-agy-high`](../../../harness/swebench/arms.json
 
 ## Single-model comparisons
 
-### Against gemini-pro-orchestrator-neon high
+Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-No single-model configuration of gemini-pro-orchestrator-neon at high in antigravity ran in this suite.
+### Against gemini-4-neon high
 
-Excluded alternatives
+| 14 shared tasks | Pair | [Baseline](../20261224_antigravity_gemini-4-neon-high/README.md) | Difference [95%] |
+|---|---:|---:|---:|
+| Trials | 14 | 14 | — |
+| Resolved | 42.9% | 50.0% | −7.1 pts [-21.4, 0.0] |
+| Mean cost per task | $3.482 | $2.557 | +$0.925 [0.657, 1.225] |
 
-- 20261224_antigravity_gemini-4-neon-high (another model (gemini-4-neon) in the same scaffold)
-- 20261225_antigravity_gemini-4-neon-medium (another model (gemini-4-neon) in the same scaffold)
+No shared judged sets.
+
+- pair: executor inferred, not recorded (source in the entry's metadata.yaml)
+- pair: mode inferred, not recorded (source in the entry's metadata.yaml)
+- pair: price assumed for 14 of 14 runs
+- single: price assumed for 14 of 14 runs
+- baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself
 
 ### Against gemini-flash-worker-agy an unrecorded level
 

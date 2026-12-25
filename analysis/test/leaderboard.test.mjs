@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { configurationIdentity, configurationOf, loadDefinitions } from '../lib/configurations.mjs';
+import { BASELINE_MODEL, configurationIdentity, configurationOf, loadDefinitions } from '../lib/configurations.mjs';
 import { batchesOf, rankGroup, taskGroups } from '../lib/ranking.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
 import { loadJudging, perTask, scoresFor } from '../lib/judged.mjs';
@@ -61,7 +61,9 @@ test('a pair is compared with each of its models by itself, once where both are 
         }
         const b = s.entries.find((x) => x.id === c.baseline);
         assert.equal(b.configuration.mode, 'single');
-        assert.equal(b.configuration.planner.model, e.configuration[role].model, `${e.id} ${role}`);
+        const { model: own } = e.configuration[role];
+        assert.equal(b.configuration.planner.model, BASELINE_MODEL[own] ?? own, `${e.id} ${role}`);
+        assert.equal(c.chosen_for, own in BASELINE_MODEL ? own : undefined, `${e.id} ${role}`);
         assert.equal(b.configuration.planner.thinking, e.configuration[role].thinking, `${e.id} ${role}`);
         assert.ok(c.common_tasks > 0);
       }
@@ -846,6 +848,15 @@ test('every entry ran in Pi, except the Antigravity ones of the unranked varying
       [id, 'ref-agy-neon-medium', false, 8, 14, []],
     ],
   );
+});
+
+test("Antigravity's orchestrator is compared with Neon at its own level, and the comparison says we chose that", () => {
+  const found = model.suites.flatMap((s) => s.comparisons).filter((c) => c.chosen_for && c.baseline);
+  assert.deepEqual(
+    found.map((c) => [c.suite, c.pair_arm, c.baseline_arm, c.common_tasks, c.better_model]),
+    [['swe-rebench-varying14', 'ref-agy-high', 'ref-agy-neon', 14, null]],
+  );
+  assert.ok(found[0].notes.some((n) => n.startsWith('baseline chosen by us: ')));
 });
 
 test("the skill's executor effort: high on long tasks and sessions, not recorded on the fixtures", () => {
