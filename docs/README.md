@@ -20,6 +20,7 @@
 
 ## Studies
 
+- [Astra 6.3 planning for Sol 6.2 on SWE-rebench](reports/2026-12-25-astra-sol/README.md) (5 trials per task)
 - [Opus 5.6 planning for Haiku 5.5 on SWE-rebench](reports/2026-12-25-opus-haiku-5-5/README.md)
 - [Astra 6.3 on 44 SWE-rebench tasks](reports/2026-12-25-astra-6-3-screen/README.md) (1 run per task)
 - [Opus 5.6 planning for Sonnet 5.6 on SWE-rebench](reports/2026-12-25-opus-sonnet-5-6/README.md)

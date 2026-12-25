@@ -36,15 +36,15 @@ No shared judged sets.
 
 ### Against gpt-6.3-astra high
 
-| 44 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
+| 44 shared tasks | Pair | [Baseline](../20261225_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 44 | 44 | — |
-| Resolved | 63.6% | 63.6% | +0.0 pts [-13.6, 13.6] |
-| Mean cost per task | $0.925 | $1.083 | −$0.158 [-0.366, 0.017] |
+| Trials | 44 | 220 | — |
+| Resolved | 63.6% | 60.5% | +3.2 pts [-10.5, 17.3] |
+| Mean cost per task | $0.925 | $1.126 | −$0.201 [-0.465, 0.013] |
 
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline: only the 44 runs of sc63-astra, of the entry's 56, from the pair's planned run (swe-rebench-astra63-screen)
+- baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

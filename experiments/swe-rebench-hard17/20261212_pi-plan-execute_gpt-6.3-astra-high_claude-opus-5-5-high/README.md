@@ -24,7 +24,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against gpt-6.3-astra high, its better model
 
-| 2 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
+| 2 shared tasks | Pair | [Baseline](../20261225_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 2 | 4 | — |
 | Resolved | 0.0% | 0.0% | +0.0 pts [-65.8, 65.8] |
@@ -33,7 +33,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline: only the 19 runs of astra63-solo, of the entry's 36, from outside any planned run, as the pair is
+- baseline: only the 19 runs of astra63-solo, of the entry's 104, from outside any planned run, as the pair is
 
 ### Against claude-opus-5-5 high
 

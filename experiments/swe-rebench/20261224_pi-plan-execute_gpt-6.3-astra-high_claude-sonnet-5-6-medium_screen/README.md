@@ -25,17 +25,17 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### `sc63-astra-sonnet` against gpt-6.3-astra high, its better model
 
-| 44 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
+| 44 shared tasks | Pair | [Baseline](../20261225_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 44 | 44 | — |
-| Resolved | 59.1% | 63.6% | −4.5 pts [-13.6, 4.5] |
-| Mean cost per task | $0.366 | $1.083 | −$0.717 [-0.899, -0.556] |
+| Trials | 44 | 220 | — |
+| Resolved | 59.1% | 60.5% | −1.4 pts [-11.4, 8.2] |
+| Mean cost per task | $0.366 | $1.126 | −$0.760 [-0.996, -0.557] |
 
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 44 runs of sc63-astra-sonnet, of the entry's 78
-- baseline: only the 44 runs of sc63-astra, of the entry's 56, from the pair's planned run (swe-rebench-astra63-screen)
+- baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)
 
 ### `sc63-astra-sonnet` against claude-sonnet-5-6 medium
 
@@ -53,7 +53,7 @@ No shared judged sets.
 
 ### `ext-pi-astra63-high-sonnet56-medium-scr` against gpt-6.3-astra high
 
-The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261212_pi_gpt-6.3-astra-high_pilot, 20261224_pi_gpt-6.3-astra-high_screen.
+The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261212_pi_gpt-6.3-astra-high_pilot, 20261225_pi_gpt-6.3-astra-high.
 
 ### `ext-pi-astra63-high-sonnet56-medium-scr` against claude-sonnet-5-6 medium
 

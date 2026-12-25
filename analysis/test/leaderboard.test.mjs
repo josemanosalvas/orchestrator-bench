@@ -327,10 +327,10 @@ const isGrid = (arm) => arm.endsWith('-g');
 const pooled = model.suites.flatMap((s) => s.entries.filter((e) => e.batches).map((e) => ({ s, e })));
 /** Opus 5.6 high alone ran in issue #26 and again in the grid, so the two share one entry in each SWE-rebench suite. */
 const pooledWithGrid = pooled.filter(({ e }) => e.batches.some((b) => isGrid(b.configuration.arm)));
-const isScreen = (arm) => Boolean(planOf(arm)?.screen);
-const pooledWithScreen = pooled.filter(({ e }) => e.batches.some((b) => isScreen(b.configuration.arm)));
-/** Whether a comparison side, an entry's id, is an entry that pools a screen. */
-const poolsScreen = (s, id) => pooledWithScreen.some((x) => x.s === s && x.e.id === id);
+const isScreenOrPilot = (arm) => planOf(arm)?.screen || planOf(arm)?.pilot;
+const pooledWithScreenOrPilot = pooled.filter(({ e }) => e.batches.some((b) => isScreenOrPilot(b.configuration.arm)));
+/** Whether a comparison side, an entry's id, is an entry that pools a screen or pilot. */
+const poolsScreenOrPilot = (s, id) => pooledWithScreenOrPilot.some((x) => x.s === s && x.e.id === id);
 
 test('arms that define one configuration are pooled into one entry, and no two entries of a suite share a configuration or a name without its date', () => {
   assert.deepEqual(
@@ -448,7 +448,7 @@ test('arms that define one configuration are pooled into one entry, and no two e
   );
   assert.deepEqual(
     pooled
-      .filter((x) => !pooledWithGrid.includes(x) && !pooledWithScreen.includes(x))
+      .filter((x) => !pooledWithGrid.includes(x) && !pooledWithScreenOrPilot.includes(x))
       .map(({ s, e }) => [s.suite.id, e.batches.map((b) => [b.configuration.arm, b.rows.length])]),
     [
       [
@@ -506,7 +506,12 @@ test('an entry whose batches ran differently worded prompts says so: Fable → O
   const reworded = pooled.filter(({ e }) => rewordedPrompts(e.batchInfo).length).map(({ e }) => e);
   assert.deepEqual(
     reworded.map((e) => e.configuration.arm),
-    ['ext-pi-fable-medium-opus-high', 'sc63-astra-sol', 'ext-pi-fable-medium-opus-high', 'sc63-astra-sol'],
+    [
+      'ext-pi-fable-medium-opus-high',
+      'ext-pi-astra63-high-sol62-high',
+      'ext-pi-fable-medium-opus-high',
+      'ext-pi-astra63-high-sol62-high',
+    ],
   );
   for (const e of model.suites.flatMap((s) => s.entries)) {
     assert.equal(
@@ -545,7 +550,7 @@ test('only the prompts whose recorded wording differs are named', () => {
 test('a screen or a pilot is pooled with the other runs of its configuration, and the headline uses the planned trials', () => {
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
   assert.deepEqual(
-    pooledWithScreen
+    pooledWithScreenOrPilot
       .filter(({ s }) => s === reb)
       .map(({ e }) => [e.batches.map((b) => [b.configuration.arm, b.rows.length]), Boolean(e.configuration.screen)]),
     [
@@ -566,14 +571,14 @@ test('a screen or a pilot is pooled with the other runs of its configuration, an
       [
         [
           ['astra63-solo', 12],
-          ['sc63-astra', 44],
+          ['base-pi-astra63-high', 220],
         ],
         false,
       ],
       [
         [
           ['astra63-sol', 12],
-          ['sc63-astra-sol', 44],
+          ['ext-pi-astra63-high-sol62-high', 219],
         ],
         false,
       ],
@@ -596,8 +601,8 @@ test('a screen or a pilot is pooled with the other runs of its configuration, an
   const used = headlineComparisons(model).map((c) => c.pair_arm);
   assert.ok(used.includes('ext-pi-fable-medium-opus56-high'));
   assert.ok(!used.includes('ext-pi-fable-medium-opus56-high-scr'));
-  // A pilot does not replace a screen: this pair has no planned trials yet.
-  assert.ok(used.includes('sc63-astra-sol'));
+  assert.ok(!used.includes('sc63-astra-sol'));
+  assert.ok(used.includes('ext-pi-astra63-high-sol62-high'));
 });
 
 test('a pooled entry counts every run of its batches once, is dated by the last one, and says so', () => {
@@ -657,7 +662,8 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
   const uses = model.suites.flatMap((s) =>
     s.comparisons
       .filter(
-        (c) => c.baseline_batch && !isGrid(c.pair_arm) && !c.pair_arm.endsWith('-scr') && !poolsScreen(s, c.baseline),
+        (c) =>
+          c.baseline_batch && !isGrid(c.pair_arm) && !c.pair_arm.endsWith('-scr') && !poolsScreenOrPilot(s, c.baseline),
       )
       .map((c) => [
         s.suite.id,
@@ -722,7 +728,7 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
   assert.deepEqual(
     model.suites.flatMap((s) =>
       s.comparisons
-        .filter((c) => c.pair_batch && !poolsScreen(s, c.pair))
+        .filter((c) => c.pair_batch && !poolsScreenOrPilot(s, c.pair))
         .map((c) => [
           s.suite.id,
           c.pair_arm,
@@ -772,9 +778,9 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
       const owner = s.entries.find((e) => e.id === c.baseline);
       assert.equal(Boolean(c.baseline_batch), Boolean(owner?.batches), c.pair);
       assert.ok(!c.notes.some((n) => n.includes('also matching, not used')), c.pair);
-      // Astra 6.3 alone ran in the pilot and in the screen. Each pair is compared with the runs of its own time.
-      if (['astra63-solo', 'sc63-astra'].includes(c.baseline_arm))
-        assert.equal(c.baseline_arm, c.pair_arm.startsWith('astra63-') ? 'astra63-solo' : 'sc63-astra');
+      // The pilot keeps its own Astra baseline. The screen and confirmation use the five fresh trials.
+      if (['astra63-solo', 'base-pi-astra63-high'].includes(c.baseline_arm))
+        assert.equal(c.baseline_arm, c.pair_arm.startsWith('astra63-') ? 'astra63-solo' : 'base-pi-astra63-high');
       if (!c.baseline_batch) continue;
       assert.deepEqual(c.baseline_batch, {
         arm: c.baseline_arm,

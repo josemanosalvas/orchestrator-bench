@@ -192,32 +192,41 @@
     // Often no line can avoid a mark that nearly touches one of its ends.
     const against = (o) => [from, to].some((e) => Math.hypot(o.cx - e.cx, o.cy - e.cy) < o.r + e.r + 6);
     let best = null;
-    search: for (const bow of [
-      0, 8, -8, 12, -12, 16, -16, 22, -22, 30, -30, 35, -35, 40, -40, 45, -45, 55, -55, 75, -75, 100, -100,
-    ])
-      for (const turn of [0, 25, -25, 50, -50, 60, -60, 70, -70]) {
-        if (Math.abs(bow) > Math.min(d, plot.bottom - plot.top) * 0.48) continue;
-        if (best && best.cost <= Math.abs(bow) / 10) break search;
-        if (best && best.cost <= Math.abs(bow) / 10 + Math.abs(turn) / 40) continue;
-        const end = along(b, [Math.cos(angle + (turn * Math.PI) / 180), Math.sin(angle + (turn * Math.PI) / 180)], rb);
-        const bend = bow ? [(a[0] + b[0]) / 2 - u[1] * 2 * bow, (a[1] + b[1]) / 2 + u[0] * 2 * bow] : null;
-        const aim = bend ?? end,
-          far = Math.hypot(aim[0] - a[0], aim[1] - a[1]) || 1,
-          start = along(a, [(aim[0] - a[0]) / far, (aim[1] - a[1]) / far], ra);
-        const path = curve(start, bend, end);
-        // A tight turn must still meet the target from outside its ring.
-        if (turn && path.some(([x, y]) => Math.hypot(x - to.cx, y - to.cy) < to.r)) continue;
-        const outside = path.some(
-          (p) => p[1] < plot.top + 3 || p[1] > plot.bottom - 3 || p[0] < plot.left + 2 || p[0] > plot.right - 2,
-        );
-        // With no way round, a line goes under a partial row's mark first, then under one against its ends.
-        const under = OB.scatterCovered(path, others).reduce(
-            (n, o) => n + (!o.primary ? 100 : against(o) ? 900 : 1000),
-            0,
-          ),
-          cost = (outside ? 1e4 : 0) + under + Math.abs(bow) / 10 + Math.abs(turn) / 40;
-        if (!best || cost < best.cost) best = { cost, kind: room < 10 ? 'plain' : 'arrow', path, bend };
-      }
+    // If every centred curve crosses a mark, try moving the bend towards either end.
+    for (const fraction of [0.5, 1 / 3, 2 / 3]) {
+      if (best && !best.under) break;
+      const centre = along(a, u, d * fraction);
+      search: for (const bow of [
+        0, 8, -8, 12, -12, 16, -16, 22, -22, 30, -30, 35, -35, 40, -40, 45, -45, 55, -55, 75, -75, 100, -100,
+      ])
+        for (const turn of [0, 25, -25, 50, -50, 60, -60, 70, -70]) {
+          if (Math.abs(bow) > Math.min(d, plot.bottom - plot.top) * 0.48) continue;
+          if (best && best.cost <= Math.abs(bow) / 10) break search;
+          if (best && best.cost <= Math.abs(bow) / 10 + Math.abs(turn) / 40) continue;
+          const end = along(
+            b,
+            [Math.cos(angle + (turn * Math.PI) / 180), Math.sin(angle + (turn * Math.PI) / 180)],
+            rb,
+          );
+          const bend = bow ? along(centre, [-u[1], u[0]], 2 * bow) : null;
+          const aim = bend ?? end,
+            far = Math.hypot(aim[0] - a[0], aim[1] - a[1]) || 1,
+            start = along(a, [(aim[0] - a[0]) / far, (aim[1] - a[1]) / far], ra);
+          const path = curve(start, bend, end);
+          // A tight turn must still meet the target from outside its ring.
+          if (turn && path.some(([x, y]) => Math.hypot(x - to.cx, y - to.cy) < to.r)) continue;
+          const outside = path.some(
+            (p) => p[1] < plot.top + 3 || p[1] > plot.bottom - 3 || p[0] < plot.left + 2 || p[0] > plot.right - 2,
+          );
+          // With no way round, a line goes under a partial row's mark first, then under one against its ends.
+          const under = OB.scatterCovered(path, others).reduce(
+              (n, o) => n + (!o.primary ? 100 : against(o) ? 900 : 1000),
+              0,
+            ),
+            cost = (outside ? 1e4 : 0) + under + Math.abs(bow) / 10 + Math.abs(turn) / 40;
+          if (!best || cost < best.cost) best = { cost, under, kind: room < 10 ? 'plain' : 'arrow', path, bend };
+        }
+    }
     const tip = best.path.at(-1),
       back = best.bend ?? best.path[0],
       l = Math.hypot(tip[0] - back[0], tip[1] - back[1]) || 1;

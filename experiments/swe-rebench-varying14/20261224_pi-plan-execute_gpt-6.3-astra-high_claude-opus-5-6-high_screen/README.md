@@ -25,7 +25,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### `ext-pi-astra63-high-opus56-high-scr` against gpt-6.3-astra high
 
-The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261224_pi_gpt-6.3-astra-high_screen.
+The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261225_pi_gpt-6.3-astra-high.
 
 ### `ext-pi-astra63-high-opus56-high-scr` against claude-opus-5-6 high
 
@@ -41,20 +41,21 @@ No shared judged sets.
 - pair: only the 8 runs of ext-pi-astra63-high-opus56-high-scr, of the entry's 22
 - baseline: only the 70 runs of base-pi-opus56-high, of the entry's 144, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-mix-screens)
 
-### `sc63-astra-opus` against gpt-6.3-astra high, its better model
+### `sc63-astra-opus` against gpt-6.3-astra high
 
-| 14 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high_screen/README.md) | Difference [95%] |
+| 14 shared tasks | Pair | [Baseline](../20261225_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 14 | 14 | — |
-| Resolved | 35.7% | 57.1% | −21.4 pts [-42.9, 0.0] |
-| Mean cost per task | $0.788 | $1.280 | −$0.492 [-0.747, -0.291] |
+| Trials | 14 | 70 | — |
+| Resolved | 35.7% | 45.7% | −10.0 pts [-27.1, 0.0] |
+| Mean cost per task | $0.788 | $1.392 | −$0.604 [-0.956, -0.301] |
 
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 14 runs of sc63-astra-opus, of the entry's 22
+- baseline from the confirmation (swe-rebench-astra63-sol62)
 
-### `sc63-astra-opus` against claude-opus-5-6 high
+### `sc63-astra-opus` against claude-opus-5-6 high, its better model
 
 | 14 shared tasks | Pair | [Baseline](../20261225_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|

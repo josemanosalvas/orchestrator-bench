@@ -21,7 +21,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-sol62-high-luna-max-scr`](../.
 
 ### Against gpt-6.2-sol high
 
-The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.2-sol at high alone; matching runs of other plans, not used: 20261224_pi_gpt-6.2-sol-high_screen.
+The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.2-sol at high alone; matching runs of other plans, not used: 20261225_pi_gpt-6.2-sol-high.
 
 ### Against gpt-6-luna max
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- [Astra 6.3 planning for Sol 6.2](docs/reports/2026-12-25-astra-sol/README.md) cost 61% less than Astra alone on SWE-rebench. The 660 runs of [issue #83](https://github.com/josemanosalvas/orchestrator-bench/issues/83) leave open whether the solve rate dropped by less than five points. Across all pairs the estimated saving falls from 13% to 7%.
+- The publisher (1.19.0) includes all 660 attempts. The leaderboard now recognises a completed study even when a trial is void. Only valid trials count towards scores. The cost chart can bend lines closer to either end to avoid other points.
 - Fable 5.2 planning for Luna 6 ([issue #63](https://github.com/josemanosalvas/orchestrator-bench/issues/63)) solved 66.8% of 220 runs on SWE-rebench, five on each of the 44 tasks, at $0.60 per run. No other row with five trials solves more. Opus 5.6 alone solves 60.9% at $0.56.
 - The 213 runs of the [mix screens](records/SELECTION.md#mix-screens) of December 24 are in the records: six pairs, one run per task. Three stopped before all 44 tasks. A screen shares one row with the other runs of its configuration, and the headline uses the planned trials where they exist.
   - Fable 5.2 → Luna 6 is first at 67.4% of 264 runs, screen included.

@@ -21,7 +21,7 @@ Pi + plan-execute extension (loop on) · [`sc63-opus-astra`](../../../harness/sw
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against claude-opus-5-6 high
+### Against claude-opus-5-6 high, its better model
 
 | 14 shared tasks | Pair | [Baseline](../20261225_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -34,16 +34,17 @@ No shared judged sets.
 - shell allowlist: on for the pair's planner, never for a single model
 - baseline: only the 70 runs of base-pi-opus56-high, of the entry's 144, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)
 
-### Against gpt-6.3-astra high, its better model
+### Against gpt-6.3-astra high
 
-| 14 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high_screen/README.md) | Difference [95%] |
+| 14 shared tasks | Pair | [Baseline](../20261225_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 14 | 14 | — |
-| Resolved | 57.1% | 57.1% | +0.0 pts [-21.5, 21.5] |
-| Mean cost per task | $1.154 | $1.280 | −$0.126 [-0.412, 0.172] |
+| Trials | 14 | 70 | — |
+| Resolved | 57.1% | 45.7% | +11.4 pts [0.0, 27.1] |
+| Mean cost per task | $1.154 | $1.392 | −$0.238 [-0.721, 0.208] |
 
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
+- baseline from the confirmation (swe-rebench-astra63-sol62)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

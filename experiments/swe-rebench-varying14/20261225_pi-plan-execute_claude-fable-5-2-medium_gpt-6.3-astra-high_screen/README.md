@@ -27,14 +27,15 @@ The planned reference base-pi-fable-medium-r2 has no matching runs in this suite
 
 ### Against gpt-6.3-astra high
 
-| 14 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high_screen/README.md) | Difference [95%] |
+| 14 shared tasks | Pair | [Baseline](../20261225_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 14 | 14 | — |
-| Resolved | 64.3% | 57.1% | +7.1 pts [-21.4, 35.7] |
-| Mean cost per task | $1.133 | $1.280 | −$0.147 [-0.381, 0.090] |
+| Trials | 14 | 70 | — |
+| Resolved | 64.3% | 45.7% | +18.6 pts [-11.4, 50.0] |
+| Mean cost per task | $1.133 | $1.392 | −$0.259 [-0.710, 0.108] |
 
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
+- baseline from the confirmation (swe-rebench-astra63-sol62)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

@@ -102,12 +102,31 @@ test('one tab holds SWE-rebench, with a menu of its task sets, and the page neve
   }
 });
 
+test('the default cost ranking and plot show all three configurations of #83 once', () => {
+  const view = OB.view(data, { suite: 'swe-rebench', metric: 'cost' });
+  const rows = OB.leaderboard(view, metric('cost'))[0].rows;
+  const points = OB.scatterPanels(view)[0].points;
+  // The pair and Astra alone also have 12 pilot runs each.
+  for (const [arm, runs] of [
+    ['base-pi-astra63-high', 232],
+    ['ext-pi-astra63-high-sol62-high', 231],
+    ['base-pi-sol62-high', 220],
+  ]) {
+    const matches = rows.filter((r) => r.entry.arm === arm);
+    assert.equal(matches.length, 1, arm);
+    const [row] = matches;
+    assert.equal(row.entry.runs, runs);
+    assert.ok(row.rank && row.value > 0);
+    assert.deepEqual(plain(points.filter((p) => p.entry.arm === arm).map((p) => p.key)), [row.key]);
+  }
+});
+
 test('the default SWE-rebench cost ranking and plot include every screen configuration', () => {
   const view = OB.view(data, { suite: 'swe-rebench', metric: 'cost' });
   const screen = (e) => e.screen;
   const rows = OB.leaderboard(view, metric('cost'))[0].rows.filter((r) => screen(r.entry));
   const points = OB.scatterPanels(view)[0].points.filter((p) => screen(p.entry));
-  assert.equal(rows.length, 10);
+  assert.equal(rows.length, 9);
   assert.deepEqual(new Set(points.filter((p) => p.entry.ranked).map((p) => p.key)), new Set(rows.map((r) => r.key)));
   for (const r of rows) {
     assert.ok(r.rank && r.value > 0);

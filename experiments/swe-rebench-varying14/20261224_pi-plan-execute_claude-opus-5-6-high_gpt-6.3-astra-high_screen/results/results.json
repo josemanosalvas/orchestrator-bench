@@ -336,7 +336,7 @@
         "shell allowlist: on for the pair's planner, never for a single model",
         "baseline: only the 70 runs of base-pi-opus56-high, of the entry's 144, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)"
       ],
-      "better_model": false
+      "better_model": true
     },
     {
       "suite": "swe-rebench-varying14",
@@ -346,40 +346,41 @@
       "pair_ranked": false,
       "pair_coverage": "14/14",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
-      "baseline": "20261224_pi_gpt-6.3-astra-high_screen",
-      "baseline_arm": "sc63-astra",
+      "baseline": "20261225_pi_gpt-6.3-astra-high",
+      "baseline_arm": "base-pi-astra63-high",
       "baseline_ranked": false,
       "baseline_coverage": "14/14",
       "common_tasks": 14,
       "runs_pair": 14,
-      "runs_baseline": 14,
+      "runs_baseline": 70,
       "resolved_rate": {
         "pair": 0.5714,
-        "baseline": 0.5714,
-        "diff": 0,
+        "baseline": 0.4571,
+        "diff": 0.1143,
         "ci95": [
-          -0.2153,
-          0.2153
+          0,
+          0.2714
         ],
         "excludes_zero": false,
-        "identical_on_every_task": true
+        "identical_on_every_task": false
       },
       "cost_usd": {
         "pair": 1.1542,
-        "baseline": 1.2802,
-        "diff": -0.126,
+        "baseline": 1.3924,
+        "diff": -0.2382,
         "ci95": [
-          -0.4115,
-          0.1717
+          -0.7211,
+          0.2081
         ],
         "excludes_zero": false,
         "tasks": 14
       },
       "judged": [],
       "notes": [
-        "shell allowlist: on for the pair's planner, never for a single model"
+        "shell allowlist: on for the pair's planner, never for a single model",
+        "baseline from the confirmation (swe-rebench-astra63-sol62)"
       ],
-      "better_model": true
+      "better_model": false
     }
   ]
 }
