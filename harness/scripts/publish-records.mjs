@@ -39,9 +39,8 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { findLeaks, privateNames, textLeaks } from '../lib/leaks.mjs';
-import { BENCH_ROOT } from '../lib/paths.mjs';
+import { ARTIFACTS_ENV, BENCH_ROOT } from '../lib/paths.mjs';
 import {
   JUDGEMENT,
   PB_RESULT,
@@ -52,7 +51,7 @@ import {
 } from '../lib/record-schemas.mjs';
 import { validateResult } from '../lib/result-schema.mjs';
 import { RESULT_SCHEMA } from '../lib/grade.mjs';
-import { parseArgs } from '../lib/util.mjs';
+import { isMain, parseArgs } from '../lib/util.mjs';
 import { dropCwdHash } from './scrub-results.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
@@ -60,7 +59,6 @@ export const SCRIPT_VERSION = '1.12.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
-export const ARTIFACTS_ENV = 'ORCHESTRATOR_BENCH_ARTIFACTS';
 export const MANIFEST_SCHEMA = 'orchestrator-bench/publish-manifest@1';
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -653,7 +651,8 @@ function manifest(out, text, { sources, rows, transformations, counts }) {
 const manifestPath = (out) => out.replace(/\.(jsonl|json|csv)$/, '') + '.manifest.json';
 
 /**
- * Builds every output in memory: { files: Map<relPath, text>, problems, summary }.
+ * Builds every output in memory: { files: Map<relPath, text>, problems, summary, skipped },
+ * `skipped` naming the outputs whose source the archive does not hold.
  * Nothing is written here.
  */
 export function buildAll(artifacts, { names = privateNames() } = {}) {
@@ -662,6 +661,7 @@ export function buildAll(artifacts, { names = privateNames() } = {}) {
   const files = new Map();
   const problems = [];
   const summary = [];
+  const skipped = [];
   const hard51 = new Set(repoJson('tasks', 'sets', 'hard-51.json').tasks);
   const check = (out, records, validate) => {
     for (const r of records) {
@@ -693,7 +693,10 @@ export function buildAll(artifacts, { names = privateNames() } = {}) {
       check(out, res.records, src.schema === RESULT_SCHEMA ? validateResult : validateRecord);
       parts.push({ res, info: sourceInfo(src.machine, src.path, buf, res.records.length) });
     }
-    if (!parts.length) continue;
+    if (!parts.length) {
+      skipped.push(out);
+      continue;
+    }
     const { records, transformations, counts, problems: merging } = mergeRunFiles(parts.map((p) => p.res));
     problems.push(...merging.map((p) => `${out}: ${p}`));
     const text = jsonl(records);
@@ -712,7 +715,10 @@ export function buildAll(artifacts, { names = privateNames() } = {}) {
 
   for (const c of COUNCILS) {
     const cdir = machines[c.from ?? 'A'] ? join(machines[c.from ?? 'A'], c.dir) : null;
-    if (!cdir || !existsSync(cdir)) continue;
+    if (!cdir || !existsSync(cdir)) {
+      skipped.push(c.out);
+      continue;
+    }
     const read = (rel) => (existsSync(join(cdir, rel)) ? readFileSync(join(cdir, rel)) : null);
     const rubric = read('rubric.py');
     if (!rubric) {
@@ -724,7 +730,10 @@ export function buildAll(artifacts, { names = privateNames() } = {}) {
     for (const r of c.rounds) {
       const keyBuf = read(r.key);
       const stateBuf = read(r.state);
-      if (!keyBuf || !stateBuf) continue;
+      if (!keyBuf || !stateBuf) {
+        problems.push(`${c.dir}: ${keyBuf ? r.state : r.key} missing`);
+        continue;
+      }
       const res = publishCouncilRound(c, r.round, { keyBuf, stateBuf, read, rubricSha: sha256(rubric) });
       problems.push(...res.problems);
       for (const rec of res.records) {
@@ -784,7 +793,10 @@ export function buildAll(artifacts, { names = privateNames() } = {}) {
     summary.push({ out: SELECTOR.calls.out, rows: records.length, bytes: Buffer.byteLength(text) });
     for (const cp of SELECTOR.copies) {
       const f = join(sdir, cp.path);
-      if (!existsSync(f)) continue;
+      if (!existsSync(f)) {
+        skipped.push(cp.out);
+        continue;
+      }
       const b = readFileSync(f);
       const text2 = b.toString('utf8');
       problems.push(...textLeaks(text2, { names }).map((w) => `${cp.out}: ${w}`));
@@ -806,8 +818,8 @@ export function buildAll(artifacts, { names = privateNames() } = {}) {
       );
       summary.push({ out: cp.out, rows: rowsN, bytes: b.length });
     }
-  }
-  return { files, problems, summary };
+  } else skipped.push(SELECTOR.calls.out, ...SELECTOR.copies.map((cp) => cp.out));
+  return { files, problems, summary, skipped };
 }
 
 /** Writes (or with `check`, compares) the outputs under `root`. Returns { written, differing }. */
@@ -828,7 +840,7 @@ export function writeAll(files, root, { check = false } = {}) {
   return { written, differing };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const a = parseArgs(process.argv.slice(2), { check: 'bool', write: 'bool' });
   const artifacts = a.artifacts ?? process.env[ARTIFACTS_ENV];
   if (!artifacts || !!a.check === !!a.write) {
@@ -842,7 +854,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exit(66);
   }
   const root = a.root ?? BENCH_ROOT;
-  const { files, problems, summary } = buildAll(artifacts);
+  const { files, problems, summary, skipped } = buildAll(artifacts);
   if (problems.length) {
     for (const p of problems.slice(0, 200)) console.error(p);
     console.error(`${problems.length} problem(s); nothing written`);
@@ -851,11 +863,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { written, differing } = writeAll(files, root, { check: a.check });
   for (const s of summary)
     console.log(`${s.out}: ${s.rows} rows, ${s.bytes} bytes${s.by_status ? ' ' + JSON.stringify(s.by_status) : ''}`);
+  for (const out of skipped) console.log(`${out}: not checked or written, its source is not in this archive`);
   if (a.check) {
     if (differing.length) {
       console.error(`differs from ${relative(process.cwd(), root) || '.'}: ${differing.join(', ')}`);
       process.exit(1);
     }
-    console.log('all outputs match');
+    console.log(skipped.length ? `all other outputs match, ${skipped.length} not checked` : 'all outputs match');
   } else console.log(`${written.length} file(s) written, ${files.size - written.length} unchanged`);
 }
