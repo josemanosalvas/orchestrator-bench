@@ -106,7 +106,7 @@ test('an interval crosses a centre line exactly when the record calls the differ
     }
 });
 
-test('the first view names every pair on a wide screen, and among many only those in the winning corner; on a phone several pairs stand without names', () => {
+test('the first view names every pair on a wide screen, and among many only those in the winning corner; on a phone no pair has a name', () => {
   for (const suite of data.suites)
     for (const panel of OB.quadrantPanels(OB.defaultView(suite)))
       for (const width of [288, 343, 560, 700, 1136]) {
@@ -124,7 +124,7 @@ test('the first view names every pair on a wide screen, and among many only thos
         );
         for (const d of named) assert.ok(due.includes(d), `${what}: ${d.key}`);
         if (width > 1000) assert.equal(named.length, due.length, what);
-        if (width < 600 && due.length > 1) assert.equal(named.length, 0, what);
+        if (width < 600) assert.equal(named.length, 0, what);
       }
 });
 
