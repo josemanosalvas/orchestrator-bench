@@ -312,8 +312,8 @@ test('rule 1 on the records: re-grades, infrastructure failures and second real 
   assert.deepEqual(kinds('swebench-pro-hard51'), { regrade: 734, infrastructure: 76, 'rerun-after-attempt': 7 });
   assert.deepEqual(kinds('long'), { regrade: 1 });
   assert.deepEqual(kinds('programbench'), { regrade: 2 });
-  // Issue #2: 150 Fable cells the provider refused before any output, run again, and three records re-graded void. Three more are Astra runs.
-  assert.deepEqual(kinds('swe-rebench'), { infrastructure: 153, regrade: 3 });
+  // Issue #2: 150 Fable cells the provider refused before any output, run again, and three records re-graded void. Three more are Astra runs and two are of issue #51.
+  assert.deepEqual(kinds('swe-rebench'), { infrastructure: 155, regrade: 3 });
   for (const id of ['session', 'fixtures']) assert.deepEqual(kinds(id), {}, id);
   const sbp = selectSuite(everyProgram('swebench-pro-hard51'));
   assert.deepEqual(
@@ -338,8 +338,8 @@ test('rule 3: timeouts and empty patches stay as counted runs; a timeout is grad
   const sbp = selectSuite('swebench-pro-hard51');
   const reb = selectSuite('swe-rebench');
   assert.equal(sbp.counted.filter(isTimeout).length, 6);
-  // One first run, eight planned trials of issue #2, six of issue #26 and 27 of issue #34. A Fable run on the post-hoc subset, which is its own suite, also timed out.
-  assert.deepEqual([reb.counted.filter(isTimeout).length, reb.planned.filter(isTimeout).length], [42, 41]);
+  // One first run, eight planned trials of issue #2, six of issue #26, 27 of issue #34 and two of issue #51. A Fable run on the post-hoc subset, which is its own suite, also timed out.
+  assert.deepEqual([reb.counted.filter(isTimeout).length, reb.planned.filter(isTimeout).length], [44, 43]);
   assert.deepEqual(
     selectSuite('swe-rebench-hard17')
       .counted.filter(isTimeout)
@@ -355,7 +355,7 @@ test('rule 3: timeouts and empty patches stay as counted runs; a timeout is grad
   // report counts them as resolved: forcing them unresolved would give base-pi 144/150
   // on HARD-51 and 26/44 on SWE-rebench, not the reported 145/150 and 27/44.
   assert.equal(sbp.counted.filter((r) => isTimeout(r) && isResolved(sbp.suite, r)).length, 6);
-  assert.equal(reb.counted.filter((r) => isTimeout(r) && isResolved(reb.suite, r)).length, 37);
+  assert.equal(reb.counted.filter((r) => isTimeout(r) && isResolved(reb.suite, r)).length, 38);
   assert.ok(sbp.counted.some((r) => r.arm === 'base-pi' && isTimeout(r) && isResolved(sbp.suite, r)));
   assert.ok(reb.counted.some((r) => r.arm === 'base-pi' && r.rep === 1 && isTimeout(r) && isResolved(reb.suite, r)));
 });

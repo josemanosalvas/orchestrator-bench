@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- SWE-rebench ranks seven configurations, up from six. The [220 runs of issue #51](docs/reports/2026-12-25-fable-opus-5-6/README.md) add Fable 5.2 planning for Opus 5.6: it cost 45% more than Opus 5.6 alone, and whether it solves more is unclear. The headline covers six pairs, and their extra cost goes from 15% to 21%.
+- The publisher (1.9.0) reads those runs.
 - [Antigravity's orchestrator against Gemini 4 Neon alone](docs/reports/2026-12-25-antigravity-orchestrator/README.md) on 14 SWE-rebench tasks: it cost 36% more, with no sign that it solved more. The 33 runs are in the records and stay off the leaderboard.
 - The publisher (1.8.0) reads those runs and marks the five that Antigravity's quota cut off as void.
 - Registered the plan of [issue #56](https://github.com/josemanosalvas/orchestrator-bench/issues/56): Opus 5.6 planning for Haiku 5.5, and Haiku 5.5 alone, five trials on SWE-rebench. No published number changes.

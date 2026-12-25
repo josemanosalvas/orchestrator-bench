@@ -97,7 +97,7 @@ We compared trial counts with first-attempt outcomes and checked queue scripts u
 | swebench-pro, pilot rows (no entry) | 36 | | 0 | 0 |
 | long | 1 (the first grading container failed to start, exit 125, no test ran; the same patch was replayed) | 0 | 0 | 0 |
 | programbench | 2 | 2 | 0 | 0 |
-| swe-rebench | 3 (planned trials) | 3 set (a provider limit ended the run) | 150 (Fable medium 75, Fable medium → Opus 75) | 0 |
+| swe-rebench | 3 (planned trials) | 3 set (a provider limit ended the run) | 152 (Fable medium 75, Fable medium → Opus 5.5 75, Fable medium → Opus 5.6 2) | 0 |
 | session, fixtures | 0 | | 0 | 0 |
 
 On December 6, `provider-errored.sh` (`dba595319b74`) identified 82 HARD-51 runs in `sbp-coordination-backup-2026-12-06/provider-errored.txt` (`b51ee24dfa1a`). Retries began at 07:36 UTC.
@@ -108,7 +108,7 @@ On December 6, `provider-errored.sh` (`dba595319b74`) identified 82 HARD-51 runs
 
 Counting the first real attempt changed one outcome. Opus → Sonnet fell from 150 to 149 successes in 152 runs. Mean cost changed from $0.664 to $0.659 for Opus, $0.703 to $0.694 for the pair and $4.716 to $4.557 for Antigravity. None of these seven attempts had judge scores.
 
-The 150 SWE-rebench failures are trials of issue #2. A provider rate limit refused their Fable calls on December 9 and 10, before any output. They ran again under the same IDs on December 10, 6–14 hours after the matching Opus-alone trials.
+Of the SWE-rebench failures, 150 are trials of issue #2. A provider rate limit refused their Fable calls on December 9 and 10, before any output. They ran again under the same IDs on December 10, 6–14 hours after the matching Opus-alone trials. The other two are trials of issue #51, refused on December 24 and run again nine hours later.
 
 Astra reruns got new run IDs, so the table leaves them out. Three attempts that the provider refused before any output count as infrastructure failures.
 
@@ -128,6 +128,7 @@ HARD-51 regrades changed transcript classifications only. ProgramBench cleared t
 | SWE-rebench | base-pi and ext-pi, second runs | a second run on exactly the 17 tasks none of the three resolved on rep 1; Sonnet alone none | Yes, completely: a second run exactly where the first runs failed | `sbp-rebench/start-fable.sh` (`0561d345fbec`, Opus alone as the control) and `hint-queue.sh` (`fa6f6e8cfe5e`, `ext-pi:2`) on the tasks of `fable-tasks.tsv` (`8b3be755cab1`) | Outcome-dependent and uneven: it could only raise the pair's and Opus alone's task averages, never Sonnet alone's. Full-suite statistics now use first runs; the second runs count only on the subset. |
 | SWE-rebench | the three `-r2` configurations of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) | 5 on all 44, except where a run is void: Fable medium 4 on two tasks, the pair 4 on one | No | Trials, tasks and order were posted before the first run. Reruns replaced infrastructure failures only. | Not outcome-dependent: every planned trial counts |
 | SWE-rebench | `base-pi-opus56-high` of [issue #26](https://github.com/josemanosalvas/orchestrator-bench/issues/26) | 5 on all 44 | No | Trials, tasks and order were posted before the first run. No reruns. | Not outcome-dependent: every planned trial counts, in both subsets too |
+| SWE-rebench | `ext-pi-fable-medium-opus56-high` of [issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51) | 5 on all 44 | No | Trials, tasks and order were posted before the first run. Five runs were started again under the same ID: a provider limit refused two before any output, and a reboot cut off three before they left a record. | Not outcome-dependent: every planned trial counts, in both subsets too |
 | SWE-rebench subset | the Fable configurations | Fable medium and Fable medium → Sonnet high 2 on every subset task; Fable low and Fable medium → Opus 1 | No (within the subset) | Every subset task (`fable-queue.sh` `2f3ab425529a`, `hint-queue.sh`) | All runs count on the subset |
 | SWE-rebench subset | Astra 6.3 alone and Astra 6.3 → Sol 6.2 | 1 on every subset task, except 2 for the pair on `dbt-databricks-1428` | No | One queue over `tasks-hard17` (`48d56d2327f8`) with `job.sh` (`64ece5794a34`), December 19–21. Runs that a provider limit stopped were repeated. The second `dbt-databricks-1428` run was queued by mistake. Both resolved. | All valid runs count on the subset. The task average gives the repeated task no extra weight. |
 | SWE-rebench subset | Fable high alone (16 tasks), Fable high → Sonnet high (13) | 1 | The task set is | Stage 2 of `start-fable.sh`: only the tasks on which Fable medium alone, or the Fable medium pair, did not resolve its first run | Nested post-hoc subset, flagged. No comparison sets a Fable-high row against the Fable-medium configuration that chose its tasks. |

@@ -260,20 +260,20 @@ test('only configurations that completed every task of their task set are ranked
     ],
   );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 6, 39]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 7, 39]);
   assert.ok(reb.groups[0].partial.every((e) => isGrid(e.configuration.arm)));
   assert.deepEqual(
     reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]),
     [
       [1, 'ext-pi-fable-medium-opus-high-r2'],
-      [2, 'base-pi-fable-medium-r2'],
+      [1, 'ext-pi-fable-medium-opus56-high'],
     ],
   );
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
   assert.deepEqual(
     [sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length],
-    [17, 0, 50],
-    'ten configurations of the first batch, three of them pooled with planned trials, one more of the planned runs, and 39 of the grid',
+    [17, 0, 51],
+    'ten configurations of the first batch, three of them pooled with planned trials, two more of the planned runs, and 39 of the grid',
   );
   assert.ok(
     !sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'),
@@ -512,6 +512,7 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
   );
   assert.deepEqual(uses, [
     ['swe-rebench', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 220, 0.5727],
+    ['swe-rebench', 'ext-pi-fable-medium-opus56-high', 'base-pi-opus56-high', 220, 0.6091],
     ['swe-rebench', 'ext-pi', 'base-pi', 44, 0.6136],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-sonnet-high', 'base-pi-fable-medium', 34, 0.0882],
     ['swe-rebench-hard17', 'ext-pi', 'base-pi', 17, 0.0588],
@@ -519,6 +520,9 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'base-pi', 17, 0.0588],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-fable-medium-r2', 84, 0.2118],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 85, 0.0118],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus56-high', 'base-pi-fable-medium-r2', 84, 0.2118],
+    ['swe-rebench-hard17', 'ext-pi-fable-medium-opus56-high', 'base-pi-opus56-high', 85, 0.1294],
+    ['swe-rebench-varying14', 'ext-pi-fable-medium-opus56-high', 'base-pi-opus56-high', 70, 0.4857],
   ]);
   // The pair's side too: each batch of the pooled pair keeps its own runs and rate.
   assert.deepEqual(

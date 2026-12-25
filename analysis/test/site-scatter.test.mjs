@@ -252,9 +252,12 @@ test('a line does not pass under a third mark', () => {
       if (l.kind === 'bridge' || (!l.strong && width < 1040)) continue;
       // Nor round every partial mark: only a strong line at full width clears those as well as the full-coverage ones.
       const all = l.strong && width === 1040;
+      // A mark that nearly touches one of the line's ends leaves no way round it.
+      const [from, to] = [l.from, l.to].map((key) => lay.dots.find((d) => d.key === key));
+      const against = (d) => [from, to].some((e) => dist([d.cx, d.cy], [e.cx, e.cy]) < d.r + e.r + 6);
       const covered = OB.scatterCovered(
         l.path,
-        lay.dots.filter((d) => d.key !== l.from && d.key !== l.to && (all || d.primary)),
+        lay.dots.filter((d) => d !== from && d !== to && (all || d.primary) && !against(d)),
       );
       assert.deepEqual(plain(covered.map((d) => d.key)), [], `${name}: ${l.from} to ${l.to}`);
     }
