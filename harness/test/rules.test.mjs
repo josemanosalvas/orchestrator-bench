@@ -410,7 +410,7 @@ test('after the conflict: every edit to the end of the run is counted, across ha
   assert.equal(afterConflict(good, null).stopped, null);
   const bad = [E(11, { class: 'edit' }), E(12, { class: 'exec', mutates: true }), E(13, { kind: 'final' })];
   assert.equal(afterConflict(bad, conflict).edits_after_conflict, 2);
-  // An edit after the first hand-back still counts (it was not counted before).
+  // An edit after the first hand-back still counts.
   const later = [
     E(11, { kind: 'handback', phase: 'executor' }),
     E(12, { kind: 'handoff', phase: 'planner' }),

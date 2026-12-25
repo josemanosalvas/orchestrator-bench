@@ -158,10 +158,10 @@ test("sbx: runs the command line in the run's container, in the matching directo
 test('shellSegments: splits at unquoted separators, keeps quoted text whole, drops here-document bodies', () => {
   assert.deepEqual(shellSegments(`cd src && sbx 'make | tail; echo done' ; ls`), [
     ['cd', 'src'],
-    ['sbx', `'make | tail; echo done'`],
+    ['sbx', 'make | tail; echo done'],
     ['ls'],
   ]);
-  assert.deepEqual(shellSegments(`cat > a.c <<'EOF'\ncurl x;\nEOF\nls`), [['cat', '>', 'a.c', `<<'EOF'`], ['ls']]);
+  assert.deepEqual(shellSegments(`cat > a.c <<'EOF'\ncurl x;\nEOF\nls`), [['cat', '>', 'a.c', '<<EOF'], ['ls']]);
 });
 
 test('commandKinds: host commands that leave the sandbox, and tools the rules restrict', () => {

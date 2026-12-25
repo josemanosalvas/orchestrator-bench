@@ -4,11 +4,11 @@
 // e2e.test.mjs.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { EXTENSION_DIR_ENV } from '../lib/extension.mjs';
-import { publishedRecords } from '../lib/pins.mjs';
+import { publishedFiles } from '../lib/published.mjs';
 import { validateRecord } from '../lib/record-schemas.mjs';
 import { validateResult } from '../lib/result-schema.mjs';
 import { parseJsonl, readJsonl } from '../lib/util.mjs';
@@ -17,7 +17,9 @@ import { runVersions } from '../swebench/versions.mjs';
 import { scrubJsonl, scrubRecord } from '../scripts/scrub-results.mjs';
 import { fakeCheckout } from './helpers.mjs';
 
-const records = publishedRecords();
+const records = publishedFiles()
+  .filter((f) => f.startsWith('records/fixtures/'))
+  .flatMap((f) => readJsonl(join(BENCH_ROOT, f), { strict: true }));
 
 test('published records: the scrub has nothing left to drop in the fixture records', () => {
   const unscrubbed = records.filter((r) => JSON.stringify(scrubRecord(r)) !== JSON.stringify(r)).map((r) => r.run_id);
@@ -49,9 +51,9 @@ test('published records: a line that is not JSON fails the read, naming file and
   );
   const dir = mkdtempSync(join(tmpdir(), 'pe-records-'));
   try {
-    mkdirSync(join(dir, '2026-01-01'));
-    writeFileSync(join(dir, '2026-01-01', 'results.jsonl'), torn);
-    assert.throws(() => publishedRecords(dir), /2026-01-01\/results\.jsonl: line 2 is not JSON/);
+    const file = join(dir, 'results.jsonl');
+    writeFileSync(file, torn);
+    assert.throws(() => readJsonl(file, { strict: true }), /results\.jsonl: line 2 is not JSON/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

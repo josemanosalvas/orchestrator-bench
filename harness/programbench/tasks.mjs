@@ -2,10 +2,9 @@
 // the benchmark's own repository (task list) and mini-swe-agent (the baseline
 // agent's task text and limits). Only task ids and the checkouts' commits are
 // recorded here.
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { sh } from '../lib/util.mjs';
 
 /** Directory holding the checkouts (`ProgramBench`, `mini-swe-agent`) and the grader's downloads (`hf`). */
 export const PB_HOME_ENV = 'PLAN_EXECUTE_PB_HOME';
@@ -23,10 +22,7 @@ export const promptRoot = (env = process.env) => join(pbHome(env), 'mini-swe-age
 const tasksDir = (env) => join(benchRoot(env), 'src', 'programbench', 'data', 'tasks');
 
 /** A checkout's commit, so a record names the exact task list and task text it ran. */
-export function commitOf(root) {
-  const r = sh('git', ['-C', root, 'rev-parse', 'HEAD']);
-  return r.code === 0 ? r.stdout.trim() : null;
-}
+export { sbpCommit as commitOf } from '../swebench/tasks.mjs';
 
 /** The image of a task, as the benchmark names it. */
 export function imageName(id) {
@@ -58,12 +54,6 @@ export function loadTask(id, { env = process.env } = {}) {
     difficulty: y.difficulty ?? null,
     image: imageName(id),
   };
-}
-
-export function listTaskIds({ env = process.env } = {}) {
-  return readdirSync(tasksDir(env))
-    .filter((d) => ID.test(d))
-    .sort();
 }
 
 /** The text of a YAML literal block (`key: |`), dedented. Throws when the key is not there exactly once. */

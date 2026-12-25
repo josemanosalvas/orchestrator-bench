@@ -23,7 +23,7 @@ export function loadFixture(id, dir = FIXTURES_DIR) {
     promptFile: join(root, 'prompt.md'),
     prompt: readFileSync(join(root, 'prompt.md'), 'utf8'),
     hiddenDir: def.hidden ? join(root, def.hidden) : null,
-    graderFile: def.grader ? join(root, def.grader) : null,
+    graderFile: join(root, def.grader),
     setupFile: def.setup ? join(root, def.setup) : null,
     solutionsDir: join(root, 'solutions'),
   };

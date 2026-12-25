@@ -24,7 +24,6 @@ console.log(
       runDir: m.runDir,
       pathPrepend: m.pathPrepend,
       baseCommit: m.baseCommit,
-      manifest: m.manifestPath ?? undefined,
       message,
     },
     null,

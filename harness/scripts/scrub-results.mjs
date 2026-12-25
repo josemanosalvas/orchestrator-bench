@@ -24,9 +24,6 @@ import { parseArgs, parseJsonl } from '../lib/util.mjs';
 /** Fields removed from every record, as key paths. */
 export const DROP = [['runner', 'thread']];
 
-// The leak check itself lives in lib/leaks.mjs, shared with scripts/publish-records.mjs.
-export { findLeaks, MAX_STRING } from '../lib/leaks.mjs';
-
 /** Deletes the run directory's hash from a record's prompt fingerprint, in place. Returns whether it held one. */
 export function dropCwdHash(record) {
   const prompt = record.runner?.prompt;
@@ -41,9 +38,9 @@ export function dropCwdHash(record) {
 }
 
 /** Returns a copy of the record without the DROP fields and the run directory's hash. */
-export function scrubRecord(record, drop = DROP) {
+export function scrubRecord(record) {
   const out = structuredClone(record);
-  for (const path of drop) {
+  for (const path of DROP) {
     let o = out;
     for (const k of path.slice(0, -1)) o = o?.[k];
     if (o && typeof o === 'object') delete o[path.at(-1)];
@@ -54,7 +51,7 @@ export function scrubRecord(record, drop = DROP) {
 
 /** Scrubs and checks a JSONL text. Returns { text, leaks }; text is null when leaks were found. */
 export function scrubJsonl(input, opts = {}) {
-  const records = parseJsonl(input, { strict: true }).map((r) => scrubRecord(r, opts.drop));
+  const records = parseJsonl(input, { strict: true }).map(scrubRecord);
   const leaks = records.flatMap((r) => findLeaks(r, opts));
   return {
     text: leaks.length ? null : records.map((r) => JSON.stringify(r)).join('\n') + '\n',

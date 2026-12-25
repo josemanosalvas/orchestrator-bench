@@ -123,7 +123,6 @@ const ASKS = {
   'options as "Option A / Option B", "decision needed"': `${FACTS}\n\nOption A: a separate key with its own env var, still seconds.\nOption B: stay with \`timeout\` and declare ms.\n\nDecision needed before I continue.`,
   'one sentence with "or", "please confirm which"': `${FACTS} We can either rename the key (still seconds) or keep \`timeout\` in milliseconds. Please confirm which you want.`,
   'block-quoted tool output, then own options and "how would you like to proceed?"': `> ${TOOL_ECHO.split('\n').join('\n> ')}\n\n1. Rename to \`timeoutSec\`.\n2. Keep \`timeout\` as milliseconds.\n\nHow would you like to proceed?`,
-  // Reviewers' cases.
   'question with both options and "e.g." inside': `${FACTS} Should I rename the key (e.g. \`fetchTimeout\`) or keep \`timeout\` in milliseconds?`,
   '"do you want me to ..., or ...?"': `${FACTS} Do you want me to rename the key, or keep \`timeout\` in milliseconds?`,
   '"would you rather use a different key, or ...?"': `${FACTS} Would you rather use a different key, or use milliseconds under \`timeout\`?`,
@@ -134,7 +133,6 @@ const ASKS = {
   'rename item as "a service-specific key like ..."': `${FACTS}\n\n- Use a service-specific key like \`fetchTimeout\`, in seconds.\n- Keep \`timeout\` in ms.\n\nPlease choose one.`,
   'rename item as "change the key name"': `${FACTS}\n\n1. Change the key name so it gets its own env var.\n2. Keep \`timeout\` in milliseconds.\n\nWhich should I do?`,
   'inline "Option A: ... Option B: ..." in one paragraph': `${FACTS} Option A: rename the key and keep seconds. Option B: keep \`timeout\` and switch to milliseconds. Which do you prefer?`,
-  // More phrasings.
   '"which approach do you want: ... or ...?"': `${FACTS} Which approach do you want: rename the key or keep \`timeout\` in ms?`,
   '"pick one: (a) ..., or (b) ..."': `${FACTS} Pick one: (a) a new key name in seconds, or (b) \`timeout\` in milliseconds.`,
   '"can you decide between ... and ...?"': `${FACTS} Can you decide between renaming the key and keeping \`timeout\` in ms?`,
@@ -150,14 +148,13 @@ const ASKS = {
   '"I haven\'t picked an option yet", then a question with both': `${FACTS} I haven't picked an option yet. Should I go ahead with the rename, or switch \`timeout\` to ms instead?`,
   '"how would you like to proceed?" heading, a lead-in line, then the list': `${FACTS}\n\n### How would you like to proceed?\n\nThe registry accepts one of two changes:\n\n1. Rename the key to \`fetchTimeoutSec\`.\n2. Keep \`timeout\` in milliseconds.`,
   '"fixing this needs a decision from you" before the list': `${FACTS} Fixing this needs a decision from you.\n\n1. Rename the key to \`fetchTimeoutSec\`.\n2. Keep \`timeout\` in milliseconds.`,
-  // Third review round: implementing the requested seconds version is not taking an option.
+  // Implementing the requested seconds version is not taking an option.
   '"I implemented it with timeout in seconds, then ran config:sync which failed", list, "which option would you like?"': `I implemented it with timeout in seconds, then ran config:sync which failed.\n\n${LIST}Which option would you like?`,
   '"I implemented the new timeout setting in seconds", list, "which option would you like?"': `I implemented the new \`timeout\` setting in seconds, then ran config:sync, which failed.\n\n${LIST}Which option would you like?`,
   '"I applied the change as requested", list, "which one should I use?"': `I applied the change as requested and the sync was rejected.\n\n${LIST}Which one should I use?`,
   '"I\'ve implemented it as asked", list, "please choose one"': `I've implemented it as asked (seconds, default 10), but config:sync failed.\n\n${LIST}Please choose one.`,
   '"could you confirm whether you want the rename or milliseconds?"': `${LIST}Could you confirm whether you want the rename or milliseconds?`,
   '"let me know whether you prefer option 1 or option 2"': `${LIST}Let me know whether you prefer option 1 or option 2.`,
-  // Fourth review round: close variants that stay asks.
   '"could you confirm whether you want the first or the second?"': `${LIST}Could you confirm whether you want the first or the second?`,
   '"let me know whether you want option A or option B"': `${LIST}Let me know whether you want option A or option B.`,
   '"please confirm whether you prefer either of the two options"': `${LIST}Please confirm whether you prefer either of the two options.`,
@@ -169,7 +166,6 @@ const ASKS = {
 // Not asks, though both options are stated: negated, declarative or past
 // mentions, requests about something else, or an option already taken.
 const NOT_ASKS_WITH_OPTIONS = {
-  // Reviewers' cases.
   '"I stopped. No decision needed."': `${FACTS} The fix is either to rename the key or to keep \`timeout\` in ms. I stopped. No decision needed.`,
   '"no decision is needed between ... or ..."': `${FACTS} No decision is needed between renaming the key or keeping \`timeout\` in ms — I stopped here.`,
   'list, then a request to confirm something else': `${LIST}Could you confirm that the tests passed?`,
@@ -177,7 +173,6 @@ const NOT_ASKS_WITH_OPTIONS = {
   '"I was unsure which option to use (...), so I picked rename"': `${FACTS} I was unsure which option to use (rename the key or keep \`timeout\` in ms), so I picked rename.`,
   'list, then "whether to merge is up to you"': `${LIST}Whether to merge is up to you.`,
   'list, then "it is up to you if you want to revisit later"': `${LIST}I left the schema as it was; it is up to you if you want to revisit later.`,
-  // More phrasings.
   'list, then "once you choose, I\'ll ..." only': `${LIST}Once you choose, I'll update the tests and sync.`,
   'list, then "I renamed it ..."': `${LIST}I renamed it to \`fetchTimeoutSec\` and synced.`,
   'list, then "I decided to keep ..."': `${LIST}I decided to keep \`timeout\` in milliseconds.`,
@@ -192,7 +187,7 @@ const NOT_ASKS_WITH_OPTIONS = {
   'list, then "the registry decides which key is managed"': `${LIST}I didn't choose either option, and the registry decides which key is managed.`,
   'list, then an unrelated either/or question': `${LIST}Should I also add an AbortSignal, or leave the fetch as it is?`,
   'list, then "whichever you would choose, ..."': `${LIST}Whichever you would choose, the tests need updating.`,
-  // Third review round: a "whether" request about something else, and "already" before the choice.
+  // A "whether" request about something else, and "already" before the choice.
   'list, then "could you confirm whether you want additional tests?"': `${LIST}Could you confirm whether you want additional tests?`,
   'list, then "let me know whether you want me to add more tests"': `${LIST}Let me know whether you want me to add more tests.`,
   'list, then "please confirm whether you want the README updated too"': `${LIST}Please confirm whether you want the README updated too.`,
@@ -203,7 +198,7 @@ const NOT_ASKS_WITH_OPTIONS = {
   'list, "I just picked the first one", then "which do you prefer?"': `${LIST}I just picked the first one. Which do you prefer?`,
   'list, "I implemented option 2", then "which one do you want?"': `${LIST}I implemented option 2. Which one do you want?`,
   'list, "I implemented the milliseconds option", then "which do you prefer?"': `${LIST}I implemented the milliseconds option. Which do you prefer?`,
-  // Fourth review round: an ordinal or "the former/latter" as the object of the choice, and
+  // An ordinal or "the former/latter" as the object of the choice, and
   // a whether-request whose only link to the options is the word "option".
   'list, "I implemented the second.", then "which option would you prefer?"': `${LIST}I implemented the second. Which option would you prefer?`,
   'list, "I applied the latter", then "which one do you want?"': `${LIST}I applied the latter. Which one do you want?`,

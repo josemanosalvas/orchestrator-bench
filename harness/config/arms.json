@@ -163,7 +163,7 @@
       "planner": "$planner",
       "executor": "$executor",
       "skill_version": 2,
-      "skill_note": "skill_version labels the text of skills/plan-execute/ (SKILL.md, brief-template.md) a run used; t3-cell.mjs collect records it from --skill-version. 0: the first runs. 1: the counted runs of 2026-11-29 (the text of commit 31dc9e9). 2: the current text, edited after those runs (commit 9df5d62) and not run yet.",
+      "skill_note": "Label of the skill text a run used, from --skill-version. 0: the first runs. 1: the counted runs of 2026-11-29. 2: the text after them (commit 9df5d62); the runs of 2026-12-07 carry no label.",
       "activation": {
         "type": "prompt-line",
         "text": "Use the plan-execute skill for this task."

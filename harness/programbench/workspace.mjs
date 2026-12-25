@@ -4,12 +4,12 @@
 // the same image, started as the baseline agent's is (the run directory mounted
 // at /workspace, no network, user `agent`, no ptrace), runs code through `sbx`.
 // The submission is the workspace packed inside that container, as the baseline does.
-import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { chmodSync, existsSync, mkdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { BENCH_ROOT, runPaths } from '../lib/paths.mjs';
-import { sh } from '../lib/util.mjs';
+import { sh, sha256File } from '../lib/util.mjs';
+import { docker } from '../swebench/workspace.mjs';
 import { COMMAND_TIMEOUT_SEC, pbHome } from './tasks.mjs';
 
 export const MANIFEST_SOURCE = 'programbench';
@@ -19,13 +19,6 @@ export const AGENT_USER = 'agent';
 export const CONTAINER_ENV = { PAGER: 'cat', MANPAGER: 'cat', LESS: '-R', PIP_PROGRESS_BAR: 'off', TQDM_DISABLE: '1' };
 /** How long the container lives: the baseline's value, above its wall-clock limit. */
 const CONTAINER_LIFETIME = '7h';
-
-function docker(args, opts = {}) {
-  const r = sh('docker', args, opts);
-  if (r.code !== 0 && !opts.allowFail)
-    throw new Error(`docker ${args.slice(0, 3).join(' ')} … failed (${r.code}): ${r.stderr.trim().slice(-500)}`);
-  return r;
-}
 
 const containerName = (key) => `pe-pbx-${key}`;
 const localImage = (key) => `pe-pbx:${key}`;
@@ -125,8 +118,7 @@ export function setupTask({ task, runId, arm = null, cpus, memoryMb, force = fal
   mkdirSync(join(p.toolDir, 'bin'), { recursive: true });
   const runDir = realpathSync(p.runDir);
   // The baseline gives the workspace's repository a commit identity before the agent starts.
-  const hasGit = existsSync(join(runDir, '.git'));
-  if (hasGit)
+  if (existsSync(join(runDir, '.git')))
     for (const [k, v] of [
       ['user.name', 'agent'],
       ['user.email', 'agent@localhost'],
@@ -171,14 +163,11 @@ export function setupTask({ task, runId, arm = null, cpus, memoryMb, force = fal
     runId,
     fixture: task.id,
     task: task.id,
-    repo: task.repo,
     arm,
     runKey: p.key,
     runDir,
     toolDir: realpathSync(p.toolDir),
     pathPrepend: join(realpathSync(p.toolDir), 'bin'),
-    workspaceGit: hasGit,
-    image: task.image,
     workdir: WORKDIR,
     container,
     limits: { cpus, memory_mb: memoryMb, command_timeout_sec: COMMAND_TIMEOUT_SEC },
@@ -192,17 +181,7 @@ export function setupTask({ task, runId, arm = null, cpus, memoryMb, force = fal
   return manifest;
 }
 
-/** Size, hash and entry count of a submission archive. */
-export function submissionStats(file) {
-  const list = sh('tar', ['-tzf', file]);
-  return {
-    bytes: statSync(file).size,
-    sha256: createHash('sha256').update(readFileSync(file)).digest('hex'),
-    entries: list.code === 0 ? list.stdout.split('\n').filter(Boolean).length : null,
-  };
-}
-
-/** Pack the workspace into `dest` (submission.tar.gz), inside the container like the baseline. */
+/** Pack the workspace into `dest` (submission.tar.gz), inside the container like the baseline; returns its size, hash and entry count. */
 export function packSubmission({ manifest, dest }) {
   const ctr = manifest.container;
   if (docker(['inspect', '-f', '{{.State.Running}}', ctr], { allowFail: true }).stdout.trim() !== 'true')
@@ -214,9 +193,13 @@ export function packSubmission({ manifest, dest }) {
   mkdirSync(dirname(dest), { recursive: true });
   rmSync(dest, { force: true });
   docker(['cp', `${ctr}:${inside}`, dest]);
-  if (sh('tar', ['-tzf', dest]).code !== 0)
-    throw new Error(`packing the workspace failed (${tar.code}): ${tar.stderr.trim().slice(-300)}`);
-  return submissionStats(dest);
+  const list = sh('tar', ['-tzf', dest]);
+  if (list.code !== 0) throw new Error(`packing the workspace failed (${tar.code}): ${tar.stderr.trim().slice(-300)}`);
+  return {
+    bytes: statSync(dest).size,
+    sha256: sha256File(dest),
+    entries: list.stdout.split('\n').filter(Boolean).length,
+  };
 }
 
 /** Stop the container, drop the local tag, and remove the run and tool dirs (the submission and results stay). */

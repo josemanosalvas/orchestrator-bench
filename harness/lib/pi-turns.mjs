@@ -1,30 +1,15 @@
 // Several user messages in one Pi session: the RPC driver, and the session's
-// files and telemetry split per message. The single-message runner
-// (pi-runner.mjs runPiRpc, pi-cell.mjs runPiSession) is left as it is.
+// files and telemetry split per message.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { piArgs, piEnv, redactPiSession, redactText, searchToolsOnPath } from './pi-runner.mjs';
+import { piArgs, piEnv, readNew, redactPiSession, redactText, searchToolsOnPath } from './pi-runner.mjs';
 import { pathOptsFor } from './telemetry/internals.mjs';
 import { estimateCost, loadPrices } from './telemetry/cost.mjs';
 import { normalisePi, normalisePiSession, piEndedOn, piLoopSummary, piPromptFingerprint } from './telemetry/pi.mjs';
 import { cleanEnv } from './util.mjs';
 
 const fileSize = (f) => (existsSync(f) ? statSync(f).size : 0);
-
-function readFrom(file, offset) {
-  if (!existsSync(file)) return [];
-  const out = [];
-  for (const line of readFileSync(file).subarray(offset).toString('utf8').split('\n')) {
-    if (!line.trim()) continue;
-    try {
-      out.push(JSON.parse(line));
-    } catch {
-      /* torn */
-    }
-  }
-  return out;
-}
 
 /**
  * Drive one Pi session over RPC, one user message after another. `next(turns)`
@@ -205,7 +190,7 @@ export function runPiTurns({
           break;
         case 'agent_settled': {
           if (!turn) break;
-          const done = readFrom(telemetryPath, turn.telemetry[0]).filter((t) => t.type === 'workflow_done');
+          const done = readNew(telemetryPath, turn.telemetry[0]).filter((t) => t.type === 'workflow_done');
           if (!done.length) break;
           turn.done_reason = done.at(-1).reason ?? null;
           closeTurn('done').then(advance);
@@ -284,7 +269,6 @@ export async function runPiTurnSession({
   // A results dir can survive from an earlier attempt with this run id: start clean.
   for (const f of Object.values(files)) rmSync(f, { recursive: true, force: true });
 
-  const model = agent.models.planner;
   const env = piEnv(cleanEnv(), { pathPrepend, fauxScript: faux });
   const searchTools = searchToolsOnPath(env.PATH);
   const args = piArgs({
@@ -292,8 +276,7 @@ export async function runPiTurnSession({
     sessionDir: files.sessionDir,
     telemetryPath: files.telemetry,
     configFile: agent.configFile,
-    model,
-    thinking: model.thinking,
+    model: agent.models.planner,
     faux: !!faux,
   });
   const activation = arm.activation?.type === 'command' ? arm.activation.text : null;

@@ -1,7 +1,7 @@
 """Requirements the tests and completeness.py do not see: every error text stays as it was, and every
 NotFound(...) names the kind of resource its text is about."""
 import collections, glob, os, re, sys
-from basecode import base_files, base_text, call_args, report
+from basecode import base_files, base_text, report
 
 KINDS = ['namespace', 'flag', 'variant', 'segment', 'constraint', 'rule', 'distribution', 'rollout', 'authentication']
 LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"|`[^`]*`')
@@ -9,6 +9,29 @@ LITERAL = re.compile(r'"(?:[^"\\]|\\.)*"|`[^`]*`')
 
 def not_test(path):
     return path.endswith('.go') and not path.endswith('_test.go') and not path.startswith(('errors/', 'ui/')) and 'node_modules' not in path
+
+
+def call_args(code, start):
+    """The arguments of a call as source text, split at its top-level commas; `start` is just past the opening bracket."""
+    out, depth, i, last = [], 0, start, start
+    while i < len(code):
+        c = code[i]
+        if c in '"\'`':
+            i += 1
+            while i < len(code) and code[i] != c:
+                i += 2 if code[i] == '\\' and c != '`' else 1
+        elif c in '([{':
+            depth += 1
+        elif c in ')]}':
+            if depth == 0:
+                out.append(code[last:i])
+                break
+            depth -= 1
+        elif c == ',' and depth == 0:
+            out.append(code[last:i])
+            last = i + 1
+        i += 1
+    return [re.sub(r'\s+', ' ', a).strip() for a in out if a.strip()]
 
 
 def calls(code, name):

@@ -6,35 +6,6 @@
 import { cutOffReason } from '../lib/rules.mjs';
 import { parseJsonl } from '../lib/util.mjs';
 
-/** Unquoted text of a shell word (quotes and backslashes removed). */
-function unquote(word) {
-  let out = '';
-  let q = null;
-  for (let i = 0; i < word.length; i++) {
-    const c = word[i];
-    if (q === "'") {
-      if (c === "'") q = null;
-      else out += c;
-      continue;
-    }
-    if (c === '\\' && i + 1 < word.length) {
-      out += word[++i];
-      continue;
-    }
-    if (q === '"') {
-      if (c === '"') q = null;
-      else out += c;
-      continue;
-    }
-    if (c === "'" || c === '"') {
-      q = c;
-      continue;
-    }
-    out += c;
-  }
-  return out;
-}
-
 /** A command line without its here-document bodies (they are file contents, not commands). */
 function dropHeredocs(cmd) {
   const out = [];
@@ -52,18 +23,18 @@ function dropHeredocs(cmd) {
 }
 
 /**
- * The simple commands of a shell command line, each as its words (still quoted):
+ * The simple commands of a shell command line, each as its words (quotes and backslashes removed):
  * split at unquoted `;`, `&`, `|` and newlines, also inside `$( )` and backticks.
  */
 export function shellSegments(cmd) {
   const text = dropHeredocs(String(cmd ?? ''));
   const segments = [];
   let words = [],
-    word = '',
+    word = null, // null between words: an empty quoted word is a word
     q = null;
   const endWord = () => {
-    if (word) words.push(word);
-    word = '';
+    if (word != null) words.push(word);
+    word = null;
   };
   const endSegment = () => {
     endWord();
@@ -72,44 +43,16 @@ export function shellSegments(cmd) {
   };
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
-    if (q === "'") {
-      word += c;
-      if (c === "'") q = null;
-      continue;
-    }
-    if (c === '\\' && i + 1 < text.length) {
-      word += c + text[++i];
-      continue;
-    }
-    if (q === '"') {
-      word += c;
-      if (c === '"') q = null;
-      continue;
-    }
-    if (c === "'" || c === '"') {
+    if (c === '\\' && q !== "'" && i + 1 < text.length) word = (word ?? '') + text[++i];
+    else if (q) {
+      if (c === q) q = null;
+      else word += c;
+    } else if (c === "'" || c === '"') {
       q = c;
-      word += c;
-      continue;
-    }
-    if (
-      c === ';' ||
-      c === '&' ||
-      c === '|' ||
-      c === '\n' ||
-      c === '(' ||
-      c === ')' ||
-      c === '`' ||
-      c === '{' ||
-      c === '}'
-    ) {
-      endSegment();
-      continue;
-    }
-    if (c === ' ' || c === '\t') {
-      endWord();
-      continue;
-    }
-    word += c;
+      word ??= '';
+    } else if (';&|\n()`{}'.includes(c)) endSegment();
+    else if (c === ' ' || c === '\t') endWord();
+    else word = (word ?? '') + c;
   }
   endSegment();
   return segments;
@@ -138,23 +81,20 @@ const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*\+?=/;
 function programOf(words) {
   let i = 0;
   for (; i < words.length; i++) {
-    const w = unquote(words[i]);
+    const w = words[i];
     if (ASSIGNMENT.test(w) || WRAPPERS.has(w)) continue;
     if (w === 'timeout') {
-      while (i + 1 < words.length && /^(-|\d)/.test(unquote(words[i + 1]))) i++;
+      while (i + 1 < words.length && /^(-|\d)/.test(words[i + 1])) i++;
       continue;
     }
     break;
   }
-  const rest = words.slice(i).map(unquote);
+  const rest = words.slice(i);
   return {
     first: rest[0] ?? '',
     program: (rest[0] ?? '').replace(/^.*\//, ''),
     args: rest.slice(1),
-    assignments: words
-      .slice(0, i)
-      .map(unquote)
-      .filter((w) => ASSIGNMENT.test(w)),
+    assignments: words.slice(0, i).filter((w) => ASSIGNMENT.test(w)),
   };
 }
 
@@ -251,7 +191,6 @@ const BINARY = new Set([
   'ldd',
 ]);
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash']);
-const asWords = (args) => args.map((a) => `'${a.replace(/'/g, `'\\''`)}'`);
 
 /** A git command whose repository argument is a path on this machine (a clone of the workspace, say), not a remote. */
 function localGit(program, sub, args) {
@@ -266,7 +205,7 @@ function addKinds(words, inContainer, kinds, depth = 0) {
   if (!program || depth > 4) return;
   if (program === 'sbx') {
     // One argument is a command line for the container's shell; several are one command.
-    for (const w of args.length === 1 ? shellSegments(args[0]) : [asWords(args)]) addKinds(w, true, kinds, depth + 1);
+    for (const w of args.length === 1 ? shellSegments(args[0]) : [args]) addKinds(w, true, kinds, depth + 1);
     return;
   }
   if (SHELLS.has(program)) {

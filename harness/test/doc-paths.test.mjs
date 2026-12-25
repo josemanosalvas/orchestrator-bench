@@ -1,18 +1,13 @@
 // Every Markdown doc that code points a reader to exists: a repository path
 // (with a directory part) ending in `.md`, named in a comment, a message or
 // `--help` text. A bare file name is data (a prompt file, an output file),
-// and a path owned by another project ("Pi's docs/x.md") is not ours. Read from
-// code comments in every JS/TS file, string literals in every code file but
-// the *.test.* files (whose strings are test data), strings in the
-// JSON config files and comments in YAML. A path is looked up from the
-// directory of the file that names it and from each directory above it up to
-// the repository root. Not read: node_modules and tasks/fixtures (stimuli, pinned
-// byte for byte).
+// and another project's path is not ours. Not read: node_modules and tasks/fixtures
+// (stimuli, pinned byte for byte).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
-import { REPO_ROOT } from '../lib/pins.mjs';
+import { BENCH_ROOT } from '../lib/paths.mjs';
 import { jsTokens } from '../lib/js-literals.mjs';
 import { repoFiles } from './helpers.mjs';
 
@@ -61,17 +56,17 @@ export function mdPaths(text) {
 
 /** Whether `path`, named in file `rel`, exists from that file's directory or a directory above it. */
 export function resolves(rel, path) {
-  for (let dir = dirname(join(REPO_ROOT, rel)); ; dir = dirname(dir)) {
+  for (let dir = dirname(join(BENCH_ROOT, rel)); ; dir = dirname(dir)) {
     if (existsSync(join(dir, path))) return true;
-    if (dir === REPO_ROOT || !dir.startsWith(REPO_ROOT)) return false;
+    if (dir === BENCH_ROOT || !dir.startsWith(BENCH_ROOT)) return false;
   }
 }
 
 test('doc paths: every .md doc named in a comment, message or --help text exists', () => {
   const problems = [];
   const seen = new Set();
-  for (const f of repoFiles(REPO_ROOT, (rel) => /\.(mjs|cjs|js|ts|json|ya?ml)$/.test(rel))) {
-    const rel = relative(REPO_ROOT, f).split(sep).join('/');
+  for (const f of repoFiles(BENCH_ROOT, (rel) => /\.(mjs|cjs|js|ts|json|ya?ml)$/.test(rel))) {
+    const rel = relative(BENCH_ROOT, f).split(sep).join('/');
     for (const text of readerText(rel, readFileSync(f, 'utf8'))) {
       for (const p of mdPaths(text)) {
         seen.add(`${rel} -> ${p}`);

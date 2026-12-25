@@ -5,23 +5,12 @@
 // The extension's prompts and skill are not pinned here: they belong to the
 // extension's repository, and each record states the hashes it ran with
 // (`versions.extension`, swebench/versions.mjs; `variant` for Pi runs).
-import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { BENCH_ROOT, FIXTURES_DIR, RECORDS_DIR } from './paths.mjs';
-import { readJsonl } from './util.mjs';
+import { posix, sha256File, walk } from './util.mjs';
 
-export const REPO_ROOT = BENCH_ROOT;
 export const STIMULI_FILE = join(RECORDS_DIR, '2026-11-29', 'stimuli.sha256');
-
-const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-const posix = (p) => p.split(sep).join('/');
-
-function walk(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
-    d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)],
-  );
-}
 
 /** { 'fixtures/<id>/<path>': sha256 } for every stimulus file on disk. */
 export function stimulusHashes(fixturesDir = FIXTURES_DIR) {
@@ -60,13 +49,6 @@ export function diffHashes(pinned, actual) {
     else if (pinned[k] !== actual[k]) out.push(`changed: ${k}`);
   }
   return out;
-}
-
-/** Every published result record, from records/fixtures/<date>/results.jsonl. */
-export function publishedRecords(resultsDir = RECORDS_DIR) {
-  return readdirSync(resultsDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && existsSync(join(resultsDir, d.name, 'results.jsonl')))
-    .flatMap((d) => readJsonl(join(resultsDir, d.name, 'results.jsonl'), { strict: true }));
 }
 
 /** Everything wrong with the stimuli manifest, as messages ([] when every fixture file matches). */

@@ -4,9 +4,6 @@ import { normaliseClaudeCode } from './claude-code.mjs';
 import { normaliseCodex } from './codex.mjs';
 import { locateAntigravity, locateClaude, locateCodex } from './locate.mjs';
 
-export { normaliseAntigravity, normaliseClaudeCode, normaliseCodex };
-export { normalisePi } from './pi.mjs';
-
 /**
  * Normalise one native session found through T3's provider names.
  * @returns {{ provider: string, found: boolean, files: number, usage: object[], events: object[]|null, source: string|null }}
@@ -19,7 +16,6 @@ export function normaliseNative({
   runDir = null,
   internals = [],
   launchers = [],
-  phaseOf,
 }) {
   const opts = { phase, runDir, internals, launchers };
   if (provider === 'claudeAgent' || provider === 'claude') {
@@ -46,7 +42,7 @@ export function normaliseNative({
   if (provider === 'antigravity') {
     const f = locateAntigravity(roots, nativeId);
     if (!f) return { provider, found: false, files: 0, usage: [], events: null, source: 'antigravity' };
-    const r = normaliseAntigravity(readFileSync(f, 'utf8'), { ...opts, conversationId: nativeId, phaseOf });
+    const r = normaliseAntigravity(readFileSync(f, 'utf8'), { ...opts, conversationId: nativeId });
     return { provider, found: true, files: 1, usage: r.usage, events: r.events, source: 'antigravity' };
   }
   return { provider, found: false, files: 0, usage: [], events: null, source: null, unsupported: true };

@@ -29,12 +29,9 @@ import { parseJsonl } from '../util.mjs';
 
 export const PI_FORMAT = {
   timestampField: 'ts',
-  inputExcludesCache: true,
   phaseMap: { plan: 'planner', execute: 'executor' },
   isUsageRecord: (r) => r?.type === 'assistant_message',
-  isDoneMarker: (r) => r?.type === 'workflow_done',
   stateEntryType: 'plan-execute-state',
-  doneEntryType: 'plan-execute-done',
 };
 
 const isoOf = (v) => (v == null || Number.isNaN(new Date(v).getTime()) ? null : new Date(v).toISOString());
@@ -57,6 +54,7 @@ function sessionUsageByTimestamp(sessionText) {
 }
 
 /**
+ * Usage rows of the telemetry's assistant messages.
  * @param {string} text telemetry JSONL written by the plan-execute extension
  * @param {{ sessionId?: string, sessionText?: string }} [opts]
  */
@@ -66,13 +64,7 @@ export function normalisePi(text, opts = {}) {
   const session = hashId(sessionId);
   const fromSession = sessionUsageByTimestamp(opts.sessionText);
   const usage = [];
-  const done = [];
   for (const r of records) {
-    const ts = isoOf(r[PI_FORMAT.timestampField]);
-    if (PI_FORMAT.isDoneMarker(r)) {
-      done.push({ ts, reason: r.reason ?? null, enabled: r.enabled ?? null });
-      continue;
-    }
     if (!PI_FORMAT.isUsageRecord(r) || !r.usage) continue;
     const u = r.usage;
     const s = r.messageTimestamp != null ? fromSession.get(r.messageTimestamp) : undefined;
@@ -80,7 +72,7 @@ export function normalisePi(text, opts = {}) {
       makeUsage({
         source: 'pi',
         session,
-        ts,
+        ts: isoOf(r[PI_FORMAT.timestampField]),
         provider: r.provider ?? null,
         model: r.model ?? null,
         phase: piPhase(r),
@@ -94,17 +86,7 @@ export function normalisePi(text, opts = {}) {
       }),
     );
   }
-  const last = done.at(-1) ?? null;
-  return {
-    source: 'pi',
-    session,
-    usage,
-    events: null,
-    workflow_done_at: last?.ts ?? null,
-    workflow_done_reason: last?.reason ?? null,
-    workflow_done_count: done.length,
-    assumptions: [],
-  };
+  return { usage };
 }
 
 const READ = new Set(['read']);
@@ -368,17 +350,15 @@ export function piLoopSummary(text, opts = {}) {
       }
     }
   }
+  const call = (row) => ({ ...sumRows([row]), cost_usd_est: estimate(row) });
   const finished = segments.map(({ _key, _rows, ...seg }) => {
-    const total = { ...sumRows(_rows), model: seg.model };
-    const first = { ..._rows[0] };
-    const last = { ..._rows.at(-1) };
-    const pick = (row) => Object.fromEntries(SEG_COUNTERS.map((c) => [c, row[c] ?? null]));
+    const total = sumRows(_rows);
     return {
       ...seg,
-      ...pick(total),
-      cost_usd_est: estimate(total),
-      first_call: { ...pick(first), cost_usd_est: estimate(first) },
-      last_call: { ...pick(last), cost_usd_est: estimate(last) },
+      ...total,
+      cost_usd_est: estimate({ ...total, model: seg.model }),
+      first_call: call(_rows[0]),
+      last_call: call(_rows.at(-1)),
     };
   });
   return {

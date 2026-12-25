@@ -194,153 +194,37 @@ export const PROVENANCE_RULE =
 
 // --- sources ------------------------------------------------------------------
 
-const REBENCH_TRANSFORMS = [
-  'drop-runner-thread',
-  'drop-prompt-cwd-hash',
-  'relabel-swe-rebench',
-  'price-from-pi',
-  'void-quota-runs',
-];
+// Sources of one `out` must share their transforms: mergeRunFiles adds up the counts by position.
+const SWEBENCH_PRO = {
+  out: 'records/swebench-pro/results.jsonl',
+  schema: SBP_RESULT,
+  transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],
+  hard51: true,
+};
+const SWE_REBENCH = {
+  out: 'records/swe-rebench/results.jsonl',
+  schema: SBP_RESULT,
+  transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi', 'void-quota-runs'],
+};
 
 /** Sources with the same `out` are published into one file, in this order. `dir` is the located directory (default: the machine's own). */
 export const RUN_SOURCES = [
+  { ...SWEBENCH_PRO, machine: 'A', path: 'sbp-results.jsonl' },
+  { ...SWEBENCH_PRO, machine: 'B', dir: 'lateB', path: 'hard51-openai/sbp-results.jsonl' },
+  { ...SWEBENCH_PRO, machine: 'B', dir: 'lateB', path: 'hard51-openai/sbp-redo-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'A', path: 'reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'C', path: 'reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'hard17/reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'opus56/reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'opus56-grid/reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'agy-varying14/reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'A', dir: 'late', path: QUOTA_FILES[0] },
+  { ...SWE_REBENCH, machine: 'B', dir: 'lateB', path: 'fable-pairs/reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'agy-neon-medium/reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'A', dir: 'late', path: QUOTA_FILES[1] },
+  { ...SWE_REBENCH, machine: 'C', dir: 'lateC', path: 'opus56-sonnet56/reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'astra63-screen/reb-results.jsonl' },
   {
-    suite: 'swebench-pro',
-    machine: 'A',
-    path: 'sbp-results.jsonl',
-    out: 'records/swebench-pro/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],
-    hard51: true,
-  },
-  {
-    suite: 'swebench-pro',
-    machine: 'B',
-    dir: 'lateB',
-    path: 'hard51-openai/sbp-results.jsonl',
-    out: 'records/swebench-pro/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],
-    hard51: true,
-  },
-  {
-    suite: 'swebench-pro',
-    machine: 'B',
-    dir: 'lateB',
-    path: 'hard51-openai/sbp-redo-results.jsonl',
-    out: 'records/swebench-pro/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],
-    hard51: true,
-  },
-  {
-    suite: 'swe-rebench',
-    machine: 'A',
-    path: 'reb-results.jsonl',
-    out: 'records/swe-rebench/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: REBENCH_TRANSFORMS,
-  },
-  {
-    suite: 'swe-rebench',
-    machine: 'C',
-    path: 'reb-results.jsonl',
-    out: 'records/swe-rebench/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: REBENCH_TRANSFORMS,
-  },
-  {
-    suite: 'swe-rebench',
-    machine: 'A',
-    dir: 'late',
-    path: 'hard17/reb-results.jsonl',
-    out: 'records/swe-rebench/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: REBENCH_TRANSFORMS,
-  },
-  {
-    suite: 'swe-rebench',
-    machine: 'A',
-    dir: 'late',
-    path: 'opus56/reb-results.jsonl',
-    out: 'records/swe-rebench/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: REBENCH_TRANSFORMS,
-  },
-  {
-    suite: 'swe-rebench',
-    machine: 'A',
-    dir: 'late',
-    path: 'opus56-grid/reb-results.jsonl',
-    out: 'records/swe-rebench/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: REBENCH_TRANSFORMS,
-  },
-  {
-    suite: 'swe-rebench',
-    machine: 'A',
-    dir: 'late',
-    path: 'agy-varying14/reb-results.jsonl',
-    out: 'records/swe-rebench/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: REBENCH_TRANSFORMS,
-  },
-  {
-    suite: 'swe-rebench',
-    machine: 'A',
-    dir: 'late',
-    path: QUOTA_FILES[0],
-    out: 'records/swe-rebench/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: REBENCH_TRANSFORMS,
-  },
-  {
-    suite: 'swe-rebench',
-    machine: 'B',
-    dir: 'lateB',
-    path: 'fable-pairs/reb-results.jsonl',
-    out: 'records/swe-rebench/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: REBENCH_TRANSFORMS,
-  },
-  {
-    suite: 'swe-rebench',
-    machine: 'A',
-    dir: 'late',
-    path: 'agy-neon-medium/reb-results.jsonl',
-    out: 'records/swe-rebench/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: REBENCH_TRANSFORMS,
-  },
-  {
-    suite: 'swe-rebench',
-    machine: 'A',
-    dir: 'late',
-    path: QUOTA_FILES[1],
-    out: 'records/swe-rebench/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: REBENCH_TRANSFORMS,
-  },
-  {
-    suite: 'swe-rebench',
-    machine: 'C',
-    dir: 'lateC',
-    path: 'opus56-sonnet56/reb-results.jsonl',
-    out: 'records/swe-rebench/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: REBENCH_TRANSFORMS,
-  },
-  {
-    suite: 'swe-rebench',
-    machine: 'A',
-    dir: 'late',
-    path: 'astra63-screen/reb-results.jsonl',
-    out: 'records/swe-rebench/results.jsonl',
-    schema: SBP_RESULT,
-    transforms: REBENCH_TRANSFORMS,
-  },
-  {
-    suite: 'long',
     machine: 'A',
     path: 'long-results.jsonl',
     out: 'records/long/results.jsonl',
@@ -348,7 +232,6 @@ export const RUN_SOURCES = [
     transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-long'],
   },
   {
-    suite: 'session',
     machine: 'A',
     path: 'session-results.jsonl',
     out: 'records/session/results.jsonl',
@@ -356,7 +239,6 @@ export const RUN_SOURCES = [
     transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],
   },
   {
-    suite: 'programbench',
     machine: 'A',
     path: 'pb-results.jsonl',
     out: 'records/programbench/results.jsonl',
@@ -364,7 +246,6 @@ export const RUN_SOURCES = [
     transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash'],
   },
   {
-    suite: 'fixtures',
     machine: 'B',
     path: 'h2h/results-h2h.jsonl',
     out: 'records/fixtures/2026-11-29-h2h/results.jsonl',
@@ -474,7 +355,7 @@ const runStatus = (r) =>
         : 'unresolved';
 
 /** Publishes one run-record file: { records, manifest-parts }. */
-export function publishRunFile(src, buf, { machine = src.machine, hard51 } = {}) {
+export function publishRunFile(src, buf, { hard51 } = {}) {
   const rows = lines(buf);
   const parsed = rows.map(({ line, bytes }) => {
     try {
@@ -500,7 +381,7 @@ export function publishRunFile(src, buf, { machine = src.machine, hard51 } = {})
     const k = (seen.get(rec.run_id) ?? 0) + 1;
     seen.set(rec.run_id, k);
     r.provenance = {
-      machine,
+      machine: src.machine,
       source: `workspaces/${src.path}`,
       line,
       raw_sha256: sha256(bytes),
@@ -565,18 +446,20 @@ export function mergeRunFiles(parts) {
 
 // --- judgements ---------------------------------------------------------------
 
-/** verdict.py `parse`: the judge reply's JSON object if it scores every label on every criterion, else null. */
-export function parseVerdict(reply, labels, criteria) {
-  if (!reply) return null;
-  const t = reply.trim();
-  const m = /\{[\s\S]*\}/.exec(t);
+/** The JSON object in a judge's reply, or null. */
+function replyJson(reply) {
+  const m = /\{[\s\S]*\}/.exec(reply ?? '');
   if (!m) return null;
-  let d;
   try {
-    d = JSON.parse(m[0]);
+    return JSON.parse(m[0]);
   } catch {
     return null;
   }
+}
+
+/** verdict.py `parse`: the judge reply's JSON object if it scores every label on every criterion, else null. */
+export function parseVerdict(reply, labels, criteria) {
+  const d = replyJson(reply);
   const sc = d?.scores ?? {};
   const rk = d?.ranking ?? [];
   const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
@@ -590,15 +473,7 @@ export function parseVerdict(reply, labels, criteria) {
 
 /** settings/run.py `parse`: the reply's JSON object if it ranks every label once and gives each a reason, else null. No scores. */
 export function parseRanking(reply, labels) {
-  if (!reply) return null;
-  const m = /\{[\s\S]*\}/.exec(reply.trim());
-  if (!m) return null;
-  let d;
-  try {
-    d = JSON.parse(m[0]);
-  } catch {
-    return null;
-  }
+  const d = replyJson(reply);
   const rk = d?.ranking;
   const rs = d?.reasons;
   const same = (a, b) => JSON.stringify([...a].map(String).sort()) === JSON.stringify([...b].sort());
@@ -760,15 +635,15 @@ const sourceInfo = (machine, rel, buf, rows) => ({
   ...(rows != null ? { rows } : {}),
 });
 
-function manifest(out, text, { sources, rowsIn, rowsOut, transformations, counts }) {
+function manifest(out, text, { sources, rows, transformations, counts }) {
   return {
     schema: MANIFEST_SCHEMA,
     output: out,
     output_sha256: sha256(Buffer.from(text, 'utf8')),
     output_bytes: Buffer.byteLength(text),
     sources,
-    rows_in: rowsIn,
-    rows_out: rowsOut,
+    rows_in: rows,
+    rows_out: rows,
     script: { path: SCRIPT_PATH, version: SCRIPT_VERSION },
     transformations,
     ...(counts ? { counts } : {}),
@@ -781,15 +656,13 @@ const manifestPath = (out) => out.replace(/\.(jsonl|json|csv)$/, '') + '.manifes
  * Builds every output in memory: { files: Map<relPath, text>, problems, summary }.
  * Nothing is written here.
  */
-export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}) {
+export function buildAll(artifacts, { names = privateNames() } = {}) {
   const machines = locateMachines(artifacts);
   const { A } = machines;
   const files = new Map();
   const problems = [];
   const summary = [];
-  const hard51 = new Set(
-    hard51Tasks ?? JSON.parse(readFileSync(join(BENCH_ROOT, 'tasks', 'sets', 'hard-51.json'), 'utf8')).tasks,
-  );
+  const hard51 = new Set(repoJson('tasks', 'sets', 'hard-51.json').tasks);
   const check = (out, records, validate) => {
     for (const r of records) {
       problems.push(...validate(r).map((p) => `${out}: ${p}`));
@@ -829,8 +702,7 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
       text,
       manifest(out, text, {
         sources: parts.map((p) => p.info),
-        rowsIn: records.length,
-        rowsOut: records.length,
+        rows: records.length,
         transformations,
         counts,
       }),
@@ -883,8 +755,7 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
       text,
       manifest(c.out, text, {
         sources,
-        rowsIn: records.length,
-        rowsOut: records.length,
+        rows: records.length,
         transformations: [{ name: 'judgement-scores-only', rule: JUDGE_RULE, rows: records.length }],
         counts: {
           judgements: Object.fromEntries(Object.entries(byJudge).sort()),
@@ -906,8 +777,7 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
       text,
       manifest(SELECTOR.calls.out, text, {
         sources: [sourceInfo('A', `${SELECTOR.dir}/${SELECTOR.calls.path}`, buf, records.length)],
-        rowsIn: records.length,
-        rowsOut: records.length,
+        rows: records.length,
         transformations: [{ name: 'hash-selector-text', rule: SELECTOR_RULE, rows: records.length }],
       }),
     );
@@ -917,15 +787,14 @@ export function buildAll(artifacts, { names = privateNames(), hard51Tasks } = {}
       if (!existsSync(f)) continue;
       const b = readFileSync(f);
       const text2 = b.toString('utf8');
-      problems.push(...textLeaks(text2, { names, patterns: undefined }).map((w) => `${cp.out}: ${w}`));
+      problems.push(...textLeaks(text2, { names }).map((w) => `${cp.out}: ${w}`));
       const rowsN = cp.path.endsWith('.csv') ? text2.split('\n').filter(Boolean).length - 1 : null;
       emit(
         cp.out,
         text2,
         manifest(cp.out, text2, {
           sources: [sourceInfo('A', `${SELECTOR.dir}/${cp.path}`, b, rowsN)],
-          rowsIn: rowsN,
-          rowsOut: rowsN,
+          rows: rowsN,
           transformations: [
             {
               name: 'copy',

@@ -1,5 +1,5 @@
 """Collect judge replies and check tool use from T3's state database (opened read-only).
-Usage: collect.py <round>   -> writes key/<round>-verdicts.json"""
+Usage: collect.py <round>   -> writes key/<round>-raw.json"""
 
 import sys, json, sqlite3, re
 import paths

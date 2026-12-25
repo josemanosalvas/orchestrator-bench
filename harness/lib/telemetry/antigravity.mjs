@@ -61,11 +61,10 @@ export function defaultPhaseOf(model) {
 
 /**
  * @param {string} text JSONL content of one transcript.jsonl
- * @param {{ conversationId?: string, phaseOf?: (model: string) => string|null, runDir?: string, internals?: string[], launchers?: string[] }} [opts]
+ * @param {{ conversationId?: string, runDir?: string, internals?: string[], launchers?: string[] }} [opts]
  */
 export function normaliseAntigravity(text, opts = {}) {
   const ctx = pathContext(opts);
-  const phaseOf = opts.phaseOf ?? defaultPhaseOf;
   const session = hashId(opts.conversationId ?? null);
   const usage = [],
     events = [];
@@ -75,7 +74,7 @@ export function normaliseAntigravity(text, opts = {}) {
   for (const r of parseJsonl(text)) {
     if (r.source !== 'MODEL' || !r.model) continue;
     const ts = r.created_at ? new Date(r.created_at).toISOString() : null;
-    const phase = phaseOf(r.model);
+    const phase = defaultPhaseOf(r.model);
     if (prevPhase === 'executor' && phase === 'planner') {
       events.push(
         makeEvent({
