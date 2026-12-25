@@ -73,7 +73,7 @@ test('markdown links: the checker sees a missing file and a missing anchor, and 
   );
   assert.deepEqual([...anchors('# A\n## A\n```\n# B\n```\n')], ['a', 'a-1']);
   assert.deepEqual(
-    links('[x](a.md#b) `[y](c.md)`\n```\n[z](d.md)\n```\n[r]: e.md\n').map((l) => l.target),
-    ['a.md#b', 'e.md'],
+    links('[x](a.md#b) `[y](c.md)`\n```\n[z](d.md)\n```\n[r]: e.md\n<img alt="" src="f.svg">\n').map((l) => l.target),
+    ['a.md#b', 'e.md', 'f.svg'],
   );
 });

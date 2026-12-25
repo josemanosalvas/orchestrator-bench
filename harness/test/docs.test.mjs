@@ -31,7 +31,7 @@ test("arms: model ids, effort and thinking levels in the fixture report's arm li
     const arm = cfg.arms.find((a) => a.id === armId);
     const target = cfg.t3?.targets?.[arm.id];
     const own = [arm.planner?.id, arm.executor?.id, target?.model].filter(Boolean);
-    let seen = 0;
+    const seen = new Set();
     for (const [, id, kind, level] of text.matchAll(
       /`([a-z0-9][a-z0-9.-]*-[a-z0-9.-]+)`(?:, (effort|thinking) (\w+))?/g,
     )) {
@@ -40,7 +40,7 @@ test("arms: model ids, effort and thinking levels in the fixture report's arm li
         !Object.values(cfg.t3?.targets ?? {}).some((x) => x.model === id)
       )
         continue;
-      seen++;
+      seen.add(id);
       assert.ok(
         own.includes(id),
         `${REPORT_FILE}: arm ${arm.id} names model ${id}; config/arms.json gives ${own.join(', ')}`,
@@ -54,7 +54,7 @@ test("arms: model ids, effort and thinking levels in the fixture report's arm li
       if (kind === 'effort' && target && id === target.model)
         assert.equal(level, target.options.effort, `${REPORT_FILE}: ${arm.id} ${id} effort`);
     }
-    assert.ok(seen > 0, `${REPORT_FILE}: the line for arm ${arm.id} names none of its models (${own.join(', ')})`);
+    assert.deepEqual([...seen].sort(), [...new Set(own)].sort(), `${REPORT_FILE}: the models of arm ${arm.id}`);
   }
 });
 

@@ -139,7 +139,7 @@
     "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
     "earlier_grades_of_counted_attempts": 0,
     "infrastructure_failures": {
-      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id, except h17asb-p04, h17asb-p17, h17asc-p04",
       "run_ids": [
         "h17asb-p04",
         "h17asb-p17",

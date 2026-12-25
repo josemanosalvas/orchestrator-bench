@@ -154,7 +154,7 @@
   /** The order in which pairs are read: the one that solves most first, partial ones last. */
   const reading = (a, b) => Number(b.primary) - Number(a.primary) || b.y - a.y || a.x - b.x;
   /**
-   * A quadrant in pixels: { width, height, plot, x, y, mid, xTicks, yTicks, dots, unnamed, centre }. A dot carries its label's box
+   * A quadrant in pixels: { height, plot, x, y, mid, xTicks, yTicks, dots, unnamed, centre }. A dot carries its label's box
    * in `label`, its pointer area in `area` and its intervals as segments in `bars`. On a phone several names would cover the
    * chart, so there the dots stand alone. Among more than QUADRANT_NAMES pairs only those in the winning corner have a
    * name: cheaper than the single model and solving more. `unnamed`: some pair has no label, so the page says that a
@@ -236,7 +236,6 @@
       centre.label = { form, x: centre.cx - w / 2, y: plot.top + STRIP - 6, w, h: form.h, align: 'middle' };
     }
     return {
-      width,
       height,
       plot,
       x,

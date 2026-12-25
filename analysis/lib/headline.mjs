@@ -28,7 +28,8 @@ function meanOf(rows, field) {
 /**
  * The average over pairs, each with equal weight: the mean difference in the resolved share and the geometric mean of the
  * cost ratios. The interval resamples the tasks of each suite, the same draw for every pair of the suite, because those
- * pairs ran the same tasks. It says nothing about pairs that did not run.
+ * pairs ran the same tasks. It says nothing about pairs that did not run. The figures are rounded here, so that every
+ * text made from them agrees.
  */
 export function headline(model) {
   const rows = headlineComparisons(model);
@@ -67,8 +68,8 @@ export function headline(model) {
     comparisons: rows.length,
     suites,
     tasks: [Math.min(...sizes), Math.max(...sizes)],
-    resolved: { diff, ci95: diffCi, excludes_zero: diffCi[0] > 0 || diffCi[1] < 0 },
-    cost: { ratio, ci95: ratioCi, excludes_one: ratioCi[0] > 1 || ratioCi[1] < 1 },
+    resolved: { diff: round(diff), ci95: diffCi.map((x) => round(x)), excludes_zero: diffCi[0] > 0 || diffCi[1] < 0 },
+    cost: { ratio: round(ratio), ci95: ratioCi.map((x) => round(x)), excludes_one: ratioCi[0] > 1 || ratioCi[1] < 1 },
   };
 }
 
@@ -93,10 +94,4 @@ export function answer(h) {
 }
 
 /** The headline as published in JSON. */
-export const publishHeadline = (h) =>
-  h && {
-    ...h,
-    resolved: { ...h.resolved, diff: round(h.resolved.diff), ci95: h.resolved.ci95.map((x) => round(x)) },
-    cost: { ...h.cost, ratio: round(h.cost.ratio), ci95: h.cost.ci95.map((x) => round(x)) },
-    answer: answer(h),
-  };
+export const publishHeadline = (h) => h && { ...h, answer: answer(h) };
