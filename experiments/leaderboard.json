@@ -8220,9 +8220,9 @@
       "tasks_in_suite": 17,
       "counted_runs": 1359,
       "set_aside": {
-        "regrade_rows": 3,
+        "regrade_rows": 2,
         "regrade_rows_with_another_void_verdict": 2,
-        "infrastructure_failures": 167,
+        "infrastructure_failures": 65,
         "reruns_after_attempt": 0,
         "outcome_dependent": {
           "later_runs": 0,
@@ -16467,9 +16467,9 @@
       "tasks_in_suite": 14,
       "counted_runs": 829,
       "set_aside": {
-        "regrade_rows": 3,
+        "regrade_rows": 1,
         "regrade_rows_with_another_void_verdict": 0,
-        "infrastructure_failures": 167,
+        "infrastructure_failures": 59,
         "reruns_after_attempt": 0,
         "outcome_dependent": {
           "later_runs": 0,

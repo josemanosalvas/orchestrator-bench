@@ -11,7 +11,6 @@ Pi + plan-execute extension (loop on) · [`sc63-fable-astra`](../../../harness/s
 - Mean cost per run: $0.887.
 - Time per run: median 167.8 s, mean 222.9 s.
 - Leaderboard: unranked (task set A). Compare only within this task set.
-- Retried infrastructure failures: 3.
 
 ## Limitations
 
