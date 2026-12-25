@@ -22,6 +22,7 @@ import {
   isError,
   isResolved,
   isTimeout,
+  planIn,
   planOf,
   readRows,
   selectSuite,
@@ -187,7 +188,7 @@ export function harnessVersions(rows) {
  * Where and when one batch's runs were made: { arm, defined_in, runs, first_run, last_run, machines, plan, extension_commits },
  * and for a pair the hashes of its prompts, `prompt_sha256`. A single model runs with the loop off and is never sent them.
  */
-function batchInfo(b) {
+function batchInfo(b, suiteId) {
   const starts = b.rows.map((r) => r.started_at).sort();
   return {
     arm: b.configuration.arm,
@@ -197,7 +198,7 @@ function batchInfo(b) {
     first_run: ymd(starts[0]),
     last_run: b.date,
     machines: [...new Set(b.rows.map((r) => r.provenance?.machine).filter(Boolean))].sort(),
-    plan: planOf(b.configuration.arm)?.plan ?? null,
+    plan: planIn(suiteId, b.configuration.arm)?.plan ?? null,
     extension_commits: counts(b.rows.map((r) => recordVersions(r)?.extension?.commit).filter(Boolean)).map(
       ([commit]) => commit,
     ),
@@ -242,7 +243,7 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
   const arm = batches ? batches.at(-1).configuration.arm : rows[0].arm;
   const session = rows[0]?.kind ? { kind: rows[0].kind, user: rows[0].user } : null;
   const configuration = configurationOf({ key, arm, rows, defs: ctx.defs, cfg: ctx.cfg, session });
-  const infos = batches?.map(batchInfo);
+  const infos = batches?.map((b) => batchInfo(b, suite.id));
   if (infos) configuration.arms = infos.map((b) => ({ arm: b.arm, defined_in: b.defined_in }));
   const date = ymd(
     rows
@@ -510,17 +511,17 @@ function conditionNotes(pair, b, units) {
 }
 
 // A screen with several pairs can name the same earlier batch for a model in either role.
-const referenceFor = (pair, role) => {
-  const baselines = planOf(pair.configuration.arm)?.baselines;
+const referenceFor = (pair, role, suiteId) => {
+  const baselines = planIn(suiteId, pair.configuration.arm)?.baselines;
   return baselines?.[role] ?? baselines?.[pair.configuration[role]?.model];
 };
-export function pickBaseline(pair, matched, role) {
-  const plan = planOf(pair.configuration.arm);
-  const reference = referenceFor(pair, role);
+export function pickBaseline(pair, matched, role, suiteId) {
+  const plan = planIn(suiteId, pair.configuration.arm);
+  const reference = referenceFor(pair, role, suiteId);
   const found = matched.filter((e) =>
     reference
       ? e.configuration.arm === reference
-      : planOf(e.configuration.arm) === plan || Object.values(plan?.confirmation ?? {}).includes(e.configuration.arm),
+      : planIn(suiteId, e.configuration.arm) === plan || Object.values(plan?.confirmation ?? {}).includes(e.configuration.arm),
   );
   if (!plan && !found.length) return { found: matched, passedOver: [] };
   return { found, passedOver: matched.filter((e) => !found.includes(e)) };
@@ -597,9 +598,9 @@ function compare(suite, entries, owner, pair, role, judging) {
               e.configuration.planner.model === want.model &&
               e.configuration.planner.thinking === want.thinking,
           );
-  const plan = planOf(pair.configuration.arm);
-  const reference = referenceFor(pair, role);
-  const { found, passedOver } = pickBaseline(pair, matched, role);
+  const plan = planIn(suite.id, pair.configuration.arm);
+  const reference = referenceFor(pair, role, suite.id);
+  const { found, passedOver } = pickBaseline(pair, matched, role, suite.id);
   if (found.length > 1) throw new Error(`${suite.id}: ${found.length} baselines for ${pair.id} (${role})`);
   if (!found.length) {
     return {

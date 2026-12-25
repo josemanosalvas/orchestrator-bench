@@ -211,25 +211,36 @@ export function readAttempts(path) {
       resolved: outcomeOfRow(r),
       cost: costOfRow(r),
       void: isVoid(r),
-      fields: flat(r),
+      fields: { ...flat(r), ...(r.provenance?.source ? { source: r.provenance.source } : {}) },
       source: path,
     };
   });
   return { path, attempts, runIds };
 }
 
-/** Reads and pools the files; the same run_id in two files is an error. */
+/**
+ * Reads and pools the files. A run list (CSV) and a results file (JSONL) can hold the same run: the file named first
+ * supplies it. Any other run_id in two files is an error.
+ */
 export function readInputs(paths) {
   if (!paths.length) throw new UsageError('no input file; name one or more .csv or .jsonl files');
   const attempts = [];
   const owner = new Map();
   for (const p of paths) {
     const f = readAttempts(p);
+    const known = new Map(attempts.map((a) => [a.run_id, a]));
+    const repeated = new Set();
     for (const id of f.runIds) {
-      if (owner.has(id)) throw new CompareError(`run_id ${id} appears in ${owner.get(id)} and in ${p}`);
-      owner.set(id, p);
+      if (!owner.has(id)) {
+        owner.set(id, p);
+        continue;
+      }
+      const [first, again] = [known.get(id), f.attempts.find((a) => a.run_id === id)];
+      if (extname(owner.get(id)).toLowerCase() === extname(p).toLowerCase() || !first || first.task !== again?.task)
+        throw new CompareError(`run_id ${id} appears in ${owner.get(id)} and in ${p}`);
+      repeated.add(id);
     }
-    attempts.push(...f.attempts);
+    attempts.push(...f.attempts.filter((a) => !repeated.has(a.run_id)));
   }
   return attempts;
 }
