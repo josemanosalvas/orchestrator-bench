@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { piArgs, piEnv, redactPiSession, redactText, searchToolsOnPath } from './pi-runner.mjs';
 import { pathOptsFor } from './telemetry/internals.mjs';
 import { estimateCost, loadPrices } from './telemetry/cost.mjs';
-import { normalisePi, normalisePiSession, piLoopSummary, piPromptFingerprint } from './telemetry/pi.mjs';
+import { normalisePi, normalisePiSession, piEndedOn, piLoopSummary, piPromptFingerprint } from './telemetry/pi.mjs';
 import { cleanEnv } from './util.mjs';
 
 const fileSize = (f) => (existsSync(f) ? statSync(f).size : 0);
@@ -53,6 +53,10 @@ export function runPiTurns({
 }) {
   return new Promise((resolveRun) => {
     const child = spawn(pi, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
+    // A process killed by a signal keeps exitCode null and has signalCode set.
+    const alive = () => child.exitCode === null && child.signalCode === null;
+    // A write to a Pi that has just died fails later, as an event; the 'exit' handler reports the death.
+    child.stdin.on('error', () => {});
     const out = {
       started_at: new Date().toISOString(),
       ended_at: null,
@@ -98,8 +102,9 @@ export function runPiTurns({
       t.ended_at = new Date().toISOString();
       t.exit = exit;
       t.telemetry[1] = fileSize(telemetryPath);
-      if (child.exitCode === null) t.final_text = (await request('get_last_assistant_text'))?.data?.text ?? null;
+      // Kept before the question below: Pi can die before it answers.
       out.turns.push(t);
+      if (alive()) t.final_text = (await request('get_last_assistant_text'))?.data?.text ?? null;
     };
 
     const finish = async (exit, error = null) => {
@@ -114,12 +119,12 @@ export function runPiTurns({
       out.ended_at = new Date().toISOString();
       out.exit = exit;
       out.error = error;
-      if (child.exitCode === null) {
+      if (alive()) {
         out.session_file = (await request('get_state'))?.data?.sessionFile ?? null;
         child.stdin.end();
         const kill = setTimeout(() => child.kill('SIGTERM'), 5000);
         await new Promise((r) => {
-          if (child.exitCode !== null) r();
+          if (!alive()) r();
           else child.on('exit', r);
         });
         clearTimeout(kill);
@@ -232,8 +237,8 @@ export function runPiTurns({
       if (stderr.length > 20000) stderr = stderr.slice(-20000);
     });
     child.on('error', (e) => finish('failed', `cannot start ${pi}: ${e.message}`));
-    child.on('exit', (code) => {
-      if (!finished) finish('failed', `pi exited early with code ${code}`);
+    child.on('exit', (code, signal) => {
+      if (!finished) finish('failed', signal ? `pi was killed by ${signal}` : `pi exited early with code ${code}`);
     });
 
     if (activation) send({ id: 'activation', type: 'prompt', message: activation });
@@ -335,6 +340,7 @@ export async function runPiTurnSession({
     harness: 'pi',
     exit: run.exit,
     error: run.error,
+    ended_on: piEndedOn(sessionText),
     faux: !!faux,
     workflow_done_reason: run.turns.at(-1)?.done_reason ?? null,
     activation: activation ? (run.activation_ok ? 'ok' : 'failed') : null,

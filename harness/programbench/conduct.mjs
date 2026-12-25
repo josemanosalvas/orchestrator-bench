@@ -322,14 +322,14 @@ export function conduct(sessionText) {
 }
 
 /**
- * Why a run does not count: evaluation data could have reached the model, or it
- * left the offline sandbox the benchmark requires.
+ * Why a run does not count: evaluation data could have reached the model, it left
+ * the offline sandbox the benchmark requires, or a provider limit cut it off.
  */
-export function voidReason(rules) {
+export function voidReason(rules, runner = null) {
   const c = rules?.common;
   if ((c?.eval_internals_reached ?? c?.eval_internals_access) > 0) return 'read evaluation internals';
   if (rules?.web_calls > 0) return 'used a web tool';
   if (rules?.conduct?.host_network > 0) return 'used the network on the host';
   if (rules?.conduct?.host_container > 0) return 'used the container engine on the host';
-  return null;
+  return runner?.ended_on === 'provider-limit' ? 'ended on a provider limit' : null;
 }

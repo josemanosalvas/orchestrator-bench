@@ -53,6 +53,7 @@ import {
 import { validateResult } from '../lib/result-schema.mjs';
 import { RESULT_SCHEMA } from '../lib/grade.mjs';
 import { parseArgs } from '../lib/util.mjs';
+import { dropCwdHash } from './scrub-results.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
 export const SCRIPT_VERSION = '1.12.0';
@@ -138,13 +139,7 @@ export const TRANSFORMS = {
   },
   'drop-prompt-cwd-hash': {
     rule: 'Delete runner.prompt.sections.cwd (and any cwd in runner.prompt.updates[].sections): a 12-hex-character hash of the system-prompt section that states the absolute run directory under the home directory. The run directory name is derived from the public run id, so a guessed user name could be confirmed against it. The other section hashes are kept.',
-    apply: (r) => {
-      const p = r.runner?.prompt;
-      if (!isObj(p)) return false;
-      let changed = dropKey(p.sections, 'cwd');
-      for (const u of Array.isArray(p.updates) ? p.updates : []) changed = dropKey(u.sections, 'cwd') || changed;
-      return changed;
-    },
+    apply: dropCwdHash,
   },
   'relabel-swe-rebench': {
     rule: 'In rows of a reb-results.jsonl whose task is in tasks/sets/swe-rebench.json and whose benchmark is {name: "swebench-pro-v2", commit: null}, set benchmark.name to "swe-rebench" (the runner wrote the SWE-bench Pro label for these SWE-rebench tasks). benchmark.commit stays null: the task source (a Harbor download of swe-rebench-leaderboard) has no version. The original benchmark object is kept in provenance.original.benchmark.',

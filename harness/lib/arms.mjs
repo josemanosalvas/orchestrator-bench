@@ -20,11 +20,20 @@ export const ARM_EXTENSION_KEYS = ['bashGuard', 'review', 'plannerPromptPath', '
  */
 export function loadArms(file = join(CONFIG_DIR, 'arms.json'), { armsFile = process.env[ARMS_FILE_ENV] || null } = {}) {
   const cfg = JSON.parse(readFileSync(file, 'utf8'));
-  const resolveModel = (v) =>
-    typeof v === 'string' && v.startsWith('$') ? (cfg.models[v.slice(1)] ?? null) : (v ?? null);
+  const resolveModel = (v, where) => {
+    if (typeof v !== 'string' || !v.startsWith('$')) return v ?? null;
+    if (!Object.hasOwn(cfg.models, v.slice(1)))
+      throw new Error(
+        `${where}: unknown model alias ${v} (known: ${Object.keys(cfg.models)
+          .map((k) => `$${k}`)
+          .join(', ')})`,
+      );
+    return cfg.models[v.slice(1)];
+  };
   const prepare = (a, base, source) => {
     validateArm(a, source);
-    const arm = { ...a, planner: resolveModel(a.planner), executor: resolveModel(a.executor) };
+    const where = `${source}: arm ${JSON.stringify(a.id)}`;
+    const arm = { ...a, planner: resolveModel(a.planner, where), executor: resolveModel(a.executor, where) };
     if (a.extension) {
       arm.extension = { ...a.extension };
       for (const k of ['plannerPromptPath', 'executorPromptPath'])
