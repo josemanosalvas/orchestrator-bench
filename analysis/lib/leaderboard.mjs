@@ -482,6 +482,7 @@ export function leaderboardJson(model) {
           path: e.dir,
           arm: e.configuration.arm,
           ...(e.configuration.screen ? { screen: true } : {}),
+          ...(e.configuration.series ? { series: e.configuration.series } : {}),
           ...(e.configuration.pilot ? { pilot: true } : {}),
           ...(e.batchInfo ? { batches: e.batchInfo } : {}),
           scaffold: e.configuration.scaffold,

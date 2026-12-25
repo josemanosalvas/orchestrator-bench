@@ -1957,6 +1957,162 @@
       "executor": null,
       "activation": null,
       "plannerThinking": "max"
+    },
+    {
+      "id": "ext-pi-fable-medium-opus56-high-scr",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-fable-5-2"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "high",
+      "note": "Screen of December 24, 2026: one run per task, the tasks Opus 5.6 alone fails most often first."
+    },
+    {
+      "id": "ext-pi-fable-medium-sonnet56-medium-scr",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-fable-5-2"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "medium",
+      "note": "Screen of December 24, 2026: one run per task, the tasks Opus 5.6 alone fails most often first."
+    },
+    {
+      "id": "ext-pi-fable-medium-luna-max-scr",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-fable-5-2"
+      },
+      "executor": {
+        "provider": "openai-codex",
+        "id": "gpt-6-luna"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "executorThinking": "max",
+      "note": "Screen of December 24, 2026: one run per task, the tasks Opus 5.6 alone fails most often first."
+    },
+    {
+      "id": "ext-pi-astra63-high-opus56-high-scr",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6.3-astra"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "high",
+      "note": "Screen of December 24, 2026: one run per task, the tasks Opus 5.6 alone fails most often first."
+    },
+    {
+      "id": "ext-pi-astra63-high-sonnet56-medium-scr",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6.3-astra"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "medium",
+      "note": "Screen of December 24, 2026: one run per task, the tasks Opus 5.6 alone fails most often first."
+    },
+    {
+      "id": "ext-pi-sol62-high-luna-max-scr",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6.2-sol"
+      },
+      "executor": {
+        "provider": "openai-codex",
+        "id": "gpt-6-luna"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "max",
+      "note": "Screen of December 24, 2026: one run per task, the tasks Opus 5.6 alone fails most often first."
     }
   ],
   "t3": {

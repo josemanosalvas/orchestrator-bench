@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus56-low-sonnet56-low-g`](..
 - Resolved: 1 of 3 runs, 33.3% [6.1, 79.2] (95% interval).
 - Mean cost per run: $0.371.
 - Time per run: median 266.8 s, mean 192.3 s.
-- Leaderboard: unranked (task set D). Compare only within this task set.
+- Leaderboard: unranked (task set F). Compare only within this task set.
 
 ## Limitations
 

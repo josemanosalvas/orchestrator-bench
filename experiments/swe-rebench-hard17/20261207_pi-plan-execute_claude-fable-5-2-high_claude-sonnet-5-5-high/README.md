@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-sonnet-high`](../../../h
 - Resolved: 2 of 13 runs, 15.4% [4.3, 42.2] (95% interval).
 - Mean cost per run: $1.811.
 - Time per run: median 300.6 s, mean 343.8 s.
-- Leaderboard: unranked (task set C). Compare only within this task set.
+- Leaderboard: unranked (task set E). Compare only within this task set.
 
 ## Limitations
 

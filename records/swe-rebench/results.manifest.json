@@ -1,8 +1,8 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
   "output": "records/swe-rebench/results.jsonl",
-  "output_sha256": "f89a1f7d656f87dae6b3195f0d7a8bb8963572358165de7acebd1f70caa9135b",
-  "output_bytes": 24504367,
+  "output_sha256": "cdb872b26b3a54dd941d1e85f4ec8a4178bb12a49348be22c9712d44d94e93c3",
+  "output_bytes": 27706257,
   "sources": [
     {
       "machine": "A",
@@ -122,13 +122,27 @@
       "sha256": "920ddc08fe33ee0bd381eeb0785e97dde5fbda95d71aa7769bdb7927312fe0fc",
       "bytes": 269967,
       "rows": 57
+    },
+    {
+      "machine": "B",
+      "path": "workspaces/mix-screens/reb-results.jsonl",
+      "sha256": "e8264de3baf246c0f170fba2e543ea47ecc65a79076b8209a4eabb4a639b489f",
+      "bytes": 1511425,
+      "rows": 213
+    },
+    {
+      "machine": "B",
+      "path": "workspaces/fable-luna/reb-results.jsonl",
+      "sha256": "a7b7f9731a3dda9b42a34bd4e0bc138271f8bc3b19bfafc4f32fea1616d5fa49",
+      "bytes": 1593476,
+      "rows": 220
     }
   ],
-  "rows_in": 4281,
-  "rows_out": 4281,
+  "rows_in": 4714,
+  "rows_out": 4714,
   "script": {
     "path": "harness/scripts/publish-records.mjs",
-    "version": "1.17.0"
+    "version": "1.18.0"
   },
   "transformations": [
     {
@@ -139,7 +153,7 @@
     {
       "name": "drop-prompt-cwd-hash",
       "rule": "Delete runner.prompt.sections.cwd (and any cwd in runner.prompt.updates[].sections): a 12-hex-character hash of the system-prompt section that states the absolute run directory under the home directory. The run directory name is derived from the public run id, so a guessed user name could be confirmed against it. The other section hashes are kept.",
-      "rows": 4232
+      "rows": 4665
     },
     {
       "name": "relabel-swe-rebench",
@@ -164,15 +178,15 @@
     {
       "name": "add-provenance",
       "rule": "Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.",
-      "rows": 4281
+      "rows": 4714
     }
   ],
   "counts": {
-    "run_ids": 4114,
+    "run_ids": 4547,
     "run_ids_with_several_rows": 165,
     "by_status": {
-      "resolved": 2369,
-      "unresolved": 1831,
+      "resolved": 2629,
+      "unresolved": 2004,
       "void: ended on a provider error": 1,
       "void: ended on a provider limit": 79,
       "void: read evaluation internals": 1

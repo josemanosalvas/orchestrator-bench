@@ -191,7 +191,7 @@
       angle = Math.atan2(-u[1], -u[0]);
     let best = null;
     search: for (const bow of [
-      0, 8, -8, 12, -12, 16, -16, 22, -22, 30, -30, 35, -35, 40, -40, 55, -55, 75, -75, 100, -100,
+      0, 8, -8, 12, -12, 16, -16, 22, -22, 30, -30, 35, -35, 40, -40, 45, -45, 55, -55, 75, -75, 100, -100,
     ])
       for (const turn of [0, 25, -25, 50, -50, 60, -60, 70, -70]) {
         if (Math.abs(bow) > Math.min(d, plot.bottom - plot.top) * 0.48) continue;
@@ -498,7 +498,8 @@
     let count = 0;
     const options = dots.map((d, i) =>
       (d.label ? [d.label] : places(d, dots, lines, plot, wide.get(i)))
-        .filter((p) => p.cost < d.weight)
+        // A label that must show takes a far place on its later tries, whatever that costs.
+        .filter((p) => p.cost < d.weight || (d.must && wide.has(i)))
         .slice(0, wide.has(i) ? 400 : 160)
         .map((p) => ({ ...p, id: count++ })),
     );

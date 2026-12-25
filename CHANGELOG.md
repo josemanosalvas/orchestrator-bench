@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Fable 5.2 planning for Luna 6 ([issue #63](https://github.com/josemanosalvas/orchestrator-bench/issues/63)) solved 66.8% of 220 runs on SWE-rebench, five on each of the 44 tasks, at $0.60 per run. No other row with five trials solves more. Opus 5.6 alone solves 60.9% at $0.56.
+- The 213 runs of the [mix screens](records/SELECTION.md#mix-screens) of December 24 are in the records: six pairs, each a screen row with one run per task. Three stopped before all 44 tasks and have estimated rates. A screen row is never pooled with the row of planned trials of the same pair, and the headline leaves it out where that row exists.
+  - The screen row of Fable 5.2 → Luna 6 is first at 70.5% of 44 runs, above the pair's own five trials.
+  - The headline gains Fable 5.2 → Sonnet 5.6 at medium: 18 pairs, 13% cheaper instead of 14%. Its verdict does not change.
+- The publisher (1.18.0) reads both. On the charts, a name that must show takes a far place when no near one is free, and a line has one more bend to try. A difference whose interval ends at a rounded 0 counts as unclear.
 - The 72 runs of the [Astra pilot](docs/reports/2026-12-13-astra-pilot/README.md) of December 11–12 are in the records and [count on SWE-rebench](records/SELECTION.md#astra-pilot): six configurations, one run on each of 12 tasks, with estimated rates. Its 57 interrupted attempts are published as void. The headline does not change.
   - Astra 6.3 → Opus 5.5, Astra 6.3 → Sonnet 5.5, Astra 6.2 → Sonnet 5.5 and Astra 6.2 alone are new on SWE-rebench. Astra 6.3 alone and Astra 6.3 → Sol 6.2 have rows with all 44 tasks, so the results page shows their pilot rows only under "Show all".
 - The publisher (1.17.0) reads those runs.

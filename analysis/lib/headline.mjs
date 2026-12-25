@@ -8,9 +8,18 @@ export const HEADLINE_LABEL = 'headline/better-model';
 
 /** The comparisons the average is over: both sides ran the whole suite, at least SMALL_TASKS tasks, against the better model. */
 export const headlineComparisons = (model) =>
-  model.suites
-    .flatMap((s) => s.comparisons)
-    .filter((c) => isHeadline(c) && c.better_model === true && c.common_tasks >= SMALL_TASKS);
+  model.suites.flatMap((s) => {
+    const models = ({ configuration: c }) => configurationSlug({ ...c, screen: false, pilot: false });
+    const full = new Set(s.entries.filter((e) => !e.configuration.screen && !e.configuration.pilot).map(models));
+    // A screen of a named series led to the full row of the same pair, which then speaks for the pair alone.
+    const led = (c) => {
+      const pair = s.entries.find((e) => e.id === c.pair);
+      return Boolean(pair.configuration.series) && full.has(models(pair));
+    };
+    return s.comparisons.filter(
+      (c) => isHeadline(c) && c.better_model === true && c.common_tasks >= SMALL_TASKS && !led(c),
+    );
+  });
 
 /** The mean of one field over the rows that have it. */
 function meanOf(rows, field) {

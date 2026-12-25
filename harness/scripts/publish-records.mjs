@@ -19,7 +19,7 @@
 // a contributor's, is the one whose only result file is reb-results.jsonl. A
 // directory with hard17/reb-results.jsonl holds later runs and judging of machine A,
 // one folder per batch (hard17/, opus56/, opus56-grid/, agy-varying14/, agy-neon-medium/, astra63-screen/, opus56-haiku55/, prompt-study/, astra-pilot/). A directory with hard51-openai/sbp-results.jsonl
-// holds later runs of machine B (hard51-openai/, fable-pairs/), and one with
+// holds later runs of machine B (hard51-openai/, fable-pairs/, mix-screens/, fable-luna/), and one with
 // opus56-sonnet56/reb-results.jsonl later runs of machine C.
 //
 // What it writes (records/README.md describes every field and transformation):
@@ -55,7 +55,7 @@ import { isMain, scriptArgs } from '../lib/util.mjs';
 import { dropCwdHash } from './scrub-results.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.17.0';
+export const SCRIPT_VERSION = '1.18.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -250,6 +250,8 @@ export const RUN_SOURCES = [
   { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'prompt-study/confirm/reb-results.jsonl' },
   { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'astra-pilot/reb-results.jsonl' },
   { ...SWE_REBENCH, machine: 'A', dir: 'late', path: PILOT_ABORTED },
+  { ...SWE_REBENCH, machine: 'B', dir: 'lateB', path: 'mix-screens/reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'B', dir: 'lateB', path: 'fable-luna/reb-results.jsonl' },
   {
     machine: 'A',
     path: 'long-results.jsonl',
