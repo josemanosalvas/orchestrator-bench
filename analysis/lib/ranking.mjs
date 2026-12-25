@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { RANKED_SCAFFOLDS } from './configurations.mjs';
+import { MIN_TASKS, estimateRate, referenceRates } from './estimate.mjs';
 import { taskOf } from './selection.mjs';
 import { round } from './stats.mjs';
 
@@ -63,10 +64,32 @@ export function taskGroups(suite, info, rows, entries) {
 export const batchesOf = (e) => e.batches ?? [e];
 const hasArm = (e, arm) => batchesOf(e).some((b) => b.configuration.arm === arm);
 
+const rateOf = (e) => round(e.stats.resolved_rate_tasks.value); // ties are ties at the published precision
+
+/**
+ * The estimated rate on the whole task set of a row that ran part of it (estimate.mjs), and the place it would take
+ * among the ranked rows: one more than the number of them with a higher rate. The reference is the ranked rows, without
+ * any that has a batch of `selectedBy`: rows whose results picked the tasks did worse or better on them by construction.
+ * Null where no ranked row is left to refer to, or where the row ran fewer than MIN_TASKS tasks.
+ */
+export function estimateIn(g, perTask, label, selectedBy = []) {
+  const reference = g.ranked.filter((e) => !batchesOf(e).some((b) => selectedBy.includes(b.configuration.arm)));
+  if (!reference.length || perTask.length < Math.min(MIN_TASKS, g.tasks.size - 1)) return null;
+  const tasks = [...g.tasks].sort();
+  const est = estimateRate(tasks, perTask, referenceRates(reference, tasks), label);
+  return {
+    ...est,
+    reference_rows: reference.length,
+    place: 1 + g.ranked.filter((e) => rateOf(e) > round(est.value)).length,
+  };
+}
+
 /**
  * Ranks one task set: entries that completed every task are ranked by the
  * resolved rate averaged over tasks (ties share a rank); the rest are partial
- * coverage, not ranked, ordered by task count then name, and labelled by task set.
+ * coverage, ordered by task count then name, and labelled by task set. A partial
+ * row of a ranked program gets an estimated rate on the whole set and the place
+ * it would take (`estimate`), unless the set is a post-hoc subset, which has no ranking.
  */
 export function rankGroup(g) {
   // A batch of a pooled entry gets the coverage of its own runs, for the comparisons that use them; only entries are ranked.
@@ -82,7 +105,7 @@ export function rankGroup(g) {
     e.rank = null;
     e.taskSet = null;
   }
-  const rate = (e) => round(e.stats.resolved_rate_tasks.value); // ties are ties at the published precision
+  const rate = rateOf;
   const ranked = g.members.filter((e) => e.ranked).sort((a, b) => rate(b) - rate(a) || a.id.localeCompare(b.id, 'en'));
   ranked.forEach((e, i) => {
     e.rank = i > 0 && rate(e) === rate(ranked[i - 1]) ? ranked[i - 1].rank : i + 1;
@@ -168,6 +191,25 @@ export function rankGroup(g) {
   }
   g.ranked = ranked;
   g.partial = partial;
+  // The rows whose results picked a partial row's tasks are left out of its reference.
+  for (const e of partial) {
+    e.estimate = null;
+    if (g.posthoc || e.compareOnly) continue;
+    const mine = new Set(e.perTask.map((t) => t.task));
+    const picked = (g.flagged ?? []).filter((f) => [...mine].every((t) => f.tasks.has(t)));
+    e.estimate = estimateIn(
+      g,
+      e.perTask,
+      `${g.id}/${e.key}/estimate`,
+      picked.flatMap((f) => f.selectedBy),
+    );
+    if (e.estimate)
+      e.flags.push({
+        code: 'estimated',
+        short: 'estimated',
+        text: `ran ${e.coverage.text} tasks: the rate on all ${g.tasks.size} is estimated from the ${e.estimate.reference_rows} ranked rows`,
+      });
+  }
   g.taskSets = sets.map((s) => ({
     label: s.label,
     tasks: s.tasks.size,

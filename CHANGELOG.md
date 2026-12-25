@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- A configuration that ran part of a task set stands in the rankings with an [estimated rate](analysis/README.md#estimated-rate), marked ≈, and the place it would take: 41 on SWE-rebench, 11 on HARD-51 and one on ProgramBench. On the [results page](site/index.html#suite=swe-rebench) the ones at listed levels are in the first view, among them Astra 6.3 planning for Sol 6.2. No rank and no measured number changes.
 - Registered [issue #83](https://github.com/josemanosalvas/orchestrator-bench/issues/83) for five new trials of Astra 6.3 planning for Sol 6.2 and each model alone on all 44 SWE-rebench tasks. Rankings are unchanged.
 - A new SWE-rebench configuration is [screened](docs/guides/configurations.md#screen-first) in 68 runs before it is ranked, and a [ranked entry](docs/guides/configurations.md#ranked-entry) takes 92 new runs instead of 220. `npm run screen` gives the screen's verdict. Plans already posted keep five trials. No published number changes.
 - [Astra 6.3 on SWE-rebench](docs/reports/2026-12-25-astra-6-3-screen/README.md) covers 11 configurations in one trial per task. Astra planning for Sol solved one fewer task than Astra alone at 61% lower cost. The screen stays off the leaderboard.

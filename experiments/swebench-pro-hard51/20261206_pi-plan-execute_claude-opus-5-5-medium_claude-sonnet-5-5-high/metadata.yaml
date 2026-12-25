@@ -23,7 +23,22 @@ leaderboard:
   rank: null
   ranked_configurations: 9
   partial_task_set: A
-  rule: "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked."
+  estimate:
+    value: 0.9346
+    ci95:
+      - 0.8931
+      - 0.9788
+    place: 4
+    tasks_run: 15
+    tasks_filled: 36
+    runs: 15
+    reference_rows: 9
+    reference_on_tasks_run: 0.8815
+    reference_on_all_tasks: 0.8736
+    measured_shift: 0.1185
+    shift: 0.0847
+    prior_runs: 6
+  rule: "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them."
 configuration:
   arm: ext-pi-opus-medium-sonnet-high
   defined_in: harness/swebench/arms.json
@@ -106,3 +121,4 @@ flags:
   - "fewer than 5 trials per task: 1 on every task"
   - "15 tasks (fewer than 20)"
   - "7 of 15 counted runs ran from a harness checkout with uncommitted changes"
+  - "ran 15/51 tasks: the rate on all 51 is estimated from the 9 ranked rows"

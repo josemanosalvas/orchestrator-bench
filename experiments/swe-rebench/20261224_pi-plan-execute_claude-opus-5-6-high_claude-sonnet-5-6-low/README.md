@@ -10,11 +10,12 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus56-high-sonnet56-low-g`](.
 - Resolved: 6 of 9 runs, 66.7% [35.4, 87.9] (95% interval).
 - Mean cost per run: $0.491.
 - Time per run: median 351.6 s, mean 692.2 s.
-- Leaderboard: unranked (task set A). Compare only within this task set.
+- Leaderboard: not ranked: it ran 9/44 tasks (task set A). Estimated on all 44: ≈63.0% [46.7, 80.3], about place 5 of the 11 ranked.
 
 ## Limitations
 
 - No judge scores.
+- Ran 9/44 tasks: the rate on all 44 is estimated from the 11 ranked rows.
 
 ## Single-model comparisons
 

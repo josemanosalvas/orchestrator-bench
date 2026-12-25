@@ -626,13 +626,16 @@
       ).forEach((box, i) => {
         dots[i].label = box;
       });
+    // A listed row with an estimate stands in the first view too, and is named after the full-coverage rows.
+    const opens = (d) => d.primary || (OB.isEstimated(d.entry) && d.entry.listed !== false),
+      mine = (d) => (d.primary ? worth(d) : 60);
     put(
-      (d) => (d.primary ? worth(d) : 0),
+      (d) => (opens(d) ? mine(d) : 0),
       lines.filter((l) => l.strong),
     );
-    if (dots.some((d) => !d.primary))
+    if (dots.some((d) => !opens(d)))
       put(
-        (d) => (d.primary ? (d.label ? worth(d) : 0) : named.has(d.key) ? 20 : linked.has(d.key) ? 8 : narrow ? 3 : 8),
+        (d) => (opens(d) ? (d.label ? mine(d) : 0) : named.has(d.key) ? 20 : linked.has(d.key) ? 8 : narrow ? 3 : 8),
         lines,
       );
     return {

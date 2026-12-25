@@ -238,7 +238,8 @@
   OB.defaultView = (suite) => {
     if (!defaults.has(suite)) {
       const entries = OB.groups(suite, true).flatMap((g) => {
-        const full = g.entries.filter((e) => OB.isPrimary(suite, e));
+        // A row with an estimate stands in the first view beside the rows that ran every task.
+        const full = g.entries.filter((e) => OB.isPrimary(suite, e) || OB.isEstimated(e));
         const candidates = full.length ? full : g.entries;
         const listed = candidates.filter((e) => e.listed !== false);
         return listed.length ? listed : candidates;
@@ -277,6 +278,15 @@
   OB.isPrimary = (suite, entry) =>
     entry.ranked || ((OB.isPosthoc(suite) || Boolean(entry.compare_only)) && OB.fullCoverage(entry));
 
+  /** Whether a row ran part of its task set and has an estimated resolved share on the whole of it. */
+  OB.isEstimated = (entry) => Boolean(entry.estimate);
+  /** What an estimate rests on: "Estimated from 17 of 44 tasks". '' for a measured row. */
+  OB.estimateNote = (entry) => {
+    if (!entry.estimate) return '';
+    const [run, all] = entry.coverage.split('/');
+    return `Estimated from ${run} of ${all} tasks`;
+  };
+
   /** The comparisons of a suite that have a baseline, as { c, pair, baseline, counted }, counted ones first. */
   OB.comparisons = (suite) =>
     suite.comparisons
@@ -308,11 +318,13 @@
     {
       value: 'resolved',
       label: 'Resolved',
-      of: (e) => e.resolved_rate_tasks?.value,
-      ci: (e) => e.resolved_rate_tasks?.ci95,
+      // A row that ran part of the tasks counts with its estimate on all of them, not with the share on its own tasks.
+      of: (e) => e.estimate?.value ?? e.resolved_rate_tasks?.value,
+      ci: (e) => e.estimate?.ci95 ?? e.resolved_rate_tasks?.ci95,
       max: 1,
       best: 'high',
       format: OB.fmt.pct,
+      assumed: (e) => Boolean(e.estimate),
     },
     {
       value: 'judge',
@@ -386,12 +398,28 @@
     return metric.best === 'low' ? x - y : y - x;
   };
 
-  /** The entries of one task set as { primary, partial }: by the metric, and partial coverage by how many tasks it has first. */
+  /**
+   * The entries of one task set as { primary, partial }: by the metric, and partial coverage by how many tasks it has first.
+   * By the resolved share an estimated row stands among the primary ones, where its estimate puts it, but never above
+   * the best measured rows: of many estimates from a few runs each, the highest is high by luck. Its other figures hold
+   * for its own tasks only, so by any other metric it stays with the partial rows.
+   */
+  OB.standsFirst = (suite, entry, metric) =>
+    OB.isPrimary(suite, entry) || (metric.value === 'resolved' && OB.isEstimated(entry));
   OB.ordered = (suite, entries, metric) => {
     const by = OB.byMetric(metric);
+    const first = (e) => OB.standsFirst(suite, e, metric);
+    const primary = entries
+      .filter(first)
+      .sort((a, b) => by(a, b) || Number(OB.isEstimated(a)) - Number(OB.isEstimated(b)));
+    const lead = primary.findIndex((e) => !OB.isEstimated(e));
+    if (lead > 0) {
+      const best = primary.filter((e) => !OB.isEstimated(e) && by(e, primary[lead]) === 0);
+      primary.splice(0, primary.length, ...best, ...primary.filter((e) => !best.includes(e)));
+    }
     return {
-      primary: entries.filter((e) => OB.isPrimary(suite, e)).sort(by),
-      partial: entries.filter((e) => !OB.isPrimary(suite, e)).sort((a, b) => b.tasks - a.tasks || by(a, b)),
+      primary,
+      partial: entries.filter((e) => !first(e)).sort((a, b) => b.tasks - a.tasks || by(a, b)),
     };
   };
 
@@ -632,7 +660,7 @@
       sub: [`${OB.harness(entry)} · ${f.date(entry.date)}`, raw],
       rows: rows.filter((r) => r && r[1] !== NONE),
       body: view === 'cost' || view === 'row' ? OB.costTip(entry) : null,
-      note: OB.priceNote(entry),
+      note: [OB.priceNote(entry), OB.estimateNote(entry)].filter(Boolean).join(' · '),
     };
   };
   const tipNode = (c) =>

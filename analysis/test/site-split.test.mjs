@@ -14,8 +14,13 @@ import { loadPage, plain } from './load-page.mjs';
 
 const { OB, data } = loadPage();
 const model = buildModel();
+// A row that a suite borrows from a post-hoc subset comes after the suite's own. It is the subset's entry, runs and all.
 const all = data.suites.flatMap((suite, i) =>
-  suite.entries.map((entry, k) => ({ suite, entry, source: model.suites[i].entries[k] })),
+  suite.entries.map((entry, k) => ({
+    suite: entry.guest_of ? data.suites.find((s) => s.id === entry.guest_of) : suite,
+    entry,
+    source: model.suites[i].entries[k] ?? model.suites[i].guests[k - model.suites[i].entries.length].entry,
+  })),
 );
 const csv = readFileSync(join(BENCH_ROOT, PLANNER_PHASES_FILE), 'utf8')
   .trim()
@@ -141,7 +146,9 @@ test("every planner breakdown is its row of phases.csv, and that row is about th
     }
   }
   // No row is used twice.
-  const used = attached.map(({ suite, entry }) => `${suite.id} ${OB.label(entry)}`);
+  const used = attached
+    .filter(({ entry }) => !entry.guest_of)
+    .map(({ suite, entry }) => `${suite.id} ${OB.label(entry)}`);
   assert.equal(new Set(used).size, used.length);
 });
 

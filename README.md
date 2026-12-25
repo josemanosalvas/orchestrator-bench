@@ -34,6 +34,8 @@ Ranked configurations completed all 44 tasks. Each task has equal weight. Bracke
 | [pi-plan-execute: claude-opus-5-5 high → claude-sonnet-5-5 medium](experiments/swe-rebench/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | 44 | 52.3% [37.9, 66.2] | $0.597 |
 | [pi: claude-sonnet-5-5 medium](experiments/swe-rebench/20261206_pi_claude-sonnet-5-5-medium/README.md) | 44 | 43.2% [29.7, 57.8] | $0.058 |
 
+41 more configurations ran part of the tasks. The [leaderboard](docs/leaderboard.md#swe-rebench) places them by an estimated rate.
+
 ### Pairs versus their better model
 
 | Suite | Pair | Better model | Δ resolved [95%] | Δ cost per task [95%] | Judges prefer the pair [95%] |

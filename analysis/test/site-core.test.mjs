@@ -244,12 +244,19 @@ test('the leaderboard ranks only ranked rows, puts partial coverage behind them 
             values.slice(missing).every((v) => v === null),
             `${s.id} ${m.value}`,
           );
-        const known = values.filter((v) => v !== null);
+        // By the metric, except that no estimate stands above the best measured rows.
+        const rows = g.rows.filter((r) => r.value !== null),
+          measured = rows.filter((r) => !OB.isEstimated(r.entry)),
+          best = measured.filter((r) => r.value === measured[0].value),
+          known = rows.filter((r) => !best.includes(r)).map((r) => r.value);
+        assert.deepEqual(plain(rows.slice(0, best.length)), plain(best), `${s.id} ${m.value}: measured rows lead`);
         assert.deepEqual(
           plain(known),
           plain(known).sort((a, b) => (m.best === 'low' ? a - b : b - a)),
           `${s.id} ${m.value}`,
         );
+        for (const r of [...g.rows, ...g.more])
+          assert.equal(r.place?.n ?? null, m.value === 'resolved' ? (r.entry.estimate?.place ?? null) : null, r.key);
         const { main } = OB.boardColumns(s);
         for (const r of [...g.rows, ...g.more])
           assert.ok((main.of(r.entry) ?? 0) <= main.max, `${s.id} ${r.key}: a bar longer than its track`);
@@ -343,7 +350,7 @@ test('until it is sorted, the table is the leaderboard: its rows, its order and 
       { key, dir } = OB.defaultSort(s);
     assert.deepEqual(
       plain(table.map((g) => g.blocks.flat().map((e) => [e.entry, g.ranks.get(e.entry)]))),
-      plain(board.map((g) => [...g.rows, ...g.more].map((r) => [r.key, r.rank]))),
+      plain(board.map((g) => [...g.rows, ...g.more].map((r) => [r.key, r.rank ?? r.place]))),
       s.id,
     );
     // The arrow on the default column tells the truth about that order.
@@ -354,7 +361,11 @@ test('until it is sorted, the table is the leaderboard: its rows, its order and 
           g.blocks[0].map((e) => g.ranks.get(e.entry)?.n ?? null),
         ),
       ),
-      plain(board.map((g) => g.rows.map((r) => r.rank?.n ?? null))),
+      plain(
+        board.map((g) =>
+          g.rows.map((r) => (r.rank ?? r.place)?.n ?? null).sort((a, b) => (a ?? Infinity) - (b ?? Infinity)),
+        ),
+      ),
       s.id,
     );
   }
@@ -365,12 +376,13 @@ test('sorting the table keeps the partial rows after the ranked ones, and every 
     for (const c of OB.columns(s))
       for (const dir of ['asc', 'desc']) {
         for (const g of OB.resultRows(s, { key: c.key, dir })) {
-          const flat = g.blocks.flat();
+          const flat = g.blocks.flat(),
+            leads = (e) => OB.standsFirst(s, e, OB.metric(s, null));
           assert.equal(flat.length, g.entries.length);
-          const first = flat.findIndex((e) => !OB.isPrimary(s, e));
+          const first = flat.findIndex((e) => !leads(e));
           if (first >= 0)
             assert.ok(
-              flat.slice(first).every((e) => !OB.isPrimary(s, e)),
+              flat.slice(first).every((e) => !leads(e)),
               `${s.id} ${c.key}`,
             );
         }
@@ -397,7 +409,8 @@ test('one switch selects complete runs at listed levels or every configuration a
     assert.equal(OB.view(data, state), view, 'reuse the default view');
     assert.equal(view === s, view.entries.length === s.entries.length, 'hide the switch if it changes nothing');
     const keys = new Set(view.entries.map(OB.key));
-    for (const e of s.entries) assert.equal(keys.has(e.entry), !!(e.listed && OB.isPrimary(s, e)), e.entry);
+    for (const e of s.entries)
+      assert.equal(keys.has(e.entry), !!(e.listed && (OB.isPrimary(s, e) || OB.isEstimated(e))), e.entry);
     assert.equal(OB.groups(view).length, OB.groups(s).length, s.id);
     for (const g of OB.leaderboard(view, OB.metric(view, 'resolved'))) {
       for (const r of g.rows.filter((r) => r.entry.ranked)) assert.equal(r.rank.n, r.entry.rank);
@@ -568,6 +581,8 @@ test('CSV follows the displayed rows and preserves precision, missing values and
         assert.equal(row.task_set, entry.task_set);
         assert.equal(row.tasks_run + '/' + row.tasks_total, entry.coverage);
         assert.equal(row.resolved_rate, String(entry.resolved_rate_tasks.value));
+        assert.equal(row.estimated_rate, String(entry.estimate?.value ?? ''));
+        assert.equal(row.estimated_ci95_low, String(entry.estimate?.ci95[0] ?? ''));
         assert.equal(row.judge_score, String(entry.judged_score?.mean ?? ''));
         assert.equal(row.cost_per_task_usd, String(entry.cost_per_task_usd ?? ''));
         assert.equal(row.price_assumed, String(Boolean(entry.price_assumed)));
