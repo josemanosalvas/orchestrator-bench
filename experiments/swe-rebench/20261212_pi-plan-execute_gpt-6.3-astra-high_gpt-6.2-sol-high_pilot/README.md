@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`astra63-sol`](../../../harness/sweben
 - Mean cost per run: $0.694.
 - Time per run: median 192.2 s, mean 243.3 s.
 - Ranked by judges: 9 sets (swe-rebench-settings).
-- Leaderboard: not ranked: it ran 12/44 tasks (task set D). Estimated on all 44: ≈59.1% [43.2, 73.4], about place 18 of the 29 ranked.
+- Leaderboard: not ranked: it ran 12/44 tasks (task set B). Estimated on all 44: ≈59.2% [43.5, 73.5], about place 16 of the 27 ranked.
 - Void runs left out: 1.
 - Infrastructure failures not retried under the same ID: 12.
 - Set aside as outcome-dependent, 20 runs: made on a post-hoc subset after it was chosen; counted in that subset's suite (`swe-rebench-hard17`).
@@ -19,7 +19,7 @@ Pi + plan-execute extension (loop on) · [`astra63-sol`](../../../harness/sweben
 ## Limitations
 
 - Judges ranked its patches and gave no scores.
-- Ran 12/44 tasks: the rate on all 44 is estimated from the 29 ranked rows.
+- Ran 12/44 tasks: the rate on all 44 is estimated from the 27 ranked rows.
 
 ## Single-model comparisons
 
@@ -27,7 +27,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against gpt-6.3-astra high
 
-| 12 shared tasks | Pair | [Baseline](../20261212_pi_gpt-6.3-astra-high_pilot/README.md) | Difference [95%] |
+| 12 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 12 | 12 | — |
 | Resolved | 75.0% | 75.0% | +0.0 pts [-24.2, 24.2] |
@@ -36,7 +36,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 Judges prefer the pair in 61.1% [35.2, 83.3] of judgements (9 sets, swe-rebench-settings).
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline from the pair's planned run (swe-rebench-astra-pilot); also matching, not used: 20261224_pi_gpt-6.3-astra-high_screen
+- baseline: only the 12 runs of astra63-solo, of the entry's 56, from the pair's planned run (swe-rebench-astra-pilot)
 
 ### Against gpt-6.2-sol high
 

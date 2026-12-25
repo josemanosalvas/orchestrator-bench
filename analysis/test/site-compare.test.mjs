@@ -23,17 +23,12 @@ test('every pair with a baseline is one row, against its better model, in the ta
         return r.c;
       }),
     );
-    assert.equal(
-      shown.length,
-      suite.comparisons.filter((c) => c.baseline && c.better_model !== false).length,
-      suite.id,
-    );
+    assert.equal(shown.length, new Set(suite.comparisons.filter((c) => c.baseline).map((c) => c.pair)).size, suite.id);
     assert.equal(new Set(shown).size, shown.length);
-    assert.equal(
-      new Set(shown.map((c) => `${c.pair} ${c.pair_arm}`)).size,
-      shown.length,
-      `${suite.id}: one row per pair`,
-    );
+    assert.equal(new Set(shown.map((c) => c.pair)).size, shown.length, `${suite.id}: one row per pair`);
+    // A pair that pools batches is compared by the largest of them.
+    for (const c of shown.filter((x) => x.pair_batch))
+      assert.equal(c.pair_batch.runs, Math.max(...OB.entry(suite, c.pair).batches.map((b) => b.runs)), c.pair);
   }
   for (const { g, name } of views) {
     for (const r of g.more) assert.equal(r.counted, false, name);
@@ -202,27 +197,16 @@ test('a difference printed beside its two shares never contradicts them', () => 
     }
 });
 
-test('the default view keeps comparisons only when both configurations are visible, or the baseline is a pilot row with a fuller one', () => {
-  let unlisted = 0;
+test('the default view keeps comparisons only when both configurations are visible', () => {
   for (const suite of data.suites) {
     const view = OB.defaultView(suite);
     const keys = new Set(view.entries.map(OB.key));
-    const pilots = new Set(suite.entries.filter((e) => e.pilot).map(OB.key));
-    const matches = suite.comparisons.filter(
-      (c) => keys.has(c.pair) && (!c.baseline || keys.has(c.baseline) || pilots.has(c.baseline)),
-    );
+    const matches = suite.comparisons.filter((c) => keys.has(c.pair) && (!c.baseline || keys.has(c.baseline)));
     assert.deepEqual([...view.comparisons], matches);
-    for (const c of matches.filter((c) => c.baseline && !keys.has(c.baseline))) {
-      unlisted++;
-      const { model, thinking } = OB.entry(view, c.baseline).planner;
-      const same = (e) => !e.executor && !e.pilot && e.planner.model === model && e.planner.thinking === thinking;
-      assert.ok(view.entries.some(same), c.baseline);
-    }
     // The only pairs of the first view that missed tasks are those with an estimated rate, and partial batches of a full row.
     for (const g of OB.compareRows(view))
       for (const r of g.more) assert.ok(OB.isEstimated(r.pair) || r.c.pair_batch, r.c.pair);
   }
-  assert.ok(unlisted);
 });
 
 test('a pair of another program stands in the quadrant only, with its program named', () => {

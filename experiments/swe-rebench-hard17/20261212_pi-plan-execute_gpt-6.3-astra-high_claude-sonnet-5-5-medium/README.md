@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`astra63-sonnet`](../../../harness/swe
 - Resolved: 0 of 2 runs, 0.0% [0.0, 65.8] (95% interval).
 - Mean cost per run: $0.850.
 - Time per run: median 240.7 s, mean 240.7 s.
-- Leaderboard: unranked (task set G). Compare only within this task set.
+- Leaderboard: unranked (task set F). Compare only within this task set.
 - Infrastructure failures not retried under the same ID: 1.
 
 ## Limitations
@@ -24,7 +24,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against gpt-6.3-astra high
 
-| 2 shared tasks | Pair | [Baseline](../20261221_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
+| 2 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 2 | 4 | — |
 | Resolved | 0.0% | 0.0% | +0.0 pts [-65.8, 65.8] |
@@ -33,7 +33,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline from outside any planned run, as the pair is; also matching, not used: 20261224_pi_gpt-6.3-astra-high_screen
+- baseline: only the 19 runs of astra63-solo, of the entry's 36, from outside any planned run, as the pair is
 
 ### Against claude-sonnet-5-5 medium
 

@@ -1,19 +1,21 @@
 # SWE-rebench, post-hoc hard subset (17 tasks): gpt-6.3-astra high → claude-opus-5-6 high
 
-Pi + plan-execute extension (loop on) · [`sc63-astra-opus`](../../../harness/swebench/arms.json) · pair
+Pi + plan-execute extension (loop on) · [`ext-pi-astra63-high-opus56-high-scr`](../../../harness/swebench/arms.json), [`sc63-astra-opus`](../../../harness/swebench/arms.json) · pair
 
 - Bash guard: allowlist.
 
 ## Results
 
-- Coverage: 17/17 tasks, 1 trial per task.
-- Resolved: 2 of 17 runs, 11.8% [3.3, 34.3] (95% interval).
-- Mean cost per run: $0.578.
-- Time per run: median 163.3 s, mean 407.9 s.
+- Coverage: 17/17 tasks, 1 to 2 trials (median 2) per task.
+- Resolved: 3 of 32 runs, 9.4% [0.0, 20.0] (95% interval).
+- Task average: 11.8% [0.0, 26.5].
+- Mean cost per run: $0.595.
+- Time per run: median 165.2 s, mean 305 s.
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations
 
+- Pools 2 batches: 15 of ext-pi-astra63-high-opus56-high-scr (machine B); 17 of sc63-astra-opus (machine A).
 - No judge scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 
@@ -21,9 +23,27 @@ Pi + plan-execute extension (loop on) · [`sc63-astra-opus`](../../../harness/sw
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against gpt-6.3-astra high, its better model
+### `ext-pi-astra63-high-opus56-high-scr` against gpt-6.3-astra high
 
-| 17 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high_screen/README.md) | Difference [95%] |
+The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261221_pi_gpt-6.3-astra-high, 20261224_pi_gpt-6.3-astra-high_screen.
+
+### `ext-pi-astra63-high-opus56-high-scr` against claude-opus-5-6 high
+
+| 15 shared tasks | Pair | [Baseline](../20261225_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
+|---|---:|---:|---:|
+| Trials | 15 | 75 | — |
+| Resolved | 6.7% | 1.3% | +5.3 pts [-4.0, 20.0] |
+| Mean cost per task | $0.614 | $0.574 | +$0.040 [-0.096, 0.162] |
+
+No shared judged sets.
+
+- shell allowlist: on for the pair's planner, never for a single model
+- pair: only the 15 runs of ext-pi-astra63-high-opus56-high-scr, of the entry's 32
+- baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-mix-screens)
+
+### `sc63-astra-opus` against gpt-6.3-astra high, its better model
+
+| 17 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 17 | 17 | — |
 | Resolved | 11.8% | 23.5% | −11.8 pts [-29.4, 0.0] |
@@ -32,9 +52,10 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline from the pair's planned run (swe-rebench-astra63-screen); also matching, not used: 20261221_pi_gpt-6.3-astra-high
+- pair: only the 17 runs of sc63-astra-opus, of the entry's 32
+- baseline: only the 17 runs of sc63-astra, of the entry's 36, from the pair's planned run (swe-rebench-astra63-screen)
 
-### Against claude-opus-5-6 high
+### `sc63-astra-opus` against claude-opus-5-6 high
 
 | 17 shared tasks | Pair | [Baseline](../20261225_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -45,6 +66,7 @@ No shared judged sets.
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
+- pair: only the 17 runs of sc63-astra-opus, of the entry's 32
 - baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

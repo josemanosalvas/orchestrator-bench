@@ -3,12 +3,12 @@
   "generated_by": "analysis/scripts/build-leaderboard.mjs",
   "suite": "swe-rebench",
   "entry": "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-6-high_screen",
-  "configuration": "sc63-astra-opus",
+  "configuration": "ext-pi-astra63-high-opus56-high-scr+sc63-astra-opus",
   "selection": {
     "rule": "records/SELECTION.md",
     "code": "analysis/lib/selection.mjs",
     "records": "records/swe-rebench/results.jsonl",
-    "run_ids_in_records": 44,
+    "run_ids_in_records": 62,
     "superseded_by_version": 0
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
@@ -16,10 +16,10 @@
   "task_set": "swe-rebench",
   "submitted_instances": 44,
   "completed_instances": 44,
-  "submitted_runs": 44,
-  "completed_runs": 44,
-  "resolved_runs": 24,
-  "unresolved_runs": 20,
+  "submitted_runs": 62,
+  "completed_runs": 62,
+  "resolved_runs": 26,
+  "unresolved_runs": 36,
   "void_runs": 0,
   "superseded_runs": 0,
   "timeout_runs": 0,
@@ -161,7 +161,25 @@
     "sbp-reb-sqlglot-7479-sc63-astra-opus-r1",
     "sbp-reb-toqito-1538-sc63-astra-opus-r1",
     "sbp-reb-vera-662-sc63-astra-opus-r1",
-    "sbp-reb-wtforms-892-sc63-astra-opus-r1"
+    "sbp-reb-wtforms-892-sc63-astra-opus-r1",
+    "scr-azure-search-openai-demo-3025-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-datamodel-code-generator-3070-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-datamodel-code-generator-3071-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-dbt-databricks-1428-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-docsight-437-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-fromager-1124-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-hermes-webui-1818-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-hermes-webui-2056-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-hermes-webui-330-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-meltano-9929-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-pdm-3759-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-pennylane-9298-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-pygraphistry-1277-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-pyinfra-1679-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-qwenpaw-3278-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-rapid-mlx-289-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-smolvm-172-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-wtforms-892-ext-pi-astra63-high-opus56-high-scr-r1"
   ],
   "completed_ids": [
     "sbp-reb-azure-search-openai-demo-3025-sc63-astra-opus-r1",
@@ -207,7 +225,25 @@
     "sbp-reb-sqlglot-7479-sc63-astra-opus-r1",
     "sbp-reb-toqito-1538-sc63-astra-opus-r1",
     "sbp-reb-vera-662-sc63-astra-opus-r1",
-    "sbp-reb-wtforms-892-sc63-astra-opus-r1"
+    "sbp-reb-wtforms-892-sc63-astra-opus-r1",
+    "scr-azure-search-openai-demo-3025-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-datamodel-code-generator-3070-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-datamodel-code-generator-3071-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-dbt-databricks-1428-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-docsight-437-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-fromager-1124-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-hermes-webui-1818-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-hermes-webui-2056-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-hermes-webui-330-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-meltano-9929-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-pdm-3759-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-pennylane-9298-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-pygraphistry-1277-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-pyinfra-1679-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-qwenpaw-3278-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-rapid-mlx-289-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-smolvm-172-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-wtforms-892-ext-pi-astra63-high-opus56-high-scr-r1"
   ],
   "resolved_ids": [
     "sbp-reb-build-1027-sc63-astra-opus-r1",
@@ -233,7 +269,9 @@
     "sbp-reb-sqlglot-7457-sc63-astra-opus-r1",
     "sbp-reb-sqlglot-7479-sc63-astra-opus-r1",
     "sbp-reb-toqito-1538-sc63-astra-opus-r1",
-    "sbp-reb-vera-662-sc63-astra-opus-r1"
+    "sbp-reb-vera-662-sc63-astra-opus-r1",
+    "scr-dbt-databricks-1428-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-hermes-webui-1818-ext-pi-astra63-high-opus56-high-scr-r1"
   ],
   "unresolved_ids": [
     "sbp-reb-azure-search-openai-demo-3025-sc63-astra-opus-r1",
@@ -255,7 +293,23 @@
     "sbp-reb-qwenpaw-3278-sc63-astra-opus-r1",
     "sbp-reb-rapid-mlx-289-sc63-astra-opus-r1",
     "sbp-reb-smolvm-172-sc63-astra-opus-r1",
-    "sbp-reb-wtforms-892-sc63-astra-opus-r1"
+    "sbp-reb-wtforms-892-sc63-astra-opus-r1",
+    "scr-azure-search-openai-demo-3025-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-datamodel-code-generator-3070-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-datamodel-code-generator-3071-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-docsight-437-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-fromager-1124-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-hermes-webui-2056-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-hermes-webui-330-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-meltano-9929-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-pdm-3759-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-pennylane-9298-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-pygraphistry-1277-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-pyinfra-1679-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-qwenpaw-3278-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-rapid-mlx-289-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-smolvm-172-ext-pi-astra63-high-opus56-high-scr-r1",
+    "scr-wtforms-892-ext-pi-astra63-high-opus56-high-scr-r1"
   ],
   "void_ids": [],
   "superseded_ids": [],
@@ -284,10 +338,11 @@
       ]
     },
     "instance_agentscope-ai__qwenpaw-3278": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-qwenpaw-3278-sc63-astra-opus-r1"
+        "sbp-reb-qwenpaw-3278-sc63-astra-opus-r1",
+        "scr-qwenpaw-3278-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_astronomy-commons__lsdb-1349": {
@@ -298,17 +353,19 @@
       ]
     },
     "instance_azure-samples__azure-search-openai-demo-3025": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-azure-search-openai-demo-3025-sc63-astra-opus-r1"
+        "sbp-reb-azure-search-openai-demo-3025-sc63-astra-opus-r1",
+        "scr-azure-search-openai-demo-3025-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_celestoai__smolvm-172": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-smolvm-172-sc63-astra-opus-r1"
+        "sbp-reb-smolvm-172-sc63-astra-opus-r1",
+        "scr-smolvm-172-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_copier-org__copier-2646": {
@@ -326,10 +383,11 @@
       ]
     },
     "instance_databricks__dbt-databricks-1428": {
-      "trials": 1,
-      "resolved": 0,
+      "trials": 2,
+      "resolved": 1,
       "run_ids": [
-        "sbp-reb-dbt-databricks-1428-sc63-astra-opus-r1"
+        "sbp-reb-dbt-databricks-1428-sc63-astra-opus-r1",
+        "scr-dbt-databricks-1428-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_geopython__pygeoapi-2338": {
@@ -347,10 +405,11 @@
       ]
     },
     "instance_graphistry__pygraphistry-1277": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-pygraphistry-1277-sc63-astra-opus-r1"
+        "sbp-reb-pygraphistry-1277-sc63-astra-opus-r1",
+        "scr-pygraphistry-1277-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_huggingface__huggingface_hub-4056": {
@@ -361,10 +420,11 @@
       ]
     },
     "instance_itsdnns__docsight-437": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-docsight-437-sc63-astra-opus-r1"
+        "sbp-reb-docsight-437-sc63-astra-opus-r1",
+        "scr-docsight-437-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_keras-team__keras-22642": {
@@ -375,17 +435,19 @@
       ]
     },
     "instance_koxudaxi__datamodel-code-generator-3070": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-datamodel-code-generator-3070-sc63-astra-opus-r1"
+        "sbp-reb-datamodel-code-generator-3070-sc63-astra-opus-r1",
+        "scr-datamodel-code-generator-3070-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_koxudaxi__datamodel-code-generator-3071": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-datamodel-code-generator-3071-sc63-astra-opus-r1"
+        "sbp-reb-datamodel-code-generator-3071-sc63-astra-opus-r1",
+        "scr-datamodel-code-generator-3071-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_line__line-bot-sdk-python-981_interface": {
@@ -396,10 +458,11 @@
       ]
     },
     "instance_meltano__meltano-9929": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-meltano-9929-sc63-astra-opus-r1"
+        "sbp-reb-meltano-9929-sc63-astra-opus-r1",
+        "scr-meltano-9929-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_meltano__meltano-9950": {
@@ -417,24 +480,27 @@
       ]
     },
     "instance_nesquena__hermes-webui-1818": {
-      "trials": 1,
-      "resolved": 0,
+      "trials": 2,
+      "resolved": 1,
       "run_ids": [
-        "sbp-reb-hermes-webui-1818-sc63-astra-opus-r1"
+        "sbp-reb-hermes-webui-1818-sc63-astra-opus-r1",
+        "scr-hermes-webui-1818-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_nesquena__hermes-webui-2056": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-hermes-webui-2056-sc63-astra-opus-r1"
+        "sbp-reb-hermes-webui-2056-sc63-astra-opus-r1",
+        "scr-hermes-webui-2056-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_nesquena__hermes-webui-330_interface": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-hermes-webui-330-sc63-astra-opus-r1"
+        "sbp-reb-hermes-webui-330-sc63-astra-opus-r1",
+        "scr-hermes-webui-330-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_olofk__fusesoc-776_interface": {
@@ -445,24 +511,27 @@
       ]
     },
     "instance_pallets-eco__wtforms-892_interface": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-wtforms-892-sc63-astra-opus-r1"
+        "sbp-reb-wtforms-892-sc63-astra-opus-r1",
+        "scr-wtforms-892-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_pdm-project__pdm-3759": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-pdm-3759-sc63-astra-opus-r1"
+        "sbp-reb-pdm-3759-sc63-astra-opus-r1",
+        "scr-pdm-3759-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_pennylaneai__pennylane-9298": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 1,
       "run_ids": [
-        "sbp-reb-pennylane-9298-sc63-astra-opus-r1"
+        "sbp-reb-pennylane-9298-sc63-astra-opus-r1",
+        "scr-pennylane-9298-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_pipecat-ai__pipecat-4283": {
@@ -473,10 +542,11 @@
       ]
     },
     "instance_pyinfra-dev__pyinfra-1679_interface": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-pyinfra-1679-sc63-astra-opus-r1"
+        "sbp-reb-pyinfra-1679-sc63-astra-opus-r1",
+        "scr-pyinfra-1679-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_pypa__build-1027": {
@@ -501,10 +571,11 @@
       ]
     },
     "instance_python-wheel-build__fromager-1124": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-fromager-1124-sc63-astra-opus-r1"
+        "sbp-reb-fromager-1124-sc63-astra-opus-r1",
+        "scr-fromager-1124-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_raullenchai__rapid-mlx-227": {
@@ -515,10 +586,11 @@
       ]
     },
     "instance_raullenchai__rapid-mlx-289": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-rapid-mlx-289-sc63-astra-opus-r1"
+        "sbp-reb-rapid-mlx-289-sc63-astra-opus-r1",
+        "scr-rapid-mlx-289-ext-pi-astra63-high-opus56-high-scr-r1"
       ]
     },
     "instance_raullenchai__rapid-mlx-341_interface": {
@@ -587,53 +659,61 @@
   },
   "statistics": {
     "tasks": 44,
-    "runs": 44,
+    "runs": 62,
     "trials_per_task": {
       "min": 1,
       "median": 1,
-      "max": 1
+      "max": 2
     },
-    "resolved_runs": 24,
+    "resolved_runs": 26,
     "resolved_rate_runs": {
-      "value": 0.5455,
+      "value": 0.4194,
       "ci95": [
-        0.4007,
-        0.6829
+        0.2903,
+        0.5667
       ],
-      "method": "wilson"
+      "method": "task-bootstrap"
     },
     "resolved_rate_tasks": {
-      "value": 0.5455,
+      "value": 0.5568,
       "ci95": [
-        0.4007,
-        0.6829
+        0.4091,
+        0.6932
       ],
-      "method": "wilson"
+      "method": "task-bootstrap"
     },
     "cost_usd": {
-      "mean_per_run": 0.709,
-      "median_per_run": 0.513,
-      "total": 31.2,
-      "runs_with_cost": 44,
+      "mean_per_run": 0.7511,
+      "median_per_run": 0.5145,
+      "total": 46.57,
+      "runs_with_cost": 62,
       "price_tables": [
         {
           "version": "sbp-2026-12-05",
           "file": "harness/swebench/prices.json",
-          "runs": 44
+          "runs": 62
         }
       ],
       "price_assumed_runs": 0
     },
     "wall_clock_s": {
-      "median": 171,
-      "mean": 428.6
+      "median": 175.9,
+      "mean": 375
     },
     "judged": null
   },
   "flags": [
     {
       "code": "trials",
-      "text": "fewer than 5 trials per task: 1 on every task"
+      "text": "fewer than 5 trials per task: 1 to 2 (median 1)"
+    },
+    {
+      "code": "unequal-trials",
+      "text": "tasks have different numbers of counted runs (1 to 2), so the run-level rate weights some tasks more than others; the task-averaged rate is 55.7%"
+    },
+    {
+      "code": "batches",
+      "text": "pools 2 batches: 18 of ext-pi-astra63-high-opus56-high-scr (machine B); 44 of sc63-astra-opus (machine A)"
     },
     {
       "code": "judged",
@@ -645,12 +725,22 @@
       "suite": "swe-rebench",
       "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-6-high_screen",
       "pair_arm": "sc63-astra-opus",
+      "pair_batch": {
+        "arm": "sc63-astra-opus",
+        "runs": 44,
+        "entry_runs": 62
+      },
       "baseline_role": "planner",
       "pair_ranked": true,
       "pair_coverage": "44/44",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
-      "baseline": "20261224_pi_gpt-6.3-astra-high_screen",
+      "baseline": "20261224_pi_gpt-6.3-astra-high",
       "baseline_arm": "sc63-astra",
+      "baseline_batch": {
+        "arm": "sc63-astra",
+        "runs": 44,
+        "entry_runs": 56
+      },
       "baseline_ranked": true,
       "baseline_coverage": "44/44",
       "common_tasks": 44,
@@ -681,7 +771,8 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
-        "baseline from the pair's planned run (swe-rebench-astra63-screen); also matching, not used: 20261212_pi_gpt-6.3-astra-high_pilot"
+        "pair: only the 44 runs of sc63-astra-opus, of the entry's 62",
+        "baseline: only the 44 runs of sc63-astra, of the entry's 56, from the pair's planned run (swe-rebench-astra63-screen)"
       ],
       "better_model": true
     },
@@ -689,6 +780,11 @@
       "suite": "swe-rebench",
       "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-6-high_screen",
       "pair_arm": "sc63-astra-opus",
+      "pair_batch": {
+        "arm": "sc63-astra-opus",
+        "runs": 44,
+        "entry_runs": 62
+      },
       "baseline_role": "executor",
       "pair_ranked": true,
       "pair_coverage": "44/44",
@@ -730,9 +826,84 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
+        "pair: only the 44 runs of sc63-astra-opus, of the entry's 62",
         "baseline: only the 220 runs of base-pi-opus56-high, of the entry's 448, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)"
       ],
       "better_model": false
+    },
+    {
+      "suite": "swe-rebench",
+      "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-6-high_screen",
+      "pair_arm": "ext-pi-astra63-high-opus56-high-scr",
+      "pair_batch": {
+        "arm": "ext-pi-astra63-high-opus56-high-scr",
+        "runs": 18,
+        "entry_runs": 62
+      },
+      "baseline_role": "planner",
+      "pair_ranked": false,
+      "pair_coverage": "18/44",
+      "wanted": "gpt-6.3-astra at high, alone, in pi",
+      "baseline": null,
+      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261212_pi_gpt-6.3-astra-high_pilot, 20261224_pi_gpt-6.3-astra-high_screen",
+      "near_matches_not_used": [],
+      "notes": [],
+      "better_model": null
+    },
+    {
+      "suite": "swe-rebench",
+      "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-6-high_screen",
+      "pair_arm": "ext-pi-astra63-high-opus56-high-scr",
+      "pair_batch": {
+        "arm": "ext-pi-astra63-high-opus56-high-scr",
+        "runs": 18,
+        "entry_runs": 62
+      },
+      "baseline_role": "executor",
+      "pair_ranked": false,
+      "pair_coverage": "18/44",
+      "wanted": "claude-opus-5-6 at high, alone, in pi",
+      "baseline": "20261225_pi_claude-opus-5-6-high",
+      "baseline_arm": "base-pi-opus56-high",
+      "baseline_batch": {
+        "arm": "base-pi-opus56-high",
+        "runs": 220,
+        "entry_runs": 448
+      },
+      "baseline_ranked": true,
+      "baseline_coverage": "44/44",
+      "common_tasks": 18,
+      "runs_pair": 18,
+      "runs_baseline": 90,
+      "resolved_rate": {
+        "pair": 0.1111,
+        "baseline": 0.0444,
+        "diff": 0.0667,
+        "ci95": [
+          -0.0556,
+          0.2333
+        ],
+        "excludes_zero": false,
+        "identical_on_every_task": false
+      },
+      "cost_usd": {
+        "pair": 0.8539,
+        "baseline": 0.6323,
+        "diff": 0.2216,
+        "ci95": [
+          0.004,
+          0.4875
+        ],
+        "excludes_zero": true,
+        "tasks": 18
+      },
+      "judged": [],
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
+        "pair: only the 18 runs of ext-pi-astra63-high-opus56-high-scr, of the entry's 62",
+        "baseline: only the 220 runs of base-pi-opus56-high, of the entry's 448, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-mix-screens)"
+      ],
+      "better_model": null
     }
   ]
 }

@@ -77,7 +77,7 @@ The *better model* is the one that resolved more of the tasks that the pair and 
 
 ### The average pair
 
-The [headline](lib/headline.mjs) compares each pair with its better model on suites of at least 20 tasks where both sides ran every task. Each distinct pair has equal weight. Its comparisons split that weight equally. For example, Opus 5.5 → Sonnet 5.5 ran on two suites, so each comparison gets half the weight of a pair that ran on one. A [mix screen](../records/SELECTION.md#mix-screens) row is left out where the same pair has a row of planned trials. We average differences in solve rates and take the geometric mean of cost ratios.
+The [headline](lib/headline.mjs) compares each pair with its better model on suites of at least 20 tasks where both sides ran every task. Each distinct pair has equal weight. Its comparisons split that weight equally. For example, Opus 5.5 → Sonnet 5.5 ran on two suites, so each comparison gets half the weight of a pair that ran on one. A [mix screen](../records/SELECTION.md#mix-screens) is left out where the same pair has planned trials. We average differences in solve rates and take the geometric mean of cost ratios.
 
 The 95% intervals resample tasks within each suite, using the same draw for every pair. They hold the tested pairs and the choice of better model fixed. A solve-rate interval that includes zero gives an inconclusive answer.
 

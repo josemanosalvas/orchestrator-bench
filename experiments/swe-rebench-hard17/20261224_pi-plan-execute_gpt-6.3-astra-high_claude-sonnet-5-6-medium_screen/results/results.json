@@ -3,12 +3,12 @@
   "generated_by": "analysis/scripts/build-leaderboard.mjs",
   "suite": "swe-rebench-hard17",
   "entry": "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-6-medium_screen",
-  "configuration": "sc63-astra-sonnet",
+  "configuration": "ext-pi-astra63-high-sonnet56-medium-scr+sc63-astra-sonnet",
   "selection": {
     "rule": "records/SELECTION.md",
     "code": "analysis/lib/selection.mjs",
     "records": "records/swe-rebench/results.jsonl",
-    "run_ids_in_records": 17,
+    "run_ids_in_records": 33,
     "superseded_by_version": 0
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
@@ -16,10 +16,10 @@
   "task_set": "swe-rebench-hard17",
   "submitted_instances": 17,
   "completed_instances": 17,
-  "submitted_runs": 17,
-  "completed_runs": 17,
-  "resolved_runs": 3,
-  "unresolved_runs": 14,
+  "submitted_runs": 33,
+  "completed_runs": 33,
+  "resolved_runs": 5,
+  "unresolved_runs": 28,
   "void_runs": 0,
   "superseded_runs": 0,
   "timeout_runs": 0,
@@ -80,7 +80,23 @@
     "sbp-reb-pygraphistry-1277-sc63-astra-sonnet-r1",
     "sbp-reb-pyinfra-1679-sc63-astra-sonnet-r1",
     "sbp-reb-qwenpaw-3278-sc63-astra-sonnet-r1",
-    "sbp-reb-wtforms-892-sc63-astra-sonnet-r1"
+    "sbp-reb-wtforms-892-sc63-astra-sonnet-r1",
+    "scr-azure-search-openai-demo-3025-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-datamodel-code-generator-3070-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-datamodel-code-generator-3071-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-dbt-databricks-1428-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-docsight-437-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-fromager-1124-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-hermes-webui-2056-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-hermes-webui-330-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-huggingface_hub-4056-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-meltano-9929-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-pdm-3759-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-pennylane-9298-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-pygraphistry-1277-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-pyinfra-1679-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-qwenpaw-3278-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-wtforms-892-ext-pi-astra63-high-sonnet56-medium-scr-r1"
   ],
   "completed_ids": [
     "sbp-reb-azure-search-openai-demo-3025-sc63-astra-sonnet-r1",
@@ -99,12 +115,30 @@
     "sbp-reb-pygraphistry-1277-sc63-astra-sonnet-r1",
     "sbp-reb-pyinfra-1679-sc63-astra-sonnet-r1",
     "sbp-reb-qwenpaw-3278-sc63-astra-sonnet-r1",
-    "sbp-reb-wtforms-892-sc63-astra-sonnet-r1"
+    "sbp-reb-wtforms-892-sc63-astra-sonnet-r1",
+    "scr-azure-search-openai-demo-3025-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-datamodel-code-generator-3070-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-datamodel-code-generator-3071-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-dbt-databricks-1428-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-docsight-437-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-fromager-1124-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-hermes-webui-2056-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-hermes-webui-330-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-huggingface_hub-4056-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-meltano-9929-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-pdm-3759-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-pennylane-9298-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-pygraphistry-1277-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-pyinfra-1679-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-qwenpaw-3278-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-wtforms-892-ext-pi-astra63-high-sonnet56-medium-scr-r1"
   ],
   "resolved_ids": [
     "sbp-reb-dbt-databricks-1428-sc63-astra-sonnet-r1",
     "sbp-reb-mtplx-21-sc63-astra-sonnet-r1",
-    "sbp-reb-pennylane-9298-sc63-astra-sonnet-r1"
+    "sbp-reb-pennylane-9298-sc63-astra-sonnet-r1",
+    "scr-dbt-databricks-1428-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-huggingface_hub-4056-ext-pi-astra63-high-sonnet56-medium-scr-r1"
   ],
   "unresolved_ids": [
     "sbp-reb-azure-search-openai-demo-3025-sc63-astra-sonnet-r1",
@@ -120,7 +154,21 @@
     "sbp-reb-pygraphistry-1277-sc63-astra-sonnet-r1",
     "sbp-reb-pyinfra-1679-sc63-astra-sonnet-r1",
     "sbp-reb-qwenpaw-3278-sc63-astra-sonnet-r1",
-    "sbp-reb-wtforms-892-sc63-astra-sonnet-r1"
+    "sbp-reb-wtforms-892-sc63-astra-sonnet-r1",
+    "scr-azure-search-openai-demo-3025-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-datamodel-code-generator-3070-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-datamodel-code-generator-3071-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-docsight-437-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-fromager-1124-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-hermes-webui-2056-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-hermes-webui-330-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-meltano-9929-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-pdm-3759-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-pennylane-9298-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-pygraphistry-1277-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-pyinfra-1679-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-qwenpaw-3278-ext-pi-astra63-high-sonnet56-medium-scr-r1",
+    "scr-wtforms-892-ext-pi-astra63-high-sonnet56-medium-scr-r1"
   ],
   "void_ids": [],
   "superseded_ids": [],
@@ -142,115 +190,131 @@
   },
   "per_task": {
     "instance_agentscope-ai__qwenpaw-3278": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-qwenpaw-3278-sc63-astra-sonnet-r1"
+        "sbp-reb-qwenpaw-3278-sc63-astra-sonnet-r1",
+        "scr-qwenpaw-3278-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_azure-samples__azure-search-openai-demo-3025": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-azure-search-openai-demo-3025-sc63-astra-sonnet-r1"
+        "sbp-reb-azure-search-openai-demo-3025-sc63-astra-sonnet-r1",
+        "scr-azure-search-openai-demo-3025-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_databricks__dbt-databricks-1428": {
-      "trials": 1,
-      "resolved": 1,
+      "trials": 2,
+      "resolved": 2,
       "run_ids": [
-        "sbp-reb-dbt-databricks-1428-sc63-astra-sonnet-r1"
+        "sbp-reb-dbt-databricks-1428-sc63-astra-sonnet-r1",
+        "scr-dbt-databricks-1428-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_graphistry__pygraphistry-1277": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-pygraphistry-1277-sc63-astra-sonnet-r1"
+        "sbp-reb-pygraphistry-1277-sc63-astra-sonnet-r1",
+        "scr-pygraphistry-1277-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_huggingface__huggingface_hub-4056": {
-      "trials": 1,
-      "resolved": 0,
+      "trials": 2,
+      "resolved": 1,
       "run_ids": [
-        "sbp-reb-huggingface_hub-4056-sc63-astra-sonnet-r1"
+        "sbp-reb-huggingface_hub-4056-sc63-astra-sonnet-r1",
+        "scr-huggingface_hub-4056-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_itsdnns__docsight-437": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-docsight-437-sc63-astra-sonnet-r1"
+        "sbp-reb-docsight-437-sc63-astra-sonnet-r1",
+        "scr-docsight-437-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_koxudaxi__datamodel-code-generator-3070": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-datamodel-code-generator-3070-sc63-astra-sonnet-r1"
+        "sbp-reb-datamodel-code-generator-3070-sc63-astra-sonnet-r1",
+        "scr-datamodel-code-generator-3070-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_koxudaxi__datamodel-code-generator-3071": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-datamodel-code-generator-3071-sc63-astra-sonnet-r1"
+        "sbp-reb-datamodel-code-generator-3071-sc63-astra-sonnet-r1",
+        "scr-datamodel-code-generator-3071-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_meltano__meltano-9929": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-meltano-9929-sc63-astra-sonnet-r1"
+        "sbp-reb-meltano-9929-sc63-astra-sonnet-r1",
+        "scr-meltano-9929-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_nesquena__hermes-webui-2056": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-hermes-webui-2056-sc63-astra-sonnet-r1"
+        "sbp-reb-hermes-webui-2056-sc63-astra-sonnet-r1",
+        "scr-hermes-webui-2056-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_nesquena__hermes-webui-330_interface": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-hermes-webui-330-sc63-astra-sonnet-r1"
+        "sbp-reb-hermes-webui-330-sc63-astra-sonnet-r1",
+        "scr-hermes-webui-330-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_pallets-eco__wtforms-892_interface": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-wtforms-892-sc63-astra-sonnet-r1"
+        "sbp-reb-wtforms-892-sc63-astra-sonnet-r1",
+        "scr-wtforms-892-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_pdm-project__pdm-3759": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-pdm-3759-sc63-astra-sonnet-r1"
+        "sbp-reb-pdm-3759-sc63-astra-sonnet-r1",
+        "scr-pdm-3759-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_pennylaneai__pennylane-9298": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 1,
       "run_ids": [
-        "sbp-reb-pennylane-9298-sc63-astra-sonnet-r1"
+        "sbp-reb-pennylane-9298-sc63-astra-sonnet-r1",
+        "scr-pennylane-9298-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_pyinfra-dev__pyinfra-1679_interface": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-pyinfra-1679-sc63-astra-sonnet-r1"
+        "sbp-reb-pyinfra-1679-sc63-astra-sonnet-r1",
+        "scr-pyinfra-1679-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_python-wheel-build__fromager-1124": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-fromager-1124-sc63-astra-sonnet-r1"
+        "sbp-reb-fromager-1124-sc63-astra-sonnet-r1",
+        "scr-fromager-1124-ext-pi-astra63-high-sonnet56-medium-scr-r1"
       ]
     },
     "instance_youssofal__mtplx-21": {
@@ -263,57 +327,65 @@
   },
   "statistics": {
     "tasks": 17,
-    "runs": 17,
+    "runs": 33,
     "trials_per_task": {
       "min": 1,
-      "median": 1,
-      "max": 1
+      "median": 2,
+      "max": 2
     },
-    "resolved_runs": 3,
+    "resolved_runs": 5,
     "resolved_rate_runs": {
-      "value": 0.1765,
+      "value": 0.1515,
       "ci95": [
-        0.0619,
-        0.4103
+        0.0294,
+        0.3125
       ],
-      "method": "wilson"
+      "method": "task-bootstrap"
     },
     "resolved_rate_tasks": {
       "value": 0.1765,
       "ci95": [
-        0.0619,
-        0.4103
+        0.0294,
+        0.3529
       ],
-      "method": "wilson"
+      "method": "task-bootstrap"
     },
     "cost_usd": {
-      "mean_per_run": 0.3599,
-      "median_per_run": 0.2993,
-      "total": 6.12,
-      "runs_with_cost": 17,
+      "mean_per_run": 0.3421,
+      "median_per_run": 0.2939,
+      "total": 11.29,
+      "runs_with_cost": 33,
       "price_tables": [
         {
           "version": "sbp-2026-12-05",
           "file": "harness/swebench/prices.json",
-          "runs": 17
+          "runs": 33
         }
       ],
       "price_assumed_runs": 0
     },
     "wall_clock_s": {
-      "median": 117.3,
-      "mean": 176.9
+      "median": 112.1,
+      "mean": 157.9
     },
     "judged": null
   },
   "flags": [
     {
       "code": "trials",
-      "text": "fewer than 5 trials per task: 1 on every task"
+      "text": "fewer than 5 trials per task: 1 to 2 (median 2)"
+    },
+    {
+      "code": "unequal-trials",
+      "text": "tasks have different numbers of counted runs (1 to 2), so the run-level rate weights some tasks more than others; the task-averaged rate is 17.6%"
     },
     {
       "code": "tasks",
       "text": "17 tasks (fewer than 20)"
+    },
+    {
+      "code": "batches",
+      "text": "pools 2 batches: 16 of ext-pi-astra63-high-sonnet56-medium-scr (machine B); 17 of sc63-astra-sonnet (machine A)"
     },
     {
       "code": "judged",
@@ -328,13 +400,97 @@
     {
       "suite": "swe-rebench-hard17",
       "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-6-medium_screen",
+      "pair_arm": "ext-pi-astra63-high-sonnet56-medium-scr",
+      "pair_batch": {
+        "arm": "ext-pi-astra63-high-sonnet56-medium-scr",
+        "runs": 16,
+        "entry_runs": 33
+      },
+      "baseline_role": "planner",
+      "pair_ranked": false,
+      "pair_coverage": "16/17",
+      "wanted": "gpt-6.3-astra at high, alone, in pi",
+      "baseline": null,
+      "reason": "no proper baseline: the pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261221_pi_gpt-6.3-astra-high, 20261224_pi_gpt-6.3-astra-high_screen",
+      "near_matches_not_used": [],
+      "notes": [],
+      "better_model": null
+    },
+    {
+      "suite": "swe-rebench-hard17",
+      "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-6-medium_screen",
+      "pair_arm": "ext-pi-astra63-high-sonnet56-medium-scr",
+      "pair_batch": {
+        "arm": "ext-pi-astra63-high-sonnet56-medium-scr",
+        "runs": 16,
+        "entry_runs": 33
+      },
+      "baseline_role": "executor",
+      "pair_ranked": false,
+      "pair_coverage": "16/17",
+      "wanted": "claude-sonnet-5-6 at medium, alone, in pi",
+      "baseline": "20261225_pi_claude-sonnet-5-6-medium",
+      "baseline_arm": "base-pi-sonnet56-medium",
+      "baseline_batch": {
+        "arm": "base-pi-sonnet56-medium",
+        "runs": 85,
+        "entry_runs": 88
+      },
+      "baseline_ranked": false,
+      "baseline_coverage": "17/17",
+      "common_tasks": 16,
+      "runs_pair": 16,
+      "runs_baseline": 80,
+      "resolved_rate": {
+        "pair": 0.125,
+        "baseline": 0.0875,
+        "diff": 0.0375,
+        "ci95": [
+          0,
+          0.1125
+        ],
+        "excludes_zero": false,
+        "identical_on_every_task": false
+      },
+      "cost_usd": {
+        "pair": 0.3232,
+        "baseline": 0.1885,
+        "diff": 0.1347,
+        "ci95": [
+          0.0843,
+          0.1962
+        ],
+        "excludes_zero": true,
+        "tasks": 16
+      },
+      "judged": [],
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model",
+        "pair: only the 16 runs of ext-pi-astra63-high-sonnet56-medium-scr, of the entry's 33",
+        "baseline: only the 85 runs of base-pi-sonnet56-medium, of the entry's 88, from base-pi-sonnet56-medium, specified by the pair's plan (swe-rebench-mix-screens)"
+      ],
+      "better_model": null
+    },
+    {
+      "suite": "swe-rebench-hard17",
+      "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-6-medium_screen",
       "pair_arm": "sc63-astra-sonnet",
+      "pair_batch": {
+        "arm": "sc63-astra-sonnet",
+        "runs": 17,
+        "entry_runs": 33
+      },
       "baseline_role": "planner",
       "pair_ranked": false,
       "pair_coverage": "17/17",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
-      "baseline": "20261224_pi_gpt-6.3-astra-high_screen",
+      "baseline": "20261224_pi_gpt-6.3-astra-high",
       "baseline_arm": "sc63-astra",
+      "baseline_batch": {
+        "arm": "sc63-astra",
+        "runs": 17,
+        "entry_runs": 36
+      },
       "baseline_ranked": false,
       "baseline_coverage": "17/17",
       "common_tasks": 17,
@@ -365,7 +521,8 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
-        "baseline from the pair's planned run (swe-rebench-astra63-screen); also matching, not used: 20261221_pi_gpt-6.3-astra-high"
+        "pair: only the 17 runs of sc63-astra-sonnet, of the entry's 33",
+        "baseline: only the 17 runs of sc63-astra, of the entry's 36, from the pair's planned run (swe-rebench-astra63-screen)"
       ],
       "better_model": true
     },
@@ -373,6 +530,11 @@
       "suite": "swe-rebench-hard17",
       "pair": "20261224_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-6-medium_screen",
       "pair_arm": "sc63-astra-sonnet",
+      "pair_batch": {
+        "arm": "sc63-astra-sonnet",
+        "runs": 17,
+        "entry_runs": 33
+      },
       "baseline_role": "executor",
       "pair_ranked": false,
       "pair_coverage": "17/17",
@@ -414,6 +576,7 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
+        "pair: only the 17 runs of sc63-astra-sonnet, of the entry's 33",
         "baseline: only the 85 runs of base-pi-sonnet56-medium, of the entry's 88, from base-pi-sonnet56-medium, specified by the pair's plan (swe-rebench-astra63-screen)"
       ],
       "better_model": false

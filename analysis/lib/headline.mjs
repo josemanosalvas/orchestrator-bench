@@ -2,6 +2,7 @@
 // models working by itself. analysis/README.md ("The average pair") states the definitions in words.
 import { configurationSlug } from './configurations.mjs';
 import { isHeadline, SMALL_TASKS } from './model.mjs';
+import { planOf } from './selection.mjs';
 import { round, stratifiedBootstrap } from './stats.mjs';
 
 export const HEADLINE_LABEL = 'headline/better-model';
@@ -9,13 +10,9 @@ export const HEADLINE_LABEL = 'headline/better-model';
 /** The comparisons the average is over: both sides ran the whole suite, at least SMALL_TASKS tasks, against the better model. */
 export const headlineComparisons = (model) =>
   model.suites.flatMap((s) => {
-    const models = ({ configuration: c }) => configurationSlug({ ...c, screen: false, pilot: false });
-    const full = new Set(s.entries.filter((e) => !e.configuration.screen && !e.configuration.pilot).map(models));
-    // A screen of a named series led to the full row of the same pair, which then speaks for the pair alone.
-    const led = (c) => {
-      const pair = s.entries.find((e) => e.id === c.pair);
-      return Boolean(pair.configuration.series) && full.has(models(pair));
-    };
+    // A screen that led to planned trials of the same pair leaves the comparison to them.
+    const led = (c) =>
+      Boolean(planOf(c.pair_arm)?.screen) && !s.entries.find((e) => e.id === c.pair).configuration.screen;
     return s.comparisons.filter(
       (c) => isHeadline(c) && c.better_model === true && c.common_tasks >= SMALL_TASKS && !led(c),
     );

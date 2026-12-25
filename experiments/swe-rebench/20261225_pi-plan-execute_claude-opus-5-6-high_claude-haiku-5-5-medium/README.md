@@ -12,7 +12,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus56-high-haiku55-medium`](.
 - Mean cost per run: $0.330.
 - Time per run: median 205.6 s, mean 375.1 s.
 - Ranked by judges: 28 sets (swe-rebench-opus56-haiku55).
-- Leaderboard: ranked 8 of 29 by task-average resolution rate.
+- Leaderboard: ranked 6 of 27 by task-average resolution rate.
 - Void runs left out: 1.
 
 ## Limitations

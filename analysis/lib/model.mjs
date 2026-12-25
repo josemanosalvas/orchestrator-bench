@@ -228,7 +228,12 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
   const session = rows[0]?.kind ? { kind: rows[0].kind, user: rows[0].user } : null;
   const configuration = configurationOf({ key, arm, rows, defs: ctx.defs, cfg: ctx.cfg, session, suiteId: suite.id });
   const infos = batches?.map((b) => batchInfo(b, suite.id));
-  if (infos) configuration.arms = infos.map((b) => ({ arm: b.arm, defined_in: b.defined_in }));
+  if (infos) {
+    configuration.arms = infos.map((b) => ({ arm: b.arm, defined_in: b.defined_in }));
+    // Only an entry made of nothing but screens is a screen row, and the same goes for pilots.
+    for (const kind of ['screen', 'pilot'])
+      if (!batches.every((b) => b.configuration[kind])) delete configuration[kind];
+  }
   const date = ymd(
     rows
       .map((r) => r.ended_at ?? r.graded_at)

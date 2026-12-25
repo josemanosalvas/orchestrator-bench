@@ -22,15 +22,13 @@ Ranked configurations completed all 44 tasks. Each task has equal weight. Bracke
 
 | Configuration | Runs | Resolved | USD per run |
 |---|---:|---:|---:|
-| [pi-plan-execute: claude-fable-5-2 medium → gpt-6-luna max](experiments/swe-rebench/20261224_pi-plan-execute_claude-fable-5-2-medium_gpt-6-luna-max_screen-mix/README.md) | 44 | 70.5% [55.8, 81.8] | $0.612 |
-| [pi-plan-execute: claude-fable-5-2 medium → gpt-6-luna max](experiments/swe-rebench/20261225_pi-plan-execute_claude-fable-5-2-medium_gpt-6-luna-max/README.md) | 220 | 66.8% [53.6, 79.1] | $0.595 |
+| [pi-plan-execute: claude-fable-5-2 medium → gpt-6-luna max](experiments/swe-rebench/20261225_pi-plan-execute_claude-fable-5-2-medium_gpt-6-luna-max/README.md) | 264 | 67.4% [54.2, 79.9] | $0.598 |
 | [pi-plan-execute: claude-fable-5-2 medium → claude-sonnet-5-5 high](experiments/swe-rebench/20261220_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high/README.md) | 44 | 65.9% [51.1, 78.1] | $0.638 |
-| [pi-plan-execute: claude-fable-5-2 medium → claude-opus-5-6 high](experiments/swe-rebench/20261224_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-6-high_screen-mix/README.md) | 44 | 65.9% [51.1, 78.1] | $0.795 |
 | [pi: claude-fable-5-2 medium](experiments/swe-rebench/20261221_pi_claude-fable-5-2-medium/README.md) | 250 | 65.3% [51.7, 78.0] | $0.530 |
-| [pi-plan-execute: claude-fable-5-2 medium → claude-opus-5-6 high](experiments/swe-rebench/20261225_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-6-high/README.md) | 220 | 65.0% [51.4, 78.2] | $0.819 |
+| [pi-plan-execute: claude-fable-5-2 medium → claude-opus-5-6 high](experiments/swe-rebench/20261225_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-6-high/README.md) | 264 | 65.2% [51.5, 78.4] | $0.815 |
 | [pi-plan-execute: claude-fable-5-2 medium → claude-opus-5-5 high](experiments/swe-rebench/20261219_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | 231 | 64.7% [51.4, 77.7] | $0.872 |
-| [pi: gpt-6.3-astra high](experiments/swe-rebench/20261224_pi_gpt-6.3-astra-high_screen/README.md) | 44 | 63.6% [48.9, 76.2] | $1.083 |
-| [pi-plan-execute: claude-fable-5-2 medium → claude-sonnet-5-6 medium](experiments/swe-rebench/20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium_screen-mix/README.md) | 44 | 63.6% [48.9, 76.2] | $0.525 |
+| [pi: gpt-6.3-astra high](experiments/swe-rebench/20261224_pi_gpt-6.3-astra-high/README.md) | 56 | 63.6% [47.7, 77.3] | $1.054 |
+| [pi-plan-execute: claude-fable-5-2 medium → claude-sonnet-5-6 medium](experiments/swe-rebench/20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium_screen/README.md) | 44 | 63.6% [48.9, 76.2] | $0.525 |
 | [pi-plan-execute: claude-opus-5-6 high → gpt-6.3-astra high](experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-high_gpt-6.3-astra-high_screen/README.md) | 44 | 63.6% [48.9, 76.2] | $0.992 |
 | [pi-plan-execute: claude-fable-5-2 medium → gpt-6.3-astra high](experiments/swe-rebench/20261225_pi-plan-execute_claude-fable-5-2-medium_gpt-6.3-astra-high_screen/README.md) | 44 | 63.6% [48.9, 76.2] | $0.925 |
 | [pi-plan-execute: claude-opus-5-6 high → claude-haiku-5-5 medium](experiments/swe-rebench/20261225_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium/README.md) | 219 | 63.6% [50.0, 76.8] | $0.330 |
@@ -39,12 +37,12 @@ Ranked configurations completed all 44 tasks. Each task has equal weight. Bracke
 | [pi: claude-opus-5-6 high](experiments/swe-rebench/20261225_pi_claude-opus-5-6-high/README.md) | 448 | 60.8% [46.5, 74.4] | $0.559 |
 | [pi-plan-execute: claude-opus-5-6 high → claude-sonnet-5-6 medium](experiments/swe-rebench/20261225_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-medium/README.md) | 228 | 60.5% [46.4, 74.2] | $0.473 |
 | [pi: claude-sonnet-5-6 high](experiments/swe-rebench/20261225_pi_claude-sonnet-5-6-high/README.md) | 229 | 59.4% [45.5, 72.7] | $0.342 |
-| [pi-plan-execute: gpt-6.3-astra high → claude-sonnet-5-6 medium](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-6-medium_screen/README.md) | 44 | 59.1% [44.4, 72.3] | $0.366 |
 | [pi: claude-sonnet-5-6 medium](experiments/swe-rebench/20261225_pi_claude-sonnet-5-6-medium/README.md) | 229 | 59.0% [44.8, 72.7] | $0.207 |
 | [pi: claude-opus-5-5 high](experiments/swe-rebench/20261210_pi_claude-opus-5-5-high/README.md) | 264 | 58.0% [43.9, 71.6] | $0.540 |
+| [pi-plan-execute: gpt-6.3-astra high → claude-sonnet-5-6 medium](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-6-medium_screen/README.md) | 78 | 56.8% [43.2, 70.5] | $0.355 |
 | [pi-plan-execute: gpt-6.3-astra high → claude-fable-5-2 medium](experiments/swe-rebench/20261225_pi-plan-execute_gpt-6.3-astra-high_claude-fable-5-2-medium_screen/README.md) | 44 | 56.8% [42.2, 70.3] | $1.162 |
+| [pi-plan-execute: gpt-6.3-astra high → claude-opus-5-6 high](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-6-high_screen/README.md) | 62 | 55.7% [40.9, 69.3] | $0.751 |
 | [pi: gpt-6.2-sol high](experiments/swe-rebench/20261224_pi_gpt-6.2-sol-high_screen/README.md) | 44 | 54.5% [40.1, 68.3] | $0.282 |
-| [pi-plan-execute: gpt-6.3-astra high → claude-opus-5-6 high](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-6-high_screen/README.md) | 44 | 54.5% [40.1, 68.3] | $0.709 |
 | [pi-plan-execute: gpt-6.3-astra high → gpt-6-luna max](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6-luna-max_screen/README.md) | 44 | 54.5% [40.1, 68.3] | $0.288 |
 | [pi-plan-execute: gpt-6.3-astra high → gpt-6.3-astra high](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.3-astra-high_screen/README.md) | 44 | 54.5% [40.1, 68.3] | $0.667 |
 | [pi: claude-haiku-5-5 medium](experiments/swe-rebench/20261225_pi_claude-haiku-5-5-medium/README.md) | 220 | 52.3% [38.6, 65.5] | $0.012 |
@@ -52,7 +50,7 @@ Ranked configurations completed all 44 tasks. Each task has equal weight. Bracke
 | [pi: gpt-6-luna max](experiments/swe-rebench/20261224_pi_gpt-6-luna-max_screen/README.md) | 44 | 50.0% [35.8, 64.2] | $0.026 |
 | [pi: claude-sonnet-5-5 medium](experiments/swe-rebench/20261206_pi_claude-sonnet-5-5-medium/README.md) | 44 | 43.2% [29.7, 57.8] | $0.058 |
 
-47 more configurations ran part of the tasks. The [leaderboard](docs/leaderboard.md#swe-rebench) places them by an estimated rate.
+44 more configurations ran part of the tasks. The [leaderboard](docs/leaderboard.md#swe-rebench) places them by an estimated rate.
 
 ### Pairs versus their better model
 
@@ -60,7 +58,7 @@ Ranked configurations completed all 44 tasks. Each task has equal weight. Bracke
 |---|---|---|---:|---:|---:|
 | swe-rebench | [claude-fable-5-2 medium → claude-opus-5-6 high](experiments/swe-rebench/20261225_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-6-high/README.md) | claude-fable-5-2 medium | +0.5 pts [-2.3, 3.6] | +$0.297 [0.226, 0.370] | — |
 | swe-rebench | [claude-fable-5-2 medium → claude-opus-5-5 high](experiments/swe-rebench/20261219_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | claude-fable-5-2 medium | +0.5 pts [-2.7, 3.6] | +$0.350 [0.285, 0.416] | — |
-| swe-rebench | [claude-fable-5-2 medium → claude-sonnet-5-6 medium](experiments/swe-rebench/20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium_screen-mix/README.md) | claude-fable-5-2 medium | −0.9 pts [-4.5, 1.8] | +$0.003 [-0.078, 0.080] | — |
+| swe-rebench | [claude-fable-5-2 medium → claude-sonnet-5-6 medium](experiments/swe-rebench/20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium_screen/README.md) | claude-fable-5-2 medium | −0.9 pts [-4.5, 1.8] | +$0.003 [-0.078, 0.080] | — |
 | swe-rebench | [claude-opus-5-6 high → gpt-6.3-astra high](experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-high_gpt-6.3-astra-high_screen/README.md) | gpt-6.3-astra high | +0.0 pts [-6.8, 6.8] | −$0.090 [-0.297, 0.102] | — |
 | swe-rebench | [claude-fable-5-2 medium → gpt-6.3-astra high](experiments/swe-rebench/20261225_pi-plan-execute_claude-fable-5-2-medium_gpt-6.3-astra-high_screen/README.md) | claude-fable-5-2 medium | −0.9 pts [-10.9, 9.5] | +$0.403 [0.284, 0.517] | — |
 | swe-rebench | [claude-opus-5-6 high → claude-haiku-5-5 medium](experiments/swe-rebench/20261225_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium/README.md) | claude-opus-5-6 high | +2.7 pts [-1.8, 8.2] | −$0.230 [-0.290, -0.176] | 17.9% [8.9, 28.6] |
