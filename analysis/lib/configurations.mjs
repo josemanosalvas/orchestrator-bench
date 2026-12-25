@@ -261,11 +261,11 @@ export function configurationIdentity(c, { def, rows }) {
 }
 
 /**
- * The reasoning level a model is listed at: the one its full-coverage runs used. Sonnet and Fable ran at medium,
+ * The reasoning level a model is listed at: the one its full-coverage runs used. Sonnet, Fable and Haiku ran at medium,
  * Luna at max, and every other model at high, which is also the planner's level where an arm sets none.
  */
 const LISTED_THINKING = [
-  [/^claude-(sonnet|fable)-/, 'medium'],
+  [/^claude-(sonnet|fable|haiku)-/, 'medium'],
   [/^gpt-[\d.]+-luna$/, 'max'],
 ];
 /** Neon and Sonnet 5.6 have full coverage at two levels, which were run to be compared, so both are listed. */
