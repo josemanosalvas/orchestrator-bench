@@ -542,7 +542,7 @@ test('search offers the hidden matches that Show all can reveal without changing
 
 test('when hidden runs have no judge scores, search offers to reveal them by solve rate', () => {
   const state = { suite: 'swe-rebench', metric: 'judge', all: false };
-  const query = 'sonnet 5.6';
+  const query = 'sonnet 5.6 low';
   const result = OB.boardSearch(data, state, query);
   assert.equal(result.visible.length, 0);
   assert.equal(result.reveal.metric, 'resolved');

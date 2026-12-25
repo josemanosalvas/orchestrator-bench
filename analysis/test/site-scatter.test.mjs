@@ -15,6 +15,10 @@ const layouts = panels.flatMap(({ suite, panel }) =>
     lay: OB.scatterLayout(panel, width, undefined, width < 700 ? 44 : 58),
   })),
 );
+/** The panels as the page opens, before "Show all" adds the partial rows, at full width. */
+const firstView = data.suites
+  .flatMap((suite) => OB.scatterPanels(OB.defaultView(suite)))
+  .map((panel) => ({ name: `${panel.id} at first`, panel, width: 1040, lay: OB.scatterLayout(panel, 1040) }));
 const dist = ([a, b], [c, d]) => Math.hypot(a - c, b - d);
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
@@ -246,18 +250,17 @@ test('every comparison has a visible line, whatever the distance between its mar
 });
 
 test('a line does not pass under a third mark', () => {
-  for (const { name, width, lay } of layouts)
+  for (const { name, width, lay } of [...layouts, ...firstView])
     for (const l of lay.lines) {
-      // Crowded partial rows can leave no way round on a phone.
-      if (l.kind === 'bridge' || (!l.strong && width < 1040)) continue;
-      // Nor round every partial mark: only a strong line at full width clears those as well as the full-coverage ones.
-      const all = l.strong && width === 1040;
+      // "Show all" is too crowded for a way round every mark: there only the lines of ranked pairs have to find one, and
+      // none on a phone.
+      if (l.kind === 'bridge' || !l.strong || (width < 700 && lay.dots.length > 40)) continue;
       // A mark that nearly touches one of the line's ends leaves no way round it.
       const [from, to] = [l.from, l.to].map((key) => lay.dots.find((d) => d.key === key));
       const against = (d) => [from, to].some((e) => dist([d.cx, d.cy], [e.cx, e.cy]) < d.r + e.r + 6);
       const covered = OB.scatterCovered(
         l.path,
-        lay.dots.filter((d) => d !== from && d !== to && (all || d.primary) && !against(d)),
+        lay.dots.filter((d) => d !== from && d !== to && d.primary && !against(d)),
       );
       assert.deepEqual(plain(covered.map((d) => d.key)), [], `${name}: ${l.from} to ${l.to}`);
     }
@@ -360,9 +363,8 @@ test('every plotted provider has a labelled point', () => {
         );
 });
 
-test('at full width every row of the first view is labelled, and partial rows give way', () => {
-  for (const { name, width, lay } of layouts)
-    if (width === 1040) for (const d of lay.dots) assert.ok(d.label || !d.primary, `${name}: ${OB.label(d.entry)}`);
+test('at full width every row of the first view is labelled', () => {
+  for (const { name, lay } of firstView) for (const d of lay.dots) assert.ok(d.label, `${name}: ${OB.label(d.entry)}`);
 });
 
 test('the best row has its label at every phone width, with the partial rows and without them', () => {

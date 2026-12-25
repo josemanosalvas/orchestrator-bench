@@ -47,11 +47,18 @@ An arm can be a copy of another under a new name, as the `-r2` arms are. Within 
 | Suite | Pooled arms | Runs |
 |---|---|---|
 | swe-rebench | `base-pi`, `base-pi-r2` | 44 + 220 |
+| swe-rebench | `base-pi-opus56-high`, `base-pi-opus56-high-g`, `base-pi-opus56-high-r2` | 220 + 8 + 220 |
+| swe-rebench | `base-pi-sonnet56-medium-g`, `base-pi-sonnet56-medium` | 9 + 220 |
+| swe-rebench | `base-pi-sonnet56-high-g`, `base-pi-sonnet56-high` | 9 + 220 |
+| swe-rebench | `ext-pi-opus56-high-sonnet56-medium-g`, `ext-pi-opus56-high-sonnet56-medium` | 8 + 220 |
+| swe-rebench | `ext-pi-opus56-high-sonnet56-high-g`, `ext-pi-opus56-high-sonnet56-high` | 8 + 220 |
 | swe-rebench-hard17 | `base-pi`, `base-pi-r2` | 17 + 85 |
 | swe-rebench-hard17 | `base-pi-fable-medium`, `base-pi-fable-medium-r2` | 34 + 84 |
 | swe-rebench-hard17 | `ext-pi-fable-medium-opus-high`, `ext-pi-fable-medium-opus-high-r2` | 17 + 84 |
 
-The two batches of the pair ran slightly differently worded prompts. The records give both as version 2, but the extension commit of the second batch numbers its wording 3. The second drops "as the only tool call" from both prompts and a paragraph about checkpoints from the executor's. Its extension also blocks the executor's other tools at a checkpoint until it asks for a review, but no run of either batch reached one. The entry is flagged `prompt wording differs`, and its `metadata.yaml` lists the prompt hashes of each batch.
+The Opus 5.6 and Sonnet 5.6 arms above are pooled in both subsets too.
+
+The two batches of the Fable 5.2 → Opus 5.5 pair ran slightly differently worded prompts. The records give both as version 2, but the extension commit of the second batch numbers its wording 3. The second drops "as the only tool call" from both prompts and a paragraph about checkpoints from the executor's. Its extension also blocks the executor's other tools at a checkpoint until it asks for a review, but no run of either batch reached one. The entry is flagged `prompt wording differs`, and its `metadata.yaml` lists the prompt hashes of each batch.
 
 ### Tasks whose outcome varies
 
@@ -97,7 +104,7 @@ We compared trial counts with first-attempt outcomes and checked queue scripts u
 | swebench-pro, pilot rows (no entry) | 36 | | 0 | 0 |
 | long | 1 (the first grading container failed to start, exit 125, no test ran; the same patch was replayed) | 0 | 0 | 0 |
 | programbench | 2 | 2 | 0 | 0 |
-| swe-rebench | 3 (planned trials) | 3 set (a provider limit ended the run) | 152 (Fable medium 75, Fable medium → Opus 5.5 75, Fable medium → Opus 5.6 2) | 0 |
+| swe-rebench | 3 (planned trials) | 3 set (a provider limit ended the run) | 158 (Fable medium 75, Fable medium → Opus 5.5 75, Fable medium → Opus 5.6 2, and the [six stalled sessions](#issue-30-machine-stall)) | 0 |
 | session, fixtures | 0 | | 0 | 0 |
 
 On December 6, `provider-errored.sh` (`dba595319b74`) identified 82 HARD-51 runs in `sbp-coordination-backup-2026-12-06/provider-errored.txt` (`b51ee24dfa1a`). Retries began at 07:36 UTC.
@@ -108,7 +115,7 @@ On December 6, `provider-errored.sh` (`dba595319b74`) identified 82 HARD-51 runs
 
 Counting the first real attempt changed one outcome. Opus → Sonnet fell from 150 to 149 successes in 152 runs. Mean cost changed from $0.664 to $0.659 for Opus, $0.703 to $0.694 for the pair and $4.716 to $4.557 for Antigravity. None of these seven attempts had judge scores.
 
-Of the SWE-rebench failures, 150 are trials of issue #2. A provider rate limit refused their Fable calls on December 9 and 10, before any output. They ran again under the same IDs on December 10, 6–14 hours after the matching Opus-alone trials. The other two are trials of issue #51, refused on December 24 and run again nine hours later.
+Of the other SWE-rebench failures, 150 are trials of issue #2. A provider rate limit refused their Fable calls on December 9 and 10, before any output. They ran again under the same IDs on December 10, 6–14 hours after the matching Opus-alone trials. The last two are trials of issue #51, refused on December 24 and run again nine hours later.
 
 Astra reruns got new run IDs, so the table leaves them out. Three attempts that the provider refused before any output count as infrastructure failures.
 
@@ -129,6 +136,7 @@ HARD-51 regrades changed transcript classifications only. ProgramBench cleared t
 | SWE-rebench | the three `-r2` configurations of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2) | 5 on all 44, except where a run is void: Fable medium 4 on two tasks, the pair 4 on one | No | Trials, tasks and order were posted before the first run. Reruns replaced infrastructure failures only. | Not outcome-dependent: every planned trial counts |
 | SWE-rebench | `base-pi-opus56-high` of [issue #26](https://github.com/josemanosalvas/orchestrator-bench/issues/26) | 5 on all 44 | No | Trials, tasks and order were posted before the first run. No reruns. | Not outcome-dependent: every planned trial counts, in both subsets too |
 | SWE-rebench | `ext-pi-fable-medium-opus56-high` of [issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51) | 5 on all 44 | No | Trials, tasks and order were posted before the first run. Five runs were started again under the same ID: a provider limit refused two before any output, and a reboot cut off three before they left a record. | Not outcome-dependent: every planned trial counts, in both subsets too |
+| SWE-rebench | the five configurations of [issue #30](https://github.com/josemanosalvas/orchestrator-bench/issues/30) | 5 on all 44 | No | Trials and tasks were posted before the first run, the fifth configuration before any score was read. Six stalled runs were repeated under the same ID, chosen before their scores were read. | Not outcome-dependent: every planned trial counts, in both subsets too |
 | SWE-rebench subset | the Fable configurations | Fable medium and Fable medium → Sonnet high 2 on every subset task; Fable low and Fable medium → Opus 1 | No (within the subset) | Every subset task (`fable-queue.sh` `2f3ab425529a`, `hint-queue.sh`) | All runs count on the subset |
 | SWE-rebench subset | Astra 6.3 alone and Astra 6.3 → Sol 6.2 | 1 on every subset task, except 2 for the pair on `dbt-databricks-1428` | No | One queue over `tasks-hard17` (`48d56d2327f8`) with `job.sh` (`64ece5794a34`), December 19–21. Runs that a provider limit stopped were repeated. The second `dbt-databricks-1428` run was queued by mistake. Both resolved. | All valid runs count on the subset. The task average gives the repeated task no extra weight. |
 | SWE-rebench subset | Fable high alone (16 tasks), Fable high → Sonnet high (13) | 1 | The task set is | Stage 2 of `start-fable.sh`: only the tasks on which Fable medium alone, or the Fable medium pair, did not resolve its first run | Nested post-hoc subset, flagged. No comparison sets a Fable-high row against the Fable-medium configuration that chose its tasks. |

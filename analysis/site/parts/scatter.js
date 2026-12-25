@@ -355,7 +355,7 @@
     const out = [],
       others = dots.filter((d) => d !== dot);
     /** Adds a place if it is free, with its cost. */
-    const consider = (form, f, extra, [x, y, k, align], corner, clear = 2) => {
+    const consider = (form, f, extra, [x, y, k, align], corner, clear = 2, over = false) => {
       if (k + extra + 1.2 * f >= dot.weight) return;
       const { w, h } = form,
         box = { x, y, w, h };
@@ -366,6 +366,7 @@
       if (unclear && own < dot.r + 12) return;
       // The page's colour around a label's text would cut a line in two, so no label stands on a first-view line.
       if (
+        !over &&
         lines.some(
           (l) => l.first && hit(box, l.bounds) && crossesPath({ x: x - 3, y: y + 1, w: w + 6, h: h - 2 }, l.path),
         )
@@ -443,8 +444,12 @@
       }
     });
     // The best row is never without its label: any free place in the plot will do, the nearest first. In a crowd that
-    // leaves none, its leader may pass close by a mark.
-    for (const clear of [2, 0.5])
+    // leaves none, its leader may pass close by a mark, and at last the label may stand on a line.
+    for (const [clear, over] of [
+      [2, false],
+      [0.5, false],
+      [0.5, true],
+    ])
       if (dot.first && !out.length)
         dot.forms.forEach((form, f) => {
           for (let y = plot.top + 2; y + form.h <= plot.bottom - 2; y += 5)
@@ -457,6 +462,7 @@
                   [x, y, fromBox({ ...form, x, y }, dot.cx, dot.cy) / 6, corner?.[0] > 0.5 ? 'end' : 'start'],
                   corner,
                   clear,
+                  over,
                 );
               }
         });

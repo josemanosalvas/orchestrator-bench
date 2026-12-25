@@ -28,7 +28,7 @@ The planned reference base-pi-fable-medium-r2 has no matching runs in this suite
 
 ### Against claude-opus-5-6 high
 
-| 14 shared tasks | Pair | [Baseline](../20261224_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
+| 14 shared tasks | Pair | [Baseline](../20261225_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 70 | 70 | — |
 | Resolved | 62.9% | 48.6% | +14.3 pts [-4.3, 35.7] |
@@ -37,6 +37,6 @@ The planned reference base-pi-fable-medium-r2 has no matching runs in this suite
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline: only the 70 runs of base-pi-opus56-high, of the entry's 74, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-fable-pairs)
+- baseline: only the 70 runs of base-pi-opus56-high, of the entry's 144, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-fable-pairs)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

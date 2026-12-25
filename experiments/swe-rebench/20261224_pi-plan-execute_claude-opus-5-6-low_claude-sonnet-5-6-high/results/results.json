@@ -264,8 +264,13 @@
       "pair_ranked": false,
       "pair_coverage": "8/44",
       "wanted": "claude-sonnet-5-6 at high, alone, in pi",
-      "baseline": "20261224_pi_claude-sonnet-5-6-high",
+      "baseline": "20261225_pi_claude-sonnet-5-6-high",
       "baseline_arm": "base-pi-sonnet56-high-g",
+      "baseline_batch": {
+        "arm": "base-pi-sonnet56-high-g",
+        "runs": 9,
+        "entry_runs": 229
+      },
       "baseline_ranked": false,
       "baseline_coverage": "9/44",
       "common_tasks": 8,
@@ -295,7 +300,8 @@
       },
       "judged": [],
       "notes": [
-        "shell allowlist: on for the pair's planner, never for a single model"
+        "shell allowlist: on for the pair's planner, never for a single model",
+        "baseline: only the 9 runs of base-pi-sonnet56-high-g, of the entry's 229, from the pair's planned run (swe-rebench-opus56-grid)"
       ],
       "better_model": false
     }
