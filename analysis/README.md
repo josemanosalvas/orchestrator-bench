@@ -71,7 +71,7 @@ Compare a pair with each of its two models working by itself: the [single-model 
 
 An entry can pool [several batches](../records/SELECTION.md#batches-of-one-configuration). Each comparison uses one batch per side. A plan can name an earlier baseline for each role. Otherwise a planned pair uses its own plan's baseline. An unplanned pair prefers an unplanned baseline. The JSON names the batches in `pair_batch` and `baseline_batch` when they differ from the full entry.
 
-Subtract the baseline from the pair on each shared task, then average the differences. Use each task's resolution rate and mean cost per run. For patch quality, use the judge preference on shared sets within each judging unit. The paired bootstrap resamples the shared tasks. See [flags](../docs/leaderboard.md#flags) for conditions that affect comparisons.
+Subtract the baseline from the pair on each shared task, then average the differences. Use each task's resolution rate and mean cost per run. The JSON also gives the interval of the cost ratio (`ratio_ci95`), which the quadrant draws. For patch quality, use the judge preference on shared sets within each judging unit. The paired bootstrap resamples the shared tasks. See [flags](../docs/leaderboard.md#flags) for conditions that affect comparisons.
 
 The *better model* is the one that resolved more of the tasks that the pair and both models ran. On a tie it is the one that judges prefer, then the planner's. `better_model` in the JSON marks it, and is `null` where only one of the two has runs to compare with.
 

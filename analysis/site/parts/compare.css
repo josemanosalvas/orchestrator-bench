@@ -3,12 +3,30 @@
 #compare{padding-top:0;scroll-margin-top:calc(var(--bar-h) + var(--suites-h) + 12px)}
 #compare .sec-head{margin-bottom:14px}
 .cp-best{fill:var(--wash)}
-.cp-corner{fill:var(--muted);font:400 11.5px var(--sans)}
+.cp-corner{fill:var(--muted);font:400 11.5px var(--sans);paint-order:stroke;stroke:var(--page);stroke-width:4px;stroke-linejoin:round}
+.cp-corner.best{stroke:var(--wash)}
 .cp-corner.best{fill:var(--ink);font-weight:500}
+.cp-beyond{pointer-events:none;fill:var(--muted);font:400 11px var(--mono);paint-order:stroke;stroke:var(--page);stroke-width:4px}
 .cp-centre{fill:var(--muted);stroke:var(--page);stroke-width:1.5}
-.cp-bar{fill:none;stroke:var(--c);stroke-width:1.25;opacity:.35}
-.cp-bar.is-on{opacity:1}
+.cp-bar{fill:none;stroke-width:1.25;opacity:.6}
+.cp-bar stop{stop-color:var(--c)}
+.cp-bar:is(.picked,.is-on){opacity:1}
+.cp-bar.is-on path{stroke:var(--c)}
+.cp-bar.more:not(.is-on){visibility:hidden}
+.sc-panels .dim:not(.is-on){opacity:.14}
 .has-hover .cp-bar:not(.is-on){opacity:.08}
+.has-hover .cp-beyond:not(.is-on){opacity:.12}
+/* A picked planner's partial pairs are named too. */
+.sc-label.part.picked{visibility:visible}
+.sc-dot.part.picked{opacity:calc(var(--o) + .25)}
+
+.cp-pick{display:flex;padding:2px;align-items:center;gap:4px 6px;margin-bottom:14px;font-size:12.5px}
+.cp-pick>span{margin-right:4px}
+.cp-pick>*{flex:none}
+.cp-pick button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:15px;color:var(--ink-2)}
+.cp-pick button:hover{border-color:var(--muted);color:var(--ink)}
+.cp-pick [aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--page));color:var(--ink)}
+@media print{.cp-pick{display:none}}
 .cp-key{flex:none;width:18px;height:1.5px;background:var(--muted)}
 
 .cp-tip .tip-t span{display:block;font-weight:400}

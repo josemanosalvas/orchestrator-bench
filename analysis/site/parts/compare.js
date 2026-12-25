@@ -85,9 +85,11 @@
   };
   /**
    * The quadrants of a suite, one per task set: [{ id, title, height, points }]. The judges set the height where every
-   * configuration solved the same share, as in Quality vs cost. A point is a row of OB.compareRows with { entry, note, primary, provider, dot, x, xci, y, yci }:
-   * x is the pair's cost over the single model's, xci the interval of the cost difference on the same scale.
+   * configuration solved the same share, as in Quality vs cost. A point is a row of OB.compareRows with { entry, note, primary, share, provider, dot, x, xci, y, yci }:
+   * x is the pair's cost over the single model's, xci the interval of that ratio.
    */
+  /** How strongly a partial pair's dot shows, from its share of the tasks: evidence grows with the square root of their number. */
+  OB.quadrantFade = (share) => 0.2 + 0.55 * Math.sqrt(share);
   OB.quadrantPanels = (suite) => {
     const height = OB.QUADRANT_HEIGHT[OB.qualityMetric(suite).value === 'judge' ? 'judge' : 'resolved'];
     return OB.compareRows(suite)
@@ -106,11 +108,12 @@
               entry: r.pair,
               note: [r.pairNote, r.pairRuns].filter(Boolean).join(' · '),
               primary: !r.partial,
+              share: r.c.common_tasks / Number(r.c.pair_coverage.split('/')[1]),
               assumed: Boolean(r.pair.price_assumed),
               provider: ring,
               dot,
               x: k.pair / k.baseline,
-              xci: k.ci95 && k.ci95.map((v) => 1 + v / k.baseline),
+              xci: k.ratio_ci95,
               y: y.est,
               yci: y.ci,
             };
@@ -119,34 +122,35 @@
       .filter((g) => g.points.length);
   };
 
-  const RATIOS = [1.25, 1.5, 2, 3, 4, 5, 6, 8, 10, 20, 50, 100],
-    SPANS = [0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1];
+  const COSTS = [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10, 20, 50],
+    SPANS = [0.05, 0.08, 0.12, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1];
   /**
-   * The two scales, each symmetric around the single model so that the four quadrants are equal: { ratio, span }. The cost runs from
-   * 1/ratio to ratio, because half and double are equally far away. Every dot fits, and every interval of a full-coverage pair;
-   * only an interval that reaches a cost of zero runs off the scale.
+   * The two scales, each symmetric around the single model so that the four quadrants are equal: { cost, span }. The cost runs from
+   * 1 - cost to 1 + cost, so the same percentage is equally far on both sides. Every dot fits, and every interval that always
+   * shows (OB.quadrantOpen). One that comes with hover or a picked planner can run off the frame; the centre lines, which it is
+   * read against, are always inside. A partial pair more than half as far out again as the others need stands at the edge.
    */
-  OB.quadrantScale = ({ points, height }) => {
-    const whole = points.filter((p) => p.primary),
-      xs = [...points.map((p) => p.x), ...whole.flatMap((p) => p.xci ?? [])].filter((v) => v > 0),
+  OB.quadrantScale = (panel) => {
+    const { points, height } = panel,
+      whole = OB.quadrantOpen(panel).filter((p) => p.primary),
       ys = [...points.map((p) => p.y), ...whole.flatMap((p) => p.yci ?? [])];
-    const over = Math.max(...xs.map((v) => Math.max(v, 1 / v))),
+    const off = (v) => Math.abs(v - 1),
+      full = points.filter((p) => p.primary),
+      round = (v) => COSTS.find((c) => c >= v * 0.9999) ?? v;
+    const base = round(Math.max(...[...(full.length ? full : points).map((p) => p.x), ...whole.flatMap((p) => p.xci ?? [])].map(off))),
       far = Math.max(...ys.map((v) => Math.abs(v - height.mid)));
     return {
-      ratio: RATIOS.find((v) => v >= over * 0.9999) ?? over,
+      cost: round(Math.max(base, ...points.map((p) => off(p.x)).filter((v) => v <= 1.5 * base))),
       span: height.mid ? 0.5 : (SPANS.find((v) => v >= far * 0.9999) ?? 1),
     };
   };
-  /** The cost ticks as ratios: round changes in percent, the single model's own cost among them. */
-  OB.quadrantCosts = (ratio) =>
-    (ratio <= 1.25
-      ? [0.8, 0.9, 1, 1.1, 1.2]
-      : ratio <= 1.5
-        ? [0.7, 0.8, 1, 1.2, 1.4]
-        : ratio <= 2
-          ? [0.5, 0.75, 1, 1.5, 2]
-          : [0.02, 0.1, 0.25, 0.5, 1, 2, 4, 10, 50]
-    ).filter((v) => v >= 0.9999 / ratio && v <= ratio * 1.0001);
+  /** The cost ticks as ratios: the same round percentages on both sides, where they exist: nothing costs less than -100%. `half` is the width of a side in pixels. */
+  OB.quadrantCosts = (cost, half = 500) => {
+    const steps = [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 20],
+      step = steps.find((v) => (v / cost) * half >= Math.max(47, half / 4)) ?? cost,
+      side = Array.from({ length: Math.floor(cost / step + 1e-9) }, (_, i) => Number(((i + 1) * step).toPrecision(6)));
+    return [...side.filter((v) => v <= 1).map((v) => 1 - v).reverse(), 1, ...side.map((v) => 1 + v)];
+  };
 
   // The corners' names have a strip of their own at the top and the bottom.
   const STRIP = 32,
@@ -159,29 +163,62 @@
    * in `label`, its pointer area in `area` and its intervals as segments in `bars`. On a phone names would cover the
    * chart, so there the dots stand alone. Among more than QUADRANT_NAMES pairs only those in the winning corner have a
    * name: cheaper than the single model and solving more. `unnamed`: some pair has no label, so the page says that a
-   * tap names it.
+   * tap names it. With a `planner` (OB.quadrantPlanners) its pairs are the ones named, by their executors alone where
+   * the planner's level is always the same, and the others are `dim`. Of more than 12 only the full-coverage ones are named.
+   * The intervals of an `open` pair, one that is due a name, always show, on a phone too. The others' come with hover or tap.
    */
   OB.QUADRANT_NAMES = 8;
   /** Whether a pair stands in the winning corner: it costs less than the single model and does better. */
   OB.quadrantWins = (point, panel) => point.x < 1 && point.y > panel.height.mid;
-  OB.quadrantLayout = (panel, width, measure = (text) => text.length * 6.9, left = 58) => {
+  /** The pairs that are due a name and always show their intervals: all of them, or the winning ones among many. */
+  OB.quadrantOpen = (panel) => {
+    const { points } = panel,
+      due = points.filter((d) => d.primary || !points.some((o) => o.primary));
+    return due.length > OB.QUADRANT_NAMES ? due.filter((d) => OB.quadrantWins(d, panel)) : due;
+  };
+  const plannerOf = (point) => OB.modelName(point.entry.planner.model);
+  /** The planners to pick from, those of most pairs first: [{ name, provider }]. None where every pair has a name anyway. */
+  OB.quadrantPlanners = ({ points }) => {
+    if (points.filter((p) => p.primary).length <= OB.QUADRANT_NAMES) return [];
+    const by = [...Map.groupBy(points, plannerOf)];
+    if (by.length < 2) return [];
+    return by.sort((a, b) => b[1].length - a[1].length).map(([name, [p]]) => ({ name, provider: p.provider }));
+  };
+  OB.quadrantLayout = (panel, width, measure = (text) => text.length * 6.9, left = 58, planner = null) => {
     const height = OB.scatterHeight(width, panel.points),
       plot = { left, right: width - 1, top: 26, bottom: height - 46 },
-      { ratio, span } = OB.quadrantScale(panel),
+      { cost, span } = OB.quadrantScale(panel),
       { mid } = panel.height;
-    const x = OB.log([1 / ratio, ratio], [plot.left + SIDE, plot.right - SIDE]),
+    const x = OB.linear([1 - cost, 1 + cost], [plot.left + SIDE, plot.right - SIDE]),
       y = OB.linear([mid - span, mid + span], [plot.bottom - STRIP, plot.top + STRIP]);
-    const dots = panel.points.map((p) => ({ ...p, pair: true, cx: x(p.x), cy: y(p.y), r: p.primary ? 7 : 5.6 }));
+    const always = new Set(OB.quadrantOpen(panel));
+    const dots = panel.points.map((p) => ({ ...p, always: always.has(p), pair: true, r: p.primary ? 7 : 5.6 }));
+    for (const d of dots) {
+      // Past the scale: at the edge of the frame, with an arrow.
+      d.beyond = Math.abs(d.x - 1) > cost * 1.0001 ? Math.sign(d.x - 1) : 0;
+      d.cx = d.beyond ? x(1 + d.beyond * cost) : x(d.x);
+      d.cy = y(d.y);
+    }
+
     OB.scatterSpread(dots, plot);
+    // Pairs that stand at the edge side by side share one arrow and their values, on the innermost dot.
+    for (const side of [-1, 1])
+      for (const d of dots.filter((o) => o.beyond === side).sort((a, b) => side * (a.cx - b.cx))) {
+        const first = dots.find((o) => o.edge && o.beyond === side && Math.abs(o.cy - d.cy) < 14);
+        if (first) first.edge.push(d.x);
+        else d.edge = [d.x];
+      }
     OB.scatterHits(dots).forEach((area, i) => {
       dots[i].area = area;
     });
     const centre = { cx: x(1), cy: y(mid), r: 5 };
     const due = dots.filter((d) => d.primary || !dots.some((o) => o.primary)),
-      named = due.length > OB.QUADRANT_NAMES ? due.filter((d) => OB.quadrantWins(d, panel)) : due,
+      mine = planner && dots.filter((d) => plannerOf(d) === planner),
+      named = (mine?.length > 12 ? mine.filter((d) => d.primary) : mine) ?? dots.filter((d) => d.always),
+      short = mine && new Set(named.map((d) => d.entry.planner.thinking)).size === 1,
       alone = width < 600;
     for (const d of dots) {
-      const across = d.primary && d.xci?.map((v) => (v > 0 ? Math.max(plot.left, x(v)) : plot.left)),
+      const across = d.primary && d.xci?.map(x),
         up = d.primary && d.yci?.map(y);
       d.bars = [
         across && [
@@ -194,7 +231,15 @@
         ],
       ].filter(Boolean);
       d.weight = named.includes(d) && !alone ? 100 : 0;
-      d.must = named !== due && d.weight > 0;
+      d.must = named.length !== due.length && d.weight > 0;
+      d.dim = Boolean(mine) && !mine.includes(d);
+      d.open = named.includes(d);
+      if (short && named.includes(d)) {
+        // The planner is picked, so the executor says which pair it is.
+        const executor = { mode: 'single', planner: d.entry.executor };
+        d.forms = [OB.scatterLabel({ ...d, entry: executor, note: d.pairNote }, false, measure)];
+        continue;
+      }
       // The single model goes on a line of its own under the pair's name.
       const vs = `vs ${OB.label(d.baseline)}`,
         w = measure(vs, 'effort');
@@ -210,10 +255,14 @@
     }
     const w = measure(CENTRE, 'effort');
     centre.forms = [{ lines: [[{ text: CENTRE, kind: 'effort', dx: 0 }]], widths: [w], w, h: 15 }];
-    // The centre is what every dot is read against, so its name has a place in any crowd.
+    // The centre is what every dot is read against. Its name stands on its line, or elsewhere if a dot is there.
     centre.weight = 1000;
     centre.first = true;
-    const line = (path, bar = false) => ({ path, head: path, strong: true, first: bar, bar });
+    const above = { form: centre.forms[0], x: centre.cx - w / 2, y: plot.top + STRIP - 6, w, h: 15, align: 'middle' };
+    if (dots.every((d) => Math.abs(d.cx - centre.cx) > w / 2 + d.r || d.cy - d.r > above.y + above.h))
+      centre.label = { ...above, cost: 0 };
+    // Among the many lines of a picked planner a name near its dot may stand on one: far away it would read as another's.
+    const line = (path, bar = false) => ({ path, head: path, strong: true, first: bar && !mine, bar });
     const lines = [
       line([
         [plot.left, centre.cy],
@@ -223,7 +272,9 @@
         [centre.cx, plot.top],
         [centre.cx, plot.bottom],
       ]),
-      ...dots.flatMap((d) => d.bars.flatMap((bar) => bar.map((end) => line([[d.cx, d.cy], end], true)))),
+      ...dots
+        .filter((d) => d.open)
+        .flatMap((d) => d.bars.flatMap((bar) => bar.map((end) => line([[d.cx, d.cy], end], true)))),
     ];
     const all = [...dots, centre];
     OB.placeLabels(all, lines, { ...plot, top: plot.top + STRIP - 6, bottom: plot.bottom - STRIP + 6 }).forEach(
@@ -231,20 +282,16 @@
         all[i].label = box;
       },
     );
-    // A cluster at zero can block every leader. Label the centre line above the cluster instead.
-    if (!centre.label) {
-      const form = centre.forms[0];
-      centre.label = { form, x: centre.cx - w / 2, y: plot.top + STRIP - 6, w, h: form.h, align: 'middle' };
-    }
+    // A cluster at zero can block every leader.
+    centre.label ??= above;
     return {
       height,
       plot,
       x,
       y,
       mid,
-      // On a phone a wide range leaves no room for these two.
-      xTicks: OB.quadrantCosts(ratio).filter((v) => width >= 500 || ratio < 10 || (v !== 0.25 && v !== 4)),
-      yTicks: OB.niceTicks(mid - span, mid + span, 4),
+      xTicks: OB.quadrantCosts(cost, plot.right - SIDE - centre.cx),
+      yTicks: OB.niceTicks(mid - span, mid + span, span === 0.5 ? 4 : 5),
       dots,
       unnamed: due.some((d) => !d.label),
       centre,
@@ -327,8 +374,8 @@
               cell(k.baseline),
               cell(
                 k.diff,
-                interval(c.cost_usd.ci95, f.signedUsd),
                 OB.costChange(c.cost_usd.pair / c.cost_usd.baseline),
+                interval(c.cost_usd.ratio_ci95, OB.costChange),
               ),
             ),
           ),
@@ -342,14 +389,30 @@
 
   const n = (v) => Number(v.toFixed(2)),
     at = ([x, y]) => `${n(x)} ${n(y)}`;
-  const chart = (panel, suite, width, left) => {
-    const lay = OB.quadrantLayout(panel, width, OB.scatterMeasure, left),
+  /** An interval, strongest at its dot and paler towards its ends. */
+  const fading = ([a, b], d, id) => {
+    const k = Math.hypot(d.cx - a[0], d.cy - a[1]) / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1),
+      stop = (offset, opacity) => s('stop', { offset: n(offset), 'stop-opacity': opacity });
+    return [
+      s(
+        'linearGradient',
+        { id, gradientUnits: 'userSpaceOnUse', x1: n(a[0]), y1: n(a[1]), x2: n(b[0]), y2: n(b[1]) },
+        stop(0, 0.4),
+        stop(Math.min(1, k), 0.9),
+        stop(1, 0.4),
+      ),
+      s('path', { d: `M${at(a)}L${at(b)}`, stroke: `url(#${id})` }),
+    ];
+  };
+  const chart = (panel, suite, width, left, planner) => {
+    const lay = OB.quadrantLayout(panel, width, OB.scatterMeasure, left, planner),
       { plot, centre } = lay,
-      { more, less, title, text, tick } = panel.height;
+      { more, less, title, text, tick } = panel.height,
+      id = `cp-${panel.id.replace(/\W/g, '-')}`;
     // Full-coverage pairs are drawn last, over the partial ones.
     const dots = [...lay.dots].sort((a, b) => Number(a.primary) - Number(b.primary));
     const attrs = (d, name) => ({
-      class: `${name} p-${d.provider}${d.primary ? '' : ' part'}`,
+      class: `${name} p-${d.provider}${d.primary ? '' : ' part'}${d.dim ? ' dim' : ''}${planner && !d.dim ? ' picked' : ''}`,
       'data-cfg': OB.key(d.entry),
       'data-cfg-in': OB.key(d.baseline),
     });
@@ -390,7 +453,7 @@
             x: n(lay.x(v)),
             y: plot.bottom + 18,
             'text-anchor': 'middle',
-            text: v === 1 ? '0' : OB.costChange(v),
+            text: OB.costChange(v),
           }),
         ),
         s('path', { class: 'gridline', d: `M${plot.left} ${plot.top}H${plot.right}V${plot.bottom}H${plot.left}Z` }),
@@ -404,12 +467,27 @@
           x: plot.right,
           y: lay.height - 6,
           'text-anchor': 'end',
-          text: 'Cost per task, difference, log scale',
+          text: 'Cost per task, difference',
         }),
+        s(
+          'clipPath',
+          { id: `${id}-frame` },
+          s('rect', { x: plot.left, y: plot.top, width: plot.right - plot.left, height: plot.bottom - plot.top }),
+        ),
+        s(
+          'g',
+          { 'clip-path': `url(#${id}-frame)` },
+          dots
+            .filter((d) => d.bars.length)
+            .map((d, i) =>
+              s(
+                'g',
+                attrs(d, `cp-bar${d.open ? '' : ' more'}`),
+                d.bars.map((b, j) => fading(b, d, `${id}-${i}-${j}`)),
+              ),
+            ),
+        ),
         [false, true].map((right) => [false, true].map((bottom) => corner(right, bottom))),
-        dots
-          .filter((d) => d.bars.length)
-          .map((d) => s('path', { ...attrs(d, 'cp-bar'), d: d.bars.map((b) => `M${b.map(at).join('L')}`).join('') })),
         s('circle', { class: 'cp-centre', cx: n(centre.cx), cy: n(centre.cy), r: centre.r }),
         centre.label ? OB.scatterText(centre, { class: 'sc-label' }) : null,
       ),
@@ -419,6 +497,7 @@
             'g',
             {
               ...attrs(d, 'sc-dot'),
+              style: d.primary ? null : { '--o': n(OB.quadrantFade(d.share)) },
               tabindex: -1,
               role: 'img',
               'aria-label': `${[OB.label(d.entry), d.note].filter(Boolean).join(', ')} vs ${OB.label(d.baseline)}: ${text(d.c)}, cost ${OB.costChange(d.x)}`,
@@ -434,6 +513,23 @@
         'g',
         { 'aria-hidden': 'true' },
         dots.filter((d) => d.label).map((d) => OB.tip(OB.scatterText(d, attrs(d, 'sc-label')), tip(d))),
+        dots
+          .filter((d) => d.edge)
+          .map((d) =>
+            s('text', {
+              ...attrs(d, 'cp-beyond'),
+              x: n(d.cx - d.beyond * 12),
+              // Clear of the horizontal centre line.
+              y: n(Math.abs(d.cy - centre.cy) < 10 ? centre.cy - 8 : d.cy + 4),
+              'text-anchor': d.beyond > 0 ? 'end' : 'start',
+              text: [
+                width < 600 ? '' : [...d.edge].sort((a, b) => a - b).map(OB.costChange).join(', '),
+                d.beyond > 0 ? '→' : '←',
+              ]
+                .join(' ')
+                .trim(),
+            }),
+          ),
       ),
     );
     const marks = [...svg.querySelectorAll('.sc-dot')],
@@ -457,7 +553,42 @@
       ),
     );
 
-  let root;
+  let root,
+    picked = null;
+  /** One button per planner. A press names its pairs in the chart, a second one clears it. */
+  const picker = (planners, left, redraw) => {
+    const row = h(
+      'div',
+      { class: 'cp-pick', role: 'group', 'aria-label': 'Planner', style: { 'margin-left': `${left - 2}px` } },
+      h('span', { class: 'muted', text: 'Planner' }),
+      planners.map(({ name, provider }) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            'aria-pressed': String(picked === name),
+            on: {
+              click: () => {
+                const { scrollLeft } = row;
+                picked = picked === name ? null : name;
+                redraw();
+                const next = root.querySelector('.cp-pick');
+                if (!next) return;
+                next.scrollLeft = scrollLeft;
+                [...next.querySelectorAll('button')]
+                  .find((b) => b.textContent === name)
+                  ?.focus({ preventScroll: true });
+              },
+            },
+          },
+          OB.mark(provider, { size: 12 }),
+          name,
+        ),
+      ),
+    );
+    OB.fadeEdges(row);
+    return row;
+  };
   const draw = (state, ctx) => {
     const suite = OB.view(ctx.data, state),
       panels = OB.quadrantPanels(suite);
@@ -467,8 +598,11 @@
       left = total < 700 ? 44 : 58,
       width = Math.floor((total - 40 * (across - 1)) / across);
     const points = panels.flatMap((p) => p.points),
-      charts = panels.map((p) => chart(p, suite, width, left));
+      planners = panels.length === 1 ? OB.quadrantPlanners(panels[0]) : [];
+    if (!planners.some((p) => p.name === picked)) picked = null;
+    const charts = panels.map((p) => chart(p, suite, width, left, picked));
     root.replaceChildren(
+      ...(planners.length ? [picker(planners, total < 700 ? 0 : left, () => draw(OB.state, ctx))] : []),
       h(
         'div',
         { class: 'sc-panels', style: { '--n': across } },
@@ -476,10 +610,15 @@
           h('div', null, p.title ? h('h3', { class: 'group', text: p.title }) : null, charts[i].svg),
         ),
       ),
-      OB.scatterLegend(points, left, [
+      OB.scatterLegend(
+        points,
+        left,
+        [
         points.some((p) => p.primary && (p.xci || p.yci)) ? interval95() : null,
         charts.some((c) => c.unnamed) ? h('li', { class: 'muted', text: 'Tap a dot for its name and numbers' }) : null,
-      ]),
+        ],
+        h('span', null, 'Partial coverage ', h('span', { class: 'muted', text: 'fainter with fewer tasks' })),
+      ),
     );
   };
   OB.register({
