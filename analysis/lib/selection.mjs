@@ -227,6 +227,16 @@ export const PLANNED_RUNS = [
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/63',
     description: 'Fable 5.2 (medium) planning with Luna 6 (max) executing, 5 trials on each of the 44 tasks',
   },
+  {
+    id: 'swe-rebench-astra63-sol62',
+    suite: 'swe-rebench',
+    arms: ['base-pi-astra63-high', 'ext-pi-astra63-high-sol62-high', 'base-pi-sol62-high'],
+    trials: 5,
+    fixedAt: '2026-12-25T12:14:19Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/83',
+    description:
+      'Astra 6.3 (high) planning with Sol 6.2 (high) executing, and both models alone, 5 trials on each of the 44 tasks',
+  },
 ];
 /** The planned run an arm belongs to, or null. */
 export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;

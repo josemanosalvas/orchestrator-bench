@@ -29,6 +29,8 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 [Issue #63](https://github.com/josemanosalvas/orchestrator-bench/issues/63) registered `swe-rebench-fable-luna` on December 25, 2026 at 07:56 UTC. It specifies five trials on all 44 tasks for `ext-pi-fable-medium-luna-max`. The primary comparison uses Opus alone (`base-pi-opus56-high` from #26). A screen of one run per task chose the pair; its runs used other arm names and are not published.
 
+[Issue #83](https://github.com/josemanosalvas/orchestrator-bench/issues/83) registered `swe-rebench-astra63-sol62` on December 25, 2026 at 12:14 UTC. It specifies five fresh trials on all 44 tasks for `base-pi-astra63-high`, `ext-pi-astra63-high-sol62-high` and `base-pi-sol62-high`. The primary comparison is with Astra alone. The [exploratory screen](../docs/reports/2026-12-25-astra-6-3-screen/README.md) chose the pair and contributes no trials.
+
 ### Issue 30 machine stall
 
 Before reading scores, the contributor [reported six trial 3 timeouts](https://github.com/josemanosalvas/orchestrator-bench/issues/30#issuecomment-8030536747) during a memory shortage. All six spanned midnight UTC on December 24, 2026 and lasted between 120 and 139 minutes (upper bound excluded).

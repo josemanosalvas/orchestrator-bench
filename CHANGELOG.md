@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Registered [issue #83](https://github.com/josemanosalvas/orchestrator-bench/issues/83) for five new trials of Astra 6.3 planning for Sol 6.2 and each model alone on all 44 SWE-rebench tasks. Rankings are unchanged.
 - [Astra 6.3 on SWE-rebench](docs/reports/2026-12-25-astra-6-3-screen/README.md) covers 11 configurations in one trial per task. Astra planning for Sol solved one fewer task than Astra alone at 61% lower cost. The screen stays off the leaderboard.
 - SWE-rebench, the benchmark with the most runs, comes first on the results page, in the leaderboard and in the README. No ranking changes.
 - A pair may run in a program other than Pi if its single model ran in the same one. Such pairs appear only in the comparison of pair and single model. Rankings and the headline still cover Pi only. This adds Antigravity's orchestrator on six HARD-51 tasks and seven of the 17 hard SWE-rebench tasks, under "Show all".
