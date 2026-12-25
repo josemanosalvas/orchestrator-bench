@@ -289,15 +289,14 @@
   OB.betterComparisons = (suite) => OB.comparisons(suite).filter((r) => r.c.better_model !== false);
 
   /**
-   * What a row can be ordered by. `short` is the name on the switch, where it is not the label. `max` is the end of the bar's track, or null for the largest value shown. `parts` splits
-   * the value by role (parts/split.js). `assumed` says whether a row's value is no measured one: it gets a mark and no rank.
+   * What a row can be ordered by. `column` heads its column in the leaderboard, where the label is too long. `max` is the end of the track
+   * where the metric is drawn as a bar. `assumed` says whether a row's value is no measured one: it gets a mark and no rank.
    * A judge score is the one in its task set's judging unit, because units had different judges.
    */
   OB.METRICS = [
     {
       value: 'score',
       label: 'Tests passed',
-      short: 'Tests',
       of: (e) => e.score,
       max: 1,
       best: 'high',
@@ -315,7 +314,7 @@
     {
       value: 'judge',
       label: 'Judge score',
-      short: 'Judges',
+      column: 'Judges',
       of: (e) => e.judged_score?.mean,
       max: 10,
       best: 'high',
@@ -324,24 +323,13 @@
     {
       value: 'cost',
       label: 'Cost per task',
-      short: 'Cost',
+      column: 'Cost',
       of: (e) => e.cost_per_task_usd,
-      max: null,
       best: 'low',
       format: OB.fmt.usd,
       assumed: (e) => Boolean(e.price_assumed),
-      parts: (e) => OB.splitParts(e, 'cost'),
     },
-    {
-      value: 'tokens',
-      label: 'Tokens',
-      of: (e) => e.tokens?.total,
-      max: null,
-      best: 'low',
-      format: OB.fmt.tokens,
-      parts: (e) => OB.splitParts(e, 'tokens'),
-    },
-    { value: 'time', label: 'Time', of: (e) => e.wall_clock_s?.median, max: null, best: 'low', format: OB.fmt.time },
+    { value: 'time', label: 'Time', of: (e) => e.wall_clock_s?.median, best: 'low', format: OB.fmt.time },
   ];
   /** The metrics a suite has a value for. */
   OB.metrics = (suite) => OB.METRICS.filter((m) => suite.entries.some((e) => m.of(e) != null));
@@ -597,60 +585,6 @@
     return paint;
   };
 
-  /**
-   * A segmented control: { label, options: [{ value, label, note, title }], value, onChange, variant: 'box' | 'tabs' }.
-   * Returns { el, set(value), setOptions(options) }.
-   */
-  OB.segmented = ({ label, options, value, onChange, variant = 'box' }) => {
-    const el = h('div', { class: `seg seg-${variant}`, role: 'group', 'aria-label': label });
-    let current = value;
-    const edges = OB.fadeEdges(el);
-    /** Marks the chosen button and, where the control scrolls, brings it to the middle. */
-    const paint = () => {
-      for (const b of el.children) b.setAttribute('aria-pressed', String(b.dataset.value === current));
-      const on = el.querySelector('[aria-pressed="true"]');
-      if (on && el.scrollWidth > el.clientWidth) {
-        const box = el.getBoundingClientRect(),
-          it = on.getBoundingClientRect();
-        el.scrollLeft += it.left - box.left - (el.clientWidth - it.width) / 2;
-      }
-      edges();
-    };
-    const setOptions = (list) => {
-      el.replaceChildren(
-        ...list.map((o) =>
-          h(
-            'button',
-            {
-              type: 'button',
-              'data-value': o.value,
-              title: o.title,
-              on: {
-                click: () => {
-                  current = o.value;
-                  paint();
-                  onChange(o.value);
-                },
-              },
-            },
-            o.label,
-            o.note != null ? [' ', h('span', { class: 'seg-n', text: o.note })] : null,
-          ),
-        ),
-      );
-      paint();
-    };
-    setOptions(options);
-    return {
-      el,
-      set: (v) => {
-        current = v;
-        paint();
-      },
-      setOptions,
-    };
-  };
-
   // ---------------------------------------------------------------- tooltip
 
   const tips = new WeakMap();
@@ -678,13 +612,12 @@
         : null;
     const runs = ['Runs', f.int(entry.runs)],
       time = ['Time, median', f.time(entry.wall_clock_s?.median)];
-    const pair = OB.splitParts(entry, 'cost')?.length > 1;
+    const pair = OB.splitParts(entry)?.length > 1;
     const rows = {
       score: [value('resolved'), value('cost'), runs],
       resolved: [value('cost'), time, runs],
       judge: [judged, value('resolved'), value('cost')],
       cost: [pair ? null : ['Median run', f.usd(entry.median_cost_usd)], pair ? null : runs],
-      tokens: [],
       time: [value('resolved'), value('cost'), runs],
       point: [metric && value(metric.value), value('cost'), metric?.value === 'judge' ? judged : null, runs],
       row: [other && judged],
@@ -695,8 +628,8 @@
       sign: OB.target(entry),
       sub: [`${OB.harness(entry)} · ${f.date(entry.date)}`, raw],
       rows: rows.filter((r) => r && r[1] !== NONE),
-      body: view === 'tokens' ? OB.tokenTip(entry) : view === 'cost' || view === 'row' ? OB.costTip(entry) : null,
-      note: view === 'tokens' ? '' : OB.priceNote(entry),
+      body: view === 'cost' || view === 'row' ? OB.costTip(entry) : null,
+      note: OB.priceNote(entry),
     };
   };
   const tipNode = (c) =>

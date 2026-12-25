@@ -60,7 +60,7 @@
 
   /** The cost of a configuration with two models by role (see OB.splitParts), first the model that starts. Null for a single model. */
   OB.costShares = (entry) => {
-    const parts = OB.splitParts(entry, 'cost');
+    const parts = OB.splitParts(entry);
     return parts?.length > 1 ? parts : null;
   };
   /** The column a suite's table is ordered by until the reader sorts it: the metric its leaderboard opens on. */

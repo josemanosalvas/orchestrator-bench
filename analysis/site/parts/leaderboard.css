@@ -27,17 +27,22 @@
 .lb-gap{display:inline-flex;align-items:center;gap:3px;color:var(--anthropic-text);white-space:nowrap;font-size:12px}
 .lb-gap:hover{text-decoration:underline;text-underline-offset:3px}
 
-[data-component="leaderboard"]{--ci:;--extra:92px 86px 52px}
+[data-component="leaderboard"]{--ci:;--rest:repeat(var(--others),76px) 46px}
 .lb-groups.has-ci{--ci:66px}
-.lb-head,.lb-row{display:grid;grid-template-columns:66px minmax(0,342px) minmax(0,1fr) 68px var(--ci) var(--extra);align-items:center;column-gap:16px;padding:7px 14px 7px 4px;border-bottom:1px solid var(--grid)}
-.lb-head{min-height:36px;color:var(--muted);background:var(--wash);border-block:1px solid var(--line);font-size:12px;font-weight:500;text-align:right}
+.lb-head,.lb-row{display:grid;grid-template-columns:66px minmax(0,342px) minmax(0,1fr) 68px var(--ci) var(--rest);align-items:center;column-gap:16px;padding:7px 14px 7px 4px;border-bottom:1px solid var(--grid)}
+.lb-head{min-height:36px;padding-block:3px;color:var(--muted);background:var(--wash);border-block:1px solid var(--line);font-size:12px;font-weight:500;text-align:right}
 @media screen{
   .lb-head{position:sticky;top:calc(var(--bar-h) + var(--suites-h));z-index:2}
   #leaderboard .lb-row{scroll-margin-top:calc(var(--bar-h) + var(--suites-h) + 68px)}
 }
-.lb-head>span:nth-child(2),.lb-track{text-align:left}
-.lb-track{grid-column:3/5;grid-row:1;color:var(--ink)}
-.lb-head .sb-legend{grid-column:3/5;grid-row:1;justify-self:end;flex-wrap:wrap;max-width:calc(100% - 92px);row-gap:6px}
+.lb-head>span:nth-child(2){text-align:left}
+.lb-track{grid-column:3/5;grid-row:1}
+.lb-others{display:contents}
+.lb-head button{text-align:right;white-space:nowrap;min-height:28px}
+.lb-head .lb-track{text-align:left}
+.lb-head button:hover,.lb-head [aria-pressed="true"]{color:var(--ink)}
+.lb-arrow{margin-left:4px;opacity:.35}
+.lb-head button:hover .lb-arrow,[aria-pressed="true"] .lb-arrow{opacity:1}
 .lb-row{min-height:39px;padding-block:3px;font-size:14px;position:relative;cursor:help}
 .lb-row .cfg{font-weight:500}
 .lb-row .cfg .muted{font-weight:400;font-size:13px}
@@ -50,51 +55,44 @@
 .lb-head>span:first-child{text-align:center;padding-left:30px}
 .lb-row>span:is(.lb-i,.lb-runs){color:var(--muted);font-size:12px}
 .lb-row>span.lb-v{color:var(--ink);font-size:14px;font-weight:600}
+.lb-row .on{color:var(--ink);font-weight:600}
+.lb-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .lb-bar{display:block;position:relative;height:10px;border-radius:2px;background:var(--track)}
 .lb-fill{display:block;height:100%;border-radius:2px;background:var(--c);overflow:hidden}
-.lb-fill.split{background:none}
 /* The interval has a pale rim so it reads on both the fill and the track. */
 .lb-ci{position:absolute;top:calc(50% - 3px);height:6px}
 .lb-ci::before{content:"";position:absolute;inset:2.5px 0;background:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--page) 55%,transparent)}
 .lb-ci::after{content:"";position:absolute;inset:0;border:solid var(--ink);border-width:0 1px}
-.lb-bar.cut::after{content:"";position:absolute;top:-1px;bottom:-1px;right:12px;width:6px;background:var(--page);transform:skewX(24deg)}
 .lb-bar.none{background:none}
 .lb-row.part{min-height:37px}
 .lb-row.part .cfg,.lb-row.part .lb-v{color:var(--muted)}
 .lb-row.part:not(.is-on) :is(.lb-fill,.mark,.lb-ci){opacity:.7}
 @media (max-width:1060px){
-  [data-component="leaderboard"]{--extra:90px 86px}
+  [data-component="leaderboard"]{--rest:repeat(var(--others),70px)}
   .lb-runs{display:none}
-  .lb-head,.lb-row{column-gap:10px;grid-template-columns:66px minmax(0,310px) minmax(0,1fr) 68px var(--ci) var(--extra)}
+  .lb-head,.lb-row{column-gap:10px;grid-template-columns:66px minmax(0,260px) minmax(0,1fr) 68px var(--ci) var(--rest)}
 }
 @media (max-width:1000px){
   .lb-best{padding-inline:12px;font-size:12px}
   .lb-stat strong{font-size:18px}
 }
-@media (min-width:801px) and (max-width:985px){
-  #leaderboard .sec-head{column-gap:10px}
-  #leaderboard .sec-controls{gap:7px}
-  #leaderboard .seg button{padding-inline:9px}
-  .lb-find input{width:80px}
-}
-@media (max-width:920px){
-  [data-component="leaderboard"]{--extra:90px}
-  .extra-1{display:none}
-}
 @media (max-width:800px){
   #leaderboard .sec-head{gap:12px}
   #leaderboard .sec-controls{display:contents}
-  #leaderboard .seg{width:100%;order:1}
-  #leaderboard .seg button{flex:auto}
   .lb-find{margin:0 0 0 auto}
   .lb-find input{width:95px}
+}
+/* Too narrow for the columns: each row puts its other values on a line of their own, with their names. */
+@media (max-width:920px){
   .lb-head,.lb-row{grid-template-columns:64px minmax(0,1fr) auto;column-gap:10px;row-gap:7px;padding:10px 6px 10px 0}
   .lb-head{padding-block:7px}
-  .lb-track{grid-column:3;text-align:right}
-  .lb-head .sb-legend{grid-column:2/-1;grid-row:2;max-width:100%;justify-self:start}
+  .lb-head .lb-track{grid-column:3;text-align:right}
+  .lb-others{display:flex;flex-wrap:wrap;gap:2px 18px;grid-column:2/-1;grid-row:3}
+  .lb-head .lb-others{grid-row:2}
+  .lb-row>.lb-others{color:var(--muted);font-size:12px;text-align:left}
+  .lb-name{position:static;width:auto;height:auto;clip-path:none;font-family:var(--sans)}
   .lb-head .lb-i{grid-column:3;grid-row:1;padding-top:16px;font-size:10px}
   .has-ci .lb-track{padding-bottom:14px}
-  .lb-extra{display:none}
   .lb-row .cfg{grid-column:2;grid-row:1;align-self:center}
   .lb-first{grid-row:1}
   .lb-first:has(.cov){flex-direction:column;gap:0}
@@ -137,7 +135,6 @@
   .lb-row{padding-block:6px;row-gap:4px}
 }
 @media (max-width:365px){
-  #leaderboard .seg button{padding-inline:7px}
   #leaderboard .sec-head{gap:6px}
   .lb-find{gap:4px;padding:0 6px}
 }

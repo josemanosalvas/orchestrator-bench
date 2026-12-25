@@ -211,60 +211,25 @@ test('a pooled entry takes the row about one of its batches, and no other row of
 });
 
 test("the parts of a bar add up to its value, solid first, and each has its own model's provider", () => {
-  for (const { entry } of all)
-    for (const of of ['cost', 'tokens']) {
-      const parts = OB.splitParts(entry, of),
-        value = of === 'cost' ? entry.cost_per_task_usd : entry.tokens.total;
-      if (value === null) {
-        assert.equal(parts, null);
-        continue;
-      }
-      near(parts.reduce((n, p) => n + p.value, 0) / value, 1, 0.001, `${entry.entry} ${of}`);
-      const order = plain(parts.map((p) => p.part));
-      assert.deepEqual(
-        order,
-        entry.mode === 'pair' ? ['planner', 'executor'] : entry.scout ? ['scout', 'solo'] : ['solo'],
-        entry.entry,
-      );
-      if (entry.mode === 'pair')
-        assert.deepEqual(plain(parts.map((p) => p.provider)), [
-          OB.provider(entry.planner),
-          OB.provider(entry.executor),
-        ]);
-      for (const p of parts)
-        assert.equal(
-          p.phases !== null,
-          of === 'cost' && p.part === 'planner' && Boolean(entry.planner_phases),
-          entry.entry,
-        );
+  for (const { entry } of all) {
+    const parts = OB.splitParts(entry),
+      value = entry.cost_per_task_usd;
+    if (value === null) {
+      assert.equal(parts, null);
+      continue;
     }
-  const mix = all.map(({ entry }) => OB.tokenMix(entry)).filter(Boolean);
-  for (const m of mix)
-    near(
-      m.reduce((n, x) => n + x.share, 0),
-      1,
-      0.001,
-      'token mix',
+    near(parts.reduce((n, p) => n + p.value, 0) / value, 1, 0.001, entry.entry);
+    const order = plain(parts.map((p) => p.part));
+    assert.deepEqual(
+      order,
+      entry.mode === 'pair' ? ['planner', 'executor'] : entry.scout ? ['scout', 'solo'] : ['solo'],
+      entry.entry,
     );
-});
-
-test('a bar cut at the end of the track keeps its scale: each part is as long as its value on every row', () => {
-  let cut = 0;
-  for (const s of data.suites)
-    for (const m of OB.metrics(s).filter((x) => x.parts))
-      for (const g of OB.leaderboard(s, m)) {
-        const max = OB.barMax(m, g.rows, g.more);
-        for (const r of [...g.rows, ...g.more]) {
-          if (r.value === null) continue;
-          // Lengths in shares of the track: the fill's own width times the divided bar's inside it.
-          const whole = (Math.min(1, r.value / max) * parseFloat(OB.splitWidth(r.value, max))) / 100;
-          for (const p of m.parts(r.entry))
-            near(whole * p.share, p.value / max, 1e-3, `${s.id} ${m.value} ${r.key} ${p.part}`);
-          cut += r.value > max;
-        }
-      }
-  assert.ok(cut, 'the data has a cut bar');
-  assert.deepEqual([OB.splitWidth(1, 2), OB.splitWidth(4, 2)].map(parseFloat), [100, 200]);
+    if (entry.mode === 'pair')
+      assert.deepEqual(plain(parts.map((p) => p.provider)), [OB.provider(entry.planner), OB.provider(entry.executor)]);
+    for (const p of parts)
+      assert.equal(p.phases !== null, p.part === 'planner' && Boolean(entry.planner_phases), entry.entry);
+  }
 });
 
 /** split.js with elements as plain objects, to read what it draws: { tag, class, text, style, children }. */
@@ -285,24 +250,22 @@ const nodes = (n, cls) =>
     : [...((n.class ?? '').split(' ').includes(cls) ? [n] : []), ...n.children.flatMap((c) => nodes(c, cls))];
 const words = (n) => (typeof n === 'string' ? n : (n.text ?? n.children.map(words).join('')));
 
-test('a bar has one plain segment per role, and the key names the roles alone', () => {
+test('a bar has one plain segment per role', () => {
   const D = drawn();
-  for (const { entry } of all)
-    for (const of of ['cost', 'tokens']) {
-      const parts = D.splitParts(entry, of),
-        bar = parts && D.splitBar(parts);
-      if (!bar) continue;
-      assert.deepEqual(
-        plain(bar.children.map((c) => c.class)),
-        plain(parts.filter((p) => p.share > 0).map((p) => `sb-${p.part} p-${p.provider}`)),
-        entry.entry,
-      );
-      assert.ok(
-        bar.children.every((c) => !c.children.length),
-        entry.entry,
-      );
-    }
-  assert.deepEqual(plain(D.splitKey(['planner', 'executor']).children.map(words)), ['planner', 'executor']);
+  for (const { entry } of all) {
+    const parts = D.splitParts(entry),
+      bar = parts && D.splitBar(parts);
+    if (!bar) continue;
+    assert.deepEqual(
+      plain(bar.children.map((c) => c.class)),
+      plain(parts.filter((p) => p.share > 0).map((p) => `sb-${p.part} p-${p.provider}`)),
+      entry.entry,
+    );
+    assert.ok(
+      bar.children.every((c) => !c.children.length),
+      entry.entry,
+    );
+  }
 });
 
 test('the tooltip draws what the planner spent its part on, only where that was measured', () => {
@@ -347,15 +310,6 @@ test('the tooltip draws what the planner spent its part on, only where that was 
     strengths.every((v, i, l) => !i || l[i - 1] - v >= 25),
     String(strengths),
   );
-});
-
-test('the key names only the roles its rows have', () => {
-  const alone = all.filter(({ entry }) => entry.mode !== 'pair' && !entry.scout).map(({ entry }) => entry),
-    pair = all.find(({ entry }) => entry.mode === 'pair').entry,
-    scout = all.find(({ entry }) => entry.scout).entry;
-  assert.deepEqual(plain(OB.splitRoles(alone)), []);
-  assert.deepEqual(plain(OB.splitRoles([alone[0], pair])), ['planner', 'executor']);
-  assert.deepEqual(plain(OB.splitRoles([pair, scout])), ['planner', 'executor', 'scout']);
 });
 
 test('tokens are written short', () => {
