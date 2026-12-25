@@ -5,6 +5,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sh } from '../lib/util.mjs';
+import { takeBack } from './workspace.mjs';
 
 const APPLY = [
   'cd /app 2>/dev/null || cd /testbed',
@@ -14,7 +15,7 @@ const APPLY = [
   'else echo empty > /logs/apply_rc; fi',
   'bash /tests/test.sh > /logs/verifier/test-stdout.txt 2>&1',
   'rc=$?',
-  'chown -R "$OWNER" /logs',
+  'chown -R "$OWNER" /logs /tests',
   'exit $rc',
 ].join('\n');
 
@@ -42,29 +43,25 @@ export function testSummary(logsDir) {
   };
 }
 
-/** What `docker run` itself exits with when it could not start the container: 125 (the daemon or the command line), 126 (cannot invoke), 127 (not found). */
-export const DOCKER_RUN_FAILURES = [125, 126, 127];
+/**
+ * True when a replay is not a grade: no reward was written. Every task's
+ * verifier writes reward 0 before anything else, so without one it never ran
+ * (Docker could not start the container, say) and the patch was neither
+ * accepted nor rejected. One that ran and then broke or timed out is a grade.
+ */
+export const graderDidNotRun = (replay) => replay.reward == null;
 
 /**
- * True when a replay is not a grade: the container never ran the verifier, so
- * the patch was neither accepted nor rejected. No reward was written, the run
- * did not time out, nothing of the container's script ran (it writes
- * /logs/apply_rc first) and the exit status is one of Docker's own. A verifier
- * that ran and itself exited 126 or 127 has an apply result and is a grade.
+ * Whether `timeout --kill-after <limitSec>` ended the command whose `sh` result is `r`: it exits 124, or dies of
+ * the KILL it sends. Before the limit, the same statuses are the command's own.
  */
-export function graderDidNotRun(replay) {
-  return (
-    replay.reward == null &&
-    !replay.timed_out &&
-    replay.apply == null &&
-    DOCKER_RUN_FAILURES.includes(replay.verifier_exit)
-  );
-}
+export const hitTimeout = (r, durationMs, limitSec) =>
+  durationMs >= limitSec * 1000 && (r.code === 124 || r.code === 137 || r.signal === 'SIGKILL');
 
 /**
  * @param {object} p
  * @param {object} p.task      from loadTask
- * @param {string} p.patch     the model patch ('' grades the unchanged repository)
+ * @param {Buffer|string} p.patch     the model patch, a Buffer or text ('' grades the unchanged repository)
  * @param {string} p.outDir    where model.patch and the verifier's logs are kept
  * @returns {{ resolved: boolean, reward: number|null, apply: string|null, verifier_exit: number|null, duration_ms: number, timed_out: boolean, tests: object|null, infra_failure: boolean }}
  *   `infra_failure` is graderDidNotRun(): the result is not a grade. It is not a field of a
@@ -109,8 +106,13 @@ export function replayPatch({ task, patch, outDir, name = null }) {
     '-c',
     APPLY,
   ]);
-  const timedOut = r.code === 124 || r.code === 137;
-  if (timedOut) sh('docker', ['rm', '-f', ctr]);
+  const duration = Date.now() - started;
+  const timedOut = hitTimeout(r, duration, task.verifierTimeoutSec);
+  if (timedOut) {
+    sh('docker', ['rm', '-f', ctr]);
+    // The container's script did not reach its own chown.
+    takeBack(outDir, task.image);
+  }
   const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8').trim() : null);
   const rewardText = read(join(logs, 'verifier', 'reward.txt'));
   const reward = rewardText == null ? null : Number(rewardText);
@@ -120,7 +122,7 @@ export function replayPatch({ task, patch, outDir, name = null }) {
     reward,
     apply: read(join(logs, 'apply_rc')),
     verifier_exit: r.code,
-    duration_ms: Date.now() - started,
+    duration_ms: duration,
     timed_out: timedOut,
     tests: testSummary(logs),
   };

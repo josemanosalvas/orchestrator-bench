@@ -13,8 +13,8 @@
 // adds per-task outcomes and the cost split (analysis/lib/site.mjs).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
+import { isMain } from '../../harness/lib/util.mjs';
 import { SITE_FILE, renderSite, siteData } from '../lib/site.mjs';
 
 /** 'same', 'differs' or 'missing': the committed page against the generated text. */
@@ -24,7 +24,7 @@ export function compareSite(text, root = BENCH_ROOT) {
   return readFileSync(p, 'utf8') === text ? 'same' : 'differs';
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const mode = process.argv[2];
   if (mode === '--data') {
     console.log(JSON.stringify(siteData(), null, 2));

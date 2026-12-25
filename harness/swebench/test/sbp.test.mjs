@@ -30,9 +30,10 @@ import {
   collectPatch,
   releaseWorkTree,
   setupTask,
+  teardownTask,
   writeTree,
 } from '../workspace.mjs';
-import { graderDidNotRun, replayPatch, testSummary } from '../replay.mjs';
+import { graderDidNotRun, hitTimeout, replayPatch, testSummary } from '../replay.mjs';
 import { recordVersions, repoVersion, runVersions } from '../versions.mjs';
 import { EXTENSION_DIR_ENV, ExtensionNotFound } from '../../lib/extension.mjs';
 import { parseArgs, readJsonl } from '../../lib/util.mjs';
@@ -110,7 +111,8 @@ test('collectPatch: counts edits, new files and commits against the base tree, i
     writeFileSync(join(run, 'new.txt'), 'new\n');
     mkdirSync(join(run, 'build'));
     writeFileSync(join(run, 'build', 'out.bin'), 'ignored');
-    const { patch, stats } = collectPatch({ runDir: run, toolDir: tools, baseTree, baseCommit });
+    const { patch: bytes, stats } = collectPatch({ runDir: run, toolDir: tools, baseTree, baseCommit });
+    const patch = bytes.toString();
     assert.deepEqual(stats.files.sort(), ['a.txt', 'new.txt']);
     assert.equal(stats.added, 2);
     assert.equal(stats.removed, 1);
@@ -119,6 +121,36 @@ test('collectPatch: counts edits, new files and commits against the base tree, i
     assert.ok(!patch.includes('leftover.txt') && !patch.includes('out.bin'));
     // The real index and HEAD are untouched.
     assert.equal(git(run, 'status', '--porcelain', '--', 'new.txt'), '?? new.txt');
+  }));
+
+test('collectPatch: text that is not UTF-8 is saved byte for byte', () =>
+  inTempDir((root) => {
+    const { run, tools } = ignoredTrackedRepo(root);
+    const latin1 = (text) => writeFileSync(join(run, 'src', 'l.txt'), text, 'latin1');
+    latin1('\u00e9\none\n');
+    git(run, 'add', '-A');
+    git(run, 'commit', '-q', '-m', 'latin1');
+    const baseTree = writeTree(run, join(tools, 'base.index'));
+    latin1('\u00e9\n\u00e8\n');
+    const { patch, stats } = collectPatch({ runDir: run, toolDir: tools, baseTree, baseCommit: 'HEAD' });
+    assert.equal(stats.bytes, patch.length);
+    writeFileSync(join(root, 'model.patch'), patch);
+    git(run, 'checkout', '-q', '.');
+    git(run, 'apply', join(root, 'model.patch'));
+    assert.equal(readFileSync(join(run, 'src', 'l.txt'), 'latin1'), '\u00e9\n\u00e8\n');
+  }));
+
+test('collectPatch: the files of a repository without a commit inside the project are ordinary files', () =>
+  inTempDir((root) => {
+    const { run, tools } = ignoredTrackedRepo(root);
+    const baseTree = writeTree(run, join(tools, 'base.index'));
+    for (const dir of ['nested', 'nested/inner', 'dist/ignored']) {
+      put(run, { [`${dir}/.gitignore`]: '*.o\n', [`${dir}/x.o`]: 'o\n' });
+      git(join(run, dir), 'init', '-q');
+    }
+    put(run, { 'src/a.js': 'a2\n' });
+    const { stats } = collectPatch({ runDir: run, toolDir: tools, baseTree, baseCommit: 'HEAD' });
+    assert.deepEqual(stats.files, ['nested/.gitignore', 'nested/inner/.gitignore', 'src/a.js']);
   }));
 
 test('sbx: finds the project from a subdirectory and runs the command line there in its container', () =>
@@ -652,8 +684,10 @@ test("rerule: re-derives a Pi run's rules from its saved session and appends a s
 // container (the one run with /bin/bash as its entrypoint) acts by its image name:
 //   img-ok           writes reward 1 for a non-empty patch and 0 for an empty one, as the verifier would
 //   img-bad          writes reward 0
-//   img-exit-<n>     exits <n> at once, writing nothing (Docker could not start the container, or a timeout)
-//   img-ran-<n>      writes /logs/apply_rc as the container's script does, then exits <n> with no reward
+//   img-exit-<n>     exits <n> at once, writing nothing (Docker could not start the container)
+//   img-ran-<n>      writes /logs/apply_rc as the container's script does and reward 0 as the verifier does first, then exits <n>
+//   img-broken       writes /logs/apply_rc, then fails before the verifier wrote anything
+//   img-hang         as img-ran-<n>, but never ends
 // `docker cp <ctr>:<dir> <dest>` copies $FAKE_DOCKER_REPO to <dest>.
 const FAKE_DOCKER = `#!/usr/bin/env bash
 here=$(dirname "$0")
@@ -685,7 +719,9 @@ case "$image" in
   img-ok) if [ -s "$patch" ]; then r=1; else r=0; fi; echo $r > "$logs/verifier/reward.txt"; echo 0 > "$logs/apply_rc"; exit 0 ;;
   img-bad) echo 0 > "$logs/verifier/reward.txt"; echo 0 > "$logs/apply_rc"; exit 0 ;;
   img-exit-*) exit "\${image#img-exit-}" ;;
-  img-ran-*) echo 0 > "$logs/apply_rc"; exit "\${image#img-ran-}" ;;
+  img-ran-*) echo 0 > "$logs/apply_rc"; echo 0 > "$logs/verifier/reward.txt"; exit "\${image#img-ran-}" ;;
+  img-broken) echo 0 > "$logs/apply_rc"; exit 1 ;;
+  img-hang) echo 0 > "$logs/apply_rc"; echo 0 > "$logs/verifier/reward.txt"; exec sleep 30 ;;
 esac
 exit 1
 `;
@@ -720,10 +756,10 @@ function fakeTask(root, id, image, { harbor = false, name = null } = {}) {
   return dir;
 }
 
-test('graderDidNotRun: only a container that Docker could not start is not a grade', () =>
+test('graderDidNotRun: a verifier that wrote no reward is not a grade; one that ran and failed or timed out is', () =>
   inTempDir((root) => {
-    const run = (image, patch = 'diff --git a/a b/a\n') => {
-      const task = loadTask(`instance_t__${image}-1`, { root: join(root, 'tasks') });
+    const run = (image, patch = 'diff --git a/a b/a\n', limits = {}) => {
+      const task = { ...loadTask(`instance_t__${image}-1`, { root: join(root, 'tasks') }), ...limits };
       return withFakeDocker(root, () => replayPatch({ task, patch, outDir: join(root, 'out', image) }));
     };
     for (const image of [
@@ -732,10 +768,11 @@ test('graderDidNotRun: only a container that Docker could not start is not a gra
       'img-exit-125',
       'img-exit-126',
       'img-exit-127',
-      'img-exit-124',
-      'img-exit-137',
+      'img-broken',
       'img-ran-127',
-      'img-ran-126',
+      'img-ran-124',
+      'img-ran-137',
+      'img-hang',
     ]) {
       fakeTask(join(root, 'tasks'), `instance_t__${image}-1`, image);
     }
@@ -757,19 +794,15 @@ test('graderDidNotRun: only a container that Docker could not start is not a gra
       'an empty patch grades as reward 0',
     );
     assert.equal(run('img-bad').infra_failure, false, 'reward 0');
-    for (const n of [124, 137]) {
-      const r = run(`img-exit-${n}`);
-      assert.deepEqual(
-        [r.timed_out, r.infra_failure],
-        [true, false],
-        `a timeout (exit ${n}) is a failed grade, not a missing one`,
-      );
+    const broken = run('img-broken');
+    assert.deepEqual([broken.apply, broken.infra_failure], ['0', true], 'the patch applied, the verifier broke');
+    for (const n of [124, 127, 137]) {
+      const r = run(`img-ran-${n}`);
+      assert.deepEqual([r.timed_out, r.infra_failure], [false, false], `the verifier's own exit status ${n}`);
     }
-    // A verifier that ran (the container's script wrote apply_rc) and itself exited 126/127 is a grade.
-    assert.deepEqual(
-      [run('img-ran-127').apply, run('img-ran-127').infra_failure, run('img-ran-126').infra_failure],
-      ['0', false, false],
-    );
+    const hung = run('img-hang', 'x', { verifierTimeoutSec: 1 });
+    assert.deepEqual([hung.timed_out, hung.infra_failure], [true, false], 'a timeout is a failed grade');
+    assert.ok(hitTimeout({ code: null, signal: 'SIGKILL' }, 1000, 1), '`timeout` dies of the KILL it sends');
   }));
 
 test('gate: repeated --task checks every task, and a grading container that does not start is exit 3', () =>
@@ -799,7 +832,7 @@ test('gate: repeated --task checks every task, and a grading container that does
     assert.match(both.stdout, /ok +instance_b__b-2/);
     const down = run(['gate', '--task', 'instance_b__b-2', '--task', 'instance_c__c-3']);
     assert.equal(down.status, 3, down.stderr);
-    assert.match(down.stderr, /instance_c__c-3: the grading container did not start \(docker run exited 125/);
+    assert.match(down.stderr, /instance_c__c-3: the verifier did not run \(docker run exited 125/);
     assert.match(down.stdout, /ok +instance_b__b-2/);
     // Commands that take one task or run id refuse a repeat rather than using the last.
     const repeat = run([
@@ -863,6 +896,30 @@ test('rerule: repeated --run-id handles every run named', () =>
         ['sbp-a-r1', null, true],
         ['sbp-b-r1', null, true],
       ],
+    );
+    // Without the arm's definition its protocol rules would be lost.
+    writeFileSync(out, jsonl([{ ...stale('sbp-c-r1'), arm: 'my-own-arm' }]));
+    const unknown = spawnSync(process.execPath, [sbp, 'rerule'], {
+      env: { ...process.env, PLAN_EXECUTE_EVALS_HOME: home },
+      encoding: 'utf8',
+    });
+    assert.match(unknown.stderr, /sbp-c-r1: arm my-own-arm is not in the arms config/);
+    assert.equal(readJsonl(out, { strict: true }).length, 1);
+  }));
+
+test('teardownTask: root-owned files go back to this user before the image tag goes, also when the workspace is kept', () =>
+  inTempDir((root) => {
+    const runDir = join(root, 'run');
+    mkdirSync(runDir);
+    withFakeDocker(root, () =>
+      teardownTask({ manifest: { runKey: 'k', runDir, toolDir: join(root, 'tools') }, keepRunDir: true }),
+    );
+    const calls = readFileSync(join(root, 'bin', 'calls'), 'utf8')
+      .trim()
+      .split('\n');
+    assert.deepEqual(
+      calls.map((c) => c.split(' ')[0]),
+      ['rm', 'run', 'rmi'],
     );
   }));
 
@@ -975,13 +1032,14 @@ test('run-pi: a grading container that never starts records nothing, keeps the w
     assert.equal(r.status, 3, r.stderr);
     assert.match(
       r.stderr,
-      /sbp-t-r1: the grading container did not start \(docker run exited 125, no reward written\); nothing was recorded/,
+      /sbp-t-r1: the verifier did not run \(docker run exited 125, no reward written\); nothing was recorded/,
     );
     assert.match(r.stderr, /grade-saved --run-id sbp-t-r1/);
     assert.equal(existsSync(cell.out), false, 'no record appended');
     const manifest = JSON.parse(readFileSync(join(cell.home, 'manifests', 'sbp-t-r1.json'), 'utf8'));
     assert.ok(existsSync(join(manifest.runDir, 'a.txt')), 'the run directory is kept');
     assert.ok(existsSync(join(cell.home, 'results', 'sbp-t-r1', 'model.patch')), 'the patch is saved');
+    assert.equal(cell.run(['regrade', '--run-id', 'sbp-t-r1']).status, 3, 'regrade has no grade either');
   }));
 
 test('run-pi: a Pi killed by a signal leaves a void record', () => {
@@ -993,10 +1051,10 @@ test('run-pi: a Pi killed by a signal leaves a void record', () => {
     const record = JSON.parse(readFileSync(cell.out, 'utf8'));
     assert.deepEqual([record.runner.exit, record.runner.error], ['failed', 'pi was killed by SIGKILL']);
     assert.deepEqual([record.runner.signal, record.void, record.resolved], ['SIGKILL', 'killed from outside', false]);
-    assert.deepEqual(
-      validateRecord(record).filter((p) => /workflow_done_reason|void|signal/.test(p)),
-      [],
-    );
+    assert.deepEqual([record.rules, record.runner.prompt], [null, null], 'Pi left no session file');
+    // A dry run has no env_version, and provenance is added on publication.
+    record.variant.env_version = 2;
+    assert.deepEqual(validateRecord(record), [`${record.run_id}.provenance: missing`]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -1075,7 +1133,8 @@ test('collectPatch: edits to tracked files that .gitignore matches reach the pat
     rmSync(join(run, 'src', 'gone.js'));
     writeFileSync(join(run, 'src', 'new.js'), 'n\n');
     writeFileSync(join(run, 'dist', 'new.js'), 'ignored and untracked\n');
-    const { patch, stats } = collectPatch({ runDir: run, toolDir: tools, baseTree, baseCommit });
+    const { patch: bytes, stats } = collectPatch({ runDir: run, toolDir: tools, baseTree, baseCommit });
+    const patch = bytes.toString();
     assert.deepEqual(stats.files.sort(), ['dist/b.js', 'src/a.js', 'src/gone.js', 'src/new.js']);
     assert.match(patch, /^diff --git a\/dist\/b.js b\/dist\/b.js/m);
     assert.ok(!patch.includes('dist/new.js'));
@@ -1268,8 +1327,8 @@ test('collectPatch: new core dumps are left out and counted, whatever their name
     writeFileSync(join(run, 'src', 'odd "näme"\n'), elf(4, { big: true, pid: 9 }));
     const only = collectPatch(manifest);
     assert.deepEqual(
-      [only.patch, only.stats.files, only.stats.core_dumps_left_out],
-      ['', [], 3],
+      [only.stats.bytes, only.stats.files, only.stats.core_dumps_left_out],
+      [0, [], 3],
       'nothing but core dumps is an empty patch',
     );
 
@@ -1287,7 +1346,7 @@ test('collectPatch: new core dumps are left out and counted, whatever their name
     git(run, 'mv', 'fixture.core', 'src/moved.core');
     const moved = collectPatch(manifest);
     assert.match(
-      moved.patch,
+      moved.patch.toString(),
       /^rename from fixture\.core\nrename to src\/moved\.core$/m,
       'a core dump the repository ships can be moved',
     );

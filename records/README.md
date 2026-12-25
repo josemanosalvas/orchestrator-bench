@@ -52,7 +52,7 @@ The h2h file contains 36 distinct runs across four fixtures, three arms and thre
 
 ## Schemas and fields
 
-The [record schemas](../harness/lib/record-schemas.mjs) and [fixture schema](../harness/lib/result-schema.mjs) reject unknown fields.
+The [record schemas](../harness/lib/record-schemas.mjs) reject unknown fields. The [fixture schema](../harness/lib/result-schema.mjs) rejects them at the top level and in `provenance` only.
 
 ### `plan-execute-evals/sbp-result@1` (swebench-pro, swe-rebench, long)
 
@@ -183,7 +183,7 @@ Fields of `orchestrator-bench/judgement@1`:
 - `task`, `rep`.
 - `set_sha256`, `set_chars`: the sha256 and size of the blind set text the judge saw. The text itself is not published, because it quotes the task, the reference fix and the patches.
 - `done`, `valid`.
-- `attempts[]`: `{outcome, protocol, parts, tool_calls, at}`.
+- `attempts[]`: `{outcome, protocol, parts, tool_calls, at}`. The 17 `swebench-pro-hard51` attempts with protocol `file` say `tool_calls: 0`, but those judges were given the set as a file and read it with 1 to 12 tool calls. All other judges got the set inline.
 - `accepted`: `{attempt, outcome, reply_sha256, reply_chars, usage}`, or `null`.
 - `candidates[]`: `{label, arm, run_id, scores, rank, reason_chars, reason_sha256}`. `scores` are integers from 0 to 10 for `correctness`, `scope`, `fit`, `readability`, `tests`, `overall`, and `completeness` in the long council only. They are `null` where the judges only ranked.
 - `provenance`: the council key and state file, each with its sha256.

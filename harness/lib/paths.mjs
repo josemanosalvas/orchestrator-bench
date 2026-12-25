@@ -1,5 +1,6 @@
 // Where run directories, tools and results live. Always outside this repository.
 import { createHash } from 'node:crypto';
+import { existsSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +12,8 @@ export const FIXTURES_DIR = join(BENCH_ROOT, 'tasks', 'fixtures');
 export const CONFIG_DIR = join(EVALS_ROOT, 'config');
 /** Published fixture records, one directory per study date: records/fixtures/<date>/results.jsonl. */
 export const RECORDS_DIR = join(BENCH_ROOT, 'records', 'fixtures');
+/** The environment variable that names the private archive of raw run data. */
+export const ARTIFACTS_ENV = 'ORCHESTRATOR_BENCH_ARTIFACTS';
 
 const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 
@@ -28,10 +31,11 @@ export function evalsHome(env = process.env) {
     );
   }
   const home = resolve(env.PLAN_EXECUTE_EVALS_HOME || DEFAULT_EVALS_HOME);
-  // The repository must never contain run state.
-  const repo = BENCH_ROOT;
-  if (home === repo || home.startsWith(repo + sep)) {
-    throw new Error(`evals home must be outside the repository: ${home}`);
+  // The repository must never contain run state, also not through a link.
+  for (const dir of [home, existsSync(home) ? realpathSync(home) : home]) {
+    if (dir === BENCH_ROOT || dir.startsWith(BENCH_ROOT + sep)) {
+      throw new Error(`evals home must be outside the repository: ${home}`);
+    }
   }
   return home;
 }

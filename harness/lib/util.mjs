@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Set in place of NODE_TEST_CONTEXT, so that lib/paths.mjs still knows a child runs under the test runner. */
 export const UNDER_TEST_ENV = 'PLAN_EXECUTE_EVALS_UNDER_TEST';
@@ -17,6 +18,12 @@ export function cleanEnv(extra = {}) {
   delete env.NODE_TEST_CONTEXT;
   delete env.NODE_OPTIONS;
   return env;
+}
+
+/** Was the module at `url` (its import.meta.url) started as the program? Node resolves symlinks in the url but not in argv. */
+export function isMain(url) {
+  const started = process.argv[1];
+  return !!started && existsSync(started) && realpathSync(started) === fileURLToPath(url);
 }
 
 /**
@@ -37,10 +44,11 @@ export function hasNameToken(text, name) {
 /** The compiled pattern of each name: a scan asks for the same few names on every string. */
 const nameTokens = new Map();
 
+/** Runs a command to its end. One stopped by `opts.timeout` returns with the `signal` that ended it. */
 export function sh(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
-  if (r.error) throw r.error;
-  return { code: r.status, signal: r.signal, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+  if (r.error && r.error.code !== 'ETIMEDOUT') throw r.error;
+  return { pid: r.pid, code: r.status, signal: r.signal, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 }
 
 export function git(cwd, args, opts = {}) {
