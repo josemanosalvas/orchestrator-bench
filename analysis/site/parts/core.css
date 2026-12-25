@@ -66,14 +66,6 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
 .cfg>.nw:first-child .mark{margin-left:-21px}
 .cfg .arrow{margin-right:1px}
 
-.seg{display:inline-flex;max-width:100%}
-.seg button{white-space:nowrap}
-.seg-box{border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.seg-box button{padding:0 14px;height:34px;font-size:13px;color:var(--ink-2);border-left:1px solid var(--line)}
-.seg-box button:first-child{border-left:0}
-.seg-box button:hover{color:var(--ink);background:var(--wash)}
-.seg-box button:focus-visible{outline-offset:-4px;outline-color:currentColor}
-.seg-box button[aria-pressed="true"]{color:var(--page);background:var(--ink)}
 .switch{min-height:32px;display:inline-flex;align-items:center;gap:8px;font-size:12.5px;line-height:20px;color:var(--muted);white-space:nowrap}
 .switch:hover,.switch[aria-checked="true"]{color:var(--ink)}
 .switch i{position:relative;width:24px;height:14px;border-radius:7px;border:1px solid var(--muted)}
@@ -85,7 +77,6 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
 .fade-x[data-more-left],.fade-x[data-more-right]{--l:0px;--r:0px;-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent)}
 .fade-x[data-more-left]{--l:44px}
 .fade-x[data-more-right]{--r:44px}
-.seg-n{font:400 11px/1 var(--mono);color:var(--muted);margin-left:2px}
 
 /* SVG charts share these. */
 .axis{fill:var(--muted);font:400 11px var(--mono)}
@@ -110,7 +101,6 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   :root{--bar-h:50px;--suites-h:42px}
   .sec{padding-top:56px}
   .sec-head h2{font-size:27px}
-  .seg-box button{padding:0 10px;font-size:12px;height:36px}
   .sec-head{margin-bottom:18px}
 }
 @media (prefers-reduced-motion:no-preference){
@@ -120,7 +110,7 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
 /* The data marks are backgrounds, which a browser leaves out of a print unless told. */
 @media print{
   :root{--page:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .bar,.suites,.seg,.switch,.tip,.skip{display:none!important}
+  .bar,.suites,.switch,.tip,.skip{display:none!important}
   .print-only{display:inline}
   .sec-head{break-after:avoid}
   :is(.lb-row,.cp-row,.tk-row,.res tr,.v-row,.sc-panels>*){break-inside:avoid}

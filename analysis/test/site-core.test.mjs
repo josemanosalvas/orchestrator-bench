@@ -64,7 +64,14 @@ test('a label names every model of its configuration, and no two rows of a list 
   }
 });
 
-test('one tab holds SWE-rebench, with a switch between its task sets, and the page never says post-hoc', () => {
+test('every style file closes its rules, or it would undo the files after it', () => {
+  for (const file of SITE_SOURCES.css) {
+    const css = read(file).replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.equal(css.split('{').length, css.split('}').length, file);
+  }
+});
+
+test('one tab holds SWE-rebench, with a menu of its task sets, and the page never says post-hoc', () => {
   const suite = (id) => OB.suite(data, id);
   const sets = [
     { value: 'swe-rebench', label: 'All 44' },
@@ -89,6 +96,27 @@ test('one tab holds SWE-rebench, with a switch between its task sets, and the pa
     ];
     for (const text of shown) assert.doesNotMatch(text, /post-?hoc/i, s.id);
   }
+});
+
+test("the leaderboard has a column for every measure, and its bars show the suite's own one", () => {
+  for (const s of data.suites)
+    for (const view of [s, OB.defaultView(s)]) {
+      const { main, others } = OB.boardColumns(view);
+      assert.deepEqual(
+        plain([main, ...others].map((m) => m.value).sort()),
+        plain(
+          OB.metrics(view)
+            .map((m) => m.value)
+            .sort(),
+        ),
+        s.id,
+      );
+      assert.equal(main.value, { long: 'judge', session: 'judge', programbench: 'score' }[s.id] ?? 'resolved');
+      assert.ok(main.max > 0, 'the end of the track');
+    }
+  // A link that sorted by tokens, which have no column now, opens the suite in its own order.
+  assert.equal(OB.parseHash('#suite=swe-rebench&metric=tokens', data).metric, null);
+  assert.equal(OB.parseHash('#suite=swe-rebench&metric=cost', data).metric, 'cost');
 });
 
 test('a row that did not run in Pi says so, even where most rows of its list did not either', () => {
@@ -145,7 +173,7 @@ test('partial rows without a value are counted in one line that says why', () =>
     { value: 3, entry: {} },
   ];
   assert.equal(OB.missingNote(metric('judge'), rows), '1 not judged · 1 by other judges');
-  assert.equal(OB.missingNote(metric('tokens'), rows), '2 not reported');
+  assert.equal(OB.missingNote(metric('time'), rows), '2 not reported');
 });
 
 test("numbers are formatted without the machine's locale", () => {
@@ -222,12 +250,9 @@ test('the leaderboard ranks only ranked rows, puts partial coverage behind them 
           plain(known).sort((a, b) => (m.best === 'low' ? a - b : b - a)),
           `${s.id} ${m.value}`,
         );
-        const max = OB.barMax(m, g.rows, g.more),
-          top = Math.max(...g.rows.map((r) => r.value ?? 0));
-        for (const r of g.rows) assert.ok((r.value ?? 0) <= max, `${s.id} ${m.value}: a bar longer than its track`);
-        // Only a partial bar is ever cut, and only one that would flatten the full ones to less than half the track.
-        for (const r of g.more) assert.ok((r.value ?? 0) <= max || r.value > 2 * top, `${s.id} ${m.value} ${r.key}`);
-        if (m.max == null) assert.ok(max <= 2 * top, `${s.id} ${m.value}`);
+        const { main } = OB.boardColumns(s);
+        for (const r of [...g.rows, ...g.more])
+          assert.ok((main.of(r.entry) ?? 0) <= main.max, `${s.id} ${r.key}: a bar longer than its track`);
       }
     }
   }

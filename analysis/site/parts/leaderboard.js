@@ -1,9 +1,9 @@
-// The leaderboard: one bar per configuration, by the chosen metric.
+// The leaderboard: one bar per configuration for the suite's own metric, ordered by the column the reader chose.
 (function (OB) {
   'use strict';
   /**
    * The rows of a suite by task set: [{ id, title, rows, more }]. `more` holds the rows of partial
-   * coverage, which stand after the others. A row is { entry, key, note, value, ci, rank }, where rank is null outside the ranking
+   * coverage, which stand after the others. A row is { entry, key, note, value, rank }, where rank is null outside the ranking
    * and { n, tie } inside it: the published rank for the resolved share, the position by value for the other metrics. A value that rests
    * on an assumed price has no rank and takes none from the others.
    */
@@ -15,7 +15,6 @@
         key: OB.key(entry),
         note: notes.get(OB.key(entry)),
         value: metric.of(entry) ?? null,
-        ci: metric.ci?.(entry) ?? null,
         rank: null,
       });
       const { primary, partial } = OB.ordered(suite, g.entries, metric);
@@ -32,14 +31,10 @@
       for (const r of ranked) r.rank.tie = ranked.some((x) => x !== r && x.rank.n === r.rank.n);
       return { id: g.id, title: g.title, judgedUnit: g.judgedUnit, rows, more };
     });
-  /**
-   * The value at the end of the track: the metric's own maximum, or the largest value. A partial row more than twice
-   * as long as every full one does not count, or a few runs would flatten the rows that are ranked: its bar is cut.
-   */
-  OB.barMax = (metric, rows, more = []) => {
-    const values = (list) => list.map((r) => r.value ?? 0),
-      top = Math.max(0, ...values(rows));
-    return metric.max ?? (Math.max(top, ...values(more).filter((v) => !top || v <= 2 * top)) || 1);
+  /** The columns that order the rows: `main`, the suite's own metric, drawn as a bar, and the others it has a value for. */
+  OB.boardColumns = (suite) => {
+    const main = OB.qualityMetric(suite);
+    return { main, others: OB.metrics(suite).filter((m) => m !== main) };
   };
   /** What stands for the partial rows without a value: "16 not judged · 4 by other judges", or '' for none. */
   OB.missingNote = (metric, rows) => {
@@ -53,7 +48,7 @@
       .filter(Boolean)
       .join(' · ');
   };
-  /** Search after ranking so a match keeps both its place and the chart's scale. */
+  /** Search after ranking so a match keeps its place. */
   OB.boardView = (suite, metric, query) => {
     const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const match = ({ entry, note }) => {
@@ -68,7 +63,6 @@
         const more = g.more.filter(match);
         return {
           ...g,
-          max: OB.barMax(metric, g.rows, g.more),
           rows: g.rows.filter(match),
           more: more.filter((r) => r.value != null),
           missing: OB.missingNote(metric, more),
@@ -146,32 +140,18 @@
   if (typeof document === 'undefined') return;
   const { h } = OB;
 
-  const bar = (row, metric, max) => {
-    const at = (v) => `${(100 * Math.min(1, v / max)).toFixed(2)}%`;
-    const { value: v, ci } = row,
-      parts = metric.parts?.(row.entry);
+  const bar = (entry, main) => {
+    const at = (v) => `${((100 * v) / main.max).toFixed(2)}%`;
+    const v = main.of(entry),
+      ci = main.ci?.(entry);
     return h(
       'span',
-      { class: `lb-bar${v == null ? ' none' : v > max ? ' cut' : ''}` },
-      v == null
-        ? null
-        : [
-            // A cut bar keeps its scale: what is past the track is clipped, so a planner's part is as long as its cost.
-            h(
-              'span',
-              { class: `lb-fill${parts ? ' split' : ''}`, style: { width: at(v) } },
-              parts ? OB.splitBar(parts, { width: OB.splitWidth(v, max) }) : null,
-            ),
-            ci
-              ? h('span', {
-                  class: 'lb-ci',
-                  style: { left: at(ci[0]), width: `${(100 * (Math.min(1, ci[1] / max) - ci[0] / max)).toFixed(2)}%` },
-                })
-              : null,
-          ],
+      { class: `lb-bar${v == null ? ' none' : ''}` },
+      v == null ? null : h('span', { class: 'lb-fill', style: { width: at(v) } }),
+      v != null && ci ? h('span', { class: 'lb-ci', style: { left: at(ci[0]), width: at(ci[1] - ci[0]) } }) : null,
     );
   };
-  const line = (row, metric, max, muted, extra) => {
+  const line = (row, metric, { main, others }, muted) => {
     const { entry, rank } = row;
     const place = rank ? `${rank.tie ? '=' : ''}${rank.n}` : muted || !entry.ranked ? entry.coverage : OB.fmt.none;
     const cell = (cls, name, text) => h('span', { class: cls }, h('span', { class: 'sr', text: name + ' ' }), text);
@@ -186,17 +166,28 @@
           cell(`lb-rank${rank ? '' : ' cov'}`, rank ? 'Rank' : 'Coverage', place),
         ),
         OB.pairLabel(entry, row.note),
-        bar(row, metric, max),
-        cell('lb-v', metric.label, OB.valueText(metric, entry)),
-        metric.ci ? cell('lb-i', 'Confidence interval', OB.fmt.range(row.ci)) : null,
-        extra.map((m, i) => cell(`lb-extra extra-${i}`, m.label, OB.valueText(m, entry))),
+        bar(entry, main),
+        cell('lb-v', main.label, OB.valueText(main, entry)),
+        main.ci ? cell('lb-i', 'Confidence interval', OB.fmt.range(main.ci(entry))) : null,
+        h(
+          'span',
+          { class: 'lb-others' },
+          others.map((m) =>
+            h(
+              'span',
+              { class: m === metric ? 'on' : null },
+              h('span', { class: 'lb-name', text: (m.column ?? m.label) + ' ' }),
+              OB.valueText(m, entry),
+            ),
+          ),
+        ),
         cell('lb-runs', 'Runs', OB.fmt.int(entry.runs)),
       ),
       () => OB.entryTip(entry, metric.value),
     );
   };
 
-  let root, control, search, status, download, picker;
+  let root, search, status, download, picker;
   const labels = { resolved: 'Top solve rate', cost: 'Lowest cost', time: 'Fastest' };
   const summary = (suite, rows) => {
     const highlights = OB.highlights(rows);
@@ -250,52 +241,70 @@
   };
   const draw = (state, data) => {
     const { suite, metric, groups, visible, reveal } = OB.boardSearch(data, state, search.value);
-    const roles = metric.parts ? OB.splitRoles(visible.map((r) => r.entry)) : [];
-    const extra = OB.METRICS.filter((m) => ['resolved', 'cost', 'time'].includes(m.value) && m !== metric).slice(-2);
-    const list = (rows, muted, max) =>
+    const columns = OB.boardColumns(suite),
+      { main, others } = columns;
+    const list = (rows, muted) =>
       h(
         'ol',
         {
           class: `lb${muted ? ' lb-more' : ''}`,
           'aria-label': `${suite.short}, ${metric.label}${muted ? ', partial coverage' : ''}`,
         },
-        rows.map((r) => line(r, metric, max, muted, extra)),
+        rows.map((r) => line(r, metric, columns, muted)),
       );
-    const head = () =>
+    // A heading orders the rows by its column, best first. The group's own heading keeps the focus after the redraw.
+    const sorter = (m, group) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          'data-sort': m.value,
+          'aria-pressed': String(m === metric),
+          class: m === main ? 'lb-track' : null,
+          title: `Sort by ${(m.value === 'time' ? 'Median time' : m.label).toLowerCase()}, best first`,
+          on: {
+            click: () => {
+              OB.set({ metric: m.value === OB.defaultMetric(suite) ? null : m.value });
+              root.querySelectorAll(`[data-sort="${m.value}"]`)[group]?.focus({ preventScroll: true });
+            },
+          },
+        },
+        m.column ?? m.label,
+        h('span', { class: 'lb-arrow', 'aria-hidden': 'true', text: m.best === 'high' ? '↓' : '↑' }),
+      );
+    const head = (group) =>
       h(
         'div',
-        { class: 'lb-head', 'aria-hidden': 'true' },
-        h('span', { text: '#' }),
-        h('span', { text: 'Configuration' }),
-        h(
-          'span',
-          { class: 'lb-track' },
-          metric.value === 'time' ? 'Median time' : metric.label,
-          metric.best === 'high' ? ' ↓' : ' ↑',
-        ),
-        metric.ci
+        { class: 'lb-head', role: 'group', 'aria-label': 'Sort the leaderboard' },
+        h('span', { 'aria-hidden': 'true', text: '#' }),
+        h('span', { 'aria-hidden': 'true', text: 'Configuration' }),
+        sorter(main, group),
+        main.ci
           ? h('span', {
               class: 'lb-i',
+              'aria-hidden': 'true',
               text: `${OB.fmt.pct(data.bootstrap.level, 0)} CI`,
               title: 'Confidence interval',
             })
           : null,
-        extra.map((m, i) =>
-          h('span', { class: `lb-extra extra-${i}`, text: m.value === 'time' ? 'Median time' : m.label }),
+        h(
+          'span',
+          { class: 'lb-others' },
+          others.map((m) => sorter(m, group)),
         ),
-        h('span', { class: 'lb-runs', text: 'Runs' }),
-        roles.length ? OB.splitKey(roles) : null,
+        h('span', { class: 'lb-runs', 'aria-hidden': 'true', text: 'Runs' }),
       );
-    root.classList.toggle('has-ci', Boolean(metric.ci));
+    root.classList.toggle('has-ci', Boolean(main.ci));
+    root.parentElement.style.setProperty('--others', others.length);
     root.replaceChildren(
-      ...groups.flatMap((g) =>
+      ...groups.flatMap((g, i) =>
         [
           g.title ? h('h3', { class: 'group', text: g.title }) : null,
           search.value.trim() ? null : summary(suite, g.rows),
-          g.rows.length || g.more.length ? head() : null,
-          g.rows.length ? list(g.rows, false, g.max) : null,
+          g.rows.length || g.more.length ? head(i) : null,
+          g.rows.length ? list(g.rows, false) : null,
           g.more.length ? h('p', { class: 'lb-part', text: 'Partial coverage · tasks run / total' }) : null,
-          g.more.length ? list(g.more, true, g.max) : null,
+          g.more.length ? list(g.more, true) : null,
           g.missing ? h('p', { class: 'lb-missing', text: g.missing }) : null,
         ].filter(Boolean),
       ),
@@ -335,7 +344,6 @@
     mount(el, { controls, data }) {
       // Keep the section and search controls mounted even when no rows match.
       root = h('div', { class: 'lb-groups' });
-      control = OB.segmented({ label: 'Metric', options: [], value: null, onChange: (metric) => OB.set({ metric }) });
       search = h('input', {
         type: 'search',
         placeholder: 'Search',
@@ -355,7 +363,7 @@
       );
       controls.before(h('label', { class: 'lb-find' }, OB.icon('search'), search));
       picker = OB.comparisonPicker();
-      controls.append(control.el, picker.button, download);
+      controls.append(picker.button, download);
       el.append(status, root);
     },
     update(state, changed, { data }) {
@@ -363,10 +371,6 @@
         picker.sync(OB.suite(data, state.suite), state.comparison);
       if (!['mount', 'suite', 'metric', 'all'].some((k) => changed.has(k))) return;
       if (changed.has('suite')) search.value = '';
-      const suite = OB.view(data, state);
-      if (changed.has('mount') || changed.has('suite') || changed.has('all'))
-        control.setOptions(OB.metrics(suite).map((m) => ({ value: m.value, label: m.short ?? m.label })));
-      control.set(OB.metric(suite, state.metric).value);
       draw(state, data);
     },
   });

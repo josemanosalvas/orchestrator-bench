@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- The [results page](site/index.html#suite=swe-rebench) has one SWE-rebench tab, with a switch between all 44 tasks, the 17 hard ones and the 14 varying ones. Old links still work.
+- On the results page, the column headings sort the leaderboard, in place of the measure buttons. Tokens are in the Results table.
+- The [results page](site/index.html#suite=swe-rebench) has one SWE-rebench tab, with a menu to choose all 44 tasks, the 17 hard ones or the 14 varying ones. Old links still work.
 - The 14 varying tasks on the [results page](site/index.html#suite=swe-rebench-varying14) and the [leaderboard](docs/leaderboard.md#swe-rebench-post-hoc-varying-subset-14-tasks) include their Antigravity runs, without ranks. No ranking changes.
 - [Gemini 4 Neon at medium against high thinking](docs/reports/2026-12-25-neon-medium/README.md) on those tasks: medium cost 54% less, with no sign that it solved fewer. The publisher (1.10.0) reads the 16 new runs.
 - SWE-rebench ranks seven configurations, up from six. The [220 runs of issue #51](docs/reports/2026-12-25-fable-opus-5-6/README.md) add Fable 5.2 planning for Opus 5.6: it cost 45% more than Opus 5.6 alone, and whether it solves more is unclear. The headline covers six pairs, and their extra cost goes from 15% to 21%.
