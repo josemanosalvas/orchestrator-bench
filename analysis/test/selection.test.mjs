@@ -204,8 +204,12 @@ test('only the complete 660 trials of #83 replace the three screen rows, without
   assert.equal(counted.filter((r) => plan.arms.includes(r.arm)).length, 660);
 });
 
+/** The runs of the planner prompt study, made on December 19 to 21. */
+const inPromptStudy = (r) => /\/prompt-study\//.test(r.provenance.source);
+
 test('the post-hoc subset: Fable rows as in the report, the later runs of Opus and the pair, no Sonnet row', () => {
-  const { suite, counted, outcomeDependent } = selectSuite('swe-rebench-hard17');
+  const { suite, counted: all, outcomeDependent } = selectSuite('swe-rebench-hard17');
+  const counted = all.filter((r) => !inPromptStudy(r));
   assert.ok(!counted.some((r) => r.arm === 'base-pi-sonnet'));
   assert.ok(!counted.some((r) => REBENCH_HARD17.selectedBy.includes(r.arm) && r.rep === 1));
   assert.equal(outcomeDependent.filter((x) => x.reason === 'chose-subset').length, 51);
@@ -233,6 +237,30 @@ test('the post-hoc subset: Fable rows as in the report, the later runs of Opus a
     ),
     '2/13',
   );
+});
+
+test('the default-prompt runs of the planner prompt study count once per task, and their second trial only on the hard subset', () => {
+  const of = (id) => {
+    const s = selectSuite(id);
+    return (arm, rep) =>
+      tally(
+        s.suite,
+        s.counted.filter((r) => inPromptStudy(r) && r.arm === arm && r.rep === rep),
+      );
+  };
+  const [full, hard] = ['swe-rebench', 'swe-rebench-hard17'].map(of);
+  const arms = ['ext-pi-fable-medium-sonnet-high', 'ext-pi-fable-medium-opus-high', 'base-pi-fable-medium', 'ext-pi'];
+  assert.deepEqual(
+    arms.map((a) => [full(a, 1), full(a, 2), hard(a, 1), hard(a, 2)]),
+    [
+      ['29/44', '0/0', '3/17', '1/2'],
+      ['9/12', '0/0', '0/2', '0/2'],
+      ['20/32', '0/0', '4/15', '0/0'],
+      ['14/32', '0/0', '1/15', '0/0'],
+    ],
+  );
+  const later = selectSuite('swe-rebench').outcomeDependent.filter((x) => inPromptStudy(x.row));
+  assert.deepEqual([later.length, later.every((x) => x.row.rep === 2)], [24, true]);
 });
 
 test('the hard subset counts Astra 6.3 on all 17 tasks, with both runs of the task queued twice', () => {
@@ -273,7 +301,8 @@ test('the post-hoc subsets were chosen as their files say', () => {
   // SWE-rebench: the tasks none of the three configurations resolved on rep 1.
   const reb = selectSuite('swe-rebench');
   const choosing = reb.counted.filter(
-    (r) => REBENCH_HARD17.selectedBy.includes(configKeyOf(r)) && r.rep <= REBENCH_HARD17.definingRep,
+    (r) =>
+      !inPromptStudy(r) && REBENCH_HARD17.selectedBy.includes(configKeyOf(r)) && r.rep <= REBENCH_HARD17.definingRep,
   );
   const unresolved = new Set(
     choosing.map(taskOf).filter((t) => !choosing.some((r) => taskOf(r) === t && isResolved(reb.suite, r))),
@@ -301,7 +330,7 @@ test('the post-hoc subsets were chosen as their files say', () => {
   const sub = selectSuite('swe-rebench-hard17');
   for (const n of REBENCH_HARD17.nested) {
     const failed = sub.counted
-      .filter((r) => r.arm === n.selectedBy && r.rep === n.rep && !isResolved(sub.suite, r))
+      .filter((r) => !inPromptStudy(r) && r.arm === n.selectedBy && r.rep === n.rep && !isResolved(sub.suite, r))
       .map(taskOf)
       .sort();
     assert.deepEqual(
@@ -331,7 +360,7 @@ test('the post-hoc subsets were chosen as their files say', () => {
   }
 });
 test('SWE-rebench counts every planned trial of issue #26: 134/220, in the full suite and in both subsets', () => {
-  const [arm] = PLANNED_RUNS[1].arms;
+  const [arm] = PLANNED_RUNS.find((p) => p.id === 'swe-rebench-opus56').arms;
   const of = (rows) => rows.filter((r) => r.arm === arm);
   const reb = selectSuite('swe-rebench');
   assert.equal(tally(reb.suite, of(reb.planned)), '134/220');
@@ -411,8 +440,8 @@ test('rule 3: timeouts and empty patches stay as counted runs; a timeout is grad
   const sbp = selectSuite('swebench-pro-hard51');
   const reb = selectSuite('swe-rebench');
   assert.equal(sbp.counted.filter(isTimeout).length, 6);
-  // One first run, eight planned trials of issue #2, six of issue #26, 27 of issue #34, two of issue #51 and 25 of issue #30. A Fable run on the post-hoc subset, which is its own suite, also timed out.
-  assert.deepEqual([reb.counted.filter(isTimeout).length, reb.planned.filter(isTimeout).length], [69, 68]);
+  // One first run, eight planned trials of issue #2, six of issue #26, 27 of issue #34, two of issue #51, 25 of issue #30 and two of the planner prompt study. A Fable run on the post-hoc subset, which is its own suite, also timed out.
+  assert.deepEqual([reb.counted.filter(isTimeout).length, reb.planned.filter(isTimeout).length], [71, 70]);
   assert.deepEqual(
     selectSuite('swe-rebench-hard17')
       .counted.filter(isTimeout)
@@ -428,7 +457,7 @@ test('rule 3: timeouts and empty patches stay as counted runs; a timeout is grad
   // report counts them as resolved: forcing them unresolved would give base-pi 144/150
   // on HARD-51 and 26/44 on SWE-rebench, not the reported 145/150 and 27/44.
   assert.equal(sbp.counted.filter((r) => isTimeout(r) && isResolved(sbp.suite, r)).length, 6);
-  assert.equal(reb.counted.filter((r) => isTimeout(r) && isResolved(reb.suite, r)).length, 55);
+  assert.equal(reb.counted.filter((r) => isTimeout(r) && isResolved(reb.suite, r)).length, 57);
   assert.ok(sbp.counted.some((r) => r.arm === 'base-pi' && isTimeout(r) && isResolved(sbp.suite, r)));
   assert.ok(reb.counted.some((r) => r.arm === 'base-pi' && r.rep === 1 && isTimeout(r) && isResolved(reb.suite, r)));
 });
@@ -551,9 +580,11 @@ test('issue #30: only the six trial 3 timeouts during the stall yield to a repla
   }
 });
 
-test('planned runs: every plan names arms defined in the SWE-rebench arms file', () => {
+test('planned runs: every plan names defined arms', () => {
   const arms = new Set(
-    JSON.parse(readFileSync(join(BENCH_ROOT, suiteById('swe-rebench').armsFile), 'utf8')).arms.map((a) => a.id),
+    [suiteById('swe-rebench').armsFile, 'harness/config/arms.json'].flatMap((f) =>
+      JSON.parse(readFileSync(join(BENCH_ROOT, f), 'utf8')).arms.map((a) => a.id),
+    ),
   );
   for (const p of PLANNED_RUNS) {
     suiteById(p.suite);
@@ -768,6 +799,7 @@ test('the 24 changing tasks are those whose outcome differed between the valid P
   const runs = chooseRows(readRows('records/swe-rebench/results.jsonl')).chosen.filter(
     (r) =>
       r.void == null &&
+      !inPromptStudy(r) && // published after the list was fixed
       programOf(r) === 'pi' &&
       Date.parse(r.started_at) < Date.parse(file.fixed_at) &&
       !running.includes(planOf(r.arm)?.id),

@@ -166,16 +166,18 @@ test("a row that pools two entries, or that is about another study's runs, is at
   // Where two entries have a row's models and levels, it belongs to the one with its runs and costs.
   const list = of('swe-rebench-hard17'),
     pooled = pooledPair();
-  const twins = pooled.batches.map(({ rows }) => ({ ...pooled, rows, batches: undefined })),
+  const twins = pooled.batches
+      .toSorted((a, b) => b.configuration.arm.length - a.configuration.arm.length)
+      .map(({ rows }) => ({ ...pooled, rows, batches: undefined })),
     both = [...list.filter((e) => e !== pooled), ...twins];
   assert.deepEqual(
     twins.map((e) => plannerPhasesOf(e, both, study)?.runs ?? null),
-    [17, null],
+    [null, 17],
   );
   // A row with other costs is not this entry's.
   assert.equal(
     plannerPhasesOf(
-      twins[0],
+      twins[1],
       both,
       study.map((r) => ({ ...r, planner_usd_per_run: r.planner_usd_per_run + 0.01 })),
     ),
@@ -188,7 +190,9 @@ test('a pooled entry takes the row about one of its batches, and no other row of
     { entries } = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
   const pooled = pooledPair(),
     row = plannerPhasesOf(pooled, entries, study);
-  assert.ok(pooled.batches.some((b) => b.rows.length === row.runs) && row.runs < pooled.rows.length);
+  // A batch grew when the planner prompt study was published. The row is about its earlier runs.
+  const files = pooled.batches.flatMap((b) => [...Map.groupBy(b.rows, (r) => r.provenance.source).values()]);
+  assert.ok(files.some((rows) => rows.length === row.runs) && row.runs < pooled.rows.length);
   assert.equal(
     all.find(({ source }) => source === pooled).entry.planner_phases.runs,
     row.runs,

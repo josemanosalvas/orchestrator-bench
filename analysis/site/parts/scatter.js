@@ -359,7 +359,7 @@
     const out = [],
       others = dots.filter((d) => d !== dot);
     /** Adds a place if it is free, with its cost. */
-    const consider = (form, f, extra, [x, y, k, align], corner, clear = 2, over = false) => {
+    const consider = (form, f, extra, [x, y, k, align], corner, clear = 2, over = false, across = false) => {
       if (k + extra + 1.2 * f >= dot.weight) return;
       const { w, h } = form,
         box = { x, y, w, h };
@@ -378,7 +378,8 @@
         return;
       const leader = unclear || own > dot.r + 11 ? leaderOf(dot, box, corner) : null;
       if (corner && (!leader || crosses(box, ...leader))) return;
-      if (leader && others.some((d) => toSegment(d.cx, d.cy, ...leader) < d.r + clear)) return;
+      if (leader && others.some((d) => (d.primary || !across) && toSegment(d.cx, d.cy, ...leader) < d.r + clear))
+        return;
       // Right beside another first-view mark a label reads as that mark's, leader or not.
       let cost =
         k +
@@ -448,17 +449,19 @@
       }
     });
     // The best row is never without its label: any free place in the plot will do, the nearest first. In a crowd that
-    // leaves none, its leader may pass close by a mark, and at last the label may stand on a line.
+    // leaves none, its leader may pass close by a mark, and at last the label may stand on a line and its leader
+    // may cross partial rows.
     // `wide` adds the free places of the whole plot for a row whose near ones all went to its neighbours.
-    for (const [clear, over] of [
+    for (const [clear, over, across] of [
       [2, false],
       [0.5, false],
       [0.5, true],
+      [0.5, true, true],
     ])
       if (wide ? clear === 2 : dot.first && !out.length)
         dot.forms.forEach((form, f) => {
-          for (let y = plot.top + 2; y + form.h <= plot.bottom - 2; y += wide ? 20 : 5)
-            for (let x = plot.left + 4; x + form.w <= plot.right - 2; x += wide ? 32 : 8)
+          for (let y = plot.top + 2; y + form.h <= plot.bottom - 2; y += wide ? 10 : 5)
+            for (let x = plot.left + 4; x + form.w <= plot.right - 2; x += wide ? 16 : 8)
               for (const corner of [null, ...CORNERS]) {
                 consider(
                   form,
@@ -468,6 +471,7 @@
                   corner,
                   clear,
                   over,
+                  across,
                 );
               }
         });

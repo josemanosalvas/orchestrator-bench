@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- The 144 default-prompt runs of the [planner prompt study](docs/reports/2026-12-19-astra-lean-planner/README.md) of December 19–21 are in the records and [120 count on SWE-rebench](records/SELECTION.md#planner-prompt-study). The headline's 14% saving and its verdict do not change.
+  - Fable 5.2 → Sonnet 5.5 at high enters the rankings first, at 65.9% in one trial per task. Its lead is within the uncertainty: 1.4 points over Fable alone (−3.6 to +7.3), at 22% more cost.
+  - Opus 5.5 → Sonnet 5.5 at medium goes from 52.3% to 51.1%, and now clearly costs more than Opus 5.5 alone.
+  - On the 17 hard tasks, the leads of Fable → Sonnet 5.5 and Fable → Opus 5.5 over Fable alone are no longer clear.
+- The study's [other 168 valid runs](docs/reports/2026-12-19-astra-lean-planner/runs-pilot.csv) on 12 tasks are listed with its report. They use other prompts or settings and stay off the leaderboard.
+- The publisher (1.16.0) reads the 144 runs. In the quadrant, a batch that ran part of the tasks is drawn as partial.
 - Blind judges preferred the patches of Opus 5.6 alone to those of Opus 5.6 planning for Haiku 5.5: the pair's won 18% of 112 [judgements](docs/reports/2026-12-25-opus-haiku-5-5/README.md#patch-quality). The preference is in the leaderboard and on the results page. No rank changes.
 - Judges are asked through [the `claude` and `codex` programs](analysis/judging/README.md#running-it-again), with tools off. Before, each judgement opened a T3 thread. `pair/build_sets.py` builds the sets for any pair and single model on SWE-rebench.
 - The leaderboard shows preferences from panels that only ranked. It says "ranked, not scored" for their configurations, not "not judged".

@@ -208,8 +208,9 @@ test('the default view keeps comparisons only when both configurations are visib
     const keys = new Set(view.entries.map(OB.key));
     const matches = suite.comparisons.filter((c) => keys.has(c.pair) && (!c.baseline || keys.has(c.baseline)));
     assert.deepEqual([...view.comparisons], matches);
-    // The only pairs of the first view that missed tasks are those with an estimated rate.
-    for (const g of OB.compareRows(view)) for (const r of g.more) assert.ok(OB.isEstimated(r.pair), r.c.pair);
+    // The only pairs of the first view that missed tasks are those with an estimated rate, and partial batches of a full row.
+    for (const g of OB.compareRows(view))
+      for (const r of g.more) assert.ok(OB.isEstimated(r.pair) || r.c.pair_batch, r.c.pair);
   }
 });
 

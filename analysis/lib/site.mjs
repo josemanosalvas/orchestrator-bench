@@ -210,7 +210,11 @@ export function plannerPhasesOf(entry, entries, study) {
   };
   const only =
     !entry.batches && row.runs < entry.rows.length && entries.filter((e) => settings(e) === mine).length === 1;
-  return about(entry) || batchesOf(entry).some(about) || only ? row : null;
+  // Later runs can join a batch. The study's runs are then those of one archive file.
+  const files = batchesOf(entry).flatMap((b) =>
+    [...Map.groupBy(b.rows, (r) => r.provenance?.source).values()].map((rows) => ({ rows })),
+  );
+  return about(entry) || batchesOf(entry).some(about) || files.some(about) || only ? row : null;
 }
 
 /**

@@ -99,6 +99,30 @@ export const PLANNED_RUNS = [
     fixedAt: '2026-12-08T17:39:33Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/2',
   },
+  // The default-prompt runs of the planner prompt study: one trial per task. The second trial on 12 tasks was added
+  // after results were seen, so it stays unplanned.
+  {
+    id: 'swe-rebench-prompt-study-fable',
+    suite: 'swe-rebench',
+    arms: ['ext-pi-fable-medium-sonnet-high', 'ext-pi-fable-medium-opus-high', 'base-pi-fable-medium'],
+    ownSuiteOnly: true,
+    // The study's own Fable runs cover 32 tasks. Those of #2 cover all 44.
+    baselines: { 'claude-fable-5-2': 'base-pi-fable-medium-r2', 'claude-opus-5-5': 'base-pi-r2' },
+    trials: 1,
+    fixedAt: '2026-12-19T15:51:48Z',
+    armsFixedAt: { 'base-pi-fable-medium': '2026-12-21T16:45:48Z' },
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#planner-prompt-study',
+  },
+  {
+    id: 'swe-rebench-prompt-study-opus',
+    suite: 'swe-rebench',
+    arms: ['ext-pi'],
+    ownSuiteOnly: true,
+    baselines: { planner: 'base-pi', executor: 'base-pi-sonnet' },
+    trials: 1,
+    fixedAt: '2026-12-19T23:06:01Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#planner-prompt-study',
+  },
   {
     id: 'swe-rebench-opus56',
     suite: 'swe-rebench',
@@ -257,6 +281,14 @@ export const PLANNED_RUNS = [
 ];
 /** The planned run an arm belongs to, or null. */
 export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;
+/**
+ * The plan that picks an arm's baselines in a suite, or null. With `ownSuiteOnly` a plan's arms had runs before it, in
+ * other suites and on the subsets: it speaks for them in its own suite only.
+ */
+export const planIn = (suiteId, arm) => {
+  const p = planOf(arm);
+  return p?.ownSuiteOnly && p.suite !== suiteId ? null : p;
+};
 /** The time from which an arm's runs count under its plan: the plan's, or the arm's own if it joined the plan later. */
 export const fixedAtOf = (plan, arm) => plan.armsFixedAt?.[arm] ?? plan.fixedAt;
 const repeated = new Map();
@@ -563,7 +595,13 @@ const choseSubset = (spec, r) => spec.selectedBy.includes(configKeyOf(r)) && (r.
 const suiteTasks = ({ tasksFile }) => JSON.parse(readFileSync(join(BENCH_ROOT, tasksFile), 'utf8')).tasks;
 /** The task list is fixed. The cutoff is the spec's `fixedAt`, or else the end of the choosing runs in the supplied records. */
 export function posthocSubset(spec, rows) {
-  const defining = rows.filter((r) => choseSubset(spec, r));
+  // The first run of a trial number: a later plan can number its own trials from 1 again (the planner prompt study).
+  const first = new Map();
+  for (const r of rows.filter((r) => choseSubset(spec, r))) {
+    const k = [configKeyOf(r), taskOf(r), r.rep ?? 1].join('\n');
+    if (!first.has(k) || Date.parse(r.started_at) < Date.parse(first.get(k).started_at)) first.set(k, r);
+  }
+  const defining = [...first.values()];
   const chosenAt =
     spec.fixedAt ??
     defining
@@ -572,9 +610,14 @@ export function posthocSubset(spec, rows) {
       .at(-1);
   return { tasks: new Set(suiteTasks(spec)), chosenAt };
 }
-/** Whether a run belongs to a post-hoc subset: on one of its tasks, started after the subset was chosen, and not one of the runs that chose it. */
+/**
+ * Whether a run belongs to a post-hoc subset: on one of its tasks, started after the subset was chosen, and not one of the
+ * runs that chose it. A cutoff taken from those runs already leaves them out, and a later run can share their trial number.
+ */
 export const ownedBySubset = (spec, sub, r) =>
-  sub.tasks.has(taskOf(r)) && Date.parse(r.started_at) > Date.parse(sub.chosenAt) && !choseSubset(spec, r);
+  sub.tasks.has(taskOf(r)) &&
+  Date.parse(r.started_at) > Date.parse(sub.chosenAt) &&
+  !(spec.fixedAt && choseSubset(spec, r));
 
 // A confirmation replaces its screen rows together. Check every scheduled cell in the
 // parent suite even when building a subset. A duplicate cannot fill a missing cell.

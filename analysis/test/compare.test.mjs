@@ -8,7 +8,15 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { CompareError, UsageError, compareFiles, formatReport, parseCsv, parseFilter } from '../lib/compare.mjs';
+import {
+  CompareError,
+  UsageError,
+  compareFiles,
+  formatReport,
+  parseCsv,
+  parseFilter,
+  readInputs,
+} from '../lib/compare.mjs';
 import { round } from '../lib/stats.mjs';
 
 const REPORT = 'docs/reports/2026-12-19-astra-lean-planner';
@@ -347,7 +355,14 @@ test('the same run_id twice in a CSV or across files, unsupported and malformed 
   const one = jsonl([row('r1', 't1', 'x', 1, true, 1)]);
   const two = jsonl([row('r1', 't1', 'y', 1, true, 1)]);
   bad([one, two], 'arm=x', 'arm=y', /run_id r1 appears in .* and in /);
-  bad([one, csv([['t1', 'r1', 'B', 1, 1, 1]])], 'arm=x', 'setting=B', /run_id r1 appears in/);
+  // A run list and a results file can hold the same run: the first file supplies it. Its task must agree.
+  bad([one, csv([['t2', 'r1', 'B', 1, 1, 1]])], 'arm=x', 'setting=B', /run_id r1 appears in/);
+  assert.deepEqual(
+    readInputs([one, csv([...BASE, ['t1', 'r1', 'B', 1, 0, 9]])])
+      .filter((a) => a.run_id === 'r1')
+      .map((a) => a.cost),
+    [1],
+  );
   bad([write('runs.txt', 'x')], 'a=1', 'b=1', /unsupported file type ".txt"/, UsageError);
   bad([join(dir, 'missing.csv')], 'a=1', 'b=1', /cannot read/);
   bad(
@@ -409,7 +424,7 @@ test('the command reads a harness file next to a CSV', () => {
     '--a',
     'pair=fable-sonnet,setting=lean,trial=2',
     '--b',
-    'arm=ext-pi-fable-medium-sonnet-high',
+    'arm=ext-pi-fable-medium-sonnet-high,source=workspaces/reb-results.jsonl',
     join(REPORT, 'runs-claude.csv'),
     'records/swe-rebench/results.jsonl',
   );

@@ -6,7 +6,7 @@
 // records/judging/swe-rebench-settings.jsonl: the judges ranked one patch per
 // setting on the tasks every setting of a pair solved, and gave no scores.
 // analysis/README.md ("Planner prompt study") states the
-// definitions in words. These runs are exploratory and outside the leaderboard.
+// definitions in words. The leaderboard counts only the Claude runs with the default prompt.
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { readJsonl } from '../../harness/lib/util.mjs';

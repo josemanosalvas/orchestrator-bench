@@ -87,7 +87,7 @@ The 95% intervals resample tasks within each suite, using the same draw for ever
 node analysis/scripts/compare-settings.mjs --a pair=fable-sonnet,setting=lean,trial=1 --b pair=fable-sonnet,setting=default docs/reports/2026-12-19-astra-lean-planner/runs-claude.csv
 ```
 
-The [command](scripts/compare-settings.mjs), also `npm run compare -- <arguments>`, prints tasks solved, cost per attempt and the change in each, A against B, with a 95% interval. It reads CSV run lists and harness `results.jsonl` files, which may be mixed. A filter is `field=value` pairs on top-level fields, all of which must match; `--where` applies to both sides.
+The [command](scripts/compare-settings.mjs), also `npm run compare -- <arguments>`, prints tasks solved, cost per attempt and the change in each, A against B, with a 95% interval. It reads CSV run lists and harness `results.jsonl` files, which may be mixed. If a CSV and a results file hold the same run, the file named first supplies it. A filter is `field=value` pairs on top-level fields, all of which must match (`source` is a published row's `provenance.source`); `--where` applies to both sides.
 
 Each task weighs the same: its attempts are averaged first, so a task with more attempts on one side does not shift the comparison. Only tasks with a counted attempt on both sides enter a figure. The command lists the others and leaves them out. The intervals resample tasks as in [Intervals](#intervals).
 
@@ -109,4 +109,4 @@ node analysis/scripts/prompt-study.mjs
 
 The [command](scripts/prompt-study.mjs) prints the tables of the [planner prompt study](../docs/reports/2026-12-19-astra-lean-planner/README.md#against-each-planner-alone): three pairs under the lean prompt, the default prompt and the Neon setup, each against its planner's model by itself. `--json` prints every figure. Its [module](lib/prompt-study.mjs) names the run lists and the filter of each side.
 
-Tasks solved and cost follow [Compare two settings](#compare-two-settings). Patch quality comes from a [panel that only ranks](judging/README.md): one patch per setting on the tasks that every setting of a pair solved. For two settings, a task's value is the share of its judgements, over judges and orders, that rank the first above the second. The figure is the mean over tasks, with an interval as in [Judge preference](#judge-preference). These runs are exploratory and outside the leaderboard.
+Tasks solved and cost follow [Compare two settings](#compare-two-settings). Patch quality comes from a [panel that only ranks](judging/README.md): one patch per setting on the tasks that every setting of a pair solved. For two settings, a task's value is the share of its judgements, over judges and orders, that rank the first above the second. The figure is the mean over tasks, with an interval as in [Judge preference](#judge-preference). The leaderboard counts only the Claude runs with the default prompt.

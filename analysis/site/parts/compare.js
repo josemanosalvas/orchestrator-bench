@@ -44,7 +44,8 @@
             ...r,
             pairNote: notes.get(OB.key(r.pair)),
             baselineNote: notes.get(OB.key(r.baseline)),
-            partial: !OB.isPrimary(suite, r.pair),
+            // One batch of a full-coverage row can itself have run part of the tasks.
+            partial: !OB.isPrimary(suite, r.pair) || !OB.fullCoverage({ coverage: r.c.pair_coverage }),
             pairRuns: batch(r.c.pair_batch),
           }));
         const rows = mine.filter((r) => !r.partial),

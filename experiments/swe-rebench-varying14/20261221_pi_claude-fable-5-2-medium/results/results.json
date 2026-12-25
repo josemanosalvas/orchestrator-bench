@@ -1,0 +1,284 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench-varying14",
+  "entry": "20261221_pi_claude-fable-5-2-medium",
+  "configuration": "base-pi-fable-medium",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 11,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 14,
+  "task_set": "swe-rebench-varying14",
+  "submitted_instances": 11,
+  "completed_instances": 11,
+  "submitted_runs": 11,
+  "completed_runs": 11,
+  "resolved_runs": 8,
+  "unresolved_runs": 3,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 1,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_celestoai__smolvm-172",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ],
+  "completed_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_celestoai__smolvm-172",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ],
+  "submitted_ids": [
+    "cbfm-p01",
+    "cbfm-p04",
+    "cbfm-p05",
+    "cbfm-p13",
+    "cbfm-p15",
+    "cbfm-p17",
+    "cbfm-p22",
+    "cbfm-p25",
+    "cbfm-p26",
+    "cbfm-p31",
+    "cbfm-p32"
+  ],
+  "completed_ids": [
+    "cbfm-p01",
+    "cbfm-p04",
+    "cbfm-p05",
+    "cbfm-p13",
+    "cbfm-p15",
+    "cbfm-p17",
+    "cbfm-p22",
+    "cbfm-p25",
+    "cbfm-p26",
+    "cbfm-p31",
+    "cbfm-p32"
+  ],
+  "resolved_ids": [
+    "cbfm-p04",
+    "cbfm-p05",
+    "cbfm-p15",
+    "cbfm-p22",
+    "cbfm-p25",
+    "cbfm-p26",
+    "cbfm-p31",
+    "cbfm-p32"
+  ],
+  "unresolved_ids": [
+    "cbfm-p01",
+    "cbfm-p13",
+    "cbfm-p17"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [
+    "cbfm-p26"
+  ],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": [
+      {
+        "reason": "made on these tasks before the subset was chosen",
+        "run_ids": [
+          "sbp-reb-dbt-databricks-1428-base-pi-fable-medium-r1",
+          "sbp-reb-dbt-databricks-1428-base-pi-fable-medium-r2",
+          "sbp-reb-fromager-1124-base-pi-fable-medium-r1",
+          "sbp-reb-fromager-1124-base-pi-fable-medium-r2",
+          "sbp-reb-hermes-webui-330-base-pi-fable-medium-r1",
+          "sbp-reb-hermes-webui-330-base-pi-fable-medium-r2",
+          "sbp-reb-mtplx-21-base-pi-fable-medium-r1",
+          "sbp-reb-mtplx-21-base-pi-fable-medium-r2",
+          "sbp-reb-pdm-3759-base-pi-fable-medium-r1",
+          "sbp-reb-pdm-3759-base-pi-fable-medium-r2",
+          "sbp-reb-pygraphistry-1277-base-pi-fable-medium-r1",
+          "sbp-reb-pygraphistry-1277-base-pi-fable-medium-r2",
+          "sbp-reb-qwenpaw-3278-base-pi-fable-medium-r1",
+          "sbp-reb-qwenpaw-3278-base-pi-fable-medium-r2"
+        ]
+      }
+    ]
+  },
+  "per_task": {
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "cbfm-p01"
+      ]
+    },
+    "instance_celestoai__smolvm-172": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "cbfm-p04"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "cbfm-p05"
+      ]
+    },
+    "instance_nesquena__hermes-webui-1818": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "cbfm-p13"
+      ]
+    },
+    "instance_nesquena__hermes-webui-330_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "cbfm-p15"
+      ]
+    },
+    "instance_pdm-project__pdm-3759": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "cbfm-p17"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1124": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "cbfm-p22"
+      ]
+    },
+    "instance_reframe-hpc__reframe-3660_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "cbfm-p25"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3778": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "cbfm-p26"
+      ]
+    },
+    "instance_vprusso__toqito-1538": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "cbfm-p31"
+      ]
+    },
+    "instance_youssofal__mtplx-21": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "cbfm-p32"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 11,
+    "runs": 11,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 8,
+    "resolved_rate_runs": {
+      "value": 0.7273,
+      "ci95": [
+        0.4344,
+        0.9025
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.7273,
+      "ci95": [
+        0.4344,
+        0.9025
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.7308,
+      "median_per_run": 0.4615,
+      "total": 8.04,
+      "runs_with_cost": 11,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 11
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 93.6,
+      "mean": 412.6
+    },
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-settings",
+        "file": "records/judging/swe-rebench-settings.jsonl",
+        "sets": 5
+      }
+    ]
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "11 tasks (fewer than 20)"
+    },
+    {
+      "code": "judged",
+      "text": "judges ranked its patches and gave no scores"
+    },
+    {
+      "code": "posthoc",
+      "text": "on a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count"
+    }
+  ]
+}
