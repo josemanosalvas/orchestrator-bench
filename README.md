@@ -14,37 +14,39 @@ Pi runs bare: no skills, context files, MCP servers or other extensions.
 
 **Unclear. Against the better model alone, the change in solve rate was uncertain and pairs cost 13% more.**
 
-8 model pairs, 9 comparisons, 44–51 tasks per comparison. Average change in solve rate -1.4 points (95% interval -3.6 to 0.7). Cost change 13% (8 to 19%). [Method](analysis/README.md#the-average-pair).
+8 model pairs, 9 comparisons, 44–51 tasks per comparison. Average change in solve rate -1.4 points (95% interval -3.7 to 0.8). Cost change 13% (8 to 19%). [Method](analysis/README.md#the-average-pair).
 
-### SWE-bench Pro, HARD-51
+### SWE-rebench
 
-Ranked configurations completed all 51 tasks. Each task has equal weight. Brackets show 95% intervals.
+Ranked configurations completed all 44 tasks. Each task has equal weight. Brackets show 95% intervals.
 
 | Configuration | Runs | Resolved | USD per run |
 |---|---:|---:|---:|
-| [pi-plan-execute: claude-opus-5-5 high → claude-sonnet-5-5 medium](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | 152 | 98.0% [95.4, 100.0] | $0.694 |
-| [pi: claude-opus-5-5 high](experiments/swebench-pro-hard51/20261206_pi_claude-opus-5-5-high/README.md) | 150 | 96.7% [92.8, 99.3] | $0.659 |
-| [pi-plan-execute: claude-opus-5-5 high → gpt-6-luna max](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_gpt-6-luna-max/README.md) | 51 | 94.1% [84.1, 98.0] | $0.734 |
-| [pi: gpt-6.2-sol high](experiments/swebench-pro-hard51/20261223_pi_gpt-6.2-sol-high/README.md) | 51 | 90.2% [79.0, 95.7] | $0.338 |
-| [pi-plan-execute: gpt-6.2-sol high → gpt-6-luna max](experiments/swebench-pro-hard51/20261223_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max/README.md) | 51 | 86.3% [74.3, 93.2] | $0.229 |
-| [pi: gpt-6.1-terra high](experiments/swebench-pro-hard51/20261223_pi_gpt-6.1-terra-high/README.md) | 51 | 84.3% [72.0, 91.8] | $0.055 |
-| [pi: gpt-6-luna max](experiments/swebench-pro-hard51/20261224_pi_gpt-6-luna-max/README.md) | 51 | 82.4% [69.7, 90.4] | $0.037 |
-| [pi-plan-execute: gpt-6.1-terra high → gpt-6-luna max](experiments/swebench-pro-hard51/20261224_pi-plan-execute_gpt-6.1-terra-high_gpt-6-luna-max/README.md) | 51 | 80.4% [67.5, 89.0] | $0.080 |
-| [pi: claude-sonnet-5-5 medium](experiments/swebench-pro-hard51/20261206_pi_claude-sonnet-5-5-medium/README.md) | 153 | 73.9% [63.4, 83.7] | $0.106 |
+| [pi-plan-execute: claude-fable-5-2 medium → claude-opus-5-5 high](experiments/swe-rebench/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | 219 | 65.0% [51.4, 78.2] | $0.870 |
+| [pi-plan-execute: claude-fable-5-2 medium → claude-opus-5-6 high](experiments/swe-rebench/20261225_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-6-high/README.md) | 220 | 65.0% [51.4, 78.2] | $0.819 |
+| [pi: claude-fable-5-2 medium](experiments/swe-rebench/20261210_pi_claude-fable-5-2-medium/README.md) | 218 | 64.5% [50.9, 77.7] | $0.521 |
+| [pi-plan-execute: claude-opus-5-6 high → claude-sonnet-5-6 high](experiments/swe-rebench/20261225_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-high/README.md) | 228 | 63.6% [49.5, 76.5] | $0.577 |
+| [pi: claude-opus-5-6 high](experiments/swe-rebench/20261225_pi_claude-opus-5-6-high/README.md) | 448 | 60.8% [46.5, 74.4] | $0.559 |
+| [pi-plan-execute: claude-opus-5-6 high → claude-sonnet-5-6 medium](experiments/swe-rebench/20261225_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-medium/README.md) | 228 | 60.5% [46.4, 74.2] | $0.473 |
+| [pi: claude-sonnet-5-6 high](experiments/swe-rebench/20261225_pi_claude-sonnet-5-6-high/README.md) | 229 | 59.4% [45.5, 72.7] | $0.342 |
+| [pi: claude-sonnet-5-6 medium](experiments/swe-rebench/20261225_pi_claude-sonnet-5-6-medium/README.md) | 229 | 59.0% [44.8, 72.7] | $0.207 |
+| [pi: claude-opus-5-5 high](experiments/swe-rebench/20261210_pi_claude-opus-5-5-high/README.md) | 264 | 58.0% [43.9, 71.6] | $0.540 |
+| [pi-plan-execute: claude-opus-5-5 high → claude-sonnet-5-5 medium](experiments/swe-rebench/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | 44 | 52.3% [37.9, 66.2] | $0.597 |
+| [pi: claude-sonnet-5-5 medium](experiments/swe-rebench/20261206_pi_claude-sonnet-5-5-medium/README.md) | 44 | 43.2% [29.7, 57.8] | $0.058 |
 
 ### Pairs versus their better model
 
 | Suite | Pair | Better model | Δ resolved [95%] | Δ cost per task [95%] | Judges prefer the pair [95%] |
 |---|---|---|---:|---:|---:|
-| swebench-pro-hard51 | [claude-opus-5-5 high → claude-sonnet-5-5 medium](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | claude-opus-5-5 high | +1.3 pts [-2.0, 4.6] | +$0.037 [-0.013, 0.081] | 23.5% [13.6, 34.1] |
-| swebench-pro-hard51 | [claude-opus-5-5 high → gpt-6-luna max](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_gpt-6-luna-max/README.md) | claude-opus-5-5 high | −2.6 pts [-9.2, 2.6] | +$0.077 [-0.021, 0.188] | 31.0% [18.6, 43.8] |
-| swebench-pro-hard51 | [gpt-6.2-sol high → gpt-6-luna max](experiments/swebench-pro-hard51/20261223_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max/README.md) | gpt-6.2-sol high | −3.9 pts [-11.8, 3.9] | −$0.109 [-0.136, -0.081] | — |
-| swebench-pro-hard51 | [gpt-6.1-terra high → gpt-6-luna max](experiments/swebench-pro-hard51/20261224_pi-plan-execute_gpt-6.1-terra-high_gpt-6-luna-max/README.md) | gpt-6.1-terra high | −3.9 pts [-11.8, 3.9] | +$0.024 [0.016, 0.034] | — |
 | swe-rebench | [claude-fable-5-2 medium → claude-opus-5-5 high](experiments/swe-rebench/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | claude-fable-5-2 medium | +0.5 pts [-2.7, 3.6] | +$0.350 [0.285, 0.416] | — |
 | swe-rebench | [claude-fable-5-2 medium → claude-opus-5-6 high](experiments/swe-rebench/20261225_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-6-high/README.md) | claude-fable-5-2 medium | +0.5 pts [-2.3, 3.6] | +$0.297 [0.226, 0.370] | — |
 | swe-rebench | [claude-opus-5-6 high → claude-sonnet-5-6 high](experiments/swe-rebench/20261225_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-high/README.md) | claude-opus-5-6 high | +2.7 pts [-0.5, 6.8] | +$0.020 [-0.018, 0.059] | — |
 | swe-rebench | [claude-opus-5-6 high → claude-sonnet-5-6 medium](experiments/swe-rebench/20261225_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-medium/README.md) | claude-opus-5-6 high | −0.5 pts [-2.7, 2.3] | −$0.086 [-0.135, -0.040] | — |
 | swe-rebench | [claude-opus-5-5 high → claude-sonnet-5-5 medium](experiments/swe-rebench/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | claude-opus-5-5 high | −9.1 pts [-18.2, -2.3] | +$0.060 [-0.015, 0.123] | 38.9% [22.2, 56.9] |
+| swebench-pro-hard51 | [claude-opus-5-5 high → claude-sonnet-5-5 medium](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | claude-opus-5-5 high | +1.3 pts [-2.0, 4.6] | +$0.037 [-0.013, 0.081] | 23.5% [13.6, 34.1] |
+| swebench-pro-hard51 | [claude-opus-5-5 high → gpt-6-luna max](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_gpt-6-luna-max/README.md) | claude-opus-5-5 high | −2.6 pts [-9.2, 2.6] | +$0.077 [-0.021, 0.188] | 31.0% [18.6, 43.8] |
+| swebench-pro-hard51 | [gpt-6.2-sol high → gpt-6-luna max](experiments/swebench-pro-hard51/20261223_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max/README.md) | gpt-6.2-sol high | −3.9 pts [-11.8, 3.9] | −$0.109 [-0.136, -0.081] | — |
+| swebench-pro-hard51 | [gpt-6.1-terra high → gpt-6-luna max](experiments/swebench-pro-hard51/20261224_pi-plan-execute_gpt-6.1-terra-high_gpt-6-luna-max/README.md) | gpt-6.1-terra high | −3.9 pts [-11.8, 3.9] | +$0.024 [0.016, 0.034] | — |
 
 See [all comparisons and partial results](docs/leaderboard.md#pair-versus-each-model-alone).
 

@@ -158,10 +158,10 @@ test('entries: one per configuration, unique names, and the suites and exclusion
   assert.deepEqual(
     model.suites.map((s) => s.suite.id),
     [
-      'swebench-pro-hard51',
       'swe-rebench',
       'swe-rebench-hard17',
       'swe-rebench-varying14',
+      'swebench-pro-hard51',
       'long',
       'session',
       'programbench',
@@ -860,9 +860,9 @@ test("Antigravity's orchestrator is compared with Neon at its own level, and the
   assert.deepEqual(
     found.map((c) => [c.suite, c.pair_arm, c.baseline_arm, c.common_tasks, c.better_model]),
     [
-      ['swebench-pro-hard51', 'ref-agy-high', 'ref-agy-neon', 6, null],
       ['swe-rebench-hard17', 'ref-agy-high', 'ref-agy-neon', 7, null],
       ['swe-rebench-varying14', 'ref-agy-high', 'ref-agy-neon', 14, null],
+      ['swebench-pro-hard51', 'ref-agy-high', 'ref-agy-neon', 6, null],
     ],
   );
   for (const c of found) assert.ok(c.notes.some((n) => n.startsWith('baseline chosen by us: ')));

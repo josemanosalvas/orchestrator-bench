@@ -502,7 +502,7 @@ test('the page types no result: its shell and its scripts hold no percentage, am
 });
 
 test('search narrows the leaderboard without changing ranks, task sets or bar scales', () => {
-  const suite = data.suites[0];
+  const suite = data.suites.find((s) => s.id === 'swebench-pro-hard51');
   for (const m of OB.metrics(suite)) {
     const all = OB.boardView(suite, m, '');
     const matched = OB.boardView(suite, m, '  PAIR    openai  ');
