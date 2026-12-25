@@ -113,9 +113,15 @@ test('the first view names every pair on a wide screen, and among many only thos
         const { dots, unnamed, centre } = OB.quadrantLayout(panel, width),
           what = `${panel.id} at ${width}`,
           named = dots.filter((d) => d.label),
-          due = dots.length > OB.QUADRANT_NAMES ? dots.filter((d) => OB.quadrantWins(d, panel)) : dots;
+          // A pair that missed tasks stands without a name beside pairs that ran them all.
+          full = dots.filter((d) => d.primary || !dots.some((o) => o.primary)),
+          due = full.length > OB.QUADRANT_NAMES ? full.filter((d) => OB.quadrantWins(d, panel)) : full;
         assert.ok(centre.label, what);
-        assert.equal(unnamed, named.length < dots.length, what);
+        assert.equal(
+          unnamed,
+          full.some((d) => !d.label),
+          what,
+        );
         for (const d of named) assert.ok(due.includes(d), `${what}: ${d.key}`);
         if (width > 1000) assert.equal(named.length, due.length, what);
         if (width < 600 && due.length > 1) assert.equal(named.length, 0, what);
@@ -202,7 +208,8 @@ test('the default view keeps comparisons only when both configurations are visib
     const keys = new Set(view.entries.map(OB.key));
     const matches = suite.comparisons.filter((c) => keys.has(c.pair) && (!c.baseline || keys.has(c.baseline)));
     assert.deepEqual([...view.comparisons], matches);
-    for (const g of OB.compareRows(view)) assert.equal(g.more.length, 0);
+    // The only pairs of the first view that missed tasks are those with an estimated rate.
+    for (const g of OB.compareRows(view)) for (const r of g.more) assert.ok(OB.isEstimated(r.pair), r.c.pair);
   }
 });
 

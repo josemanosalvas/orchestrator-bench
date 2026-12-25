@@ -5,6 +5,7 @@
   const metric = (id) => OB.metricOf(id).of;
   /** The columns: { key, label, of(entry), first }, where `first` is the direction a first click sorts in. */
   OB.COLUMNS = [
+    // An estimated row sorts by the place it would take.
     { key: 'rank', label: '#', of: (e, rank) => rank?.n, first: 'asc' },
     { key: 'name', label: 'Configuration', of: (e) => OB.label(e), first: 'asc' },
     { key: 'resolved', label: 'Resolved', of: metric('resolved'), first: 'desc' },
@@ -75,7 +76,7 @@
    */
   OB.resultRows = (suite, sort = null) =>
     OB.leaderboard(suite, OB.metric(suite, null)).map((g) => {
-      const ranks = new Map([...g.rows, ...g.more].map((r) => [r.key, r.rank]));
+      const ranks = new Map([...g.rows, ...g.more].map((r) => [r.key, r.rank ?? r.place]));
       const col = sort && OB.COLUMNS.find((c) => c.key === sort.key),
         dir = sort?.dir === 'desc' ? -1 : 1,
         of = (e) => col.of(e, ranks.get(OB.key(e)));
@@ -102,9 +103,12 @@
   };
   const trials = ({ min, max }) => `×${min === max ? min : `${min}–${max}`}`;
   const cells = {
-    rank: (e, note, rank) => (rank ? `${rank.tie ? '=' : ''}${rank.n}` : f.none),
+    rank: (e, note, rank) => (rank ? `${rank.estimated ? '≈' : rank.tie ? '=' : ''}${rank.n}` : f.none),
     name: (e, note) => OB.pairLabel(e, note),
-    resolved: (e) => [f.pct(e.resolved_rate_tasks.value), h('small', { text: f.range(e.resolved_rate_tasks.ci95) })],
+    resolved: (e) => {
+      const m = OB.METRICS.find((x) => x.value === 'resolved');
+      return [OB.valueText(m, e), h('small', { text: f.range(m.ci(e)) })];
+    },
     score: (e) => f.pct(e.score),
     judge: (e) => f.score(e.judged_score?.mean),
     cost: (e) => OB.valueText(OB.metricOf('cost'), e),

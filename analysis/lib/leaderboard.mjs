@@ -94,7 +94,28 @@ const judgedCell = (s) => (s.judged ? `${plural(s.judged.sets, 'set')}, ${s.judg
 const md = (s) => String(s).replace(/\|/g, '\\|');
 
 const RANK_RULE =
-  'Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.';
+  'Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, "Estimated rate"). It takes no rank from them.';
+
+/** An estimate as published: shares to four decimals. */
+export function publishEstimate(est) {
+  if (!est) return null;
+  const r = (x) => round(x, 4);
+  return {
+    value: r(est.value),
+    ci95: roundCi(est.ci95, 4),
+    place: est.place,
+    tasks_run: est.tasks_run,
+    tasks_filled: est.tasks_filled,
+    runs: est.runs,
+    reference_rows: est.reference_rows,
+    reference_on_tasks_run: r(est.reference_on_tasks_run),
+    reference_on_all_tasks: r(est.reference_on_all_tasks),
+    measured_shift: r(est.measured_shift),
+    shift: r(est.shift),
+    prior_runs: est.prior_runs,
+  };
+}
+const estimateCell = (est) => `≈${pct(est.value)} ${ciPct(est.ci95)}`;
 
 function leaderboardPlace(e) {
   return {
@@ -106,6 +127,7 @@ function leaderboardPlace(e) {
     rank: e.rank,
     ranked_configurations: e.group.ranked.length,
     ...(e.ranked ? {} : { partial_task_set: e.taskSet }),
+    ...(e.estimate ? { estimate: publishEstimate(e.estimate) } : {}),
     rule: RANK_RULE,
   };
 }
@@ -114,6 +136,8 @@ function placeText(e) {
   const g = e.group;
   if (e.ranked) return `ranked ${e.rank} of ${g.ranked.length} by task-average resolution rate.`;
   if (e.compareOnly) return 'unranked, because it did not run in Pi. Compare it only with runs of the same program.';
+  if (e.estimate)
+    return `not ranked: it ran ${e.coverage.text} tasks (task set ${e.taskSet}). Estimated on all ${g.tasks.size}: ${estimateCell(e.estimate)}, about place ${e.estimate.place} of the ${g.ranked.length} ranked.`;
   return `unranked (task set ${e.taskSet}). Compare only within this task set.`;
 }
 
@@ -421,8 +445,24 @@ export function leaderboardJson(model) {
         basis: g.basis,
         ranked: g.ranked.map((e) => e.id),
         partial: g.partial.map((e) => e.id),
+        estimated: g.partial.filter((e) => e.estimate).map((e) => e.id),
         partial_task_sets: g.taskSets,
       })),
+      ...(s.guests.length
+        ? {
+            estimated_from_subsets: s.guests.map((x) => ({
+              entry: x.id,
+              from: { suite: x.from.suite, path: x.from.dir },
+              scaffold: x.configuration.scaffold,
+              mode: x.configuration.mode,
+              planner: roleLabel(x.configuration.planner),
+              executor: roleLabel(x.configuration.executor),
+              coverage: x.coverage.text,
+              runs: x.entry.stats.runs,
+              estimate: publishEstimate(x.estimate),
+            })),
+          }
+        : {}),
       entries: s.entries
         .map((e) => [e, publishStats(e.stats)])
         .map(([e, published]) => ({
@@ -432,6 +472,7 @@ export function leaderboardJson(model) {
           coverage: e.coverage.text,
           task_set: e.group.id,
           ...(e.ranked ? {} : { partial_task_set: e.taskSet }),
+          ...(e.estimate ? { estimate: publishEstimate(e.estimate) } : {}),
           entry: e.id,
           path: e.dir,
           arm: e.configuration.arm,
@@ -597,7 +638,7 @@ function leaderboardMd(model) {
   const L = [];
   L.push('# Leaderboard', '');
   L.push(
-    'Only configurations that completed the full task set qualify for a rank. We rank by the mean resolution rate across tasks. Ties share a rank. For partial coverage, compare rows with the same task-set letter within a group.',
+    'Configurations that completed the full task set are ranked by the mean resolution rate across tasks. Ties share a rank. A configuration that ran part of the tasks stands among them with an [estimated rate](../analysis/README.md#estimated-rate), marked ≈, and the place it would take. Its measured rate holds for its own tasks only: compare it with rows of the same task-set letter.',
     '',
   );
   L.push(
@@ -609,10 +650,18 @@ function leaderboardMd(model) {
     '',
   );
   L.push('Regenerate from published records with `npm run build:leaderboard`.', '');
-  const cells = (e) => {
+  // `estimated` puts the estimate in place of the measured task average and the task-set letter after the coverage.
+  const cells = (e, estimated = false) => {
     const c = e.configuration;
     const name = `[${c.planner.model}](../${e.dir}/README.md)`;
-    return `${c.scaffold}${c.session ? ` (${c.session.kind}, ${c.session.user})` : ''}${c.scout ? ' + scout' : ''} | ${c.mode} | ${name} | ${c.executor ? md(c.executor.model) : '—'} | ${thinkingCell(c)} | ${e.coverage.text} | ${e.stats.runs} | ${taskRateCell(e.stats)} | ${rateCell(e.stats)} | ${usd(e.stats.cost_usd.mean_per_run)}${e.price.assumedRuns ? ' (assumed price)' : ''} | ${judgedCell(e.stats)} | ${e.date} | ${e.flags.map((f) => f.short).join('; ')} |`;
+    return `${c.scaffold}${c.session ? ` (${c.session.kind}, ${c.session.user})` : ''}${c.scout ? ' + scout' : ''} | ${c.mode} | ${name} | ${c.executor ? md(c.executor.model) : '—'} | ${thinkingCell(c)} | ${e.coverage.text}${estimated ? ` (${e.taskSet})` : ''} | ${e.stats.runs} | ${estimated ? estimateCell(e.estimate) : taskRateCell(e.stats)} | ${rateCell(e.stats)} | ${usd(e.stats.cost_usd.mean_per_run)}${e.price.assumedRuns ? ' (assumed price)' : ''} | ${judgedCell(e.stats)} | ${e.date} | ${e.flags.map((f) => f.short).join('; ')} |`;
+  };
+  // A configuration that ran only on a post-hoc subset: the row is its subset entry's, with the estimate on this suite.
+  const guestCells = (x) => {
+    const c = x.configuration,
+      e = x.entry;
+    const name = `[${c.planner.model}](../${e.dir}/README.md)`;
+    return `${c.scaffold}${c.scout ? ' + scout' : ''} | ${c.mode} | ${name} | ${c.executor ? md(c.executor.model) : '—'} | ${thinkingCell(c)} | ${x.coverage.text} | ${e.stats.runs} | ${estimateCell(x.estimate)} | ${rateCell(e.stats)} | ${usd(e.stats.cost_usd.mean_per_run)}${e.price.assumedRuns ? ' (assumed price)' : ''} | ${judgedCell(e.stats)} | ${e.date} | estimated; post-hoc task set (\`${x.from.suite}\`) |`;
   };
   const head =
     'Scaffold | Mode | Planner | Executor | Thinking | Tasks | Runs | % resolved, task average [95%] | % resolved, runs [95%] | Mean cost per run | Judged | Date | Flags |';
@@ -645,31 +694,69 @@ function leaderboardMd(model) {
       );
     for (const g of s.groups) {
       const h = (x) => `### ${g.title ? `${g.title}, ${x.toLowerCase()}` : x}`;
+      const estimated = g.partial.filter((e) => e.estimate);
+      const guests = g === s.groups[0] ? s.guests : [];
       if (g.ranked.length) {
+        const more = estimated.length + guests.length;
         L.push(
           h(
-            `Ranked: completed all ${g.tasks.size} tasks (${g.ranked.length} configuration${g.ranked.length === 1 ? '' : 's'})`,
+            `Ranked: completed all ${g.tasks.size} tasks (${g.ranked.length} configuration${g.ranked.length === 1 ? '' : 's'})${more ? `, and ${more} estimated from part of them` : ''}`,
           ),
           '',
         );
+        // One list by rate. An estimate from a few runs is the best of many by luck more often than a measured row is,
+        // so none stands above the rows of rank 1.
+        const rows = [
+          ...g.ranked.map((e) => ({
+            place: e.rank,
+            order: 0,
+            at: e.stats.resolved_rate_tasks.value,
+            text: `| ${e.rank} | ${cells(e)}`,
+          })),
+          ...estimated.map((e) => ({
+            place: e.estimate.place,
+            order: 1,
+            at: e.estimate.value,
+            text: `| ≈${e.estimate.place} | ${cells(e, true)}`,
+          })),
+          ...guests.map((x) => ({
+            place: x.estimate.place,
+            order: 1,
+            at: x.estimate.value,
+            text: `| ≈${x.estimate.place} | ${guestCells(x)}`,
+          })),
+        ];
+        rows.sort(
+          (a, b) =>
+            a.place - b.place ||
+            (a.place === 1 ? a.order - b.order : 0) ||
+            round(b.at) - round(a.at) ||
+            a.order - b.order,
+        );
         L.push(`| # | ${head}`, `|---|${rule}`);
-        for (const e of g.ranked) L.push(`| ${e.rank} | ${cells(e)}`);
+        for (const r of rows) L.push(r.text);
         L.push('');
+        if (more) {
+          L.push(
+            `≈ marks an [estimated rate](../analysis/README.md#estimated-rate) and the place it would take. No estimate is listed above the best measured row. The runs column still gives the measured rate on the tasks run.`,
+            '',
+          );
+          for (const t of g.taskSets.filter((x) => estimated.some((e) => e.taskSet === x.label)))
+            L.push(`- Set ${t.label}: ${t.description}.`);
+          if (estimated.length) L.push('');
+        }
       } else if (!g.posthoc) {
         L.push(h('Ranked'), '', `No configuration completed all ${g.tasks.size} tasks, so none is ranked.`, '');
       }
       // Rows of another program are in the comparisons below, not beside the Pi rows.
-      const partial = g.partial.filter((e) => !e.compareOnly);
+      const partial = g.partial.filter((e) => !e.compareOnly && !e.estimate);
       if (partial.length && g.posthoc) {
         L.push(
           h(`Post-hoc subset, not ranked (${partial.length} configuration${partial.length === 1 ? '' : 's'})`),
           '',
         );
       } else if (partial.length) {
-        L.push(
-          h(`Partial coverage, not ranked (${partial.length} configuration${partial.length === 1 ? '' : 's'})`),
-          '',
-        );
+        L.push(h(`Too few tasks to estimate (${partial.length} configuration${partial.length === 1 ? '' : 's'})`), '');
       }
       if (partial.length) {
         L.push(`| Task set | ${head}`, `|---|${rule}`);
@@ -733,6 +820,10 @@ function leaderboardMd(model) {
   L.push(`- Judging flags mark missing scores or fewer than ${FEW_JUDGED_SETS} judged sets.`);
   if (hasFlag('mismatch')) L.push('- `model/level mismatch` marks a difference from the arm definition.');
   if (hasFlag('inferred')) L.push('- `inferred field` marks a missing setting recovered from records.');
+  if (hasFlag('estimated'))
+    L.push(
+      '- `estimated` means the configuration ran part of the task set: its rate on the whole set is an [estimate](../analysis/README.md#estimated-rate).',
+    );
   L.push('- `post-hoc task set` means earlier outcomes determined the subset.', '');
   return L.join('\n');
 }
@@ -795,6 +886,12 @@ export function readmeBlock(model) {
     );
   }
   L.push('');
+  const more = g.partial.filter((e) => e.estimate).length + main.guests.length;
+  if (more)
+    L.push(
+      `${plural(more, 'more configuration')} ran part of the tasks. The [leaderboard](docs/leaderboard.md#${main.suite.id}) places ${more === 1 ? 'it' : 'them'} by an estimated rate.`,
+      '',
+    );
   L.push(...summary.table);
   L.push('', 'See [all comparisons and partial results](docs/leaderboard.md#pair-versus-each-model-alone).', '');
   return L.join('\n');

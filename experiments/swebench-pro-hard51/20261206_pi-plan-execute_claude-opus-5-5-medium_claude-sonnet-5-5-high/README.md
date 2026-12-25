@@ -11,11 +11,12 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-medium-sonnet-high`](../.
 - Mean cost per run: $0.563.
 - Time per run: median 259 s, mean 435.1 s.
 - Judged: 15 sets (swebench-pro-thinking-screen).
-- Leaderboard: unranked (task set A). Compare only within this task set.
+- Leaderboard: not ranked: it ran 15/51 tasks (task set A). Estimated on all 51: ≈93.5% [89.3, 97.9], about place 4 of the 9 ranked.
 
 ## Limitations
 
 - 7 of 15 counted runs ran from a harness checkout with uncommitted changes.
+- Ran 15/51 tasks: the rate on all 51 is estimated from the 9 ranked rows.
 
 ## Single-model comparisons
 

@@ -653,7 +653,11 @@
         .map((mine) => mine.sort((a, b) => a.place - b.place)[0].key),
     );
     const due = (d) => spared(d) || lone.has(d.key);
-    put((d) => (due(d) ? worth(d) : 0), crowded ? [] : lines.filter((l) => l.strong));
+    // A listed row with an estimate stands in the first view too. Where the plot is not crowded it is named after the
+    // full-coverage rows.
+    const opens = (d) => !d.primary && !crowded && OB.isEstimated(d.entry) && d.entry.listed !== false,
+      weigh = (d) => (due(d) ? worth(d) : opens(d) ? 60 : 0);
+    put(weigh, crowded ? [] : lines.filter((l) => l.strong));
     // Keep unobstructed lines visible. Others still appear when either end is selected.
     if (crowded)
       for (const l of lines)
@@ -667,12 +671,12 @@
           )
         )
           l.first = false;
-    if (dots.some((d) => !d.primary))
+    if (dots.some((d) => !d.primary && !opens(d)))
       put(
         (d) =>
-          d.primary
+          d.primary || opens(d)
             ? d.label
-              ? worth(d)
+              ? weigh(d)
               : 0
             : named.has(d.key)
               ? 20

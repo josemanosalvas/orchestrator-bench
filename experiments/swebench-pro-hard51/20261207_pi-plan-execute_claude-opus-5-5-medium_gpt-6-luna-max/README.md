@@ -10,13 +10,14 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-medium-luna-max`](../../.
 - Resolved: 6 of 6 runs, 100.0% [61.0, 100.0] (95% interval).
 - Mean cost per run: $0.432.
 - Time per run: median 345.6 s, mean 558.2 s.
-- Leaderboard: unranked (task set B). Compare only within this task set.
+- Leaderboard: not ranked: it ran 6/51 tasks (task set B). Estimated on all 51: ≈92.5% [87.9, 98.7], about place 4 of the 9 ranked.
 
 ## Limitations
 
 - 6 of 6 counted runs ran from a harness checkout with uncommitted changes.
 - No judge scores.
 - Task set chosen from earlier results: exactly the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium (`tasks/sets/hard51-mix-6.json`).
+- Ran 6/51 tasks: the rate on all 51 is estimated from the 7 ranked rows.
 
 ## Single-model comparisons
 
