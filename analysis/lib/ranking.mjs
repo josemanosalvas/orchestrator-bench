@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
+import { RANKED_SCAFFOLDS } from './configurations.mjs';
 import { taskOf } from './selection.mjs';
 import { round } from './stats.mjs';
 
@@ -38,6 +39,7 @@ export function taskGroups(suite, info, rows, entries) {
         tasks: new Set(setFileAt(suite.posthoc.tasksFile).tasks),
         members: entries,
         posthoc: suite.posthoc,
+        listsEveryProgram: suite.listsEveryProgram,
         basis: suite.posthoc.tasksFile,
       },
     ];
@@ -74,7 +76,9 @@ export function rankGroup(g) {
     if (outside.length) throw new Error(`${e.id}: ${outside.length} tasks outside ${g.id}`);
     e.group = g;
     e.coverage = { tasks_run: done.length, tasks_in_suite: g.tasks.size, text: `${done.length}/${g.tasks.size}` };
-    e.ranked = !g.posthoc && done.length === g.tasks.size;
+    // A row of another program is shown in its comparison only, except where the suite lists every program.
+    e.compareOnly = !g.listsEveryProgram && !RANKED_SCAFFOLDS.includes(e.configuration.scaffold);
+    e.ranked = !g.posthoc && !e.compareOnly && done.length === g.tasks.size;
     e.rank = null;
     e.taskSet = null;
   }
@@ -85,7 +89,10 @@ export function rankGroup(g) {
   });
   const partial = g.members
     .filter((e) => !e.ranked)
-    .sort((a, b) => b.coverage.tasks_run - a.coverage.tasks_run || a.id.localeCompare(b.id, 'en'));
+    .sort(
+      (a, b) =>
+        a.compareOnly - b.compareOnly || b.coverage.tasks_run - a.coverage.tasks_run || a.id.localeCompare(b.id, 'en'),
+    );
   // Task sets of the partial rows, A, B, ... in table order; equal sets share a label.
   const sets = [];
   for (const e of partial) {

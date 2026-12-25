@@ -10,14 +10,14 @@ Regenerate from published records with `npm run build:leaderboard`.
 
 ## SWE-bench Pro, HARD-51
 
-51 tasks; task source: SWE-bench Pro V2 (66f9276). 863 counted runs from `records/swebench-pro/results.jsonl`.
+51 tasks; task source: SWE-bench Pro V2 (66f9276). 876 counted runs from `records/swebench-pro/results.jsonl`.
 
 Not counted:
 
-- 83 rows of other programs or tasks ([list](#not-in-the-leaderboard))
+- 69 rows of other programs or tasks ([list](#not-in-the-leaderboard))
 - 734 earlier grades of the same patch (the re-grade changed 107 void decisions)
 - 76 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
-- 6 real attempts under an ID already used for a real attempt
+- 7 real attempts under an ID already used for a real attempt
 - 7 void runs
 
 ### Ranked: completed all 51 tasks (9 configurations)
@@ -66,11 +66,12 @@ Only the first run per configuration and task counts by default. Separate sectio
 
 Not counted:
 
-- 49 Antigravity rows, taken by `swe-rebench-varying14` instead
 - 3 earlier grades of the same patch (the re-grade changed 3 void decisions)
 - 6 timeouts during the machine stall in [issue #30](../records/SELECTION.md#issue-30-machine-stall)
 - 155 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
 - 203 runs made on a post-hoc subset after it was chosen, counted in `swe-rebench-hard17` instead
+- 24 runs made on a post-hoc subset after it was chosen, counted in `swe-rebench-hard17` and `swe-rebench-varying14` instead
+- 25 runs made on a post-hoc subset after it was chosen, counted in `swe-rebench-varying14` instead
 - 3 void runs
 - 3 run ids with no real attempt
 
@@ -140,18 +141,17 @@ Not counted:
 
 ## SWE-rebench, post-hoc hard subset (17 tasks)
 
-17 tasks; task source: SWE-rebench. 1151 counted runs from `records/swe-rebench/results.jsonl`.
+17 tasks; task source: SWE-rebench. 1172 counted runs from `records/swe-rebench/results.jsonl`.
 
 We selected the 17 tasks that none of the three 44-task configurations resolved on its first run (`tasks/sets/swe-rebench-hard17.json`). Only subsequent runs count. These results apply to the selected tasks alone.
 
 Not counted:
 
-- 49 Antigravity rows, taken by `swe-rebench-varying14` instead
 - 3 earlier grades of the same patch (the re-grade changed 2 void decisions)
 - 6 timeouts during the machine stall in [issue #30](../records/SELECTION.md#issue-30-machine-stall)
 - 155 infrastructure failures (no model output, zero cost, no change), replaced by a later run under the same id
 - 51 runs whose outcomes chose this subset (run 1 of `base-pi`, `ext-pi`, `base-pi-sonnet` on these tasks)
-- 5 void runs
+- 8 void runs
 - 3 run ids with no real attempt
 
 ### Post-hoc subset, not ranked (51 configurations)
@@ -379,10 +379,10 @@ Differences subtract the baseline from the pair. Resolution and cost weight shar
 
 | Coverage | Comparisons | Matching baselines | Resolution intervals excluding zero |
 |---|---:|---:|---:|
-| Partial | 80 | 78 | 0 |
-| Post-hoc subsets | 146 | 140 | 4 |
+| Partial | 82 | 79 | 0 |
+| Post-hoc subsets | 148 | 141 | 4 |
 
-Across all rows, 9 comparisons have no matching baseline.
+Across all rows, 11 comparisons have no matching baseline.
 
 | Suite | Pair | Baseline | Better | Coverage (pair / single) | Common tasks | Runs (pair / single) | Resolved, pair vs single | Δ resolved [95%] | Δ cost per task [95%] | Judges prefer the pair [95%] (sets, unit) | Excludes zero (judges: 50%) | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -414,6 +414,8 @@ Across all rows, 9 comparisons have no matching baseline.
 | swebench-pro-hard51 | pi-plan-execute: [claude-opus-5-5 high → claude-sonnet-5-5 max](../experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-max/README.md) | none: no single-model configuration of claude-sonnet-5-5 at max in pi ran in this suite; not substituted: `20261206_pi_claude-sonnet-5-5-medium`, `20261206_pi_claude-sonnet-5-5-high`, `20261206_pi_claude-sonnet-5-5-xhigh` | — | 2/51 / — | — | — | — | — | — | — | — | — |
 | swebench-pro-hard51 | pi-plan-execute: [claude-opus-5-5 medium → claude-sonnet-5-5 max](../experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max/README.md) | pi: [claude-opus-5-5 medium](../experiments/swebench-pro-hard51/20261206_pi_claude-opus-5-5-medium/README.md) | — | 1/51 / 15/51 | 1 | 1 / 1 | 100.0% vs 100.0% | +0.0 pts [no interval] | +$0.397 [no interval] | — | none | shell allowlist: on for the pair's planner, never for a single model; harness checkout with uncommitted changes: pair 100% of runs, single 53%; fewer than two common tasks: no interval; common tasks are the post-hoc hard51-mix-6 set, chosen from outcomes of base-pi and base-pi-sonnet (neither side) |
 | swebench-pro-hard51 | pi-plan-execute: [claude-opus-5-5 medium → claude-sonnet-5-5 max](../experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max/README.md) | none: no single-model configuration of claude-sonnet-5-5 at max in pi ran in this suite; not substituted: `20261206_pi_claude-sonnet-5-5-medium`, `20261206_pi_claude-sonnet-5-5-high`, `20261206_pi_claude-sonnet-5-5-xhigh` | — | 1/51 / — | — | — | — | — | — | — | — | — |
+| swebench-pro-hard51 | antigravity: [gemini-pro-orchestrator-neon high → gemini-flash-worker-agy](../experiments/swebench-pro-hard51/20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy/README.md) | antigravity: [gemini-4-neon high](../experiments/swebench-pro-hard51/20261206_antigravity_gemini-4-neon-high/README.md) | — | 7/51 / 6/51 | 6 | 6 / 6 | 100.0% vs 100.0% | +0.0 pts [-39.0, 39.0] | +$1.692 [0.820, 2.775] | — | cost | pair: executor inferred, not recorded (source in the entry's metadata.yaml); pair: mode inferred, not recorded (source in the entry's metadata.yaml); pair: price assumed for 7 of 7 runs; single: price assumed for 6 of 6 runs; baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself |
+| swebench-pro-hard51 | antigravity: [gemini-pro-orchestrator-neon high → gemini-flash-worker-agy](../experiments/swebench-pro-hard51/20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy/README.md) | none: the executor's thinking level is not set or not recorded, so no single-model configuration can be matched to it; not substituted: `20261206_antigravity_gemini-4-neon-high` | — | 7/51 / — | — | — | — | — | — | — | — | pair: executor inferred, not recorded (source in the entry's metadata.yaml); pair: mode inferred, not recorded (source in the entry's metadata.yaml) |
 | swe-rebench | pi-plan-execute: [claude-fable-5-2 medium → claude-opus-5-5 high](../experiments/swe-rebench/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | pi: [claude-fable-5-2 medium](../experiments/swe-rebench/20261210_pi_claude-fable-5-2-medium/README.md) | yes | 44/44 / 44/44 | 44 | 219 / 218 | 65.0% vs 64.5% | +0.5 pts [-2.7, 3.6] | +$0.350 [0.285, 0.416] | — | cost | shell allowlist: on for the pair's planner, never for a single model |
 | swe-rebench | pi-plan-execute: [claude-fable-5-2 medium → claude-opus-5-5 high](../experiments/swe-rebench/20261210_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | pi: [claude-opus-5-5 high](../experiments/swe-rebench/20261210_pi_claude-opus-5-5-high/README.md) | — | 44/44 / 44/44 | 44 | 219 / 220 | 65.0% vs 57.3% | +7.7 pts [0.5, 16.8] | +$0.331 [0.272, 0.387] | — | resolved, cost | shell allowlist: on for the pair's planner, never for a single model; baseline: only the 220 runs of base-pi-r2, of the entry's 264, from the pair's planned run (swe-rebench-r2) |
 | swe-rebench | pi-plan-execute: [claude-fable-5-2 medium → claude-opus-5-6 high](../experiments/swe-rebench/20261225_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-6-high/README.md) | pi: [claude-fable-5-2 medium](../experiments/swe-rebench/20261210_pi_claude-fable-5-2-medium/README.md) | yes | 44/44 / 44/44 | 44 | 220 / 218 | 65.0% vs 64.5% | +0.5 pts [-2.3, 3.6] | +$0.297 [0.226, 0.370] | — | cost | shell allowlist: on for the pair's planner, never for a single model; baseline from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-fable-pairs) |
@@ -562,6 +564,8 @@ Across all rows, 9 comparisons have no matching baseline.
 | swe-rebench-hard17 | pi-plan-execute: [claude-opus-5-6 xhigh → claude-sonnet-5-6 medium](../experiments/swe-rebench-hard17/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-medium/README.md) | pi: [claude-sonnet-5-6 medium](../experiments/swe-rebench-hard17/20261225_pi_claude-sonnet-5-6-medium/README.md) | — | 2/17 / 3/17 | 2 | 2 / 2 | 0.0% vs 0.0% | +0.0 pts [-65.8, 65.8] | +$0.443 [0.162, 0.724] | — | cost | shell allowlist: on for the pair's planner, never for a single model; baseline: only the 3 runs of base-pi-sonnet56-medium-g, of the entry's 88, from the pair's planned run (swe-rebench-opus56-grid) |
 | swe-rebench-hard17 | pi-plan-execute: [claude-opus-5-6 xhigh → claude-sonnet-5-6 xhigh](../experiments/swe-rebench-hard17/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-xhigh/README.md) | pi: [claude-opus-5-6 xhigh](../experiments/swe-rebench-hard17/20261224_pi_claude-opus-5-6-xhigh/README.md) | yes | 2/17 / 3/17 | 2 | 2 / 2 | 50.0% vs 0.0% | +50.0 pts [0.0, 100.0] | +$0.521 [0.413, 0.629] | — | cost | shell allowlist: on for the pair's planner, never for a single model |
 | swe-rebench-hard17 | pi-plan-execute: [claude-opus-5-6 xhigh → claude-sonnet-5-6 xhigh](../experiments/swe-rebench-hard17/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-xhigh/README.md) | pi: [claude-sonnet-5-6 xhigh](../experiments/swe-rebench-hard17/20261224_pi_claude-sonnet-5-6-xhigh/README.md) | — | 2/17 / 3/17 | 2 | 2 / 2 | 50.0% vs 0.0% | +50.0 pts [0.0, 100.0] | +$0.755 [0.442, 1.068] | — | cost | shell allowlist: on for the pair's planner, never for a single model |
+| swe-rebench-hard17 | antigravity: [gemini-pro-orchestrator-neon high → gemini-flash-worker-agy](../experiments/swe-rebench-hard17/20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy/README.md) | antigravity: [gemini-4-neon high](../experiments/swe-rebench-hard17/20261224_antigravity_gemini-4-neon-high/README.md) | — | 7/17 / 7/17 | 7 | 7 / 7 | 0.0% vs 0.0% | +0.0 pts [-35.4, 35.4] | +$0.948 [0.535, 1.463] | — | cost | pair: executor inferred, not recorded (source in the entry's metadata.yaml); pair: mode inferred, not recorded (source in the entry's metadata.yaml); pair: price assumed for 7 of 7 runs; single: price assumed for 7 of 7 runs; baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself |
+| swe-rebench-hard17 | antigravity: [gemini-pro-orchestrator-neon high → gemini-flash-worker-agy](../experiments/swe-rebench-hard17/20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy/README.md) | none: the executor's thinking level is not set or not recorded, so no single-model configuration can be matched to it; not substituted: `20261224_antigravity_gemini-4-neon-high`, `20261225_antigravity_gemini-4-neon-medium` | — | 7/17 / — | — | — | — | — | — | — | — | pair: executor inferred, not recorded (source in the entry's metadata.yaml); pair: mode inferred, not recorded (source in the entry's metadata.yaml) |
 | swe-rebench-varying14 | antigravity: [gemini-pro-orchestrator-neon high → gemini-flash-worker-agy](../experiments/swe-rebench-varying14/20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy/README.md) | antigravity: [gemini-4-neon high](../experiments/swe-rebench-varying14/20261224_antigravity_gemini-4-neon-high/README.md) | — | 14/14 / 14/14 | 14 | 14 / 14 | 42.9% vs 50.0% | −7.1 pts [-21.4, 0.0] | +$0.925 [0.657, 1.225] | — | cost | pair: executor inferred, not recorded (source in the entry's metadata.yaml); pair: mode inferred, not recorded (source in the entry's metadata.yaml); pair: price assumed for 14 of 14 runs; single: price assumed for 14 of 14 runs; baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself |
 | swe-rebench-varying14 | antigravity: [gemini-pro-orchestrator-neon high → gemini-flash-worker-agy](../experiments/swe-rebench-varying14/20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy/README.md) | none: the executor's thinking level is not set or not recorded, so no single-model configuration can be matched to it; not substituted: `20261224_antigravity_gemini-4-neon-high`, `20261225_antigravity_gemini-4-neon-medium` | — | 14/14 / — | — | — | — | — | — | — | — | pair: executor inferred, not recorded (source in the entry's metadata.yaml); pair: mode inferred, not recorded (source in the entry's metadata.yaml) |
 | swe-rebench-varying14 | pi-plan-execute: [claude-fable-5-2 medium → claude-opus-5-6 high](../experiments/swe-rebench-varying14/20261225_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-6-high/README.md) | none: the planned reference base-pi-fable-medium-r2 has no matching runs in this suite | — | 14/14 / — | — | — | — | — | — | — | — | — |
@@ -648,7 +652,7 @@ Across all rows, 9 comparisons have no matching baseline.
 - Pilot tasks outside HARD-51: 69 rows, 33 run IDs, 3 tasks ([swebench-pro](../records/swebench-pro/results.jsonl)).
 - Fixture arms without definitions: 36 rows, 36 run IDs, 4 tasks ([fixtures/2026-11-29-h2h](../records/fixtures/2026-11-29-h2h/results.jsonl)).
 - Claude Code, with and without the plan-execute skill: 77 rows, 76 run IDs, 13 tasks ([fixtures/2026-11-29](../records/fixtures/2026-11-29/results.jsonl), [long](../records/long/results.jsonl), [session](../records/session/results.jsonl)).
-- Antigravity on HARD-51 and the fixtures: 29 rows, 28 run IDs, 14 tasks ([fixtures/2026-11-29](../records/fixtures/2026-11-29/results.jsonl), [swebench-pro](../records/swebench-pro/results.jsonl)).
+- Antigravity on the fixtures: 12 rows, 12 run IDs, 4 tasks ([fixtures/2026-11-29](../records/fixtures/2026-11-29/results.jsonl)).
 
 ## Flags
 

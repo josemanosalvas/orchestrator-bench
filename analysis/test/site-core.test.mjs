@@ -220,7 +220,7 @@ test('the leaderboard ranks only ranked rows, puts partial coverage behind them 
       const groups = OB.leaderboard(s, m);
       assert.equal(
         groups.reduce((n, g) => n + g.rows.length + g.more.length, 0),
-        s.entries.length,
+        OB.rows(s).length,
         s.id,
       );
       for (const g of groups) {

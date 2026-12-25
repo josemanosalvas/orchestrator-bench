@@ -15,8 +15,8 @@ import { batchesOf, rankGroup, taskGroups } from '../lib/ranking.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
 import { loadJudging, perTask, scoresFor } from '../lib/judged.mjs';
 import { round } from '../lib/stats.mjs';
-import { rewordedPrompts } from '../lib/model.mjs';
-import { readRows, suiteById } from '../lib/selection.mjs';
+import { isHeadline, rewordedPrompts } from '../lib/model.mjs';
+import { programOf, readRows, suiteById } from '../lib/selection.mjs';
 import {
   README_END,
   README_START,
@@ -180,7 +180,7 @@ test('entries: one per configuration, unique names, and the suites and exclusion
       ['swebench-pro-pilot', 69],
       ['fixtures-h2h', 36],
       ['claude-code', 77],
-      ['antigravity', 29],
+      ['antigravity', 12],
     ],
   );
   for (const s of model.suites)
@@ -226,7 +226,7 @@ test('only configurations that completed every task of their task set are ranked
         assert.ok(e.rank >= 1);
       }
       for (const e of g.partial) {
-        assert.ok(g.posthoc || e.perTask.length < g.tasks.size, e.id);
+        assert.ok(g.posthoc || e.compareOnly || e.perTask.length < g.tasks.size, e.id);
         assert.equal(e.rank, null);
         assert.match(e.taskSet, /^[A-Z]$/);
       }
@@ -274,8 +274,8 @@ test('only configurations that completed every task of their task set are ranked
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
   assert.deepEqual(
     [sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length],
-    [17, 0, 51],
-    'ten configurations of the first batch, three of them pooled with planned trials, two more of the planned runs, and 39 of the grid, four of them pooled with planned trials',
+    [17, 0, 54],
+    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, two more of the planned runs, and 39 of the grid, four of them pooled with planned trials',
   );
   assert.ok(
     !sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'),
@@ -818,7 +818,7 @@ test('no comparison publishes an interval of zero width, and one without spread 
   assert.ok(identical > 0);
 });
 
-test('every entry ran in Pi, except the Antigravity ones of the unranked varying subset', () => {
+test('every entry ran in Pi, except the Antigravity ones, which only the varying subset lists', () => {
   const other = [];
   for (const s of model.suites)
     for (const e of s.entries) {
@@ -827,6 +827,7 @@ test('every entry ran in Pi, except the Antigravity ones of the unranked varying
           s.suite.id,
           e.configuration.arm,
           e.ranked,
+          e.compareOnly,
           e.stats.resolved_runs,
           e.stats.runs,
           e.configuration.mismatches,
@@ -839,13 +840,17 @@ test('every entry ran in Pi, except the Antigravity ones of the unranked varying
         e.dir,
       );
     }
-  const id = 'swe-rebench-varying14';
   assert.deepEqual(
-    other.sort((a, b) => (a[1] < b[1] ? -1 : 1)),
+    other.sort((a, b) => a.slice(0, 2).join().localeCompare(b.slice(0, 2).join(), 'en')),
     [
-      [id, 'ref-agy-high', false, 6, 14, []],
-      [id, 'ref-agy-neon', false, 7, 14, []],
-      [id, 'ref-agy-neon-medium', false, 8, 14, []],
+      ['swe-rebench-hard17', 'ref-agy-high', false, true, 0, 7, []],
+      ['swe-rebench-hard17', 'ref-agy-neon', false, true, 0, 7, []],
+      ['swe-rebench-hard17', 'ref-agy-neon-medium', false, true, 1, 7, []],
+      ['swe-rebench-varying14', 'ref-agy-high', false, false, 6, 14, []],
+      ['swe-rebench-varying14', 'ref-agy-neon', false, false, 7, 14, []],
+      ['swe-rebench-varying14', 'ref-agy-neon-medium', false, false, 8, 14, []],
+      ['swebench-pro-hard51', 'ref-agy-high', false, true, 7, 7, []],
+      ['swebench-pro-hard51', 'ref-agy-neon', false, true, 6, 6, []],
     ],
   );
 });
@@ -854,9 +859,43 @@ test("Antigravity's orchestrator is compared with Neon at its own level, and the
   const found = model.suites.flatMap((s) => s.comparisons).filter((c) => c.chosen_for && c.baseline);
   assert.deepEqual(
     found.map((c) => [c.suite, c.pair_arm, c.baseline_arm, c.common_tasks, c.better_model]),
-    [['swe-rebench-varying14', 'ref-agy-high', 'ref-agy-neon', 14, null]],
+    [
+      ['swebench-pro-hard51', 'ref-agy-high', 'ref-agy-neon', 6, null],
+      ['swe-rebench-hard17', 'ref-agy-high', 'ref-agy-neon', 7, null],
+      ['swe-rebench-varying14', 'ref-agy-high', 'ref-agy-neon', 14, null],
+    ],
   );
-  assert.ok(found[0].notes.some((n) => n.startsWith('baseline chosen by us: ')));
+  for (const c of found) assert.ok(c.notes.some((n) => n.startsWith('baseline chosen by us: ')));
+});
+
+test('both sides of a comparison ran in one program, and outside Pi in the same version; the headline counts Pi only', () => {
+  let other = 0;
+  for (const s of model.suites)
+    for (const c of s.comparisons.filter((x) => x.baseline)) {
+      const [pair, single] = [c.pair, c.baseline].map((id) => s.entries.find((e) => e.id === id));
+      const programs = (e) => [...new Set(e.rows.map(programOf))];
+      assert.deepEqual(programs(pair), programs(single), c.pair);
+      if (programs(pair)[0] === 'pi') continue;
+      other++;
+      const versions = (e) => [...new Set(e.rows.map((r) => r.versions.antigravity))];
+      assert.equal(versions(pair).length, 1);
+      assert.deepEqual(versions(pair), versions(single), c.pair);
+      assert.equal(isHeadline(c), false);
+    }
+  assert.equal(other, 3);
+});
+
+test('a run of every task in another program is not ranked', () => {
+  const member = (id, scaffold) => ({
+    id,
+    configuration: { scaffold },
+    perTask: [{ task: 'a' }],
+    stats: { resolved_rate_tasks: { value: 1 } },
+    flags: [],
+  });
+  const [pi, other] = [member('pi', 'pi'), member('other', 'antigravity')];
+  rankGroup({ id: 'x', tasks: new Set(['a']), members: [other, pi] });
+  assert.deepEqual([pi.ranked, pi.rank, other.ranked, other.compareOnly], [true, 1, false, true]);
 });
 
 test("the skill's executor effort: high on long tasks and sessions, not recorded on the fixtures", () => {
@@ -973,7 +1012,7 @@ test('harness commits are read from both record layouts: versions.repo and versi
 test('a task missing from every SWE-rebench record still counts toward coverage', () => {
   const tasks = JSON.parse(readFileSync(join(BENCH_ROOT, 'tasks/sets/swe-rebench.json'), 'utf8')).tasks;
   const perTask = tasks.slice(1).map((task) => ({ task }));
-  const entry = { id: 'partial', perTask, flags: [] };
+  const entry = { id: 'partial', configuration: { scaffold: 'pi' }, perTask, flags: [] };
   const [group] = taskGroups({ id: 'swe-rebench' }, { tasks_in_suite: tasks.length }, perTask, [entry]);
   rankGroup(group);
   assert.equal(entry.coverage.text, '43/44');

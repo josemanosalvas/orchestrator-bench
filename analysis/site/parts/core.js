@@ -237,7 +237,7 @@
   const defaults = new WeakMap();
   OB.defaultView = (suite) => {
     if (!defaults.has(suite)) {
-      const entries = OB.groups(suite).flatMap((g) => {
+      const entries = OB.groups(suite, true).flatMap((g) => {
         const full = g.entries.filter((e) => OB.isPrimary(suite, e));
         const candidates = full.length ? full : g.entries;
         const listed = candidates.filter((e) => e.listed !== false);
@@ -255,8 +255,10 @@
   };
   OB.isPosthoc = (suite) => Boolean(suite.posthoc_subset_of);
   OB.entry = (suite, key) => suite.entries.find((e) => OB.key(e) === key) ?? null;
-  /** The task sets of a suite with their entries. They are different tasks, so no list or chart mixes them. */
-  OB.groups = (suite) =>
+  /** The rows of the lists and of Quality vs cost. A `compare_only` entry ran in a program other than Pi: only Pair vs single model shows it. */
+  OB.rows = (suite) => suite.entries.filter((e) => !e.compare_only);
+  /** The task sets of a suite with their entries, with `every` the compare_only ones too. They are different tasks, so no list or chart mixes them. */
+  OB.groups = (suite, every = false) =>
     suite.task_sets
       .map((g) => ({
         id: g.id,
@@ -264,15 +266,16 @@
         tasks: g.tasks,
         judgedUnit: g.judged_unit ?? null,
         taskIndexes: g.task_indexes,
-        entries: suite.entries.filter((e) => e.task_set === g.id),
+        entries: (every ? suite.entries : OB.rows(suite)).filter((e) => e.task_set === g.id),
       }))
       .filter((g) => g.entries.length);
   OB.fullCoverage = (entry) => {
     const [a, b] = entry.coverage.split('/');
     return a === b;
   };
-  /** Whether a row stands before the hairline: ranked, or, in a post-hoc subset where nothing is ranked, run on every task. The others are partial. */
-  OB.isPrimary = (suite, entry) => entry.ranked || (OB.isPosthoc(suite) && OB.fullCoverage(entry));
+  /** Whether a row stands before the hairline: ranked, or, where it cannot be (a post-hoc subset, another program), run on every task. The others are partial. */
+  OB.isPrimary = (suite, entry) =>
+    entry.ranked || ((OB.isPosthoc(suite) || Boolean(entry.compare_only)) && OB.fullCoverage(entry));
 
   /** The comparisons of a suite that have a baseline, as { c, pair, baseline, counted }, counted ones first. */
   OB.comparisons = (suite) =>

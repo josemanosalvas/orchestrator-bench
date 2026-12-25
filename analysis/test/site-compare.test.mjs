@@ -204,3 +204,22 @@ test('the default view keeps comparisons only when both configurations are visib
     for (const g of OB.compareRows(view)) assert.equal(g.more.length, 0);
   }
 });
+
+test('a pair of another program stands in the quadrant only, with its program named', () => {
+  let n = 0;
+  for (const suite of data.suites) {
+    const only = suite.entries.filter((e) => e.compare_only);
+    const listed = new Set(
+      [...OB.groups(suite).flatMap((g) => g.entries), ...OB.scatterPanels(suite).flatMap((p) => p.points)].map(
+        (x) => x.key ?? OB.key(x),
+      ),
+    );
+    for (const e of only) assert.ok(!listed.has(OB.key(e)), `${suite.id} ${e.entry}`);
+    for (const p of OB.quadrantPanels(suite).flatMap((x) => x.points))
+      if (p.entry.compare_only) {
+        n++;
+        assert.match(p.note, /Antigravity/);
+      }
+  }
+  assert.equal(n, 2);
+});

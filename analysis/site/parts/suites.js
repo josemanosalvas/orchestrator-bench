@@ -13,14 +13,15 @@
       : [];
   };
   /** What a reader should know about a suite before its charts, as short facts. */
-  OB.suiteFacts = (data, suite, shown = suite.entries.length) => {
+  OB.suiteFacts = (data, suite, shown = OB.rows(suite).length) => {
+    const all = OB.rows(suite).length;
     const t = suite.entries.map((e) => e.trials_per_task);
     const lo = Math.min(...t.map((x) => x.min)),
       hi = Math.max(...t.map((x) => x.max));
     return [
       OB.isPosthoc(suite) ? `part of ${OB.tabOf(data, suite).short}` : null,
       f.plural(suite.tasks_in_suite, 'task'),
-      `${shown < suite.entries.length ? `${shown} of ` : ''}${f.plural(suite.entries.length, 'configuration')}`,
+      `${shown < all ? `${shown} of ` : ''}${f.plural(all, 'configuration')}`,
       f.plural(suite.counted_runs, 'run'),
       `${lo === hi ? lo : `${lo}–${hi}`} ${hi === 1 ? 'trial' : 'trials'}/task`,
       suite.graded_by ? `graded by ${suite.graded_by}` : null,
@@ -114,7 +115,7 @@
       const view = OB.view(data, state);
       all.hidden = OB.defaultView(suite) === suite;
       all.setAttribute('aria-checked', String(state.all));
-      count.textContent = `Show all ${suite.entries.length}`;
+      count.textContent = `Show all ${OB.rows(suite).length}`;
       named.textContent = suite.short;
       facts.replaceChildren(
         f.plural(suite.tasks_in_suite, 'task') + ' · ' + f.plural(suite.counted_runs, 'run'),
@@ -122,7 +123,7 @@
       );
       OB.tip(facts, () => ({
         title: suite.title,
-        sub: OB.suiteFacts(data, suite, view.entries.length).join(' · '),
+        sub: OB.suiteFacts(data, suite, OB.rows(view).length).join(' · '),
         note: [suite.selection ? `Holds ${suite.selection}.` : null, suite.grading].filter(Boolean).join(' '),
       }));
     },
