@@ -1,6 +1,7 @@
 """Turn judge replies into verdicts. Usage: verdict.py <round> [-v]"""
 
 import sys, json, re, statistics as st, collections
+from math import comb
 from collect import check
 
 ARMN = {
@@ -39,6 +40,12 @@ def parse(reply, labels):
             return None, f'{L} no reason'
     note = 'ok' if m.group(0) == t else ('ok (code fence)' if fenced else 'ok (extra text)')
     return d, note
+
+
+def sign(w, l):
+    n = w + l
+    k = min(w, l)
+    return min(1, 2 * sum(comb(n, i) for i in range(k + 1)) / 2**n) if n else 1
 
 
 def load(rnd):

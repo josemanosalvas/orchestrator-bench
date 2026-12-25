@@ -2,18 +2,13 @@
 Judges: opus, sol. Order 1 of all 44 sets.
 Usage: COUNCIL_HARD51_DIR=<work directory of the hard51 council> compare.py   (run from the noref work directory)"""
 
-import json, statistics as st, sys
-from math import comb
-import os as _os
+import json, os, statistics as st, sys
 
-sys.path[:0] = [
-    _os.path.dirname(_os.path.abspath(__file__)),
-    _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
-]
-from verdict import parse, ARMN, ORDER, CRIT
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from verdict import parse, sign, ARMN, ORDER, CRIT
 
 key = json.load(open('key/sets-key.json'))['sets']
-C = _os.environ.get('COUNCIL_HARD51_DIR') or sys.exit(
+C = os.environ.get('COUNCIL_HARD51_DIR') or sys.exit(
     'set COUNCIL_HARD51_DIR to the hard51 work directory (the run with the reference fix)'
 )
 
@@ -31,12 +26,6 @@ def rows(path):
             lab[L]['arm']: dict(d['scores'][L], rank=d['ranking'].index(L) + 1) for L in labels
         }
     return out
-
-
-def sign(w, l):
-    n = w + l
-    k = min(w, l)
-    return min(1, 2 * sum(comb(n, i) for i in range(k + 1)) / 2**n) if n else 1
 
 
 ref = rows(f'{C}/key/full.json')

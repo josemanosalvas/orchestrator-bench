@@ -7,26 +7,21 @@
 // PLAN_EXECUTE_EVALS_HOME.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { taskPrompt } from '../../harness/swebench/tasks.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { taskPrompt } = await import(pathToFileURL(join(here, '..', '..', 'harness', 'swebench', 'tasks.mjs')).href);
-if (typeof taskPrompt !== 'function') throw new Error('harness/swebench/tasks.mjs does not export taskPrompt');
 const need = (name) => {
   if (!process.env[name]) throw new Error(`environment variable ${name} is not set`);
   return process.env[name];
 };
-const evalsHome = () => {
-  if (process.env.PLAN_EXECUTE_EVALS_HOME) return process.env.PLAN_EXECUTE_EVALS_HOME;
-  throw new Error('set PLAN_EXECUTE_EVALS_HOME');
-};
 const sets = {
   reb: {
-    tsv: () => process.env.REB_TASKS_TSV || join(evalsHome(), 'sbp-rebench/tasks.tsv'),
+    tsv: () => process.env.REB_TASKS_TSV || join(need('PLAN_EXECUTE_EVALS_HOME'), 'sbp-rebench/tasks.tsv'),
     root: () => need('SWE_REBENCH_TASKS'),
   },
   hard51: {
-    tsv: () => process.env.HARD51_ORDER || join(evalsHome(), 'sbp-queue/hard51-order.tsv'),
+    tsv: () => process.env.HARD51_ORDER || join(need('PLAN_EXECUTE_EVALS_HOME'), 'sbp-queue/hard51-order.tsv'),
     root: () => need('SWEBENCH_PRO_TASKS'),
   },
 };

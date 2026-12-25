@@ -1,12 +1,8 @@
 """Report one council round. Usage: report.py <round> [-v]"""
 
-import json, sys, statistics as st, collections
-import os as _os
+import json, os, sys, statistics as st, collections
 
-sys.path[:0] = [
-    _os.path.dirname(_os.path.abspath(__file__)),
-    _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
-]
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from rubric import CRIT
 from run import parse
 

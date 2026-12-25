@@ -63,14 +63,12 @@ for p in $PROBES; do
   echo "$p=${RESULT[$p]}"
 done
 
-python3 - "$existing" ${CHECKS} ${PROBES} > $OUT/checks.json <<EOF
-import json, sys
-r = {$(for k in $CHECKS; do printf '"%s": %s, ' $k "$([ "${RESULT[$k]}" = true ] && echo True || echo False)"; done)}
-r.update({$(for k in $PROBES; do printf '"%s": "%s", ' $k "${RESULT[$k]}"; done)})
-out = {"existing": sys.argv[1] == "true"}
-out.update(r)
-print(json.dumps(out))
-EOF
+{
+  printf '{"existing": %s' "${existing:-false}"
+  for k in $CHECKS; do printf ', "%s": %s' $k "${RESULT[$k]}"; done
+  for k in $PROBES; do printf ', "%s": "%s"' $k "${RESULT[$k]}"; done
+  echo '}'
+} > $OUT/checks.json
 cat $OUT/checks.json
 
 reward=1

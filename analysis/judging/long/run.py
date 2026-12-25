@@ -3,12 +3,8 @@ Usage: python3 <this directory>/run.py <round> [--judges opus,sol] [--par opus=2
 State: key/<round>-run.json. Safe to re-run: finished judgements are skipped."""
 
 import sys, json, os, subprocess, threading, secrets, time, re, sqlite3
-import os as _os
 
-sys.path[:0] = [
-    _os.path.dirname(_os.path.abspath(__file__)),
-    _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
-]
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from rubric import PRE, HEAD, POST, CRIT
 import paths
 

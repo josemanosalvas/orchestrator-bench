@@ -1,7 +1,7 @@
 # Shared part of every long-task verifier. The task's test.sh sets:
 #   RESET_PATHS   git pathspecs put back to the base commit before the tests run (may be empty)
 #   run_tests     a function that runs the chosen existing tests, output to stdout
-#   TEST_FORMAT   go | pytest | mocha | jest (how summarize.py reads the test output)
+#   TEST_FORMAT   go | pytest | mocha-spec | jest (how summarize.py reads the test output)
 #   MIN_PASSED    the fewest passing tests that count as "the tests pass"
 # With /tests/expected_pass.txt (one test name per line), the tests pass when every listed test passes.
 # /tests/requirements.py lists where the patch breaks a stated requirement that neither the tests nor completeness.py see.

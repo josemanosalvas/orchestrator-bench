@@ -39,20 +39,20 @@ Use a clean working directory for `key/`, `sets/` and `stage/`. Configure paths 
 
 | Variable | What it points to |
 |---|---|
-| `PLAN_EXECUTE_EVALS_HOME` (required) | The directory holding the result files and the per-run `results/<run id>/model.patch`. In the archive, this is machine A's `workspaces/`. |
-| `SWEBENCH_PRO_TASKS` | Task directories with `instruction.md` and `solution/gold_patch.diff` (`hard51/`, `noref/`, `screen/`). |
-| `SWE_REBENCH_TASKS` | The same, for `reb/` and `settings/`. |
+| `PLAN_EXECUTE_EVALS_HOME` (required) | The directory holding `sbp-results.jsonl`, `reb-results.jsonl`, `long-results.jsonl`, `session-results.jsonl` and the per-run `results/<run id>/model.patch`. In the archive, this is machine A's `workspaces/`. |
+| `SWEBENCH_PRO_TASKS` | `v2/tasks` in a checkout of `scaleapi/SWE-bench_Pro-os`: task directories with `instruction.md` and `solution/gold_patch.diff` (`hard51/`, `noref/`, `screen/`). |
+| `SWE_REBENCH_TASKS` | `v2/tasks` of the adapted SWE-rebench tasks, for `reb/` and `settings/`. |
 | `SETTINGS_RUNS`, `ASTRA_LEAN_RUNS`, `ASTRA_PILOT_RUNS` | For `settings/`: the run directories of the [planner prompt study](../../docs/reports/2026-12-19-astra-lean-planner/README.md), each with `results/<run id>/model.patch`. The first holds `default/`, `leanpair/` and `neon/`. |
-| `LONG_TASKS` | The same, for `long/`. |
+| `LONG_TASKS` | `v2/tasks` of the long tasks, for `long/`. |
 | `T3_STATE_DB` | T3's state database, opened read-only. Defaults to T3's standard location under the home directory. |
 | `T3_BIN` | The `t3` executable. Defaults to `t3`. |
 | `JUDGE_CWD` | The directory the judge threads are started in. Defaults to the current directory. |
-| `HARD51_ORDER` | Defaults to `<EVALS_HOME>/sbp-queue/hard51-order.tsv`. |
-| `TASKS_TSV` | Defaults to `<EVALS_HOME>/sbp-long/tasks.tsv`. |
+| `HARD51_ORDER` | The HARD-51 task order. Defaults to `<EVALS_HOME>/sbp-queue/hard51-order.tsv`. |
+| `TASKS_TSV` | The long-task list. Defaults to `<EVALS_HOME>/sbp-long/tasks.tsv`. |
 | `COUNCIL_HARD51_DIR` | Used by `noref/compare.py`: the work directory of the `hard51/` panel. |
 
 1. Build sets with `build_sets.py`. Long rounds use `long/build.py` and `long/build_session_sets.py`.
 2. From the work directory, run `python3 <judging>/run_full.py <panel>` with `hard51`, `noref`, `reb` or `screen`. Here `<judging>` is the absolute path to this directory. For the other panels use `python3 <judging>/settings/run.py` or `python3 <judging>/long/run.py <round>`. All skip finished judgements.
 3. Use `noref/compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judge-preference). The published `settings/` judgements need no private file: see the [study command](../README.md#planner-prompt-study).
 
-`collect.py`, `verdict.py` and `inline.py` in this directory are shared by `hard51/`, `noref/`, `reb/` and `screen/`. `hard51/stage.py <round> <sets>` writes one file per set, order and judge under `stage/` and lists them in `key/<round>.json`. `collect.py <round>` and `verdict.py <round>` read the entries of that list that have a `childThreadId`, the judge's T3 thread. No script here sets it.
+`collect.py`, `verdict.py` and `inline.py` in this directory are shared by `hard51/`, `noref/`, `reb/` and `screen/`, and `arm_report.py` by the reports of `reb/` and `screen/`. `hard51/stage.py <round> <sets>` writes one file per set, order and judge under `stage/` and lists them in `key/<round>.json`. `collect.py <round>` and `verdict.py <round>` read the entries of that list that have a `childThreadId`, the judge's T3 thread. No script here sets it.

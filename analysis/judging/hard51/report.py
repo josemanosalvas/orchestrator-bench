@@ -1,14 +1,9 @@
 """Council results from key/full.json. Usage: report.py [-sets]"""
 
-import sys, json, statistics as st, collections, itertools
-from math import comb
-import os as _os
+import sys, os, json, statistics as st, collections, itertools
 
-sys.path[:0] = [
-    _os.path.dirname(_os.path.abspath(__file__)),
-    _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
-]
-from verdict import parse, ARMN, ORDER, CRIT
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from verdict import parse, sign, ARMN, ORDER, CRIT
 
 key = json.load(open('key/sets-key.json'))['sets']
 man = json.load(open('key/full.json'))
@@ -37,14 +32,6 @@ for e in man.values():
     for a in e.get('attempts', []):
         att[(e['judge'], 'ok' if a.get('note', '').startswith('ok') else a.get('note', '?')[:40])] += 1
 print('attempts', dict(att))
-
-
-def sign(w, l):
-    n = w + l
-    k = min(w, l)
-    return min(1, 2 * sum(comb(n, i) for i in range(k + 1)) / 2**n) if n else 1
-
-
 sets = sorted(set(r['set'] for r in rows))
 full = [s for s in sets if sum(r['set'] == s for r in rows) == 6]
 print('sets with all six judgements:', len(full), '| partial:', [s for s in sets if s not in full])
@@ -175,13 +162,6 @@ for p in ('file', 'inline'):
             if any(r['judge'] == j and r['protocol'] == p for r in rows)
         },
     )
-print('\n## tokens used (inline judgements)')
-for j in J:
-    u = [r['usage'] for r in rows if r['judge'] == j and r['protocol'] == 'inline' and r['usage']]
-    if u:
-        print(
-            f"  {j:5} n {len(u)} input {sum(x['inputTokens'] for x in u) / 1e6:.2f}M (cached {sum(x.get('cachedInputTokens', 0) for x in u) / 1e6:.2f}M, cache write {sum(x.get('cacheCreationTokens', 0) for x in u) / 1e6:.2f}M) output {sum(x['outputTokens'] for x in u) / 1e6:.2f}M"
-        )
 if '-sets' in sys.argv:
     print('\n## per set')
     for s in full:
