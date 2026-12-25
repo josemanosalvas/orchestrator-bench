@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import {
+  BASELINE_MODEL,
   BASELINE_SCAFFOLD,
   configurationIdentity,
   configurationOf,
@@ -443,8 +444,7 @@ function entriesOf(suite, keys, sel, ctx) {
   });
 }
 
-function nearMatches(entries, pair, role, scaffold) {
-  const want = pair.configuration[role];
+function nearMatches(entries, pair, want, scaffold) {
   return entries
     .filter(
       (e) =>
@@ -477,8 +477,8 @@ function conditionNotes(pair, b, units) {
   const P = pair.configuration;
   const B = b.configuration;
   const notes = [];
-  // Pi baselines run the same program with the extension loaded and its loop off; any other baseline lacks the pair's addition.
-  if (!(P.scaffold === 'pi-plan-execute' && B.scaffold === 'pi'))
+  // Pi baselines run the same program with the extension loaded and its loop off, and Antigravity's run in Antigravity too.
+  if (P.scaffold !== B.scaffold && !(P.scaffold === 'pi-plan-execute' && B.scaffold === 'pi'))
     notes.push(`scaffolds differ: pair ${P.scaffold_display}, single ${B.scaffold_display}`);
   // The extension checks shell commands only while a pair plans, so a single model is never restricted, whatever its arm sets.
   if (P.bash_guard === 'allowlist') notes.push("shell allowlist: on for the pair's planner, never for a single model");
@@ -563,7 +563,8 @@ const batchUsed = (owner, batch) => ({
  * pools several batches the comparison names the entry, for its link, and the batch.
  */
 function compare(suite, entries, owner, pair, role, judging) {
-  const want = pair.configuration[role];
+  const own = pair.configuration[role];
+  const want = { ...own, model: BASELINE_MODEL[own.model] ?? own.model };
   const scaffold = BASELINE_SCAFFOLD[pair.configuration.scaffold];
   const base = {
     suite: suite.id,
@@ -573,6 +574,7 @@ function compare(suite, entries, owner, pair, role, judging) {
     baseline_role: sameModel(pair) ? 'both' : role,
     pair_ranked: pair.ranked,
     pair_coverage: pair.coverage.text,
+    ...(want.model === own.model ? {} : { chosen_for: own.model }),
     wanted: `${want.model} at ${want.thinking ?? 'an unrecorded level'}, alone, in ${scaffold}${pair.configuration.session ? `, ${pair.configuration.session.kind} with a ${pair.configuration.session.user} user` : ''}`,
   };
   const matched =
@@ -605,7 +607,7 @@ function compare(suite, entries, owner, pair, role, judging) {
             : passedOver.length
               ? `no proper baseline: the pair's planned run (${plan.id}) has no counted run of ${want.model} at ${want.thinking} alone; matching runs of other plans, not used: ${passedOver.map((e) => e.id).join(', ')}`
               : `no proper baseline: no single-model configuration of ${want.model} at ${want.thinking} in ${scaffold} ran in this suite`,
-      near_matches_not_used: nearMatches(entries, pair, role, scaffold),
+      near_matches_not_used: nearMatches(entries, pair, want, scaffold),
       notes: [
         ...pair.configuration.mismatches.map((m) => `pair: ${m}`),
         ...pair.configuration.inferred.map(
@@ -674,6 +676,8 @@ function compare(suite, entries, owner, pair, role, judging) {
   const primary = primaryUnit(new Map(units.map((u) => [u.unit, u.sets])));
   units.sort((x, y) => (x.unit === primary ? -1 : y.unit === primary ? 1 : 0));
   const notes = conditionNotes(pair, b, units);
+  if (want.model !== own.model)
+    notes.push(`baseline chosen by us: ${want.model} stands for ${own.model}, which has no runs by itself`);
   if (owner !== pair)
     notes.push(
       `pair: only the ${pair.rows.length} runs of ${pair.configuration.arm}, of the entry's ${owner.rows.length}`,

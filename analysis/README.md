@@ -42,7 +42,7 @@ The [records](../records/README.md#judging) and [leaderboard.json](../experiment
 
 ### Pair versus single
 
-Compare a pair with each of its two models working by itself: the [single-model baseline](../docs/guides/configurations.md) without a scout, at the same thinking level. A pair that uses one model at one level for both roles has one baseline. Sessions must match on kind and scripted user. Near matches remain unscored.
+Compare a pair with each of its two models working by itself: the [single-model baseline](../docs/guides/configurations.md) without a scout, at the same thinking level. A pair that uses one model at one level for both roles has one baseline. Sessions must match on kind and scripted user. Near matches remain unscored. One baseline is our choice: Antigravity's Orchestrator (Neon) is compared with Gemini 4 Neon.
 
 An entry can pool [several batches](../records/SELECTION.md#batches-of-one-configuration). Each comparison uses one batch per side. A plan can name an earlier baseline for each role. Otherwise a planned pair uses its own plan's baseline. An unplanned pair prefers an unplanned baseline. The JSON names the batches in `pair_batch` and `baseline_batch` when they differ from the full entry.
 

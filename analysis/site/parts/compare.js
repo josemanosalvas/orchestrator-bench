@@ -326,6 +326,9 @@
           ),
         ),
         batches ? h('div', { class: 'tip-n', text: batches.trim() }) : null,
+        c.chosen_for
+          ? h('div', { class: 'tip-n', text: `We chose ${OB.label(baseline)} to stand for the planner by itself.` })
+          : null,
       );
     };
 

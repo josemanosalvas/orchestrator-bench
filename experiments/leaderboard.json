@@ -18222,22 +18222,44 @@
           "baseline_role": "planner",
           "pair_ranked": false,
           "pair_coverage": "14/14",
-          "wanted": "gemini-pro-orchestrator-neon at high, alone, in antigravity",
-          "baseline": null,
-          "reason": "no proper baseline: no single-model configuration of gemini-pro-orchestrator-neon at high in antigravity ran in this suite",
-          "near_matches_not_used": [
-            {
-              "entry": "20261224_antigravity_gemini-4-neon-high",
-              "why": "another model (gemini-4-neon) in the same scaffold"
-            },
-            {
-              "entry": "20261225_antigravity_gemini-4-neon-medium",
-              "why": "another model (gemini-4-neon) in the same scaffold"
-            }
-          ],
+          "chosen_for": "gemini-pro-orchestrator-neon",
+          "wanted": "gemini-4-neon at high, alone, in antigravity",
+          "baseline": "20261224_antigravity_gemini-4-neon-high",
+          "baseline_arm": "ref-agy-neon",
+          "baseline_ranked": false,
+          "baseline_coverage": "14/14",
+          "common_tasks": 14,
+          "runs_pair": 14,
+          "runs_baseline": 14,
+          "resolved_rate": {
+            "pair": 0.4286,
+            "baseline": 0.5,
+            "diff": -0.0714,
+            "ci95": [
+              -0.2143,
+              0
+            ],
+            "excludes_zero": false,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 3.4823,
+            "baseline": 2.5568,
+            "diff": 0.9255,
+            "ci95": [
+              0.6574,
+              1.2248
+            ],
+            "excludes_zero": true,
+            "tasks": 14
+          },
+          "judged": [],
           "notes": [
             "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
-            "pair: mode inferred, not recorded (source in the entry's metadata.yaml)"
+            "pair: mode inferred, not recorded (source in the entry's metadata.yaml)",
+            "pair: price assumed for 14 of 14 runs",
+            "single: price assumed for 14 of 14 runs",
+            "baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself"
           ],
           "better_model": null
         },
