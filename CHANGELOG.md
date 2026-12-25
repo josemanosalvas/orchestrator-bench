@@ -12,6 +12,9 @@
   - `sbp.mjs reprice` leaves the cost of a repeated run's earlier attempts alone.
   - Reading the reference patches that `sbp.mjs gate` saves voids a run.
   - An unknown model alias in an arms file is an error. Before, the arm ran the default model.
+  - Scripts stop on an option they do not know.
+  - A grader that did not run is never a failed attempt. `pb.mjs grade-saved` finishes such a ProgramBench run.
+  - A T3 run with a missing provider log is refused. Before, it was recorded as free and clean.
 - The leaderboard tells the three SWE-rebench infrastructure failures that never ran again under their ID from those that did. No rate, cost or rank changes.
 - `scrub-results.mjs` also drops the hash of the run directory, which could confirm a guessed user name. Removed it from 60 rows of the [fixture records](records/fixtures/2026-11-29/results.jsonl).
 - The two SWE-rebench subsets count the infrastructure failures, stalled sessions and earlier grades of their own tasks only. Before, they showed the full suite's. No rate, cost or rank changes.

@@ -8,7 +8,7 @@
 //   node harness/swebench/sbp-session-t3.mjs turn --run-id <id> --thread <child thread id> [--force]
 //        after each finished turn: snapshots the tree and prints the next step,
 //        { action: 'send', threadId, message } or { action: 'collect' }; safe to repeat
-//   node harness/swebench/sbp-session-t3.mjs collect --run-id <id> --thread <child thread id> [--out <file>] [--keep] [--force]
+//   node harness/swebench/sbp-session-t3.mjs collect --run-id <id> --thread <child thread id> [--out <file>] [--arms-file <file>] [--keep] [--force]
 //        usage and events per turn, replays each distinct snapshot, appends the record
 //
 // A turn runs from the first root run a message started after the previous
@@ -26,9 +26,9 @@ import { dirname, join, resolve } from 'node:path';
 import { composeMessage, loadArms, suiteArmsFile } from '../lib/arms.mjs';
 import { evalsHome, runPaths } from '../lib/paths.mjs';
 import { cellState, delegateArgs, withState } from '../lib/t3-cell.mjs';
-import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
+import { NotCollected, collectT3Cell } from '../lib/t3-collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
-import { parseArgs } from '../lib/util.mjs';
+import { scriptArgs } from '../lib/util.mjs';
 import { graderDidNotRun, replayPatch } from './replay.mjs';
 import { LOCATION_SENTENCE, buildSessionRecord, loadSession, readChecks, snapshotTree } from './session.mjs';
 import {
@@ -49,13 +49,23 @@ import { runVersions } from './versions.mjs';
 import { releaseWorkTree, setupTask, teardownTask } from './workspace.mjs';
 
 const USAGE = [
-  'usage: sbp-session-t3.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--rep n] [--force]',
+  'usage: sbp-session-t3.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--rep n] [--arms-file file] [--force]',
   '       sbp-session-t3.mjs turn --run-id <id> --thread <child thread id> [--force]',
-  '       sbp-session-t3.mjs collect --run-id <id> --thread <child thread id> [--out file] [--keep] [--force]',
+  '       sbp-session-t3.mjs collect --run-id <id> --thread <child thread id> [--out file] [--arms-file file] [--keep] [--force]',
 ].join('\n');
 
 const [cmd, ...rest] = process.argv.slice(2);
-const a = parseArgs(rest, { keep: 'bool', force: 'bool' });
+const a = scriptArgs(rest, {
+  keep: 'bool',
+  force: 'bool',
+  arm: 'value',
+  task: 'value',
+  'run-id': 'value',
+  rep: 'value',
+  'arms-file': 'value',
+  thread: 'value',
+  out: 'value',
+});
 const fail = (msg, code = 64) => {
   console.error(msg);
   process.exit(code);
@@ -168,14 +178,15 @@ if (cmd === 'turn') {
 }
 
 // collect
-recordTurn();
 const cfg = arms();
-const armDef = cfg.arms.find((x) => x.id === manifest.arm) ?? null;
+const armDef = cfg.arms.find((x) => x.id === manifest.arm);
+if (!armDef) fail(`${runId}: arm ${manifest.arm} is not in the arms config (give the --arms-file the run used)`, 3);
+recordTurn();
 let c;
 try {
-  c = collectT3Cell({ threadId: a.thread, roots, manifest, outDir: p.outDir, force: a.force });
+  c = collectT3Cell({ threadId: a.thread, roots, manifest, armDef, outDir: p.outDir, force: a.force });
 } catch (e) {
-  if (e instanceof NotSettled) fail(e.message, 2);
+  if (e instanceof NotCollected) fail(e.message, e.exitCode);
   throw e;
 }
 teardownTask({ manifest, keepRunDir: a.keep });

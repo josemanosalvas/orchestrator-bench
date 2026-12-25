@@ -318,15 +318,7 @@ const failingChecks = (rs) =>
   );
 
 export function renderMarkdown(allRecords, { arms = null, armDefs = null, note = null } = {}) {
-  const defs =
-    armDefs ??
-    (() => {
-      try {
-        return loadArms().arms;
-      } catch {
-        return [];
-      }
-    })();
+  const defs = armDefs ?? loadArms().arms;
   const partition = partitionAll(allRecords);
   const { current: records, groups } = partition;
   const warnings = checkCohorts(partition, defs);

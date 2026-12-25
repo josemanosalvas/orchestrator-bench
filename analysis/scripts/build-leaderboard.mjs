@@ -14,8 +14,8 @@
 // analysis/lib/stats.mjs, described in analysis/README.md.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
+import { isMain } from '../../harness/lib/util.mjs';
 import { GENERATOR, renderAll } from '../lib/leaderboard.mjs';
 
 function walk(dir) {
@@ -58,7 +58,7 @@ export function compareTree(files, root = BENCH_ROOT) {
   return { differing, missing, stale };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const mode = process.argv[2];
   if (mode !== '--write' && mode !== '--check') {
     console.error('usage: build-leaderboard.mjs (--write | --check)');

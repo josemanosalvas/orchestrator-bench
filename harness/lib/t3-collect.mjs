@@ -7,21 +7,39 @@ import { cellState, lastAssistantText, withState } from './t3-cell.mjs';
 import { collectThread } from './telemetry/collect.mjs';
 import { hashId } from './telemetry/schema.mjs';
 
-export class NotSettled extends Error {}
+/** The cell cannot be collected; `exitCode` is the calling script's. */
+export class NotCollected extends Error {
+  constructor(message, exitCode) {
+    super(message);
+    this.exitCode = exitCode;
+  }
+}
 
 /**
  * @returns {{ state: object, finalText: string|null, usage: object[], events: object[], runner: object }}
- * Throws NotSettled when the thread tree is still running, unless `force`.
+ * Throws NotCollected when the thread tree is still running, unless `force`, and when a
+ * provider log is missing: without it the run would look free and clean.
  */
-export function collectT3Cell({ threadId, roots, manifest, outDir, force = false }) {
-  const rootPhase = manifest.arm === 'skill-t3' ? 'planner' : 'solo';
+export function collectT3Cell({ threadId, roots, manifest, armDef, outDir, force = false }) {
+  // An arm that names an executor is a pair. Antigravity's orchestrator names none: its reader tells the phases by model.
+  const rootPhase = armDef.executor ? 'planner' : 'solo';
   const { state, finalText } = withState(roots.t3State, (db) => ({
     state: cellState(db, threadId),
     finalText: lastAssistantText(db, threadId),
   }));
   if (!state.settled && !force)
-    throw new NotSettled(`not settled: ${state.problems.join('; ')} (wait for the completion wake-up, or --force)`);
+    throw new NotCollected(
+      `not settled: ${state.problems.join('; ')} (wait for the completion wake-up, or --force)`,
+      2,
+    );
   const { nodes, usage, events } = collectThread({ threadId, roots, rootPhase, manifest });
+  const sessions = nodes.flatMap((n) => n.sessions);
+  const found = sessions.filter((s) => s.found).length;
+  if (!found || found < sessions.length)
+    throw new NotCollected(
+      `provider logs found for ${found} of ${sessions.length} session(s): cost and rules would be incomplete, so nothing is recorded`,
+      3,
+    );
   const dump = (rows) => rows.map((r) => JSON.stringify(r)).join('\n') + (rows.length ? '\n' : '');
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'final.md'), finalText ?? '');
@@ -38,8 +56,8 @@ export function collectT3Cell({ threadId, roots, manifest, outDir, force = false
     threads: state.threads,
     runs: state.runs,
     children: state.children,
-    logs_found: nodes.reduce((s, n) => s + n.sessions.filter((x) => x.found).length, 0),
-    logs_expected: nodes.reduce((s, n) => s + n.sessions.length, 0),
+    logs_found: found,
+    logs_expected: sessions.length,
     models_in_log: logModels,
     models_in_t3: t3Models,
     // Decision: when the provider log and T3 disagree, usage is attributed to the log's model.
