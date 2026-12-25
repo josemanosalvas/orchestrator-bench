@@ -45,10 +45,7 @@ const SSH_TARGET = ['user@address', /[\w.+-]+@(?:\d{1,3}\.){3}\d{1,3}/];
 const UUID = ['UUID', /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i];
 /** In a record any absolute path is suspicious. */
 export const RECORD_PATTERNS = [
-  [
-    'absolute path',
-    /(?:^|[\s"'`(=:])(?:\/(?:home|Users|var|tmp|root|private|mnt|media|run|opt|srv|etc)\/|~\/|[A-Za-z]:\\)/,
-  ],
+  ['absolute path', /(?<![\w.-])(?:\/(?:home|Users|var|tmp|root|private|mnt|media|run|opt|srv|etc)\/|~\/|[A-Za-z]:\\)/],
   RECORD_EMAIL,
   UUID,
   ...KEY_PATTERNS,

@@ -14,7 +14,7 @@ Pi runs bare: no skills, context files, MCP servers or other extensions.
 
 **Unclear. Against the better model alone, the change in solve rate was uncertain and pairs cost 14% less.**
 
-17 model pairs, 18 comparisons, 44–51 tasks per comparison. Average change in solve rate -3.0 points (95% interval -6.5 to 0.4). Cost change -14% (-17 to -9%). [Method](analysis/README.md#the-average-pair).
+17 model pairs, 18 comparisons, 44–51 tasks per comparison. Average change in solve rate -3.0 points (95% interval -6.5 to 0.4). Cost change -14% (-18 to -9%). [Method](analysis/README.md#the-average-pair).
 
 ### SWE-rebench
 

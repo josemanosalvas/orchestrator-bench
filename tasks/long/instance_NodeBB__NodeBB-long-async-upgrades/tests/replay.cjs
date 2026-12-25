@@ -62,7 +62,7 @@ function world(seed) {
 	return { pick, some, answers };
 }
 
-// A call that covers several keys is compared as the single calls it stands for.
+// A call that covers several keys or values is compared as the single calls it stands for.
 const SPLIT = {
 	'db.sortedSetAddBulk': data => data.map(d => ['db.sortedSetAdd', d]),
 	'db.sortedSetsAdd': (keys, scores, value) => keys.map((k, i) => ['db.sortedSetAdd', [k, Array.isArray(scores) ? scores[i] : scores, value]]),
@@ -74,7 +74,8 @@ const SPLIT = {
 	'db.getObjects': keys => keys.map(k => ['db.getObject', [k]]),
 	'db.getObjectsFields': (keys, names) => keys.map(k => ['db.getObjectFields', [k, names]]),
 	'db.setsCount': keys => keys.map(k => ['db.setCount', [k]]),
-	'db.sortedSetRemove': (key, value) => [].concat(key).map(k => ['db.sortedSetRemove', [k, value]]),
+	'db.sortedSetAdd': (key, score, value) => (Array.isArray(score) && Array.isArray(value) && score.length === value.length ? value.map((v, i) => ['db.sortedSetAdd', [key, score[i], v]]) : [['db.sortedSetAdd', [key, score, value]]]),
+	'db.sortedSetRemove': (key, value) => [].concat(key).flatMap(k => [].concat(value).map(v => ['db.sortedSetRemove', [k, v]])),
 	'db.setObject': (key, data) => [].concat(key).map(k => ['db.setObject', [k, data]]),
 	'db.deleteObjectField': (key, name) => [['db.deleteObjectFields', [key, [name]]]],
 };

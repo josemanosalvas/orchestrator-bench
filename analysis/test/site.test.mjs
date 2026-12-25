@@ -229,12 +229,15 @@ test('the page carries docs/limitations.md: every how-to-read sentence and every
   }
   assert.deepEqual(
     limitations(
-      '\n## How to read the tables\n\nA [link](x.md) and `code`.\n\n## Known limitations\n\n- **Few trials.** Five ([there](y.md#z)).\n',
+      '\n## How to read the tables\n\nA [link](x.md) and `code`.\n\n## Known limitations\n\n- **Few trials.** Five\n  ([there](y.md#z)).\n- **Cost.** List prices.\n',
     ),
     {
       source: 'docs/limitations.md',
       how_to_read: ['A link and code.'],
-      known: [{ title: 'Few trials', text: 'Five.' }],
+      known: [
+        { title: 'Few trials', text: 'Five.' },
+        { title: 'Cost', text: 'List prices.' },
+      ],
     },
   );
   assert.deepEqual(

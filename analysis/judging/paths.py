@@ -5,7 +5,7 @@ The councils keep their working state (key/, sets/, stage/) in the current direc
 directory.
 """
 
-import os
+import fcntl, os
 
 
 def need(name):
@@ -18,6 +18,19 @@ def need(name):
 T3_STATE_DB = os.environ.get('T3_STATE_DB') or os.path.expanduser('~/.t3/userdata/statev2.sqlite')
 T3_BIN = os.environ.get('T3_BIN') or 't3'
 JUDGE_CWD = os.environ.get('JUDGE_CWD') or os.getcwd()
+
+_locks = []
+
+
+def only_process(state):
+    """Stop unless this is the only process that writes this state file: each one saves the whole file from memory."""
+    f = open(state + '.lock', 'w')
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise SystemExit(f'another process is judging with {state}: wait for it to end')
+    _locks.append(f)  # an open file keeps the lock
+
 
 _HOME = 'PLAN_EXECUTE_EVALS_HOME'
 _LAZY = {

@@ -108,9 +108,10 @@ test('the headline weights each model pair equally across suites', () => {
     'one pair ran in two suites',
   );
   const acrossPairs = (f) => avg(groups.map((g) => avg(g.map(f))));
-  assert.ok(Math.abs(h.resolved.diff - acrossPairs((c) => c.resolved_rate.diff)) < 1e-9);
+  // The headline is rounded to four decimals.
+  assert.ok(Math.abs(h.resolved.diff - acrossPairs((c) => c.resolved_rate.diff)) < 5.1e-5);
   const logRatio = acrossPairs((c) => Math.log(c.cost_usd.pair / c.cost_usd.baseline));
-  assert.ok(Math.abs(h.cost.ratio - Math.exp(logRatio)) < 1e-9);
+  assert.ok(Math.abs(h.cost.ratio - Math.exp(logRatio)) < 5.1e-5);
   for (const [v, ci] of [
     [h.resolved.diff, h.resolved.ci95],
     [h.cost.ratio, h.cost.ci95],
@@ -735,6 +736,7 @@ test('the identity ignores the arm name, its prose and the wording of prompts of
   const of = (cc = {}, dd = {}, rows = [row('s')]) =>
     configurationIdentity({ ...c, ...cc }, { def: { ...def, ...dd }, rows });
   assert.equal(of({ arm: 'b', key: 'b' }, { id: 'b', note: 'a copy', setup: 'prose' }), of());
+  assert.equal(of({}, { activation: { text: 'on', note: 'prose' }, skill_note: 'prose' }), of());
   assert.equal(of({}, {}, [row('s'), row('s')]), of());
   for (const [what, other] of Object.entries({
     scaffold: of({ scaffold: 'pi' }),

@@ -18,9 +18,9 @@
 // publisher takes the suite from the file's name, so write session runs with
 // --out <evals home>/session-results.jsonl (harness/scripts/publish-records.mjs, RUN_SOURCES).
 // Exit codes: 0 done, 2 not settled (or the session did not reach the end of the script),
-// 3 not runnable, or the grading container did not start for a snapshot (`docker run` exit
-// 125-127 without a reward: not a grade, so no record is appended; the turns' patches and the
-// session state are saved, so run the same `collect` command again after fixing Docker), 64 usage.
+// 3 not runnable, or the verifier did not run for a snapshot (it wrote no reward: not a grade,
+// so no record is appended; the turns' patches and the session state are saved, so run the same
+// `collect` command again after fixing the cause), 64 usage.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { composeMessage, loadArms, suiteArmsFile } from '../lib/arms.mjs';
@@ -193,24 +193,24 @@ const turns = state.turns.map((x, i) => ({
   done_reason: null,
   tool_calls: events ? events.per[i].filter((e) => e.kind === 'tool_call').length : null,
   usage: usage.per[i],
-  snapshot: { tree: x.tree, stats: x.stats, patch: readFileSync(join(p.outDir, x.dir, 'model.patch'), 'utf8') },
+  snapshot: { tree: x.tree, stats: x.stats, patch: readFileSync(join(p.outDir, x.dir, 'model.patch')) },
 }));
 
 // Replay each distinct non-empty snapshot once.
 const replays = new Map();
 for (const [i, x] of turns.entries()) {
   const dir = join(p.outDir, state.turns[i].dir);
-  if (!x.snapshot.patch) {
+  if (!x.snapshot.patch.length) {
     x.replay = null;
     continue;
   }
   if (!replays.has(x.snapshot.stats.sha256)) {
     log(`${runId}: replaying the tree after turn ${i + 1} (${x.id})`);
     const r = replayPatch({ task, patch: x.snapshot.patch, outDir: dir, name: `pe-grade-${p.key}-${i + 1}` });
-    // The container never ran the verifier: not a grade, so no record. Everything collect reads again is on disk (state, turns' patches, the thread's logs).
+    // Not a grade, so no record. Everything collect reads again is on disk (state, turns' patches, the thread's logs).
     if (graderDidNotRun(r))
       fail(
-        `${runId}: the grading container did not start for the tree after turn ${i + 1} (docker run exited ${r.verifier_exit}, no reward written); no record was appended; after fixing Docker, run the same collect command again (it re-reads the saved turns and the thread, and grades them)`,
+        `${runId}: the verifier did not run for the tree after turn ${i + 1} (docker run exited ${r.verifier_exit}, no reward written); no record was appended; after fixing the cause, run the same collect command again (it re-reads the saved turns and the thread, and grades them)`,
         3,
       );
     replays.set(x.snapshot.stats.sha256, {

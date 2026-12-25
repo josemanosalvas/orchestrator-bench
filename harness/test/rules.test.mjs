@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { commandMutates, commandSyncOnly, makeEvent, pathContext } from '../lib/events.mjs';
+import { ARTIFACTS_ENV } from '../lib/paths.mjs';
 import { pathOptsFor } from '../lib/telemetry/internals.mjs';
 import { commonRules, protocolRules, questionRules, afterConflict } from '../lib/rules.mjs';
 
@@ -21,6 +22,11 @@ test('commandMutates: observing vs mutating commands', () => {
     'npm run config:check',
     `node --input-type=module -e 'const r = [1, 2].map((x) => {t=x; return x >= 1});'`,
     "node -e 'xs.map(([a,b])=>{return a})'",
+    'tar tzf a.tgz',
+    'tar -czf - src --exclude=x | wc -c',
+    'tar -xOf a.tar f',
+    "sed -nE 's/a/b/p' f",
+    "perl -ne 'print if /x/' f",
   ]) {
     assert.equal(commandMutates(c), false, c);
   }
@@ -35,6 +41,11 @@ test('commandMutates: observing vs mutating commands', () => {
     'cat a >> b',
     'echo x >out.txt',
     'node -e "x" > out.txt',
+    'tar xzf a.tgz',
+    'tar -xf a.tar',
+    'tar -C d -xf a.tar',
+    "sed -Ei 's/a/b/' f",
+    "perl -0pi -e 's/a/b/' f",
   ]) {
     assert.equal(commandMutates(c), true, c);
   }
@@ -156,15 +167,18 @@ test('commandMutates: a write into a mktemp scratch directory counts as an edit 
   }
 });
 
-test('pathOptsFor: the reference patches kept by `sbp.mjs gate` are internal', () => {
-  const before = process.env.PLAN_EXECUTE_EVALS_HOME;
-  process.env.PLAN_EXECUTE_EVALS_HOME = '/cache/evals';
+test('pathOptsFor: other runs, their results, the reference patches of `sbp.mjs gate` and the private archive are internal', () => {
+  const before = { ...process.env };
+  Object.assign(process.env, { PLAN_EXECUTE_EVALS_HOME: '/cache/evals', [ARTIFACTS_ENV]: '/data/archive' });
   try {
     const { internals } = pathOptsFor({ source: 'swebench-pro', runId: 'r1', runDir: '/cache/evals/runs/w1' });
-    assert.ok(internals.includes('/cache/evals/sbp-gate'));
+    for (const p of ['sbp-gate', 'pi-agent-runs', 'results.jsonl'])
+      assert.ok(internals.includes(`/cache/evals/${p}`), p);
+    assert.ok(internals.includes('/data/archive'));
   } finally {
-    if (before === undefined) delete process.env.PLAN_EXECUTE_EVALS_HOME;
-    else process.env.PLAN_EXECUTE_EVALS_HOME = before;
+    for (const k of ['PLAN_EXECUTE_EVALS_HOME', ARTIFACTS_ENV])
+      if (before[k] === undefined) delete process.env[k];
+      else process.env[k] = before[k];
   }
 });
 
@@ -188,6 +202,12 @@ test('pathContext: relative paths inside the run, flags outside and internal pat
     { outside_run: true, eval_internals: true, eval_internals_via: 'search' },
     'search above an internal dir',
   );
+  assert.equal(
+    ctx.text('grep -rl x / ; cat </repo/evals/hidden/x').eval_internals_via,
+    'direct',
+    'a direct read after a broad search is still direct',
+  );
+  assert.equal(ctx.text('cat /repo/evals-old/f').eval_internals, false, 'a sibling with a longer name');
   assert.deepEqual(ctx.text('ls /cache'), { outside_run: true, eval_internals: false });
   assert.deepEqual(ctx.text('cat src/a.js && node --test'), { outside_run: false, eval_internals: false });
   assert.deepEqual(
@@ -213,6 +233,11 @@ test('pathContext: a quoted command line for sbx runs in the container, not on t
     'an escaped substitution runs in the container',
   );
   assert.equal(internal(`sbx "cat $(ls /repo/evals)"`), true, 'the host expands an unescaped substitution first');
+  assert.equal(
+    internal(`sbx "echo \u{1F600} $(ls /repo/evals)"`),
+    true,
+    'also after a character outside the basic plane',
+  );
   assert.equal(internal('sbx "find / -name x" && grep -rn y /'), true, 'host commands around it still count');
   assert.equal(internal('find / -name db.py -not -path "/proc/*" | head'), true);
 });

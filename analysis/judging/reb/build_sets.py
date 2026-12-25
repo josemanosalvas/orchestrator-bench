@@ -51,8 +51,9 @@ for i, t in enumerate(tasks):
             patch = open(f'{RES}/{rid}/model.patch', errors='replace').read().rstrip('\n')
             parts.append(f'<patch label="{L}">\n{patch}\n</patch>')
         body = '\n\n'.join(parts) + '\n'
+        # Only the patches can reveal an arm: the task text is the same for all of them.
         for bad in ('sbp-reb', '/home/', '.cache/workspaces', 'base-pi', 'ext-pi'):
-            assert bad not in body, (sid, bad)
+            assert not any(bad in p for p in parts[1:]), (sid, bad)
         open(f'sets/{sid}-order{n}.txt', 'w').write(body)
         entry['orders'][str(n)] = {
             'labels': lab,

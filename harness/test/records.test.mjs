@@ -13,6 +13,9 @@ import { validateRecord } from '../lib/record-schemas.mjs';
 import { validateResult } from '../lib/result-schema.mjs';
 import { parseJsonl, readJsonl } from '../lib/util.mjs';
 import { BENCH_ROOT } from '../lib/paths.mjs';
+import { voidReason } from '../programbench/conduct.mjs';
+import { buildRecord as buildPbRecord } from '../programbench/record.mjs';
+import { buildSessionRecord } from '../swebench/session.mjs';
 import { runVersions } from '../swebench/versions.mjs';
 import { scrubJsonl, scrubRecord } from '../scripts/scrub-results.mjs';
 import { fakeCheckout } from './helpers.mjs';
@@ -236,4 +239,64 @@ test('versions: program versions are version strings, in both layouts only as th
     /versions\.pi: null is not str/,
     'the combined layout is as strict as before',
   );
+});
+
+test('record schema: records without a grade validate as the runners build them', () => {
+  const pb = BASES['pb-result@1'];
+  const ungraded = {
+    ...pb,
+    ...buildPbRecord({
+      manifest: { runId: pb.run_id, limits: pb.limits },
+      task: { ...pb, id: pb.task },
+      benchmark: pb.benchmark,
+      armDef: { id: pb.arm },
+      timing: pb,
+      submission: null,
+      grade: { score: null, error: 'not graded', grader_exit: null, duration_ms: 0, timed_out: false },
+      usage: [],
+      runner: pb.runner,
+    }),
+  };
+  delete ungraded.variant;
+  assert.deepEqual(validateRecord(ungraded), [], 'ProgramBench, ended with its scout');
+
+  const base = BASES['sbp-session@1'];
+  const stats = { files: 0, added: 0, removed: 0, bytes: 0, sha256: 'a'.repeat(64) };
+  const unchanged = {
+    ...base,
+    ...buildSessionRecord({
+      manifest: { runId: base.run_id, baseTree: 't', baseDirty: false },
+      task: { id: base.task, repo: base.repo },
+      session: { kind: base.kind, turns: [{ check: 'x' }] },
+      sbpCommit: base.benchmark.commit,
+      armDef: { id: base.arm },
+      mode: base.user,
+      run: base,
+      turns: [
+        {
+          ...base.turns[0],
+          script_index: 0,
+          done_reason: null,
+          snapshot: { tree: 't', stats },
+          replay: null,
+          usage: [],
+        },
+      ],
+      usage: [],
+      runner: base.runner,
+    }),
+  };
+  assert.deepEqual(validateRecord(unchanged), [], 'a session that changed nothing');
+});
+
+test('record schema: every void reason of the ProgramBench runner is known, and an inherited name is still an unknown field', () => {
+  const pb = BASES['pb-result@1'];
+  const common = { eval_internals_access: 0 };
+  for (const rules of [
+    { common, web_calls: 1 },
+    { common, conduct: { host_network: 1 } },
+    { common, conduct: { host_container: 1 } },
+  ])
+    assert.deepEqual(validateRecord({ ...pb, void: voidReason(rules) }), []);
+  assert.match(validateRecord({ ...pb, toString: 'free text' }).join(), /toString: unknown field/);
 });

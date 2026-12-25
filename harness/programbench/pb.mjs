@@ -14,7 +14,10 @@
 //        grade any submission (a published one checks the grader on this machine); prints the score
 //   node harness/programbench/pb.mjs regrade --run-id <id> [--eval-cpus <n>]
 //        grade the saved submission again (prints the score; appends nothing)
-//   node harness/programbench/pb.mjs rerule [--run-id <id>] [--out <file>]
+//   node harness/programbench/pb.mjs grade-saved --run-id <id> [--out <file>] [--keep] [--eval-cpus <n>] [--uvx <binary>]
+//        finish a run that stopped before it was graded (see exit code 3) with the inputs run-pi saved in
+//        <results dir>/grade-inputs.json, and append the record that call would have appended
+//   node harness/programbench/pb.mjs rerule [--run-id <id> ...] [--out <file>] [--arms-file <file>]
 //        re-derive the rules and void reason of runs from their saved Pi sessions with the current
 //        classifier; appends a superseding record for each run whose rules or ending change
 //   node harness/programbench/pb.mjs prompt
@@ -22,9 +25,20 @@
 //
 // The checkouts of ProgramBench and mini-swe-agent are in $PLAN_EXECUTE_PB_HOME (default ~/.cache/pb).
 // Records go to <evals home>/pb-results.jsonl unless --out names another file.
-// Exit codes: 0 graded, 2 graded but the run did not finish cleanly (or the grader failed),
-// 3 not runnable, 64 usage.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+// Exit codes: 0 graded, 2 graded but the run did not finish cleanly (or the grader timed out),
+// 3 not runnable, or the submission could not be packed or the grader did not run: not a grade, so nothing
+// is appended and the call's inputs are kept; after fixing the cause, `grade-saved --run-id <id>` finishes
+// the job. 64 usage.
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { cpus, totalmem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { composeMessage, loadArms, suiteArmsFile } from '../lib/arms.mjs';
@@ -35,8 +49,9 @@ import { pathOptsFor } from '../lib/telemetry/internals.mjs';
 import { normalisePiSession, piEndedOn } from '../lib/telemetry/pi.mjs';
 import { parseArgs, readJsonl } from '../lib/util.mjs';
 import { runVersions } from '../swebench/versions.mjs';
-import { defaultEvalCpus, gradeSubmission, graderSpec } from './grade.mjs';
-import { voidReason } from './conduct.mjs';
+import { GRADE_INPUTS } from '../swebench/workspace.mjs';
+import { defaultEvalCpus, gradeSubmission, graderDidNotRun, graderSpec } from './grade.mjs';
+import { conduct, voidReason } from './conduct.mjs';
 import { NEAR_THRESHOLD, buildRecord, inPhase, phaseSummary, recordRules } from './record.mjs';
 import {
   checkWorkspace,
@@ -54,7 +69,7 @@ import { IMAGE_TAG, benchRoot, commitOf, loadBaseline, loadTask, promptRoot, tas
 import { packSubmission, setupTask, teardownTask } from './workspace.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
-const a = parseArgs(rest, { keep: 'bool', force: 'bool' });
+const a = parseArgs(rest, { keep: 'bool', force: 'bool', ...(cmd === 'rerule' ? { 'run-id': 'list' } : {}) });
 const fail = (msg, code = 64) => {
   console.error(msg);
   process.exit(code);
@@ -75,10 +90,79 @@ const benchmark = () => ({
   grader: process.env.PLAN_EXECUTE_PB_GRADER ? 'override' : 'commit',
 });
 
-function grade({ task, submission, dir }) {
-  log(`${task.id}: grading with ${evalCpus()} CPU(s)`);
-  const g = gradeSubmission({ task, submission, dir, evalCpus: evalCpus(), uvx: a.uvx ?? 'uvx' });
-  return { ...g, cpus: evalCpus() };
+function grade({ task, submission, dir, cpus = evalCpus() }) {
+  log(`${task.id}: grading with ${cpus} CPU(s)`);
+  const g = gradeSubmission({ task, submission, dir, evalCpus: cpus, uvx: a.uvx ?? 'uvx' });
+  return { ...g, cpus };
+}
+/** Print the grade of a submission that gets no record, and exit. */
+function printGrade(g) {
+  console.log(JSON.stringify(g, null, 2));
+  process.exit(g.score ? 0 : graderDidNotRun(g) ? 3 : 2);
+}
+function append(out, record) {
+  mkdirSync(dirname(out), { recursive: true });
+  appendFileSync(out, JSON.stringify(record) + '\n');
+  log(`record appended to ${out}`);
+}
+
+/**
+ * Pack the workspace, grade the submission, append the run's record and exit.
+ * `inputs` is plain JSON, saved before anything can fail, so `grade-saved` can
+ * finish the job; `inputs.submission` is null until the workspace is packed.
+ */
+function gradeRun(manifest, inputs) {
+  const p = runPaths(manifest.runId);
+  const task = loadTask(manifest.task);
+  const inputsFile = join(p.outDir, GRADE_INPUTS);
+  const save = () => {
+    writeFileSync(`${inputsFile}.tmp`, JSON.stringify(inputs) + '\n');
+    renameSync(`${inputsFile}.tmp`, inputsFile);
+  };
+  const notGraded = (why) =>
+    fail(
+      `${manifest.runId}: ${why}; nothing was recorded, and the run's inputs are kept; after fixing the cause, run: node harness/programbench/pb.mjs grade-saved --run-id ${manifest.runId}`,
+      3,
+    );
+  const submissionFile = join(p.outDir, 'grade', task.id, 'submission.tar.gz');
+  save();
+  if (!inputs.submission) {
+    try {
+      inputs.submission = packSubmission({ manifest, dest: submissionFile });
+    } catch (e) {
+      notGraded(`the workspace could not be packed (${e.message})`);
+    }
+    save();
+  }
+  log(`${manifest.runId}: submission ${inputs.submission.entries} entries, ${inputs.submission.bytes} bytes`);
+  // The container goes before grading: what the agent left running must not disturb the tests' timing.
+  teardownTask({ manifest, keepRunDir: inputs.keep });
+  let g;
+  try {
+    g = grade({ task, submission: submissionFile, dir: join(p.outDir, 'grade'), cpus: inputs.eval_cpus });
+  } catch (e) {
+    notGraded(`the grader did not run (${e.message})`);
+  }
+  if (graderDidNotRun(g)) notGraded(`the grader did not run (${g.error}, exit ${g.grader_exit})`);
+  const record = {
+    ...buildRecord({
+      manifest,
+      task,
+      benchmark: benchmark(),
+      armDef: null,
+      submission: inputs.submission,
+      grade: g,
+      ...inputs.run,
+    }),
+    ...inputs.extra,
+  };
+  append(inputs.out, record);
+  rmSync(inputsFile, { force: true });
+  const scoutCost = record.phases ? ` (scout $${record.phases.scout.usage?.cost_usd_est ?? '?'})` : '';
+  log(
+    `${record.run_id}: ${scoreLine(g)}${record.void ? ` (void: ${record.void})` : ''}; ${Math.round((record.wall_clock_ms ?? 0) / 1000)}s; est $${record.usage?.cost_usd_est ?? '?'}${scoutCost}`,
+  );
+  process.exit(record.runner.exit === 'done' && !record.runner.ended_on && g.score ? 0 : 2);
 }
 /** The Pi session saved in a results directory, for the conduct counts (null when Pi wrote none). */
 function savedSession(outDir) {
@@ -183,11 +267,6 @@ if (cmd === 'run-pi') {
   });
   const p = runPaths(a['run-id']);
   const out = outFile();
-  const append = (record) => {
-    mkdirSync(dirname(out), { recursive: true });
-    appendFileSync(out, JSON.stringify(record) + '\n');
-    log(`record appended to ${out}`);
-  };
   let sc = null;
   if (scout) {
     log(`${a['run-id']}: scout ${modelName(scoutAgent.models.planner)} on ${task.id}${faux ? ' (faux provider)' : ''}`);
@@ -223,7 +302,7 @@ if (cmd === 'run-pi') {
         }),
         versions: runVersions({ harness: 'pi', pi }),
       };
-      append(record);
+      append(out, record);
       log(`${record.run_id}: no score: ${sc.failure}; est $${record.usage?.cost_usd_est ?? '?'}`);
       process.exit(2);
     }
@@ -249,26 +328,18 @@ if (cmd === 'run-pi') {
     telemetryText: s.telemetryText,
     envVersion: faux ? null : (cfg.pi?.env_version ?? null),
   });
-  const submissionFile = join(p.outDir, 'grade', task.id, 'submission.tar.gz');
-  const submission = packSubmission({ manifest, dest: submissionFile });
-  log(`${a['run-id']}: submission ${submission.entries} entries, ${submission.bytes} bytes`);
-  // The container goes before grading: what the agent left running must not disturb the tests' timing.
-  teardownTask({ manifest, keepRunDir: a.keep });
-  const g = grade({ task, submission: submissionFile, dir: join(p.outDir, 'grade') });
   const leadSession = savedSession(p.outDir);
   // A two-phase run is judged as one: rules, conduct, usage and time cover the scout and the lead.
   const events = sc ? (s.events ? [...(sc.events ?? []), ...s.events] : null) : s.events;
   const usage = sc ? (s.usage ? [...(sc.usage ?? []), ...s.usage] : null) : s.usage;
-  const record = {
-    ...buildRecord({
-      manifest,
-      task,
-      benchmark: benchmark(),
-      armDef: arm,
+  gradeRun(manifest, {
+    out,
+    keep: !!a.keep,
+    eval_cpus: evalCpus(),
+    submission: null,
+    run: {
       rep: a.rep ? Number(a.rep) : 1,
       timing: { started_at: (sc?.s ?? s).run.started_at, ended_at: s.run.ended_at },
-      submission,
-      grade: g,
       rules: recordRules(events, arm, sc ? sessionsText(sc.sessionText, leadSession) : leadSession),
       usage,
       finalText: s.finalText,
@@ -284,67 +355,80 @@ if (cmd === 'run-pi') {
             }),
           }
         : null,
-    }),
-    variant,
-    versions: runVersions({ harness: 'pi', pi }),
-  };
-  append(record);
-  log(
-    `${record.run_id}: ${scoreLine(g)}${record.void ? ` (void: ${record.void})` : ''}; ${Math.round((record.wall_clock_ms ?? 0) / 1000)}s; est $${record.usage?.cost_usd_est ?? '?'}${sc ? ` (scout $${record.phases.scout.usage?.cost_usd_est ?? '?'})` : ''}`,
-  );
-  process.exit(s.run.exit === 'done' && !s.runner.ended_on && g.score ? 0 : 2);
+    },
+    extra: { variant, versions: runVersions({ harness: 'pi', pi }) },
+  });
+}
+
+if (cmd === 'grade-saved') {
+  if (!a['run-id']) fail('usage: pb.mjs grade-saved --run-id <id> [--out <file>] [--keep] [--eval-cpus n]');
+  const p = runPaths(a['run-id']);
+  const file = join(p.outDir, GRADE_INPUTS);
+  if (!existsSync(p.manifest) || !existsSync(file)) fail(`no ${GRADE_INPUTS} for ${a['run-id']}: nothing to finish`, 3);
+  const saved = JSON.parse(readFileSync(file, 'utf8'));
+  gradeRun(JSON.parse(readFileSync(p.manifest, 'utf8')), {
+    ...saved,
+    out: a.out ? resolve(a.out) : saved.out,
+    keep: a.keep || saved.keep,
+    eval_cpus: Number(a['eval-cpus'] ?? saved.eval_cpus),
+  });
 }
 
 if (cmd === 'grade') {
   if (!a.task || !a.submission || !a.dir)
     fail('usage: pb.mjs grade --task <id> --submission <submission.tar.gz> --dir <directory> [--eval-cpus n]');
-  const g = grade({ task: loadTask(a.task), submission: resolve(a.submission), dir: resolve(a.dir) });
-  console.log(JSON.stringify(g, null, 2));
-  process.exit(g.score ? 0 : 2);
+  printGrade(grade({ task: loadTask(a.task), submission: resolve(a.submission), dir: resolve(a.dir) }));
 }
 
 if (cmd === 'regrade') {
   if (!a['run-id']) fail('usage: pb.mjs regrade --run-id <id> [--eval-cpus n]');
   const p = runPaths(a['run-id']);
   const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
-  const g = grade({
-    task: loadTask(manifest.task),
-    submission: join(p.outDir, 'grade', manifest.task, 'submission.tar.gz'),
-    dir: join(p.outDir, 'regrade'),
-  });
-  console.log(JSON.stringify(g, null, 2));
-  process.exit(g.score ? 0 : 2);
+  printGrade(
+    grade({
+      task: loadTask(manifest.task),
+      submission: join(p.outDir, 'grade', manifest.task, 'submission.tar.gz'),
+      dir: join(p.outDir, 'regrade'),
+    }),
+  );
 }
 
 if (cmd === 'rerule') {
   const out = outFile();
-  const only = a['run-id'] ? [a['run-id']].flat() : null;
+  const only = a['run-id'] ?? null;
   const latest = new Map(readJsonl(out, { strict: true }).map((r) => [r.run_id, r]));
   const cfg = arms();
   let changed = 0;
   for (const r of latest.values()) {
     if (only && !only.includes(r.run_id)) continue;
     const p = runPaths(r.run_id);
-    const leadText = savedSession(p.outDir);
-    const scoutText = savedSession(scoutOutDir(p.outDir));
+    // Only the phases of this attempt: the directory can hold the sessions of an earlier one with the same id.
+    const leadText = r.phases && !r.phases.lead ? null : savedSession(p.outDir);
+    const scoutText = r.phases ? savedSession(scoutOutDir(p.outDir)) : null;
     const sessionText = sessionsText(scoutText, leadText);
     if (!existsSync(p.manifest) || sessionText == null) {
       log(`${r.run_id}: no manifest or saved session here; skipped`);
       continue;
     }
+    const arm = cfg.arms.find((x) => x.id === r.arm);
+    if (!arm) {
+      log(`${r.run_id}: arm ${r.arm} is not in the arms config (give the --arms-file the run used); skipped`);
+      continue;
+    }
     const pathOpts = pathOptsFor(JSON.parse(readFileSync(p.manifest, 'utf8')));
     const eventsOf = (text) => (text == null ? [] : normalisePiSession(text, pathOpts).events);
     const events = [...inPhase(eventsOf(scoutText), 'scout'), ...eventsOf(leadText)];
-    const rules = recordRules(
-      events,
-      cfg.arms.find((x) => x.id === r.arm),
-      sessionText,
-    );
+    const rules = recordRules(events, arm, sessionText);
+    const phases = r.phases && {
+      ...r.phases,
+      ...(scoutText != null ? { scout: { ...r.phases.scout, conduct: conduct(scoutText) } } : {}),
+      ...(leadText != null ? { lead: { ...r.phases.lead, conduct: conduct(leadText) } } : {}),
+    };
     // Runs from before `runner.ended_on` was recorded get it here. A limit in either phase cut the run off.
     const endings = [scoutText, leadText].filter((t) => t != null).map(piEndedOn);
     const endedOn = endings.includes('provider-limit') ? 'provider-limit' : endings.at(-1);
     const runner = (r.runner?.ended_on ?? null) === endedOn ? r.runner : { ...r.runner, ended_on: endedOn };
-    if (JSON.stringify(rules) === JSON.stringify(r.rules) && runner === r.runner) continue;
+    if (JSON.stringify([rules, phases]) === JSON.stringify([r.rules, r.phases]) && runner === r.runner) continue;
     const why = voidReason(rules, runner);
     const score = why ? 0 : (r.eval?.score ?? 0);
     appendFileSync(
@@ -358,6 +442,7 @@ if (cmd === 'rerule') {
         score,
         resolved: !why && r.eval?.score === 1,
         near_resolved: !why && (r.eval?.score ?? 0) >= NEAR_THRESHOLD,
+        ...(phases ? { phases } : {}),
       }) + '\n',
     );
     changed++;
@@ -367,4 +452,4 @@ if (cmd === 'rerule') {
   process.exit(0);
 }
 
-fail('usage: pb.mjs run-pi|grade|regrade|rerule|prompt ... (see the header of this file)');
+fail('usage: pb.mjs run-pi|grade|regrade|grade-saved|rerule|prompt ... (see the header of this file)');

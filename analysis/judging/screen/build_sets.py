@@ -46,6 +46,9 @@ for i, (short, t) in enumerate(order):
         if d and d['resolved'] and not d.get('void') and d['task'] == t:
             runs[a] = d
     arms = [a for a in ARMS if a in runs]
+    if len(arms) < 2:
+        print(sid, short, 'skipped: fewer than two patches to compare')
+        continue
     rng = random.Random(f'{SEED}/{t}')
     o1 = arms[:]
     rng.shuffle(o1)

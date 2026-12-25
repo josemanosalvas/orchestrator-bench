@@ -195,8 +195,8 @@ export const promptHashes = (rows, role) =>
 
 /**
  * What makes two arms of one suite the same configuration, as a string: everything that defines what ran except the
- * arm's id, its prose (`note`, `setup`) and when, where and at which commit it ran. Arms with equal identities are
- * batches of one configuration, and the leaderboard pools them (analysis/lib/model.mjs).
+ * arm's id, its prose (`note`, `skill_note`, `setup`, `activation.note`) and when, where and at which commit it ran.
+ * Arms with equal identities are batches of one configuration, and the leaderboard pools them (analysis/lib/model.mjs).
  * Two batches of a pair can run prompts of one version whose wording changed between extension commits. Those pool too,
  * and the entry's `batches` flag says that the wording differs. A prompt of the arm's own is one of its settings, so it
  * keeps the arm apart.
@@ -207,6 +207,7 @@ export function configurationIdentity(c, { def, rows }) {
   const {
     id,
     note,
+    skill_note,
     setup,
     baseline,
     telemetry,
@@ -216,8 +217,10 @@ export function configurationIdentity(c, { def, rows }) {
     executorThinking,
     scout,
     prompt_version,
-    ...settings
+    activation,
+    ...rest
   } = def;
+  const settings = { ...rest, ...(activation ? { activation: { ...activation, note: undefined } } : {}) };
   return JSON.stringify({
     // Screen trials stand on their own, even where an earlier subset ran the same model.
     screen: c.screen ?? false,

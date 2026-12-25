@@ -3,11 +3,9 @@
 // scripted user, a snapshot of the work tree after every turn, and the record.
 // No message text, command text or absolute path goes into a record.
 import { existsSync, readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-import { sh } from '../lib/util.mjs';
 import { ms, recordRules, usageSummary, voidReason } from './record.mjs';
-import { coreDumpCount, writeFinalTree } from './workspace.mjs';
+import { coreDumpCount, diffTrees, writeFinalTree } from './workspace.mjs';
 
 export const SESSION_RESULT_SCHEMA = 'plan-execute-evals/sbp-session@1';
 
@@ -76,43 +74,14 @@ export function nextUserMessage({ session, mode, turns, baseTree }) {
 /**
  * The work tree as a git tree (workspace.mjs writeFinalTree: files HEAD tracks, even
  * ignored ones, and untracked files that are not ignored; no core dumps) and its patch against
- * the base tree, through an index file of its own: the model's index and HEAD
+ * the base tree (a Buffer), through an index file of its own: the model's index and HEAD
  * are not touched.
  */
 export function snapshotTree(manifest, name) {
-  const git = (args) => {
-    const r = sh('git', ['-C', manifest.runDir, ...args]);
-    if (r.code !== 0) throw new Error(`git ${args.slice(0, 2).join(' ')} failed in the run dir: ${r.stderr.trim()}`);
-    return r.stdout;
-  };
-  const { tree, coreDumps } = writeFinalTree(
-    manifest.runDir,
-    join(manifest.toolDir, `${name}.index`),
-    manifest.baseTree,
-  );
-  const patch = git(['diff', '--binary', '--no-color', '--no-ext-diff', manifest.baseTree, tree]);
-  const stat = git(['diff', '--numstat', manifest.baseTree, tree]).trim();
-  let added = 0,
-    removed = 0,
-    files = 0;
-  for (const line of stat ? stat.split('\n') : []) {
-    const [a, d] = line.split('\t');
-    added += Number(a) || 0;
-    removed += Number(d) || 0;
-    files += 1;
-  }
-  return {
-    tree,
-    patch,
-    stats: {
-      files,
-      added,
-      removed,
-      bytes: Buffer.byteLength(patch),
-      sha256: createHash('sha256').update(patch).digest('hex'),
-      ...coreDumpCount(coreDumps),
-    },
-  };
+  const { runDir, toolDir, baseTree } = manifest;
+  const { tree, coreDumps } = writeFinalTree(runDir, join(toolDir, `${name}.index`), baseTree);
+  const { patch, stats } = diffTrees(runDir, baseTree, tree);
+  return { tree, patch, stats: { ...stats, files: stats.files.length, ...coreDumpCount(coreDumps) } };
 }
 
 /** The verifier's checks.json of a replay (`{ existing, <check>: bool, <probe>: 'A'|'B'|'other' }`), or null. */
