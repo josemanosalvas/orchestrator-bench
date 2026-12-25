@@ -7,9 +7,9 @@
 import { chmodSync, existsSync, mkdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { BENCH_ROOT, runPaths } from '../lib/paths.mjs';
+import { runPaths } from '../lib/paths.mjs';
 import { sh, sha256File } from '../lib/util.mjs';
-import { docker } from '../swebench/workspace.mjs';
+import { GRADE_INPUTS, docker, takeBack } from '../swebench/workspace.mjs';
 import { COMMAND_TIMEOUT_SEC, pbHome } from './tasks.mjs';
 
 export const MANIFEST_SOURCE = 'programbench';
@@ -70,10 +70,16 @@ export function benchmarkInternals(env = process.env) {
  */
 export function setupTask({ task, runId, arm = null, cpus, memoryMb, force = false, env = process.env }) {
   const p = runPaths(runId, env);
-  if (existsSync(p.runDir) || existsSync(p.toolDir)) {
-    if (!force) throw new Error(`run ${runId} already exists at ${p.runDir} (use --force to recreate)`);
+  const inputs = join(p.outDir, GRADE_INPUTS);
+  if (existsSync(p.runDir) || existsSync(p.toolDir) || existsSync(inputs)) {
+    if (!force)
+      throw new Error(
+        `run ${runId} already exists${existsSync(inputs) ? ' and is not graded yet (use grade-saved to finish it)' : ` at ${p.runDir}`} (use --force to recreate)`,
+      );
     teardownTask({ manifest: { runKey: p.key, runDir: p.runDir, toolDir: p.toolDir } });
   }
+  // An earlier attempt's inputs do not belong to the new workspace.
+  rmSync(inputs, { force: true });
   if (docker(['image', 'inspect', task.image], { allowFail: true }).code !== 0) docker(['pull', '-q', task.image]);
   // An opaque local tag: nothing the agent can list names the benchmark or the task.
   docker(['tag', task.image, localImage(p.key)]);
@@ -87,10 +93,11 @@ export function setupTask({ task, runId, arm = null, cpus, memoryMb, force = fal
     '/bin/sh',
     localImage(p.key),
     '-c',
-    `id -u ${AGENT_USER}; test -d ${WORKDIR} && echo workspace`,
+    `id -u ${AGENT_USER} || echo none; if test -d ${WORKDIR}; then echo workspace; fi`,
   ]);
   const [uid, hasWorkspace] = probe.stdout.trim().split('\n');
   if (hasWorkspace !== 'workspace') throw new Error(`task ${task.id}: the image has no ${WORKDIR}`);
+  if (uid === 'none') throw new Error(`task ${task.id}: the image has no user ${AGENT_USER}`);
   if (Number(uid) !== process.getuid())
     throw new Error(
       `task ${task.id}: the image's ${AGENT_USER} user has uid ${uid}, this user ${process.getuid()}; the mounted workspace would not be writable`,
@@ -175,7 +182,6 @@ export function setupTask({ task, runId, arm = null, cpus, memoryMb, force = fal
     launchers: [sbx],
     createdAt: new Date().toISOString(),
   };
-  if (manifest.runDir.startsWith(BENCH_ROOT)) throw new Error('run dir overlaps the benchmark repository');
   mkdirSync(dirname(p.manifest), { recursive: true });
   writeFileSync(p.manifest, JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
@@ -205,28 +211,9 @@ export function packSubmission({ manifest, dest }) {
 /** Stop the container, drop the local tag, and remove the run and tool dirs (the submission and results stay). */
 export function teardownTask({ manifest, keepRunDir = false }) {
   docker(['rm', '-f', containerName(manifest.runKey)], { allowFail: true });
+  // Also for a kept run directory: a later teardown has no image tag to do it with.
+  if (existsSync(manifest.runDir)) takeBack(manifest.runDir, localImage(manifest.runKey));
   if (!keepRunDir) {
-    // Root's files in the run directory go back to this user, so it can be removed.
-    if (existsSync(manifest.runDir)) {
-      docker(
-        [
-          'run',
-          '--rm',
-          '--network',
-          'none',
-          '--user',
-          '0',
-          '-v',
-          `${manifest.runDir}:/out`,
-          '--entrypoint',
-          '/bin/sh',
-          localImage(manifest.runKey),
-          '-c',
-          `chown -R ${process.getuid()}:${process.getgid()} /out`,
-        ],
-        { allowFail: true },
-      );
-    }
     rmSync(manifest.runDir, { recursive: true, force: true });
     rmSync(manifest.toolDir, { recursive: true, force: true });
   }
