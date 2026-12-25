@@ -10,6 +10,7 @@ Pi + plan-execute extension (loop on) · [`astra63-sol`](../../../harness/sweben
 - Resolved: 9 of 12 runs, 75.0% [46.8, 91.1] (95% interval).
 - Mean cost per run: $0.694.
 - Time per run: median 192.2 s, mean 243.3 s.
+- Ranked by judges: 9 sets (swe-rebench-settings).
 - Leaderboard: not ranked: it ran 12/44 tasks (task set A). Estimated on all 44: ≈59.1% [43.7, 73.3], about place 15 of the 25 ranked.
 - Void runs left out: 1.
 - Infrastructure failures not retried under the same ID: 12.
@@ -17,7 +18,7 @@ Pi + plan-execute extension (loop on) · [`astra63-sol`](../../../harness/sweben
 
 ## Limitations
 
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 - Ran 12/44 tasks: the rate on all 44 is estimated from the 25 ranked rows.
 
 ## Single-model comparisons
@@ -32,7 +33,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 75.0% | 75.0% | +0.0 pts [-24.2, 24.2] |
 | Mean cost per task | $0.694 | $0.951 | −$0.257 [-0.477, -0.097] |
 
-No shared judged sets.
+Judges prefer the pair in 61.1% [35.2, 83.3] of judgements (9 sets, swe-rebench-settings).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - baseline from the pair's planned run (swe-rebench-astra-pilot); also matching, not used: 20261224_pi_gpt-6.3-astra-high_screen

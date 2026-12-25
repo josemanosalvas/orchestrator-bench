@@ -131,10 +131,11 @@ selection:
 assets:
   records: records/swe-rebench/results.jsonl
   run_ids: "results/results.json (completed_ids)"
-  judging: []
+  judging:
+    - records/judging/swe-rebench-settings.jsonl
   trajectories: "none published"
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:
   - "tasks have different numbers of counted runs (5 to 6), so the run-level rate weights some tasks more than others; the task-averaged rate is 65.3%"
   - "pools 2 batches on different extension commits: 218 of base-pi-fable-medium-r2 (machine C); 32 of base-pi-fable-medium (machine A)"
-  - "no judge scores"
+  - "judges ranked its patches and gave no scores"

@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { childThreads, openState, threadInfo } from './telemetry/t3-state.mjs';
+import { childThreads, json, openState, threadInfo } from './telemetry/t3-state.mjs';
 
 const TERMINAL = new Set(['completed', 'failed', 'interrupted', 'cancelled', 'rolled_back']);
 
@@ -52,7 +52,7 @@ function runsOf(db, threadId) {
     .all(threadId);
 }
 
-/** Last non-streaming assistant message of a thread (the text the user saw last). */
+/** Last non-streaming assistant message of a thread (the text the user saw last), null when there is none. */
 export function lastAssistantText(db, threadId) {
   const row = db
     .prepare(
@@ -62,11 +62,9 @@ export function lastAssistantText(db, threadId) {
     )
     .get(threadId);
   if (!row) return null;
-  try {
-    return JSON.parse(row.payload_json).text ?? null;
-  } catch {
-    return null;
-  }
+  const text = json(row.payload_json)?.text;
+  if (typeof text !== 'string') throw new Error(`cannot read the text of the last message of T3 thread ${threadId}`);
+  return text;
 }
 
 /**

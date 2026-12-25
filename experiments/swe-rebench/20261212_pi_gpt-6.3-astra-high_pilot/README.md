@@ -8,6 +8,7 @@ Pi, plan-execute extension loaded with its loop off · [`astra63-solo`](../../..
 - Resolved: 9 of 12 runs, 75.0% [46.8, 91.1] (95% interval).
 - Mean cost per run: $0.951.
 - Time per run: median 265.1 s, mean 361.3 s.
+- Ranked by judges: 9 sets (swe-rebench-settings).
 - Leaderboard: not ranked: it ran 12/44 tasks (task set A). Estimated on all 44: ≈59.1% [43.5, 73.3], about place 15 of the 25 ranked.
 - Void runs left out: 1.
 - Infrastructure failures not retried under the same ID: 8.
@@ -15,7 +16,7 @@ Pi, plan-execute extension loaded with its loop off · [`astra63-solo`](../../..
 
 ## Limitations
 
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 - Ran 12/44 tasks: the rate on all 44 is estimated from the 25 ranked rows.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

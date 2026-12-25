@@ -287,7 +287,14 @@
       "median": 192.2,
       "mean": 243.3
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-settings",
+        "file": "records/judging/swe-rebench-settings.jsonl",
+        "sets": 9
+      }
+    ]
   },
   "flags": [
     {
@@ -300,7 +307,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     },
     {
       "code": "estimated",
@@ -345,7 +352,26 @@
         "excludes_zero": true,
         "tasks": 12
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-settings",
+          "sets": 9,
+          "tasks": 9,
+          "preference": {
+            "pair": 0.6111,
+            "ci95": [
+              0.3519,
+              0.8333
+            ],
+            "excludes_half": false
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "baseline from the pair's planned run (swe-rebench-astra-pilot); also matching, not used: 20261224_pi_gpt-6.3-astra-high_screen"

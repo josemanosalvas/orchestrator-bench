@@ -63,7 +63,7 @@ Mean cost per run averages `usage.cost_usd_est` at [list prices](../harness/conf
 
 Pairs and single models are compared by [rank](lib/judged.mjs), because a rank carries no scale that can differ between judges. For each shared set, take the share of valid judgements, over judges and orders, that rank the pair's patch above the baseline's. Average the sets of each task, then the tasks: the long panel judged a task once per trial, and those sets are not independent. 50% is no preference. Compare only within one [panel or round](judging/README.md).
 
-The [records](../records/README.md#judging) and [leaderboard.json](../experiments/leaderboard.json) also hold 0 to 10 scores: the median `overall` score of each patch across judges and orders, averaged over sets. Each entry lists all judging units. The leaderboard shows the unit with the most sets. Ties favour HARD-51, the thinking screen, HARD-51 without reference, SWE-rebench, then long rounds r1 through r4, in that order.
+The [records](../records/README.md#judging) and [leaderboard.json](../experiments/leaderboard.json) also hold 0 to 10 scores: the median `overall` score of each patch across judges and orders, averaged over sets. Each entry lists all judging units. A panel that only ranked has no scores there. The leaderboard shows the unit with the most sets. Ties favour HARD-51, the thinking screen, HARD-51 without reference, SWE-rebench, then long rounds r1 through r4, in that order.
 
 ### Pair versus single
 

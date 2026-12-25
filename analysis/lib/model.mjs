@@ -11,7 +11,7 @@ import {
   loadDefinitions,
   promptHashes,
 } from './configurations.mjs';
-import { judgedSummary, loadJudging, perTask, preferencesFor, primaryUnit, scoresFor } from './judged.mjs';
+import { judgedSummary, loadJudging, perTask, preferencesFor, primaryUnit, rankedOnly, scoresFor } from './judged.mjs';
 import {
   EXCLUDED,
   REBENCH_HARD17,
@@ -272,6 +272,7 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
   // Judges saw the last row of each run id; a run id whose counted row is an earlier attempt has no judgement of its own.
   const judgedIds = new Set([...runIds].filter((id) => sel.judgeable.has(id)));
   const judged = judgedSummary(ctx.judging, judgedIds);
+  const ranked = rankedOnly(ctx.judging, judgedIds);
   const primary = judged ? judged.units.find((u) => u.unit === judged.primary) : null;
   const allRows = all.filter(has);
   const voidRows = voided.filter(has);
@@ -327,7 +328,9 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
       short: 'price assumed',
       text: `price assumed for ${assumedRuns.length} of ${rows.length} runs (${aliases.join('; ')})${basisMissing.length ? `; not counted in the cost: ${basisMissing.join(', ')}` : ''}`,
     });
-  if (!judged) flags.push({ code: 'judged', short: 'not judged', text: 'no judge scores' });
+  if (!judged && ranked.length)
+    flags.push({ code: 'judged', short: 'ranked, not scored', text: 'judges ranked its patches and gave no scores' });
+  else if (!judged) flags.push({ code: 'judged', short: 'not judged', text: 'no judge scores' });
   else if (primary.sets < FEW_JUDGED_SETS)
     flags.push({
       code: 'judged',
@@ -378,6 +381,7 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
           units: judged.units,
         }
       : null,
+    ...(ranked.length ? { ranked } : {}),
   };
   return {
     suite: suite.id,
@@ -628,29 +632,30 @@ function compare(suite, entries, owner, pair, role, judging) {
   const sb = scoresFor(judging, b.judgedIds);
   const prefs = preferencesFor(judging, pair.judgedIds, b.judgedIds);
   const units = [];
-  for (const [unit, ma] of sa) {
-    const mb = sb.get(unit);
-    if (!mb) continue;
-    const sets = [...ma.keys()].filter((s) => mb.has(s)).sort();
-    if (!sets.length) continue;
+  for (const [unit, shares] of prefs) {
+    const sets = [...shares.keys()].sort();
+    // Null where the judges only ranked.
+    const [ma, mb] = [sa.get(unit), sb.get(unit)];
     const byTask = (m) => perTask(new Map(sets.map((s) => [s, m.get(s)])), judging.get(unit).tasks);
-    const ta = byTask(ma);
-    const tb = byTask(mb);
-    const d = pairedDiff(
-      [...ta].map(([t, a]) => ({ a, b: tb.get(t) })),
-      `${id}/judged/${unit}`,
-    );
-    const p = preference([...byTask(prefs.get(unit)).values()], `${id}/preference/${unit}`);
+    const tb = mb && byTask(mb);
+    const d =
+      ma &&
+      pairedDiff(
+        [...byTask(ma)].map(([t, a]) => ({ a, b: tb.get(t) })),
+        `${id}/judged/${unit}`,
+      );
+    const byTaskShare = byTask(shares);
+    const p = preference([...byTaskShare.values()], `${id}/preference/${unit}`);
     units.push({
       unit,
       sets: sets.length,
-      tasks: d.n,
+      tasks: byTaskShare.size,
       preference: { pair: p.share, ci95: p.ci, excludes_half: p.excludes_half },
-      pair: d.a,
-      baseline: d.b,
-      diff: d.diff,
-      ci95: d.ci ?? null,
-      excludes_zero: d.excludes_zero,
+      pair: d?.a ?? null,
+      baseline: d?.b ?? null,
+      diff: d?.diff ?? null,
+      ci95: d?.ci ?? null,
+      excludes_zero: d?.excludes_zero ?? null,
     });
   }
   const primary = primaryUnit(new Map(units.map((u) => [u.unit, u.sets])));

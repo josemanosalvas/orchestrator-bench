@@ -11,12 +11,13 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-medium-sonnet-high`](../
 - Task average: 20.6% [2.9, 41.2].
 - Mean cost per run: $0.619.
 - Time per run: median 111.8 s, mean 190.4 s.
+- Ranked by judges: 3 sets (swe-rebench-settings).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations
 
 - 34 of 53 counted runs ran from a harness checkout with uncommitted changes.
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 
 ## Single-model comparisons
@@ -31,7 +32,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 20.6% | 13.7% | +6.9 pts [-2.0, 16.7] |
 | Mean cost per task | $0.603 | $0.498 | +$0.105 [-0.024, 0.207] |
 
-No shared judged sets.
+Judges prefer the pair in 88.9% [83.3, 100.0] of judgements (3 sets, swe-rebench-settings).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - harness checkout with uncommitted changes: pair 64% of runs, single 69%

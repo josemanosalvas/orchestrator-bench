@@ -1,10 +1,11 @@
-// The judging scripts, run against a stand-in for T3 and its database: no judge is started.
+// The judging scripts, run against stand-ins for the judges' command-line programs: no judge is started.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
+import { loadJudging, preferencesFor, rankedOnly, scoresFor } from '../lib/judged.mjs';
 import { inTempDir, put } from '../../harness/test/helpers.mjs';
 
 const JUDGING = join(BENCH_ROOT, 'analysis', 'judging');
@@ -17,50 +18,60 @@ const score = (overall) => ({
 });
 const reply = (scores) => JSON.stringify({ scores, ranking: ['A', 'B'] });
 
-// The set's text is the thread's id and its reply: what the judge did in that thread is in the database.
-const T3 = `#!/usr/bin/env python3
-import json, re, sys
-thread, reply = re.search(r'THREAD (\\w+) (.*)', sys.stdin.read()).groups()
-print(json.dumps({'threadId': thread, 'status': 'completed', 'reply': reply}))
-`;
-const DB = `
-import sqlite3
-c = sqlite3.connect('t3.sqlite')
-c.execute('create table orchestration_v2_projection_turn_items (turn_item_id, thread_id, type, status, payload_json)')
-c.execute('create table orchestration_v2_turn_item_positions (turn_item_id, thread_id, ordinal)')
-c.execute('create table orchestration_v2_projection_provider_turns (thread_id, payload_json)')
-for n, (thread, kind) in enumerate([('notice', 'system_notice'), ('tool', 'command_execution')]):
-    c.execute('insert into orchestration_v2_projection_turn_items values (?, ?, ?, ?, ?)', (n, thread, kind, 'completed', '{"input": "ls"}'))
-    c.execute('insert into orchestration_v2_turn_item_positions values (?, ?, ?)', (n, thread, n))
-c.commit()
+// One stand-in for claude and codex. The set's text says what the judge does and replies, and the reply is discarded
+// (exit code 3) if the program was given an API key or started in a directory with files.
+const PROGRAM = `#!/usr/bin/env python3
+import json, os, re, sys
+does, reply = re.search(r'JUDGE (\\w+) (.*)', sys.stdin.read()).groups()
+if os.listdir('.') or 'ANTHROPIC_API_KEY' in os.environ or 'OPENAI_API_KEY' in os.environ: sys.exit(3)
+if does == 'fail': sys.exit('no allowance left')
+say = lambda **event: print(json.dumps(event))
+if os.path.basename(sys.argv[0]) == 'claude':
+    assert sys.argv[sys.argv.index('--tools') + 1] == '', sys.argv
+    say(type='system', subtype='init')
+    if does == 'tool': say(type='assistant', message={'content': [{'type': 'tool_use', 'name': 'Bash'}]})
+    say(type='assistant', message={'content': [{'type': 'text', 'text': reply}]})
+    usage = {'input_tokens': 2, 'cache_read_input_tokens': 10, 'cache_creation_input_tokens': 30, 'output_tokens': 5}
+    say(type='result', is_error=False, result=reply, usage={**usage, 'output_tokens_details': {'thinking_tokens': 4}})
+else:
+    assert '--ephemeral' in sys.argv and 'read-only' in sys.argv, sys.argv
+    say(type='item.completed', item={'type': 'reasoning', 'text': 'hm'})
+    if does == 'tool': say(type='item.completed', item={'type': 'command_execution', 'command': 'ls'})
+    say(type='item.completed', item={'type': 'agent_message', 'text': reply})
+    say(type='turn.completed', usage={'input_tokens': 42, 'cached_input_tokens': 10, 'output_tokens': 5, 'reasoning_output_tokens': 4})
 `;
 
-test('a notice does not discard a judge reply, a tool call and a malformed reply do, and one process judges at a time', () => {
+test('a tool call, a malformed reply and a failed run are not accepted, no API key reaches a judge, and one process judges at a time', () => {
   inTempDir((root) => {
     const good = reply({ A: score(8), B: score(6) });
     const sets = {
-      s1: `THREAD notice ${good}`,
-      s2: `THREAD tool ${good}`,
-      s3: `THREAD shape ${reply({ A: 7, B: 6 })}`,
+      s1: `JUDGE answer ${good}`,
+      s2: `JUDGE tool ${good}`,
+      s3: `JUDGE answer ${reply({ A: 7, B: 6 })}`,
+      s4: `JUDGE fail ${good}`,
     };
     const ids = Object.keys(sets);
     const labels = { A: { arm: 'base-pi' }, B: { arm: 'ext-pi' } };
     // Two earlier tries, so that each set gets one more.
     const attempts = [{ note: 'no JSON' }, { note: 'no JSON' }];
+    const judges = ['opus56', 'astra'];
     put(root, {
-      t3: T3,
+      'bin/claude': PROGRAM,
+      'bin/codex': PROGRAM,
       'key/sets-key.json': JSON.stringify({
         sets: Object.fromEntries(ids.map((s) => [s, { orders: { 1: { labels } } }])),
       }),
       'key/full.json': JSON.stringify(
-        Object.fromEntries(ids.map((s) => [s, { set: s, order: '1', judge: 'opus', attempts }])),
+        Object.fromEntries([
+          ...ids.flatMap((s) => judges.map((j) => [`${s}-${j}`, { set: s, order: '1', judge: j, attempts }])),
+          ['s1-neon', { set: 's1', order: '1', judge: 'neon' }],
+        ]),
       ),
       ...Object.fromEntries(ids.map((s) => [`sets/${s}-order1.txt`, `${sets[s]}\n`])),
     });
-    spawnSync('chmod', ['+x', join(root, 't3')]);
-    assert.equal(python(root, ['-c', DB]).status, 0);
-    const env = { T3_BIN: join(root, 't3'), T3_STATE_DB: join(root, 't3.sqlite') };
-    const run = [join(JUDGING, 'run_full.py'), 'reb', '--judges', 'opus'];
+    spawnSync('chmod', ['+x', join(root, 'bin', 'claude'), join(root, 'bin', 'codex')]);
+    const env = { PATH: `${join(root, 'bin')}:${process.env.PATH}`, ANTHROPIC_API_KEY: 'x', OPENAI_API_KEY: 'x' };
+    const run = [join(JUDGING, 'run_full.py'), 'reb'];
 
     const hold = `import subprocess, sys, paths; paths.only_process('key/full.json'); sys.exit(subprocess.run([sys.executable, *sys.argv[1:]]).returncode)`;
     const second = python(root, ['-c', hold, ...run], { ...env, PYTHONPATH: JUDGING });
@@ -69,12 +80,40 @@ test('a notice does not discard a judge reply, a tool call and a malformed reply
 
     const r = python(root, run, env);
     assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /neon skipped/);
     const state = JSON.parse(readFileSync(join(root, 'key', 'full.json'), 'utf8'));
-    const last = Object.fromEntries(ids.map((s) => [s, [Boolean(state[s].done), state[s].attempts[2]?.note]]));
-    assert.deepEqual(last.s1, [true, 'ok']);
-    assert.deepEqual(last.s2, [false, 'tool call: discarded']);
-    assert.equal(last.s3[0], false);
-    assert.match(last.s3[1], /^scores /);
+    assert.equal(state['s1-neon'].attempts, undefined);
+    for (const j of judges) {
+      const last = Object.fromEntries(ids.map((s) => [s, state[`${s}-${j}`]]));
+      assert.equal(last.s1.done, true, j);
+      const { note, usage, protocol } = last.s1.attempts[2];
+      assert.deepEqual([note, protocol], ['ok', 'cli'], j);
+      assert.deepEqual([usage.inputTokens, usage.cachedInputTokens, usage.reasoningTokens], [42, 10, 4], j);
+      assert.equal(last.s2.done, undefined, j);
+      assert.equal(last.s2.attempts[2].note, 'tool call: discarded', j);
+      assert.equal(last.s3.done, undefined, j);
+      assert.match(last.s3.attempts[2].note, /^scores /, j);
+      assert.equal(last.s4.done, undefined, j);
+      assert.match(last.s4.attempts[2].note, /^run failed/, j);
+      assert.match(last.s4.attempts[2].err, /no allowance left/, j);
+    }
+  });
+});
+
+test('a long round is judged and saved in the same way', () => {
+  inTempDir((root) => {
+    const labels = { A: { arm: 'base-pi' }, B: { arm: 'new-arm' } };
+    put(root, {
+      'bin/claude': PROGRAM,
+      'key/r9-key.json': JSON.stringify({ sets: { s1: { rep: 1, chars: 9, labels } } }),
+      'sets/s1.txt': `JUDGE answer ${reply({ A: score(8), B: score(6) })}\n`,
+    });
+    spawnSync('chmod', ['+x', join(root, 'bin', 'claude')]);
+    const env = { PATH: `${join(root, 'bin')}:${process.env.PATH}` };
+    const r = python(root, [join(JUDGING, 'long', 'run.py'), 'r9', '--judges', 'opus56'], env);
+    assert.equal(r.status, 0, r.stderr);
+    const state = JSON.parse(readFileSync(join(root, 'key', 'r9-run.json'), 'utf8'));
+    assert.equal(state['s1/opus56'].done, true, r.stdout);
   });
 });
 
@@ -95,5 +134,35 @@ test('the report of a long round shows an arm it has no printed name for', () =>
     const r = python(root, [join(JUDGING, 'long', 'report.py'), 'r9']);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /Opus alone \(high\) minus new-arm: \+2\.00/);
+  });
+});
+
+test('a panel that only ranked gives a preference and no scores', () => {
+  inTempDir((root) => {
+    const row = (set, order, ranks) => ({
+      council: 'ranks',
+      round: null,
+      set,
+      order,
+      judge: 'astra',
+      task: set,
+      valid: true,
+      rubric: { reference_fix_shown: false },
+      candidates: ranks.map((rank, i) => ({ run_id: `r${i + 1}`, rank, scores: null })),
+    });
+    const rows = [row('s1', '1', [1, 2]), row('s1', '2', [2, 1]), row('s2', '1', [1, 2])];
+    put(root, { 'records/judging/ranks.jsonl': rows.map((r) => `${JSON.stringify(r)}\n`).join('') });
+    const units = loadJudging(root);
+    const [a, b] = [new Set(['r1']), new Set(['r2'])];
+    assert.deepEqual(
+      [...preferencesFor(units, a, b).get('ranks')],
+      [
+        ['s1', 0.5],
+        ['s2', 1],
+      ],
+    );
+    assert.equal(scoresFor(units, a).size, 0);
+    assert.deepEqual(rankedOnly(units, a), [{ unit: 'ranks', file: 'records/judging/ranks.jsonl', sets: 2 }]);
+    assert.deepEqual(rankedOnly(units, new Set(['other'])), []);
   });
 });

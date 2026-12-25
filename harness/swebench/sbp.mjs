@@ -10,7 +10,7 @@
 //   Arms: config/arms.json plus swebench/arms.json (another file with --arms-file).
 //   node harness/swebench/sbp.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--force]
 //        workspace, container and sbx; prints the exact delegate_task arguments
-//   node harness/swebench/sbp.mjs collect-t3 --run-id <id> --thread <child thread id> [--rep <n>] [--out <file>] [--keep] [--force]
+//   node harness/swebench/sbp.mjs collect-t3 --run-id <id> --thread <child thread id> [--rep <n>] [--out <file>] [--arms-file <file>] [--keep] [--force]
 //   node harness/swebench/sbp.mjs install-sbx [--force]
 //        put sbx in ~/.local/bin, where T3's children find it (Pi runs get it on their own PATH)
 //   node harness/swebench/sbp.mjs regrade --run-id <id>
@@ -57,13 +57,14 @@ import { composeMessage, loadArms, suiteArmsFile } from '../lib/arms.mjs';
 import { evalsHome, runPaths } from '../lib/paths.mjs';
 import { NotRunnable, preparePiRun, runPiSession } from '../lib/pi-cell.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
+import { loadPrices } from '../lib/telemetry/cost.mjs';
 import { pathOptsFor } from '../lib/telemetry/internals.mjs';
 import { normalisePiSession, piEndedOn } from '../lib/telemetry/pi.mjs';
 import { delegateArgs } from '../lib/t3-cell.mjs';
-import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
+import { NotCollected, collectT3Cell } from '../lib/t3-collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
-import { parseArgs, readJsonl } from '../lib/util.mjs';
-import { buildRecord, recordRules, usageSummary, voidReason } from './record.mjs';
+import { readJsonl, scriptArgs } from '../lib/util.mjs';
+import { SBP_PRICES, buildRecord, recordRules, usageSummary, voidReason } from './record.mjs';
 import { graderDidNotRun, replayPatch, testSummary } from './replay.mjs';
 import { sbxOnPath, t3Path } from './session-t3.mjs';
 import { runVersions } from './versions.mjs';
@@ -71,10 +72,24 @@ import { PLAN_OBSERVE, loadSet, loadTask, sbpCommit, taskPrompt } from './tasks.
 import { GRADE_INPUTS, SBX_SCRIPT, collectPatch, releaseWorkTree, setupTask, teardownTask } from './workspace.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
-const BOOLS = { keep: 'bool', force: 'bool' };
-const a = parseArgs(rest, BOOLS);
+const OPTIONS = {
+  keep: 'bool',
+  force: 'bool',
+  set: 'value',
+  task: 'value',
+  arm: 'value',
+  'run-id': 'value',
+  rep: 'value',
+  faux: 'value',
+  timeout: 'value',
+  pi: 'value',
+  out: 'value',
+  'arms-file': 'value',
+  thread: 'value',
+};
+const a = scriptArgs(rest, OPTIONS);
 // Only `gate` takes several --task and only `rerule` several --run-id; elsewhere the last one would win silently.
-const repeats = parseArgs(rest, { ...BOOLS, task: 'list', 'run-id': 'list' });
+const repeats = scriptArgs(rest, { ...OPTIONS, task: 'list', 'run-id': 'list' });
 for (const [key, many] of [
   ['task', cmd === 'gate'],
   ['run-id', cmd === 'rerule'],
@@ -94,6 +109,13 @@ const outFile = () => resolve(a.out ?? join(home, 'sbp-results.jsonl'));
 
 /** The public arms plus the cross-family pairs of swebench/arms.json (or the file --arms-file / $PLAN_EXECUTE_EVALS_ARMS_FILE names). */
 const arms = () => loadArms(undefined, { armsFile: suiteArmsFile(a['arms-file'], import.meta.url) });
+
+/** The definition of a run's arm; exits when the arms config lacks it, since the record would lose its rules and versions. */
+function armOfRun(cfg, id, runId) {
+  const arm = cfg.arms.find((x) => x.id === id);
+  if (!arm) fail(`${runId}: arm ${id} is not in the arms config (give the --arms-file the run used)`, 3);
+  return arm;
+}
 
 const GRADE_INPUTS_SCHEMA = 'plan-execute-evals/sbp-grade-inputs@1';
 
@@ -241,6 +263,7 @@ if (cmd === 'run-pi') {
     pi,
     timeoutSec: Number(a.timeout ?? task.agentTimeoutSec),
     promptTexts,
+    prices: loadPrices(SBP_PRICES),
     log,
   });
   const variant = piVariant({
@@ -285,18 +308,27 @@ if (cmd === 'prepare') {
 
 if (cmd === 'collect-t3') {
   if (!a['run-id'] || !a.thread)
-    fail('usage: sbp.mjs collect-t3 --run-id <id> --thread <child thread id> [--rep n] [--keep] [--force]');
+    fail(
+      'usage: sbp.mjs collect-t3 --run-id <id> --thread <child thread id> [--rep n] [--out file] [--arms-file file] [--keep] [--force]',
+    );
   const p = runPaths(a['run-id']);
   if (!existsSync(p.manifest)) fail(`no manifest for ${a['run-id']}`, 3);
   const manifest = JSON.parse(readFileSync(p.manifest, 'utf8'));
   const cfg = arms();
-  const armDef = cfg.arms.find((x) => x.id === manifest.arm) ?? null;
+  const armDef = armOfRun(cfg, manifest.arm, manifest.runId);
   const task = loadTask(manifest.task);
   let c;
   try {
-    c = collectT3Cell({ threadId: a.thread, roots: defaultRoots(), manifest, outDir: p.outDir, force: a.force });
+    c = collectT3Cell({
+      threadId: a.thread,
+      roots: defaultRoots(),
+      manifest,
+      armDef,
+      outDir: p.outDir,
+      force: a.force,
+    });
   } catch (e) {
-    if (e instanceof NotSettled) fail(e.message, 3);
+    if (e instanceof NotCollected) fail(e.message, 3);
     throw e;
   }
   grade({
@@ -445,12 +477,7 @@ if (cmd === 'grade-saved') {
   if (!existsSync(manifest.runDir))
     fail(`${a['run-id']}: the workspace is gone (${manifest.runDir}), so the patch cannot be collected again`, 3);
   const saved = JSON.parse(readFileSync(file, 'utf8'));
-  let armDef = null;
-  if (saved.arm) {
-    armDef = arms().arms.find((x) => x.id === saved.arm) ?? null;
-    if (!armDef)
-      fail(`${a['run-id']}: arm ${saved.arm} is not in the arms config (give the --arms-file the run used)`, 3);
-  }
+  const armDef = saved.arm ? armOfRun(arms(), saved.arm, a['run-id']) : null;
   const record = grade({
     manifest,
     task: loadTask(manifest.task),
