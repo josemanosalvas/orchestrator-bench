@@ -24,12 +24,16 @@ export function cleanEnv(extra = {}) {
  * `/home/<name>/`, `<name>@host`, `ran on <name>.` and `<name>.local` do.
  */
 export function hasNameToken(text, name) {
-  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(
-    `(?<![\\w.-])${esc}(?![\\w-]|\\.(?!(?:local|lan|home|internal|localdomain)(?![\\w-]))[\\w-])`,
-    'i',
-  ).test(text);
+  let re = nameTokens.get(name);
+  if (!re) {
+    const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    re = new RegExp(`(?<![\\w.-])${esc}(?![\\w-]|\\.(?!(?:local|lan|home|internal|localdomain)(?![\\w-]))[\\w-])`, 'i');
+    nameTokens.set(name, re);
+  }
+  return re.test(text);
 }
+/** The compiled pattern of each name: a scan asks for the same few names on every string. */
+const nameTokens = new Map();
 
 export function sh(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });

@@ -136,7 +136,9 @@ export function findLeaks(record, { names, maxString = MAX_STRING } = {}) {
   const leaks = [];
   const check = (s, at, isKey = false) => {
     if (s.length > maxString) leaks.push({ at, why: `string longer than ${maxString} characters` });
-    for (const [why, re] of RECORD_PATTERNS) if (re.test(s)) leaks.push({ at, why });
+    const hasAt = s.includes('@');
+    for (const [why, re] of RECORD_PATTERNS)
+      if ((hasAt || re !== RECORD_EMAIL[1]) && re.test(s)) leaks.push({ at, why });
     for (const n of sets.explicit) if (hasExplicitName(s, n)) leaks.push({ at, why: 'private name' });
     for (const n of sets.machine)
       if (hasNameToken(s, n) && !(isKey && s.toLowerCase() === n)) leaks.push({ at, why: 'local user or host name' });
@@ -198,9 +200,12 @@ export function lineLeaks(line, { names } = {}) {
     const user = (m[1] ?? m[2] ?? m[3] ?? '').toLowerCase();
     if (!SYNTHETIC.homeUsers.includes(user)) why.add('home path');
   }
-  for (const m of line.matchAll(g(EMAIL[1])))
-    if (!SYNTHETIC.emailDomain.test(m[0].split('@')[1])) why.add('e-mail address');
-  if (SSH_TARGET[1].test(line)) why.add(SSH_TARGET[0]);
+  // Both patterns need an `@`, and are slow on a long line without one.
+  if (line.includes('@')) {
+    for (const m of line.matchAll(g(EMAIL[1])))
+      if (!SYNTHETIC.emailDomain.test(m[0].split('@')[1])) why.add('e-mail address');
+    if (SSH_TARGET[1].test(line)) why.add(SSH_TARGET[0]);
+  }
   for (const m of line.matchAll(g(UUID[1]))) if (!SYNTHETIC.uuids.includes(m[0].toLowerCase())) why.add('UUID');
   for (const n of explicit) if (hasExplicitName(line, n)) why.add('private name');
   for (const n of machine)
