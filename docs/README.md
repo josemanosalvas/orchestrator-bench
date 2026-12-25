@@ -20,6 +20,7 @@
 
 ## Studies
 
+- [Astra 6.3 on 44 SWE-rebench tasks](reports/2026-12-25-astra-6-3-screen/README.md) (exploratory)
 - [Opus 5.6 planning for Sonnet 5.6 on SWE-rebench](reports/2026-12-25-opus-sonnet-5-6/README.md)
 - [Fable 5.2 planning for Opus 5.6 on SWE-rebench](reports/2026-12-25-fable-opus-5-6/README.md)
 - [Gemini 4 Neon: medium against high thinking](reports/2026-12-25-neon-medium/README.md)

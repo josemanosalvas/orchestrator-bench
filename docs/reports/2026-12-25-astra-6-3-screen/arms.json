@@ -1,0 +1,244 @@
+{
+  "arms": [
+    {
+      "id": "sc63-astra",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high"
+    },
+    {
+      "id": "sc63-astra-sol",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "executor": {
+        "id": "gpt-6.2-sol",
+        "provider": "openai-codex"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "prompt_version": 3,
+      "executorThinking": "high"
+    },
+    {
+      "id": "sc63-sol",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.2-sol",
+        "provider": "openai-codex"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high"
+    },
+    {
+      "id": "sc63-fable-astra",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "claude-fable-5-2",
+        "provider": "anthropic"
+      },
+      "executor": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "medium",
+      "prompt_version": 3,
+      "executorThinking": "high"
+    },
+    {
+      "id": "sc63-astra-fable",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "executor": {
+        "id": "claude-fable-5-2",
+        "provider": "anthropic"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "prompt_version": 3,
+      "executorThinking": "medium"
+    },
+    {
+      "id": "sc63-astra-opus",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "executor": {
+        "id": "claude-opus-5-6",
+        "provider": "anthropic"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "prompt_version": 3,
+      "executorThinking": "high"
+    },
+    {
+      "id": "sc63-astra-sonnet",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "executor": {
+        "id": "claude-sonnet-5-6",
+        "provider": "anthropic"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "prompt_version": 3,
+      "executorThinking": "medium"
+    },
+    {
+      "id": "sc63-astra-astra",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "executor": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "prompt_version": 3,
+      "executorThinking": "high"
+    },
+    {
+      "id": "sc63-opus-astra",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "claude-opus-5-6",
+        "provider": "anthropic"
+      },
+      "executor": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "prompt_version": 3,
+      "executorThinking": "high"
+    },
+    {
+      "id": "sc63-astra-luna",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "executor": {
+        "id": "gpt-6-luna",
+        "provider": "openai-codex"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "prompt_version": 3,
+      "executorThinking": "max"
+    },
+    {
+      "id": "sc63-luna",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6-luna",
+        "provider": "openai-codex"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "max"
+    }
+  ]
+}
