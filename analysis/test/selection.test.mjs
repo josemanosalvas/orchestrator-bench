@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import {
   HARD51_MIX,
-  LISTED_PROGRAMS,
+  COMPARED_PROGRAMS,
   PLANNED_RUNS,
   REBENCH_HARD17,
   REBENCH_VARYING14,
@@ -300,7 +300,7 @@ test('a program comes from the record, and an unknown one stops the build', () =
   ]);
   for (const r of [run('codex', 'openai-codex'), run('t3', 'openai'), {}])
     assert.throws(() => programOf(r), /unknown program/);
-  assert.deepEqual(LISTED_PROGRAMS, ['pi']);
+  assert.deepEqual(COMPARED_PROGRAMS, ['pi', 'antigravity']);
 });
 
 test('rule 1 on the records: re-grades, infrastructure failures and second real attempts', () => {

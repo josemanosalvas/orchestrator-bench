@@ -121,6 +121,7 @@ function leaderboardPlace(e) {
 function placeText(e) {
   const g = e.group;
   if (e.ranked) return `ranked ${e.rank} of ${g.ranked.length} by task-average resolution rate.`;
+  if (e.compareOnly) return 'unranked, because it did not run in Pi. Compare it only with runs of the same program.';
   return `unranked (task set ${e.taskSet}). Compare only within this task set.`;
 }
 
@@ -433,6 +434,7 @@ export function leaderboardJson(model) {
         .map(([e, published]) => ({
           ranked: e.ranked,
           rank: e.rank,
+          ...(e.compareOnly ? { compare_only: true } : {}),
           coverage: e.coverage.text,
           task_set: e.group.id,
           ...(e.ranked ? {} : { partial_task_set: e.taskSet }),
@@ -658,22 +660,25 @@ function leaderboardMd(model) {
       } else if (!g.posthoc) {
         L.push(h('Ranked'), '', `No configuration completed all ${g.tasks.size} tasks, so none is ranked.`, '');
       }
-      if (g.partial.length && g.posthoc) {
+      // Rows of another program are in the comparisons below, not beside the Pi rows.
+      const partial = g.partial.filter((e) => !e.compareOnly);
+      if (partial.length && g.posthoc) {
         L.push(
-          h(`Post-hoc subset, not ranked (${g.partial.length} configuration${g.partial.length === 1 ? '' : 's'})`),
+          h(`Post-hoc subset, not ranked (${partial.length} configuration${partial.length === 1 ? '' : 's'})`),
           '',
         );
-      } else if (g.partial.length) {
+      } else if (partial.length) {
         L.push(
-          h(`Partial coverage, not ranked (${g.partial.length} configuration${g.partial.length === 1 ? '' : 's'})`),
+          h(`Partial coverage, not ranked (${partial.length} configuration${partial.length === 1 ? '' : 's'})`),
           '',
         );
       }
-      if (g.partial.length) {
+      if (partial.length) {
         L.push(`| Task set | ${head}`, `|---|${rule}`);
-        for (const e of g.partial) L.push(`| ${e.taskSet} | ${cells(e)}`);
+        for (const e of partial) L.push(`| ${e.taskSet} | ${cells(e)}`);
         L.push('');
-        for (const t of g.taskSets) L.push(`- Set ${t.label}: ${t.description}.`);
+        for (const t of g.taskSets.filter((x) => partial.some((e) => e.taskSet === x.label)))
+          L.push(`- Set ${t.label}: ${t.description}.`);
         L.push('');
       }
     }

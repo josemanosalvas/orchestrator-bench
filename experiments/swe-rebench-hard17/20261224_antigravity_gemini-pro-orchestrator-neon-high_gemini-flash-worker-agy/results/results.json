@@ -1,0 +1,293 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench-hard17",
+  "entry": "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+  "configuration": "ref-agy-high",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 8,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 17,
+  "task_set": "swe-rebench-hard17",
+  "submitted_instances": 7,
+  "completed_instances": 7,
+  "submitted_runs": 8,
+  "completed_runs": 7,
+  "resolved_runs": 0,
+  "unresolved_runs": 7,
+  "void_runs": 1,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_youssofal__mtplx-21"
+  ],
+  "completed_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_youssofal__mtplx-21"
+  ],
+  "submitted_ids": [
+    "sbp-reb-dbt-databricks-1428-ref-agy-high-r1",
+    "sbp-reb-fromager-1124-ref-agy-high-r1",
+    "sbp-reb-fromager-1124-ref-agy-high-r2",
+    "sbp-reb-hermes-webui-330-ref-agy-high-r1",
+    "sbp-reb-mtplx-21-ref-agy-high-r1",
+    "sbp-reb-pdm-3759-ref-agy-high-r1",
+    "sbp-reb-pygraphistry-1277-ref-agy-high-r1",
+    "sbp-reb-qwenpaw-3278-ref-agy-high-r1"
+  ],
+  "completed_ids": [
+    "sbp-reb-dbt-databricks-1428-ref-agy-high-r1",
+    "sbp-reb-fromager-1124-ref-agy-high-r2",
+    "sbp-reb-hermes-webui-330-ref-agy-high-r1",
+    "sbp-reb-mtplx-21-ref-agy-high-r1",
+    "sbp-reb-pdm-3759-ref-agy-high-r1",
+    "sbp-reb-pygraphistry-1277-ref-agy-high-r1",
+    "sbp-reb-qwenpaw-3278-ref-agy-high-r1"
+  ],
+  "resolved_ids": [],
+  "unresolved_ids": [
+    "sbp-reb-dbt-databricks-1428-ref-agy-high-r1",
+    "sbp-reb-fromager-1124-ref-agy-high-r2",
+    "sbp-reb-hermes-webui-330-ref-agy-high-r1",
+    "sbp-reb-mtplx-21-ref-agy-high-r1",
+    "sbp-reb-pdm-3759-ref-agy-high-r1",
+    "sbp-reb-pygraphistry-1277-ref-agy-high-r1",
+    "sbp-reb-qwenpaw-3278-ref-agy-high-r1"
+  ],
+  "void_ids": [
+    "sbp-reb-fromager-1124-ref-agy-high-r1"
+  ],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
+  "per_task": {
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-qwenpaw-3278-ref-agy-high-r1"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-dbt-databricks-1428-ref-agy-high-r1"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1277": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pygraphistry-1277-ref-agy-high-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-330_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-330-ref-agy-high-r1"
+      ]
+    },
+    "instance_pdm-project__pdm-3759": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pdm-3759-ref-agy-high-r1"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1124": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-fromager-1124-ref-agy-high-r2"
+      ]
+    },
+    "instance_youssofal__mtplx-21": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-mtplx-21-ref-agy-high-r1"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 7,
+    "runs": 7,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 0,
+    "resolved_rate_runs": {
+      "value": 0,
+      "ci95": [
+        0,
+        0.3543
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0,
+      "ci95": [
+        0,
+        0.3543
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 3.5036,
+      "median_per_run": 2.7302,
+      "total": 24.53,
+      "runs_with_cost": 7,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 7
+        }
+      ],
+      "price_assumed_runs": 7
+    },
+    "wall_clock_s": {
+      "median": 674,
+      "mean": 875.3
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "7 tasks (fewer than 20)"
+    },
+    {
+      "code": "price",
+      "text": "price assumed for 7 of 7 runs (gemini-flash-worker-agy priced as gemini-flash-latest; gemini-pro-orchestrator-neon priced as gemini-4-neon); not counted in the cost: cache_write"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    },
+    {
+      "code": "inferred",
+      "text": "inferred: executor, mode"
+    },
+    {
+      "code": "posthoc",
+      "text": "on a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "swe-rebench-hard17",
+      "pair": "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+      "pair_arm": "ref-agy-high",
+      "baseline_role": "planner",
+      "pair_ranked": false,
+      "pair_coverage": "7/17",
+      "chosen_for": "gemini-pro-orchestrator-neon",
+      "wanted": "gemini-4-neon at high, alone, in antigravity",
+      "baseline": "20261224_antigravity_gemini-4-neon-high",
+      "baseline_arm": "ref-agy-neon",
+      "baseline_ranked": false,
+      "baseline_coverage": "7/17",
+      "common_tasks": 7,
+      "runs_pair": 7,
+      "runs_baseline": 7,
+      "resolved_rate": {
+        "pair": 0,
+        "baseline": 0,
+        "diff": 0,
+        "ci95": [
+          -0.3543,
+          0.3543
+        ],
+        "excludes_zero": false,
+        "identical_on_every_task": true
+      },
+      "cost_usd": {
+        "pair": 3.5036,
+        "baseline": 2.5556,
+        "diff": 0.948,
+        "ci95": [
+          0.5355,
+          1.4626
+        ],
+        "excludes_zero": true,
+        "tasks": 7
+      },
+      "judged": [],
+      "notes": [
+        "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
+        "pair: mode inferred, not recorded (source in the entry's metadata.yaml)",
+        "pair: price assumed for 7 of 7 runs",
+        "single: price assumed for 7 of 7 runs",
+        "baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself"
+      ],
+      "better_model": null
+    },
+    {
+      "suite": "swe-rebench-hard17",
+      "pair": "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+      "pair_arm": "ref-agy-high",
+      "baseline_role": "executor",
+      "pair_ranked": false,
+      "pair_coverage": "7/17",
+      "wanted": "gemini-flash-worker-agy at an unrecorded level, alone, in antigravity",
+      "baseline": null,
+      "reason": "no proper baseline: the executor's thinking level is not set or not recorded, so no single-model configuration can be matched to it",
+      "near_matches_not_used": [
+        {
+          "entry": "20261224_antigravity_gemini-4-neon-high",
+          "why": "another model (gemini-4-neon) in the same scaffold"
+        },
+        {
+          "entry": "20261225_antigravity_gemini-4-neon-medium",
+          "why": "another model (gemini-4-neon) in the same scaffold"
+        }
+      ],
+      "notes": [
+        "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
+        "pair: mode inferred, not recorded (source in the entry's metadata.yaml)"
+      ],
+      "better_model": null
+    }
+  ]
+}

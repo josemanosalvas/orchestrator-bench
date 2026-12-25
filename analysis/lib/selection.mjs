@@ -24,8 +24,8 @@
 //      trials per task were fixed in public before any of them ran
 //      (PLANNED_RUNS), is exempt from both: every planned trial counts in the
 //      suite it was planned for.
-//   5. Only runs in the programs of LISTED_PROGRAMS count. The varying SWE-rebench subset, which has no
-//      ranking, also counts the Antigravity runs made on it.
+//   5. Only runs in the programs of COMPARED_PROGRAMS count, and only Pi runs are ranked
+//      (RANKED_SCAFFOLDS in configurations.mjs). Both sides of a comparison ran in one program.
 //   6. Nothing else is filtered: not base_dirty, not versions.repo.dirty.
 //
 // The fixture study of 2026-11-29 predates the rule and has its own, stated in
@@ -246,8 +246,11 @@ export function isPlanned(suite, r) {
   );
 }
 
-/** The programs whose runs every suite counts. Only the varying SWE-rebench subset, which has no ranking, counts another (SUITES). */
-export const LISTED_PROGRAMS = Object.freeze(['pi']);
+/**
+ * The programs in which a pair and its single model ran with the same setup, so that the two can be compared. Not Claude
+ * Code: it ran with a personal setup, and its pair was a skill that has since been removed.
+ */
+export const COMPARED_PROGRAMS = Object.freeze(['pi', 'antigravity']);
 
 const T3_PROGRAMS = { anthropic: 'claude-code', google: 'antigravity' };
 /**
@@ -262,20 +265,21 @@ export function programOf(r) {
   if (!program) throw new Error(`${r.run_id}: unknown program (${harness}, ${providers.join(', ')})`);
   return program;
 }
-const isListed = (r) => LISTED_PROGRAMS.includes(programOf(r));
+const isCompared = (r) => COMPARED_PROGRAMS.includes(programOf(r));
 
 /**
  * The suites of the leaderboard. `records` is the published file; `include`
  * picks the rows of that file that belong to the suite (rows it rejects are
  * reported as `outside`); `armsFile` is the second arms file the suite's runner
- * loaded besides harness/config/arms.json (null: none).
+ * loaded besides harness/config/arms.json (null: none). With `listsEveryProgram`
+ * the suite's tables show the rows of other programs beside the Pi rows.
  */
 export const SUITES = [
   {
     id: 'swebench-pro-hard51',
     title: 'SWE-bench Pro, HARD-51',
     records: 'records/swebench-pro/results.jsonl',
-    include: (r) => r.hard51 === true && isListed(r),
+    include: (r) => r.hard51 === true && isCompared(r),
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     flaggedTaskSets: [HARD51_MIX],
@@ -284,7 +288,7 @@ export const SUITES = [
     id: 'swe-rebench',
     title: 'SWE-rebench',
     records: 'records/swe-rebench/results.jsonl',
-    include: isListed,
+    include: isCompared,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     firstRunOnly: true,
@@ -294,7 +298,7 @@ export const SUITES = [
     id: 'swe-rebench-hard17',
     title: 'SWE-rebench, post-hoc hard subset (17 tasks)',
     records: 'records/swe-rebench/results.jsonl',
-    include: isListed,
+    include: isCompared,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     posthoc: REBENCH_HARD17,
@@ -303,16 +307,17 @@ export const SUITES = [
     id: 'swe-rebench-varying14',
     title: 'SWE-rebench, post-hoc varying subset (14 tasks)',
     records: 'records/swe-rebench/results.jsonl',
-    include: (r) => isListed(r) || programOf(r) === 'antigravity',
+    include: isCompared,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     posthoc: REBENCH_VARYING14,
+    listsEveryProgram: true,
   },
   {
     id: 'long',
     title: 'Long tasks',
     records: 'records/long/results.jsonl',
-    include: isListed,
+    include: isCompared,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
   },
@@ -320,7 +325,7 @@ export const SUITES = [
     id: 'session',
     title: 'Vague requests and sessions',
     records: 'records/session/results.jsonl',
-    include: isListed,
+    include: isCompared,
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
   },
@@ -328,7 +333,7 @@ export const SUITES = [
     id: 'programbench',
     title: 'ProgramBench',
     records: 'records/programbench/results.jsonl',
-    include: isListed,
+    include: isCompared,
     armsFile: 'harness/programbench/arms.json',
     outcome: 'resolved',
   },
@@ -336,7 +341,7 @@ export const SUITES = [
     id: 'fixtures',
     title: 'Fixtures (2026-11-29)',
     records: 'records/fixtures/2026-11-29/results.jsonl',
-    include: isListed,
+    include: (r) => programOf(r) === 'pi',
     armsFile: null,
     outcome: 'pass',
     fixtureRule: true,
@@ -376,10 +381,10 @@ export const EXCLUDED = [
   },
   {
     id: 'antigravity',
-    title: 'Antigravity on HARD-51 and the fixtures',
-    records: ['records/fixtures/2026-11-29/results.jsonl', 'records/swebench-pro/results.jsonl'],
+    title: 'Antigravity on the fixtures',
+    records: ['records/fixtures/2026-11-29/results.jsonl'],
     include: (r) => programOf(r) === 'antigravity',
-    reason: 'Ran in Antigravity, not Pi, on tasks of a ranked suite or the fixtures.',
+    reason: 'Only the orchestrator ran there, so there is no single model to compare it with.',
   },
 ];
 

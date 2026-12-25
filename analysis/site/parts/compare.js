@@ -35,7 +35,7 @@
   const batch = (b) => (b ? `${f.int(b.runs)}/${f.plural(b.entry_runs, 'run')}` : '');
   OB.compareRows = (suite) => {
     const all = OB.betterComparisons(suite);
-    return OB.groups(suite)
+    return OB.groups(suite, true)
       .map((g) => {
         const notes = OB.notes(g.entries);
         const mine = all

@@ -18,6 +18,9 @@ export const SCAFFOLDS = {
   antigravity: 'Antigravity (through T3)',
 };
 
+/** The scaffolds that are ranked and that the headline counts. The others are only compared, pair against single model. */
+export const RANKED_SCAFFOLDS = ['pi', 'pi-plan-execute'];
+
 /** The single-model scaffold a pair's scaffold is compared with. */
 export const BASELINE_SCAFFOLD = { 'pi-plan-execute': 'pi', 't3-skill': 'claude-code', antigravity: 'antigravity' };
 
