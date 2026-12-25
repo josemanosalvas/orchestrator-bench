@@ -16,7 +16,7 @@
     const metric = OB.qualityMetric(suite);
     return OB.groups(suite)
       .map((g) => {
-        const notes = OB.notes(g.entries, { compact: true }),
+        const notes = OB.notes(g.entries),
           { primary, partial } = OB.ordered(suite, g.entries, metric),
           order = [...primary, ...partial];
         const points = g.entries
@@ -189,6 +189,8 @@
     }
     const others = dots.filter((o) => o !== from && o !== to),
       angle = Math.atan2(-u[1], -u[0]);
+    // Often no line can avoid a mark that nearly touches one of its ends.
+    const against = (o) => [from, to].some((e) => Math.hypot(o.cx - e.cx, o.cy - e.cy) < o.r + e.r + 6);
     let best = null;
     search: for (const bow of [
       0, 8, -8, 12, -12, 16, -16, 22, -22, 30, -30, 35, -35, 40, -40, 45, -45, 55, -55, 75, -75, 100, -100,
@@ -208,8 +210,11 @@
         const outside = path.some(
           (p) => p[1] < plot.top + 3 || p[1] > plot.bottom - 3 || p[0] < plot.left + 2 || p[0] > plot.right - 2,
         );
-        // With no way round, a line goes under a partial row's mark before a full-coverage one.
-        const under = OB.scatterCovered(path, others).reduce((n, o) => n + (o.primary ? 1000 : 100), 0),
+        // With no way round, a line goes under a partial row's mark first, then under one against its ends.
+        const under = OB.scatterCovered(path, others).reduce(
+            (n, o) => n + (!o.primary ? 100 : against(o) ? 900 : 1000),
+            0,
+          ),
           cost = (outside ? 1e4 : 0) + under + Math.abs(bow) / 10 + Math.abs(turn) / 40;
         if (!best || cost < best.cost) best = { cost, kind: room < 10 ? 'plain' : 'arrow', path, bend };
       }

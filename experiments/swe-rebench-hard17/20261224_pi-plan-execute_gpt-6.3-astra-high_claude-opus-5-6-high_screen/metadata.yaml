@@ -26,8 +26,11 @@ leaderboard:
   partial_task_set: A
   rule: "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them."
 configuration:
-  arm: sc63-astra-opus
-  defined_in: harness/swebench/arms.json
+  arms:
+    - arm: ext-pi-astra63-high-opus56-high-scr
+      defined_in: harness/swebench/arms.json
+    - arm: sc63-astra-opus
+      defined_in: harness/swebench/arms.json
   scaffold: pi-plan-execute
   scaffold_display: "Pi + plan-execute extension (loop on)"
   harness: pi
@@ -63,8 +66,47 @@ configuration:
 attempts: "pass@1: each run is one attempt; repeated runs of a task are independent trials, never best-of-k"
 trials_per_task:
   min: 1
-  median: 1
-  max: 1
+  median: 2
+  max: 2
+batches:
+  - arm: ext-pi-astra63-high-opus56-high-scr
+    defined_in: harness/swebench/arms.json
+    runs: 15
+    trials_per_task:
+      min: 1
+      median: 1
+      max: 1
+    first_run: "2026-12-24"
+    last_run: "2026-12-24"
+    machines:
+      - B
+    plan: "https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#mix-screens"
+    extension_commits:
+      - "37b14ef674ab4097395ce799070de183e6bf632c"
+    prompt_sha256:
+      planner:
+        - "9e6ed5e4b30b2358bf69c524132fc45c6a971aaa763b2b163a4b890aa12944e6"
+      executor:
+        - "098b816e7df18f0681ad5358cc98ab194bcf56a0a8b661bbab020af00cc02da6"
+  - arm: sc63-astra-opus
+    defined_in: harness/swebench/arms.json
+    runs: 17
+    trials_per_task:
+      min: 1
+      median: 1
+      max: 1
+    first_run: "2026-12-24"
+    last_run: "2026-12-24"
+    machines:
+      - A
+    plan: "https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#astra-63-screen"
+    extension_commits:
+      - "37b14ef674ab4097395ce799070de183e6bf632c"
+    prompt_sha256:
+      planner:
+        - "9e6ed5e4b30b2358bf69c524132fc45c6a971aaa763b2b163a4b890aa12944e6"
+      executor:
+        - "098b816e7df18f0681ad5358cc98ab194bcf56a0a8b661bbab020af00cc02da6"
 grading: "Patch replay in the task image with the task's tests, as for SWE-bench Pro. Resolved: reward 1 and not void."
 harness:
   repo_commits_note: "versions.harness of the records: this repository; the extension's commits are under extension_commits (versions.extension)"
@@ -72,22 +114,26 @@ harness:
     - commit: "31f6354b4defd262f3875a76e7090ed7f81b54b6"
       runs: 17
       dirty_runs: 0
+    - commit: e2de5fa6c7f111f68723ae53e67c13e31ae4a39f
+      runs: 15
+      dirty_runs: 0
   runs_dirty: 0
   runs_without_commit: 0
-  runs: 17
+  runs: 32
   extension_commits:
     - commit: "37b14ef674ab4097395ce799070de183e6bf632c"
-      runs: 17
+      runs: 32
       dirty_runs: 0
   program_versions:
     pi:
       "1.10.0": 17
+      "1.11.0": 15
 price_basis:
   label: "estimate at list prices, USD per million tokens"
   tables:
     - version: sbp-2026-12-05
       file: harness/swebench/prices.json
-      runs: 17
+      runs: 32
   price_assumed: false
   price_assumed_runs: 0
   assumed_prices: []
@@ -104,7 +150,9 @@ assets:
   trajectories: "none published"
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:
-  - "fewer than 5 trials per task: 1 on every task"
+  - "fewer than 5 trials per task: 1 to 2 (median 2)"
+  - "tasks have different numbers of counted runs (1 to 2), so the run-level rate weights some tasks more than others; the task-averaged rate is 11.8%"
   - "17 tasks (fewer than 20)"
+  - "pools 2 batches: 15 of ext-pi-astra63-high-opus56-high-scr (machine B); 17 of sc63-astra-opus (machine A)"
   - "no judge scores"
   - "on a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count"

@@ -13,7 +13,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 - Time per run: median 162.1 s, mean 270 s.
 - Judged: 18 sets (swe-rebench).
 - Ranked by judges: 13 sets (swe-rebench-settings).
-- Leaderboard: ranked 27 of 29 by task-average resolution rate.
+- Leaderboard: ranked 25 of 27 by task-average resolution rate.
 - Set aside as outcome-dependent, 17 runs: made on a post-hoc subset after it was chosen; counted in that subset's suite (`swe-rebench-hard17`).
 
 ## Limitations

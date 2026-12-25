@@ -278,7 +278,6 @@ export const PLANNED_RUNS = [
   {
     id: 'swe-rebench-mix-screens',
     screen: true,
-    series: 'mix',
     suite: 'swe-rebench',
     arms: [
       'ext-pi-fable-medium-opus56-high-scr',

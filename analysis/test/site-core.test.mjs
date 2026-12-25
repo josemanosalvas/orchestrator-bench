@@ -58,6 +58,8 @@ test('a label names every model of its configuration, and no two rows of a list 
       assert.equal(new Set(list).size, list.length, `${g.id}: ${list.join('\n')}`);
       for (const note of notes.values())
         assert.doesNotMatch(note, /[A-Z][a-z]{2} \d+$/, `${g.id}: a date tells no reader what differs`);
+      // A note tells rows apart. How many runs a row has stands in its own column.
+      for (const note of notes.values()) assert.doesNotMatch(note, /run|screen|pilot|suite/, g.id);
     }
     for (const e of s.entries) {
       assert.equal(OB.label(e).includes('→'), e.mode === 'pair', e.entry);
@@ -100,19 +102,21 @@ test('one tab holds SWE-rebench, with a menu of its task sets, and the page neve
   }
 });
 
-test('the default SWE-rebench cost ranking and plot include all 11 one-run screen configurations', () => {
+test('the default SWE-rebench cost ranking and plot include every screen configuration', () => {
   const view = OB.view(data, { suite: 'swe-rebench', metric: 'cost' });
-  const screen = (e) => e.screen && !e.series;
+  const screen = (e) => e.screen;
   const rows = OB.leaderboard(view, metric('cost'))[0].rows.filter((r) => screen(r.entry));
   const points = OB.scatterPanels(view)[0].points.filter((p) => screen(p.entry));
-  assert.equal(rows.length, 11);
-  assert.deepEqual(new Set(points.map((p) => p.key)), new Set(rows.map((r) => r.key)));
+  assert.equal(rows.length, 10);
+  assert.deepEqual(new Set(points.filter((p) => p.entry.ranked).map((p) => p.key)), new Set(rows.map((r) => r.key)));
   for (const r of rows) {
     assert.ok(r.rank && r.value > 0);
-    assert.match(r.note, /1 run per task$/);
-    assert.equal(r.entry.runs, 44);
+    assert.equal(r.note, '');
+    // Two pairs ran in two screens, the second time on part of the tasks.
+    assert.ok(r.entry.batches ? r.entry.runs > 44 : r.entry.runs === 44);
     assert.equal(r.entry.tasks, 44);
   }
+  // Sol → Luna has no single model to be compared with.
   assert.equal(OB.quadrantPanels(view)[0].points.filter((p) => screen(p.entry)).length, 8);
 });
 
@@ -408,9 +412,9 @@ test('comparisons name entries of their suite, and each pair has one against its
     const all = OB.comparisons(s),
       better = OB.betterComparisons(s);
     for (const r of all) assert.ok(r.pair && r.baseline, r.c.pair);
-    const sides = (rows) => new Set(rows.map((r) => r.c.pair_arm));
+    const sides = (rows) => new Set(rows.map((r) => r.c.pair));
     assert.deepEqual([...sides(better)].sort(), [...sides(all)].sort(), `${s.id}: no pair is lost`);
-    assert.equal(better.length, new Set(better.map((r) => `${r.c.pair} ${r.c.pair_arm}`)).size, s.id);
+    assert.equal(better.length, sides(better).size, s.id);
   }
 });
 

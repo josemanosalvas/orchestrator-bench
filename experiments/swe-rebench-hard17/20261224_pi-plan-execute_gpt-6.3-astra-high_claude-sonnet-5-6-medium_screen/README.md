@@ -1,19 +1,21 @@
 # SWE-rebench, post-hoc hard subset (17 tasks): gpt-6.3-astra high → claude-sonnet-5-6 medium
 
-Pi + plan-execute extension (loop on) · [`sc63-astra-sonnet`](../../../harness/swebench/arms.json) · pair
+Pi + plan-execute extension (loop on) · [`ext-pi-astra63-high-sonnet56-medium-scr`](../../../harness/swebench/arms.json), [`sc63-astra-sonnet`](../../../harness/swebench/arms.json) · pair
 
 - Bash guard: allowlist.
 
 ## Results
 
-- Coverage: 17/17 tasks, 1 trial per task.
-- Resolved: 3 of 17 runs, 17.6% [6.2, 41.0] (95% interval).
-- Mean cost per run: $0.360.
-- Time per run: median 117.3 s, mean 176.9 s.
+- Coverage: 17/17 tasks, 1 to 2 trials (median 2) per task.
+- Resolved: 5 of 33 runs, 15.2% [2.9, 31.3] (95% interval).
+- Task average: 17.6% [2.9, 35.3].
+- Mean cost per run: $0.342.
+- Time per run: median 112.1 s, mean 157.9 s.
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations
 
+- Pools 2 batches: 16 of ext-pi-astra63-high-sonnet56-medium-scr (machine B); 17 of sc63-astra-sonnet (machine A).
 - No judge scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 
@@ -21,9 +23,27 @@ Pi + plan-execute extension (loop on) · [`sc63-astra-sonnet`](../../../harness/
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against gpt-6.3-astra high, its better model
+### `ext-pi-astra63-high-sonnet56-medium-scr` against gpt-6.3-astra high
 
-| 17 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high_screen/README.md) | Difference [95%] |
+The pair's planned run (swe-rebench-mix-screens) has no counted run of gpt-6.3-astra at high alone; matching runs of other plans, not used: 20261221_pi_gpt-6.3-astra-high, 20261224_pi_gpt-6.3-astra-high_screen.
+
+### `ext-pi-astra63-high-sonnet56-medium-scr` against claude-sonnet-5-6 medium
+
+| 16 shared tasks | Pair | [Baseline](../20261225_pi_claude-sonnet-5-6-medium/README.md) | Difference [95%] |
+|---|---:|---:|---:|
+| Trials | 16 | 80 | — |
+| Resolved | 12.5% | 8.8% | +3.8 pts [0.0, 11.2] |
+| Mean cost per task | $0.323 | $0.188 | +$0.135 [0.084, 0.196] |
+
+No shared judged sets.
+
+- shell allowlist: on for the pair's planner, never for a single model
+- pair: only the 16 runs of ext-pi-astra63-high-sonnet56-medium-scr, of the entry's 33
+- baseline: only the 85 runs of base-pi-sonnet56-medium, of the entry's 88, from base-pi-sonnet56-medium, specified by the pair's plan (swe-rebench-mix-screens)
+
+### `sc63-astra-sonnet` against gpt-6.3-astra high, its better model
+
+| 17 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 17 | 17 | — |
 | Resolved | 17.6% | 23.5% | −5.9 pts [-17.6, 0.0] |
@@ -32,9 +52,10 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline from the pair's planned run (swe-rebench-astra63-screen); also matching, not used: 20261221_pi_gpt-6.3-astra-high
+- pair: only the 17 runs of sc63-astra-sonnet, of the entry's 33
+- baseline: only the 17 runs of sc63-astra, of the entry's 36, from the pair's planned run (swe-rebench-astra63-screen)
 
-### Against claude-sonnet-5-6 medium
+### `sc63-astra-sonnet` against claude-sonnet-5-6 medium
 
 | 17 shared tasks | Pair | [Baseline](../20261225_pi_claude-sonnet-5-6-medium/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -45,6 +66,7 @@ No shared judged sets.
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
+- pair: only the 17 runs of sc63-astra-sonnet, of the entry's 33
 - baseline: only the 85 runs of base-pi-sonnet56-medium, of the entry's 88, from base-pi-sonnet56-medium, specified by the pair's plan (swe-rebench-astra63-screen)
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

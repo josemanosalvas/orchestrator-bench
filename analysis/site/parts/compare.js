@@ -37,7 +37,7 @@
     const all = OB.betterComparisons(suite);
     return OB.groups(suite, true)
       .map((g) => {
-        const notes = OB.notes(g.entries, { compact: true });
+        const notes = OB.notes(g.entries);
         const mine = all
           .filter((r) => r.pair?.task_set === g.id)
           .map((r) => ({
@@ -278,11 +278,7 @@
         .filter(([, b]) => b)
         .map(([side, b]) => `${side}: ${f.int(b.runs)} of its ${f.plural(b.entry_runs, 'run')}. `)
         .join('');
-      const name = (e, note, before = '') => [
-        OB.target(e),
-        before,
-        [OB.label(e), note, OB.trialNote(e)].filter(Boolean).join(' · '),
-      ];
+      const name = (e, note, before = '') => [OB.target(e), before, [OB.label(e), note].filter(Boolean).join(' · ')];
       return h(
         'div',
         { class: 'cp-tip' },

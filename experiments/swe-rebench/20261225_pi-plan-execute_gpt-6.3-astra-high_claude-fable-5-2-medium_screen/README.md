@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`sc63-astra-fable`](../../../harness/s
 - Resolved: 25 of 44 runs, 56.8% [42.2, 70.3] (95% interval).
 - Mean cost per run: $1.162.
 - Time per run: median 235.7 s, mean 335.5 s.
-- Leaderboard: ranked 21 of 29 by task-average resolution rate.
+- Leaderboard: ranked 18 of 27 by task-average resolution rate.
 - Void runs left out: 2.
 - Retried infrastructure failures: 2.
 
@@ -24,7 +24,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against gpt-6.3-astra high
 
-| 44 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high_screen/README.md) | Difference [95%] |
+| 44 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
 | Trials | 44 | 44 | — |
 | Resolved | 56.8% | 63.6% | −6.8 pts [-18.2, 4.5] |
@@ -33,7 +33,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
-- baseline from the pair's planned run (swe-rebench-astra63-screen); also matching, not used: 20261212_pi_gpt-6.3-astra-high_pilot
+- baseline: only the 44 runs of sc63-astra, of the entry's 56, from the pair's planned run (swe-rebench-astra63-screen)
 
 ### Against claude-fable-5-2 medium, its better model
 

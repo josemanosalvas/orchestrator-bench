@@ -657,8 +657,13 @@
       "pair_ranked": true,
       "pair_coverage": "44/44",
       "wanted": "gpt-6.3-astra at high, alone, in pi",
-      "baseline": "20261224_pi_gpt-6.3-astra-high_screen",
+      "baseline": "20261224_pi_gpt-6.3-astra-high",
       "baseline_arm": "sc63-astra",
+      "baseline_batch": {
+        "arm": "sc63-astra",
+        "runs": 44,
+        "entry_runs": 56
+      },
       "baseline_ranked": true,
       "baseline_coverage": "44/44",
       "common_tasks": 44,
@@ -689,7 +694,7 @@
       "judged": [],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
-        "baseline from the pair's planned run (swe-rebench-astra63-screen); also matching, not used: 20261212_pi_gpt-6.3-astra-high_pilot"
+        "baseline: only the 44 runs of sc63-astra, of the entry's 56, from the pair's planned run (swe-rebench-astra63-screen)"
       ],
       "better_model": false
     },
