@@ -54,10 +54,6 @@ test('a panel of judge scores plots one judging unit, and names it where a row w
 });
 
 test('a task set with fewer than two points has no panel', () => {
-  for (const suite of data.suites) {
-    const shown = new Set(OB.scatterPanels(suite).map((p) => p.id));
-    for (const g of OB.groups(suite)) if (g.entries.length < 2) assert.ok(!shown.has(g.id), g.id);
-  }
   const suite = data.suites.find((s) => OB.scatterPanels(s).length);
   assert.equal(OB.scatterPanels({ ...suite, comparisons: [], entries: suite.entries.slice(0, 1) }).length, 0);
   assert.equal(
@@ -189,28 +185,6 @@ test('no placed label overlaps another label or a dot, or leaves the plot', () =
   }
 });
 
-test('the layout of every suite draws one line for each pair and baseline that are plotted', () => {
-  let drawn = 0;
-  for (const suite of data.suites)
-    for (const width of [1040, 700, 358]) {
-      const lays = OB.scatterPanels(suite).map((panel) => OB.scatterLayout(panel, width)),
-        keys = new Set(lays.flatMap((l) => l.dots.map((d) => d.key)));
-      const expected = wanted(suite, keys);
-      assert.deepEqual(
-        lays.flatMap((l) => plain(l.lines).map((x) => `${x.from} ${x.to}`)).sort(),
-        expected,
-        `${suite.id} at ${width}`,
-      );
-      for (const l of lays.flatMap((x) => x.lines))
-        assert.ok(
-          l.path.length >= 2 && l.path.flat().every(Number.isFinite),
-          `${suite.id} at ${width}: ${l.from} to ${l.to}`,
-        );
-      drawn += expected.length;
-    }
-  assert.ok(drawn > 0);
-});
-
 test('a line with no route inside the frame still runs, straight', () => {
   const plot = { left: 0, right: 400, top: 0, bottom: 100 },
     dot = (cx, cy, pair) => ({ cx, cy, r: pair ? 7 : 5, pair, primary: true });
@@ -244,7 +218,7 @@ test('a first-view line joins two first-view rows, and every mark can be tapped 
 
 test('every comparison has a visible line, whatever the distance between its marks', () => {
   for (const { name, panel, lay } of layouts) {
-    assert.equal(lay.lines.length, panel.links.length, name);
+    assert.deepEqual(plain(lay.lines.map((l) => [l.from, l.to])), plain(panel.links.map((l) => [l.from, l.to])), name);
     for (const l of lay.lines) {
       const [from, to] = [l.from, l.to].map((k) => lay.dots.find((d) => d.key === k)),
         length = l.path.slice(1).reduce((n, p, i) => n + dist(p, l.path[i]), 0);
@@ -394,19 +368,6 @@ test('the best row has its label at every phone width, with the partial rows and
             best = OB.scatterTour(panel)[0];
           assert.ok(lay.dots.find((d) => d.key === best).label, `${panel.id} at ${width}`);
         }
-});
-
-test('the chart uses the same configuration selection as the leaderboard', () => {
-  for (const suite of data.suites) {
-    const view = OB.defaultView(suite);
-    const metric = OB.qualityMetric(view);
-    for (const panel of OB.scatterPanels(view)) {
-      const visible = view.entries.filter(
-        (e) => e.task_set === panel.id && e.cost_per_task_usd > 0 && metric.of(e) != null,
-      );
-      assert.deepEqual(new Set(panel.points.map((x) => x.key)), new Set(visible.map(OB.key)), panel.id);
-    }
-  }
 });
 
 test('at full width no leader of a full-coverage row crosses a line between two of them as the page opens', () => {

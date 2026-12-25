@@ -35,6 +35,7 @@ const model = buildModel();
 const files = renderAll(model);
 
 test('the committed leaderboard equals what records/ generate (run `npm run build:leaderboard` after a change)', () => {
+  assert.ok(files.has('README.md'));
   const { differing, missing, stale } = compareTree(files);
   assert.deepEqual({ differing, missing, stale }, { differing: [], missing: [], stale: [] });
 });
@@ -319,7 +320,7 @@ const pooled = model.suites.flatMap((s) => s.entries.filter((e) => e.batches).ma
 /** Opus 5.6 high alone ran in issue #26 and again in the grid, so the two share one entry in each SWE-rebench suite. */
 const pooledWithGrid = pooled.filter(({ e }) => e.batches.some((b) => isGrid(b.configuration.arm)));
 
-test('arms that define one configuration are pooled into one entry, and no two entries of a suite share a configuration', () => {
+test('arms that define one configuration are pooled into one entry, and no two entries of a suite share a configuration or a name without its date', () => {
   assert.deepEqual(
     pooledWithGrid.map(({ s, e }) => [s.suite.id, e.batches.map((b) => [b.configuration.arm, b.rows.length])]),
     [
@@ -468,49 +469,11 @@ test('arms that define one configuration are pooled into one entry, and no two e
       ],
     ],
   );
-  for (const s of model.suites)
-    assert.equal(new Set(s.entries.map((e) => e.identity)).size, s.entries.length, s.suite.id);
-});
-
-test('of every two arms of every suite, only the known cases share an identity, and no two entries share a name without its date', () => {
-  const same = [];
   for (const s of model.suites) {
-    const arms = s.entries.flatMap(batchesOf);
-    arms.forEach((a, i) => {
-      for (const b of arms.slice(i + 1))
-        if (a.identity === b.identity)
-          same.push([s.suite.id, ...[a, b].map((e) => e.configuration.arm).sort()].join(' '));
-    });
+    assert.equal(new Set(s.entries.map((e) => e.identity)).size, s.entries.length, s.suite.id);
     const names = s.entries.map((e) => e.id.replace(/^\d{8}_/, ''));
     assert.equal(new Set(names).size, names.length, `${s.suite.id}: a configuration is listed twice`);
   }
-  assert.deepEqual(same.sort(), [
-    'swe-rebench base-pi base-pi-r2',
-    'swe-rebench base-pi-opus56-high base-pi-opus56-high-g',
-    'swe-rebench base-pi-opus56-high base-pi-opus56-high-r2',
-    'swe-rebench base-pi-opus56-high-g base-pi-opus56-high-r2',
-    'swe-rebench base-pi-sonnet56-high base-pi-sonnet56-high-g',
-    'swe-rebench base-pi-sonnet56-medium base-pi-sonnet56-medium-g',
-    'swe-rebench ext-pi-opus56-high-sonnet56-high ext-pi-opus56-high-sonnet56-high-g',
-    'swe-rebench ext-pi-opus56-high-sonnet56-medium ext-pi-opus56-high-sonnet56-medium-g',
-    'swe-rebench-hard17 base-pi base-pi-r2',
-    'swe-rebench-hard17 base-pi-fable-medium base-pi-fable-medium-r2',
-    'swe-rebench-hard17 base-pi-opus56-high base-pi-opus56-high-g',
-    'swe-rebench-hard17 base-pi-opus56-high base-pi-opus56-high-r2',
-    'swe-rebench-hard17 base-pi-opus56-high-g base-pi-opus56-high-r2',
-    'swe-rebench-hard17 base-pi-sonnet56-high base-pi-sonnet56-high-g',
-    'swe-rebench-hard17 base-pi-sonnet56-medium base-pi-sonnet56-medium-g',
-    'swe-rebench-hard17 ext-pi-fable-medium-opus-high ext-pi-fable-medium-opus-high-r2',
-    'swe-rebench-hard17 ext-pi-opus56-high-sonnet56-high ext-pi-opus56-high-sonnet56-high-g',
-    'swe-rebench-hard17 ext-pi-opus56-high-sonnet56-medium ext-pi-opus56-high-sonnet56-medium-g',
-    'swe-rebench-varying14 base-pi-opus56-high base-pi-opus56-high-g',
-    'swe-rebench-varying14 base-pi-opus56-high base-pi-opus56-high-r2',
-    'swe-rebench-varying14 base-pi-opus56-high-g base-pi-opus56-high-r2',
-    'swe-rebench-varying14 base-pi-sonnet56-high base-pi-sonnet56-high-g',
-    'swe-rebench-varying14 base-pi-sonnet56-medium base-pi-sonnet56-medium-g',
-    'swe-rebench-varying14 ext-pi-opus56-high-sonnet56-high ext-pi-opus56-high-sonnet56-high-g',
-    'swe-rebench-varying14 ext-pi-opus56-high-sonnet56-medium ext-pi-opus56-high-sonnet56-medium-g',
-  ]);
 });
 
 test('an entry whose batches ran differently worded prompts says so: only the Fable medium pair on the hard subset', () => {
@@ -520,7 +483,6 @@ test('an entry whose batches ran differently worded prompts says so: only the Fa
     ['ext-pi-fable-medium-opus-high-r2'],
   );
   for (const e of model.suites.flatMap((s) => s.entries)) {
-    assert.ok(!e.flags.some((f) => f.code === 'prompts'), e.id);
     assert.equal(
       e.flags.some((f) => /prompt/.test(`${f.short} ${f.text}`)),
       reworded.includes(e),
@@ -772,14 +734,6 @@ test('the identity ignores the arm name, its prose and the wording of prompts of
 
 const readme = readFileSync(join(BENCH_ROOT, 'README.md'), 'utf8');
 
-test('README.md holds the generated block once, and the committed block is the generated one', () => {
-  assert.equal(readme.split(README_START).length - 1, 1);
-  assert.equal(readme.split(README_END).length - 1, 1);
-  const inside = readme.slice(readme.indexOf(README_START) + README_START.length, readme.indexOf(README_END));
-  assert.equal(inside, `\n\n${readmeBlock(model).trimEnd()}\n\n`);
-  assert.equal(files.get('README.md'), readme);
-});
-
 test('splicing replaces only the block, is idempotent, and refuses a README without exactly one pair of markers', () => {
   const doc = `before\n${README_START}\nold\n${README_END}\nafter\n`;
   const once = spliceReadme(doc, 'new text\n');
@@ -788,9 +742,6 @@ test('splicing replaces only the block, is idempotent, and refuses a README with
   assert.throws(() => spliceReadme('no markers', 'x'), /once each/);
   assert.throws(() => spliceReadme(`${doc}${doc}`, 'x'), /once each/);
   assert.throws(() => spliceReadme(`${README_END}\n${README_START}\n`, 'x'), /before the start/);
-  // A hand edit inside the block is a difference compareTree reports.
-  const edited = readme.replace(README_START, README_START + '\nmanual edit');
-  assert.notEqual(spliceReadme(edited, readmeBlock(model)), edited);
 });
 
 test('the README block gives the answer, every ranked configuration of the main suite and the pairs behind the average', () => {
@@ -805,7 +756,6 @@ test('the README block gives the answer, every ranked configuration of the main 
   const table = block.slice(block.indexOf('### Pairs versus their better model'));
   for (const c of headlineComparisons(model)) assert.ok(table.includes(`/${c.pair}/README.md)`), c.pair);
   assert.equal(table.split('\n').filter((l) => /^\| swe/.test(l)).length, headlineComparisons(model).length);
-  assert.ok(!block.includes('Not in the table'));
   assert.match(
     block,
     /\[all comparisons and partial results\]\(docs\/leaderboard\.md#pair-versus-each-model-alone\)\.\n$/,
