@@ -397,6 +397,11 @@ test('sorting the table keeps the partial rows after the ranked ones, and every 
   }
 });
 
+test('the Split column of a row with a scout holds the share of the model it scouts for', () => {
+  const e = data.suites.flatMap((s) => s.entries).find((x) => x.cost_split?.scout);
+  assert.equal(OB.COLUMNS.find((c) => c.key === 'split').of(e), e.cost_split.solo ?? e.cost_split.planner);
+});
+
 test('comparisons name entries of their suite, and each pair has one against its better model', () => {
   for (const s of data.suites) {
     const all = OB.comparisons(s),

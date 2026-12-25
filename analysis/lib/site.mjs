@@ -475,7 +475,11 @@ export function limitations(text = read(LIMITATIONS_FILE)) {
     if (at < 0) throw new Error(`${LIMITATIONS_FILE}: no section "${heading}"`);
     const rest = text.slice(at + heading.length + 5);
     const end = rest.indexOf('\n## ');
-    return (end < 0 ? rest : rest.slice(0, end)).split('\n').filter((l) => l.trim());
+    // One string per paragraph or bullet, wrapped lines joined.
+    return (end < 0 ? rest : rest.slice(0, end))
+      .split(/\n\s*\n|\n(?=- )/)
+      .map((block) => block.replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
   };
   const bullets = section('Known limitations').filter((l) => l.startsWith('- '));
   const known = bullets.map((l) => {

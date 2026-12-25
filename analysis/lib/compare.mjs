@@ -42,7 +42,8 @@ export function parseFilter(text, flag = 'filter') {
   });
 }
 
-const matches = (attempt, filter) =>
+/** Whether an attempt has every value of a filter (parseFilter). */
+export const matches = (attempt, filter) =>
   filter.every(({ field, value }) => field in attempt.fields && String(attempt.fields[field]) === value);
 
 // --- CSV -------------------------------------------------------------------
