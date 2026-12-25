@@ -225,6 +225,10 @@
     {
       "code": "judged",
       "text": "no judge scores"
+    },
+    {
+      "code": "estimated",
+      "text": "ran 9/44 tasks: the rate on all 44 is estimated from the 22 ranked rows"
     }
   ]
 }

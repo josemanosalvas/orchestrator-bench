@@ -15,12 +15,7 @@ const Z = 1.959963984540054;
 
 export const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 export const mean = (xs) => (xs.length ? sum(xs) / xs.length : null);
-export function median(xs) {
-  const v = xs.filter((x) => x != null).sort((a, b) => a - b);
-  if (!v.length) return null;
-  const m = Math.floor(v.length / 2);
-  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
-}
+export { median } from '../../harness/lib/render.mjs';
 
 /** Wilson score interval for k successes in n trials, [lo, hi]. */
 export function wilson(k, n, z = Z) {
@@ -70,16 +65,7 @@ function percentiles(vals) {
  * [lo, hi] at LEVEL, or null with fewer than two clusters.
  */
 export function bootstrap(clusters, stat, label, { B = BOOTSTRAP_B } = {}) {
-  const n = clusters.length;
-  if (n < 2) return null;
-  const rnd = prng(seedFor(label));
-  const vals = new Float64Array(B);
-  const sample = new Array(n);
-  for (let b = 0; b < B; b++) {
-    for (let i = 0; i < n; i++) sample[i] = clusters[Math.floor(rnd() * n)];
-    vals[b] = stat(sample);
-  }
-  return percentiles(vals);
+  return clusters.length < 2 ? null : stratifiedBootstrap([clusters], ([s]) => [stat(s)], label, { B })[0];
 }
 
 /** `bootstrap(values, mean, label)`, the same draws and sums without building each resample. */
@@ -127,28 +113,14 @@ export function resolvedRate(perTask, label) {
   const runs = sum(perTask.map((t) => t.trials));
   const resolved = sum(perTask.map((t) => t.resolved));
   const n = perTask.length;
-  const micro = runs ? resolved / runs : null;
-  const macro = n ? mean(perTask.map((t) => t.resolved / t.trials)) : null;
-  if (!n) return { runs, resolved, micro: null, macro: null };
-  const single = perTask.every((t) => t.trials === 1);
-  if (single) {
-    const ci = wilson(resolved, runs);
-    return {
-      runs,
-      resolved,
-      micro: { value: micro, ci, method: 'wilson' },
-      macro: { value: macro, ci, method: 'wilson' },
-    };
-  }
-  if (resolved === 0 || resolved === runs) {
-    const ci = wilson(resolved === 0 ? 0 : n, n);
-    return {
-      runs,
-      resolved,
-      micro: { value: micro, ci, method: 'wilson-over-tasks' },
-      macro: { value: macro, ci, method: 'wilson-over-tasks' },
-    };
-  }
+  const rates = (method, microCi, macroCi = microCi) => ({
+    runs,
+    resolved,
+    micro: { value: resolved / runs, ci: microCi, method },
+    macro: { value: mean(perTask.map((t) => t.resolved / t.trials)), ci: macroCi, method },
+  });
+  if (perTask.every((t) => t.trials === 1)) return rates('wilson', wilson(resolved, runs));
+  if (resolved === 0 || resolved === runs) return rates('wilson-over-tasks', wilson(resolved === 0 ? 0 : n, n));
   const macroCi = bootstrapMean(
     perTask.map((t) => t.resolved / t.trials),
     `${label}/macro`,
@@ -158,12 +130,7 @@ export function resolvedRate(perTask, label) {
   const microCi = equalTrials
     ? macroCi
     : bootstrap(perTask, (s) => sum(s.map((t) => t.resolved)) / sum(s.map((t) => t.trials)), `${label}/micro`);
-  return {
-    runs,
-    resolved,
-    micro: { value: micro, ci: microCi, method: 'task-bootstrap' },
-    macro: { value: macro, ci: macroCi, method: 'task-bootstrap' },
-  };
+  return rates('task-bootstrap', microCi, macroCi);
 }
 
 /**

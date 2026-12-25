@@ -77,8 +77,6 @@
   const HARNESS = {
     pi: 'Pi',
     'pi-plan-execute': 'Pi',
-    'claude-code': 'Claude Code',
-    't3-skill': 'Claude Code + skill',
     antigravity: 'Antigravity',
   };
   OB.harness = (entry) => HARNESS[entry.scaffold] ?? entry.scaffold_display ?? entry.scaffold;
@@ -192,45 +190,18 @@
       out.push(Number((i * step).toPrecision(12)));
     return out;
   };
-  /** 1, 2 and 5 times each power of ten inside [min, max]; powers of ten alone when those are more than `count`. */
-  OB.logTicks = (min, max, count = 7) => {
-    const of = (ks) => {
-      const out = [];
-      for (let p = Math.floor(Math.log10(min)); p <= Math.ceil(Math.log10(max)); p++)
-        for (const k of ks) {
-          const v = Number((k * 10 ** p).toPrecision(6));
-          if (v >= min * 0.9999 && v <= max * 1.0001) out.push(v);
-        }
-      return out;
-    };
-    const fine = of([1, 2, 5]);
-    if (fine.length <= count) return fine;
-    const coarse = of([1]);
-    return coarse.length >= 2 ? coarse : fine;
-  };
   const scale =
-    (to, from, ticks) =>
+    (to) =>
     ([d0, d1], [r0, r1]) => {
       const a = to(d0),
         b = to(d1);
       const f = (v) => (b === a ? (r0 + r1) / 2 : r0 + ((to(v) - a) / (b - a)) * (r1 - r0));
-      f.invert = (p) => from(a + ((p - r0) / (r1 - r0)) * (b - a));
-      f.ticks = (count) => ticks(Math.min(d0, d1), Math.max(d0, d1), count);
       f.domain = [d0, d1];
-      f.range = [r0, r1];
       return f;
     };
-  /** linear([d0, d1], [r0, r1]) → f(value), with f.invert, f.ticks(count), f.domain and f.range. log takes a positive domain. */
-  OB.linear = scale(
-    (v) => v,
-    (v) => v,
-    (a, b, n) => OB.niceTicks(a, b, n),
-  );
-  OB.log = scale(
-    (v) => Math.log10(v),
-    (v) => 10 ** v,
-    (a, b, n) => OB.logTicks(a, b, n),
-  );
+  /** linear([d0, d1], [r0, r1]) → f(value), with f.domain. log takes a positive domain. */
+  OB.linear = scale((v) => v);
+  OB.log = scale(Math.log10);
 
   // ---------------------------------------------------------------- the data, read by suite
 
@@ -242,7 +213,8 @@
   OB.defaultView = (suite) => {
     if (!defaults.has(suite)) {
       const entries = OB.groups(suite, true).flatMap((g) => {
-        const full = g.entries.filter((e) => OB.isPrimary(suite, e));
+        // A row with an estimate stands in the first view beside the rows that ran every task.
+        const full = g.entries.filter((e) => OB.isPrimary(suite, e) || OB.isEstimated(e));
         const candidates = full.length ? full : g.entries;
         const listed = candidates.filter((e) => e.listed !== false);
         return listed.length ? listed : candidates;
@@ -281,6 +253,15 @@
   OB.isPrimary = (suite, entry) =>
     entry.ranked || ((OB.isPosthoc(suite) || Boolean(entry.compare_only)) && OB.fullCoverage(entry));
 
+  /** Whether a row ran part of its task set and has an estimated resolved share on the whole of it. */
+  OB.isEstimated = (entry) => Boolean(entry.estimate);
+  /** What an estimate rests on: "Estimated from 17 of 44 tasks". '' for a measured row. */
+  OB.estimateNote = (entry) => {
+    if (!entry.estimate) return '';
+    const [run, all] = entry.coverage.split('/');
+    return `Estimated from ${run} of ${all} tasks`;
+  };
+
   /** The comparisons of a suite that have a baseline, as { c, pair, baseline, counted }, counted ones first. */
   OB.comparisons = (suite) =>
     suite.comparisons
@@ -312,11 +293,13 @@
     {
       value: 'resolved',
       label: 'Resolved',
-      of: (e) => e.resolved_rate_tasks?.value,
-      ci: (e) => e.resolved_rate_tasks?.ci95,
+      // A row that ran part of the tasks counts with its estimate on all of them, not with the share on its own tasks.
+      of: (e) => e.estimate?.value ?? e.resolved_rate_tasks?.value,
+      ci: (e) => e.estimate?.ci95 ?? e.resolved_rate_tasks?.ci95,
       max: 1,
       best: 'high',
       format: OB.fmt.pct,
+      assumed: (e) => Boolean(e.estimate),
     },
     {
       value: 'judge',
@@ -345,7 +328,7 @@
     const v = metric.of(entry);
     return `${v != null && metric.assumed?.(entry) ? '~' : ''}${metric.format(v)}`;
   };
-  const metricOf = (id) => OB.METRICS.find((m) => m.value === id);
+  const metricOf = (OB.metricOf = (id) => OB.METRICS.find((m) => m.value === id));
   /** What a suite's quality is read from: its own score, the resolved share, or the judges where every row resolved the same share. */
   OB.qualityMetric = (suite) => {
     const has = OB.metrics(suite).map((m) => m.value);
@@ -390,12 +373,28 @@
     return metric.best === 'low' ? x - y : y - x;
   };
 
-  /** The entries of one task set as { primary, partial }: by the metric, and partial coverage by how many tasks it has first. */
+  /**
+   * The entries of one task set as { primary, partial }: by the metric, and partial coverage by how many tasks it has first.
+   * By the resolved share an estimated row stands among the primary ones, where its estimate puts it, but never above
+   * the best measured rows: of many estimates from a few runs each, the highest is high by luck. Its other figures hold
+   * for its own tasks only, so by any other metric it stays with the partial rows.
+   */
+  OB.standsFirst = (suite, entry, metric) =>
+    OB.isPrimary(suite, entry) || (metric.value === 'resolved' && OB.isEstimated(entry));
   OB.ordered = (suite, entries, metric) => {
     const by = OB.byMetric(metric);
+    const first = (e) => OB.standsFirst(suite, e, metric);
+    const primary = entries
+      .filter(first)
+      .sort((a, b) => by(a, b) || Number(OB.isEstimated(a)) - Number(OB.isEstimated(b)));
+    const lead = primary.findIndex((e) => !OB.isEstimated(e));
+    if (lead > 0) {
+      const best = primary.filter((e) => !OB.isEstimated(e) && by(e, primary[lead]) === 0);
+      primary.splice(0, primary.length, ...best, ...primary.filter((e) => !best.includes(e)));
+    }
     return {
-      primary: entries.filter((e) => OB.isPrimary(suite, e)).sort(by),
-      partial: entries.filter((e) => !OB.isPrimary(suite, e)).sort((a, b) => b.tasks - a.tasks || by(a, b)),
+      primary,
+      partial: entries.filter((e) => !first(e)).sort((a, b) => b.tasks - a.tasks || by(a, b)),
     };
   };
 
@@ -449,11 +448,8 @@
   OB.register = (component) => {
     parts.push(component);
   };
-  /** Calls fn(state, changed) after every change. Returns a function that stops it. */
-  OB.on = (fn) => {
-    listeners.add(fn);
-    return () => listeners.delete(fn);
-  };
+  /** Calls fn(state, changed) after every change. */
+  OB.on = (fn) => listeners.add(fn);
   /** Changes the state. Components are updated only when a value differs. */
   OB.set = (patch) => {
     if (patch.suite && patch.suite !== OB.state.suite && !('comparison' in patch))
@@ -576,10 +572,6 @@
     );
   OB.arrow = () => h('span', { class: 'arrow' }, OB.icon('arrow', 12), h('span', { class: 'sr', text: '→' }));
 
-  /** An SVG interval from x1 to x2 at height y, with end caps. */
-  OB.whisker = (x1, x2, y, half = 3) =>
-    s('path', { class: 'whisker', d: `M${x1} ${y}H${x2}M${x1} ${y - half}v${2 * half}M${x2} ${y - half}v${2 * half}` });
-
   /** Fades the edges of a sideways scroller that hide more of it. */
   OB.fadeEdges = (el) => {
     const paint = () => {
@@ -636,7 +628,7 @@
       sub: [`${OB.harness(entry)} · ${f.date(entry.date)}`, raw],
       rows: rows.filter((r) => r && r[1] !== NONE),
       body: view === 'cost' || view === 'row' ? OB.costTip(entry) : null,
-      note: OB.priceNote(entry),
+      note: [OB.priceNote(entry), OB.estimateNote(entry)].filter(Boolean).join(' · '),
     };
   };
   const tipNode = (c) =>
@@ -677,10 +669,7 @@
   };
   const tipListeners = new Set();
   /** Calls fn(el) when the tooltip moves to another element, and fn(null) when it closes. */
-  OB.onTip = (fn) => {
-    tipListeners.add(fn);
-    return () => tipListeners.delete(fn);
-  };
+  OB.onTip = (fn) => tipListeners.add(fn);
   const tipMoved = () => {
     for (const fn of tipListeners) guarded({ id: 'tooltip' }, 'listener', () => fn(tipFor));
   };
@@ -702,7 +691,6 @@
     box().hidden = true;
     tipMoved();
   };
-  OB.hideTip = hideTip;
 
   // ---------------------------------------------------------------- hover, shared by every component
 

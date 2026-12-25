@@ -16,6 +16,8 @@
         note: notes.get(OB.key(entry)),
         value: metric.of(entry) ?? null,
         rank: null,
+        // The place an estimated row would take among the ranked ones. It is no rank: `rank` stays null.
+        place: metric.value === 'resolved' && entry.estimate ? { n: entry.estimate.place, estimated: true } : null,
       });
       const { primary, partial } = OB.ordered(suite, g.entries, metric);
       const rows = primary.map(row),
@@ -108,6 +110,8 @@
         e.runs,
         e.resolved_rate_tasks?.value,
         ...(e.resolved_rate_tasks?.ci95 ?? [null, null]),
+        e.estimate?.value,
+        ...(e.estimate?.ci95 ?? [null, null]),
         e.score,
         e.judged_score?.mean,
         e.judged_score?.unit,
@@ -121,7 +125,7 @@
     const field = (v) => (typeof v === 'string' ? '"' + v.replaceAll('"', '""') + '"' : v);
     return (
       [
-        'suite,task_set,rank_by,rank,configuration,note,harness,tasks_run,tasks_total,runs,resolved_rate,ci95_low,ci95_high,tests_passed_rate,judge_score,judge_unit,cost_per_task_usd,price_assumed,tokens,median_seconds,entry',
+        'suite,task_set,rank_by,rank,configuration,note,harness,tasks_run,tasks_total,runs,resolved_rate,ci95_low,ci95_high,estimated_rate,estimated_ci95_low,estimated_ci95_high,tests_passed_rate,judge_score,judge_unit,cost_per_task_usd,price_assumed,tokens,median_seconds,entry',
         ...rows.map((r) => r.map(field).join(',')),
       ].join('\r\n') + '\r\n'
     );
@@ -158,7 +162,11 @@
     return OB.tip(
       h(
         'li',
-        { class: `lb-row p-${OB.provider(entry.planner)}${muted ? ' part' : ''}`, 'data-cfg': row.key, tabindex: '0' },
+        {
+          class: `lb-row p-${OB.provider(entry.planner)}${muted || (!rank && OB.isEstimated(entry)) ? ' part' : ''}`,
+          'data-cfg': row.key,
+          tabindex: '0',
+        },
         h(
           'span',
           { class: 'lb-first' },

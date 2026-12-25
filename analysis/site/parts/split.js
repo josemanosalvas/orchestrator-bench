@@ -5,16 +5,12 @@
   const f = OB.fmt;
   const NAMES = { scout: 'Scout', solo: 'Alone', planner: 'Planner', executor: 'Executor' };
   /** What a planner spends on, in the order it happens. */
-  OB.PLANNER_PHASES = [
-    { id: 'reading', label: 'reading' },
-    { id: 'plan', label: 'plan' },
-    { id: 'review', label: 'review' },
-  ];
+  OB.PLANNER_PHASES = ['reading', 'plan', 'review'];
   /** A phase's share in whole percent. The study states three decimals, and 0.145 is just under a half in binary: the nudge rounds it up. */
   OB.phasePct = (share) => f.pct(share + 1e-9, 0);
   /**
    * An entry's cost in dollars by role, in the order the work happens:
-   * [{ part, label, provider, value, share, phases }]. `phases` divides a planner's cost into [{ id, label, share }],
+   * [{ part, label, provider, value, share, phases }]. `phases` divides a planner's cost into [{ id, share }],
    * shares of the planner's part, for the tooltip; it is null where that was not measured. Null without a value to divide.
    */
   OB.splitParts = (entry) => {
@@ -29,7 +25,7 @@
       share,
       phases:
         part === 'planner' && entry.planner_phases
-          ? OB.PLANNER_PHASES.map((p) => ({ ...p, share: entry.planner_phases[p.id] }))
+          ? OB.PLANNER_PHASES.map((id) => ({ id, share: entry.planner_phases[id] }))
           : null,
     }));
   };
@@ -74,7 +70,7 @@
               class: i === spent.length - 1 && x.share < SHORT ? 'end' : null,
               style: { 'flex-basis': `${(100 * x.share).toFixed(1)}%` },
             },
-            `${x.label} `,
+            `${x.id} `,
             h('b', { text: OB.phasePct(x.share) }),
           ),
         ),

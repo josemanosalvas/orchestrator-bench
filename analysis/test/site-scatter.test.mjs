@@ -362,7 +362,8 @@ test('at full width every row of the first view is labelled, and on a crowded pl
     crowded += many;
     for (const d of lay.dots) {
       const beaten = OB.scatterBeaten(d, panel.points);
-      if (!many || !beaten) assert.ok(d.label, `${name}: ${OB.label(d.entry)}`);
+      // On a crowded plot a row with an estimate waits for a hover, like the beaten ones.
+      if (!many || (d.primary && !beaten)) assert.ok(d.label, `${name}: ${OB.label(d.entry)}`);
       // A beaten row keeps its name only as the best row or as the one name of its provider.
       else if (d.label)
         assert.ok(
@@ -398,10 +399,14 @@ test('the best row has its label at every phone width, with the partial rows and
 test('at full width no leader of a full-coverage row crosses a line between two of them as the page opens', () => {
   const side = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])),
     cross = (a, b, c, d) => side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b);
+  // The exception is a dot that another such line passes right over: its name has no way out that crosses none.
+  const over = (d, l) =>
+    l.from !== d.key && l.to !== d.key && l.path.some((p) => Math.hypot(p[0] - d.cx, p[1] - d.cy) < d.r + 6);
   for (const panel of OB.scatterPanels(OB.defaultView(data.suites[0]))) {
-    const lay = OB.scatterLayout(panel, 1040);
-    for (const d of lay.dots.filter((x) => x.label?.leader))
-      for (const l of lay.lines.filter((x) => x.first))
+    const lay = OB.scatterLayout(panel, 1040),
+      first = lay.lines.filter((x) => x.first);
+    for (const d of lay.dots.filter((x) => x.primary && x.label?.leader && !first.some((l) => over(x, l))))
+      for (const l of first)
         for (const [i, p] of l.path.entries())
           if (i) assert.ok(!cross(...d.label.leader, l.path[i - 1], p), OB.label(d.entry));
   }

@@ -24,7 +24,7 @@ leaderboard:
   rank: null
   ranked_configurations: 0
   partial_task_set: B
-  rule: "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked."
+  rule: "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them."
 configuration:
   arm: ext-pi-opus56-xhigh-opus56-medium-g
   defined_in: harness/swebench/arms.json

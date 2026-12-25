@@ -178,6 +178,10 @@
     {
       "code": "judged",
       "text": "no judge scores"
+    },
+    {
+      "code": "estimated",
+      "text": "ran 5/51 tasks: the rate on all 51 is estimated from the 9 ranked rows"
     }
   ],
   "paired_comparisons": [
