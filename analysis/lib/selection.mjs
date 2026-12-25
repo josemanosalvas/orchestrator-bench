@@ -215,6 +215,17 @@ export const PLANNED_RUNS = [
     description:
       'Opus 5.6 (high) planning with Haiku 5.5 (medium) executing, and Haiku 5.5 (medium) alone, 5 trials on each of the 44 tasks',
   },
+  {
+    id: 'swe-rebench-fable-luna',
+    suite: 'swe-rebench',
+    arms: ['ext-pi-fable-medium-luna-max'],
+    // Issue #63 compares the pair with the Opus runs of #26. Luna alone has no runs on this suite.
+    baselines: { planner: 'base-pi-fable-medium-r2' },
+    trials: 5,
+    fixedAt: '2026-12-25T07:56:51Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/63',
+    description: 'Fable 5.2 (medium) planning with Luna 6 (max) executing, 5 trials on each of the 44 tasks',
+  },
 ];
 /** The planned run an arm belongs to, or null. */
 export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;
