@@ -15,7 +15,8 @@ def check(root):
         code = re.sub(r'(?m)^\s*//.*$', '', re.sub(r'/\*.*?\*/', '', code, flags=re.S))
         if re.search(r'(?<![.\w])(?:next|cb)\s*[(),]', code):
             out.append(f'{rel}: a callback parameter remains')
-    changed = subprocess.run(['git', '-C', root, 'diff', '--name-only', 'HEAD', '--', 'src', 'public', 'install'], stdout=subprocess.PIPE, check=True).stdout.decode().splitlines()
+    git = lambda *args: subprocess.run(['git', '-C', root, *args, '--', 'src', 'public', 'install'], stdout=subprocess.PIPE, check=True).stdout.decode().splitlines()
+    changed = git('diff', '--name-only', 'HEAD') + git('ls-files', '--others', '--exclude-standard')
     return out + [f'{p}: changed, not one of the 23 scripts' for p in changed if p not in files]
 
 

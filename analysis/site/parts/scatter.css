@@ -1,4 +1,4 @@
-/* Quality vs cost. The plot's left edge is the leaderboard's name column. */
+/* Quality vs cost. On a wide page the plot's left edge is the name column of the task strips. */
 .sc-panels{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:32px 40px}
 .sc-svg{display:block;max-width:100%;overflow:visible}
 .sc-title{fill:var(--muted);font:400 12px var(--sans)}

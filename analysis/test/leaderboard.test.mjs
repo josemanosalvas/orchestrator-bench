@@ -10,26 +10,23 @@ import { tmpdir } from 'node:os';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { BASELINE_MODEL, configurationIdentity, configurationOf, loadDefinitions } from '../lib/configurations.mjs';
+import { BASELINE_MODEL, configurationIdentity } from '../lib/configurations.mjs';
 import { batchesOf, rankGroup, taskGroups } from '../lib/ranking.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
 import { loadJudging, perTask, scoresFor } from '../lib/judged.mjs';
 import { round } from '../lib/stats.mjs';
-import { isHeadline, rewordedPrompts } from '../lib/model.mjs';
-import { programOf, readRows, suiteById } from '../lib/selection.mjs';
+import { harnessVersions, isHeadline, markBetter, pickBaseline, rewordedPrompts } from '../lib/model.mjs';
+import { programOf } from '../lib/selection.mjs';
 import {
   README_END,
   README_START,
   README_SUITE,
   buildModel,
-  harnessVersions,
-  pickBaseline,
   readmeBlock,
   renderAll,
   spliceReadme,
 } from '../lib/leaderboard.mjs';
 import { answer, headline, headlineComparisons } from '../lib/headline.mjs';
-import { markBetter } from '../lib/model.mjs';
 
 const model = buildModel();
 const files = renderAll(model);
@@ -263,7 +260,7 @@ test('only configurations that completed every task of their task set are ranked
     ],
   );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 22, 35]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 24, 35]);
   assert.ok(reb.groups[0].partial.every((e) => isGrid(e.configuration.arm)));
   assert.deepEqual(
     reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]),
@@ -275,8 +272,8 @@ test('only configurations that completed every task of their task set are ranked
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
   assert.deepEqual(
     [sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length],
-    [17, 0, 65],
-    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, two more of the planned runs, 39 of the grid, four of them pooled with planned trials, and 11 of the Astra screen',
+    [17, 0, 67],
+    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, four more of the planned runs, 39 of the grid, four of them pooled with planned trials, and 11 of the Astra screen',
   );
   assert.ok(
     !sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'),
@@ -585,6 +582,7 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
     ['swe-rebench', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 220, 0.5727],
     ['swe-rebench', 'ext-pi-fable-medium-opus56-high', 'base-pi-opus56-high', 220, 0.6091],
     ['swe-rebench', 'sc63-opus-astra', 'base-pi-opus56-high', 220, 0.6091],
+    ['swe-rebench', 'ext-pi-opus56-high-haiku55-medium', 'base-pi-opus56-high', 220, 0.6091],
     ['swe-rebench', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-opus56-high-r2', 220, 0.6091],
     ['swe-rebench', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-sonnet56-high', 220, 0.5955],
     ['swe-rebench', 'ext-pi-opus56-high-sonnet56-medium', 'base-pi-opus56-high-r2', 220, 0.6091],
@@ -604,6 +602,7 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus56-high', 'base-pi-fable-medium-r2', 84, 0.2118],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus56-high', 'base-pi-opus56-high', 85, 0.1294],
     ['swe-rebench-hard17', 'sc63-fable-astra', 'base-pi-fable-medium-r2', 84, 0.2118],
+    ['swe-rebench-hard17', 'ext-pi-opus56-high-haiku55-medium', 'base-pi-opus56-high', 85, 0.1294],
     ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-opus56-high-r2', 85, 0.1412],
     ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-sonnet56-high', 85, 0.1529],
     ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-medium', 'base-pi-opus56-high-r2', 85, 0.1412],
@@ -613,6 +612,7 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
     ['swe-rebench-varying14', 'sc63-astra-opus', 'base-pi-opus56-high', 70, 0.4857],
     ['swe-rebench-varying14', 'sc63-astra-sonnet', 'base-pi-sonnet56-medium', 70, 0.4714],
     ['swe-rebench-varying14', 'ext-pi-fable-medium-opus56-high', 'base-pi-opus56-high', 70, 0.4857],
+    ['swe-rebench-varying14', 'ext-pi-opus56-high-haiku55-medium', 'base-pi-opus56-high', 70, 0.4857],
     ['swe-rebench-varying14', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-opus56-high-r2', 70, 0.4857],
     ['swe-rebench-varying14', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-sonnet56-high', 70, 0.4571],
     ['swe-rebench-varying14', 'ext-pi-opus56-high-sonnet56-medium', 'base-pi-opus56-high-r2', 70, 0.4857],
@@ -861,19 +861,6 @@ test('a run of every task in another program is not ranked', () => {
   const [pi, other] = [member('pi', 'pi'), member('other', 'antigravity')];
   rankGroup({ id: 'x', tasks: new Set(['a']), members: [other, pi] });
   assert.deepEqual([pi.ranked, pi.rank, other.ranked, other.compareOnly], [true, 1, false, true]);
-});
-
-test("the skill's executor effort: high on long tasks and sessions, not recorded on the fixtures", () => {
-  for (const [id, thinking] of [
-    ['long', 'high'],
-    ['session', 'high'],
-    ['fixtures', null],
-  ]) {
-    const suite = suiteById(id);
-    const rows = readRows(suite.records).filter((r) => r.arm === 'skill-t3');
-    const c = configurationOf({ key: 'skill-t3', arm: 'skill-t3', rows, ...loadDefinitions(suite) });
-    assert.equal(c.executor.thinking, thinking, id);
-  }
 });
 
 test('every pair that ran a whole task set has baselines that did too, so the headline leaves none out', () => {

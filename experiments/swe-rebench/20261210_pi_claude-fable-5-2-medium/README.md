@@ -9,7 +9,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-fable-medium-r2
 - Task average: 64.5% [50.9, 77.7].
 - Mean cost per run: $0.521.
 - Time per run: median 106.3 s, mean 233.5 s.
-- Leaderboard: ranked 3 of 22 by task-average resolution rate.
+- Leaderboard: ranked 3 of 24 by task-average resolution rate.
 - Void runs left out: 2.
 - Retried infrastructure failures: 75.
 

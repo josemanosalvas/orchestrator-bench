@@ -67,7 +67,6 @@ main{scroll-margin-top:var(--bar-h)}
 @media (max-width:760px){
   .links{display:none}
   .head{padding-block:15px}
-  .head h1{margin:8px 0 6px}
   .answer{font-size:14px}
   .facts{margin-top:11px;row-gap:4px}
   .facts dt,.facts dd{font-size:12px}

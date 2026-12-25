@@ -60,7 +60,20 @@ test('every number of the leaderboard is on the page unchanged', () => {
     assert.equal(p.id, s.id);
     assert.equal(p.counted_runs, s.counted_runs);
     assert.deepEqual(p.set_aside, s.set_aside);
-    assert.equal(p.entries.length, s.entries.length);
+    // After a suite's own rows come those it borrows from a post-hoc subset, each with an estimate.
+    assert.equal(p.entries.length, s.entries.length + (s.estimated_from_subsets?.length ?? 0));
+    for (const [k, x] of (s.estimated_from_subsets ?? []).entries()) {
+      const q = p.entries[s.entries.length + k],
+        own = data.suites.find((o) => o.id === x.from.suite).entries.find((e) => e.entry === x.entry);
+      assert.deepEqual([q.entry, q.guest_of, q.coverage, q.estimate], [x.entry, x.from.suite, x.coverage, x.estimate]);
+      assert.deepEqual([q.ranked, q.rank], [false, null]);
+      for (const f of ['runs', 'tasks', 'resolved_rate_tasks', 'cost_per_task_usd', 'tokens', 'wall_clock_s'])
+        assert.deepEqual(q[f], own[f], `${x.entry} ${f}`);
+      assert.deepEqual(
+        q.per_task.map(([t, ...rest]) => [p.tasks[t].id, ...rest]),
+        own.per_task.map(([t, ...rest]) => [data.suites.find((o) => o.id === x.from.suite).tasks[t].id, ...rest]),
+      );
+    }
     for (const [k, e] of s.entries.entries()) {
       const q = p.entries[k];
       for (const f of [
@@ -216,7 +229,7 @@ test('the page carries docs/limitations.md: every how-to-read sentence and every
   }
   assert.deepEqual(
     limitations(
-      '\n## How to read the tables\n\n- A [link](x.md) and `code`.\n\n## Known limitations\n\n- **Few trials.** Five ([there](y.md#z)).\n',
+      '\n## How to read the tables\n\nA [link](x.md) and `code`.\n\n## Known limitations\n\n- **Few trials.** Five ([there](y.md#z)).\n',
     ),
     {
       source: 'docs/limitations.md',
@@ -246,7 +259,7 @@ test('totals count distinct runs and tasks, and task labels are short and unique
   );
   assert.equal(
     data.totals.configurations,
-    data.suites.reduce((n, s) => n + s.entries.length, 0),
+    data.suites.reduce((n, s) => n + s.entries.filter((e) => !e.guest_of).length, 0),
   );
   for (const s of data.suites) assert.equal(new Set(s.tasks.map((t) => t.label)).size, s.tasks.length, s.id);
   assert.deepEqual(

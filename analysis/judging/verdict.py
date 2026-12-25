@@ -14,7 +14,7 @@ ORDER = ['base-pi', 'ext-pi', 'base-pi-sonnet', 'ext-pi-opus-luna-max']
 CRIT = ['correctness', 'scope', 'fit', 'readability', 'tests', 'overall']
 
 
-def parse(reply, labels):
+def parse(reply, labels, crit=CRIT):
     if not reply:
         return None, 'no reply'
     t = reply.strip()
@@ -26,14 +26,14 @@ def parse(reply, labels):
         d = json.loads(m.group(0))
     except Exception as e:
         return None, f'bad JSON: {e}'
-    sc = d.get('scores', {})
-    rk = d.get('ranking', [])
-    if sorted(sc) != labels:
-        return None, f'labels {sorted(sc)}'
-    if sorted(rk) != labels:
-        return None, f'ranking {rk}'
+    sc = d.get('scores')
+    rk = d.get('ranking')
+    if not isinstance(sc, dict) or sorted(sc) != labels or not all(isinstance(v, dict) for v in sc.values()):
+        return None, f'scores {sc}'[:300]
+    if not isinstance(rk, list) or sorted(map(str, rk)) != labels:
+        return None, f'ranking {rk}'[:300]
     for L in labels:
-        for c in CRIT:
+        for c in crit:
             if not isinstance(sc[L].get(c), int) or not 0 <= sc[L][c] <= 10:
                 return None, f'{L}.{c}={sc[L].get(c)}'
         if not sc[L].get('reason'):
@@ -99,6 +99,11 @@ if __name__ == '__main__':
             r['lines'],
         )
     good = [r for r in rows if r['valid']]
+    if not good:
+        sys.exit('no valid judgements')
+    present = {a for r in good for a in r['by_arm']}
+    ORDER = [a for a in ORDER if a in present] + sorted(present - set(ORDER))
+    ARMN = {a: ARMN.get(a, a) for a in ORDER}
     sets = sorted(set(r['set'] for r in good))
     print('\n## per set')
     for s in sets:

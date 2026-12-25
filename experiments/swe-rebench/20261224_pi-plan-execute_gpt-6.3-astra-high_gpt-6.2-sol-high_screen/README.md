@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`sc63-astra-sol`](../../../harness/swe
 - Resolved: 27 of 44 runs, 61.4% [46.6, 74.3] (95% interval).
 - Mean cost per run: $0.421.
 - Time per run: median 224.2 s, mean 328.1 s.
-- Leaderboard: ranked 8 of 22 by task-average resolution rate.
+- Leaderboard: ranked 9 of 24 by task-average resolution rate.
 
 ## Limitations
 

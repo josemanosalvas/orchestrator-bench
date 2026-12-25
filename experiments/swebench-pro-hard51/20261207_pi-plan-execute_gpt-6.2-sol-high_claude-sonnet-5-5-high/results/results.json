@@ -194,6 +194,10 @@
     {
       "code": "posthoc",
       "text": "task set chosen from earlier results: exactly the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium (`tasks/sets/hard51-mix-6.json`)"
+    },
+    {
+      "code": "estimated",
+      "text": "ran 6/51 tasks: the rate on all 51 is estimated from the 7 ranked rows"
     }
   ],
   "paired_comparisons": [

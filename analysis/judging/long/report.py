@@ -37,6 +37,8 @@ for k, e in man.items():
         lab[L]['arm']: dict(d['scores'][L], rank=d['ranking'].index(L) + 1, label=L) for L in labels
     }
 judges = sorted(set(j for _, j in J))
+for a in sorted({a for v in J.values() for a in v}):
+    NAME.setdefault(a, a)
 arms = [a for a in NAME if any(a in v for v in J.values())]
 print(f'round {rnd}: {len(J)} judgements of {len(man)};', {j: sum(k[1] == j for k in J) for j in judges})
 print('not done:', sorted(k for k, e in man.items() if not e.get('done')))

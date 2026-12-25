@@ -15,7 +15,7 @@
   "rows_out": null,
   "script": {
     "path": "harness/scripts/publish-records.mjs",
-    "version": "1.12.0"
+    "version": "1.13.0"
   },
   "transformations": [
     {

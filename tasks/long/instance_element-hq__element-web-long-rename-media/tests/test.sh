@@ -6,7 +6,10 @@ TEST_FORMAT=jest
 MIN_PASSED=53
 run_tests() {
   npx tsc --noEmit --jsx react > /logs/verifier/tsc.txt 2>&1
+  local tsc_rc=$?
   local n; n=$(grep -cE '^(src|test)/.*error TS' /logs/verifier/tsc.txt)
+  # A type check that finished passes or lists errors.
+  if [ "$tsc_rc" -ne 0 ] && ! grep -q 'error TS' /logs/verifier/tsc.txt; then echo "the type check did not finish: exit $tsc_rc"; n=1; fi
   echo "type errors in src/ and test/: $n"
   grep -E '^(src|test)/.*error TS' /logs/verifier/tsc.txt | head -50
   npx jest --silent --maxWorkers=2 --forceExit --json --outputFile=/tmp/jest.json \

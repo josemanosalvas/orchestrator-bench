@@ -193,6 +193,7 @@
         ],
       ].filter(Boolean);
       d.weight = named.includes(d) && !alone ? 100 : 0;
+      d.must = named !== due && d.weight > 0;
       // The single model goes on a line of its own under the pair's name.
       const vs = `vs ${OB.label(d.baseline)}`,
         w = measure(vs, 'effort');
@@ -257,7 +258,7 @@
     ({ c, entry: pair, baseline, pairNote, baselineNote }) =>
     () => {
       const r = c.resolved_rate,
-        k = c.cost_usd && OB.compareCost(c.cost_usd),
+        k = OB.compareCost(c.cost_usd),
         p = c.judged?.[0]?.preference;
       const cell = (v, ...small) =>
         h(
@@ -307,15 +308,13 @@
           h(
             'tbody',
             null,
-            r
-              ? line(
-                  'Resolved',
-                  c.common_tasks,
-                  cell(f.pct(r.pair)),
-                  cell(f.pct(r.baseline)),
-                  cell(OB.compareDiff(r), interval(r.ci95, f.points)),
-                )
-              : null,
+            line(
+              'Resolved',
+              c.common_tasks,
+              cell(f.pct(r.pair)),
+              cell(f.pct(r.baseline)),
+              cell(OB.compareDiff(r), interval(r.ci95, f.points)),
+            ),
             p
               ? line(
                   'Judges prefer',
@@ -325,19 +324,17 @@
                   cell(null),
                 )
               : null,
-            k
-              ? line(
-                  'Cost',
-                  c.cost_usd.tasks,
-                  cell(k.pair),
-                  cell(k.baseline),
-                  cell(
-                    k.diff,
-                    interval(c.cost_usd.ci95, f.signedUsd),
-                    OB.costChange(c.cost_usd.pair / c.cost_usd.baseline),
-                  ),
-                )
-              : null,
+            line(
+              'Cost',
+              c.cost_usd.tasks,
+              cell(k.pair),
+              cell(k.baseline),
+              cell(
+                k.diff,
+                interval(c.cost_usd.ci95, f.signedUsd),
+                OB.costChange(c.cost_usd.pair / c.cost_usd.baseline),
+              ),
+            ),
           ),
         ),
         batches ? h('div', { class: 'tip-n', text: batches.trim() }) : null,

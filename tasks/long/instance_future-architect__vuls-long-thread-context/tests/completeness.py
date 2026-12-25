@@ -16,13 +16,14 @@ for pkg, ns in names.items():
             continue
         text = open(path, errors='replace').read()
         code = re.sub(r'//[^\n]*', '', text)
+        interfaces = '\n'.join(re.findall(r'(?ms)^type \w+ interface \{(.*?)^\}', code))
         rel = os.path.relpath(path, root)
         for n in ns:
             for m in re.finditer(r'^func (?:\([^)]*\) )?%s\(' % re.escape(n), code, re.M):
                 if not re.match(r'\s*(?:\w+\s+)?context\.Context\b', code[m.end():]):
                     left.append(f'{rel}: func {n}')
-            for m in re.finditer(r'^\t%s\(' % re.escape(n), code, re.M):
-                if not re.match(r'\s*(?:\w+\s+)?context\.Context\b', code[m.end():]):
+            for m in re.finditer(r'^\t%s\(' % re.escape(n), interfaces, re.M):
+                if not re.match(r'\s*(?:\w+\s+)?context\.Context\b', interfaces[m.end():]):
                     left.append(f'{rel}: interface method {n}')
         for m in re.finditer(r'\bcontext\.(Background|TODO)\(\)', code):
             left.append(f'{rel}: context.{m.group(1)}()')

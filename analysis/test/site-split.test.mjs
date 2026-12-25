@@ -14,8 +14,13 @@ import { loadPage, plain } from './load-page.mjs';
 
 const { OB, data } = loadPage();
 const model = buildModel();
+// A row that a suite borrows from a post-hoc subset comes after the suite's own. It is the subset's entry, runs and all.
 const all = data.suites.flatMap((suite, i) =>
-  suite.entries.map((entry, k) => ({ suite, entry, source: model.suites[i].entries[k] })),
+  suite.entries.map((entry, k) => ({
+    suite: entry.guest_of ? data.suites.find((s) => s.id === entry.guest_of) : suite,
+    entry,
+    source: model.suites[i].entries[k] ?? model.suites[i].guests[k - model.suites[i].entries.length].entry,
+  })),
 );
 const csv = readFileSync(join(BENCH_ROOT, PLANNER_PHASES_FILE), 'utf8')
   .trim()
@@ -141,7 +146,9 @@ test("every planner breakdown is its row of phases.csv, and that row is about th
     }
   }
   // No row is used twice.
-  const used = attached.map(({ suite, entry }) => `${suite.id} ${OB.label(entry)}`);
+  const used = attached
+    .filter(({ entry }) => !entry.guest_of)
+    .map(({ suite, entry }) => `${suite.id} ${OB.label(entry)}`);
   assert.equal(new Set(used).size, used.length);
 });
 
@@ -276,15 +283,15 @@ test('the tooltip draws what the planner spent its part on, only where that was 
     assert.equal(Boolean(plan), Boolean(p), entry.entry);
     assert.equal(more.length, 0);
     if (!plan) continue;
-    const spent = OB.PLANNER_PHASES.filter(({ id }) => p[id] > 0);
+    const spent = OB.PLANNER_PHASES.filter((id) => p[id] > 0);
     assert.deepEqual(
       plain(nodes(plan, 'sp-strip')[0].children.map((c) => [c.class, c.style['flex-grow']])),
-      plain(spent.map(({ id }) => [`ph-${id}`, p[id]])),
+      plain(spent.map((id) => [`ph-${id}`, p[id]])),
       entry.entry,
     );
     assert.deepEqual(
       plain(nodes(plan, 'sp-names')[0].children.map(words)),
-      plain(spent.map(({ id, label }) => `${label} ${Math.floor((Math.round(1000 * p[id]) + 5) / 10)}%`)),
+      plain(spent.map((id) => `${id} ${Math.floor((Math.round(1000 * p[id]) + 5) / 10)}%`)),
       entry.entry,
     );
     assert.deepEqual(
@@ -295,7 +302,7 @@ test('the tooltip draws what the planner spent its part on, only where that was 
   }
   // The strengths are far apart, so the strip reads without a key.
   const css = readFileSync(join(BENCH_ROOT, 'analysis/site/parts/split.css'), 'utf8');
-  const strengths = OB.PLANNER_PHASES.map(({ id }) =>
+  const strengths = OB.PLANNER_PHASES.map((id) =>
     Number(
       new RegExp(`\\.ph-${id}\\{background:(?:var\\(--c\\)|color-mix\\(in srgb,var\\(--c\\) (\\d+)%)`).exec(css)[1] ??
         100,

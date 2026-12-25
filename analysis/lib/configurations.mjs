@@ -14,8 +14,6 @@ const CONFIG_ARMS = 'harness/config/arms.json';
 export const SCAFFOLDS = {
   pi: 'Pi, plan-execute extension loaded with its loop off',
   'pi-plan-execute': 'Pi + plan-execute extension (loop on)',
-  'claude-code': 'Claude Code (through T3)',
-  't3-skill': 'Claude Code + plan-execute skill (through T3)',
   antigravity: 'Antigravity (through T3)',
 };
 
@@ -23,7 +21,7 @@ export const SCAFFOLDS = {
 export const RANKED_SCAFFOLDS = ['pi', 'pi-plan-execute'];
 
 /** The single-model scaffold a pair's scaffold is compared with. */
-export const BASELINE_SCAFFOLD = { 'pi-plan-execute': 'pi', 't3-skill': 'claude-code', antigravity: 'antigravity' };
+export const BASELINE_SCAFFOLD = { 'pi-plan-execute': 'pi', antigravity: 'antigravity' };
 
 /**
  * A model that is compared with another model's runs by itself. Our choice, not a recorded fact: Antigravity logs the
@@ -67,8 +65,6 @@ function observe(rows) {
   };
 }
 
-const t3Thinking = (target) => target?.options?.effort ?? target?.options?.thought_level ?? null;
-
 /**
  * The configuration of one arm in one suite. `key` is the configuration key
  * (analysis/lib/selection.mjs configKeyOf), `rows` its counted records.
@@ -98,32 +94,19 @@ export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
         thinking_source: def.executorThinking ? `${file} (executorThinking)` : `${CONFIG_ARMS} (pi.executorThinking)`,
       };
     }
-  } else if (def.harness === 't3') {
-    const target = cfg.t3?.targets?.[arm];
-    const provider = target?.providerInstanceId;
-    scaffold = provider === 'antigravity' ? 'antigravity' : def.protocol ? 't3-skill' : 'claude-code';
-    const t = t3Thinking(target);
+  } else if (cfg.t3?.targets?.[arm]?.providerInstanceId === 'antigravity') {
+    const target = cfg.t3.targets[arm];
+    scaffold = 'antigravity';
+    const level = target.options.thought_level ?? null;
     planner = {
       provider: def.planner?.provider ?? null,
-      model: target?.model ?? def.planner?.id,
-      thinking: t,
-      thinking_source: t
-        ? `t3 target of ${arm} (${target.options.effort ? 'effort' : 'thought_level'})`
+      model: target.model,
+      thinking: level,
+      thinking_source: level
+        ? `t3 target of ${arm} (thought_level)`
         : `t3 target of ${arm} sets no level (provider default)`,
     };
-    if (def.executor) {
-      executor = { provider: def.executor.provider, model: def.executor.id, thinking: null, thinking_source: null };
-      if (scaffold === 't3-skill') {
-        // The fixture runs kept no trace of the effort the skill asked for.
-        if (rows.some((r) => r.fixture)) executor.thinking_source = 'not recorded';
-        else {
-          executor.thinking = 'high';
-          executor.thinking_source =
-            'inferred: the Claude Code logs of 2026-12-07, where every hand-off asked for claude-sonnet-5-5 at effort high; no record or arms file states it';
-          inferred.push({ field: 'executor.thinking', source: executor.thinking_source });
-        }
-      }
-    } else if (obs.executor_models.length) {
+    if (obs.executor_models.length) {
       // Antigravity's Orchestrator mode delegates to a worker model of its own; no arms file names it.
       executor = {
         provider: null,
@@ -194,12 +177,6 @@ export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
     ...(observedGuard.length ? { bash_guard_observed: observedGuard } : {}),
     ...(def.extension?.review ? { review: def.extension.review } : {}),
     prompt_version: def.prompt_version ?? null,
-    ...(def.skill_version != null
-      ? {
-          skill_version_defined: def.skill_version,
-          skill_version_observed: uniq(rows.map((r) => r.skill_version).filter((v) => v != null)),
-        }
-      : {}),
     setup: def.setup ?? null,
     inferred,
     observed: obs,
@@ -255,17 +232,16 @@ export function configurationIdentity(c, { def, rows }) {
     bash_guard_observed: c.bash_guard_observed ?? [],
     prompt_version: c.prompt_version,
     environment: uniq(rows.map((r) => r.variant?.env_version ?? null)),
-    skill_version: c.skill_version_observed ?? null,
     settings: Object.fromEntries(Object.entries(settings).sort(([a], [b]) => (a < b ? -1 : 1))),
   });
 }
 
 /**
- * The reasoning level a model is listed at: the one its full-coverage runs used. Sonnet and Fable ran at medium,
+ * The reasoning level a model is listed at: the one its full-coverage runs used. Sonnet, Fable and Haiku ran at medium,
  * Luna at max, and every other model at high, which is also the planner's level where an arm sets none.
  */
 const LISTED_THINKING = [
-  [/^claude-(sonnet|fable)-/, 'medium'],
+  [/^claude-(sonnet|fable|haiku)-/, 'medium'],
   [/^gpt-[\d.]+-luna$/, 'max'],
 ];
 /** Neon and Sonnet 5.6 have full coverage at two levels, which were run to be compared, so both are listed. */

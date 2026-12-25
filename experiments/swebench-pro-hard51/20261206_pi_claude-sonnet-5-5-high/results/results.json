@@ -312,6 +312,10 @@
     {
       "code": "dirty",
       "text": "8 of 15 counted runs ran from a harness checkout with uncommitted changes"
+    },
+    {
+      "code": "estimated",
+      "text": "ran 15/51 tasks: the rate on all 51 is estimated from the 9 ranked rows"
     }
   ]
 }

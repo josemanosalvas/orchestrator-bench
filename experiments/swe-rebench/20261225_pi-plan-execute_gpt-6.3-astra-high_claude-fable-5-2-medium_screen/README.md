@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`sc63-astra-fable`](../../../harness/s
 - Resolved: 25 of 44 runs, 56.8% [42.2, 70.3] (95% interval).
 - Mean cost per run: $1.162.
 - Time per run: median 235.7 s, mean 335.5 s.
-- Leaderboard: ranked 15 of 22 by task-average resolution rate.
+- Leaderboard: ranked 16 of 24 by task-average resolution rate.
 - Void runs left out: 2.
 - Retried infrastructure failures: 2.
 

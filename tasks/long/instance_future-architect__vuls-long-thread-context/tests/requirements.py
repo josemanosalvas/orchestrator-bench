@@ -1,7 +1,7 @@
 """Requirements the tests and completeness.py do not see: a function that sends a request or waits for responses
 reacts to the end of its context, no struct holds a context, and callers pass on the one they have."""
 import glob, os, re, sys
-from basecode import base_files, base_text, report
+from basecode import base_text, report
 
 SENDS = re.compile(r'gorequest\.New\(|http\.NewRequest|\.Do\(req|backoff\.Retry|<-\s*timeout\b|time\.After\(')
 
@@ -29,12 +29,13 @@ def check(root):
                     if re.search(r'case <-\s*timeout\b|case <-time\.After', m.group(2)) and not re.search(r'case <-\s*(?:%s)\.Done\(\)' % ctx, m.group(2)):
                         out.append(f'{rel}: {name} waits for responses without waiting for its context')
             for m in re.finditer(r'(?ms)^type (\w+) struct \{(.*?)^\}', code):
-                if re.search(r'\bcontext\.Context\b', m.group(2)):
+                # A field with a function type that takes a context holds none.
+                if re.search(r'\bcontext\.Context\b', re.sub(r'\bfunc\b.*', '', m.group(2))):
                     out.append(f'{rel}: struct {m.group(1)} holds a context')
     made = lambda code: len(re.findall(r'\bcontext\.(?:Background|TODO)\(\)', re.sub(r'//[^\n]*', '', code)))
-    for path in base_files(root, 'subcmds', 'server'):
-        p = os.path.join(root, path)
-        if path.endswith('.go') and not path.endswith('_test.go') and os.path.exists(p) and made(open(p, errors='replace').read()) > made(base_text(root, path)):
+    for p in sorted(p for d in ('subcmds', 'server') for p in glob.glob(os.path.join(root, d, '**', '*.go'), recursive=True)):
+        path = os.path.relpath(p, root)
+        if not path.endswith('_test.go') and made(open(p, errors='replace').read()) > made(base_text(root, path) or ''):
             out.append(f'{path}: makes a new context instead of passing on the one it has')
     return out
 
