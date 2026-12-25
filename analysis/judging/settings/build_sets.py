@@ -106,6 +106,7 @@ if __name__ == '__main__':
             o2 = derange(o1, rng)
             issue = open(f'{TASKS}/{t}/instruction.md').read().strip()
             entry = {'group': name, 'task': t, 'orders': {}}
+            bodies = {}
             for n, o in ((1, o1), (2, o2)):
                 parts = [f'<task>\n{issue}\n</task>']
                 lab = {}
@@ -120,7 +121,7 @@ if __name__ == '__main__':
                 hits = [b for b in bad_words if b in body]
                 if hits:
                     print('  CHECK', sid, n, hits)
-                open(f'sets/{sid}-order{n}.txt', 'w').write(body)
+                bodies[n] = body
                 entry['orders'][str(n)] = {
                     'labels': lab,
                     'sha256': hashlib.sha256(body.encode()).hexdigest(),
@@ -133,6 +134,8 @@ if __name__ == '__main__':
                 assert key['sets'][sid]['orders']['1']['sha256'] == entry['orders']['1']['sha256'], (
                     f'{sid} changed since it was built'
                 )
+            for n, body in bodies.items():
+                open(f'sets/{sid}-order{n}.txt', 'w').write(body)
             key['sets'][sid] = entry
             print(' ', sid, t[9:], 'chars', entry['orders']['1']['chars'])
         print(name, 'sets', len(tasks))

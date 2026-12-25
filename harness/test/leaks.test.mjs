@@ -52,7 +52,9 @@ test('ordinary strings are not credential shapes', () => {
 });
 
 test('generic patterns: absolute paths in records, home paths in text, addresses and ssh targets', () => {
-  assert.ok(whys(findLeaks(rec({ p: '/var/home/someone/x' }))).includes('absolute path'));
+  for (const p of ['/var/home/someone/x', 'file:///srv/x/y', 'a,/srv/x/y', '[/srv/x/y', '2>/tmp/x'])
+    assert.ok(whys(findLeaks(rec({ p }))).includes('absolute path'), p);
+  assert.deepEqual(findLeaks(rec({ p: 'src/tmp/x.js, a-/var/x' })), [], 'relative paths are ordinary');
   assert.ok(whys(findLeaks(rec({ p: at('cm-sbp-u', '10.0.0.7') }))).includes('e-mail address'));
   assert.ok(textLeaks(`cd ${home('zed')}/x`).includes('home path'));
   assert.ok(textLeaks(`ssh ${at('u', '192.168.0.9')}`).includes('user@address'));

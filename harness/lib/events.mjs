@@ -70,6 +70,8 @@ export function validateEvent(e) {
 //     variable assigned a literal temp path, `cd` into one) can be fooled by
 //     `cd -`, a bare `cd`, `pushd`/`popd`, subshells, a literal temp path
 //     containing `..`, and a literal temp variable used before its assignment.
+//   - `tar` extraction into a temp directory (`-C /tmp/x`, or after `cd` into one)
+//     counts as an edit.
 //   - A redirect with a descriptor or `&` next to the `>` (`1>`, `2>`, `&>`,
 //     `&>>`, `>&`), a `>|` redirect, and `rsync` are not detected as edits.
 //   - A `2>` or `&>` redirect to a literal temp path after a copy hides the
@@ -93,8 +95,12 @@ export function validateEvent(e) {
 //     sed `w` command, is not detected.
 const MUTATING = [
   /(^|[;&|(\n]\s*|\bsudo\s+)(rm|mv|cp|mkdir|rmdir|touch|tee|chmod|chown|ln|truncate|patch|dd|install|unzip|tar\s+-?x)\b/,
+  // Extraction with other flags (`tar xzf`, `tar -C d -xf`). With a capital `O` the files go to standard output.
+  /(^|[;&|(\n]\s*|\bsudo\s+)tar\s+([a-zA-NP-Z]*x|([^;&|\n]*\s)?(-[a-zA-NP-Z]*x|--extract\b))[a-zA-NP-Z]*(?![\w-])/,
   /\bsed\b[^|;&]*\s-i\b/,
+  /\bsed\b[^|;&\n]*\s-[nErsuz]+i\b/,
   /\bperl\b[^|;&]*\s-p?i\b/,
+  /\bperl\b[^|;&\n]*\s-[acnplsw0-9]+i\b/,
   // Redirect to a file; `=>` (arrow function) and `>=` (comparison) in inline scripts are not redirects.
   /(^|[^<>&0-9=-])>{1,2}\s*(?!&|=|\/dev\/null)[^\s&|;]/,
   /\bgit\s+(-C\s+\S+\s+)?(commit|add|apply|am|checkout|switch|reset|restore|stash|rm|mv|merge|rebase|cherry-pick|revert|clean|push|tag)\b/,
@@ -409,7 +415,7 @@ function withoutSandboxed(s) {
   return s.replace(/(^|[\s;&|(])sbx\s+('[^']*'|"(?:[^"\\]|\\.)*")/g, (all, pre, arg) => {
     if (
       arg.startsWith('"') &&
-      [...arg].some((ch, i) => (ch === '`' || (ch === '$' && arg[i + 1] === '(')) && liveAt(arg, i))
+      arg.split('').some((ch, i) => (ch === '`' || (ch === '$' && arg[i + 1] === '(')) && liveAt(arg, i))
     )
       return all;
     return `${pre}sbx ''`;
@@ -501,6 +507,9 @@ function inQuotedText(seg, at) {
   return q != null && !/(^|\s)-c\s*$/.test(seg.slice(0, start));
 }
 
+/** Does the name that ends before `at` go on there (`evals-old` after a match of `evals`)? */
+const longerName = (s, at) => /[A-Za-z0-9._-]/.test(s[at] ?? '');
+
 function plainReader(seg) {
   if (/\$\(|`/.test(seg)) return false; // command substitution runs something else
   const words = seg
@@ -573,7 +582,8 @@ export function pathContext({ runDir = null, internals = [], launchers = [] } = 
       // runs/) or a launcher read with a plain reader.
       const mentions = (seg, reads) => {
         for (const p of intern) {
-          for (let i = seg.indexOf(p); i >= 0 && !internal; i = seg.indexOf(p, i + 1)) {
+          for (let i = seg.indexOf(p); i >= 0 && !direct; i = seg.indexOf(p, i + 1)) {
+            if (longerName(seg, i + p.length)) continue;
             let l = i,
               r = i + p.length;
             while (l > 0 && !DELIM.test(seg[l - 1])) l--;
@@ -635,7 +645,7 @@ export function pathContext({ runDir = null, internals = [], launchers = [] } = 
       if (typeof s !== 'string' || !root) return false;
       for (const p of intern) {
         for (let i = s.indexOf(p); i >= 0; i = s.indexOf(p, i + 1)) {
-          if (/[A-Za-z0-9._-]/.test(s[i + p.length] ?? '')) continue; // a longer name (`evals-old`)
+          if (longerName(s, i + p.length)) continue;
           let ps = i,
             r = i + p.length;
           while (ps > 0 && /[A-Za-z0-9._\/-]/.test(s[ps - 1])) ps--;

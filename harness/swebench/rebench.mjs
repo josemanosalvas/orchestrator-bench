@@ -20,8 +20,7 @@
 // Exit codes: 0 every task converted, 1 a task failed, 64 usage.
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { sh } from '../lib/util.mjs';
+import { isMain, sh } from '../lib/util.mjs';
 import { LOCATION, loadSet, parseTaskToml } from './tasks.mjs';
 
 /** `8G`, `512M` or a number of megabytes, as Harbor writes `[environment] memory`, in megabytes. */
@@ -164,4 +163,4 @@ function main(argv) {
   process.exit(failed ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));
+if (isMain(import.meta.url)) main(process.argv.slice(2));

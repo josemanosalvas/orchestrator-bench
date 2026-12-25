@@ -30,7 +30,9 @@ export const SELECTOR_CALL = 'orchestrator-bench/selector-call@1';
 /** Void reasons the harness writes (lib/rules.mjs, swebench/record.mjs, programbench/conduct.mjs). */
 export const VOID_REASONS = [
   'read evaluation internals',
+  'used a web tool',
   'used the network on the host',
+  'used the container engine on the host',
   'ended on a provider limit',
   'killed from outside',
 ];
@@ -119,12 +121,12 @@ export function check(v, spec, at, out = []) {
   const req = spec.obj ?? {};
   const opt = spec.opt ?? {};
   for (const [k, s] of Object.entries(req)) {
-    if (!(k in v)) out.push(`${at}.${k}: missing`);
+    if (!Object.hasOwn(v, k)) out.push(`${at}.${k}: missing`);
     else check(v[k], s, `${at}.${k}`, out);
   }
   for (const [k, x] of Object.entries(v)) {
-    if (k in req) continue;
-    if (k in opt) check(x, opt[k], `${at}.${k}`, out);
+    if (Object.hasOwn(req, k)) continue;
+    if (Object.hasOwn(opt, k)) check(x, opt[k], `${at}.${k}`, out);
     else out.push(`${at}.${k}: unknown field`);
   }
   return out;
@@ -132,6 +134,7 @@ export function check(v, spec, at, out = []) {
 
 const C = 'count';
 const cOrNull = [C, 'null'];
+const intOrNull = ['int', 'null'];
 const numOrNull = ['num', 'null'];
 
 // --- shared blocks ----------------------------------------------------------
@@ -146,7 +149,7 @@ const AVAILABILITY = {
       'reasoning_output',
       'cache_write_1h',
       'reported_cost_usd',
-    ].map((k) => [k, 'partial']),
+    ].map((k) => [k, ['partial', 'null']]), // null: the run made no model call
   ),
 };
 const USAGE_ROW = {
@@ -202,6 +205,9 @@ const PROTOCOL_RULES = { obj: { ...RULE_COUNTS, pass: 'bool' }, opt: { eval_inte
 const CONDUCT = {
   obj: { bash_calls: C, host_network: C, host_container: C, host_toolchain: C, tracing_tools: C, binary_tools: C },
 };
+
+/** Null when the run left no transcript. */
+const RULES = ['null', { obj: { common: COMMON_RULES, web_calls: C }, opt: { protocol: PROTOCOL_RULES } }];
 
 const CALL = {
   obj: {
@@ -268,7 +274,7 @@ const RUNNER_PI = {
     activation: ['str', 'null'],
     tool_calls: C,
     search_tools: { obj: { rg: 'bool', fd: 'bool' } },
-    prompt: PROMPT,
+    prompt: ['null', PROMPT], // null when Pi left no session file
     loop: LOOP,
     models: { obj: { planner: 'str', executor: ['str', 'null'] } },
   },
@@ -294,7 +300,8 @@ const RUNNER_T3 = {
   opt: { user_turns: C, turns_wall_clock_ms: C, usage_rows_unplaced: C, events_unplaced: C },
 };
 const RUNNER = { pick: (v) => (v?.harness === 't3' ? RUNNER_T3 : RUNNER_PI) };
-const PROMPT_REF = { obj: { custom: 'bool', sha256: 'sha256' } };
+// sha256 is null when Pi ended before the extension reported its settings
+const PROMPT_REF = { obj: { custom: 'bool', sha256: ['sha256', 'null'] } };
 const VARIANT = {
   obj: {
     arm: 'str',
@@ -367,7 +374,7 @@ export const PROVENANCE = {
 
 const REPLAY = {
   obj: {
-    reward: ['int', 'null'],
+    reward: intOrNull,
     apply: ['str', 'null'],
     verifier_exit: 'int',
     duration_ms: C,
@@ -404,7 +411,7 @@ const SBP = {
     replay: REPLAY,
     patch: PATCH,
     base_dirty: 'bool',
-    rules: { obj: { common: COMMON_RULES, web_calls: C }, opt: { protocol: PROTOCOL_RULES } },
+    rules: RULES,
     inputs: { obj: { final_message: 'bool', events: 'bool', usage: 'bool' } },
     runner: RUNNER,
   },
@@ -428,7 +435,19 @@ const TURN = {
     ended_at: 'iso',
     wall_clock_ms: C,
     patch: { obj: { files: C, added: C, removed: C, bytes: C, sha256: 'sha256' }, opt: { core_dumps_left_out: 'pos' } },
-    replay: ['null', { obj: { apply: 'str', checks: CHECKS, duration_ms: C, reward: 'int', timed_out: 'bool' } }],
+    // reward, apply and checks are null when the verifier was stopped before it wrote them
+    replay: [
+      'null',
+      {
+        obj: {
+          apply: ['str', 'null'],
+          checks: ['null', CHECKS],
+          duration_ms: C,
+          reward: intOrNull,
+          timed_out: 'bool',
+        },
+      },
+    ],
     grade: {
       obj: {
         check: ['bool', 'null'],
@@ -447,10 +466,11 @@ const SESSION = {
     benchmark: { obj: { name: 'str', commit: 'sha1' } },
     kind: { enum: ['vague', 'session'] },
     user: { enum: ['direct', 'plan-first'] },
-    final: { obj: { reward: 'int', checks: CHECKS, graded_passed: C, graded_total: C } },
+    // all but graded_total are null when the last snapshot was not graded: the session changed nothing
+    final: { obj: { reward: intOrNull, checks: ['null', CHECKS], graded_passed: cOrNull, graded_total: C } },
     turns: { arr: TURN },
     base_dirty: 'bool',
-    rules: { obj: { common: COMMON_RULES, web_calls: C }, opt: { protocol: PROTOCOL_RULES } },
+    rules: RULES,
     inputs: { obj: { events: 'bool', usage: 'bool' } },
     runner: RUNNER,
     versions: VERSIONS,
@@ -476,7 +496,7 @@ const PHASE = {
     thinking: 'str',
     exit: 'str',
     tool_calls: C,
-    conduct: CONDUCT,
+    conduct: ['null', CONDUCT],
     started_at: 'iso',
     ended_at: 'iso',
     wall_clock_ms: C,
@@ -493,35 +513,36 @@ const PB = {
     difficulty: 'str',
     score: 'num',
     near_resolved: 'bool',
+    // Without a score (the grader failed, or the scout left nothing to grade) the counts are null and `grader_error` says why.
     eval: {
       obj: {
-        score: 'num',
-        tests: C,
-        passed: C,
-        by_status: { map: C },
+        score: numOrNull,
+        tests: cOrNull,
+        passed: cOrNull,
+        by_status: ['null', { map: C }],
         error_code: ['str', 'null'],
-        branches: C,
-        branch_errors: C,
-        system_errors: C,
-        warnings: C,
-        compile_sec: 'num',
-        tests_sec: 'num',
+        branches: cOrNull,
+        branch_errors: cOrNull,
+        system_errors: cOrNull,
+        warnings: cOrNull,
+        compile_sec: numOrNull,
+        tests_sec: numOrNull,
         grader_error: ['str', 'null'],
-        grader_exit: 'int',
+        grader_exit: intOrNull,
         duration_ms: C,
         timed_out: 'bool',
-        cpus: C,
+        cpus: cOrNull,
       },
     },
-    submission: { obj: { bytes: C, entries: C, sha256: 'sha256' } },
+    submission: ['null', { obj: { bytes: C, entries: C, sha256: 'sha256' } }],
     limits: { obj: { cpus: C, memory_mb: C, command_timeout_sec: C } },
-    rules: { obj: { common: COMMON_RULES, web_calls: C, conduct: CONDUCT }, opt: { protocol: PROTOCOL_RULES } },
+    rules: ['null', { obj: { ...RULES[1].obj, conduct: CONDUCT }, opt: RULES[1].opt }],
     inputs: { obj: { final_message: 'bool', events: 'bool', usage: 'bool' } },
     runner: RUNNER_PI,
-    variant: VARIANT,
     versions: VERSIONS,
   },
-  opt: { phases: { obj: { scout: PHASE, lead: PHASE } } },
+  // A run that ended with its scout has no variant and no lead phase.
+  opt: { variant: VARIANT, phases: { obj: { scout: PHASE }, opt: { lead: PHASE } } },
 };
 
 const SCORES = {

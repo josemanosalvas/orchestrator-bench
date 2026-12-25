@@ -8,9 +8,8 @@ import { git, matchesAny } from './util.mjs';
  */
 export function collectChanges(runDir, baseCommit) {
   const touched = new Map();
-  const numstat = git(runDir, ['diff', '--numstat', '--no-renames', baseCommit]).stdout;
-  for (const line of numstat.split('\n')) {
-    if (!line.trim()) continue;
+  const numstat = git(runDir, ['diff', '--numstat', '--no-renames', '-z', baseCommit]).stdout;
+  for (const line of numstat.split('\0').filter(Boolean)) {
     const [a, d, ...rest] = line.split('\t');
     const path = rest.join('\t');
     touched.set(path, (a === '-' ? 0 : Number(a)) + (d === '-' ? 0 : Number(d)));
@@ -21,7 +20,9 @@ export function collectChanges(runDir, baseCommit) {
   for (const path of untracked) {
     let lines = 0;
     try {
-      lines = readFileSync(join(runDir, path), 'utf8').split('\n').length;
+      // As numstat counts it: a last line without a newline is a line, a binary file has none.
+      const text = readFileSync(join(runDir, path), 'utf8');
+      if (!text.includes('\0')) lines = text.split('\n').length - (text === '' || text.endsWith('\n') ? 1 : 0);
     } catch {
       /* unreadable */
     }

@@ -18,7 +18,7 @@ def check(root):
         if not m:
             out.append(f'{MEDIA}: {old} is not exported')
             continue
-        doc, body = m.group(1) or '', m.group(2)
+        doc, body = m.group(1) or '', re.sub(r'//[^\n]*|/\*.*?\*/', '', m.group(2), flags=re.S)
         if '@deprecated' not in doc or new not in doc.split('@deprecated', 1)[-1]:
             out.append(f'{MEDIA}: the doc comment of {old} does not mark it @deprecated and name {new}')
         # The alias is the new function itself, or passes both arguments on.

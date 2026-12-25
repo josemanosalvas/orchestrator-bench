@@ -7,6 +7,8 @@ import { pathToFileURL } from 'node:url';
 import { ARCHETYPES, listFixtures } from '../lib/fixtures.mjs';
 import { globToRegExp } from '../lib/util.mjs';
 import { parseTapSummary, runVisibleTests, testsGreen } from '../lib/node-tests.mjs';
+import { checkScope, collectChanges } from '../lib/scope.mjs';
+import { git, inTempDir, put } from './helpers.mjs';
 import { evidenceChecks, ownWords, units } from '../../tasks/fixtures/feedpoll/grade.mjs';
 
 const fixtures = listFixtures();
@@ -308,4 +310,28 @@ test('test runs: a hung test is cancelled by the timeout and fails the visible t
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('test runs: a test that never yields is stopped by the overall timeout and fails', () => {
+  inTempDir((dir) => {
+    put(dir, { 'a.test.mjs': "import { test } from 'node:test';\ntest('loops', () => { for (;;); });\n" });
+    const r = runVisibleTests(dir, 1000);
+    assert.match(r.error, /timeout 1000 ms/);
+    assert.equal(testsGreen(r), false);
+  });
+});
+
+test('scope: a new file counts the same untracked and staged, whatever its name', () => {
+  inTempDir((dir) => {
+    git(dir, 'init', '-q');
+    git(dir, 'commit', '-q', '--allow-empty', '-m', 'base');
+    const base = git(dir, 'rev-parse', 'HEAD');
+    put(dir, { 'src/é.js': 'a\nb\nc\n', 'src/open.js': 'a\nb', 'src/empty.js': '', 'src/bin': 'a\n\0\n' });
+    const scope = () => checkScope(collectChanges(dir, base), { allow: ['src/**'], maxDiffLines: 5 });
+    const untracked = scope();
+    assert.equal(untracked.diffLines, 5);
+    assert.ok(untracked.allowlistOk && untracked.sizeOk);
+    git(dir, 'add', '-A');
+    assert.deepEqual(scope(), untracked);
+  });
 });
