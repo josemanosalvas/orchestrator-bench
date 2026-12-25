@@ -24,7 +24,32 @@ Head to head compares whole leaderboard rows on shared tasks. It averages resolu
 
 Each configuration has one entry per suite, with all its counted runs. Runs of a pair whose [prompts were reworded](../records/SELECTION.md#batches-of-one-configuration) between batches share it too, flagged `prompt wording differs`. Divide resolved runs by counted runs for the overall rate. For ranking, calculate that fraction for each task and average across tasks. These rates can differ when tasks have unequal trial counts.
 
-The [ranking code](lib/ranking.mjs) uses the [44-task manifest](../tasks/sets/swe-rebench.json) for SWE-rebench coverage. Only full coverage qualifies for a rank. Ties share a rank. Sessions rank six vague requests separately from three scripted sessions. Within each group, identical letters denote identical partial task sets. The [17-task](../tasks/sets/swe-rebench-hard17.json) and [14-task](../tasks/sets/swe-rebench-varying14.json) subsets stay unranked because earlier outcomes determined their membership.
+The [ranking code](lib/ranking.mjs) uses the [44-task manifest](../tasks/sets/swe-rebench.json) for SWE-rebench coverage. Only full coverage qualifies for a rank. Ties share a rank. A configuration that ran part of the tasks gets an [estimated rate](#estimated-rate). Sessions rank six vague requests separately from three scripted sessions. Within each group, identical letters denote identical partial task sets. The [17-task](../tasks/sets/swe-rebench-hard17.json) and [14-task](../tasks/sets/swe-rebench-varying14.json) subsets stay unranked because earlier outcomes determined their membership.
+
+### Estimated rate
+
+A configuration that ran at least five tasks of a task set, but not all, gets an estimated rate on the whole set and the place that rate would take among the ranked rows. Both are marked ≈. It takes no rank, and the ranks of the others stay as they are. [estimate.mjs](lib/estimate.mjs) computes it:
+
+- The reference for a task is the mean share that the ranked rows resolved, each row counting once.
+- A task the configuration ran counts with its own share.
+- A task it did not run counts with the reference, moved by the configuration's mean difference from the reference on the tasks it ran. That difference is multiplied by runs / (runs + 6), so a few runs move it little. The result stays between 0% and 100%.
+- The interval resamples tasks and estimates again each time, with the difference in full.
+
+A Pi configuration that ran only on a [post-hoc subset](../records/SELECTION.md) is listed the same way in its suite's table. The suite counts none of its runs, and the rows whose results picked the subset stay out of the reference. Rows of other programs and the subsets themselves get no estimate.
+
+The tables list rows by rate, with no estimate above the best measured row. Cost and time of an estimated row are measured on its own tasks.
+
+To test it, each ranked row in turn was cut down to one run per task on part of the tasks, estimated from the other rows and compared with its measured rate:
+
+| Suite | Tasks kept | Typical error, in points | Largest |
+|---|---|---|---|
+| SWE-rebench | the [24 changing](../tasks/sets/swe-rebench-changing24.json) | 3.3 | 9.2 |
+| SWE-rebench | the 14 varying | 3.9 | 7.1 |
+| SWE-rebench | the 17 hard | 4.1 | 12.0 |
+| SWE-rebench | 6 to 9, as in the [effort grid](../docs/reports/2026-12-24-opus-5-6-effort-grid/README.md) | 4.8 to 5.8 | 10.8 |
+| HARD-51 | 5 to 15 | 5.4 to 9.9, two to four points too low on average | 22.7 |
+
+The typical error is the root mean square. Ranked rows are often closer to each other than that, so read the place of an estimate as a range. [estimate.test.mjs](test/estimate.test.mjs) repeats the test.
 
 ### Intervals
 

@@ -242,7 +242,8 @@
       x,
       y,
       mid,
-      xTicks: OB.quadrantCosts(ratio),
+      // On a phone these two run into their neighbours.
+      xTicks: OB.quadrantCosts(ratio).filter((v) => width >= 500 || (v !== 0.25 && v !== 4)),
       yTicks: OB.niceTicks(mid - span, mid + span, 4),
       dots,
       unnamed: due.some((d) => !d.label),
