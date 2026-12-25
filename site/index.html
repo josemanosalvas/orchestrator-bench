@@ -4109,7 +4109,7 @@ body:has(.hh[open]){overflow:hidden}
   const reading = (a, b) => Number(b.primary) - Number(a.primary) || b.y - a.y || a.x - b.x;
   /**
    * A quadrant in pixels: { height, plot, x, y, mid, xTicks, yTicks, dots, unnamed, centre }. A dot carries its label's box
-   * in `label`, its pointer area in `area` and its intervals as segments in `bars`. On a phone several names would cover the
+   * in `label`, its pointer area in `area` and its intervals as segments in `bars`. On a phone names would cover the
    * chart, so there the dots stand alone. Among more than QUADRANT_NAMES pairs only those in the winning corner have a
    * name: cheaper than the single model and solving more. `unnamed`: some pair has no label, so the page says that a
    * tap names it.
@@ -4132,7 +4132,7 @@ body:has(.hh[open]){overflow:hidden}
     const centre = { cx: x(1), cy: y(mid), r: 5 };
     const due = dots.filter((d) => d.primary || !dots.some((o) => o.primary)),
       named = due.length > OB.QUADRANT_NAMES ? due.filter((d) => OB.quadrantWins(d, panel)) : due,
-      alone = width < 600 && named.length > 1;
+      alone = width < 600;
     for (const d of dots) {
       const across = d.primary && d.xci?.map((v) => (v > 0 ? Math.max(plot.left, x(v)) : plot.left)),
         up = d.primary && d.yci?.map(y);
@@ -4160,7 +4160,6 @@ body:has(.hh[open]){overflow:hidden}
           h: form.h + form.h / form.lines.length,
         };
       });
-      if (width < 600) d.forms.reverse();
     }
     const w = measure(CENTRE, 'effort');
     centre.forms = [{ lines: [[{ text: CENTRE, kind: 'effort', dx: 0 }]], widths: [w], w, h: 15 }];
