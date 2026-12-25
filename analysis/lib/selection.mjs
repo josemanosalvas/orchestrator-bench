@@ -78,7 +78,7 @@ export const HARD51_MIX = {
  * the suite does not take them (they count there too, having been made after
  * it was chosen). A row is planned when its configuration is one of `arms`, its
  * rep is at most `trials`, and it started after `fixedAt`, the time the plan was
- * fixed. An arm added to a plan later has its own time in `armsFixedAt`. Rows of these arms outside that are counted by the suite's usual rule.
+ * fixed. An arm added to a plan later has its own time in `armsFixedAt`. Runs started after a plan's `endedAt` are not its own. Rows of these arms outside that are counted by the suite's usual rule.
  * A plan can repeat only some tasks (`repeats: { tasksFile, otherTrials }`): `trials` then holds for the tasks of that
  * file and `otherTrials` for the rest, as in the ranked entry of docs/guides/configurations.md (`RANKED_ENTRY`).
  * A plan can finish a task set begun on a post-hoc subset: `continues` names that subset, and its runs of the plan's
@@ -98,6 +98,19 @@ export const PLANNED_RUNS = [
     trials: 5,
     fixedAt: '2026-12-08T17:39:33Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/2',
+  },
+  // The Astra pilot drew 12 tasks at random. Two of its arms ran again later on the hard subset, so the plan has an end.
+  {
+    id: 'swe-rebench-astra-pilot',
+    pilot: true,
+    suite: 'swe-rebench',
+    arms: ['astra63-solo', 'astra63-opus', 'astra63-sonnet', 'astra63-sol', 'astra62-solo', 'astra62-sonnet'],
+    ownSuiteOnly: true,
+    baselines: { 'claude-opus-5-5': 'base-pi-r2', 'claude-sonnet-5-5': 'base-pi-sonnet' },
+    trials: 1,
+    fixedAt: '2026-12-11T23:13:51Z',
+    endedAt: '2026-12-13T00:00:00Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#astra-pilot',
   },
   // The default-prompt runs of the planner prompt study: one trial per task. The second trial on 12 tasks was added
   // after results were seen, so it stays unplanned.
@@ -309,7 +322,8 @@ export function isPlanned(suite, r) {
     Number.isInteger(r.rep) &&
     r.rep >= 1 &&
     r.rep <= plannedTrials(p, taskOf(r)) &&
-    Date.parse(r.started_at) > Date.parse(fixedAtOf(p, arm)),
+    Date.parse(r.started_at) > Date.parse(fixedAtOf(p, arm)) &&
+    !(Date.parse(r.started_at) > Date.parse(p.endedAt)),
   );
 }
 

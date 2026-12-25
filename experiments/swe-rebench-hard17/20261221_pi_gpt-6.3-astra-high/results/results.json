@@ -8,7 +8,7 @@
     "rule": "records/SELECTION.md",
     "code": "analysis/lib/selection.mjs",
     "records": "records/swe-rebench/results.jsonl",
-    "run_ids_in_records": 18,
+    "run_ids_in_records": 20,
     "superseded_by_version": 0
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
@@ -16,10 +16,10 @@
   "task_set": "swe-rebench-hard17",
   "submitted_instances": 17,
   "completed_instances": 17,
-  "submitted_runs": 18,
-  "completed_runs": 17,
+  "submitted_runs": 20,
+  "completed_runs": 19,
   "resolved_runs": 3,
-  "unresolved_runs": 14,
+  "unresolved_runs": 16,
   "void_runs": 1,
   "superseded_runs": 0,
   "timeout_runs": 0,
@@ -64,6 +64,8 @@
     "instance_youssofal__mtplx-21"
   ],
   "submitted_ids": [
+    "astra63-p01-solo",
+    "astra63-p05-solo-retry1",
     "h17a-p01",
     "h17a-p02",
     "h17a-p03",
@@ -84,6 +86,8 @@
     "h17ab-p02"
   ],
   "completed_ids": [
+    "astra63-p01-solo",
+    "astra63-p05-solo-retry1",
     "h17a-p01",
     "h17a-p03",
     "h17a-p04",
@@ -108,6 +112,8 @@
     "h17ab-p02"
   ],
   "unresolved_ids": [
+    "astra63-p01-solo",
+    "astra63-p05-solo-retry1",
     "h17a-p01",
     "h17a-p03",
     "h17a-p04",
@@ -134,8 +140,10 @@
     "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
     "earlier_grades_of_counted_attempts": 0,
     "infrastructure_failures": {
-      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
-      "run_ids": []
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id, except astra63-p05-solo",
+      "run_ids": [
+        "astra63-p05-solo"
+      ]
     },
     "reruns_after_a_real_attempt": {
       "definition": "a second real attempt under a run id; the first attempt counts",
@@ -166,9 +174,10 @@
       ]
     },
     "instance_graphistry__pygraphistry-1277": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
+        "astra63-p05-solo-retry1",
         "h17a-p05"
       ]
     },
@@ -201,9 +210,10 @@
       ]
     },
     "instance_meltano__meltano-9929": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
+        "astra63-p01-solo",
         "h17a-p08"
       ]
     },
@@ -266,53 +276,57 @@
   },
   "statistics": {
     "tasks": 17,
-    "runs": 17,
+    "runs": 19,
     "trials_per_task": {
       "min": 1,
       "median": 1,
-      "max": 1
+      "max": 2
     },
     "resolved_runs": 3,
     "resolved_rate_runs": {
-      "value": 0.1765,
+      "value": 0.1579,
       "ci95": [
-        0.0619,
-        0.4103
+        0,
+        0.3333
       ],
-      "method": "wilson"
+      "method": "task-bootstrap"
     },
     "resolved_rate_tasks": {
       "value": 0.1765,
       "ci95": [
-        0.0619,
-        0.4103
+        0,
+        0.3529
       ],
-      "method": "wilson"
+      "method": "task-bootstrap"
     },
     "cost_usd": {
-      "mean_per_run": 0.8503,
+      "mean_per_run": 0.9162,
       "median_per_run": 0.7881,
-      "total": 14.45,
-      "runs_with_cost": 17,
+      "total": 17.41,
+      "runs_with_cost": 19,
       "price_tables": [
         {
           "version": "sbp-2026-12-05",
           "file": "harness/swebench/prices.json",
-          "runs": 17
+          "runs": 19
         }
       ],
       "price_assumed_runs": 0
     },
     "wall_clock_s": {
       "median": 289,
-      "mean": 302
+      "mean": 323
     },
     "judged": null
   },
   "flags": [
     {
       "code": "trials",
-      "text": "fewer than 5 trials per task: 1 on every task"
+      "text": "fewer than 5 trials per task: 1 to 2 (median 1)"
+    },
+    {
+      "code": "unequal-trials",
+      "text": "tasks have different numbers of counted runs (1 to 2), so the run-level rate weights some tasks more than others; the task-averaged rate is 17.6%"
     },
     {
       "code": "tasks",

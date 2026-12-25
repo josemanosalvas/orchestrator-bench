@@ -1,8 +1,8 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
   "output": "records/swe-rebench/results.jsonl",
-  "output_sha256": "592724ec3ea9302e3b8d02bbd40028f8b73f99b502d95633fe37226a2db61c1e",
-  "output_bytes": 23770651,
+  "output_sha256": "f89a1f7d656f87dae6b3195f0d7a8bb8963572358165de7acebd1f70caa9135b",
+  "output_bytes": 24504367,
   "sources": [
     {
       "machine": "A",
@@ -108,13 +108,27 @@
       "sha256": "03427c799df687390788d3ceed674bc1646020cbfa067029fee9535ffbe1ce13",
       "bytes": 550456,
       "rows": 96
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/astra-pilot/reb-results.jsonl",
+      "sha256": "4c094f4865ea52d54803f9d8b35087318606b9446e45d59b734256c8ece88cb1",
+      "bytes": 418204,
+      "rows": 72
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/astra-pilot/reb-results-aborted.jsonl",
+      "sha256": "920ddc08fe33ee0bd381eeb0785e97dde5fbda95d71aa7769bdb7927312fe0fc",
+      "bytes": 269967,
+      "rows": 57
     }
   ],
-  "rows_in": 4152,
-  "rows_out": 4152,
+  "rows_in": 4281,
+  "rows_out": 4281,
   "script": {
     "path": "harness/scripts/publish-records.mjs",
-    "version": "1.16.0"
+    "version": "1.17.0"
   },
   "transformations": [
     {
@@ -125,17 +139,17 @@
     {
       "name": "drop-prompt-cwd-hash",
       "rule": "Delete runner.prompt.sections.cwd (and any cwd in runner.prompt.updates[].sections): a 12-hex-character hash of the system-prompt section that states the absolute run directory under the home directory. The run directory name is derived from the public run id, so a guessed user name could be confirmed against it. The other section hashes are kept.",
-      "rows": 4103
+      "rows": 4232
     },
     {
       "name": "relabel-swe-rebench",
       "rule": "In rows of a reb-results.jsonl whose task is in tasks/sets/swe-rebench.json and whose benchmark is {name: \"swebench-pro-v2\", commit: null}, set benchmark.name to \"swe-rebench\" (the runner wrote the SWE-bench Pro label for these SWE-rebench tasks). benchmark.commit stays null: the task source (a Harbor download of swe-rebench-leaderboard) has no version. The original benchmark object is kept in provenance.original.benchmark.",
-      "rows": 1295
+      "rows": 1424
     },
     {
       "name": "price-from-pi",
       "rule": "In usage rows whose model the run's price table did not list (cost_usd_est null, cost_basis_missing [\"price\"]) and harness/swebench/prices.json lists now, set cost_usd_est to reported_cost_usd, which Pi summed request by request at the same rates, price_key to the model and cost_basis_missing to []. Then set usage.cost_usd_est to the sum over the rows. The original values were null.",
-      "rows": 41
+      "rows": 128
     },
     {
       "name": "void-quota-runs",
@@ -143,18 +157,24 @@
       "rows": 7
     },
     {
+      "name": "void-pilot-aborted",
+      "rule": "In rows of astra-pilot/reb-results-aborted.jsonl, set void to \"ended on a provider limit\", or for astra63-p12-sonnet-retry4 to \"ended on a provider error\" (a failed credential check). The last reply in each of these Pi sessions is that error. The runner of the time did not look for it and wrote null. A void run is not resolved, so resolved becomes false on the one attempt whose patch passed. The original values are kept in provenance.original.",
+      "rows": 57
+    },
+    {
       "name": "add-provenance",
       "rule": "Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.",
-      "rows": 4152
+      "rows": 4281
     }
   ],
   "counts": {
-    "run_ids": 3985,
+    "run_ids": 4114,
     "run_ids_with_several_rows": 165,
     "by_status": {
-      "resolved": 2316,
-      "unresolved": 1812,
-      "void: ended on a provider limit": 23,
+      "resolved": 2369,
+      "unresolved": 1831,
+      "void: ended on a provider error": 1,
+      "void: ended on a provider limit": 79,
       "void: read evaluation internals": 1
     }
   }

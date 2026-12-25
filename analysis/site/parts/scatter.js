@@ -451,14 +451,15 @@
     // The best row is never without its label: any free place in the plot will do, the nearest first. In a crowd that
     // leaves none, its leader may pass close by a mark, and at last the label may stand on a line and its leader
     // may cross partial rows.
-    // `wide` adds the free places of the whole plot for a row whose near ones all went to its neighbours.
+    // `wide` adds the free places of the whole plot for a row whose near ones all went to its neighbours. At level 2 its
+    // leader may also cross partial rows.
     for (const [clear, over, across] of [
       [2, false],
       [0.5, false],
       [0.5, true],
       [0.5, true, true],
     ])
-      if (wide ? clear === 2 : dot.first && !out.length)
+      if (wide ? clear === 2 || (wide === 2 && across) : dot.first && !out.length)
         dot.forms.forEach((form, f) => {
           for (let y = plot.top + 2; y + form.h <= plot.bottom - 2; y += wide ? 10 : 5)
             for (let x = plot.left + 4; x + form.w <= plot.right - 2; x += wide ? 16 : 8)
@@ -484,10 +485,10 @@
     (p.leader && q.leader && meet(...p.leader, ...q.leader));
   /**
    * Places labels so that none covers another or a dot. `dots`: [{ cx, cy, r, weight, forms }], where weight is what
-   * leaving the label out costs, and a dot that has a `label` keeps it; one that `must` have a label gets a second try over the whole plot; `routes`: [{ path, head, strong, first, bar }], where `bar` is an interval. Returns a box or null for each dot. A label may push
+   * leaving the label out costs, and a dot that has a `label` keeps it; one that `must` have a label gets a second and a third try over the whole plot (`wide`, its level by dot); `routes`: [{ path, head, strong, first, bar }], where `bar` is an interval. Returns a box or null for each dot. A label may push
    * others out when the whole gets better, which is repeated until nothing improves.
    */
-  OB.placeLabels = (dots, routes, plot, wide = []) => {
+  OB.placeLabels = (dots, routes, plot, wide = new Map()) => {
     const lines = routes.map((l) => {
       const [xs, ys] = [0, 1].map((k) => l.path.map((p) => p[k])),
         x = Math.min(...xs) - 6,
@@ -496,9 +497,9 @@
     });
     let count = 0;
     const options = dots.map((d, i) =>
-      (d.label ? [d.label] : places(d, dots, lines, plot, wide.includes(i)))
+      (d.label ? [d.label] : places(d, dots, lines, plot, wide.get(i)))
         .filter((p) => p.cost < d.weight)
-        .slice(0, wide.includes(i) ? 400 : 160)
+        .slice(0, wide.has(i) ? 400 : 160)
         .map((p) => ({ ...p, id: count++ })),
     );
     // Each pair of places is compared many times.
@@ -538,7 +539,9 @@
       }
     }
     const left = dots.flatMap((d, i) => (d.must && !best[i] ? [i] : []));
-    if (left.length && !wide.length) return OB.placeLabels(dots, routes, plot, left);
+    const level = 1 + Math.max(0, ...wide.values());
+    if (left.length && level < 3)
+      return OB.placeLabels(dots, routes, plot, new Map([...wide, ...left.map((i) => [i, level])]));
     return best;
   };
 

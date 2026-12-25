@@ -22,7 +22,7 @@ leaderboard:
   ranked: false
   rank: null
   ranked_configurations: 25
-  partial_task_set: A
+  partial_task_set: B
   estimate:
     value: 0.6307
     ci95:

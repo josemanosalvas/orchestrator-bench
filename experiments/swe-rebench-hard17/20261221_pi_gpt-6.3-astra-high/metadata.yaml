@@ -58,30 +58,33 @@ attempts: "pass@1: each run is one attempt; repeated runs of a task are independ
 trials_per_task:
   min: 1
   median: 1
-  max: 1
+  max: 2
 grading: "Patch replay in the task image with the task's tests, as for SWE-bench Pro. Resolved: reward 1 and not void."
 harness:
   repo_commits_note: "versions.harness of the records: this repository; the extension's commits are under extension_commits (versions.extension)"
   repo_commits:
+    - commit: a4ba57e26d6b8609155b708f73fedab698b60f94
+      runs: 2
+      dirty_runs: 0
     - commit: ffb17dcf6682e1e27908eed8218706a3dba0c9c0
       runs: 17
       dirty_runs: 0
   runs_dirty: 0
   runs_without_commit: 0
-  runs: 17
+  runs: 19
   extension_commits:
     - commit: "7c0fdb1f15656b45c2ee529ce7f5c798ee20c361"
-      runs: 17
+      runs: 19
       dirty_runs: 0
   program_versions:
     pi:
-      "1.10.0": 17
+      "1.10.0": 19
 price_basis:
   label: "estimate at list prices, USD per million tokens"
   tables:
     - version: sbp-2026-12-05
       file: harness/swebench/prices.json
-      runs: 17
+      runs: 19
   price_assumed: false
   price_assumed_runs: 0
   assumed_prices: []
@@ -98,7 +101,8 @@ assets:
   trajectories: "none published"
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:
-  - "fewer than 5 trials per task: 1 on every task"
+  - "fewer than 5 trials per task: 1 to 2 (median 1)"
+  - "tasks have different numbers of counted runs (1 to 2), so the run-level rate weights some tasks more than others; the task-averaged rate is 17.6%"
   - "17 tasks (fewer than 20)"
   - "no judge scores"
   - "on a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count"

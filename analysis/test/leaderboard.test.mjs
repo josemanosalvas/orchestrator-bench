@@ -261,8 +261,10 @@ test('only configurations that completed every task of their task set are ranked
     ],
   );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 25, 35]);
-  assert.ok(reb.groups[0].partial.every((e) => isGrid(e.configuration.arm)));
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 25, 41]);
+  const pilot = reb.groups[0].partial.filter((e) => e.configuration.pilot);
+  assert.ok(reb.groups[0].partial.every((e) => isGrid(e.configuration.arm) || pilot.includes(e)));
+  assert.ok(pilot.length === 6 && pilot.every((e) => e.rows.length === 12 && e.id.endsWith('_pilot')));
   assert.deepEqual(
     reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]),
     [
@@ -273,8 +275,8 @@ test('only configurations that completed every task of their task set are ranked
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
   assert.deepEqual(
     [sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length],
-    [17, 0, 67],
-    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, four more of the planned runs, 39 of the grid, four of them pooled with planned trials, and 11 of the Astra screen',
+    [17, 0, 71],
+    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, four more of the planned runs, 39 of the grid, four of them pooled with planned trials, 11 of the Astra screen and four of the Astra pilot',
   );
   assert.ok(
     !sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'),
@@ -612,6 +614,7 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
     ['swe-rebench', 'ext-pi', 'base-pi', 44, 0.6136],
     ['swe-rebench', 'ext-pi-fable-medium-opus-high', 'base-pi-fable-medium-r2', 60, 0.8667],
     ['swe-rebench', 'ext-pi-fable-medium-opus-high', 'base-pi-r2', 60, 0.8333],
+    ['swe-rebench', 'astra63-opus', 'base-pi-r2', 60, 0.8333],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-fable-medium-r2', 84, 0.2118],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 85, 0.0118],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'base-pi-fable-medium', 49, 0.1373],
@@ -630,6 +633,7 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
     ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-medium', 'base-pi-opus56-high-r2', 85, 0.1412],
     ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-medium', 'base-pi-sonnet56-medium', 85, 0.1412],
     ['swe-rebench-hard17', 'sc63-astra-fable', 'base-pi-fable-medium-r2', 84, 0.2118],
+    ['swe-rebench-hard17', 'astra63-opus', 'base-pi', 2, 0],
     ['swe-rebench-varying14', 'sc63-opus-astra', 'base-pi-opus56-high', 70, 0.4857],
     ['swe-rebench-varying14', 'sc63-astra-opus', 'base-pi-opus56-high', 70, 0.4857],
     ['swe-rebench-varying14', 'sc63-astra-sonnet', 'base-pi-sonnet56-medium', 70, 0.4714],
@@ -693,13 +697,15 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
     for (const c of s.comparisons) {
       const owner = s.entries.find((e) => e.id === c.baseline);
       assert.equal(Boolean(c.baseline_batch), Boolean(owner?.batches), c.pair);
-      const separate = s.suite.id === 'swe-rebench-hard17' && ['astra63-solo', 'sc63-astra'].includes(c.baseline_arm);
+      const separate =
+        ['swe-rebench', 'swe-rebench-hard17'].includes(s.suite.id) &&
+        ['astra63-solo', 'sc63-astra'].includes(c.baseline_arm);
       assert.equal(
         c.notes.some((n) => n.includes('also matching, not used')),
         separate,
         c.pair,
       );
-      if (separate) assert.equal(c.baseline_arm, c.pair_arm === 'astra63-sol' ? 'astra63-solo' : 'sc63-astra');
+      if (separate) assert.equal(c.baseline_arm, c.pair_arm.startsWith('astra63-') ? 'astra63-solo' : 'sc63-astra');
       if (!c.baseline_batch) continue;
       assert.deepEqual(c.baseline_batch, {
         arm: c.baseline_arm,

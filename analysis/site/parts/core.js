@@ -88,7 +88,7 @@
     OB.harness,
     (e) => e.session?.kind,
     (e) => e.session?.user?.replace('-', ' '),
-    (e) => (e.screen ? '44-task suite' : null),
+    (e) => (e.screen ? '44-task suite' : e.pilot ? `${e.tasks}-task pilot` : null),
     (e) => OB.fmt.day(e.date),
   ];
   /**
@@ -220,8 +220,14 @@
         return listed.length ? listed : candidates;
       });
       const keys = new Set(entries.map(OB.key));
-      const comparisons = suite.comparisons.filter((c) => keys.has(c.pair) && (!c.baseline || keys.has(c.baseline)));
-      defaults.set(suite, entries.length === suite.entries.length ? suite : { ...suite, entries, comparisons });
+      // A pilot's pairs stay comparable when its single model has a fuller row, which hides the pilot's own.
+      const unlisted = suite.entries.filter((e) => e.pilot && !keys.has(OB.key(e))),
+        known = new Set([...keys, ...unlisted.map(OB.key)]);
+      const comparisons = suite.comparisons.filter((c) => keys.has(c.pair) && (!c.baseline || known.has(c.baseline)));
+      defaults.set(
+        suite,
+        entries.length === suite.entries.length ? suite : { ...suite, entries, comparisons, unlisted },
+      );
     }
     return defaults.get(suite);
   };
@@ -230,7 +236,7 @@
     return state.all ? suite : OB.defaultView(suite);
   };
   OB.isPosthoc = (suite) => Boolean(suite.posthoc_subset_of);
-  OB.entry = (suite, key) => suite.entries.find((e) => OB.key(e) === key) ?? null;
+  OB.entry = (suite, key) => [...suite.entries, ...(suite.unlisted ?? [])].find((e) => OB.key(e) === key) ?? null;
   /** The rows of the lists and of Quality vs cost. A `compare_only` entry ran in a program other than Pi: only Pair vs single model shows it. */
   OB.rows = (suite) => suite.entries.filter((e) => !e.compare_only);
   /** The task sets of a suite with their entries, with `every` the compare_only ones too. They are different tasks, so no list or chart mixes them. */

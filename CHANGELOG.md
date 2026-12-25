@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- The 72 runs of the [Astra pilot](docs/reports/2026-12-13-astra-pilot/README.md) of December 11–12 are in the records and [count on SWE-rebench](records/SELECTION.md#astra-pilot): six configurations, one run on each of 12 tasks, with estimated rates. Its 57 interrupted attempts are published as void. The headline does not change.
+  - Astra 6.3 → Opus 5.5, Astra 6.3 → Sonnet 5.5, Astra 6.2 → Sonnet 5.5 and Astra 6.2 alone are new on SWE-rebench. Astra 6.3 alone and Astra 6.3 → Sol 6.2 have rows with all 44 tasks, so the results page shows their pilot rows only under "Show all".
+- The publisher (1.17.0) reads those runs.
 - The 144 default-prompt runs of the [planner prompt study](docs/reports/2026-12-19-astra-lean-planner/README.md) of December 19–21 are in the records and [120 count on SWE-rebench](records/SELECTION.md#planner-prompt-study). The headline's 14% saving and its verdict do not change.
   - Fable 5.2 → Sonnet 5.5 at high enters the rankings first, at 65.9% in one trial per task. Its lead is within the uncertainty: 1.4 points over Fable alone (−3.6 to +7.3), at 22% more cost.
   - Opus 5.5 → Sonnet 5.5 at medium goes from 52.3% to 51.1%, and now clearly costs more than Opus 5.5 alone.

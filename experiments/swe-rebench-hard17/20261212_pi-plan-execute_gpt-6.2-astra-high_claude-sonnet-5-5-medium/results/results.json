@@ -1,0 +1,207 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench-hard17",
+  "entry": "20261212_pi-plan-execute_gpt-6.2-astra-high_claude-sonnet-5-5-medium",
+  "configuration": "astra62-sonnet",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 2,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 17,
+  "task_set": "swe-rebench-hard17",
+  "submitted_instances": 2,
+  "completed_instances": 2,
+  "submitted_runs": 2,
+  "completed_runs": 2,
+  "resolved_runs": 0,
+  "unresolved_runs": 2,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_graphistry__pygraphistry-1277",
+    "instance_meltano__meltano-9929"
+  ],
+  "completed_instance_ids": [
+    "instance_graphistry__pygraphistry-1277",
+    "instance_meltano__meltano-9929"
+  ],
+  "submitted_ids": [
+    "astra62-p01-sonnet",
+    "astra62-p05-sonnet-retry1"
+  ],
+  "completed_ids": [
+    "astra62-p01-sonnet",
+    "astra62-p05-sonnet-retry1"
+  ],
+  "resolved_ids": [],
+  "unresolved_ids": [
+    "astra62-p01-sonnet",
+    "astra62-p05-sonnet-retry1"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id, except astra62-p05-sonnet",
+      "run_ids": [
+        "astra62-p05-sonnet"
+      ]
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
+  "per_task": {
+    "instance_graphistry__pygraphistry-1277": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "astra62-p05-sonnet-retry1"
+      ]
+    },
+    "instance_meltano__meltano-9929": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "astra62-p01-sonnet"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 2,
+    "runs": 2,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 0,
+    "resolved_rate_runs": {
+      "value": 0,
+      "ci95": [
+        0,
+        0.6576
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0,
+      "ci95": [
+        0,
+        0.6576
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.7151,
+      "median_per_run": 0.7151,
+      "total": 1.43,
+      "runs_with_cost": 2,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 2
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 235.5,
+      "mean": 235.5
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "2 tasks (fewer than 20)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    },
+    {
+      "code": "posthoc",
+      "text": "on a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "swe-rebench-hard17",
+      "pair": "20261212_pi-plan-execute_gpt-6.2-astra-high_claude-sonnet-5-5-medium",
+      "pair_arm": "astra62-sonnet",
+      "baseline_role": "planner",
+      "pair_ranked": false,
+      "pair_coverage": "2/17",
+      "wanted": "gpt-6.2-astra at high, alone, in pi",
+      "baseline": "20261212_pi_gpt-6.2-astra-high",
+      "baseline_arm": "astra62-solo",
+      "baseline_ranked": false,
+      "baseline_coverage": "2/17",
+      "common_tasks": 2,
+      "runs_pair": 2,
+      "runs_baseline": 2,
+      "resolved_rate": {
+        "pair": 0,
+        "baseline": 0,
+        "diff": 0,
+        "ci95": [
+          -0.6576,
+          0.6576
+        ],
+        "excludes_zero": false,
+        "identical_on_every_task": true
+      },
+      "cost_usd": {
+        "pair": 0.7151,
+        "baseline": 1.4497,
+        "diff": -0.7346,
+        "ci95": [
+          -1.4011,
+          -0.068
+        ],
+        "excludes_zero": true,
+        "tasks": 2
+      },
+      "judged": [],
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ],
+      "better_model": null
+    },
+    {
+      "suite": "swe-rebench-hard17",
+      "pair": "20261212_pi-plan-execute_gpt-6.2-astra-high_claude-sonnet-5-5-medium",
+      "pair_arm": "astra62-sonnet",
+      "baseline_role": "executor",
+      "pair_ranked": false,
+      "pair_coverage": "2/17",
+      "wanted": "claude-sonnet-5-5 at medium, alone, in pi",
+      "baseline": null,
+      "reason": "no proper baseline: no single-model configuration of claude-sonnet-5-5 at medium in pi ran in this suite",
+      "near_matches_not_used": [],
+      "notes": [],
+      "better_model": null
+    }
+  ]
+}
