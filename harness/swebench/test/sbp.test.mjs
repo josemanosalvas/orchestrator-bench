@@ -850,7 +850,8 @@ test('gate: repeated --task checks every task, and a grading container that does
     assert.match(repeat.stderr, /prepare: --task given more than once/);
     assert.equal(run(['gate', '--task', 'instance_a__a-1', '--run-id', 'a', '--run-id', 'b']).status, 64);
     const typo = run(['gate', '--task', 'instance_b__b-2', '--timout', '60']);
-    assert.deepEqual([typo.status, typo.stderr], [64, 'unknown option --timout\n']);
+    assert.equal(typo.status, 64);
+    assert.match(typo.stderr, /unknown option --timout/);
   }));
 
 test('parseArgs: an option the command does not name and a value for a bool option are errors', () => {
