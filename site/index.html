@@ -72,7 +72,6 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:24px;min-height:32px}
 .sec-head h2{font:400 31px/1.1 var(--serif);letter-spacing:-.025em}
 .sec-controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:100%}
-.sec-controls:empty{display:none}
 .group{font:400 12px/1 var(--mono);color:var(--muted);padding:28px 0 12px}
 .group:first-child{padding-top:0}
 .mono-link{font:400 12px/1 var(--mono);color:var(--muted)}
@@ -100,7 +99,6 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
 .axis{fill:var(--muted);font:400 11px var(--mono)}
 .gridline{stroke:var(--grid);stroke-width:1;fill:none;shape-rendering:crispEdges}
 .zero{stroke:var(--faint);stroke-width:1;fill:none;shape-rendering:crispEdges}
-.whisker{stroke:currentColor;stroke-width:1.25;fill:none}
 
 .tip{position:fixed;z-index:30;min-width:210px;max-width:min(360px,100vw - 16px);padding:10px 12px;background:var(--page);border:1px solid var(--line);border-radius:7px;box-shadow:0 4px 24px #17130220;font-size:12px;line-height:1.45;pointer-events:none}
 .tip-t{font-weight:500;margin-bottom:6px}
@@ -131,7 +129,7 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   .bar,.suites,.switch,.tip,.skip{display:none!important}
   .print-only{display:inline}
   .sec-head{break-after:avoid}
-  :is(.lb-row,.tk-row,.res tr,.v-row,.sc-panels>*){break-inside:avoid}
+  :is(.lb-row,.tk-row,.res tr,.sc-panels>*){break-inside:avoid}
   .fade-x{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
 }
 /* Bars divided by role: solid planner, striped executor, dotted scout. The stripes are a vector mask, so they stay sharp
@@ -231,7 +229,6 @@ main{scroll-margin-top:var(--bar-h)}
 @media (max-width:760px){
   .links{display:none}
   .head{padding-block:15px}
-  .head h1{margin:8px 0 6px}
   .answer{font-size:14px}
   .facts{margin-top:11px;row-gap:4px}
   .facts dt,.facts dd{font-size:12px}
@@ -490,11 +487,9 @@ body:has(.hh[open]){overflow:hidden}
   .lb-gap{font-size:11px;order:1;min-height:22px;gap:2px}
 }
 @media (max-width:480px){
-  #leaderboard .sec-head{gap:9px}
+  #leaderboard .sec-head{gap:9px;margin-bottom:10px}
   .lb-highlights{padding-block:8px}
   .lb-best{padding-inline:5px}
-  #leaderboard .sec-head{margin-bottom:10px}
-  #leaderboard .sec-head h2{font-size:27px}
   .lb-find{flex:1;min-width:0;max-width:166px}
   .lb-find input{width:100%;min-width:0;font-size:16px}
   .lb-find input::placeholder{font-size:12px}
@@ -513,7 +508,7 @@ body:has(.hh[open]){overflow:hidden}
   .lb-find .icon{display:none}
 }
 @media print{.lb-find,.lb-save,.lb-gap .icon{display:none}}
-/* Quality vs cost. The plot's left edge is the leaderboard's name column. */
+/* Quality vs cost. On a wide page the plot's left edge is the name column of the task strips. */
 .sc-panels{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:32px 40px}
 .sc-svg{display:block;max-width:100%;overflow:visible}
 .sc-title{fill:var(--muted);font:400 12px var(--sans)}
@@ -577,7 +572,7 @@ body:has(.hh[open]){overflow:hidden}
 .cp-tip thead th{text-align:right;padding-right:0;padding-left:10px}
 .cp-tip tbody td{font:400 11.5px/1.5 var(--mono);text-align:right;vertical-align:top;padding:2px 0 2px 10px;white-space:nowrap}
 .cp-tip small{display:block;font-size:10.5px;color:var(--muted)}
-/* A strip of task cells per configuration, on the leaderboard's columns: rank, name, cells, count. */
+/* A strip of task cells per configuration, in columns: rank, name, cells, count. */
 .tk-in{position:relative;z-index:0}
 .tk-row{display:grid;grid-template-columns:44px 316px calc(var(--n)*var(--p)) minmax(72px,1fr);column-gap:14px}
 .tk-row{--y:2px;min-height:26px;padding-block:var(--y);font-size:13px;position:relative}
@@ -858,8 +853,6 @@ body:has(.hh[open]){overflow:hidden}
   const HARNESS = {
     pi: 'Pi',
     'pi-plan-execute': 'Pi',
-    'claude-code': 'Claude Code',
-    't3-skill': 'Claude Code + skill',
     antigravity: 'Antigravity',
   };
   OB.harness = (entry) => HARNESS[entry.scaffold] ?? entry.scaffold_display ?? entry.scaffold;
@@ -973,45 +966,18 @@ body:has(.hh[open]){overflow:hidden}
       out.push(Number((i * step).toPrecision(12)));
     return out;
   };
-  /** 1, 2 and 5 times each power of ten inside [min, max]; powers of ten alone when those are more than `count`. */
-  OB.logTicks = (min, max, count = 7) => {
-    const of = (ks) => {
-      const out = [];
-      for (let p = Math.floor(Math.log10(min)); p <= Math.ceil(Math.log10(max)); p++)
-        for (const k of ks) {
-          const v = Number((k * 10 ** p).toPrecision(6));
-          if (v >= min * 0.9999 && v <= max * 1.0001) out.push(v);
-        }
-      return out;
-    };
-    const fine = of([1, 2, 5]);
-    if (fine.length <= count) return fine;
-    const coarse = of([1]);
-    return coarse.length >= 2 ? coarse : fine;
-  };
   const scale =
-    (to, from, ticks) =>
+    (to) =>
     ([d0, d1], [r0, r1]) => {
       const a = to(d0),
         b = to(d1);
       const f = (v) => (b === a ? (r0 + r1) / 2 : r0 + ((to(v) - a) / (b - a)) * (r1 - r0));
-      f.invert = (p) => from(a + ((p - r0) / (r1 - r0)) * (b - a));
-      f.ticks = (count) => ticks(Math.min(d0, d1), Math.max(d0, d1), count);
       f.domain = [d0, d1];
-      f.range = [r0, r1];
       return f;
     };
-  /** linear([d0, d1], [r0, r1]) → f(value), with f.invert, f.ticks(count), f.domain and f.range. log takes a positive domain. */
-  OB.linear = scale(
-    (v) => v,
-    (v) => v,
-    (a, b, n) => OB.niceTicks(a, b, n),
-  );
-  OB.log = scale(
-    (v) => Math.log10(v),
-    (v) => 10 ** v,
-    (a, b, n) => OB.logTicks(a, b, n),
-  );
+  /** linear([d0, d1], [r0, r1]) → f(value), with f.domain. log takes a positive domain. */
+  OB.linear = scale((v) => v);
+  OB.log = scale(Math.log10);
 
   // ---------------------------------------------------------------- the data, read by suite
 
@@ -1138,7 +1104,7 @@ body:has(.hh[open]){overflow:hidden}
     const v = metric.of(entry);
     return `${v != null && metric.assumed?.(entry) ? '~' : ''}${metric.format(v)}`;
   };
-  const metricOf = (id) => OB.METRICS.find((m) => m.value === id);
+  const metricOf = (OB.metricOf = (id) => OB.METRICS.find((m) => m.value === id));
   /** What a suite's quality is read from: its own score, the resolved share, or the judges where every row resolved the same share. */
   OB.qualityMetric = (suite) => {
     const has = OB.metrics(suite).map((m) => m.value);
@@ -1258,11 +1224,8 @@ body:has(.hh[open]){overflow:hidden}
   OB.register = (component) => {
     parts.push(component);
   };
-  /** Calls fn(state, changed) after every change. Returns a function that stops it. */
-  OB.on = (fn) => {
-    listeners.add(fn);
-    return () => listeners.delete(fn);
-  };
+  /** Calls fn(state, changed) after every change. */
+  OB.on = (fn) => listeners.add(fn);
   /** Changes the state. Components are updated only when a value differs. */
   OB.set = (patch) => {
     if (patch.suite && patch.suite !== OB.state.suite && !('comparison' in patch))
@@ -1385,10 +1348,6 @@ body:has(.hh[open]){overflow:hidden}
     );
   OB.arrow = () => h('span', { class: 'arrow' }, OB.icon('arrow', 12), h('span', { class: 'sr', text: '→' }));
 
-  /** An SVG interval from x1 to x2 at height y, with end caps. */
-  OB.whisker = (x1, x2, y, half = 3) =>
-    s('path', { class: 'whisker', d: `M${x1} ${y}H${x2}M${x1} ${y - half}v${2 * half}M${x2} ${y - half}v${2 * half}` });
-
   /** Fades the edges of a sideways scroller that hide more of it. */
   OB.fadeEdges = (el) => {
     const paint = () => {
@@ -1486,10 +1445,7 @@ body:has(.hh[open]){overflow:hidden}
   };
   const tipListeners = new Set();
   /** Calls fn(el) when the tooltip moves to another element, and fn(null) when it closes. */
-  OB.onTip = (fn) => {
-    tipListeners.add(fn);
-    return () => tipListeners.delete(fn);
-  };
+  OB.onTip = (fn) => tipListeners.add(fn);
   const tipMoved = () => {
     for (const fn of tipListeners) guarded({ id: 'tooltip' }, 'listener', () => fn(tipFor));
   };
@@ -1511,7 +1467,6 @@ body:has(.hh[open]){overflow:hidden}
     box().hidden = true;
     tipMoved();
   };
-  OB.hideTip = hideTip;
 
   // ---------------------------------------------------------------- hover, shared by every component
 
@@ -1689,16 +1644,12 @@ body:has(.hh[open]){overflow:hidden}
   const f = OB.fmt;
   const NAMES = { scout: 'Scout', solo: 'Alone', planner: 'Planner', executor: 'Executor' };
   /** What a planner spends on, in the order it happens. */
-  OB.PLANNER_PHASES = [
-    { id: 'reading', label: 'reading' },
-    { id: 'plan', label: 'plan' },
-    { id: 'review', label: 'review' },
-  ];
+  OB.PLANNER_PHASES = ['reading', 'plan', 'review'];
   /** A phase's share in whole percent. The study states three decimals, and 0.145 is just under a half in binary: the nudge rounds it up. */
   OB.phasePct = (share) => f.pct(share + 1e-9, 0);
   /**
    * An entry's cost in dollars by role, in the order the work happens:
-   * [{ part, label, provider, value, share, phases }]. `phases` divides a planner's cost into [{ id, label, share }],
+   * [{ part, label, provider, value, share, phases }]. `phases` divides a planner's cost into [{ id, share }],
    * shares of the planner's part, for the tooltip; it is null where that was not measured. Null without a value to divide.
    */
   OB.splitParts = (entry) => {
@@ -1713,7 +1664,7 @@ body:has(.hh[open]){overflow:hidden}
       share,
       phases:
         part === 'planner' && entry.planner_phases
-          ? OB.PLANNER_PHASES.map((p) => ({ ...p, share: entry.planner_phases[p.id] }))
+          ? OB.PLANNER_PHASES.map((id) => ({ id, share: entry.planner_phases[id] }))
           : null,
     }));
   };
@@ -1758,7 +1709,7 @@ body:has(.hh[open]){overflow:hidden}
               class: i === spent.length - 1 && x.share < SHORT ? 'end' : null,
               style: { 'flex-basis': `${(100 * x.share).toFixed(1)}%` },
             },
-            `${x.label} `,
+            `${x.id} `,
             h('b', { text: OB.phasePct(x.share) }),
           ),
         ),
@@ -2179,11 +2130,10 @@ body:has(.hh[open]){overflow:hidden}
   };
 
   OB.intervalText = (ci, level) => {
-    if (!ci) return '';
     const bounds = ci.map((v) => f.points(v, Math.abs(v) > 0 && Math.abs(v) < 0.0005 ? 3 : 1));
     return `${f.pct(level, 0)} interval ${bounds[0]} to ${bounds[1]}`;
   };
-  OB.uncertain = (ci) => ci && ci[0] <= 0 && ci[1] >= 0;
+  OB.uncertain = (ci) => ci[0] <= 0 && ci[1] >= 0;
   if (typeof document === 'undefined') return;
   const { h } = OB;
   const signedTime = (v) => (Math.round(Math.abs(v)) === 0 ? '' : v < 0 ? '−' : '+') + f.time(Math.abs(v));
@@ -3424,7 +3374,7 @@ body:has(.hh[open]){overflow:hidden}
     (p.leader && q.leader && meet(...p.leader, ...q.leader));
   /**
    * Places labels so that none covers another or a dot. `dots`: [{ cx, cy, r, weight, forms }], where weight is what
-   * leaving the label out costs, and a dot that has a `label` keeps it; one that `must` have a label gets a second try over the whole plot; `lines`: [{ path, head, strong, first, bar }], where `bar` is an interval. Returns a box or null for each dot. A label may push
+   * leaving the label out costs, and a dot that has a `label` keeps it; one that `must` have a label gets a second try over the whole plot; `routes`: [{ path, head, strong, first, bar }], where `bar` is an interval. Returns a box or null for each dot. A label may push
    * others out when the whole gets better, which is repeated until nothing improves.
    */
   OB.placeLabels = (dots, routes, plot, wide = []) => {
@@ -3526,7 +3476,7 @@ body:has(.hh[open]){overflow:hidden}
     points.some(
       (o) => o.primary && o.key !== point.key && o.x <= point.x && o.y >= point.y && (o.x < point.x || o.y > point.y),
     );
-  /** A panel in pixels, its plot starting at `left`: { width, height, plot, x, y, xTicks, yTicks, dots, lines }. Each dot carries its label's box in `label`, or null, and its pointer area in `area`. */
+  /** A panel in pixels, its plot starting at `left`: { height, plot, x, y, xTicks, yTicks, dots, lines }. Each dot carries its label's box in `label`, or null, and its pointer area in `area`. */
   OB.scatterLayout = (panel, width, measure = roughly, left = 58) => {
     const narrow = width < 420,
       height = chartHeight(width, panel.points);
@@ -3638,7 +3588,6 @@ body:has(.hh[open]){overflow:hidden}
         lines,
       );
     return {
-      width,
       height,
       plot,
       x,
@@ -3857,7 +3806,7 @@ body:has(.hh[open]){overflow:hidden}
               tabindex: -1,
               role: 'img',
               'aria-label': `${[OB.label(d.entry), d.note].filter(Boolean).join(', ')}: ${metric.format(d.y)}, ${OB.valueText(
-                OB.METRICS.find((m) => m.value === 'cost'),
+                OB.metricOf('cost'),
                 d.entry,
               )}`,
             },
@@ -3947,13 +3896,13 @@ body:has(.hh[open]){overflow:hidden}
   let observer, pending;
   const renderPlots = () => {
     if (!pending) return;
-    observer?.disconnect();
+    observer.disconnect();
     pending();
     pending = null;
     if (OB.state.hover) OB.paintHover();
   };
   const draw = (state, ctx) => {
-    observer?.disconnect();
+    observer.disconnect();
     pending = null;
     const suite = OB.view(ctx.data, state),
       panels = OB.scatterPanels(suite),
@@ -3972,23 +3921,20 @@ body:has(.hh[open]){overflow:hidden}
     );
     root.replaceChildren(plots, legend(points, left));
     pending = () => panels.forEach((p, i) => slots[i].replaceWith(chart(p, suite, width, left)));
-    if (observer) observer.observe(plots);
-    else renderPlots();
+    observer.observe(plots);
   };
   OB.register({
     id: 'scatter',
     mount(el) {
       root = el;
-      if (typeof IntersectionObserver !== 'undefined') {
-        observer = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((e) => e.isIntersecting && root.contains(e.target))) renderPlots();
-          },
-          { rootMargin: '480px 0px' },
-        );
-        addEventListener('beforeprint', renderPlots);
-        el.closest('section').addEventListener('focusin', renderPlots);
-      }
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting && root.contains(e.target))) renderPlots();
+        },
+        { rootMargin: '480px 0px' },
+      );
+      addEventListener('beforeprint', renderPlots);
+      el.closest('section').addEventListener('focusin', renderPlots);
     },
     update(state, changed, ctx) {
       if (['mount', 'suite', 'all', 'width'].some((k) => changed.has(k))) draw(state, ctx);
@@ -4255,7 +4201,7 @@ body:has(.hh[open]){overflow:hidden}
     ({ c, entry: pair, baseline, pairNote, baselineNote }) =>
     () => {
       const r = c.resolved_rate,
-        k = c.cost_usd && OB.compareCost(c.cost_usd),
+        k = OB.compareCost(c.cost_usd),
         p = c.judged?.[0]?.preference;
       const cell = (v, ...small) =>
         h(
@@ -4305,15 +4251,13 @@ body:has(.hh[open]){overflow:hidden}
           h(
             'tbody',
             null,
-            r
-              ? line(
-                  'Resolved',
-                  c.common_tasks,
-                  cell(f.pct(r.pair)),
-                  cell(f.pct(r.baseline)),
-                  cell(OB.compareDiff(r), interval(r.ci95, f.points)),
-                )
-              : null,
+            line(
+              'Resolved',
+              c.common_tasks,
+              cell(f.pct(r.pair)),
+              cell(f.pct(r.baseline)),
+              cell(OB.compareDiff(r), interval(r.ci95, f.points)),
+            ),
             p
               ? line(
                   'Judges prefer',
@@ -4323,19 +4267,17 @@ body:has(.hh[open]){overflow:hidden}
                   cell(null),
                 )
               : null,
-            k
-              ? line(
-                  'Cost',
-                  c.cost_usd.tasks,
-                  cell(k.pair),
-                  cell(k.baseline),
-                  cell(
-                    k.diff,
-                    interval(c.cost_usd.ci95, f.signedUsd),
-                    OB.costChange(c.cost_usd.pair / c.cost_usd.baseline),
-                  ),
-                )
-              : null,
+            line(
+              'Cost',
+              c.cost_usd.tasks,
+              cell(k.pair),
+              cell(k.baseline),
+              cell(
+                k.diff,
+                interval(c.cost_usd.ci95, f.signedUsd),
+                OB.costChange(c.cost_usd.pair / c.cost_usd.baseline),
+              ),
+            ),
           ),
         ),
         batches ? h('div', { class: 'tip-n', text: batches.trim() }) : null,
@@ -4541,13 +4483,11 @@ body:has(.hh[open]){overflow:hidden}
   /** The grids of a suite, one per task set: the leaderboard's rows in its order, each with its cells. None where every cell of the suite is the same. */
   OB.taskGrids = (suite, metric) => {
     const sets = new Map(OB.groups(suite).map((g) => [g.id, g]));
-    const grids = OB.leaderboard(suite, metric)
-      .filter((g) => sets.get(g.id).entries.some((e) => e.per_task?.length))
-      .map((g) => {
-        const order = OB.taskOrder(suite, sets.get(g.id)),
-          row = (r) => ({ ...r, ...OB.taskRow(r.entry, order) });
-        return { id: g.id, title: g.title, order, rows: g.rows.map(row), more: g.more.map(row) };
-      });
+    const grids = OB.leaderboard(suite, metric).map((g) => {
+      const order = OB.taskOrder(suite, sets.get(g.id)),
+        row = (r) => ({ ...r, ...OB.taskRow(r.entry, order) });
+      return { id: g.id, title: g.title, order, rows: g.rows.map(row), more: g.more.map(row) };
+    });
     const states = new Set(grids.flatMap((g) => [...g.rows, ...g.more]).flatMap((r) => r.cells.map((c) => c.state)));
     return states.size > 1 || states.has('some') ? grids : [];
   };
@@ -4737,8 +4677,8 @@ body:has(.hh[open]){overflow:hidden}
 (function (OB) {
   'use strict';
   const f = OB.fmt;
-  const metric = (id) => OB.METRICS.find((m) => m.value === id).of;
-  /** The columns: { key, label, of(entry), first }, where `first` is the direction a first click sorts in. No `of`: not sortable. */
+  const metric = (id) => OB.metricOf(id).of;
+  /** The columns: { key, label, of(entry), first }, where `first` is the direction a first click sorts in. */
   OB.COLUMNS = [
     // An estimated row sorts by the place it would take.
     { key: 'rank', label: '#', of: (e, rank) => rank?.n, first: 'asc' },
@@ -4846,11 +4786,7 @@ body:has(.hh[open]){overflow:hidden}
     },
     score: (e) => f.pct(e.score),
     judge: (e) => f.score(e.judged_score?.mean),
-    cost: (e) =>
-      OB.valueText(
-        OB.METRICS.find((m) => m.value === 'cost'),
-        e,
-      ),
+    cost: (e) => OB.valueText(OB.metricOf('cost'), e),
     median: (e) => `${e.price_assumed ? '~' : ''}${f.usd(e.median_cost_usd)}`,
     split,
     input: (e) => f.tokens(OB.COLUMNS.find((c) => c.key === 'input').of(e)),
@@ -5048,11 +4984,10 @@ body:has(.hh[open]){overflow:hidden}
   OB.register({
     id: 'method',
     mount(el, { data, controls }) {
-      const [file, anchor] = data.definitions.split('#');
       controls.append(
         h('a', {
           class: 'mono-link',
-          href: `${data.repository}/blob/main/${file}${anchor ? `#${anchor}` : ''}`,
+          href: `${data.repository}/blob/main/${data.definitions}`,
           text: 'Definitions',
         }),
         h('a', {
@@ -5082,8 +5017,7 @@ body:has(.hh[open]){overflow:hidden}
   });
 })(globalThis.OB);
 // Last part: starts the page once every component has registered.
-if (typeof document !== 'undefined' && document.getElementById('data'))
-  OB.start(JSON.parse(document.getElementById('data').textContent));
+if (typeof document !== 'undefined') OB.start(JSON.parse(document.getElementById('data').textContent));
 </script>
 </body>
 </html>

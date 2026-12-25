@@ -77,8 +77,6 @@
   const HARNESS = {
     pi: 'Pi',
     'pi-plan-execute': 'Pi',
-    'claude-code': 'Claude Code',
-    't3-skill': 'Claude Code + skill',
     antigravity: 'Antigravity',
   };
   OB.harness = (entry) => HARNESS[entry.scaffold] ?? entry.scaffold_display ?? entry.scaffold;
@@ -192,45 +190,18 @@
       out.push(Number((i * step).toPrecision(12)));
     return out;
   };
-  /** 1, 2 and 5 times each power of ten inside [min, max]; powers of ten alone when those are more than `count`. */
-  OB.logTicks = (min, max, count = 7) => {
-    const of = (ks) => {
-      const out = [];
-      for (let p = Math.floor(Math.log10(min)); p <= Math.ceil(Math.log10(max)); p++)
-        for (const k of ks) {
-          const v = Number((k * 10 ** p).toPrecision(6));
-          if (v >= min * 0.9999 && v <= max * 1.0001) out.push(v);
-        }
-      return out;
-    };
-    const fine = of([1, 2, 5]);
-    if (fine.length <= count) return fine;
-    const coarse = of([1]);
-    return coarse.length >= 2 ? coarse : fine;
-  };
   const scale =
-    (to, from, ticks) =>
+    (to) =>
     ([d0, d1], [r0, r1]) => {
       const a = to(d0),
         b = to(d1);
       const f = (v) => (b === a ? (r0 + r1) / 2 : r0 + ((to(v) - a) / (b - a)) * (r1 - r0));
-      f.invert = (p) => from(a + ((p - r0) / (r1 - r0)) * (b - a));
-      f.ticks = (count) => ticks(Math.min(d0, d1), Math.max(d0, d1), count);
       f.domain = [d0, d1];
-      f.range = [r0, r1];
       return f;
     };
-  /** linear([d0, d1], [r0, r1]) → f(value), with f.invert, f.ticks(count), f.domain and f.range. log takes a positive domain. */
-  OB.linear = scale(
-    (v) => v,
-    (v) => v,
-    (a, b, n) => OB.niceTicks(a, b, n),
-  );
-  OB.log = scale(
-    (v) => Math.log10(v),
-    (v) => 10 ** v,
-    (a, b, n) => OB.logTicks(a, b, n),
-  );
+  /** linear([d0, d1], [r0, r1]) → f(value), with f.domain. log takes a positive domain. */
+  OB.linear = scale((v) => v);
+  OB.log = scale(Math.log10);
 
   // ---------------------------------------------------------------- the data, read by suite
 
@@ -357,7 +328,7 @@
     const v = metric.of(entry);
     return `${v != null && metric.assumed?.(entry) ? '~' : ''}${metric.format(v)}`;
   };
-  const metricOf = (id) => OB.METRICS.find((m) => m.value === id);
+  const metricOf = (OB.metricOf = (id) => OB.METRICS.find((m) => m.value === id));
   /** What a suite's quality is read from: its own score, the resolved share, or the judges where every row resolved the same share. */
   OB.qualityMetric = (suite) => {
     const has = OB.metrics(suite).map((m) => m.value);
@@ -477,11 +448,8 @@
   OB.register = (component) => {
     parts.push(component);
   };
-  /** Calls fn(state, changed) after every change. Returns a function that stops it. */
-  OB.on = (fn) => {
-    listeners.add(fn);
-    return () => listeners.delete(fn);
-  };
+  /** Calls fn(state, changed) after every change. */
+  OB.on = (fn) => listeners.add(fn);
   /** Changes the state. Components are updated only when a value differs. */
   OB.set = (patch) => {
     if (patch.suite && patch.suite !== OB.state.suite && !('comparison' in patch))
@@ -604,10 +572,6 @@
     );
   OB.arrow = () => h('span', { class: 'arrow' }, OB.icon('arrow', 12), h('span', { class: 'sr', text: '→' }));
 
-  /** An SVG interval from x1 to x2 at height y, with end caps. */
-  OB.whisker = (x1, x2, y, half = 3) =>
-    s('path', { class: 'whisker', d: `M${x1} ${y}H${x2}M${x1} ${y - half}v${2 * half}M${x2} ${y - half}v${2 * half}` });
-
   /** Fades the edges of a sideways scroller that hide more of it. */
   OB.fadeEdges = (el) => {
     const paint = () => {
@@ -705,10 +669,7 @@
   };
   const tipListeners = new Set();
   /** Calls fn(el) when the tooltip moves to another element, and fn(null) when it closes. */
-  OB.onTip = (fn) => {
-    tipListeners.add(fn);
-    return () => tipListeners.delete(fn);
-  };
+  OB.onTip = (fn) => tipListeners.add(fn);
   const tipMoved = () => {
     for (const fn of tipListeners) guarded({ id: 'tooltip' }, 'listener', () => fn(tipFor));
   };
@@ -730,7 +691,6 @@
     box().hidden = true;
     tipMoved();
   };
-  OB.hideTip = hideTip;
 
   // ---------------------------------------------------------------- hover, shared by every component
 

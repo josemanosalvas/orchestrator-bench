@@ -10,26 +10,23 @@ import { tmpdir } from 'node:os';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { BASELINE_MODEL, configurationIdentity, configurationOf, loadDefinitions } from '../lib/configurations.mjs';
+import { BASELINE_MODEL, configurationIdentity } from '../lib/configurations.mjs';
 import { batchesOf, rankGroup, taskGroups } from '../lib/ranking.mjs';
 import { compareTree } from '../scripts/build-leaderboard.mjs';
 import { loadJudging, perTask, scoresFor } from '../lib/judged.mjs';
 import { round } from '../lib/stats.mjs';
-import { isHeadline, rewordedPrompts } from '../lib/model.mjs';
-import { programOf, readRows, suiteById } from '../lib/selection.mjs';
+import { harnessVersions, isHeadline, markBetter, pickBaseline, rewordedPrompts } from '../lib/model.mjs';
+import { programOf } from '../lib/selection.mjs';
 import {
   README_END,
   README_START,
   README_SUITE,
   buildModel,
-  harnessVersions,
-  pickBaseline,
   readmeBlock,
   renderAll,
   spliceReadme,
 } from '../lib/leaderboard.mjs';
 import { answer, headline, headlineComparisons } from '../lib/headline.mjs';
-import { markBetter } from '../lib/model.mjs';
 
 const model = buildModel();
 const files = renderAll(model);
@@ -864,19 +861,6 @@ test('a run of every task in another program is not ranked', () => {
   const [pi, other] = [member('pi', 'pi'), member('other', 'antigravity')];
   rankGroup({ id: 'x', tasks: new Set(['a']), members: [other, pi] });
   assert.deepEqual([pi.ranked, pi.rank, other.ranked, other.compareOnly], [true, 1, false, true]);
-});
-
-test("the skill's executor effort: high on long tasks and sessions, not recorded on the fixtures", () => {
-  for (const [id, thinking] of [
-    ['long', 'high'],
-    ['session', 'high'],
-    ['fixtures', null],
-  ]) {
-    const suite = suiteById(id);
-    const rows = readRows(suite.records).filter((r) => r.arm === 'skill-t3');
-    const c = configurationOf({ key: 'skill-t3', arm: 'skill-t3', rows, ...loadDefinitions(suite) });
-    assert.equal(c.executor.thinking, thinking, id);
-  }
 });
 
 test('every pair that ran a whole task set has baselines that did too, so the headline leaves none out', () => {

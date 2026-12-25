@@ -128,7 +128,7 @@ export function rankGroup(g) {
       s = { key, label: String.fromCharCode(65 + sets.length), tasks: new Set(key.split('\n')), entries: [] };
       sets.push(s);
     }
-    s.entries.push(e.id);
+    s.entries.push(e);
     e.taskSet = s.label;
   }
   // Facts about each set: which larger set holds it, and whether it was chosen from outcomes.
@@ -144,27 +144,11 @@ export function rankGroup(g) {
     const within = sets.find(
       (x) => x !== s && x.tasks.size > s.tasks.size && [...s.tasks].every((t) => x.tasks.has(t)),
     );
+    const ran = (arm) => s.entries.some((e) => hasArm(e, arm));
     // A set is marked when its rows come from the queue that ran on a post-hoc task set (overlap alone can be a coincidence of queue order).
-    const flagged = (g.flagged ?? []).find((f) =>
-      s.entries.some((id) =>
-        f.arms.some((arm) =>
-          hasArm(
-            g.members.find((e) => e.id === id),
-            arm,
-          ),
-        ),
-      ),
-    );
+    const flagged = (g.flagged ?? []).find((f) => f.arms.some(ran));
     const overlap = flagged ? [...s.tasks].filter((t) => flagged.tasks.has(t)).length : 0;
-    const nested = (g.posthoc?.nested ?? []).find(
-      (n) =>
-        s.entries.some((id) =>
-          hasArm(
-            g.members.find((e) => e.id === id),
-            n.arm,
-          ),
-        ) && same(s.tasks, configTasks(n.arm)),
-    );
+    const nested = (g.posthoc?.nested ?? []).find((n) => ran(n.arm) && same(s.tasks, configTasks(n.arm)));
     s.posthoc = Boolean(flagged || nested);
     s.description = [
       `${s.tasks.size} task${s.tasks.size === 1 ? '' : 's'}`,
@@ -176,7 +160,6 @@ export function rankGroup(g) {
     ]
       .filter(Boolean)
       .join('; ');
-    delete s.key;
   }
   for (const e of partial) {
     const set = sets.find((x) => x.label === e.taskSet);
@@ -215,7 +198,7 @@ export function rankGroup(g) {
     tasks: s.tasks.size,
     posthoc: s.posthoc,
     description: s.description,
-    entries: s.entries,
+    entries: s.entries.map((e) => e.id),
   }));
   return [...ranked, ...partial];
 }

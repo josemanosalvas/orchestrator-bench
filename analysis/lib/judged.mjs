@@ -45,13 +45,11 @@ export function loadJudging(root = BENCH_ROOT) {
           reference_fix_shown: j.rubric.reference_fix_shown,
           judges: new Set(),
           judgements: 0,
-          judgements_total: 0,
           tasks: new Map(),
           sets: new Map(),
           rankings: new Map(),
         });
       const u = units.get(unit);
-      u.judgements_total++;
       if (!j.valid) continue;
       u.judgements++;
       u.judges.add(j.judge);
@@ -116,13 +114,8 @@ export function preferencesFor(units, runsA, runsB) {
  * several sets (one per trial) is one observation, as in every other interval.
  */
 export function perTask(values, tasks) {
-  const by = new Map();
-  for (const [set, v] of values) {
-    const t = tasks.get(set);
-    if (!by.has(t)) by.set(t, []);
-    by.get(t).push(v);
-  }
-  return new Map([...by].map(([t, xs]) => [t, mean(xs)]));
+  const by = Map.groupBy(values, ([set]) => tasks.get(set));
+  return new Map([...by].map(([t, xs]) => [t, mean(xs.map(([, v]) => v))]));
 }
 
 const unitRank = (u) => {

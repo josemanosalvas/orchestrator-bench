@@ -42,13 +42,11 @@
   /** The grids of a suite, one per task set: the leaderboard's rows in its order, each with its cells. None where every cell of the suite is the same. */
   OB.taskGrids = (suite, metric) => {
     const sets = new Map(OB.groups(suite).map((g) => [g.id, g]));
-    const grids = OB.leaderboard(suite, metric)
-      .filter((g) => sets.get(g.id).entries.some((e) => e.per_task?.length))
-      .map((g) => {
-        const order = OB.taskOrder(suite, sets.get(g.id)),
-          row = (r) => ({ ...r, ...OB.taskRow(r.entry, order) });
-        return { id: g.id, title: g.title, order, rows: g.rows.map(row), more: g.more.map(row) };
-      });
+    const grids = OB.leaderboard(suite, metric).map((g) => {
+      const order = OB.taskOrder(suite, sets.get(g.id)),
+        row = (r) => ({ ...r, ...OB.taskRow(r.entry, order) });
+      return { id: g.id, title: g.title, order, rows: g.rows.map(row), more: g.more.map(row) };
+    });
     const states = new Set(grids.flatMap((g) => [...g.rows, ...g.more]).flatMap((r) => r.cells.map((c) => c.state)));
     return states.size > 1 || states.has('some') ? grids : [];
   };
