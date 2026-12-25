@@ -479,7 +479,7 @@
     (p.leader && q.leader && meet(...p.leader, ...q.leader));
   /**
    * Places labels so that none covers another or a dot. `dots`: [{ cx, cy, r, weight, forms }], where weight is what
-   * leaving the label out costs, and a dot that has a `label` keeps it; `lines`: [{ path, head, strong, first, bar }], where `bar` is an interval. Returns a box or null for each dot. A label may push
+   * leaving the label out costs, and a dot that has a `label` keeps it; `routes`: [{ path, head, strong, first, bar }], where `bar` is an interval. Returns a box or null for each dot. A label may push
    * others out when the whole gets better, which is repeated until nothing improves.
    */
   OB.placeLabels = (dots, routes, plot) => {
@@ -571,7 +571,7 @@
       d.cx = to[i];
     });
   };
-  /** A panel in pixels, its plot starting at `left`: { width, height, plot, x, y, xTicks, yTicks, dots, lines }. Each dot carries its label's box in `label`, or null, and its pointer area in `area`. */
+  /** A panel in pixels, its plot starting at `left`: { height, plot, x, y, xTicks, yTicks, dots, lines }. Each dot carries its label's box in `label`, or null, and its pointer area in `area`. */
   OB.scatterLayout = (panel, width, measure = roughly, left = 58) => {
     const narrow = width < 420,
       height = chartHeight(width, panel.points);
@@ -655,7 +655,6 @@
         lines,
       );
     return {
-      width,
       height,
       plot,
       x,
@@ -874,7 +873,7 @@
               tabindex: -1,
               role: 'img',
               'aria-label': `${[OB.label(d.entry), d.note].filter(Boolean).join(', ')}: ${metric.format(d.y)}, ${OB.valueText(
-                OB.METRICS.find((m) => m.value === 'cost'),
+                OB.metricOf('cost'),
                 d.entry,
               )}`,
             },
@@ -964,13 +963,13 @@
   let observer, pending;
   const renderPlots = () => {
     if (!pending) return;
-    observer?.disconnect();
+    observer.disconnect();
     pending();
     pending = null;
     if (OB.state.hover) OB.paintHover();
   };
   const draw = (state, ctx) => {
-    observer?.disconnect();
+    observer.disconnect();
     pending = null;
     const suite = OB.view(ctx.data, state),
       panels = OB.scatterPanels(suite),
@@ -989,23 +988,20 @@
     );
     root.replaceChildren(plots, legend(points, left));
     pending = () => panels.forEach((p, i) => slots[i].replaceWith(chart(p, suite, width, left)));
-    if (observer) observer.observe(plots);
-    else renderPlots();
+    observer.observe(plots);
   };
   OB.register({
     id: 'scatter',
     mount(el) {
       root = el;
-      if (typeof IntersectionObserver !== 'undefined') {
-        observer = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((e) => e.isIntersecting && root.contains(e.target))) renderPlots();
-          },
-          { rootMargin: '480px 0px' },
-        );
-        addEventListener('beforeprint', renderPlots);
-        el.closest('section').addEventListener('focusin', renderPlots);
-      }
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting && root.contains(e.target))) renderPlots();
+        },
+        { rootMargin: '480px 0px' },
+      );
+      addEventListener('beforeprint', renderPlots);
+      el.closest('section').addEventListener('focusin', renderPlots);
     },
     update(state, changed, ctx) {
       if (['mount', 'suite', 'all', 'width'].some((k) => changed.has(k))) draw(state, ctx);

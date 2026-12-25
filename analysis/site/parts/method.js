@@ -25,11 +25,10 @@
   OB.register({
     id: 'method',
     mount(el, { data, controls }) {
-      const [file, anchor] = data.definitions.split('#');
       controls.append(
         h('a', {
           class: 'mono-link',
-          href: `${data.repository}/blob/main/${file}${anchor ? `#${anchor}` : ''}`,
+          href: `${data.repository}/blob/main/${data.definitions}`,
           text: 'Definitions',
         }),
         h('a', {

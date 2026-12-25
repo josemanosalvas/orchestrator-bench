@@ -13,6 +13,7 @@ import { buildModel, leaderboardJson } from './leaderboard.mjs';
 import { listedEntries } from './configurations.mjs';
 import { loadJudging } from './judged.mjs';
 import { batchesOf } from './ranking.mjs';
+import { parseCsv } from './compare.mjs';
 import { taskOf } from './selection.mjs';
 import { mean, pairedDiff, round } from './stats.mjs';
 
@@ -125,9 +126,7 @@ const priced = (rows) => rows.filter((r) => r.usage?.cost_usd_est != null);
  * pair-versus-single costs are. A task run more often than the others then weighs no more than they do.
  */
 export function perTaskMean(rows, of) {
-  const tasks = new Map();
-  for (const r of rows) tasks.set(taskOf(r), [...(tasks.get(taskOf(r)) ?? []), of(r)]);
-  return mean([...tasks.values()].map(mean));
+  return mean([...Map.groupBy(rows, taskOf).values()].map((rs) => mean(rs.map(of))));
 }
 /** The share of an entry's cost per task spent in each phase (planner, executor, solo, scout). */
 function costSplit(rows) {
@@ -178,12 +177,10 @@ export function tokenUse(rows) {
 export const PLANNER_PHASES_FILE = 'analysis/planner-cost/results/phases.csv';
 /** The rows of the planner-cost study: one per source and pair, numbers as numbers. */
 export function plannerPhaseRows(text = read(PLANNER_PHASES_FILE)) {
-  const [head, ...lines] = text
-    .trim()
-    .split('\n')
-    .map((l) => l.split(','));
-  return lines.map((l) =>
-    Object.fromEntries(head.map((k, i) => [k, ['source', 'planner', 'executor'].includes(k) ? l[i] : Number(l[i])])),
+  return parseCsv(text, PLANNER_PHASES_FILE).rows.map((row) =>
+    Object.fromEntries(
+      Object.entries(row).map(([k, v]) => [k, ['source', 'planner', 'executor'].includes(k) ? v : Number(v)]),
+    ),
   );
 }
 /**
@@ -285,10 +282,6 @@ export function siteData(model = buildModel()) {
     if (out.id !== s.suite.id) throw new Error(`site: suite order differs at ${s.suite.id}`);
     // Tasks in the order of the first group that holds them, so a group's tasks sit together in the grid.
     const ids = [...new Set(s.groups.flatMap((g) => [...g.tasks].sort()))];
-    for (const e of s.entries)
-      for (const t of e.perTask)
-        if (!ids.includes(t.task))
-          throw new Error(`site: ${e.id} ran ${t.task}, which is in no task set of ${s.suite.id}`);
     const index = new Map(ids.map((t, k) => [t, k]));
     for (const e of s.entries) {
       for (const id of e.runIds) runs.add(`${s.suite.records}|${id}`);
@@ -427,8 +420,7 @@ const plain = (md) =>
 
 /**
  * docs/limitations.md as data, so the page carries the caveats it says apply to every row:
- * "How to read the tables" as its bullets, or as the sentences of its paragraphs when it has none,
- * and each known limitation as its bold title and its text.
+ * "How to read the tables" as its sentences, and each known limitation as its bold title and its text.
  */
 export function limitations(text = read(LIMITATIONS_FILE)) {
   const section = (heading) => {
@@ -438,16 +430,13 @@ export function limitations(text = read(LIMITATIONS_FILE)) {
     const end = rest.indexOf('\n## ');
     return (end < 0 ? rest : rest.slice(0, end)).split('\n').filter((l) => l.trim());
   };
-  const bullets = (lines) => lines.filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
-  const known = bullets(section('Known limitations')).map((l) => {
-    const m = /^\*\*(.+?)\.\*\* (.+)$/.exec(l);
-    if (!m) throw new Error(`${LIMITATIONS_FILE}: a known limitation without a bold title: ${l.slice(0, 40)}`);
+  const bullets = section('Known limitations').filter((l) => l.startsWith('- '));
+  const known = bullets.map((l) => {
+    const m = /^- \*\*(.+?)\.\*\* (.+)$/.exec(l);
+    if (!m) throw new Error(`${LIMITATIONS_FILE}: a known limitation without a bold title: ${l.slice(2, 42)}`);
     return { title: plain(m[1]), text: plain(m[2]) };
   });
-  const reading = section('How to read the tables');
-  const howToRead = bullets(reading).length
-    ? bullets(reading).map(plain)
-    : reading.flatMap((l) => plain(l).split(/(?<=[.?!]) (?=[A-Z])/));
+  const howToRead = section('How to read the tables').flatMap((l) => plain(l).split(/(?<=[.?!]) (?=[A-Z])/));
   if (!known.length || !howToRead.length) throw new Error(`${LIMITATIONS_FILE}: an empty section`);
   return { source: LIMITATIONS_FILE, how_to_read: howToRead, known };
 }

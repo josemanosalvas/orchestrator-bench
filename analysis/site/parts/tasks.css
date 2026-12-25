@@ -1,4 +1,4 @@
-/* A strip of task cells per configuration, on the leaderboard's columns: rank, name, cells, count. */
+/* A strip of task cells per configuration, in columns: rank, name, cells, count. */
 .tk-in{position:relative;z-index:0}
 .tk-row{display:grid;grid-template-columns:44px 316px calc(var(--n)*var(--p)) minmax(72px,1fr);column-gap:14px}
 .tk-row{--y:2px;min-height:26px;padding-block:var(--y);font-size:13px;position:relative}

@@ -1,7 +1,6 @@
 // The planner prompt study (analysis/lib/prompt-study.mjs): its tables are the
 // ones the report shows, its judge preferences follow the definition in
-// analysis/README.md, every judged patch belongs to a published run, and the
-// results page shows the same figures.
+// analysis/README.md, and every judged patch belongs to a published run.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
