@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The results page opens with a [quadrant](site/index.html#compare), which replaces the list of pairs against their better model: higher solves more, further left costs less, and the single model is the centre. Judge preference is in the tooltip. On phones a tap on a dot names the pair.
 - On the results page, the column headings sort the leaderboard, in place of the measure buttons. Tokens are in the Results table.
 - The [results page](site/index.html#suite=swe-rebench) has one SWE-rebench tab, with a menu to choose all 44 tasks, the 17 hard ones or the 14 varying ones. Old links still work.
 - The 14 varying tasks on the [results page](site/index.html#suite=swe-rebench-varying14) and the [leaderboard](docs/leaderboard.md#swe-rebench-post-hoc-varying-subset-14-tasks) include their Antigravity runs, without ranks. No ranking changes.

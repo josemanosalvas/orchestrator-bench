@@ -113,6 +113,6 @@ main :is(a,button,summary,[tabindex]):not(.sec,.suites *){scroll-margin-top:calc
   .bar,.suites,.switch,.tip,.skip{display:none!important}
   .print-only{display:inline}
   .sec-head{break-after:avoid}
-  :is(.lb-row,.cp-row,.tk-row,.res tr,.v-row,.sc-panels>*){break-inside:avoid}
+  :is(.lb-row,.tk-row,.res tr,.v-row,.sc-panels>*){break-inside:avoid}
   .fade-x{overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
 }

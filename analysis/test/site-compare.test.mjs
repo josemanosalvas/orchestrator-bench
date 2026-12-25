@@ -1,14 +1,17 @@
-// The "Pair vs its better model" section (analysis/site/parts/compare.js): its rows, its
-// scales and where each mark stands, checked against the page's data.
+// The "Pair vs single model" section (analysis/site/parts/compare.js): its rows, its scales and where each pair stands in
+// the quadrants, checked against the page's data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { loadPage, plain } from './load-page.mjs';
 
 const { OB, data } = loadPage();
-const axis = (id) => OB.COMPARE_AXES.find((a) => a.id === id);
 const views = data.suites.flatMap((suite) =>
   OB.compareRows(suite).map((g) => ({ suite, g, name: `${suite.id} ${g.id}` })),
+);
+const panels = data.suites.flatMap((suite) =>
+  [suite, OB.defaultView(suite)].flatMap((view, i) =>
+    OB.quadrantPanels(view).map((panel) => ({ panel, name: `${panel.id}${i ? '' : ', all'}` })),
+  ),
 );
 
 test('every pair with a baseline is one row, against its better model, in the task set of the pair, ranked pairs first', () => {
@@ -40,239 +43,111 @@ test('every pair with a baseline is one row, against its better model, in the ta
 test('no two rows of a list read the same', () => {
   for (const { g, name } of views) {
     const text = [...g.rows, ...g.more].map((r) =>
-      [OB.label(r.pair), r.pairNote, r.pairRuns, OB.label(r.baseline), r.baselineNote, r.baselineRuns].join(' | '),
+      [OB.label(r.pair), r.pairNote, r.pairRuns, OB.label(r.baseline), r.baselineNote].join(' | '),
     );
     assert.equal(new Set(text).size, text.length, `${name}\n${text.join('\n')}`);
   }
 });
 
-test('every mark lies on its axis: whole in the first view, cut at the edge in a partial row that runs past it', () => {
-  for (const { suite, g, name } of views)
-    for (const a of OB.compareAxes(suite)) {
-      const domain = OB.compareScale(a, g),
-        [lo, hi] = domain;
-      assert.ok(Math.abs((lo + hi) / 2 - a.mid) < 1e-12 && hi > lo, `${name} ${a.id}`);
-      for (const r of [...g.rows, ...g.more]) {
-        const m = a.of(r.c);
-        if (!m) continue;
-        const k = OB.compareMark(m, domain),
-          at = [k.x, k.from, k.to].filter((v) => v !== null),
-          what = `${name} ${a.id}: ${OB.label(r.pair)}`;
-        for (const v of at) assert.ok(Number.isFinite(v) && v >= -1e-9 && v <= 1 + 1e-9, `${what} ${v}`);
-        if (k.from !== null)
-          assert.ok(k.from <= k.x + 1e-9 && k.x <= k.to + 1e-9, `${what}: the interval holds its estimate`);
-        assert.equal(
-          Math.sign(Math.round((k.x - 0.5) * 1e9)),
-          Math.sign(m.est - a.mid),
-          `${what}: the side of the middle`,
-        );
-        assert.equal(k.off, m.est < lo ? -1 : m.est > hi ? 1 : 0, what);
-        if (!r.partial)
-          assert.deepEqual(plain([k.off, k.open]), [0, [false, false]], `${what}: a first-view row is never cut`);
+test('a pair stands in the corner that its numbers name', () => {
+  for (const { panel, name } of panels)
+    for (const width of [343, 700, 1136]) {
+      const { plot, dots, centre } = OB.quadrantLayout(panel, width);
+      for (const d of dots) {
+        const what = `${name} at ${width}: ${OB.label(d.entry)}`,
+          { pair, baseline } = d.c.cost_usd,
+          quality =
+            panel.height === OB.QUADRANT_HEIGHT.judge ? d.c.judged[0].preference.pair - 0.5 : d.c.resolved_rate.diff;
+        assert.equal(Math.sign(Math.round((centre.cy - d.cy) * 1e6)), Math.sign(quality), what);
+        // Dots that coincide are moved apart, so only one clear of the centre has to be on its side.
+        const x = OB.quadrantLayout({ ...panel, points: [d] }, width);
+        assert.equal(Math.sign(x.dots[0].cx - x.centre.cx), Math.sign(pair - baseline), what);
+        assert.ok(d.cx - d.r >= plot.left && d.cx + d.r <= plot.right, what);
+        assert.ok(d.cy - d.r > plot.top && d.cy + d.r < plot.bottom, what);
       }
     }
 });
 
-test('an interval past the axis has an open end, and an estimate past it stands at the edge', () => {
-  const of = (est, ci) => plain(OB.compareMark({ est, ci, sure: true }, [-1, 1]));
-  assert.deepEqual(of(0, [-0.5, 3]), { x: 0.5, from: 0.25, to: 1, open: [false, true], off: 0, filled: true });
-  assert.deepEqual(of(0, [-2, 3]), { x: 0.5, from: 0, to: 1, open: [true, true], off: 0, filled: true });
-  assert.deepEqual(of(-2, [-3, 0]), { x: 0, from: 0, to: 0.5, open: [true, false], off: -1, filled: true });
-  assert.deepEqual(of(2, [1.5, 3]), { x: 1, from: null, to: null, open: [false, false], off: 1, filled: true });
-  assert.deepEqual(of(2, null), { x: 1, from: null, to: null, open: [false, false], off: 1, filled: true });
-  assert.ok(
-    views.some(({ suite, g }) =>
-      OB.compareAxes(suite).some((a) =>
-        g.more.some((r) => {
-          const m = a.of(r.c);
-          return m && OB.compareMark(m, OB.compareScale(a, g)).off;
-        }),
-      ),
-    ),
-    'the data has such a row',
-  );
-});
-
-test('a mark is filled exactly when its interval excludes no difference', () => {
-  for (const { g, name } of views)
-    for (const r of [...g.rows, ...g.more])
-      for (const a of OB.COMPARE_AXES) {
-        const m = a.of(r.c);
-        if (!m) continue;
-        const record =
-          a.id === 'judged'
-            ? r.c.judged[0].preference.excludes_half
-            : r.c[a.id === 'cost' ? 'cost_usd' : 'resolved_rate'].excludes_zero;
-        const { filled } = OB.compareMark(m, OB.compareDomain(a, [r]));
-        assert.equal(filled, record === true, `${name} ${a.id}`);
-        if (m.ci) assert.equal(filled, m.ci[0] > a.mid || m.ci[1] < a.mid, `${name} ${a.id} ${m.ci}`);
-        else assert.equal(filled, false, `${name} ${a.id}: no interval, no claim`);
-      }
-});
-
-test('a missing measure or interval draws nothing instead of NaN', () => {
-  const bare = {
-    resolved_rate: { diff: 0, ci95: null, excludes_zero: null },
-    cost_usd: { diff: null, ci95: null },
-    judged: [],
-  };
-  assert.equal(axis('judged').of(bare), null);
-  assert.equal(axis('cost').of(bare), null);
-  const domain = OB.compareDomain(axis('resolved'), [{ c: bare }]);
-  assert.deepEqual(plain(OB.compareMark(axis('resolved').of(bare), domain)), {
-    x: 0.5,
-    from: null,
-    to: null,
-    open: [false, false],
-    off: 0,
-    filled: false,
-  });
-  assert.deepEqual(plain(OB.compareMark({ est: 0, ci: [0, 0], sure: false }, domain)), {
-    x: 0.5,
-    from: null,
-    to: null,
-    open: [false, false],
-    off: 0,
-    filled: false,
-  });
-});
-
-test('a partial pair stands after the full ones and leaves every scale alone', () => {
-  for (const { suite, g, name } of views) {
-    for (const r of [...g.rows, ...g.more]) assert.equal(r.partial, !OB.isPrimary(suite, r.pair), name);
-    assert.ok(g.rows.every((r) => !r.partial) && g.more.every((r) => r.partial), name);
-    for (const a of OB.compareAxes(suite))
-      if (g.rows.some((r) => a.of(r.c))) {
-        const [, end] = OB.compareScale(a, g),
-          [, own] = OB.compareDomain(a, g.rows);
-        assert.ok(end === own || end === OB.roundUp(own * 1.01), `${name} ${a.id}: at most one step longer`);
-        if (end !== own)
-          assert.ok(
-            g.more.some((r) => {
-              const m = a.of(r.c),
-                k = m && OB.compareMark(m, [-own, own]);
-              return k && !k.off && k.open.some(Boolean) && Math.abs(k.x - 0.5) > 0.45;
-            }),
-            `${name} ${a.id}: only for a dot on its own arrow`,
-          );
-      }
+test('the single model is in the middle, and every quadrant is as large as the others', () => {
+  for (const { panel, name } of panels) {
+    const { plot, centre } = OB.quadrantLayout(panel, 1000);
+    assert.ok(Math.abs(centre.cx - (plot.left + plot.right) / 2) < 1e-6, name);
+    assert.ok(Math.abs(centre.cy - (plot.top + plot.bottom) / 2) < 1e-6, name);
   }
-  // Only where the first view has nothing to set a scale with do the partial rows set it.
-  const row = (diff) => ({ c: { resolved_rate: { diff, ci95: null } } });
-  assert.deepEqual(plain(OB.compareScale(axis('resolved'), { rows: [], more: [row(0.3)] })), [-0.3, 0.3]);
-  assert.deepEqual(plain(OB.compareScale(axis('resolved'), { rows: [row(0.1)], more: [row(0.3)] })), [-0.1, 0.1]);
 });
 
-test('no dot stands on the arrow that ends its interval', () => {
-  const row = (diff, ci95) => ({ c: { cost_usd: { diff, ci95 } } }),
-    scale = (more) => plain(OB.compareScale(axis('cost'), { rows: [row(0.1, [0, 0.2])], more: [more] }));
-  assert.deepEqual(scale(row(0.199, [0.1, 0.4])), [-0.25, 0.25]);
-  assert.deepEqual(scale(row(-0.199, [-0.4, -0.1])), [-0.25, 0.25]);
-  assert.deepEqual(
-    [row(0.199, [0.1, 0.2]), row(0.15, [0.1, 0.4]), row(0.3, [0.1, 0.4]), row(0.199, null)].map(scale),
-    Array(4).fill([-0.2, 0.2]),
-    'a closed interval, room for both, an estimate past the axis, no interval',
-  );
-  assert.deepEqual(
-    plain(
-      OB.compareScale(axis('cost'), {
-        rows: [row(0.1, [0, 0.2])],
-        more: [row(0.199, [0.1, 0.4]), row(0.24, [0.1, 0.4])],
-      }),
-    ),
-    [-0.2, 0.2],
-    'a longer axis would only put another dot on its arrow',
-  );
-  // Crowded partial rows can leave a dot on its arrow at both ends the axis may take: then it takes the one with fewer.
-  for (const { suite, g, name } of views)
-    for (const a of OB.compareAxes(suite)) {
-      const stuck = (domain) =>
-        [...g.rows, ...g.more].filter((r) => {
-          const m = a.of(r.c),
-            k = m && OB.compareMark(m, domain);
-          return k && !k.off && k.open.some(Boolean) && !(k.x > 0.05 && k.x < 0.95);
-        });
-      const on = stuck(OB.compareScale(a, g)),
-        [, own] = OB.compareDomain(a, g.rows);
-      assert.ok(
-        on.every((r) => r.partial),
-        `${name} ${a.id}`,
-      );
-      if (on.length)
-        for (const end of [own, OB.roundUp(own * 1.01)])
-          assert.ok(
-            stuck([-end, end]).length >= on.length,
-            `${name} ${a.id}: ${on.map((r) => OB.label(r.pair))}, fewer with ${end}`,
-          );
-    }
-});
-
-test('every dot has one size, and the caps of a short interval stand clear of it', () => {
-  const css = readFileSync(new URL('../site/parts/compare.css', import.meta.url), 'utf8');
-  const sizes = [...css.matchAll(/\.cp-dot\{[^}]*?\bwidth:([\d.]+)px/g)].map((m) => Number(m[1]));
-  assert.equal(sizes.length, 1, 'a second rule would make some comparisons look weightier');
-  const [, near, far] =
-    /left:min\(var\(--from\),var\(--x\) - ([\d.]+)px\);right:min\(100% - var\(--to\),100% - var\(--x\) - ([\d.]+)px\)/.exec(
-      css,
-    );
-  assert.ok(Number(near) > sizes[0] / 2 && near === far);
-  assert.ok(Number(/\.cp-ci\{[^}]*?\bheight:(\d+)px/.exec(css)[1]) > sizes[0], 'caps are taller than the dot');
-});
-
-test('a row says how many tasks it rests on when that is not the whole task set', () => {
-  for (const { suite, g, name } of views)
-    for (const r of [...g.rows, ...g.more]) {
-      const size = suite.task_sets.find((t) => t.id === g.id).tasks;
-      assert.equal(r.coverage, r.c.common_tasks === size ? '' : `${r.c.common_tasks}/${size}`, name);
-    }
-  assert.ok(
-    views.some(({ g }) => [...g.rows, ...g.more].some((r) => r.coverage)),
-    'some row rests on few tasks',
-  );
-});
-
-test("a side that is one batch of a pooled row says how many of its runs were used, and the difference is the batch's own", () => {
-  let batches = 0;
-  for (const { g, name } of views)
-    for (const r of [...g.rows, ...g.more])
-      for (const [side, text, entry] of [
-        ['pair', r.pairRuns, r.pair],
-        ['baseline', r.baselineRuns, r.baseline],
-      ]) {
-        const b = r.c[`${side}_batch`];
-        assert.equal(text, b ? `${b.runs}/${entry.runs} runs` : '', name);
-        // Without the note, the printed rate is the one its row in the leaderboard shows.
-        if (!b && r.c.common_tasks === entry.tasks)
-          assert.ok(
-            Math.abs(r.c.resolved_rate[side] - entry.resolved_rate_tasks.value) < 1.01e-4,
-            `${name} ${entry.entry}`,
-          );
-        batches += Boolean(b);
+test('the intervals of a full-coverage pair are whole, but for a cost below zero', () => {
+  let cut = 0;
+  for (const { panel, name } of panels) {
+    const { plot, dots } = OB.quadrantLayout(panel, 1000);
+    for (const d of dots) {
+      assert.equal(d.bars.length, d.primary ? Number(Boolean(d.xci)) + Number(Boolean(d.yci)) : 0, name);
+      for (const [x, y] of d.bars.flat()) {
+        assert.ok(x >= plot.left - 1e-6 && x <= plot.right + 1e-6 && y >= plot.top && y <= plot.bottom, name);
+        if (x === plot.left) {
+          assert.ok(d.xci[0] <= 0, name);
+          cut++;
+        }
       }
-  assert.equal(
-    batches,
-    data.suites
-      .flatMap((s) => s.comparisons)
-      .filter((c) => c.baseline && c.better_model !== false)
-      .reduce((n, c) => n + Boolean(c.pair_batch) + Boolean(c.baseline_batch), 0),
-  );
-  assert.ok(batches);
+    }
+  }
+  assert.ok(cut, 'the data has such an interval');
 });
 
-test('each measure states its own task count', () => {
-  const c = { common_tasks: 51, judged: [{ tasks: 35 }], cost_usd: { tasks: 50 } };
-  assert.deepEqual(
-    ['resolved', 'judged', 'cost'].map((id) => axis(id).tasks(c)),
-    [51, 35, 50],
-  );
-  for (const { g, name } of views)
-    for (const r of [...g.rows, ...g.more])
-      for (const a of OB.COMPARE_AXES)
-        if (a.of(r.c)) assert.ok(a.tasks(r.c) >= 1 && a.tasks(r.c) <= r.c.common_tasks, `${name} ${a.id}`);
-  assert.ok(
-    views.some(({ g }) => g.rows.some((r) => r.c.judged.length && axis('judged').tasks(r.c) < r.c.common_tasks)),
-    'the judges saw fewer tasks somewhere',
-  );
+test('an interval crosses a centre line exactly when the record calls the difference unclear', () => {
+  for (const { panel, name } of panels)
+    for (const p of panel.points) {
+      if (p.xci) assert.equal(p.xci[0] > 1 || p.xci[1] < 1, p.c.cost_usd.excludes_zero, name);
+      const clear =
+        panel.height === OB.QUADRANT_HEIGHT.judge
+          ? p.c.judged[0].preference.excludes_half
+          : p.c.resolved_rate.excludes_zero;
+      if (p.yci) assert.equal(p.yci[0] > panel.height.mid || p.yci[1] < panel.height.mid, clear, name);
+    }
+});
+
+test('the first view names every pair on a wide screen; on a phone several pairs stand without names', () => {
+  for (const suite of data.suites)
+    for (const panel of OB.quadrantPanels(OB.defaultView(suite)))
+      for (const width of [288, 343, 560, 700, 1136]) {
+        const { dots, unnamed, centre } = OB.quadrantLayout(panel, width),
+          what = `${panel.id} at ${width}`,
+          named = dots.filter((d) => d.label).length;
+        assert.ok(centre.label, what);
+        assert.equal(unnamed, named < dots.length, what);
+        if (width > 1000) assert.equal(named, dots.length, what);
+        if (width < 600 && dots.length > 1) assert.equal(named, 0, what);
+      }
+});
+
+test('the judges set the height only where every configuration solved the same share', () => {
+  for (const suite of data.suites)
+    for (const panel of OB.quadrantPanels(suite))
+      assert.equal(panel.height === OB.QUADRANT_HEIGHT.judge, OB.qualityMetric(suite).value === 'judge', suite.id);
+  assert.ok(panels.some(({ panel }) => panel.height === OB.QUADRANT_HEIGHT.judge));
+});
+
+test('a comparison without a cost or a quality is left out, and one without intervals has no bars', () => {
+  const suite = data.suites[0],
+    [c] = suite.comparisons.filter((x) => x.baseline && x.better_model !== false);
+  const of = (patch) => OB.quadrantPanels({ ...suite, comparisons: [{ ...c, ...patch }] });
+  assert.equal(of({}).length, 1);
+  assert.equal(of({ cost_usd: { diff: null } }).length, 0);
+  assert.equal(of({ resolved_rate: { diff: null } }).length, 0);
+  const [panel] = of({
+    resolved_rate: { ...c.resolved_rate, ci95: null },
+    cost_usd: { ...c.cost_usd, ci95: null },
+  });
+  assert.deepEqual(plain(OB.quadrantLayout(panel, 1000).dots[0].bars), []);
+});
+
+test('half and double the cost are equally far from the centre, and ticks are round percentages', () => {
+  assert.deepEqual([0.5, 0.75, 1, 1.346, 2].map(OB.costChange), ['\u221250%', '\u221225%', '0%', '+35%', '+100%']);
+  assert.deepEqual(plain(OB.quadrantCosts(2)), [0.5, 0.75, 1, 1.5, 2]);
+  for (const ratio of [1.25, 1.5, 2, 3, 4, 10, 100]) {
+    const ticks = OB.quadrantCosts(ratio);
+    assert.ok(ticks.includes(1) && ticks.length >= 3 && ticks[0] >= 0.999 / ratio && ticks.at(-1) <= ratio * 1.001);
+  }
 });
 
 test("the tooltip's costs carry as many decimals as their difference", () => {
@@ -311,40 +186,12 @@ test('a difference printed beside its two shares never contradicts them', () => 
       const r = c.resolved_rate,
         printed = (v) => parseFloat(OB.fmt.pct(v));
       if (r.pair == null || r.baseline == null) continue;
-      assert.equal(axis('resolved').text(c), OB.compareDiff(r));
       // Each of the three numbers is rounded once, so they can part by one tenth and no more.
       assert.ok(
         Math.abs(points(OB.compareDiff(r)) - (printed(r.pair) - printed(r.baseline))) < 0.11,
         `${name}: ${printed(r.pair)} ${printed(r.baseline)} ${OB.compareDiff(r)}`,
       );
     }
-});
-
-test('an axis ends on a round number just past its longest interval', () => {
-  for (const [v, end] of [
-    [0.0915, 0.1],
-    [0.1879, 0.2],
-    [0.4286, 0.5],
-    [1.55, 2],
-    [9.63, 10],
-    [0.3, 0.3],
-    [0, 1],
-  ])
-    assert.equal(OB.roundUp(v), end);
-  // A share cannot differ by more than all of it.
-  assert.deepEqual(
-    plain(OB.compareDomain(axis('resolved'), [{ c: { resolved_rate: { diff: 1, ci95: [0.9, 1.2] } } }])),
-    [-1, 1],
-  );
-});
-
-test("the judges' axis is left out only where no comparison of the suite was judged", () => {
-  for (const s of data.suites)
-    assert.equal(
-      OB.compareAxes(s).some((a) => a.id === 'judged'),
-      s.comparisons.some((c) => c.baseline && c.better_model !== false && c.judged.length),
-      s.id,
-    );
 });
 
 test('the default view keeps comparisons only when both configurations are visible', () => {
