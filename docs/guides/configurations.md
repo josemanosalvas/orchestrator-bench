@@ -31,7 +31,7 @@ The screen tells a gap of 10 points from none. It misjudges about one gap of 5 p
 
 A ranked entry is 92 new runs under a new arm name: three on each of the 24 changing tasks and one on each of the other 20. Screen runs never count toward it.
 
-Post the plan in the issue before the first run and register it in `PLANNED_RUNS` in [selection.mjs](../../analysis/lib/selection.mjs) with `...RANKED_ENTRY`. Otherwise [only the first attempt per task counts](../../records/SELECTION.md). Plans posted before December 25, 2026 keep their five trials.
+Post the plan in the issue before the first run and register it in `PLANNED_RUNS` in [selection.mjs](../../analysis/lib/selection.mjs) with `...RANKED_ENTRY`. Otherwise [only the first attempt per task counts](../../records/SELECTION.md). Plans posted before [the change](https://github.com/josemanosalvas/orchestrator-bench/pull/81) merged on December 25, 2026, including [#83](https://github.com/josemanosalvas/orchestrator-bench/issues/83), keep their five trials.
 
 ## How an arm is defined
 

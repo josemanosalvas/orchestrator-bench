@@ -2055,6 +2055,62 @@
       "setup": "base-pi with Sonnet 5.6 as the only model, at xhigh reasoning.",
       "plannerThinking": "xhigh",
       "note": "Arm of the reasoning-effort grid on SWE-rebench (plan swe-rebench-opus56-grid); the -g suffix keeps its rows apart from the arms of issues #26 and #30."
+    },
+    {
+      "id": "base-pi-astra63-high",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high"
+    },
+    {
+      "id": "ext-pi-astra63-high-sol62-high",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "executor": {
+        "id": "gpt-6.2-sol",
+        "provider": "openai-codex"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "prompt_version": 3,
+      "executorThinking": "high"
+    },
+    {
+      "id": "base-pi-sol62-high",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.2-sol",
+        "provider": "openai-codex"
+      },
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high"
     }
   ],
   "t3": {
