@@ -1,5 +1,5 @@
-"""Run the settings panel: one fresh T3 thread per (set, order, judge), whole set in the prompt, ranking only.
-Usage: python3 <this directory>/run.py [--sets opus01,opus02] [--judges astra,opus,neon] [--par astra=2,opus=3,neon=3]
+"""Run a panel whose judges only rank (settings/, pair/): one judgement per (set, order, judge), whole set in the prompt.
+Usage: python3 <this directory>/run.py [--sets opus01,opus02] [--judges astra,opus] [--par 3]
 State: key/full.json in the work directory. Safe to re-run: finished judgements are skipped.
 """
 

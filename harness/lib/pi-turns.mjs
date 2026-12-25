@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { piArgs, piEnv, readNew, redactPiSession, redactText, searchToolsOnPath } from './pi-runner.mjs';
+import { piArgs, piEnv, readNew, readRecords, redactPiSession, redactText, searchToolsOnPath } from './pi-runner.mjs';
 import { pathOptsFor } from './telemetry/internals.mjs';
 import { estimateCost, loadPrices } from './telemetry/cost.mjs';
 import { normalisePi, normalisePiSession, piEndedOn, piLoopSummary, piPromptFingerprint } from './telemetry/pi.mjs';
@@ -19,8 +19,8 @@ const fileSize = (f) => (existsSync(f) ? statSync(f).size : 0);
  *
  * A turn ends when Pi has settled and the extension has written `workflow_done`
  * after the message was sent, so a planner-to-executor hand-off inside a turn
- * does not end it. Each turn gets `turnTimeoutMs`; the session stops at the
- * first turn that times out or fails.
+ * does not end it. Each turn gets `turnTimeoutMs`, and so does the answer to
+ * `activation`; the session stops at the first one that times out or fails.
  *
  * Resolves `{ exit: 'done'|'timeout'|'failed', error, turns, session_file, ... }`;
  * a turn is `{ id, started_at, ended_at, exit, done_reason, final_text, tool_calls, telemetry: [from, to] }`.
@@ -126,6 +126,7 @@ export function runPiTurns({
     /** Ask the caller for the next message and send it, or end the session. */
     const advance = async () => {
       if (advancing || finished) return;
+      clearTimeout(timer);
       advancing = true;
       let m;
       try {
@@ -199,23 +200,7 @@ export function runPiTurns({
       }
     };
 
-    let buf = '';
-    child.stdout.setEncoding('utf8');
-    child.stdout.on('data', (chunk) => {
-      buf += chunk;
-      let nl;
-      while ((nl = buf.indexOf('\n')) !== -1) {
-        let line = buf.slice(0, nl);
-        buf = buf.slice(nl + 1);
-        if (line.endsWith('\r')) line = line.slice(0, -1);
-        if (!line) continue;
-        try {
-          onRecord(JSON.parse(line));
-        } catch {
-          /* not JSON */
-        }
-      }
-    });
+    readRecords(child.stdout, onRecord, (e) => finish('failed', `cannot handle a record from Pi: ${e.message}`));
     child.stderr.setEncoding('utf8');
     child.stderr.on('data', (d) => {
       stderr += d;
@@ -228,8 +213,13 @@ export function runPiTurns({
       finish('failed', signal ? `pi was killed by ${signal}` : `pi exited early with code ${code}`);
     });
 
-    if (activation) send({ id: 'activation', type: 'prompt', message: activation });
-    else advance();
+    if (activation) {
+      timer = setTimeout(
+        () => finish('timeout', `no answer to the activation command after ${Math.round(turnTimeoutMs / 1000)}s`),
+        turnTimeoutMs,
+      );
+      send({ id: 'activation', type: 'prompt', message: activation });
+    } else advance();
   });
 }
 
@@ -242,7 +232,7 @@ export function turnTelemetry(telemetryBuffer, [from, to]) {
  * Run a multi-message Pi session in `manifest.runDir` and write the run's files
  * to `outDir` as runPiSession does (final.md holds the last turn's text).
  * Returns the whole session's usage and events, and each turn with its own
- * usage rows (`turn.usage`).
+ * usage rows (`turn.usage`). `prices` is the table the run's usage is priced with.
  */
 export async function runPiTurnSession({
   arm,
@@ -255,6 +245,7 @@ export async function runPiTurnSession({
   pi = 'pi',
   turnTimeoutSec = 1800,
   promptTexts = {},
+  prices = loadPrices(),
   log = () => {},
 }) {
   mkdirSync(outDir, { recursive: true });
@@ -320,7 +311,6 @@ export async function runPiTurnSession({
     writeFileSync(sessionFile, sessionText);
   }
 
-  const prices = loadPrices();
   const runner = {
     harness: 'pi',
     exit: run.exit,

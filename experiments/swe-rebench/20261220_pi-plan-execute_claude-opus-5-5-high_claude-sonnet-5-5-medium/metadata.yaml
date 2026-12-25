@@ -107,6 +107,7 @@ assets:
   run_ids: "results/results.json (completed_ids)"
   judging:
     - records/judging/swe-rebench.jsonl
+    - records/judging/swe-rebench-settings.jsonl
   trajectories: "none published"
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:

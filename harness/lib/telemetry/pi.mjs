@@ -265,7 +265,7 @@ const sumRows = (rows) =>
  *   (`first_call`), which for an execute segment is the executor's first call
  *   after the model switch, and of its last call (`last_call`), whose input is
  *   the context at the end of the segment. Costs are priced with
- *   `estimate(row)` when given.
+ *   `estimate(row)` when given, call by call: a price can depend on the call's input size.
  * - `transitions` (to, trigger, target model), `transition_failed`,
  *   `bash_blocked`, `checkpoint_steers`, plan fingerprints (turns, changed),
  *   workflow-done reasons.
@@ -351,12 +351,15 @@ export function piLoopSummary(text, opts = {}) {
     }
   }
   const call = (row) => ({ ...sumRows([row]), cost_usd_est: estimate(row) });
+  const costOf = (rows) => {
+    const costs = rows.map(estimate);
+    return costs.some((c) => c == null) ? null : Math.round(costs.reduce((a, b) => a + b, 0) * 1e6) / 1e6;
+  };
   const finished = segments.map(({ _key, _rows, ...seg }) => {
-    const total = sumRows(_rows);
     return {
       ...seg,
-      ...total,
-      cost_usd_est: estimate({ ...total, model: seg.model }),
+      ...sumRows(_rows),
+      cost_usd_est: costOf(_rows),
       first_call: call(_rows[0]),
       last_call: call(_rows.at(-1)),
     };

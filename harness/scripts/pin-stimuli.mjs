@@ -9,9 +9,9 @@
 // the results to be re-run. The manifest also works with `sha256sum -c` from tasks/.
 import { writeFileSync } from 'node:fs';
 import { STIMULI_FILE, formatStimuliManifest, stimulusHashes, stimulusProblems } from '../lib/pins.mjs';
-import { parseArgs } from '../lib/util.mjs';
+import { scriptArgs } from '../lib/util.mjs';
 
-const a = parseArgs(process.argv.slice(2), { check: 'bool', update: 'bool' });
+const a = scriptArgs(process.argv.slice(2), { check: 'bool', update: 'bool' });
 if (a.check === a.update) {
   console.error('usage: pin-stimuli.mjs --check | --update');
   process.exit(64);

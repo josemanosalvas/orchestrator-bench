@@ -23,7 +23,9 @@ import { evalsHome, runPaths } from '../lib/paths.mjs';
 import { NotRunnable, preparePiRun } from '../lib/pi-cell.mjs';
 import { runPiTurnSession } from '../lib/pi-turns.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
-import { parseArgs } from '../lib/util.mjs';
+import { loadPrices } from '../lib/telemetry/cost.mjs';
+import { scriptArgs } from '../lib/util.mjs';
+import { SBP_PRICES } from './record.mjs';
 import { graderDidNotRun, replayPatch } from './replay.mjs';
 import {
   LOCATION_SENTENCE,
@@ -39,7 +41,20 @@ import { runVersions } from './versions.mjs';
 import { releaseWorkTree, setupTask, teardownTask } from './workspace.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
-const a = parseArgs(rest, { keep: 'bool', force: 'bool' });
+const a = scriptArgs(rest, {
+  keep: 'bool',
+  force: 'bool',
+  arm: 'value',
+  task: 'value',
+  'run-id': 'value',
+  user: 'value',
+  rep: 'value',
+  faux: 'value',
+  'turn-timeout': 'value',
+  pi: 'value',
+  'arms-file': 'value',
+  out: 'value',
+});
 const fail = (msg, code = 64) => {
   console.error(msg);
   process.exit(code);
@@ -49,7 +64,7 @@ const home = evalsHome();
 
 if (cmd !== 'run' || !a.arm || !a.task || !a['run-id'])
   fail(
-    'usage: sbp-session.mjs run --arm <pi arm> --task <id> --run-id <id> [--user direct|plan-first] [--rep n] [--faux script.json] [--turn-timeout sec] [--pi path] [--out file] [--keep] [--force]',
+    'usage: sbp-session.mjs run --arm <pi arm> --task <id> --run-id <id> [--user direct|plan-first] [--rep n] [--faux script.json] [--turn-timeout sec] [--pi path] [--arms-file file] [--out file] [--keep] [--force]',
   );
 const mode = a.user ?? 'direct';
 if (!USER_MODES.includes(mode)) fail(`--user must be one of ${USER_MODES.join(', ')}`);
@@ -116,6 +131,7 @@ const s = await runPiTurnSession({
   pi,
   turnTimeoutSec: Number(a['turn-timeout'] ?? task.agentTimeoutSec),
   promptTexts,
+  prices: loadPrices(SBP_PRICES),
   log,
 });
 

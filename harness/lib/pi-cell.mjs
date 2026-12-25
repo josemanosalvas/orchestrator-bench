@@ -102,7 +102,8 @@ export function preparePiRun({ home, cfg, arm, faux, pi, observe, runId }) {
 /**
  * Run Pi headless in `manifest.runDir` with `message`, and write the run's files
  * to `outDir`: final.md, usage.jsonl, events.jsonl, runner.json and Pi's own
- * telemetry and session. Returns what grading needs.
+ * telemetry and session. Returns what grading needs. `prices` is the table the run's
+ * usage is priced with.
  */
 export async function runPiSession({
   arm,
@@ -115,6 +116,7 @@ export async function runPiSession({
   pi = 'pi',
   timeoutSec = 1800,
   promptTexts = {},
+  prices = loadPrices(),
   log = () => {},
 }) {
   mkdirSync(outDir, { recursive: true });
@@ -177,7 +179,6 @@ export async function runPiSession({
     writeFileSync(sessionFile, sessionText);
   }
 
-  const prices = loadPrices();
   const runner = {
     harness: 'pi',
     exit: run.exit,

@@ -100,12 +100,13 @@ selection:
 assets:
   records: records/swe-rebench/results.jsonl
   run_ids: "results/results.json (completed_ids)"
-  judging: []
+  judging:
+    - records/judging/swe-rebench-opus56-haiku55.jsonl
   trajectories: "none published"
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:
   - "fewer than 5 trials per task: 4 to 5 (median 5)"
   - "tasks have different numbers of counted runs (4 to 5), so the run-level rate weights some tasks more than others; the task-averaged rate is 54.3%"
   - "14 tasks (fewer than 20)"
-  - "no judge scores"
+  - "judges ranked its patches and gave no scores"
   - "on a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count"

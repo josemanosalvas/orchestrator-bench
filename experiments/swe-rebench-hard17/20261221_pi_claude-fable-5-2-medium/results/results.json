@@ -802,7 +802,14 @@
       "median": 70.4,
       "mean": 174.1
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-settings",
+        "file": "records/judging/swe-rebench-settings.jsonl",
+        "sets": 3
+      }
+    ]
   },
   "flags": [
     {
@@ -823,7 +830,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     },
     {
       "code": "posthoc",

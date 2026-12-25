@@ -98,9 +98,10 @@ selection:
 assets:
   records: records/swe-rebench/results.jsonl
   run_ids: "results/results.json (completed_ids)"
-  judging: []
+  judging:
+    - records/judging/swe-rebench-settings.jsonl
   trajectories: "none published"
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:
   - "fewer than 5 trials per task: 1 on every task"
-  - "no judge scores"
+  - "judges ranked its patches and gave no scores"

@@ -448,7 +448,14 @@
       "median": 111.8,
       "mean": 190.4
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-settings",
+        "file": "records/judging/swe-rebench-settings.jsonl",
+        "sets": 3
+      }
+    ]
   },
   "flags": [
     {
@@ -469,7 +476,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     },
     {
       "code": "posthoc",
@@ -519,7 +526,26 @@
         "excludes_zero": false,
         "tasks": 17
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-settings",
+          "sets": 3,
+          "tasks": 3,
+          "preference": {
+            "pair": 0.8889,
+            "ci95": [
+              0.8333,
+              1
+            ],
+            "excludes_half": true
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "harness checkout with uncommitted changes: pair 64% of runs, single 69%",

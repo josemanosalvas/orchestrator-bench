@@ -7,9 +7,21 @@ import { archiveRun } from '../lib/archive.mjs';
 import { dirname } from 'node:path';
 import { gradeRun } from '../lib/grade.mjs';
 import { runPaths } from '../lib/paths.mjs';
-import { parseArgs, readJsonl } from '../lib/util.mjs';
+import { readJsonl, scriptArgs } from '../lib/util.mjs';
 
-const a = parseArgs(process.argv.slice(2), { archive: 'bool', compact: 'bool' });
+const a = scriptArgs(process.argv.slice(2), {
+  archive: 'bool',
+  compact: 'bool',
+  'run-id': 'value',
+  final: 'value',
+  events: 'value',
+  usage: 'value',
+  arm: 'value',
+  rep: 'value',
+  started: 'value',
+  ended: 'value',
+  out: 'value',
+});
 if (!a['run-id']) {
   console.error(
     'usage: grade-run.mjs --run-id <id> [--final f] [--events f] [--usage f] [--arm a] [--out results.jsonl] [--archive]',

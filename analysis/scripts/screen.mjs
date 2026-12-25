@@ -7,8 +7,7 @@
 // Filters and files are those of compare-settings.mjs. The schedule and the
 // rule are in docs/guides/configurations.md ("Screen first") and
 // analysis/lib/screen.mjs.
-import { pathToFileURL } from 'node:url';
-import { parseArgs } from '../../harness/lib/util.mjs';
+import { isMain, parseArgs } from '../../harness/lib/util.mjs';
 import { CompareError, UsageError } from '../lib/compare.mjs';
 import { formatScreen, screenFiles } from '../lib/screen.mjs';
 
@@ -22,8 +21,6 @@ export function run(argv) {
   } catch (e) {
     throw new UsageError(e.message);
   }
-  const unknown = Object.keys(args).filter((k) => !['_', 'a', 'b', 'where'].includes(k));
-  if (unknown.length) throw new UsageError(`unknown option --${unknown[0]}`);
   for (const k of ['a', 'b']) {
     if (!args[k]) throw new UsageError(`--${k} is required`);
     if (args[k].length > 1) throw new UsageError(`--${k} given ${args[k].length} times; give it once`);
@@ -31,7 +28,7 @@ export function run(argv) {
   return formatScreen(screenFiles(args._, { a: args.a[0], b: args.b[0], where: args.where ?? [] }));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   try {
     process.stdout.write(run(process.argv.slice(2)));
   } catch (e) {

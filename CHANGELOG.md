@@ -7,7 +7,12 @@
   - Opus 5.5 → Sonnet 5.5 at medium goes from 52.3% to 51.1%, and now clearly costs more than Opus 5.5 alone.
   - On the 17 hard tasks, the leads of Fable → Sonnet 5.5 and Fable → Opus 5.5 over Fable alone are no longer clear.
 - The study's [other 168 valid runs](docs/reports/2026-12-19-astra-lean-planner/runs-pilot.csv) on 12 tasks are listed with its report. They use other prompts or settings and stay off the leaderboard.
-- The publisher (1.14.0) reads the 144 runs. In the quadrant, a batch that ran part of the tasks is drawn as partial.
+- The publisher (1.16.0) reads the 144 runs. In the quadrant, a batch that ran part of the tasks is drawn as partial.
+- Blind judges preferred the patches of Opus 5.6 alone to those of Opus 5.6 planning for Haiku 5.5: the pair's won 18% of 112 [judgements](docs/reports/2026-12-25-opus-haiku-5-5/README.md#patch-quality). The preference is in the leaderboard and on the results page. No rank changes.
+- Judges are asked through [the `claude` and `codex` programs](analysis/judging/README.md#running-it-again), with tools off. Before, each judgement opened a T3 thread. `pair/build_sets.py` builds the sets for any pair and single model on SWE-rebench.
+- The leaderboard shows preferences from panels that only ranked. It says "ranked, not scored" for their configurations, not "not judged".
+- The publisher (1.15.0) reads the new panel.
+- The results page opens by saying what is tested and measured.
 - Opus 5.6 planning for Haiku 5.5 cost 41% less than Opus 5.6 alone on SWE-rebench. Whether it solves more is unclear. The [440 runs of issue #56](docs/reports/2026-12-25-opus-haiku-5-5/README.md) add the pair and Haiku 5.5 alone to the rankings. The headline covers 17 pairs, and their saving goes from 12% to 14%.
 - The publisher (1.13.0) reads those runs. The results page lists Haiku at medium, and a crowded chart no longer drops the name of a winning pair.
 - A configuration that ran part of a task set stands in the rankings with an [estimated rate](analysis/README.md#estimated-rate), marked ≈, and the place it would take: 39 on SWE-rebench, 11 on HARD-51 and one on ProgramBench. On the [results page](site/index.html#suite=swe-rebench) the ones at listed levels are in the first view. No rank and no measured number changes.
@@ -18,6 +23,9 @@
   - `sbp.mjs reprice` leaves the cost of a repeated run's earlier attempts alone.
   - Reading the reference patches that `sbp.mjs gate` saves voids a run.
   - An unknown model alias in an arms file is an error. Before, the arm ran the default model.
+  - Scripts stop on an option they do not know.
+  - A grader that did not run is never a failed attempt. `pb.mjs grade-saved` finishes such a ProgramBench run.
+  - A T3 run with a missing provider log is refused. Before, it was recorded as free and clean.
 - The leaderboard tells the three SWE-rebench infrastructure failures that never ran again under their ID from those that did. No rate, cost or rank changes.
 - `scrub-results.mjs` also drops the hash of the run directory, which could confirm a guessed user name. Removed it from 60 rows of the [fixture records](records/fixtures/2026-11-29/results.jsonl).
 - The two SWE-rebench subsets count the infrastructure failures, stalled sessions and earlier grades of their own tasks only. Before, they showed the full suite's. No rate, cost or rank changes.

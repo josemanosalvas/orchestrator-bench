@@ -16,8 +16,6 @@ def need(name):
 
 
 T3_STATE_DB = os.environ.get('T3_STATE_DB') or os.path.expanduser('~/.t3/userdata/statev2.sqlite')
-T3_BIN = os.environ.get('T3_BIN') or 't3'
-JUDGE_CWD = os.environ.get('JUDGE_CWD') or os.getcwd()
 
 _locks = []
 

@@ -12,6 +12,9 @@ import { makeEvent, execFlags, pathContext } from '../events.mjs';
 import { hashId, makeUsage } from './schema.mjs';
 import { parseJsonl } from '../util.mjs';
 
+/** Calls that run commands or edit files; newer CLIs log what they did a second time, as items. */
+const RUNS = new Set(['exec', 'apply_patch', 'shell', 'exec_command', 'local_shell']);
+
 function usageFrom(u) {
   if (!u) return null;
   const input = u.input_tokens ?? null;
@@ -55,7 +58,9 @@ export function normaliseCodex(text, opts = {}) {
     provider = 'openai',
     threadId = null;
   const usage = [],
-    events = [];
+    events = [],
+    calls = [],
+    itemTimes = [];
   const hasRecords = records.some((r) => r.type === 'token_usage_record');
   let lastTotal = null,
     lastFinal = null;
@@ -93,13 +98,24 @@ export function normaliseCodex(text, opts = {}) {
       else if (name === 'exit_plan_mode') cls = { kind: 'handoff', class: 'delegate' };
       else if (name === 'request_plan_review') cls = { kind: 'handback', class: 'other' };
       else cls = { class: 'other' };
-      events.push(
-        makeEvent({ ts: r.timestamp, source: 'codex', provider, model, phase, kind: 'tool_call', tool: name, ...cls }),
-      );
+      const event = makeEvent({
+        ts: r.timestamp,
+        source: 'codex',
+        provider,
+        model,
+        phase,
+        kind: 'tool_call',
+        tool: name,
+        ...cls,
+      });
+      events.push(event);
+      if (RUNS.has(name)) calls.push({ at: Date.parse(r.timestamp), event });
+      lastFinal = null;
     }
     if (r.type === 'event_msg' && p.type === 'item_completed' && p.item) {
       const it = p.item;
       const ts = p.started_at_ms ? new Date(p.started_at_ms).toISOString() : r.timestamp;
+      if (/^(CommandExecution|FileChange|PatchApply)/.test(it.type)) itemTimes.push(Date.parse(ts));
       if (it.type === 'CommandExecution') {
         events.push(
           makeEvent({
@@ -135,11 +151,20 @@ export function normaliseCodex(text, opts = {}) {
   }
   if (lastFinal) events.push(makeEvent({ ...lastFinal, source: 'codex', provider, phase, kind: 'final' }));
 
+  // An item says more than its call: a call is left out when an item started before the next call.
+  const itemised = new Set(
+    calls
+      .filter(({ at, event }, i) => {
+        const next = calls[i + 1]?.at ?? Infinity;
+        return event.kind === 'tool_call' && itemTimes.some((t) => t >= at && t < next);
+      })
+      .map(({ event }) => event),
+  );
   const session = hashId(threadId);
   return {
     source: 'codex',
     session,
     usage: usage.map((u) => makeUsage({ source: 'codex', session, provider, phase, ...u })),
-    events,
+    events: events.filter((e) => !itemised.has(e)),
   };
 }

@@ -12,9 +12,9 @@
 // (harness/test/published-records.test.mjs, harness/test/tracked-tree.test.mjs).
 import { privateNames, NAMES_ENV } from '../lib/leaks.mjs';
 import { publishedFiles, recordLeaks, trackedFiles, treeLeaks } from '../lib/published.mjs';
-import { parseArgs } from '../lib/util.mjs';
+import { scriptArgs } from '../lib/util.mjs';
 
-const a = parseArgs(process.argv.slice(2), { all: 'bool', records: 'bool', tree: 'bool', untracked: 'bool' });
+const a = scriptArgs(process.argv.slice(2), { all: 'bool', records: 'bool', tree: 'bool', untracked: 'bool' });
 if (!a.all && !a.records && !a.tree) {
   console.error('usage: check-leaks.mjs (--all | --records | --tree) [--untracked]');
   process.exit(64);

@@ -18,7 +18,7 @@
 //   hash of the run directory's path, which confirms a guessed user name.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { findLeaks, privateNames } from '../lib/leaks.mjs';
-import { isMain, parseArgs, parseJsonl } from '../lib/util.mjs';
+import { isMain, parseJsonl, scriptArgs } from '../lib/util.mjs';
 
 /** Fields removed from every record, as key paths. */
 export const DROP = [['runner', 'thread']];
@@ -60,7 +60,7 @@ export function scrubJsonl(input, opts = {}) {
 }
 
 if (isMain(import.meta.url)) {
-  const a = parseArgs(process.argv.slice(2));
+  const a = scriptArgs(process.argv.slice(2), { out: 'value' });
   if (!a._[0] || !a.out) {
     console.error('usage: scrub-results.mjs <results.jsonl> --out <published.jsonl>');
     process.exit(64);

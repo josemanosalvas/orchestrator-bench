@@ -81,6 +81,8 @@ function validateArm(a, source) {
   if (a.prompt_version !== undefined && !(Number.isInteger(a.prompt_version) && a.prompt_version >= 1)) {
     throw new Error(`${where}: prompt_version must be a positive integer`);
   }
+  if (a.harness === 'pi' && a.protocol === true && !(a.activation?.type === 'command' && a.activation.text))
+    throw new Error(`${where}: a Pi pair needs an activation command, or the planner works alone`);
   if (a.extension === undefined) return;
   if (a.harness !== 'pi') throw new Error(`${where}: extension settings apply to Pi arms only`);
   if (!a.extension || typeof a.extension !== 'object' || Array.isArray(a.extension))

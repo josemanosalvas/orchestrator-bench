@@ -798,7 +798,14 @@
           "reference_fix_shown": false
         }
       ]
-    }
+    },
+    "ranked": [
+      {
+        "unit": "swe-rebench-settings",
+        "file": "records/judging/swe-rebench-settings.jsonl",
+        "sets": 13
+      }
+    ]
   },
   "flags": [
     {
@@ -878,11 +885,30 @@
             0.47
           ],
           "excludes_zero": false
+        },
+        {
+          "unit": "swe-rebench-settings",
+          "sets": 13,
+          "tasks": 13,
+          "preference": {
+            "pair": 0.2821,
+            "ci95": [
+              0.0769,
+              0.5385
+            ],
+            "excludes_half": false
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
         }
       ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "harness checkout with uncommitted changes: pair 41% of runs, single 68%",
+        "judged also on 13 sets of swe-rebench-settings (pair preferred 28.2%)",
         "baseline: only the 44 runs of base-pi, of the entry's 264, from base-pi, specified by the pair's plan (swe-rebench-prompt-study-opus)"
       ],
       "better_model": true

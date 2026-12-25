@@ -120,6 +120,11 @@ export function parseJsonl(text, { strict = false } = {}) {
   return out;
 }
 
+/**
+ * The options and the positional arguments (`_`) of a command line. `spec` names every
+ * option with its kind: 'value', 'bool' (takes no value) or 'list' (may be repeated).
+ * Throws on any other option.
+ */
 export function parseArgs(argv, spec = {}) {
   const out = { _: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -130,7 +135,9 @@ export function parseArgs(argv, spec = {}) {
     }
     const eq = a.indexOf('=');
     const key = eq > 0 ? a.slice(2, eq) : a.slice(2);
+    if (!Object.hasOwn(spec, key)) throw new Error(`unknown option --${key}`);
     if (spec[key] === 'bool') {
+      if (eq > 0) throw new Error(`--${key} takes no value`);
       out[key] = true;
       continue;
     }
@@ -140,4 +147,14 @@ export function parseArgs(argv, spec = {}) {
     else out[key] = val;
   }
   return out;
+}
+
+/** parseArgs for a script's own command line: a wrong option prints the reason and exits 64. */
+export function scriptArgs(argv, spec) {
+  try {
+    return parseArgs(argv, spec);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(64);
+  }
 }

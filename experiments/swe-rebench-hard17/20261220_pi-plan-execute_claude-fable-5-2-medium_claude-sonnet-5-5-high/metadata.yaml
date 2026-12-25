@@ -104,7 +104,8 @@ selection:
 assets:
   records: records/swe-rebench/results.jsonl
   run_ids: "results/results.json (completed_ids)"
-  judging: []
+  judging:
+    - records/judging/swe-rebench-settings.jsonl
   trajectories: "none published"
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:
@@ -112,5 +113,5 @@ flags:
   - "tasks have different numbers of counted runs (3 to 4), so the run-level rate weights some tasks more than others; the task-averaged rate is 20.6%"
   - "17 tasks (fewer than 20)"
   - "34 of 53 counted runs ran from a harness checkout with uncommitted changes"
-  - "no judge scores"
+  - "judges ranked its patches and gave no scores"
   - "on a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count"

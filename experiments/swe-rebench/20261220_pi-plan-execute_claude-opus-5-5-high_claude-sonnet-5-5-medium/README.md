@@ -12,6 +12,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi`](../../../harness/config/arms
 - Mean cost per run: $0.609.
 - Time per run: median 162.1 s, mean 270 s.
 - Judged: 18 sets (swe-rebench).
+- Ranked by judges: 13 sets (swe-rebench-settings).
 - Leaderboard: ranked 23 of 25 by task-average resolution rate.
 - Set aside as outcome-dependent, 17 runs: made on a post-hoc subset after it was chosen; counted in that subset's suite (`swe-rebench-hard17`).
 
@@ -35,6 +36,7 @@ Judges prefer the pair in 38.9% [22.2, 56.9] of judgements (18 sets, swe-rebench
 
 - shell allowlist: on for the pair's planner, never for a single model
 - harness checkout with uncommitted changes: pair 41% of runs, single 68%
+- judged also on 13 sets of swe-rebench-settings (pair preferred 28.2%)
 - baseline: only the 44 runs of base-pi, of the entry's 264, from base-pi, specified by the pair's plan (swe-rebench-prompt-study-opus)
 
 ### Against claude-sonnet-5-5 medium

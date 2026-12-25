@@ -51,11 +51,11 @@ import {
 } from '../lib/record-schemas.mjs';
 import { validateResult } from '../lib/result-schema.mjs';
 import { RESULT_SCHEMA } from '../lib/grade.mjs';
-import { isMain, parseArgs } from '../lib/util.mjs';
+import { isMain, scriptArgs } from '../lib/util.mjs';
 import { dropCwdHash } from './scrub-results.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.14.0';
+export const SCRIPT_VERSION = '1.16.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -256,7 +256,7 @@ export const RUN_SOURCES = [
   },
 ];
 
-/** The judge targets of run_full.py / run.py (TARGET), by judge key: analysis/judging/judges.json. */
+/** The judge targets of judge.py (TARGET), by judge key: analysis/judging/judges.json. */
 export const JUDGES = JSON.parse(readFileSync(join(BENCH_ROOT, 'analysis', 'judging', 'judges.json'), 'utf8')).judges;
 const CRIT6 = ['correctness', 'scope', 'fit', 'readability', 'tests', 'overall'];
 const CRIT7 = ['correctness', 'scope', 'fit', 'readability', 'tests', 'completeness', 'overall'];
@@ -306,6 +306,15 @@ export const COUNCILS = [
   {
     id: 'swe-rebench-settings',
     dir: 'sbp-council-settings',
+    from: 'late',
+    code: 'analysis/judging/settings/rubric.py',
+    reference: false,
+    criteria: [],
+    rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }],
+  },
+  {
+    id: 'swe-rebench-opus56-haiku55',
+    dir: 'sbp-council-opus56-haiku55',
     from: 'late',
     code: 'analysis/judging/settings/rubric.py',
     reference: false,
@@ -520,7 +529,7 @@ export function publishCouncilRound(council, round, { keyBuf, stateBuf, read, ru
         at: a.at ?? null,
       }));
       // The accepted attempt: the last one with a reply that parses and no tool call
-      // (run_full.py / run.py mark a judgement done on exactly that attempt).
+      // (judge.py marks a judgement done on exactly that attempt).
       let acceptedIdx = -1;
       let parsed = null;
       if (e.done) {
@@ -844,7 +853,12 @@ export function writeAll(files, root, { check = false } = {}) {
 }
 
 if (isMain(import.meta.url)) {
-  const a = parseArgs(process.argv.slice(2), { check: 'bool', write: 'bool' });
+  const a = scriptArgs(process.argv.slice(2), {
+    check: 'bool',
+    write: 'bool',
+    artifacts: 'value',
+    root: 'value',
+  });
   const artifacts = a.artifacts ?? process.env[ARTIFACTS_ENV];
   if (!artifacts || !!a.check === !!a.write) {
     console.error(
