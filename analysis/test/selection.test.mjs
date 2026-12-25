@@ -7,7 +7,7 @@
 // rule change so that any of them moves, this test fails.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
@@ -138,13 +138,73 @@ test('SWE-rebench counts every planned trial of issue #2: 143/219, 142/218, 126/
   );
   for (const a of PLANNED_RUNS[0].arms) assert.equal(new Set(of(a).map(taskOf)).size, 44, a);
   assert.deepEqual(
-    voided.map((r) => [r.run_id, r.void]).sort(),
+    voided
+      .filter((r) => PLANNED_RUNS[0].arms.includes(r.arm))
+      .map((r) => [r.run_id, r.void])
+      .sort(),
     [
       'sbp-reb-azure-search-openai-demo-3025-base-pi-fable-medium-r2-r3',
       'sbp-reb-azure-search-openai-demo-3025-ext-pi-fable-medium-opus-high-r2-r3',
       'sbp-reb-hermes-webui-1818-base-pi-fable-medium-r2-r2',
     ].map((id) => [id, 'ended on a provider limit']),
   );
+});
+
+test('the Astra screen publishes every attempt and counts one planned run per task and configuration', () => {
+  const screen = planOf('sc63-astra');
+  const { rows, planned, voided, rerunRows } = selectSuite('swe-rebench');
+  const fromScreen = (r) => screen.arms.includes(r.arm);
+  const published = readRows('docs/reports/2026-12-25-astra-6-3-screen/results.jsonl');
+  assert.deepEqual(
+    rows.filter(fromScreen).map(({ provenance, ...r }) => r),
+    published,
+  );
+  assert.equal(published.length, 492);
+  assert.equal(rerunRows.filter((x) => fromScreen(x.row) && x.kind === 'infrastructure').length, 6);
+  assert.equal(voided.filter(fromScreen).length, 2);
+  const runs = planned.filter(fromScreen);
+  assert.equal(runs.length, 484);
+  assert.equal(screen.arms.length, 11);
+  for (const arm of screen.arms) assert.equal(new Set(runs.filter((r) => r.arm === arm).map(taskOf)).size, 44);
+});
+
+test('only the complete 660 trials of #83 replace the three screen rows, without pooling', (t) => {
+  const suite = suiteById('swe-rebench');
+  const screen = planOf('sc63-astra');
+  const plan = planOf('base-pi-astra63-high');
+  const tasks = JSON.parse(readFileSync(join(BENCH_ROOT, suite.tasksFile), 'utf8')).tasks;
+  const rows = (p) =>
+    p.arms.flatMap((arm) =>
+      tasks.flatMap((task) =>
+        Array.from({ length: p.trials }, (_, i) => ({
+          run_id: [arm, task, i].join('/'),
+          arm,
+          task,
+          rep: i + 1,
+          started_at: '2026-12-26T00:00:00Z',
+          runner: { harness: 'pi' },
+          usage: { cost_usd_est: 1 },
+        })),
+      ),
+    );
+  const first = rows(screen);
+  const fresh = rows(plan);
+  const root = mkdtempSync(join(tmpdir(), 'confirmation-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const select = (records, trials) => {
+    writeFileSync(join(root, records), [...first, ...trials].map((r) => JSON.stringify(r)).join('\n'));
+    return selectSuite({ ...suite, records }, { root });
+  };
+  const incomplete = [...fresh.slice(1), { ...fresh[1], run_id: 'duplicate' }, { ...fresh[0], void: 'interrupted' }];
+  assert.deepEqual(select('partial.jsonl', incomplete).counted, first);
+  const { counted, heldOut } = select('complete.jsonl', fresh);
+  assert.deepEqual(
+    heldOut,
+    first.filter((r) => r.arm in screen.confirmation),
+  );
+  assert.equal(heldOut.length, 132);
+  assert.deepEqual(counted, [...first.filter((r) => !(r.arm in screen.confirmation)), ...fresh]);
+  assert.equal(counted.filter((r) => plan.arms.includes(r.arm)).length, 660);
 });
 
 test('the post-hoc subset: Fable rows as in the report, the later runs of Opus and the pair, no Sonnet row', () => {
@@ -317,8 +377,8 @@ test('rule 1 on the records: re-grades, infrastructure failures and second real 
   assert.deepEqual(kinds('swebench-pro-hard51'), { regrade: 734, infrastructure: 76, 'rerun-after-attempt': 7 });
   assert.deepEqual(kinds('long'), { regrade: 1 });
   assert.deepEqual(kinds('programbench'), { regrade: 2 });
-  // Issue #2: 150 Fable cells the provider refused before any output, run again, and three records re-graded void. Three more are Astra runs, two are of issue #51 and six are the stalled sessions of issue #30.
-  assert.deepEqual(kinds('swe-rebench'), { infrastructure: 161, regrade: 3 });
+  // Issue #2: 150 Fable cells the provider refused before any output, run again, and three records re-graded void. Three more are Astra runs, two are of issue #51 and six are the stalled sessions of issue #30. The Astra screen adds six.
+  assert.deepEqual(kinds('swe-rebench'), { infrastructure: 167, regrade: 3 });
   for (const id of ['session', 'fixtures']) assert.deepEqual(kinds(id), {}, id);
   const sbp = selectSuite(everyProgram('swebench-pro-hard51'));
   assert.deepEqual(
@@ -659,7 +719,7 @@ test('a later run on a task of both subsets counts in both and is set aside once
 
 test('the 24 changing tasks are those whose outcome differed between the valid Pi runs made before the list was fixed', () => {
   const file = JSON.parse(readFileSync(join(BENCH_ROOT, CHANGING24_FILE), 'utf8'));
-  const running = ['swe-rebench-opus56-haiku55', 'swe-rebench-fable-luna'];
+  const running = ['swe-rebench-opus56-haiku55', 'swe-rebench-fable-luna', 'swe-rebench-astra63-screen'];
   const runs = chooseRows(readRows('records/swe-rebench/results.jsonl')).chosen.filter(
     (r) =>
       r.void == null &&

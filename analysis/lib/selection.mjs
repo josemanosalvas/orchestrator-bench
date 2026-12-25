@@ -21,7 +21,7 @@
 //      first runs only; its post-hoc subsets are suites of their own that count only
 //      runs made after they were chosen (REBENCH_HARD17, REBENCH_VARYING14). A
 //      run on a task of both counts in both. A planned run, whose
-//      trials per task were fixed in public before any of them ran
+//      tasks, trials and configurations were fixed before results were seen
 //      (PLANNED_RUNS), is exempt from both: every planned trial counts in the
 //      suite it was planned for.
 //   5. Only runs in the programs of COMPARED_PROGRAMS count, and only Pi runs are ranked
@@ -93,14 +93,13 @@ export const HARD51_MIX = {
 };
 
 /**
- * Planned runs (records/SELECTION.md, rule 4): configurations whose trials per
- * task were fixed in public before any of their runs started, so no trial was
- * made because of an outcome. In the suite they were planned for, every
+ * Planned runs (records/SELECTION.md, rule 4): tasks, trials and configurations
+ * fixed before seeing results, with all attempts published. In the suite they were planned for, every
  * planned trial counts: `firstRunOnly` keeps them all, and a post-hoc subset of
  * the suite does not take them (they count there too, having been made after
  * it was chosen). A row is planned when its configuration is one of `arms`, its
  * rep is at most `trials`, and it started after `fixedAt`, the time the plan was
- * posted. An arm added to a plan later has its own time in `armsFixedAt`. Rows of these arms outside that are counted by the suite's usual rule.
+ * fixed. An arm added to a plan later has its own time in `armsFixedAt`. Rows of these arms outside that are counted by the suite's usual rule.
  * A plan can repeat only some tasks (`repeats: { tasksFile, otherTrials }`): `trials` then holds for the tasks of that
  * file and `otherTrials` for the rest, as in the ranked entry of docs/guides/configurations.md (`RANKED_ENTRY`).
  */
@@ -236,6 +235,38 @@ export const PLANNED_RUNS = [
     description: 'Fable 5.2 (medium) planning with Luna 6 (max) executing, 5 trials on each of the 44 tasks',
   },
   {
+    id: 'swe-rebench-astra63-screen',
+    screen: true,
+    suite: 'swe-rebench',
+    arms: [
+      'sc63-astra',
+      'sc63-astra-sol',
+      'sc63-sol',
+      'sc63-fable-astra',
+      'sc63-astra-fable',
+      'sc63-astra-opus',
+      'sc63-astra-sonnet',
+      'sc63-astra-astra',
+      'sc63-opus-astra',
+      'sc63-astra-luna',
+      'sc63-luna',
+    ],
+    baselines: {
+      'claude-fable-5-2': 'base-pi-fable-medium-r2',
+      'claude-opus-5-6': 'base-pi-opus56-high',
+      'claude-sonnet-5-6': 'base-pi-sonnet56-medium',
+    },
+    confirmation: {
+      'sc63-astra': 'base-pi-astra63-high',
+      'sc63-astra-sol': 'ext-pi-astra63-high-sol62-high',
+      'sc63-sol': 'base-pi-sol62-high',
+    },
+    trials: 1,
+    fixedAt: '2026-12-24T16:54:04Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#astra-63-screen',
+    description: 'Astra 6.3 screen, 11 configurations with 1 run per task on all 44 tasks',
+  },
+  {
     id: 'swe-rebench-astra63-sol62',
     suite: 'swe-rebench',
     arms: ['base-pi-astra63-high', 'ext-pi-astra63-high-sol62-high', 'base-pi-sol62-high'],
@@ -309,6 +340,7 @@ export const SUITES = [
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     firstRunOnly: true,
+    tasksFile: 'tasks/sets/swe-rebench.json',
     subsets: [REBENCH_HARD17, REBENCH_VARYING14],
   },
   {
@@ -565,9 +597,33 @@ export const ownedBySubset = (spec, sub, r) =>
   Date.parse(r.started_at) > Date.parse(sub.chosenAt) &&
   !(spec.selectedBy.includes(configKeyOf(r)) && (r.rep ?? 1) <= spec.definingRep);
 
+// A confirmation replaces its screen rows together. Check every scheduled cell in the
+// parent suite even when building a subset. A duplicate cannot fill a missing cell.
+function inactiveArms(suite, chosen) {
+  const parent = suite.posthoc ? suiteById(suite.posthoc.parent) : suite;
+  const inactive = new Set();
+  for (const screen of PLANNED_RUNS) {
+    if (screen.suite !== parent.id || !screen.confirmation) continue;
+    const arms = Object.values(screen.confirmation);
+    const rows = chosen.filter((r) => arms.includes(r.arm) && !isVoid(parent, r));
+    const tasks = JSON.parse(readFileSync(join(BENCH_ROOT, parent.tasksFile), 'utf8')).tasks;
+    const cells = new Set(rows.filter((r) => isPlanned(parent, r)).map((r) => [r.arm, taskOf(r), r.rep].join('/')));
+    const complete = arms.every((arm) =>
+      tasks.every((task) => {
+        for (let rep = 1; rep <= plannedTrials(planOf(arm), task); rep++)
+          if (!cells.has([arm, task, rep].join('/'))) return false;
+        return true;
+      }),
+    );
+    if (complete && cells.size !== rows.length) throw new Error(`${screen.id}: unexpected confirmation trials`);
+    for (const arm of complete ? Object.keys(screen.confirmation) : arms) inactive.add(arm);
+  }
+  return inactive;
+}
+
 /**
  * The counted runs of a suite and what was set aside:
- * { counted, voided, superseded (fixture versions), outcomeDependent, rerunRows, earlierRows, outside, considered }.
+ * { counted, voided, superseded (fixture versions), heldOut (screen or confirmation), outcomeDependent, rerunRows, earlierRows, outside, considered }.
  * `considered` are the rows chosen by rule 1 that the suite's allocation keeps (void included);
  * `counted` are those that are not void and not of a superseded fixture version, in file order.
  * `rerunRows` are the rows set aside by rule 1, with their kind; `outcomeDependent` the runs set
@@ -619,6 +675,9 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
     for (const r of later) outcomeDependent.push({ row: r, reason: 'later-run' });
     considered = considered.filter((r) => !drop.has(r));
   }
+  const inactive = inactiveArms(suite, chosen);
+  const heldOut = considered.filter((r) => inactive.has(r.arm));
+  considered = considered.filter((r) => !inactive.has(r.arm));
   let current = considered;
   let superseded = [];
   if (suite.fixtureRule) {
@@ -641,6 +700,7 @@ export function selectSuite(suiteOrId, { root = BENCH_ROOT } = {}) {
     counted,
     voided,
     superseded,
+    heldOut,
     outcomeDependent,
     rerunRows,
     neverAttempted,

@@ -2,7 +2,7 @@
 
 Astra planning for Sol solved 27 tasks, one fewer than Astra alone, at 61% lower estimated cost per run. It solved all 24 tasks Sol solved and three more, at 49% higher cost. Against Astra it gained one task and lost two.
 
-This was an **exploratory screen**. Each configuration ran once per task. No pair clearly beat both its members on solve rate. The screen stays off the leaderboard and its runs do not count toward a later confirmation.
+Each configuration ran once per task. No pair clearly beat both its members on solve rate. The [rankings](../../leaderboard.md#swe-rebench) show these runs separately from any later confirmation.
 
 ## Results
 

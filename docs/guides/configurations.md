@@ -9,7 +9,7 @@
 
 ## Screen first
 
-The screen is 68 runs: every one of the [44 tasks](../../tasks/sets/swe-rebench.json) once, and the [24 whose outcome changes](../../tasks/sets/swe-rebench-changing24.json) a second time. Post it in the issue before the first run.
+The screen is 68 runs: every one of the [44 tasks](../../tasks/sets/swe-rebench.json) once, and the [24 whose outcome changes](../../tasks/sets/swe-rebench-changing24.json) a second time. Fix the configurations, tasks and trials in the issue before the first run. Register it under its own arm names in [`PLANNED_RUNS`](../../analysis/lib/selection.mjs) with `screen: true`.
 
 Compare a pair with its better model, the one with the higher solve rate on the [leaderboard](../leaderboard.md), using that model's published runs:
 
@@ -25,13 +25,13 @@ npm run screen -- --a arm=<screen arm> --b arm=<baseline arm> <screen results.js
 
 If only one of the pair's models has published runs, screen against that one. If the pair goes on, run the other model alone as a ranked entry and apply the rule again against it.
 
-The screen tells a gap of 10 points from none. It misjudges about one gap of 5 points in ten. Share every screen, abandoned or not. The maintainer publishes it as a dated [report](../README.md#studies), outside the leaderboard.
+The screen tells a gap of 10 points from none. It misjudges about one gap of 5 points in ten. Publish every attempt, even if you abandon the configuration. A screen that covers all 44 tasks gets its own row in the rankings and a dated [report](../README.md#studies).
 
 ## Ranked entry
 
-A ranked entry is 92 new runs under a new arm name: three on each of the 24 changing tasks and one on each of the other 20. Screen runs never count toward it.
+A ranked entry is 92 new runs under a new arm name: three on each of the 24 changing tasks and one on each of the other 20. Once complete, it replaces the screen row in the rankings. Never add screen runs to its totals. The screen stays in the records and its report.
 
-Post the plan in the issue before the first run and register it in `PLANNED_RUNS` in [selection.mjs](../../analysis/lib/selection.mjs) with `...RANKED_ENTRY`. Otherwise [only the first attempt per task counts](../../records/SELECTION.md). Plans posted before [the change](https://github.com/josemanosalvas/orchestrator-bench/pull/81) merged on December 25, 2026, including [#83](https://github.com/josemanosalvas/orchestrator-bench/issues/83), keep their five trials.
+Post the plan in the issue before the first run and register it in `PLANNED_RUNS` in [selection.mjs](../../analysis/lib/selection.mjs) with `...RANKED_ENTRY`. Map each screen arm to its new arm in the screen's `confirmation` field. Without a plan, [only the first attempt per task counts](../../records/SELECTION.md). Plans posted before [the change](https://github.com/josemanosalvas/orchestrator-bench/pull/81) merged on December 25, 2026, including [#83](https://github.com/josemanosalvas/orchestrator-bench/issues/83), keep their five trials.
 
 ## How an arm is defined
 

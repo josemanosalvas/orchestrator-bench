@@ -1,0 +1,42 @@
+# SWE-rebench, post-hoc varying subset (14 tasks): gpt-6.3-astra high → claude-fable-5-2 medium
+
+Pi + plan-execute extension (loop on) · [`sc63-astra-fable`](../../../harness/swebench/arms.json) · pair
+
+- Bash guard: allowlist.
+
+## Results
+
+- Coverage: 14/14 tasks, 1 trial per task.
+- Resolved: 6 of 14 runs, 42.9% [21.4, 67.4] (95% interval).
+- Mean cost per run: $1.237.
+- Time per run: median 245.7 s, mean 287.3 s.
+- Leaderboard: unranked (task set A). Compare only within this task set.
+- Void runs left out: 1.
+- Retried infrastructure failures: 2.
+
+## Limitations
+
+- No judge scores.
+- On a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count.
+
+## Single-model comparisons
+
+Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
+
+### Against gpt-6.3-astra high
+
+| 14 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high_screen/README.md) | Difference [95%] |
+|---|---:|---:|---:|
+| Trials | 14 | 14 | — |
+| Resolved | 42.9% | 57.1% | −14.3 pts [-35.7, 0.0] |
+| Mean cost per task | $1.237 | $1.280 | −$0.043 [-0.245, 0.147] |
+
+No shared judged sets.
+
+- shell allowlist: on for the pair's planner, never for a single model
+
+### Against claude-fable-5-2 medium
+
+The planned reference base-pi-fable-medium-r2 has no matching runs in this suite.
+
+[Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

@@ -2,9 +2,9 @@
 
 ## [Unreleased]
 
-- Registered [issue #83](https://github.com/josemanosalvas/orchestrator-bench/issues/83) for five new trials of Astra 6.3 planning for Sol 6.2 and each model alone on all 44 SWE-rebench tasks. Rankings are unchanged.
-- A new SWE-rebench configuration is [screened](docs/guides/configurations.md#screen-first) in 68 runs before it is ranked, and a [ranked entry](docs/guides/configurations.md#ranked-entry) takes 92 new runs instead of 220. `npm run screen` gives the screen's verdict. Plans already posted keep five trials. No published number changes.
-- [Astra 6.3 on SWE-rebench](docs/reports/2026-12-25-astra-6-3-screen/README.md) covers 11 configurations in one trial per task. Astra planning for Sol solved one fewer task than Astra alone at 61% lower cost. The screen stays off the leaderboard.
+- Registered [issue #83](https://github.com/josemanosalvas/orchestrator-bench/issues/83) for five new trials of Astra 6.3 planning for Sol 6.2 and each model alone on all 44 SWE-rebench tasks.
+- A new SWE-rebench configuration is [screened](docs/guides/configurations.md#screen-first) in 68 runs, and a [ranked entry](docs/guides/configurations.md#ranked-entry) takes 92 new runs instead of 220. `npm run screen` gives the screen's verdict. Plans already posted keep five trials.
+- [Astra 6.3 on SWE-rebench](docs/reports/2026-12-25-astra-6-3-screen/README.md) covers 11 configurations in one trial per task. Astra planning for Sol solved one fewer task than Astra alone at 61% lower cost. All 11 rows appear in the rankings. The publisher (1.12.0) includes all 492 attempts. The three rows covered by #83 switch to its fresh trials once complete.
 - SWE-rebench, the benchmark with the most runs, comes first on the results page, in the leaderboard and in the README. No ranking changes.
 - A pair may run in a program other than Pi if its single model ran in the same one. Such pairs appear only in the comparison of pair and single model. Rankings and the headline still cover Pi only. This adds Antigravity's orchestrator on six HARD-51 tasks and seven of the 17 hard SWE-rebench tasks, under "Show all".
 - The [quadrant](site/index.html#suite=swe-rebench-varying14) of the 14 varying tasks shows Antigravity's Orchestrator (Neon) against Gemini 4 Neon alone. The match is our choice, because Antigravity logs the orchestrator under a name of its own. No ranking changes.

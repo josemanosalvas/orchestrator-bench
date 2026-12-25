@@ -262,7 +262,7 @@ test('only configurations that completed every task of their task set are ranked
     ],
   );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 11, 35]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 22, 35]);
   assert.ok(reb.groups[0].partial.every((e) => isGrid(e.configuration.arm)));
   assert.deepEqual(
     reb.groups[0].ranked.slice(0, 2).map((e) => [e.rank, e.configuration.arm]),
@@ -274,8 +274,8 @@ test('only configurations that completed every task of their task set are ranked
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
   assert.deepEqual(
     [sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length],
-    [17, 0, 54],
-    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, two more of the planned runs, and 39 of the grid, four of them pooled with planned trials',
+    [17, 0, 65],
+    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, two more of the planned runs, 39 of the grid, four of them pooled with planned trials, and 11 of the Astra screen',
   );
   assert.ok(
     !sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'),
@@ -622,10 +622,13 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
   assert.deepEqual(uses, [
     ['swe-rebench', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 220, 0.5727],
     ['swe-rebench', 'ext-pi-fable-medium-opus56-high', 'base-pi-opus56-high', 220, 0.6091],
+    ['swe-rebench', 'sc63-opus-astra', 'base-pi-opus56-high', 220, 0.6091],
     ['swe-rebench', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-opus56-high-r2', 220, 0.6091],
     ['swe-rebench', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-sonnet56-high', 220, 0.5955],
     ['swe-rebench', 'ext-pi-opus56-high-sonnet56-medium', 'base-pi-opus56-high-r2', 220, 0.6091],
     ['swe-rebench', 'ext-pi-opus56-high-sonnet56-medium', 'base-pi-sonnet56-medium', 220, 0.5909],
+    ['swe-rebench', 'sc63-astra-sonnet', 'base-pi-sonnet56-medium', 220, 0.5909],
+    ['swe-rebench', 'sc63-astra-opus', 'base-pi-opus56-high', 220, 0.6091],
     ['swe-rebench', 'ext-pi', 'base-pi', 44, 0.6136],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-sonnet-high', 'base-pi-fable-medium', 34, 0.0882],
     ['swe-rebench-hard17', 'ext-pi', 'base-pi', 17, 0.0588],
@@ -633,12 +636,20 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high', 'base-pi', 17, 0.0588],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-fable-medium-r2', 84, 0.2118],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus-high-r2', 'base-pi-r2', 85, 0.0118],
+    ['swe-rebench-hard17', 'sc63-opus-astra', 'base-pi-opus56-high', 85, 0.1294],
+    ['swe-rebench-hard17', 'sc63-astra-opus', 'base-pi-opus56-high', 85, 0.1294],
+    ['swe-rebench-hard17', 'sc63-astra-sonnet', 'base-pi-sonnet56-medium', 85, 0.1412],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus56-high', 'base-pi-fable-medium-r2', 84, 0.2118],
     ['swe-rebench-hard17', 'ext-pi-fable-medium-opus56-high', 'base-pi-opus56-high', 85, 0.1294],
+    ['swe-rebench-hard17', 'sc63-fable-astra', 'base-pi-fable-medium-r2', 84, 0.2118],
     ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-opus56-high-r2', 85, 0.1412],
     ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-sonnet56-high', 85, 0.1529],
     ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-medium', 'base-pi-opus56-high-r2', 85, 0.1412],
     ['swe-rebench-hard17', 'ext-pi-opus56-high-sonnet56-medium', 'base-pi-sonnet56-medium', 85, 0.1412],
+    ['swe-rebench-hard17', 'sc63-astra-fable', 'base-pi-fable-medium-r2', 84, 0.2118],
+    ['swe-rebench-varying14', 'sc63-opus-astra', 'base-pi-opus56-high', 70, 0.4857],
+    ['swe-rebench-varying14', 'sc63-astra-opus', 'base-pi-opus56-high', 70, 0.4857],
+    ['swe-rebench-varying14', 'sc63-astra-sonnet', 'base-pi-sonnet56-medium', 70, 0.4714],
     ['swe-rebench-varying14', 'ext-pi-fable-medium-opus56-high', 'base-pi-opus56-high', 70, 0.4857],
     ['swe-rebench-varying14', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-opus56-high-r2', 70, 0.4857],
     ['swe-rebench-varying14', 'ext-pi-opus56-high-sonnet56-high', 'base-pi-sonnet56-high', 70, 0.4571],
@@ -694,10 +705,13 @@ test('a comparison with a pooled entry uses the runs of one batch, links to the 
     for (const c of s.comparisons) {
       const owner = s.entries.find((e) => e.id === c.baseline);
       assert.equal(Boolean(c.baseline_batch), Boolean(owner?.batches), c.pair);
-      assert.ok(
-        !c.notes.some((n) => n.includes('also matching, not used')),
-        'every matching batch is in the entry the comparison links to',
+      const separate = s.suite.id === 'swe-rebench-hard17' && ['astra63-solo', 'sc63-astra'].includes(c.baseline_arm);
+      assert.equal(
+        c.notes.some((n) => n.includes('also matching, not used')),
+        separate,
+        c.pair,
       );
+      if (separate) assert.equal(c.baseline_arm, c.pair_arm === 'astra63-sol' ? 'astra63-solo' : 'sc63-astra');
       if (!c.baseline_batch) continue;
       assert.deepEqual(c.baseline_batch, {
         arm: c.baseline_arm,
@@ -796,7 +810,8 @@ test('the README block gives the answer, every ranked configuration of the main 
     block,
     /\[all comparisons and partial results\]\(docs\/leaderboard\.md#pair-versus-each-model-alone\)\.\n$/,
   );
-  assert.ok(block.trimEnd().split('\n').length < 40, 'the README block stays short');
+  const prose = block.split('\n').filter((line) => !line.startsWith('|'));
+  assert.ok(prose.length < 20, 'the README stays short as the tables grow');
 });
 
 test('no generated file calls a single model a planner or an executor', () => {

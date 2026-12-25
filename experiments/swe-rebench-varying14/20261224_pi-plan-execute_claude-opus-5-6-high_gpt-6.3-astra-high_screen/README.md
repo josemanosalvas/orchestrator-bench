@@ -1,0 +1,49 @@
+# SWE-rebench, post-hoc varying subset (14 tasks): claude-opus-5-6 high → gpt-6.3-astra high
+
+Pi + plan-execute extension (loop on) · [`sc63-opus-astra`](../../../harness/swebench/arms.json) · pair
+
+- Bash guard: allowlist.
+
+## Results
+
+- Coverage: 14/14 tasks, 1 trial per task.
+- Resolved: 8 of 14 runs, 57.1% [32.6, 78.6] (95% interval).
+- Mean cost per run: $1.154.
+- Time per run: median 208.4 s, mean 356.4 s.
+- Leaderboard: unranked (task set A). Compare only within this task set.
+
+## Limitations
+
+- No judge scores.
+- On a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count.
+
+## Single-model comparisons
+
+Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
+
+### Against claude-opus-5-6 high
+
+| 14 shared tasks | Pair | [Baseline](../20261225_pi_claude-opus-5-6-high/README.md) | Difference [95%] |
+|---|---:|---:|---:|
+| Trials | 14 | 70 | — |
+| Resolved | 57.1% | 48.6% | +8.6 pts [-7.1, 28.6] |
+| Mean cost per task | $1.154 | $0.665 | +$0.490 [0.255, 0.763] |
+
+No shared judged sets.
+
+- shell allowlist: on for the pair's planner, never for a single model
+- baseline: only the 70 runs of base-pi-opus56-high, of the entry's 144, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)
+
+### Against gpt-6.3-astra high, its better model
+
+| 14 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.3-astra-high_screen/README.md) | Difference [95%] |
+|---|---:|---:|---:|
+| Trials | 14 | 14 | — |
+| Resolved | 57.1% | 57.1% | +0.0 pts [-21.5, 21.5] |
+| Mean cost per task | $1.154 | $1.280 | −$0.126 [-0.412, 0.172] |
+
+No shared judged sets.
+
+- shell allowlist: on for the pair's planner, never for a single model
+
+[Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

@@ -24,7 +24,7 @@ Pi + plan-execute extension (loop on) · [`astra63-sol`](../../../harness/sweben
 
 Differences are pair minus baseline. Each shared task has equal weight for resolution and cost.
 
-### Against gpt-6.3-astra high
+### Against gpt-6.3-astra high, its better model
 
 | 17 shared tasks | Pair | [Baseline](../20261221_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
@@ -35,9 +35,18 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 No shared judged sets.
 
 - shell allowlist: on for the pair's planner, never for a single model
+- baseline from outside any planned run, as the pair is; also matching, not used: 20261224_pi_gpt-6.3-astra-high_screen
 
 ### Against gpt-6.2-sol high
 
-No single-model configuration of gpt-6.2-sol at high in pi ran in this suite.
+| 17 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.2-sol-high_screen/README.md) | Difference [95%] |
+|---|---:|---:|---:|
+| Trials | 18 | 17 | — |
+| Resolved | 23.5% | 5.9% | +17.6 pts [0.0, 35.3] |
+| Mean cost per task | $0.584 | $0.248 | +$0.336 [0.244, 0.436] |
+
+No shared judged sets.
+
+- shell allowlist: on for the pair's planner, never for a single model
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)
