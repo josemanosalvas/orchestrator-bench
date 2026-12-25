@@ -2,7 +2,7 @@
 // the transcript rules shared with the other benchmarks plus this benchmark's
 // conduct counts, and usage; for a two-phase arm also each phase on its own.
 // No message text, command text, test name or absolute path.
-import { recordRules as sharedRules, usageSummary } from '../swebench/record.mjs';
+import { ms, recordRules as sharedRules, usageSummary } from '../swebench/record.mjs';
 import { conduct, voidReason } from './conduct.mjs';
 
 export const PB_RESULT_SCHEMA = 'plan-execute-evals/pb-result@1';
@@ -26,15 +26,13 @@ export const inPhase = (rows, phase) => (rows == null ? null : rows.map((r) => (
  * @param {object} p.s  what runPiSession returned for the phase
  */
 export function phaseSummary({ model, thinking, s, sessionText = null, extra = {} }) {
-  const started = s.run?.started_at ? Date.parse(s.run.started_at) : null;
-  const ended = s.run?.ended_at ? Date.parse(s.run.ended_at) : null;
   return {
     model,
     thinking,
     exit: s.run?.exit ?? null,
     started_at: s.run?.started_at ?? null,
     ended_at: s.run?.ended_at ?? null,
-    wall_clock_ms: started != null && ended != null ? ended - started : null,
+    wall_clock_ms: ms(s.run?.started_at, s.run?.ended_at),
     tool_calls: s.run?.tool_calls ?? null,
     usage: usageSummary(s.usage),
     conduct: sessionText != null ? conduct(sessionText) : null,
@@ -57,8 +55,6 @@ export function buildRecord({
   runner = null,
   phases = null,
 }) {
-  const started = timing.started_at ? Date.parse(timing.started_at) : null;
-  const ended = timing.ended_at ? Date.parse(timing.ended_at) : null;
   const why = voidReason(rules, runner);
   const s = grade.score;
   return {
@@ -74,7 +70,7 @@ export function buildRecord({
     graded_at: new Date().toISOString(),
     started_at: timing.started_at ?? null,
     ended_at: timing.ended_at ?? null,
-    wall_clock_ms: started != null && ended != null ? ended - started : null,
+    wall_clock_ms: ms(timing.started_at, timing.ended_at),
     // The share of the hidden tests the rebuilt program passes; a void run scores nothing.
     score: why ? 0 : (s?.score ?? 0),
     resolved: !why && s?.score === 1,

@@ -7,8 +7,8 @@
 // repository, so the extension can change its prompts without a commit here.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
-import { sh } from './util.mjs';
+import { join, relative, resolve } from 'node:path';
+import { posix, sh, sha256File, walk } from './util.mjs';
 
 export const EXTENSION_DIR_ENV = 'PI_ORCHESTRATOR_MODE_DIR';
 export const EXTENSION_REPO = 'pi-orchestrator-mode';
@@ -79,16 +79,7 @@ export function extensionReviewModes(paths) {
   return [...list.matchAll(/["']([^"']+)["']/g)].map((m) => m[1]);
 }
 
-const sha256File = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const sha256Text = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
-const posix = (p) => p.split(sep).join('/');
-
-function walk(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
-    d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)],
-  );
-}
-
 const isDir = (p) => {
   try {
     return statSync(p).isDirectory();

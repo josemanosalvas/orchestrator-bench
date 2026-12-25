@@ -94,7 +94,6 @@ test('t3 state: thread -> children -> native session ids (deduped), opened read-
         ['antigravity', ['conv-1']],
       ],
     );
-    assert.equal(tree.children[0].link.command, '0000aaaa-1111-2222-3333-444455556666');
   } finally {
     rmSync(w.root, { recursive: true, force: true });
   }

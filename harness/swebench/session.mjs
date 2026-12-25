@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { sh } from '../lib/util.mjs';
-import { recordRules, usageSummary, voidReason } from './record.mjs';
+import { ms, recordRules, usageSummary, voidReason } from './record.mjs';
 import { coreDumpCount, writeFinalTree } from './workspace.mjs';
 
 export const SESSION_RESULT_SCHEMA = 'plan-execute-evals/sbp-session@1';
@@ -146,8 +146,6 @@ export function turnGrade({ session, index, checks }) {
     existing: checks.existing === true,
   };
 }
-
-const ms = (a, b) => (a && b ? Date.parse(b) - Date.parse(a) : null);
 
 /**
  * One session's record. `turns` are the runner's turns with `kind`, `script_index`

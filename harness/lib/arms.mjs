@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { CONFIG_DIR } from './paths.mjs';
 
 /** Environment variable naming an external arms file (same as `--arms-file`). */
@@ -65,6 +66,12 @@ export function loadArms(file = join(CONFIG_DIR, 'arms.json'), { armsFile = proc
     cfg.armsFile = path;
   }
   return cfg;
+}
+
+/** The external arms file of a suite's runner: the `--arms-file` value, else `$PLAN_EXECUTE_EVALS_ARMS_FILE`, else `arms.json` beside the script. */
+export function suiteArmsFile(option, scriptUrl) {
+  if (option) return resolve(option);
+  return process.env[ARMS_FILE_ENV] || fileURLToPath(new URL('./arms.json', scriptUrl));
 }
 
 function validateArm(a, source) {

@@ -7,7 +7,7 @@ export function openState(file) {
   return new DatabaseSync(file, { readOnly: true });
 }
 
-function json(s) {
+export function json(s) {
   try {
     return JSON.parse(s);
   } catch {
@@ -18,7 +18,7 @@ function json(s) {
 export function threadInfo(db, threadId) {
   const row = db
     .prepare(
-      'SELECT thread_id, default_provider, created_at, payload_json FROM orchestration_v2_projection_threads WHERE thread_id = ?',
+      'SELECT thread_id, default_provider, payload_json FROM orchestration_v2_projection_threads WHERE thread_id = ?',
     )
     .get(threadId);
   if (!row) return null;
@@ -27,7 +27,6 @@ export function threadInfo(db, threadId) {
     threadId: row.thread_id,
     provider: row.default_provider,
     model: p.modelSelection?.model ?? null,
-    createdAt: row.created_at,
   };
 }
 
@@ -54,14 +53,10 @@ export function nativeSessions(db, threadId) {
 export function childThreads(db, threadId) {
   return db
     .prepare(
-      `SELECT subagent_id, provider, child_thread_id, origin, status, started_at, completed_at
+      `SELECT provider, child_thread_id, origin, status, started_at, completed_at
                        FROM orchestration_v2_projection_subagents WHERE thread_id = ? ORDER BY started_at`,
     )
-    .all(threadId)
-    .map((r) => ({
-      ...r,
-      command: (decodeURIComponent(r.subagent_id).match(/command:mcp:([0-9a-f-]+):/) ?? [])[1] ?? null,
-    }));
+    .all(threadId);
 }
 
 /** Walk a thread and its descendants (depth-limited). */

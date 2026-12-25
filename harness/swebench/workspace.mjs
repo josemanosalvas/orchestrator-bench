@@ -28,7 +28,7 @@ export const MANIFEST_SOURCE = 'swebench-pro';
 /** In a run's results directory: what its grading was called with, kept until the record is appended (sbp.mjs). */
 export const GRADE_INPUTS = 'grade-inputs.json';
 
-function docker(args, opts = {}) {
+export function docker(args, opts = {}) {
   const r = sh('docker', args, opts);
   if (r.code !== 0 && !opts.allowFail)
     throw new Error(`docker ${args.slice(0, 3).join(' ')} … failed (${r.code}): ${r.stderr.trim().slice(-500)}`);
@@ -274,7 +274,6 @@ export function setupTask({ task, runId, arm = null, force = false, env = proces
     runId,
     fixture: task.id,
     task: task.id,
-    repo: task.repo,
     arm,
     runKey: p.key,
     runDir,
@@ -283,9 +282,7 @@ export function setupTask({ task, runId, arm = null, force = false, env = proces
     baseCommit,
     baseTree,
     baseDirty: baseTree !== headTree,
-    image: task.image,
     workdir,
-    container,
     // The benchmark checkout holds the reference solutions and hidden tests.
     internals: [sbpRoot(env)],
     launchers: [sbx],

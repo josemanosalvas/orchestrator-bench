@@ -26,15 +26,14 @@
 // 3 not runnable, 64 usage.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { cpus, totalmem } from 'node:os';
-import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { ARMS_FILE_ENV, composeMessage, loadArms } from '../lib/arms.mjs';
+import { composeMessage, loadArms, suiteArmsFile } from '../lib/arms.mjs';
 import { evalsHome, runPaths } from '../lib/paths.mjs';
-import { NotRunnable, piPromptTexts, preparePiAgent, requireSearchTools, runPiSession } from '../lib/pi-cell.mjs';
+import { NotRunnable, preparePiAgent, preparePiRun, runPiSession } from '../lib/pi-cell.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
 import { pathOptsFor } from '../lib/telemetry/internals.mjs';
 import { normalisePiSession, piEndedOn } from '../lib/telemetry/pi.mjs';
-import { parseArgs } from '../lib/util.mjs';
+import { parseArgs, readJsonl } from '../lib/util.mjs';
 import { runVersions } from '../swebench/versions.mjs';
 import { defaultEvalCpus, gradeSubmission, graderSpec } from './grade.mjs';
 import { voidReason } from './conduct.mjs';
@@ -68,12 +67,7 @@ const evalCpus = () => Number(a['eval-cpus'] ?? defaultEvalCpus());
 /** The planner of a pair explores the reference executable through `sbx` while planning. */
 const PLAN_OBSERVE = ['sbx'];
 
-const arms = () =>
-  loadArms(undefined, {
-    armsFile: a['arms-file']
-      ? resolve(a['arms-file'])
-      : process.env[ARMS_FILE_ENV] || join(dirname(fileURLToPath(import.meta.url)), 'arms.json'),
-  });
+const arms = () => loadArms(undefined, { armsFile: suiteArmsFile(a['arms-file'], import.meta.url) });
 const benchmark = () => ({
   commit: commitOf(benchRoot()),
   prompt_commit: commitOf(promptRoot()),
@@ -100,11 +94,10 @@ const modelName = (m) => `${m.provider}/${m.model}`;
  * The scout phase of a two-phase arm: its Pi session, then the check that it left the
  * workspace usable. Paths it added besides its notes are removed before the lead starts.
  */
-async function runScout({ cfg, arm, scout, agent, manifest, outDir, faux, pi }) {
+async function runScout({ arm, scout, agent, manifest, outDir, faux, pi }) {
   const before = snapshotWorkspace(manifest.runDir);
   const sArm = scoutArm(arm);
   const s = await runPiSession({
-    cfg,
     arm: sArm,
     agent,
     manifest,
@@ -171,18 +164,7 @@ if (cmd === 'run-pi') {
     agent,
     scoutAgent = null;
   try {
-    promptTexts = piPromptTexts(cfg, arm);
-    if (!faux) requireSearchTools();
-    // One agent dir per run: runs may go in parallel, and each rebuilds its dir.
-    agent = preparePiAgent({
-      home,
-      cfg,
-      arm,
-      faux: !!faux,
-      pi,
-      observeCommands: PLAN_OBSERVE,
-      dir: join(home, 'pi-agent-runs', a['run-id']),
-    });
+    ({ promptTexts, agent } = preparePiRun({ home, cfg, arm, faux, pi, observe: PLAN_OBSERVE, runId: a['run-id'] }));
     if (scout)
       scoutAgent = preparePiAgent({ home, cfg, arm: scoutArm(arm), faux: !!faux, pi, dir: scoutAgentDir(agent.dir) });
   } catch (e) {
@@ -209,7 +191,7 @@ if (cmd === 'run-pi') {
   let sc = null;
   if (scout) {
     log(`${a['run-id']}: scout ${modelName(scoutAgent.models.planner)} on ${task.id}${faux ? ' (faux provider)' : ''}`);
-    sc = await runScout({ cfg, arm, scout, agent: scoutAgent, manifest, outDir: p.outDir, faux: fauxScout, pi });
+    sc = await runScout({ arm, scout, agent: scoutAgent, manifest, outDir: p.outDir, faux: fauxScout, pi });
     const w = sc.summary.workspace;
     log(
       `${a['run-id']}: scout ${sc.s.run.exit}, notes ${w.notes_bytes} bytes, ${w.added} added path(s) removed${sc.failure ? `; ${sc.failure}` : ''}`,
@@ -249,7 +231,6 @@ if (cmd === 'run-pi') {
   const message = composeMessage({ arm, prompt: scout ? leadPrompt(prompt) : prompt, runDir: manifest.runDir });
   log(`${a['run-id']}: ${arm.id} on ${task.id}${faux ? ' (faux provider)' : ''}`);
   const s = await runPiSession({
-    cfg,
     arm,
     agent,
     manifest,
@@ -338,11 +319,7 @@ if (cmd === 'regrade') {
 if (cmd === 'rerule') {
   const out = outFile();
   const only = a['run-id'] ? [a['run-id']].flat() : null;
-  const latest = new Map();
-  for (const line of readFileSync(out, 'utf8').split('\n').filter(Boolean)) {
-    const r = JSON.parse(line);
-    latest.set(r.run_id, r);
-  }
+  const latest = new Map(readJsonl(out, { strict: true }).map((r) => [r.run_id, r]));
   const cfg = arms();
   let changed = 0;
   for (const r of latest.values()) {
