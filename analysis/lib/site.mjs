@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
-import { buildModel, leaderboardJson } from './leaderboard.mjs';
+import { buildModel, leaderboardJson, publishEstimate } from './leaderboard.mjs';
 import { listedEntries } from './configurations.mjs';
 import { loadJudging } from './judged.mjs';
 import { batchesOf } from './ranking.mjs';
@@ -295,13 +295,28 @@ export function siteData(model = buildModel()) {
     }
     for (const t of ids) tasks.add(`${s.suite.records}|${t}`);
     const judgedUnit = new Map(s.groups.map((g) => [g.id, judgedUnitOf(s.entries.filter((e) => e.group.id === g.id))]));
+    // A guest ran only on a post-hoc subset of this suite. It is listed by the same rule as the suite's own rows, and hides none.
     const listed = listedEntries(s.entries);
+    const guestRows = s.guests.map((x) => {
+      const row = { ...x, group: s.groups[0] };
+      return { x, listed: listedEntries([...s.entries, row]).has(row) };
+    });
+    const perTaskOf = (perTask, rows) => {
+      const byTask = Map.groupBy(rows, taskOf);
+      // [task index, counted trials, resolved trials, mean USD, wall times in ms]
+      return perTask
+        .map((t) => {
+          const mine = byTask.get(t.task);
+          const cost = mean(priced(mine).map((r) => r.usage.cost_usd_est));
+          return [index.get(t.task), t.trials, t.resolved, cost, mine.map((r) => r.wall_clock_ms)];
+        })
+        .sort((a, b) => a[0] - b[0]);
+    };
     const entries = s.entries.map((e, k) => {
       const base = out.entries[k];
       if (base.entry !== e.id) throw new Error(`site: entry order differs at ${e.id}`);
       const c = e.configuration;
       const phases = plannerPhasesOf(e, s.entries, study);
-      const byTask = Map.groupBy(e.rows, taskOf);
       return {
         ...base,
         planner: role(c.planner),
@@ -336,14 +351,7 @@ export function siteData(model = buildModel()) {
           : [],
         flags: e.flags.map(pageFlag),
         // Keep task means and individual durations so a comparison can restrict both sides to the same tasks.
-        // [task index, counted trials, resolved trials, mean USD, wall times in ms]
-        per_task: e.perTask
-          .map((t) => {
-            const rows = byTask.get(t.task);
-            const cost = mean(priced(rows).map((r) => r.usage.cost_usd_est));
-            return [index.get(t.task), t.trials, t.resolved, cost, rows.map((r) => r.wall_clock_ms)];
-          })
-          .sort((a, b) => a[0] - b[0]),
+        per_task: perTaskOf(e.perTask, e.rows),
       };
     });
     // A comparison is post-hoc when its suite is, or when either side's task set was chosen from outcomes.
@@ -367,6 +375,7 @@ export function siteData(model = buildModel()) {
           : {}),
       })),
       resolution_intervals: resolutionIntervals(out, entries),
+      guestRows,
       task_source: s.info.task_source,
       grading: s.info.grading,
       graded_by: GRADED_BY[s.suite.id] ?? null,
@@ -379,6 +388,44 @@ export function siteData(model = buildModel()) {
       entries,
     };
   });
+  const configurations = suites.reduce((n, s) => n + s.entries.length, 0);
+  // A guest row is its subset entry's row, placed in the suite the subset is part of. It adds no run and no configuration.
+  for (const suite of suites) {
+    const { guestRows } = suite;
+    delete suite.guestRows;
+    const index = new Map(suite.tasks.map((t, k) => [t.id, k]));
+    for (const { x, listed } of guestRows) {
+      const subset = suites.find((o) => o.id === x.from.suite),
+        from = subset.entries.find((e) => e.entry === x.id),
+        set = SUBSET[subset.id]?.set.toLowerCase() ?? subset.id;
+      suite.entries.push({
+        ...from,
+        ranked: false,
+        rank: null,
+        coverage: x.coverage.text,
+        task_set: suite.task_sets[0].id,
+        partial_task_set: null,
+        estimate: publishEstimate(x.estimate),
+        guest_of: subset.id,
+        group_title: null,
+        listed,
+        flags: [
+          ...from.flags.filter((f) => f.code !== 'posthoc'),
+          {
+            code: 'estimated',
+            short: 'estimated',
+            text: `ran ${x.coverage.text} tasks: the rate on all ${x.coverage.tasks_in_suite} is estimated from the ${x.estimate.reference_rows} ranked rows`,
+          },
+          {
+            code: 'posthoc',
+            short: 'picked tasks',
+            text: `tasks picked after seeing earlier results: the ${set} tasks`,
+          },
+        ],
+        per_task: from.per_task.map(([k, ...rest]) => [index.get(subset.tasks[k].id), ...rest]),
+      });
+    }
+  }
   const judging = [...loadJudging().values()];
   return {
     schema: SITE_SCHEMA,
@@ -399,7 +446,7 @@ export function siteData(model = buildModel()) {
       distinct_configurations: new Set(suites.flatMap((s) => s.entries.map((e) => e.entry.replace(/^\d{8}_/, ''))))
         .size,
       judged_rows: suites.reduce((n, s) => n + s.entries.filter((e) => e.judged).length, 0),
-      configurations: suites.reduce((n, s) => n + s.entries.length, 0),
+      configurations,
       counted_runs: runs.size,
       tasks: tasks.size,
       comparisons: suites.reduce((n, s) => n + s.comparisons.length, 0),

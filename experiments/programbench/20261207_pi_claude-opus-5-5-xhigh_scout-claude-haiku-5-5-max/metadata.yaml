@@ -23,7 +23,22 @@ leaderboard:
   rank: null
   ranked_configurations: 4
   partial_task_set: A
-  rule: "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked."
+  estimate:
+    value: 0.4479
+    ci95:
+      - 0
+      - 1
+    place: 2
+    tasks_run: 2
+    tasks_filled: 1
+    runs: 2
+    reference_rows: 4
+    reference_on_tasks_run: 0.125
+    reference_on_all_tasks: 0.1667
+    measured_shift: 0.375
+    shift: 0.0938
+    prior_runs: 6
+  rule: "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them."
 configuration:
   arm: scout-pi-haiku-max-opus-xhigh
   defined_in: harness/programbench/arms.json
@@ -103,3 +118,4 @@ flags:
   - "2 tasks (fewer than 20)"
   - "2 of 2 counted runs ran from a harness checkout with uncommitted changes"
   - "no judge scores"
+  - "ran 2/3 tasks: the rate on all 3 is estimated from the 4 ranked rows"

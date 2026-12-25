@@ -23,7 +23,22 @@ leaderboard:
   rank: null
   ranked_configurations: 9
   partial_task_set: B
-  rule: "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked."
+  estimate:
+    value: 0.925
+    ci95:
+      - 0.8786
+      - 0.9869
+    place: 4
+    tasks_run: 6
+    tasks_filled: 45
+    runs: 6
+    reference_rows: 7
+    reference_on_tasks_run: 0.8254
+    reference_on_all_tasks: 0.8796
+    measured_shift: 0.1746
+    shift: 0.0873
+    prior_runs: 6
+  rule: "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them."
 configuration:
   arm: ext-pi-opus-medium-luna-max
   defined_in: harness/swebench/arms.json
@@ -104,3 +119,4 @@ flags:
   - "6 of 6 counted runs ran from a harness checkout with uncommitted changes"
   - "no judge scores"
   - "task set chosen from earlier results: exactly the six tasks of the mixed-model screen, chosen from the outcomes of Opus alone at high and Sonnet alone at medium (`tasks/sets/hard51-mix-6.json`)"
+  - "ran 6/51 tasks: the rate on all 51 is estimated from the 7 ranked rows"

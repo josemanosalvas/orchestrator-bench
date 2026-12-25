@@ -4,6 +4,7 @@ import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import {
   BASELINE_MODEL,
   BASELINE_SCAFFOLD,
+  RANKED_SCAFFOLDS,
   configurationIdentity,
   configurationOf,
   configurationSlug,
@@ -28,7 +29,7 @@ import {
 } from './selection.mjs';
 import { mean, median, pairedDiff, preference, resolvedRate, round, sum } from './stats.mjs';
 import { recordVersions } from '../../harness/swebench/versions.mjs';
-import { batchesOf, manifestFor, rankGroup, setFileAt, taskGroups } from './ranking.mjs';
+import { batchesOf, estimateIn, manifestFor, rankGroup, setFileAt, taskGroups } from './ranking.mjs';
 
 /** Flag thresholds (analysis/README.md, "Flags"). */
 export const MIN_TRIALS = 5; // Terminal-Bench's minimum trials per task
@@ -764,6 +765,55 @@ function compare(suite, entries, owner, pair, role, judging) {
   };
 }
 
+/**
+ * The configurations that ran only on post-hoc subsets of a suite, as rows of the suite's own ranking (`guests`): each
+ * is one subset entry with an estimated rate on the whole suite and the place it would take. The suite counts none of
+ * these runs, so its entries, comparisons and counts stay as they are. The rows whose results picked the subset are
+ * left out of the reference.
+ */
+function guestsOf(parent, subsets) {
+  const g = parent.groups[0];
+  // A configuration is here when the suite has a row of the same program, models and levels, whatever else differs:
+  // an estimate beside a rate measured for the same models would only repeat it less well.
+  const models = ({ configuration: c }) =>
+    JSON.stringify(
+      [c.scaffold, c.planner, c.executor, c.scout, c.session].map((r) => r && (r.model ? [r.model, r.thinking] : r)),
+    );
+  const here = new Set(parent.entries.map(models));
+  const by = new Map();
+  for (const s of subsets)
+    for (const e of s.entries) {
+      if (here.has(models(e)) || !RANKED_SCAFFOLDS.includes(e.configuration.scaffold)) continue;
+      by.set(e.identity, [...(by.get(e.identity) ?? []), { s, e }]);
+    }
+  const guests = [];
+  for (const from of by.values()) {
+    // One subset entry stands for the configuration, the one with the most tasks: the row is that entry's, placed here.
+    const { s, e } = from.sort(
+      (a, b) =>
+        b.e.perTask.length - a.e.perTask.length ||
+        b.e.rows.length - a.e.rows.length ||
+        a.s.suite.id.localeCompare(b.s.suite.id, 'en'),
+    )[0];
+    const estimate = estimateIn(g, e.perTask, `${g.id}/guest/${e.key}/estimate`, s.suite.posthoc.selectedBy);
+    if (!estimate) continue;
+    guests.push({
+      id: e.id,
+      identity: e.identity,
+      configuration: e.configuration,
+      entry: e,
+      from: { suite: s.suite.id, entry: e.id, dir: e.dir },
+      coverage: {
+        tasks_run: e.perTask.length,
+        tasks_in_suite: g.tasks.size,
+        text: `${e.perTask.length}/${g.tasks.size}`,
+      },
+      estimate,
+    });
+  }
+  return guests.sort((a, b) => b.estimate.value - a.estimate.value || a.id.localeCompare(b.id, 'en'));
+}
+
 /** The whole model: suites with entries and comparisons, post-hoc subsets no run counts on yet (`waiting`), and excluded rows. */
 export function buildModel() {
   const judging = loadJudging();
@@ -807,6 +857,13 @@ export function buildModel() {
     for (const e of entries) e.comparisons = comparisons.filter((c) => c.pair === e.id);
     suites.push({ suite, sel, entries, comparisons, info, groups, rowsInFile: readRows(suite.records).length });
   }
+  for (const parent of suites)
+    parent.guests = parent.suite.subsets?.length
+      ? guestsOf(
+          parent,
+          suites.filter((s) => s.suite.posthoc?.parent === parent.suite.id),
+        )
+      : [];
   const excluded = EXCLUDED.map((x) => {
     const rows = x.records.flatMap((file) => readRows(file)).filter(x.include);
     return {

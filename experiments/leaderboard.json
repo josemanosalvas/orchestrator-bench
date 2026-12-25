@@ -203,7 +203,7 @@
           "counted_runs": 484
         }
       ],
-      "rank_rule": "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.",
+      "rank_rule": "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them.",
       "task_sets": [
         {
           "id": "swe-rebench",
@@ -235,6 +235,43 @@
             "20261206_pi_claude-sonnet-5-5-medium"
           ],
           "partial": [
+            "20261224_pi_claude-opus-5-6-low",
+            "20261224_pi_claude-sonnet-5-6-xhigh",
+            "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-high",
+            "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-xhigh",
+            "20261224_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-low",
+            "20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-high",
+            "20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-low",
+            "20261224_pi-plan-execute_claude-opus-5-6-low_claude-sonnet-5-6-medium",
+            "20261224_pi-plan-execute_claude-opus-5-6-low_claude-sonnet-5-6-xhigh",
+            "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-high",
+            "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-medium",
+            "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-medium",
+            "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-high",
+            "20261224_pi_claude-opus-5-6-xhigh",
+            "20261224_pi_claude-sonnet-5-6-low",
+            "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-low",
+            "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-medium",
+            "20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-medium",
+            "20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-xhigh",
+            "20261224_pi-plan-execute_claude-opus-5-6-low_claude-sonnet-5-6-high",
+            "20261224_pi-plan-execute_claude-opus-5-6-low_claude-sonnet-5-6-low",
+            "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-high",
+            "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-xhigh",
+            "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-xhigh",
+            "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-high",
+            "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-low",
+            "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-xhigh",
+            "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-low",
+            "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-medium",
+            "20261224_pi_claude-opus-5-6-medium",
+            "20261224_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-xhigh",
+            "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-low",
+            "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-low",
+            "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-xhigh",
+            "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-medium"
+          ],
+          "estimated": [
             "20261224_pi_claude-opus-5-6-low",
             "20261224_pi_claude-sonnet-5-6-xhigh",
             "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-high",
@@ -364,6 +401,128 @@
               ]
             }
           ]
+        }
+      ],
+      "estimated_from_subsets": [
+        {
+          "entry": "20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high",
+          "from": {
+            "suite": "swe-rebench-hard17",
+            "path": "experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-5-high"
+          },
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-fable-5-2 medium",
+          "executor": "claude-sonnet-5-5 high",
+          "coverage": "17/44",
+          "runs": 34,
+          "estimate": {
+            "value": 0.6217,
+            "ci95": [
+              0.4548,
+              0.7681
+            ],
+            "place": 8,
+            "tasks_run": 17,
+            "tasks_filled": 27,
+            "runs": 34,
+            "reference_rows": 19,
+            "reference_on_tasks_run": 0.1667,
+            "reference_on_all_tasks": 0.597,
+            "measured_shift": 0.0392,
+            "shift": 0.0333,
+            "prior_runs": 6
+          }
+        },
+        {
+          "entry": "20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high",
+          "from": {
+            "suite": "swe-rebench-hard17",
+            "path": "experiments/swe-rebench-hard17/20261207_pi-plan-execute_claude-fable-5-2-high_claude-sonnet-5-5-high"
+          },
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-fable-5-2 high",
+          "executor": "claude-sonnet-5-5 high",
+          "coverage": "13/44",
+          "runs": 13,
+          "estimate": {
+            "value": 0.6192,
+            "ci95": [
+              0.4691,
+              0.7656
+            ],
+            "place": 8,
+            "tasks_run": 13,
+            "tasks_filled": 31,
+            "runs": 13,
+            "reference_rows": 19,
+            "reference_on_tasks_run": 0.1143,
+            "reference_on_all_tasks": 0.597,
+            "measured_shift": 0.0395,
+            "shift": 0.027,
+            "prior_runs": 6
+          }
+        },
+        {
+          "entry": "20261207_pi_claude-fable-5-2-high",
+          "from": {
+            "suite": "swe-rebench-hard17",
+            "path": "experiments/swe-rebench-hard17/20261207_pi_claude-fable-5-2-high"
+          },
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-fable-5-2 high",
+          "executor": null,
+          "coverage": "16/44",
+          "runs": 16,
+          "estimate": {
+            "value": 0.6113,
+            "ci95": [
+              0.4438,
+              0.7604
+            ],
+            "place": 9,
+            "tasks_run": 16,
+            "tasks_filled": 28,
+            "runs": 16,
+            "reference_rows": 19,
+            "reference_on_tasks_run": 0.1639,
+            "reference_on_all_tasks": 0.597,
+            "measured_shift": 0.0236,
+            "shift": 0.0171,
+            "prior_runs": 6
+          }
+        },
+        {
+          "entry": "20261207_pi_claude-fable-5-2-low",
+          "from": {
+            "suite": "swe-rebench-hard17",
+            "path": "experiments/swe-rebench-hard17/20261207_pi_claude-fable-5-2-low"
+          },
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-fable-5-2 low",
+          "executor": null,
+          "coverage": "17/44",
+          "runs": 17,
+          "estimate": {
+            "value": 0.6032,
+            "ci95": [
+              0.3986,
+              0.7648
+            ],
+            "place": 11,
+            "tasks_run": 17,
+            "tasks_filled": 27,
+            "runs": 17,
+            "reference_rows": 19,
+            "reference_on_tasks_run": 0.1667,
+            "reference_on_all_tasks": 0.597,
+            "measured_shift": 0.0098,
+            "shift": 0.0072,
+            "prior_runs": 6
+          }
         }
       ],
       "entries": [
@@ -1750,6 +1909,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.568,
+            "ci95": [
+              0.3835,
+              0.7332
+            ],
+            "place": 16,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": -0.0284,
+            "shift": -0.017,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi_claude-opus-5-6-low",
           "path": "experiments/swe-rebench/20261224_pi_claude-opus-5-6-low",
           "arm": "base-pi-opus56-low-g",
@@ -1791,7 +1967,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -1800,6 +1977,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.568,
+            "ci95": [
+              0.3813,
+              0.73
+            ],
+            "place": 16,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": -0.0284,
+            "shift": -0.017,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi_claude-sonnet-5-6-xhigh",
           "path": "experiments/swe-rebench/20261224_pi_claude-sonnet-5-6-xhigh",
           "arm": "base-pi-sonnet56-xhigh-g",
@@ -1841,7 +2035,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -1850,6 +2045,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.568,
+            "ci95": [
+              0.381,
+              0.7362
+            ],
+            "place": 16,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": -0.0284,
+            "shift": -0.017,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-high",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-high",
           "arm": "ext-pi-opus56-high-opus56-high-g",
@@ -1891,7 +2103,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -1900,6 +2113,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.6822,
+            "ci95": [
+              0.5468,
+              0.8493
+            ],
+            "place": 1,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.1938,
+            "shift": 0.1163,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-xhigh",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-xhigh",
           "arm": "ext-pi-opus56-high-opus56-xhigh-g",
@@ -1941,7 +2171,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -1950,6 +2181,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.6288,
+            "ci95": [
+              0.4323,
+              0.8116
+            ],
+            "place": 8,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0827,
+            "shift": 0.0496,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-low",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-low",
           "arm": "ext-pi-opus56-high-sonnet56-low-g",
@@ -1991,7 +2239,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2000,6 +2249,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.6288,
+            "ci95": [
+              0.4789,
+              0.7862
+            ],
+            "place": 8,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0827,
+            "shift": 0.0496,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-high",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-high",
           "arm": "ext-pi-opus56-low-opus56-high-g",
@@ -2041,7 +2307,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2050,6 +2317,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.568,
+            "ci95": [
+              0.3352,
+              0.7585
+            ],
+            "place": 16,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": -0.0284,
+            "shift": -0.017,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-low",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-low",
           "arm": "ext-pi-opus56-low-opus56-low-g",
@@ -2091,7 +2375,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2100,6 +2385,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.6288,
+            "ci95": [
+              0.482,
+              0.7837
+            ],
+            "place": 8,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0827,
+            "shift": 0.0496,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-low_claude-sonnet-5-6-medium",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-low_claude-sonnet-5-6-medium",
           "arm": "ext-pi-opus56-low-sonnet56-medium-g",
@@ -2141,7 +2443,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2150,6 +2453,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.6288,
+            "ci95": [
+              0.4799,
+              0.7865
+            ],
+            "place": 8,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0827,
+            "shift": 0.0496,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-low_claude-sonnet-5-6-xhigh",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-low_claude-sonnet-5-6-xhigh",
           "arm": "ext-pi-opus56-low-sonnet56-xhigh-g",
@@ -2191,7 +2511,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2200,6 +2521,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.6288,
+            "ci95": [
+              0.4804,
+              0.7858
+            ],
+            "place": 8,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0827,
+            "shift": 0.0496,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-high",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-high",
           "arm": "ext-pi-opus56-medium-sonnet56-high-g",
@@ -2241,7 +2579,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2250,6 +2589,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.6288,
+            "ci95": [
+              0.4816,
+              0.7869
+            ],
+            "place": 8,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0827,
+            "shift": 0.0496,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-medium",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-medium",
           "arm": "ext-pi-opus56-medium-sonnet56-medium-g",
@@ -2291,7 +2647,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2300,6 +2657,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.6288,
+            "ci95": [
+              0.431,
+              0.8152
+            ],
+            "place": 8,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0827,
+            "shift": 0.0496,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-medium",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-medium",
           "arm": "ext-pi-opus56-xhigh-opus56-medium-g",
@@ -2341,7 +2715,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2350,6 +2725,23 @@
           "coverage": "9/44",
           "task_set": "swe-rebench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.568,
+            "ci95": [
+              0.3759,
+              0.7317
+            ],
+            "place": 16,
+            "tasks_run": 9,
+            "tasks_filled": 35,
+            "runs": 9,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5839,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": -0.0284,
+            "shift": -0.017,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-high",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-high",
           "arm": "ext-pi-opus56-xhigh-sonnet56-high-g",
@@ -2391,7 +2783,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2400,6 +2793,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "B",
+          "estimate": {
+            "value": 0.6304,
+            "ci95": [
+              0.4176,
+              0.8275
+            ],
+            "place": 8,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5319,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0931,
+            "shift": 0.0532,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi_claude-opus-5-6-xhigh",
           "path": "experiments/swe-rebench/20261224_pi_claude-opus-5-6-xhigh",
           "arm": "base-pi-opus56-xhigh-g",
@@ -2441,7 +2851,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2450,6 +2861,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "C",
+          "estimate": {
+            "value": 0.6027,
+            "ci95": [
+              0.4507,
+              0.755
+            ],
+            "place": 11,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5913,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0337,
+            "shift": 0.0193,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi_claude-sonnet-5-6-low",
           "path": "experiments/swe-rebench/20261224_pi_claude-sonnet-5-6-low",
           "arm": "base-pi-sonnet56-low-g",
@@ -2491,7 +2919,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2500,6 +2929,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "C",
+          "estimate": {
+            "value": 0.6624,
+            "ci95": [
+              0.5147,
+              0.8397
+            ],
+            "place": 1,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5913,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.1587,
+            "shift": 0.0907,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-low",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-low",
           "arm": "ext-pi-opus56-high-opus56-low-g",
@@ -2541,7 +2987,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2550,6 +2997,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "B",
+          "estimate": {
+            "value": 0.4997,
+            "ci95": [
+              0.2435,
+              0.6963
+            ],
+            "place": 22,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5319,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": -0.1569,
+            "shift": -0.0897,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-medium",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-high_claude-opus-5-6-medium",
           "arm": "ext-pi-opus56-high-opus56-medium-g",
@@ -2591,7 +3055,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2600,6 +3065,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "B",
+          "estimate": {
+            "value": 0.6304,
+            "ci95": [
+              0.4766,
+              0.7959
+            ],
+            "place": 8,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5319,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0931,
+            "shift": 0.0532,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-medium",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-medium",
           "arm": "ext-pi-opus56-low-opus56-medium-g",
@@ -2641,7 +3123,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2650,6 +3133,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "D",
+          "estimate": {
+            "value": 0.6847,
+            "ci95": [
+              0.5455,
+              0.8617
+            ],
+            "place": 1,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5348,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.2152,
+            "shift": 0.123,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-xhigh",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-low_claude-opus-5-6-xhigh",
           "arm": "ext-pi-opus56-low-opus56-xhigh-g",
@@ -2691,7 +3191,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2700,6 +3201,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "D",
+          "estimate": {
+            "value": 0.6297,
+            "ci95": [
+              0.4726,
+              0.7963
+            ],
+            "place": 8,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5348,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0902,
+            "shift": 0.0516,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-low_claude-sonnet-5-6-high",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-low_claude-sonnet-5-6-high",
           "arm": "ext-pi-opus56-low-sonnet56-high-g",
@@ -2741,7 +3259,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2750,6 +3269,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "B",
+          "estimate": {
+            "value": 0.5668,
+            "ci95": [
+              0.3031,
+              0.7662
+            ],
+            "place": 16,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5319,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": -0.0319,
+            "shift": -0.0183,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-low_claude-sonnet-5-6-low",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-low_claude-sonnet-5-6-low",
           "arm": "ext-pi-opus56-low-sonnet56-low-g",
@@ -2791,7 +3327,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2800,6 +3337,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "C",
+          "estimate": {
+            "value": 0.6027,
+            "ci95": [
+              0.4483,
+              0.7567
+            ],
+            "place": 11,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5913,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0337,
+            "shift": 0.0193,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-high",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-high",
           "arm": "ext-pi-opus56-medium-opus56-high-g",
@@ -2841,7 +3395,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2850,6 +3405,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "C",
+          "estimate": {
+            "value": 0.6027,
+            "ci95": [
+              0.4499,
+              0.7585
+            ],
+            "place": 11,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5913,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0337,
+            "shift": 0.0193,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-xhigh",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-xhigh",
           "arm": "ext-pi-opus56-medium-opus56-xhigh-g",
@@ -2891,7 +3463,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2900,6 +3473,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "C",
+          "estimate": {
+            "value": 0.6624,
+            "ci95": [
+              0.5133,
+              0.84
+            ],
+            "place": 1,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5913,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.1587,
+            "shift": 0.0907,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-xhigh",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-xhigh",
           "arm": "ext-pi-opus56-medium-sonnet56-xhigh-g",
@@ -2941,7 +3531,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -2950,6 +3541,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "C",
+          "estimate": {
+            "value": 0.7155,
+            "ci95": [
+              0.5917,
+              0.8987
+            ],
+            "place": 1,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5913,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.2837,
+            "shift": 0.1621,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-high",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-high",
           "arm": "ext-pi-opus56-xhigh-opus56-high-g",
@@ -2991,7 +3599,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -3000,6 +3609,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "B",
+          "estimate": {
+            "value": 0.6304,
+            "ci95": [
+              0.4231,
+              0.8232
+            ],
+            "place": 8,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5319,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0931,
+            "shift": 0.0532,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-low",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-low",
           "arm": "ext-pi-opus56-xhigh-opus56-low-g",
@@ -3041,7 +3667,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -3050,6 +3677,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "C",
+          "estimate": {
+            "value": 0.6027,
+            "ci95": [
+              0.4531,
+              0.7599
+            ],
+            "place": 11,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5913,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0337,
+            "shift": 0.0193,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-xhigh",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-opus-5-6-xhigh",
           "arm": "ext-pi-opus56-xhigh-opus56-xhigh-g",
@@ -3091,7 +3735,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -3100,6 +3745,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "C",
+          "estimate": {
+            "value": 0.6624,
+            "ci95": [
+              0.5203,
+              0.8399
+            ],
+            "place": 1,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5913,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.1587,
+            "shift": 0.0907,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-low",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-low",
           "arm": "ext-pi-opus56-xhigh-sonnet56-low-g",
@@ -3141,7 +3803,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -3150,6 +3813,23 @@
           "coverage": "8/44",
           "task_set": "swe-rebench",
           "partial_task_set": "C",
+          "estimate": {
+            "value": 0.6027,
+            "ci95": [
+              0.4475,
+              0.758
+            ],
+            "place": 11,
+            "tasks_run": 8,
+            "tasks_filled": 36,
+            "runs": 8,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5913,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0337,
+            "shift": 0.0193,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-medium",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-medium",
           "arm": "ext-pi-opus56-xhigh-sonnet56-medium-g",
@@ -3191,7 +3871,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -3200,6 +3881,23 @@
           "coverage": "7/44",
           "task_set": "swe-rebench",
           "partial_task_set": "E",
+          "estimate": {
+            "value": 0.6035,
+            "ci95": [
+              0.447,
+              0.7655
+            ],
+            "place": 11,
+            "tasks_run": 7,
+            "tasks_filled": 37,
+            "runs": 7,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5329,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0385,
+            "shift": 0.0208,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi_claude-opus-5-6-medium",
           "path": "experiments/swe-rebench/20261224_pi_claude-opus-5-6-medium",
           "arm": "base-pi-opus56-medium-g",
@@ -3241,7 +3939,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -3250,6 +3949,23 @@
           "coverage": "7/44",
           "task_set": "swe-rebench",
           "partial_task_set": "E",
+          "estimate": {
+            "value": 0.6035,
+            "ci95": [
+              0.4459,
+              0.7632
+            ],
+            "place": 11,
+            "tasks_run": 7,
+            "tasks_filled": 37,
+            "runs": 7,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5329,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0385,
+            "shift": 0.0208,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-xhigh",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-xhigh",
           "arm": "ext-pi-opus56-high-sonnet56-xhigh-g",
@@ -3291,7 +4007,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -3300,6 +4017,23 @@
           "coverage": "7/44",
           "task_set": "swe-rebench",
           "partial_task_set": "F",
+          "estimate": {
+            "value": 0.6649,
+            "ci95": [
+              0.5108,
+              0.8572
+            ],
+            "place": 1,
+            "tasks_run": 7,
+            "tasks_filled": 37,
+            "runs": 7,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5361,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.1782,
+            "shift": 0.0959,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-low",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-low",
           "arm": "ext-pi-opus56-medium-opus56-low-g",
@@ -3341,7 +4075,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -3350,6 +4085,23 @@
           "coverage": "7/44",
           "task_set": "swe-rebench",
           "partial_task_set": "E",
+          "estimate": {
+            "value": 0.6035,
+            "ci95": [
+              0.4466,
+              0.7618
+            ],
+            "place": 11,
+            "tasks_run": 7,
+            "tasks_filled": 37,
+            "runs": 7,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5329,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0385,
+            "shift": 0.0208,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-low",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-low",
           "arm": "ext-pi-opus56-medium-sonnet56-low-g",
@@ -3391,7 +4143,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -3400,6 +4153,23 @@
           "coverage": "7/44",
           "task_set": "swe-rebench",
           "partial_task_set": "E",
+          "estimate": {
+            "value": 0.7206,
+            "ci95": [
+              0.6012,
+              0.9211
+            ],
+            "place": 1,
+            "tasks_run": 7,
+            "tasks_filled": 37,
+            "runs": 7,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.5329,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.3243,
+            "shift": 0.1746,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-xhigh",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-xhigh",
           "arm": "ext-pi-opus56-xhigh-sonnet56-xhigh-g",
@@ -3441,7 +4211,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -3450,6 +4221,23 @@
           "coverage": "6/44",
           "task_set": "swe-rebench",
           "partial_task_set": "G",
+          "estimate": {
+            "value": 0.6034,
+            "ci95": [
+              0.4404,
+              0.7727
+            ],
+            "place": 11,
+            "tasks_run": 6,
+            "tasks_filled": 38,
+            "runs": 6,
+            "reference_rows": 22,
+            "reference_on_tasks_run": 0.4588,
+            "reference_on_all_tasks": 0.5853,
+            "measured_shift": 0.0412,
+            "shift": 0.0206,
+            "prior_runs": 6
+          },
           "entry": "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-medium",
           "path": "experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-medium",
           "arm": "ext-pi-opus56-medium-opus56-medium-g",
@@ -3491,7 +4279,8 @@
           "flags": [
             "trials",
             "tasks",
-            "judged"
+            "judged",
+            "estimated"
           ]
         }
       ],
@@ -7453,7 +8242,7 @@
         "base-pi-sonnet"
       ],
       "ranked": false,
-      "rank_rule": "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.",
+      "rank_rule": "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them.",
       "task_sets": [
         {
           "id": "swe-rebench-hard17",
@@ -7528,6 +8317,7 @@
             "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
             "20261225_antigravity_gemini-4-neon-medium"
           ],
+          "estimated": [],
           "partial_task_sets": [
             {
               "label": "A",
@@ -15699,7 +16489,7 @@
         "base-pi-r2"
       ],
       "ranked": false,
-      "rank_rule": "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.",
+      "rank_rule": "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them.",
       "task_sets": [
         {
           "id": "swe-rebench-varying14",
@@ -15764,6 +16554,7 @@
             "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-medium",
             "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-xhigh"
           ],
+          "estimated": [],
           "partial_task_sets": [
             {
               "label": "A",
@@ -22628,7 +23419,7 @@
         "superseded_version_runs": 0,
         "never_attempted_run_ids": 0
       },
-      "rank_rule": "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.",
+      "rank_rule": "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them.",
       "task_sets": [
         {
           "id": "swebench-pro-hard51",
@@ -22662,6 +23453,19 @@
             "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max",
             "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
             "20261206_antigravity_gemini-4-neon-high"
+          ],
+          "estimated": [
+            "20261206_pi_claude-opus-5-5-medium",
+            "20261206_pi_claude-sonnet-5-5-high",
+            "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
+            "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-high",
+            "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6-luna-max",
+            "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6.1-terra-high",
+            "20261207_pi-plan-execute_claude-sonnet-5-5-high_gpt-6-luna-max",
+            "20261207_pi-plan-execute_gpt-6.2-sol-high_claude-sonnet-5-5-high",
+            "20261206_pi_claude-sonnet-5-5-xhigh",
+            "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-xhigh",
+            "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-xhigh"
           ],
           "partial_task_sets": [
             {
@@ -23200,6 +24004,23 @@
           "coverage": "15/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.9012,
+            "ci95": [
+              0.7357,
+              0.9728
+            ],
+            "place": 5,
+            "tasks_run": 15,
+            "tasks_filled": 36,
+            "runs": 15,
+            "reference_rows": 9,
+            "reference_on_tasks_run": 0.8815,
+            "reference_on_all_tasks": 0.8736,
+            "measured_shift": 0.0519,
+            "shift": 0.037,
+            "prior_runs": 6
+          },
           "entry": "20261206_pi_claude-opus-5-5-medium",
           "path": "experiments/swebench-pro-hard51/20261206_pi_claude-opus-5-5-medium",
           "arm": "base-pi-opus-medium",
@@ -23245,7 +24066,8 @@
           "flags": [
             "trials",
             "tasks",
-            "dirty"
+            "dirty",
+            "estimated"
           ]
         },
         {
@@ -23254,6 +24076,23 @@
           "coverage": "15/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.8618,
+            "ci95": [
+              0.6595,
+              0.9593
+            ],
+            "place": 6,
+            "tasks_run": 15,
+            "tasks_filled": 36,
+            "runs": 15,
+            "reference_rows": 9,
+            "reference_on_tasks_run": 0.8815,
+            "reference_on_all_tasks": 0.8736,
+            "measured_shift": -0.0148,
+            "shift": -0.0106,
+            "prior_runs": 6
+          },
           "entry": "20261206_pi_claude-sonnet-5-5-high",
           "path": "experiments/swebench-pro-hard51/20261206_pi_claude-sonnet-5-5-high",
           "arm": "base-pi-sonnet-high",
@@ -23299,7 +24138,8 @@
           "flags": [
             "trials",
             "tasks",
-            "dirty"
+            "dirty",
+            "estimated"
           ]
         },
         {
@@ -23308,6 +24148,23 @@
           "coverage": "15/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.9346,
+            "ci95": [
+              0.8949,
+              0.9788
+            ],
+            "place": 4,
+            "tasks_run": 15,
+            "tasks_filled": 36,
+            "runs": 15,
+            "reference_rows": 9,
+            "reference_on_tasks_run": 0.8815,
+            "reference_on_all_tasks": 0.8736,
+            "measured_shift": 0.1185,
+            "shift": 0.0847,
+            "prior_runs": 6
+          },
           "entry": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
           "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high",
           "arm": "ext-pi-opus-sonnet-high",
@@ -23353,7 +24210,8 @@
           "flags": [
             "trials",
             "tasks",
-            "dirty"
+            "dirty",
+            "estimated"
           ]
         },
         {
@@ -23362,6 +24220,23 @@
           "coverage": "15/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.9346,
+            "ci95": [
+              0.8931,
+              0.9788
+            ],
+            "place": 4,
+            "tasks_run": 15,
+            "tasks_filled": 36,
+            "runs": 15,
+            "reference_rows": 9,
+            "reference_on_tasks_run": 0.8815,
+            "reference_on_all_tasks": 0.8736,
+            "measured_shift": 0.1185,
+            "shift": 0.0847,
+            "prior_runs": 6
+          },
           "entry": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-high",
           "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-high",
           "arm": "ext-pi-opus-medium-sonnet-high",
@@ -23407,7 +24282,8 @@
           "flags": [
             "trials",
             "tasks",
-            "dirty"
+            "dirty",
+            "estimated"
           ]
         },
         {
@@ -23416,6 +24292,23 @@
           "coverage": "6/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "B",
+          "estimate": {
+            "value": 0.925,
+            "ci95": [
+              0.8786,
+              0.9869
+            ],
+            "place": 4,
+            "tasks_run": 6,
+            "tasks_filled": 45,
+            "runs": 6,
+            "reference_rows": 7,
+            "reference_on_tasks_run": 0.8254,
+            "reference_on_all_tasks": 0.8796,
+            "measured_shift": 0.1746,
+            "shift": 0.0873,
+            "prior_runs": 6
+          },
           "entry": "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6-luna-max",
           "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6-luna-max",
           "arm": "ext-pi-opus-medium-luna-max",
@@ -23459,7 +24352,8 @@
             "tasks",
             "dirty",
             "judged",
-            "posthoc"
+            "posthoc",
+            "estimated"
           ]
         },
         {
@@ -23468,6 +24362,23 @@
           "coverage": "6/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "B",
+          "estimate": {
+            "value": 0.7908,
+            "ci95": [
+              0.254,
+              0.9684
+            ],
+            "place": 9,
+            "tasks_run": 6,
+            "tasks_filled": 45,
+            "runs": 6,
+            "reference_rows": 7,
+            "reference_on_tasks_run": 0.8254,
+            "reference_on_all_tasks": 0.8796,
+            "measured_shift": -0.1587,
+            "shift": -0.0794,
+            "prior_runs": 6
+          },
           "entry": "20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6.1-terra-high",
           "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_claude-opus-5-5-medium_gpt-6.1-terra-high",
           "arm": "ext-pi-opus-medium-terra-high",
@@ -23511,7 +24422,8 @@
             "tasks",
             "dirty",
             "judged",
-            "posthoc"
+            "posthoc",
+            "estimated"
           ]
         },
         {
@@ -23520,6 +24432,23 @@
           "coverage": "6/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "B",
+          "estimate": {
+            "value": 0.8817,
+            "ci95": [
+              0.5472,
+              0.9785
+            ],
+            "place": 5,
+            "tasks_run": 6,
+            "tasks_filled": 45,
+            "runs": 6,
+            "reference_rows": 7,
+            "reference_on_tasks_run": 0.8254,
+            "reference_on_all_tasks": 0.8796,
+            "measured_shift": 0.0079,
+            "shift": 0.004,
+            "prior_runs": 6
+          },
           "entry": "20261207_pi-plan-execute_claude-sonnet-5-5-high_gpt-6-luna-max",
           "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_claude-sonnet-5-5-high_gpt-6-luna-max",
           "arm": "ext-pi-sonnet-luna-max",
@@ -23563,7 +24492,8 @@
             "tasks",
             "dirty",
             "judged",
-            "posthoc"
+            "posthoc",
+            "estimated"
           ]
         },
         {
@@ -23572,6 +24502,23 @@
           "coverage": "6/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "B",
+          "estimate": {
+            "value": 0.8817,
+            "ci95": [
+              0.5453,
+              0.9769
+            ],
+            "place": 5,
+            "tasks_run": 6,
+            "tasks_filled": 45,
+            "runs": 6,
+            "reference_rows": 7,
+            "reference_on_tasks_run": 0.8254,
+            "reference_on_all_tasks": 0.8796,
+            "measured_shift": 0.0079,
+            "shift": 0.004,
+            "prior_runs": 6
+          },
           "entry": "20261207_pi-plan-execute_gpt-6.2-sol-high_claude-sonnet-5-5-high",
           "path": "experiments/swebench-pro-hard51/20261207_pi-plan-execute_gpt-6.2-sol-high_claude-sonnet-5-5-high",
           "arm": "ext-pi-sol-sonnet-high",
@@ -23615,7 +24562,8 @@
             "tasks",
             "dirty",
             "judged",
-            "posthoc"
+            "posthoc",
+            "estimated"
           ]
         },
         {
@@ -23624,6 +24572,23 @@
           "coverage": "5/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "C",
+          "estimate": {
+            "value": 0.923,
+            "ci95": [
+              0.8755,
+              0.9891
+            ],
+            "place": 4,
+            "tasks_run": 5,
+            "tasks_filled": 46,
+            "runs": 5,
+            "reference_rows": 9,
+            "reference_on_tasks_run": 0.8222,
+            "reference_on_all_tasks": 0.8736,
+            "measured_shift": 0.1778,
+            "shift": 0.0808,
+            "prior_runs": 6
+          },
           "entry": "20261206_pi_claude-sonnet-5-5-xhigh",
           "path": "experiments/swebench-pro-hard51/20261206_pi_claude-sonnet-5-5-xhigh",
           "arm": "base-pi-sonnet-xhigh",
@@ -23666,7 +24631,8 @@
             "trials",
             "tasks",
             "dirty",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -23675,6 +24641,23 @@
           "coverage": "5/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "C",
+          "estimate": {
+            "value": 0.923,
+            "ci95": [
+              0.8734,
+              0.9898
+            ],
+            "place": 4,
+            "tasks_run": 5,
+            "tasks_filled": 46,
+            "runs": 5,
+            "reference_rows": 9,
+            "reference_on_tasks_run": 0.8222,
+            "reference_on_all_tasks": 0.8736,
+            "measured_shift": 0.1778,
+            "shift": 0.0808,
+            "prior_runs": 6
+          },
           "entry": "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-xhigh",
           "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-xhigh",
           "arm": "ext-pi-opus-sonnet-xhigh",
@@ -23717,7 +24700,8 @@
             "trials",
             "tasks",
             "dirty",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -23726,6 +24710,23 @@
           "coverage": "5/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "C",
+          "estimate": {
+            "value": 0.8623,
+            "ci95": [
+              0.4793,
+              0.9772
+            ],
+            "place": 6,
+            "tasks_run": 5,
+            "tasks_filled": 46,
+            "runs": 5,
+            "reference_rows": 9,
+            "reference_on_tasks_run": 0.8222,
+            "reference_on_all_tasks": 0.8736,
+            "measured_shift": -0.0222,
+            "shift": -0.0101,
+            "prior_runs": 6
+          },
           "entry": "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-xhigh",
           "path": "experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-xhigh",
           "arm": "ext-pi-opus-medium-sonnet-xhigh",
@@ -23768,7 +24769,8 @@
             "trials",
             "tasks",
             "dirty",
-            "judged"
+            "judged",
+            "estimated"
           ]
         },
         {
@@ -25510,7 +26512,7 @@
         "superseded_version_runs": 0,
         "never_attempted_run_ids": 0
       },
-      "rank_rule": "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.",
+      "rank_rule": "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them.",
       "task_sets": [
         {
           "id": "long",
@@ -25524,6 +26526,7 @@
             "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high"
           ],
           "partial": [],
+          "estimated": [],
           "partial_task_sets": []
         }
       ],
@@ -25917,7 +26920,7 @@
         "superseded_version_runs": 0,
         "never_attempted_run_ids": 0
       },
-      "rank_rule": "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.",
+      "rank_rule": "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them.",
       "task_sets": [
         {
           "id": "session/vague",
@@ -25931,6 +26934,7 @@
             "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high_vague-plan-first"
           ],
           "partial": [],
+          "estimated": [],
           "partial_task_sets": []
         },
         {
@@ -25944,6 +26948,7 @@
             "20261207_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-high_session-direct"
           ],
           "partial": [],
+          "estimated": [],
           "partial_task_sets": []
         }
       ],
@@ -26632,7 +27637,7 @@
         "superseded_version_runs": 0,
         "never_attempted_run_ids": 0
       },
-      "rank_rule": "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.",
+      "rank_rule": "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them.",
       "task_sets": [
         {
           "id": "programbench",
@@ -26646,6 +27651,9 @@
             "20261207_pi-plan-execute_claude-sonnet-5-5-high_claude-opus-5-5-xhigh"
           ],
           "partial": [
+            "20261207_pi_claude-opus-5-5-xhigh_scout-claude-haiku-5-5-max"
+          ],
+          "estimated": [
             "20261207_pi_claude-opus-5-5-xhigh_scout-claude-haiku-5-5-max"
           ],
           "partial_task_sets": [
@@ -26869,6 +27877,23 @@
           "coverage": "2/3",
           "task_set": "programbench",
           "partial_task_set": "A",
+          "estimate": {
+            "value": 0.4479,
+            "ci95": [
+              0,
+              1
+            ],
+            "place": 2,
+            "tasks_run": 2,
+            "tasks_filled": 1,
+            "runs": 2,
+            "reference_rows": 4,
+            "reference_on_tasks_run": 0.125,
+            "reference_on_all_tasks": 0.1667,
+            "measured_shift": 0.375,
+            "shift": 0.0938,
+            "prior_runs": 6
+          },
           "entry": "20261207_pi_claude-opus-5-5-xhigh_scout-claude-haiku-5-5-max",
           "path": "experiments/programbench/20261207_pi_claude-opus-5-5-xhigh_scout-claude-haiku-5-5-max",
           "arm": "scout-pi-haiku-max-opus-xhigh",
@@ -26911,7 +27936,8 @@
             "trials",
             "tasks",
             "dirty",
-            "judged"
+            "judged",
+            "estimated"
           ]
         }
       ],
@@ -27103,7 +28129,7 @@
         "superseded_version_runs": 36,
         "never_attempted_run_ids": 0
       },
-      "rank_rule": "Only configurations that completed every task of the task set are ranked, by the resolved rate averaged over tasks; ties share a rank. Others are listed as partial coverage, not ranked.",
+      "rank_rule": "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them.",
       "task_sets": [
         {
           "id": "fixtures",
@@ -27115,6 +28141,7 @@
             "20261203_pi_claude-opus-5-5-high"
           ],
           "partial": [],
+          "estimated": [],
           "partial_task_sets": []
         }
       ],
