@@ -21,6 +21,7 @@ import { gradeRun } from '../lib/grade.mjs';
 import { EVALS_ROOT, evalsHome, runPaths } from '../lib/paths.mjs';
 import { NotRunnable, piPromptTexts, preparePiAgent, requireSearchTools, runPiSession } from '../lib/pi-cell.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
+import { cutOffReason } from '../lib/rules.mjs';
 import { runVersions } from '../swebench/versions.mjs';
 import { cleanEnv, parseArgs } from '../lib/util.mjs';
 
@@ -114,6 +115,8 @@ const record = await gradeRun({
   timing: { started_at: run.started_at, ended_at: run.ended_at },
 });
 record.runner = runner;
+record.void ??= cutOffReason(runner);
+if (record.void) record.pass = false;
 // A faux run skips the rg/fd check, so it carries no environment label.
 record.variant = piVariant({
   arm,

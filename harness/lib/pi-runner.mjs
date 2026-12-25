@@ -497,7 +497,9 @@ export function runPiRpc({
     });
     child.on('error', (e) => finish('failed', `cannot start ${pi}: ${e.message}`));
     child.on('exit', (code, signal) => {
-      if (!finished) finish('failed', signal ? `pi was killed by ${signal}` : `pi exited early with code ${code}`);
+      if (finished) return;
+      if (signal) out.signal = signal;
+      finish('failed', signal ? `pi was killed by ${signal}` : `pi exited early with code ${code}`);
     });
 
     out.started_at = new Date().toISOString();

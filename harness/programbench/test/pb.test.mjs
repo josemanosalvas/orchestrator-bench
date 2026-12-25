@@ -262,6 +262,7 @@ test('voidReason: evaluation data, the web, the host network or the container en
   assert.equal(voidReason(null), null);
   assert.equal(voidReason(rules(), { ended_on: 'provider-limit' }), 'ended on a provider limit');
   assert.equal(voidReason(rules(), { ended_on: 'provider-error' }), null);
+  assert.equal(voidReason(rules(), { signal: 'SIGTERM' }), 'killed from outside');
 });
 
 test('buildRecord: the score counts only for a run that stayed in the sandbox', () => {
@@ -440,7 +441,7 @@ test('checkWorkspace: what the scout did to the workspace, and whether the lead 
       ok: true,
     });
     assert.equal(scoutFailure(g.check), null);
-    assert.equal(scoutFailure(g.check, 'provider-limit'), 'the scout ended on a provider limit');
+    assert.equal(scoutFailure(g.check, { signal: 'SIGKILL' }), 'the scout was cut off: killed from outside');
     removeAdded(good, g.added);
     assert.deepEqual(readdirSync(good).sort(), ['README.md', SCOUT_NOTES, 'docs', 'executable']);
     assert.equal(checkWorkspace(before, good).check.added, 0);

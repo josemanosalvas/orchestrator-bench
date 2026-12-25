@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 - Harness fixes. No published number changes.
-  - A run whose Pi is killed by a signal leaves a record. Before, the harness stopped without one.
+  - A run whose Pi is killed from outside, for example when memory runs out, leaves a void record. Before, the harness stopped without one.
   - Session and ProgramBench runs cut off by a provider limit are void, as on the SWE suites. A scout cut off by one ends the run before the lead starts.
   - `sbp.mjs reprice` leaves the cost of a repeated run's earlier attempts alone.
   - Reading the reference patches that `sbp.mjs gate` saves voids a run.

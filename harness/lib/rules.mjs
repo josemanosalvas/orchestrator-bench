@@ -107,3 +107,16 @@ export function protocolRules(events) {
   const c = commonRules(events);
   return { ...c, pass: c.planner_edits === 0 };
 }
+
+/** Signals sent to stop a process. A crash of Pi's own (SIGABRT, SIGSEGV) is not among them and stays a failure. */
+const STOP_SIGNALS = ['SIGKILL', 'SIGTERM', 'SIGINT', 'SIGHUP'];
+
+/**
+ * Why a Pi run was cut short through no fault of the agent, from its runner block, or null: the session
+ * ended on a provider rate limit, usage limit or quota, or something killed Pi (the system when memory
+ * ran out, a person, a shutdown). The work is whatever the agent had done by then.
+ */
+export function cutOffReason(runner) {
+  if (runner?.ended_on === 'provider-limit') return 'ended on a provider limit';
+  return STOP_SIGNALS.includes(runner?.signal) ? 'killed from outside' : null;
+}
