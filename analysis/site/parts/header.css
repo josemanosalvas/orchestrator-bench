@@ -24,8 +24,9 @@ main{scroll-margin-top:var(--bar-h)}
 .head h1{font:400 clamp(37px,4vw,49px)/1.04 var(--serif);letter-spacing:-.045em;margin:0 0 6px;text-wrap:balance}
 .lede,.answer{font-size:15px;line-height:1.45;color:var(--ink-2);max-width:65ch;text-wrap:pretty}
 .lede{margin-bottom:6px}
-.verdict{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px}
-.head-toggle{display:inline-flex;align-items:center;gap:4px;min-height:30px;font-size:12px;color:var(--muted)}
+.answer{cursor:help}
+.answer>.icon{margin-left:6px;vertical-align:-2px;color:var(--muted)}
+.head-toggle{display:inline-flex;align-items:center;gap:4px;min-height:30px;margin:-6px 0 -6px 12px;font-size:12px;color:var(--muted)}
 .head-toggle:hover{color:var(--ink)}
 .head-toggle[aria-expanded=true] .icon{transform:rotate(180deg)}
 .verdict:has(.head-toggle[aria-expanded=true]) .short-answer{display:none}
@@ -64,7 +65,6 @@ main{scroll-margin-top:var(--bar-h)}
 @media (max-width:760px){
   .links{display:none}
   .head{padding-block:15px}
-  .head h1{margin:0 0 6px}
   .lede,.answer{font-size:14px}
   .facts{margin-top:11px;row-gap:4px}
   .facts dt,.facts dd{font-size:12px}
@@ -80,7 +80,7 @@ main{scroll-margin-top:var(--bar-h)}
 @media screen and (max-width:640px){
   .head{padding-block:11px 6px}
   .head h1{margin:0 0 5px}
-  .lede,.answer{font-size:13px;text-wrap:pretty}
+  .lede,.answer{font-size:13px}
   .facts{margin-bottom:6px}
 }
 @media (max-width:365px){

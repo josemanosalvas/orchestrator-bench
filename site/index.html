@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orchestrator-Bench</title>
 <link rel="canonical" href="https://josemanosalvas.github.io/orchestrator-bench/">
-<meta name="description" content="Should one model plan and another write the code? Planner → executor pairs against single models on real coding tasks: tasks solved and cost per run.">
+<meta name="description" content="Should one model plan and another write the code? Planner → executor pairs against single models on real coding tasks: tasks solved and cost.">
 <!-- The logo with a heavier ring, which holds at 16 pixels. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3E:root{color:%231A1A1A}@media(prefers-color-scheme:dark){:root{color:%23EDEBE4}}%3C/style%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='currentColor' stroke-width='5.5'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='currentColor'/%3E%3C/svg%3E">
 <script>
@@ -188,8 +188,9 @@ main{scroll-margin-top:var(--bar-h)}
 .head h1{font:400 clamp(37px,4vw,49px)/1.04 var(--serif);letter-spacing:-.045em;margin:0 0 6px;text-wrap:balance}
 .lede,.answer{font-size:15px;line-height:1.45;color:var(--ink-2);max-width:65ch;text-wrap:pretty}
 .lede{margin-bottom:6px}
-.verdict{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px}
-.head-toggle{display:inline-flex;align-items:center;gap:4px;min-height:30px;font-size:12px;color:var(--muted)}
+.answer{cursor:help}
+.answer>.icon{margin-left:6px;vertical-align:-2px;color:var(--muted)}
+.head-toggle{display:inline-flex;align-items:center;gap:4px;min-height:30px;margin:-6px 0 -6px 12px;font-size:12px;color:var(--muted)}
 .head-toggle:hover{color:var(--ink)}
 .head-toggle[aria-expanded=true] .icon{transform:rotate(180deg)}
 .verdict:has(.head-toggle[aria-expanded=true]) .short-answer{display:none}
@@ -228,7 +229,6 @@ main{scroll-margin-top:var(--bar-h)}
 @media (max-width:760px){
   .links{display:none}
   .head{padding-block:15px}
-  .head h1{margin:0 0 6px}
   .lede,.answer{font-size:14px}
   .facts{margin-top:11px;row-gap:4px}
   .facts dt,.facts dd{font-size:12px}
@@ -244,7 +244,7 @@ main{scroll-margin-top:var(--bar-h)}
 @media screen and (max-width:640px){
   .head{padding-block:11px 6px}
   .head h1{margin:0 0 5px}
-  .lede,.answer{font-size:13px;text-wrap:pretty}
+  .lede,.answer{font-size:13px}
   .facts{margin-bottom:6px}
 }
 @media (max-width:365px){
@@ -721,7 +721,7 @@ body:has(.hh[open]){overflow:hidden}
   <section class="head" aria-labelledby="title">
     <div class="intro">
       <h1 id="title">Should one model plan and another write the code?</h1>
-      <p class="lede">We give real coding tasks to planner <span data-arrow></span> executor pairs and to single models, then compare tasks solved and cost per run.</p>
+      <p class="lede">We give real coding tasks to planner <span data-arrow></span> executor pairs and to single models, then compare tasks solved and cost.</p>
       <div class="verdict" data-component="answer"></div>
       <div id="benchmark-facts" data-component="facts"></div>
     </div>
@@ -1929,6 +1929,23 @@ body:has(.hh[open]){overflow:hidden}
             ' ',
             h('span', { class: 'short-answer', text: OB.costSummary(a.cost) }),
             h('span', { id: 'full-answer', text: a.answer.text }),
+            OB.icon('info', 14),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'head-toggle',
+                'aria-expanded': 'false',
+                'aria-controls': 'full-answer benchmark-facts',
+                'aria-label': 'Benchmark details',
+                on: {
+                  click: ({ currentTarget: button }) =>
+                    button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true')),
+                },
+              },
+              'Details',
+              OB.icon('down', 14),
+            ),
           ),
           () => ({
             title: 'Pair minus its better model',
@@ -1940,22 +1957,6 @@ body:has(.hh[open]){overflow:hidden}
             ],
             note: `${f.pct(data.bootstrap.level, 0)} intervals resample tasks with the same pairs and choice of better model.`,
           }),
-        ),
-        h(
-          'button',
-          {
-            type: 'button',
-            class: 'head-toggle',
-            'aria-expanded': 'false',
-            'aria-controls': 'full-answer benchmark-facts',
-            'aria-label': 'Benchmark details',
-            on: {
-              click: ({ currentTarget: button }) =>
-                button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true')),
-            },
-          },
-          'Details',
-          OB.icon('down', 14),
         ),
       );
     },
@@ -4229,8 +4230,8 @@ body:has(.hh[open]){overflow:hidden}
       x,
       y,
       mid,
-      // On a phone these two run into their neighbours.
-      xTicks: OB.quadrantCosts(ratio).filter((v) => width >= 500 || (v !== 0.25 && v !== 4)),
+      // On a phone a wide range leaves no room for these two.
+      xTicks: OB.quadrantCosts(ratio).filter((v) => width >= 500 || ratio < 10 || (v !== 0.25 && v !== 4)),
       yTicks: OB.niceTicks(mid - span, mid + span, 4),
       dots,
       unnamed: due.some((d) => !d.label),
