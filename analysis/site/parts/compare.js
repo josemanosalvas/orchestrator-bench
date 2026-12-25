@@ -242,7 +242,8 @@
       x,
       y,
       mid,
-      xTicks: OB.quadrantCosts(ratio),
+      // On a phone a wide range leaves no room for these two.
+      xTicks: OB.quadrantCosts(ratio).filter((v) => width >= 500 || ratio < 10 || (v !== 0.25 && v !== 4)),
       yTicks: OB.niceTicks(mid - span, mid + span, 4),
       dots,
       unnamed: due.some((d) => !d.label),
