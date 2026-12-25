@@ -24,10 +24,10 @@ Judges score patches from resolved runs without seeing model names or which agen
 
 ## How blinding worked
 
-1. The builder collected the task, each unmodified `model.patch` and, for HARD-51 only, the reference fix. It rejected sets containing arm names, run ID prefixes or home and cache paths. The `settings/` builder reports such a set and leaves the decision to us: it reported one, for a path in the task's own text, and we kept it.
+1. The builder collected the task, each unmodified `model.patch` and, for HARD-51 only, the reference fix. It rejected patches containing arm names, run ID prefixes or home and cache paths. A task's own text may contain a path, since it is the same for every candidate. The `settings/` builder reports such a set and leaves the decision to us: it reported one, for a path in the task text, and we kept it.
 2. It assigned letters with `random.Random("<panel seed>/<task>")` and kept the mapping in `key/`. When a second order existed, every patch changed position. We checked label balance across arms.
-3. Each judge received the rubric and set inline in a fresh T3 thread. Judges ranked candidates without ties, scored each criterion and overall quality from 0 to 10, and gave one sentence per candidate. In `settings/` they ranked and gave the sentence, with no scores.
-4. `collect.py` checked T3's database for tool calls. Tool use or an unparseable answer triggered a retry, up to three attempts. Only replies that passed both checks qualified.
+3. Each judge received the rubric and set inline in a fresh T3 thread. For 17 HARD-51 judgements the set was a file that the judge read with tools. Judges ranked candidates without ties, scored each criterion and overall quality from 0 to 10, and gave one sentence per candidate. In `settings/` they ranked and gave the sentence, with no scores.
+4. `collect.py` checked T3's database for tool calls. Any other tool use or an unparseable answer triggered a retry, up to three attempts. Only replies that passed both checks qualified.
 
 ## What is published and what is not
 
@@ -51,8 +51,10 @@ Use a clean working directory for `key/`, `sets/` and `stage/`. Configure paths 
 | `TASKS_TSV` | The long-task list. Defaults to `<EVALS_HOME>/sbp-long/tasks.tsv`. |
 | `COUNCIL_HARD51_DIR` | Used by `noref/compare.py`: the work directory of the `hard51/` panel. |
 
-1. Build sets with `build_sets.py`. Long rounds use `long/build.py` and `long/build_session_sets.py`.
-2. From the work directory, run `python3 <judging>/run_full.py <panel>` with `hard51`, `noref`, `reb` or `screen`. Here `<judging>` is the absolute path to this directory. For the other panels use `python3 <judging>/settings/run.py` or `python3 <judging>/long/run.py <round>`. All skip finished judgements.
+1. Create `key/` and `sets/`, then build the sets with `build_sets.py`. Long rounds use `long/build.py` and `long/build_session_sets.py`. Two panels need more:
+   - `hard51/` reads `key/selection.json`, a map from task to repeat. No script writes it: [the rule](../../records/SELECTION.md) is published. After `build_sets.py`, run `hard51/stage.py full s01 s02 …` with every set to write `key/full.json`.
+   - `noref/` has no builder. Copy the `hard51/` work directory before it is judged, remove the `<reference_fix>` block from each set, and keep only the order 1 entries of opus and sol in `key/full.json`.
+2. From the work directory, run `python3 <judging>/run_full.py <panel>` with `hard51`, `noref`, `reb` or `screen`. Here `<judging>` is the absolute path to this directory. For the other panels use `python3 <judging>/settings/run.py` or `python3 <judging>/long/run.py <round>`. All skip finished judgements. Only one process at a time can judge a panel or round.
 3. Use `noref/compare.py` for the no-reference comparison and `report.py` elsewhere. See [aggregation rules](../README.md#judge-preference). The published `settings/` judgements need no private file: see the [study command](../README.md#planner-prompt-study).
 
 `collect.py`, `verdict.py` and `inline.py` in this directory are shared by `hard51/`, `noref/`, `reb/` and `screen/`, and `arm_report.py` by the reports of `reb/` and `screen/`. `hard51/stage.py <round> <sets>` writes one file per set, order and judge under `stage/` and lists them in `key/<round>.json`. `collect.py <round>` and `verdict.py <round>` read the entries of that list that have a `childThreadId`, the judge's T3 thread. No script here sets it.

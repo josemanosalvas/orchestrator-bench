@@ -46,7 +46,7 @@ def check(v):
         p = json.loads(pj) if pj else {}
         if status != 'completed':
             running = True
-        if typ in ('user_message', 'reasoning', 'checkpoint'):
+        if typ in ('user_message', 'reasoning', 'checkpoint', 'system_notice'):
             continue
         if typ == 'assistant_message':
             reply = p.get('text') or reply

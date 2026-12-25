@@ -154,12 +154,15 @@ for p in ('file', 'inline'):
         {
             j: round(
                 st.mean(
-                    v['overall'] for r in rows if r['judge'] == j and r['protocol'] == p for v in r['by_arm'].values()
+                    v['overall']
+                    for r in rows
+                    if r['judge'] == j and r['protocol'].startswith(p)
+                    for v in r['by_arm'].values()
                 ),
                 2,
             )
             for j in J
-            if any(r['judge'] == j and r['protocol'] == p for r in rows)
+            if any(r['judge'] == j and r['protocol'].startswith(p) for r in rows)
         },
     )
 if '-sets' in sys.argv:
