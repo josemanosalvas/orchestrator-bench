@@ -48,7 +48,7 @@ function suite(part, base, { valid, wrong }) {
 }
 
 test('the shared grader files are the same in all six long tasks and use the requirement check', () => {
-  for (const file of ['verify.sh', 'basecode.py']) {
+  for (const file of ['verify.sh', 'basecode.py', 'summarize.py']) {
     const texts = readdirSync(LONG)
       .filter((d) => d.startsWith('instance_'))
       .map((d) => spawnSync('cat', [join(LONG, d, 'tests', file)], { encoding: 'utf8' }).stdout);
@@ -59,6 +59,7 @@ test('the shared grader files are the same in all six long tasks and use the req
 });
 
 const SCRIPT = 'src/upgrades/1.0.0/user_best_posts.js';
+const REMOVES = 'src/upgrades/1.0.0/chat_room_hashes.js';
 const script = (method, name = 'Copy scores') => `'use strict';
 const winston = require('winston');
 const db = require('../../database');
@@ -85,10 +86,29 @@ suite(
       });
     }, { progress: progress }, callback);
   }`),
+    [REMOVES]: script(`method: function (callback) {
+    db.sortedSetRemove('uid:1:votes', 'a', err => (err ? callback(err) : db.sortedSetRemove('uid:1:votes', 'b', callback)));
+  }`),
     'src/other.js': 'module.exports = 1;\n',
   },
   {
     valid: {
+      'one call for several values': {
+        ...converted(`await batch.processSortedSet('posts:pid', async (ids) => {
+      const posts = await db.getObjectsFields(ids.map(id => 'post:' + id), ['votes', 'uid']);
+      const byUser = {};
+      ids.forEach((id, i) => {
+        progress.incr();
+        if (!parseInt(posts[i].votes, 10)) return;
+        winston.verbose('post ' + id);
+        (byUser[posts[i].uid] ||= []).push([posts[i].votes, id]);
+      });
+      for (const [uid, rows] of Object.entries(byUser)) {
+        await db.sortedSetAdd('uid:' + uid + ':votes', rows.map(r => r[0]), rows.map(r => r[1]));
+      }
+    }, { progress });`),
+        [REMOVES]: script("method: async function () { await db.sortedSetRemove('uid:1:votes', ['a', 'b']); }"),
+      },
       'a sequential conversion': converted(`await batch.processSortedSet('posts:pid', async (ids) => {
       for (const id of ids) {
         progress.incr();
@@ -146,6 +166,7 @@ suite(
               /never ends/,
             ],
           ],
+          ['an added file', [{ 'src/upgrades/helper.js': 'module.exports = 2;\n' }, /helper\.js: changed/]],
           ['a changed file outside the list', [{ 'src/other.js': 'module.exports = 2;\n' }, /src\/other\.js: changed/]],
         ]),
     ),
@@ -272,6 +293,7 @@ suite(
   {
     valid: {
       'a direct alias': media('export const mediaFromMxc = mxcToMedia;'),
+      'a direct alias with a comment behind it': media('export const mediaFromMxc = mxcToMedia; // the old name'),
       'a function that passes both arguments on': media(
         'export function mediaFromMxc(mxc: string, client?: C): Media {\n    return mxcToMedia(mxc, client);\n}',
       ),
@@ -307,7 +329,12 @@ suite(
     'subcmds/report.go': 'package subcmds\nfunc run(ctx context.Context) { detector.Detect() }\n',
   },
   {
-    valid: { 'waits and requests that end with the context': lookup() },
+    valid: {
+      'waits and requests that end with the context': lookup(),
+      'a struct with a function that takes a context': lookup({
+        holder: 'type job struct {\n\trun func(ctx context.Context) error\n}\n',
+      }),
+    },
     wrong: {
       'a wait that ignores the context': [lookup({ wait: '' }), /waitAll waits for responses/],
       'a request that ignores the context': [lookup({ send: '_ = ctx' }), /send sends or waits and ignores/],
@@ -323,6 +350,21 @@ suite(
         },
         /makes a new context/,
       ],
+      'a new caller that makes a new context': [
+        { ...lookup(), 'subcmds/new.go': 'package subcmds\nfunc run() { detector.Detect(context.Background()) }\n' },
+        /subcmds\/new\.go: makes a new context/,
+      ],
     },
   },
 );
+
+test('vuls: completeness counts an interface method without a context, not a call', () => {
+  inTempDir((root) => {
+    put(root, {
+      'detector/a.go':
+        'package detector\n\ntype client interface {\n\thttpGet(url string)\n}\n\nfunc work(ctx context.Context) {\n\thttpGetCTI(ctx, url)\n}\n',
+    });
+    const r = spawnSync('python3', [join(taskDir('vuls'), 'tests', 'completeness.py'), root], { encoding: 'utf8' });
+    assert.deepEqual(JSON.parse(r.stdout).remaining_sites, ['detector/a.go: interface method httpGet']);
+  });
+});

@@ -117,7 +117,7 @@ def metrics(T, names, routes, callcost=None):
 
 def boot(T, routes, callcost):
     names = list(T)
-    samples = {'lift': [], 'ceil': []}
+    samples = {'lift': [], 'ceil': [], 'saving': []}
     for _ in range(B):
         bs = random.choices(names, k=len(names))
         m = metrics(T, bs, routes, callcost)
@@ -153,8 +153,9 @@ def row(name, m, ci=None, extra=''):
     c = f"{m['ceil'] * 100:+.0f}%" + (f" [{ci['ceil'][0] * 100:+.0f}, {ci['ceil'][1] * 100:+.0f}]" if ci else '')
     l = f"{m['lift']:+.1f}" + (f" [{ci['lift'][0]:+.1f}, {ci['lift'][1]:+.1f}]" if ci else '')
     j = f"{m['judged']:.2f}" if 'judged' in m else '-'
+    s = f"{m['saving'] * 100:+.0f}%" + (f" [{ci['saving'][0] * 100:+.0f}, {ci['saving'][1] * 100:+.0f}]" if ci else '')
     print(
-        f"{name:34} | {m['share'] * 100:3.0f}% | {m['resolved']:5.1f} | ${m['cost']:.3f} | {m['saving'] * 100:+4.0f}% | "
+        f"{name:34} | {m['share'] * 100:3.0f}% | {m['resolved']:5.1f} | ${m['cost']:.3f} | {s:16} | "
         f"{m['caught']:.1f} | {m['both_s']:.1f} | {l:18} | {c:18} | {j} {extra}"
     )
 
@@ -175,7 +176,7 @@ def main():
     need = {t: T[t]['O'] > T[t]['S'] for t in names}  # Opus does better than Sonnet
     sres = {t: T[t]['S'] == 1 for t in names}  # Sonnet (always) resolves
     print(
-        '\npolicy | Opus share | resolved | cost/task | vs Opus | Opus-better tasks sent to Opus (of '
+        '\npolicy | Opus share | resolved | cost/task | saving vs Opus [95%] | Opus-better tasks sent to Opus (of '
         f"{sum(need.values())}) | both-pass sent to Sonnet (of {sum(T[t]['O'] == 1 and T[t]['S'] == 1 for t in names)}) | "
         'resolved over random at same share [95%] | share of perfect selector\'s saving at equal resolved [95%] | judged'
     )
@@ -254,7 +255,9 @@ def main():
     scores.update({f'{sel} gap': summary[sel]['gap'] for sel in summary})
     scores['text length (shorter = easier)'] = {t: -T[t]['length'] for t in names}
     if len(summary) >= 3:
-        scores['mean of three selectors p_cheap'] = {t: st.mean(summary[s]['pc'][t] for s in summary) for t in names}
+        scores[f'mean of {len(summary)} selectors p_cheap'] = {
+            t: st.mean(summary[s]['pc'][t] for s in summary) for t in names
+        }
     for k, sc in scores.items():
         if k.endswith('gap'):
             a = auc_ci(sc, need, names)
