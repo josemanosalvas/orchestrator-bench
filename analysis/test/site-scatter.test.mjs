@@ -261,11 +261,18 @@ test('a line does not pass under a third mark', () => {
 });
 
 test('the centre of a mark picks its own row, and pointer areas do not overlap', () => {
-  const inside = ([x, y], shape) =>
-    shape.reduce((odd, [x1, y1], i) => {
-      const [x2, y2] = shape[(i + 1) % shape.length];
-      return y1 > y !== y2 > y && x < x1 + ((y - y1) / (y2 - y1)) * (x2 - x1) ? !odd : odd;
-    }, false);
+  // Called for every mark at every grid point, so it is a plain loop over indices.
+  const inside = (point, shape) => {
+    const x = point[0],
+      y = point[1];
+    let odd = false;
+    for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
+      const a = shape[j],
+        b = shape[i];
+      if (a[1] > y !== b[1] > y && x < a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0])) odd = !odd;
+    }
+    return odd;
+  };
   for (const { name, lay } of layouts)
     for (let x = lay.plot.left; x < lay.plot.right; x += 7)
       for (let y = lay.plot.top; y < lay.plot.bottom; y += 7) {

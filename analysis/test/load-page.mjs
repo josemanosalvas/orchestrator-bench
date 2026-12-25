@@ -8,7 +8,9 @@ import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { SITE_SOURCES, siteData } from '../lib/site.mjs';
 
 export function loadPage() {
-  const context = vm.createContext({ URLSearchParams });
+  // An ordinary global object: every global lookup of a contextified one goes through a slow interceptor.
+  const context = vm.createContext(vm.constants.DONT_CONTEXTIFY);
+  context.URLSearchParams = URLSearchParams;
   for (const file of SITE_SOURCES.js)
     vm.runInContext(readFileSync(join(BENCH_ROOT, file), 'utf8'), context, { filename: file });
   return { OB: context.OB, data: JSON.parse(JSON.stringify(siteData())) };

@@ -27,13 +27,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCRIPT = join(ROOT, 'harness', 'scripts', 'publish-records.mjs');
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 const first = (rel, pred = () => true) => {
-  const r = readFileSync(join(ROOT, rel), 'utf8')
-    .split('\n')
-    .filter(Boolean)
-    .map((l) => JSON.parse(l))
-    .find(pred);
-  delete r.provenance;
-  return r;
+  for (const line of readFileSync(join(ROOT, rel), 'utf8').split('\n').filter(Boolean)) {
+    const r = JSON.parse(line);
+    if (!pred(r)) continue;
+    delete r.provenance;
+    return r;
+  }
 };
 const NO_NAMES = { explicit: [], machine: [] };
 
