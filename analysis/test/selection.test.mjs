@@ -12,9 +12,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import {
+  CHANGING24_FILE,
   HARD51_MIX,
   COMPARED_PROGRAMS,
   PLANNED_RUNS,
+  RANKED_ENTRY,
   REBENCH_HARD17,
   REBENCH_VARYING14,
   chooseRow,
@@ -22,13 +24,16 @@ import {
   fixedAtOf,
   isEmptyPatch,
   isInfrastructureFailure,
+  chooseRows,
   isPlanned,
   isResolved,
   isTimeout,
   planOf,
+  plannedTrials,
   posthocSubset,
   programOf,
   ownedBySubset,
+  readRows,
   selectSuite,
   suiteById,
   taskOf,
@@ -650,6 +655,37 @@ test('a later run on a task of both subsets counts in both and is set aside once
   );
   assert.deepEqual(ids(select('swe-rebench-hard17').counted), ids([row(both, late, 2), row(onlyHard, late, 2)]));
   assert.deepEqual(ids(select('swe-rebench-varying14').counted), ids([row(both, late, 2), row(onlyVarying, late, 2)]));
+});
+
+test('the 24 changing tasks are those whose outcome differed between the valid Pi runs made before the list was fixed', () => {
+  const file = JSON.parse(readFileSync(join(BENCH_ROOT, CHANGING24_FILE), 'utf8'));
+  const running = ['swe-rebench-opus56-haiku55', 'swe-rebench-fable-luna'];
+  const runs = chooseRows(readRows('records/swe-rebench/results.jsonl')).chosen.filter(
+    (r) =>
+      r.void == null &&
+      programOf(r) === 'pi' &&
+      Date.parse(r.started_at) < Date.parse(file.fixed_at) &&
+      !running.includes(planOf(r.arm)?.id),
+  );
+  const solved = (t) => runs.filter((r) => r.task === t && r.resolved).length;
+  const all = (t) => runs.filter((r) => r.task === t).length;
+  const tasks = JSON.parse(readFileSync(join(BENCH_ROOT, 'tasks/sets/swe-rebench.json'), 'utf8')).tasks;
+  assert.deepEqual(
+    tasks.filter((t) => solved(t) > 0 && solved(t) < all(t)),
+    file.tasks,
+  );
+  assert.deepEqual(
+    [runs.length, file.tasks.length, tasks.filter((t) => solved(t) === all(t)).length, Math.min(...tasks.map(all))],
+    [2857, 24, 14, 52],
+  );
+  assert.match(file.selection, /2857 runs/);
+});
+
+test('a ranked entry counts three trials on the 24 changing tasks and one on the others', () => {
+  const plan = { ...RANKED_ENTRY, arms: ['x'] };
+  const { tasks } = JSON.parse(readFileSync(join(BENCH_ROOT, CHANGING24_FILE), 'utf8'));
+  assert.deepEqual([plannedTrials(plan, tasks[0]), plannedTrials(plan, 'instance_keras-team__keras-22642')], [3, 1]);
+  assert.equal(plannedTrials(PLANNED_RUNS[0], 'instance_keras-team__keras-22642'), 5);
 });
 
 test('planned trials use a strict cutoff even with fractional seconds', () => {

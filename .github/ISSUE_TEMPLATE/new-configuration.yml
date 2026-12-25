@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Before running any tasks, read the [submission guide](https://github.com/josemanosalvas/orchestrator-bench/blob/main/docs/guides/configurations.md). Use this issue to agree on trial counts and how to share results with the maintainer.
+        Before running any tasks, read the [submission guide](https://github.com/josemanosalvas/orchestrator-bench/blob/main/docs/guides/configurations.md). Use this issue to agree on the runs and how to share results with the maintainer.
   - type: input
     id: scaffold
     attributes:
@@ -48,8 +48,8 @@ body:
   - type: input
     id: trials
     attributes:
-      label: Trials per task
-      description: Aim for five trials on every task.
+      label: Stage and trials per task
+      description: On SWE-rebench, the screen (68 runs) or, after it, the ranked entry (92 new runs). Elsewhere, the trials per task.
     validations:
       required: true
   - type: input

@@ -14,6 +14,7 @@
     "check:leaderboard": "node analysis/scripts/build-leaderboard.mjs --check",
     "build:site": "node analysis/scripts/build-site.mjs --write",
     "check:site": "node analysis/scripts/build-site.mjs --check",
-    "compare": "node analysis/scripts/compare-settings.mjs"
+    "compare": "node analysis/scripts/compare-settings.mjs",
+    "screen": "node analysis/scripts/screen.mjs"
   }
 }

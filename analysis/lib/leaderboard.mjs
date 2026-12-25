@@ -584,6 +584,7 @@ function plannedRunsOf(s) {
     fixed_at: p.fixedAt,
     ...(p.armsFixedAt ? { arms_fixed_at: p.armsFixedAt } : {}),
     trials_per_task: p.trials,
+    ...(p.repeats ? { repeats: { tasks_file: p.repeats.tasksFile, other_trials: p.repeats.otherTrials } } : {}),
     arms: p.arms,
     ...(p.baselines ? { baselines: p.baselines } : {}),
     counted_runs: s.sel.planned.filter((r) => p.arms.includes(configKeyOf(r))).length,
@@ -592,7 +593,7 @@ function plannedRunsOf(s) {
 function plannedText(s) {
   const runs = plannedRunsOf(s);
   if (!runs.length) return '';
-  return ` For plans published in advance, every scheduled trial counts across all ${s.info.tasks_in_suite} tasks (${runs.map((p) => `${p.arms.map((a) => `\`${a}\``).join(', ')}: ${p.trials_per_task} trials, planned in ${p.plan}`).join('; ')}).`;
+  return ` For plans published in advance, every scheduled trial counts across all ${s.info.tasks_in_suite} tasks (${runs.map((p) => `${p.arms.map((a) => `\`${a}\``).join(', ')}: ${p.trials_per_task} trials${p.repeats ? ` on the tasks of ${p.repeats.tasks_file} and ${p.repeats.other_trials} on the others` : ''}, planned in ${p.plan}`).join('; ')}).`;
 }
 
 function leaderboardMd(model) {
