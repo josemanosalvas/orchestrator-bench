@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { runPiRpc } from '../../lib/pi-runner.mjs';
 import { runPiTurns, turnTelemetry } from '../../lib/pi-turns.mjs';
 import {
   GO_AHEAD,
@@ -254,12 +255,14 @@ const out = (r) => process.stdout.write(JSON.stringify(r) + '\\n');
 let n = 0;
 createInterface({ input: process.stdin }).on('line', (line) => {
   const r = JSON.parse(line);
+  if (r.type === 'get_last_assistant_text' && process.env.FAKE_PI_DIES_ON_TEXT) return process.kill(process.pid, 'SIGKILL');
   if (r.type === 'get_last_assistant_text') return out({ type: 'response', id: r.id, success: true, data: { text: 'answer ' + n } });
   if (r.type === 'get_state') return out({ type: 'response', id: r.id, success: true, data: { sessionFile: null } });
   if (r.type !== 'prompt') return;
   out({ type: 'response', id: r.id, success: true, data: {} });
   if (r.message.startsWith('/')) return;
   if (r.message.includes('hang')) return;
+  if (r.message.includes('killed')) return process.kill(process.pid, 'SIGKILL');
   n += 1;
   appendFileSync(telemetry, JSON.stringify({ type: 'assistant_message', n }) + '\\n');
   out({ type: 'tool_execution_start' });
@@ -361,6 +364,50 @@ test('runPiTurns: a turn that never finishes times out and ends the session with
   }
 });
 
+test('a Pi killed by a signal ends the run as failed, with the turns so far', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'turns-'));
+  try {
+    const messages = [
+      { id: 'a', message: 'first' },
+      { id: 'b', message: 'killed' },
+    ];
+    const next = (turns) => messages[turns.length] ?? null;
+    const opts = { ...fakePi(root), cwd: root, env: process.env };
+    const run = await runPiTurns({ ...opts, next });
+    assert.deepEqual([run.exit, run.error], ['failed', 'pi was killed by SIGKILL']);
+    assert.deepEqual(
+      run.turns.map((t) => [t.id, t.exit]),
+      [
+        ['a', 'done'],
+        ['b', 'failed'],
+      ],
+    );
+    const one = await runPiRpc({ ...opts, message: 'killed' });
+    assert.deepEqual([one.exit, one.error], ['failed', 'pi was killed by SIGKILL']);
+
+    const late = await runPiTurns({ ...opts, env: { ...process.env, FAKE_PI_DIES_ON_TEXT: '1' }, next });
+    assert.deepEqual(
+      late.turns.map((t) => [t.id, t.exit]),
+      [['a', 'done']],
+      'a finished turn is kept when Pi dies before giving its text',
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a message Pi never reads ends the run as failed', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'turns-'));
+  try {
+    const opts = { pi: '/bin/false', args: [], cwd: root, env: process.env, telemetryPath: join(root, 't.jsonl') };
+    const message = 'x'.repeat(1 << 20);
+    assert.equal((await runPiRpc({ ...opts, message })).exit, 'failed');
+    assert.equal((await runPiTurns({ ...opts, next: () => ({ id: 'a', message }) })).exit, 'failed');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('buildSessionRecord: per-turn grades, resolved only for a full script with reward 1, void when the benchmark files were read', () => {
   const manifest = { runId: 'r1', arm: 'base-pi', baseTree: 'b', baseDirty: false };
   const task = { id: 'instance_x__y-1', repo: 'x' };
@@ -432,5 +479,16 @@ test('buildSessionRecord: per-turn grades, resolved only for a full script with 
     turns,
     events,
   });
-  if (voided.void) assert.equal(voided.resolved, false);
+  assert.deepEqual([voided.void, voided.resolved], ['read evaluation internals', false]);
+  const cut = buildSessionRecord({
+    manifest,
+    task,
+    session: long,
+    armDef: { id: 'base-pi' },
+    mode: 'direct',
+    run,
+    turns,
+    runner: { harness: 'pi', exit: 'done', ended_on: 'provider-limit' },
+  });
+  assert.deepEqual([cut.void, cut.resolved], ['ended on a provider limit', false]);
 });

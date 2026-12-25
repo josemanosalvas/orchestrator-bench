@@ -71,5 +71,5 @@ body:
           required: true
         - label: I will report each cost and the price table for each run.
           required: true
-        - label: I will check published records with `node harness/scripts/check-leaks.mjs --records`.
+        - label: I will prepare any results file I share with `node harness/scripts/scrub-results.mjs`.
           required: true

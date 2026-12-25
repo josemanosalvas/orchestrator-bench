@@ -482,6 +482,36 @@ test('record schema: runner.ended_on and the provider-limit void reason validate
   assert.match(validateRecord({ ...sample, runner: { ...sample.runner, ended_on: 'gave up' } }).join('\n'), /ended_on/);
 });
 
+test("reprice: only the last attempt's rows take the usage saved in the results directory", () => {
+  const home = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    const env = { ...process.env, PLAN_EXECUTE_EVALS_HOME: home };
+    const row = (started_at, cost_usd_est) => ({
+      run_id: 'sbp-a-base-pi-r1',
+      started_at,
+      replay: { tests: {} },
+      usage: { cost_usd_est },
+    });
+    const [first, second] = ['2026-01-01T00:00:00Z', '2026-01-01T02:00:00Z'];
+    const out = join(home, 'sbp-results.jsonl');
+    // Two attempts under one id, the second graded twice.
+    writeFileSync(out, jsonl([row(first, 9), row(second, 1), row(second, 1)]));
+    mkdirSync(join(home, 'results', 'sbp-a-base-pi-r1'), { recursive: true });
+    writeFileSync(join(home, 'results', 'sbp-a-base-pi-r1', 'usage.jsonl'), '');
+    const sbp = fileURLToPath(new URL('../sbp.mjs', import.meta.url));
+    const r = spawnSync(process.execPath, [sbp, 'reprice'], { env, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    const costs = readFileSync(out, 'utf8')
+      .trim()
+      .split('\n')
+      .map((l) => JSON.parse(l).usage.cost_usd_est);
+    assert.deepEqual(costs, [9, 0, 0]);
+    assert.match(r.stderr, /an earlier attempt/);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
 test('rerule: a saved session that ended on a provider limit makes its run void, once', () => {
   const home = mkdtempSync(join(tmpdir(), 'sbp-'));
   try {
@@ -959,7 +989,7 @@ test('rerule: repeated --run-id handles every run named', () => {
 
 // A stand-in for `pi --mode rpc` that finishes every task at once. Nothing is edited, unless
 // FAKE_PI_UNREADABLE names a file it leaves in the project that only root could read.
-// With FAKE_PI_HANG it never finishes.
+// With FAKE_PI_HANG it never finishes; with FAKE_PI_KILLED a signal ends it during the task.
 const FAKE_PI = `#!/usr/bin/env node
 import { appendFileSync, chmodSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
@@ -975,6 +1005,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   if (r.type !== 'prompt') return;
   out({ type: 'response', id: r.id, success: true, data: {} });
   if (r.message === '/plan-execute on') return;
+  if (process.env.FAKE_PI_KILLED) return process.kill(process.pid, 'SIGKILL');
   if (!process.env.FAKE_PI_HANG) setTimeout(() => { appendFileSync(telemetry, JSON.stringify({ type: 'workflow_done', reason: 'completed' }) + '\\n'); out({ type: 'agent_settled' }); }, 20);
 });
 `;
@@ -1074,6 +1105,23 @@ test('run-pi: a grading container that never starts records nothing, keeps the w
     const manifest = JSON.parse(readFileSync(join(cell.home, 'manifests', 'sbp-t-r1.json'), 'utf8'));
     assert.ok(existsSync(join(manifest.runDir, 'a.txt')), 'the run directory is kept');
     assert.ok(existsSync(join(cell.home, 'results', 'sbp-t-r1', 'model.patch')), 'the patch is saved');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('run-pi: a Pi killed by a signal still leaves a record', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sbp-'));
+  try {
+    const cell = runPiCell(root, { image: 'img-ok' });
+    const r = cell.run(undefined, { FAKE_PI_KILLED: '1' });
+    assert.equal(r.status, 2, r.stderr);
+    const record = JSON.parse(readFileSync(cell.out, 'utf8'));
+    assert.deepEqual([record.runner.exit, record.runner.error], ['failed', 'pi was killed by SIGKILL']);
+    assert.deepEqual(
+      validateRecord(record).filter((p) => p.includes('workflow_done_reason')),
+      [],
+    );
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

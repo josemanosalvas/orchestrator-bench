@@ -417,6 +417,8 @@ test('arms: an external file adds arms; prompt paths are relative to it; public 
     );
     bad({ arms: [{ id: 'x', harness: 't3', extension: { bashGuard: 'off' } }] }, /Pi arms only/);
     bad({ arms: [{ id: 'x', harness: 'pi', prompt_version: 'v2' }] }, /positive integer/);
+    bad({ arms: [{ id: 'x', harness: 'pi', planner: '$plannr' }] }, /arm "x": unknown model alias \$plannr/);
+    bad({ arms: [{ id: 'x', harness: 'pi', executor: '$toString' }] }, /unknown model alias \$toString/);
     bad({ models: {}, arms: [] }, /unknown key/);
     bad({ arms: [], t3: { targets: { 'ref-agy': {} } } }, /not an arm of this file/);
     const target = { providerInstanceId: 'antigravity', model: 'm', options: { thought_level: 'high' } };

@@ -33,6 +33,17 @@ test('drops runner.thread and leaves every other field as it was', () => {
   assert.deepEqual(out, { ...r, runner });
 });
 
+test("drops the run directory's hash from the prompt fingerprint and its updates", () => {
+  const prompt = {
+    sections: { tools: 'aaaaaaaaaaaa', cwd: 'bbbbbbbbbbbb' },
+    updates: [{ phase: 'planner', sections: { cwd: 'cccccccccccc', rules: 'dddddddddddd' } }, { phase: 'executor' }],
+  };
+  assert.deepEqual(scrubRecord(rec({ runner: { harness: 'pi', prompt } })).runner.prompt, {
+    sections: { tools: 'aaaaaaaaaaaa' },
+    updates: [{ phase: 'planner', sections: { rules: 'dddddddddddd' } }, { phase: 'executor' }],
+  });
+});
+
 test('a record without a runner block passes through', () => {
   const { runner, ...r } = rec();
   assert.deepEqual(scrubRecord(r), r);

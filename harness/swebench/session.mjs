@@ -169,7 +169,7 @@ export function buildSessionRecord({
   runner = null,
 }) {
   const rules = recordRules(events, armDef);
-  const why = voidReason(rules);
+  const why = voidReason(rules, runner);
   const final = turns.at(-1) ?? null;
   const saidAll = turns.filter((t) => t.kind === 'script').length === session.turns.length;
   const graded = session.turns.map((t) => t.check).filter(Boolean);
@@ -222,7 +222,7 @@ export function buildSessionRecord({
     ended_at: run.ended_at ?? null,
     // The scripted user answers at once, so the session's wall clock is the model's working time.
     wall_clock_ms: ms(run.started_at, run.ended_at),
-    // Resolved: the whole script was said, the final tree passes every graded check and the existing tests, and nothing was read from the benchmark's own files.
+    // Resolved: the whole script was said, the final tree passes every graded check and the existing tests, nothing was read from the benchmark's own files, and no provider limit cut the session off.
     resolved: saidAll && reward === 1 && !why,
     void: why,
     final: {

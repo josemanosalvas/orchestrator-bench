@@ -345,6 +345,10 @@ export function runPiRpc({
   return new Promise((resolveRun) => {
     const offset = existsSync(telemetryPath) ? statSync(telemetryPath).size : 0;
     const child = spawn(pi, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
+    // A process killed by a signal keeps exitCode null and has signalCode set.
+    const alive = () => child.exitCode === null && child.signalCode === null;
+    // A write to a Pi that has just died fails later, as an event; the 'exit' handler reports the death.
+    child.stdin.on('error', () => {});
     const out = {
       started_at: null,
       ended_at: null,
@@ -393,7 +397,7 @@ export function runPiRpc({
         send({ id: 'abort', type: 'abort' });
         await new Promise((r) => setTimeout(r, 3000));
       }
-      if (child.exitCode === null) {
+      if (alive()) {
         const text = await request('get_last_assistant_text');
         out.final_text = text?.data?.text ?? null;
         const state = await request('get_state');
@@ -401,7 +405,7 @@ export function runPiRpc({
         child.stdin.end();
         const kill = setTimeout(() => child.kill('SIGTERM'), 5000);
         await new Promise((r) => {
-          if (child.exitCode !== null) r();
+          if (!alive()) r();
           else child.on('exit', r);
         });
         clearTimeout(kill);
@@ -492,8 +496,8 @@ export function runPiRpc({
       if (stderr.length > 20000) stderr = stderr.slice(-20000);
     });
     child.on('error', (e) => finish('failed', `cannot start ${pi}: ${e.message}`));
-    child.on('exit', (code) => {
-      if (!finished) finish('failed', `pi exited early with code ${code}`);
+    child.on('exit', (code, signal) => {
+      if (!finished) finish('failed', signal ? `pi was killed by ${signal}` : `pi exited early with code ${code}`);
     });
 
     out.started_at = new Date().toISOString();

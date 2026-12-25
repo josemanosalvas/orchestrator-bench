@@ -59,7 +59,7 @@ export function buildRecord({
 }) {
   const started = timing.started_at ? Date.parse(timing.started_at) : null;
   const ended = timing.ended_at ? Date.parse(timing.ended_at) : null;
-  const why = voidReason(rules);
+  const why = voidReason(rules, runner);
   const s = grade.score;
   return {
     schema: PB_RESULT_SCHEMA,

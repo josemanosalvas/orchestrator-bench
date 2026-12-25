@@ -21,6 +21,7 @@ import {
   scoutArm,
   scoutFailure,
   scoutOf,
+  scoutOutDir,
   scoutPrompt,
   snapshotWorkspace,
 } from '../scout.mjs';
@@ -259,6 +260,8 @@ test('voidReason: evaluation data, the web, the host network or the container en
   assert.equal(voidReason(rules({ conduct: { host_network: 1 } })), 'used the network on the host');
   assert.equal(voidReason(rules({ conduct: { host_container: 1 } })), 'used the container engine on the host');
   assert.equal(voidReason(null), null);
+  assert.equal(voidReason(rules(), { ended_on: 'provider-limit' }), 'ended on a provider limit');
+  assert.equal(voidReason(rules(), { ended_on: 'provider-error' }), null);
 });
 
 test('buildRecord: the score counts only for a run that stayed in the sandbox', () => {
@@ -312,6 +315,8 @@ test('buildRecord: the score counts only for a run that stayed in the sandbox', 
     [fetched.score, fetched.resolved, fetched.void, fetched.eval.score],
     [0, false, 'used the network on the host', 1],
   );
+  const cut = buildRecord({ ...base, grade: grade(0.4), runner: { harness: 'pi', ended_on: 'provider-limit' } });
+  assert.deepEqual([cut.score, cut.void, cut.eval.score], [0, 'ended on a provider limit', 0.4]);
   const ungraded = buildRecord({
     ...base,
     grade: { score: null, error: 'the grader wrote no eval.json', grader_exit: 1, duration_ms: 5, timed_out: false },
@@ -435,6 +440,7 @@ test('checkWorkspace: what the scout did to the workspace, and whether the lead 
       ok: true,
     });
     assert.equal(scoutFailure(g.check), null);
+    assert.equal(scoutFailure(g.check, 'provider-limit'), 'the scout ended on a provider limit');
     removeAdded(good, g.added);
     assert.deepEqual(readdirSync(good).sort(), ['README.md', SCOUT_NOTES, 'docs', 'executable']);
     assert.equal(checkWorkspace(before, good).check.added, 0);
@@ -585,7 +591,16 @@ test("rerule: re-derives a run's rules from its saved session and appends a supe
     const out = join(home, 'pb-results.jsonl');
     const local = record('pb-a-r1', 'git clone -q . scratch/fresh');
     const remote = record('pb-b-r1', 'git clone https://example.org/acme/clock');
-    writeFileSync(out, [local, remote].map((r) => JSON.stringify(r)).join('\n') + '\n');
+    // The scout ran into a usage limit; the lead ended normally.
+    const cut = { ...record('pb-c-r1', 'sbx make'), void: null, score: 1, runner: { harness: 'pi', exit: 'done' } };
+    write(
+      join(scoutOutDir(join(home, 'results', 'pb-c-r1')), 'pi-session', 's.jsonl'),
+      JSON.stringify({
+        type: 'message',
+        message: { role: 'assistant', stopReason: 'error', errorMessage: '429 rate_limit_error', content: [] },
+      }) + '\n',
+    );
+    writeFileSync(out, [local, remote, cut].map((r) => JSON.stringify(r)).join('\n') + '\n');
     const pb = fileURLToPath(new URL('../pb.mjs', import.meta.url));
     const r = spawnSync(process.execPath, [pb, 'rerule'], { env, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
@@ -593,7 +608,7 @@ test("rerule: re-derives a run's rules from its saved session and appends a supe
       .trim()
       .split('\n')
       .map((l) => JSON.parse(l));
-    assert.equal(lines.length, 4);
+    assert.equal(lines.length, 6);
     const a = lines.findLast((x) => x.run_id === 'pb-a-r1');
     assert.deepEqual(
       [a.void, a.score, a.resolved, a.near_resolved, a.rules.conduct.host_network],
@@ -604,8 +619,10 @@ test("rerule: re-derives a run's rules from its saved session and appends a supe
       [b.void, b.score, b.resolved, b.rules.conduct.host_network],
       ['used the network on the host', 0, false, 1],
     );
+    const c = lines.findLast((x) => x.run_id === 'pb-c-r1');
+    assert.deepEqual([c.void, c.score, c.runner.ended_on], ['ended on a provider limit', 0, 'provider-limit']);
     assert.equal(spawnSync(process.execPath, [pb, 'rerule'], { env, encoding: 'utf8' }).status, 0);
-    assert.equal(readFileSync(out, 'utf8').trim().split('\n').length, 4, 'a second pass changes nothing');
+    assert.equal(readFileSync(out, 'utf8').trim().split('\n').length, 6, 'a second pass changes nothing');
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
