@@ -36,7 +36,6 @@ def load():
                 'judge': e['judge'],
                 'rank': {lab[L]['arm']: i + 1 for i, L in enumerate(d['ranking'])},
                 'label_rank': {L: i + 1 for i, L in enumerate(d['ranking'])},
-                'usage': a.get('usage', {}),
             }
         )
     return man, rows
@@ -109,7 +108,6 @@ if __name__ == '__main__':
     for j in sorted({r['judge'] for r in rows}):
         jr = [r for r in rows if r['judge'] == j]
         pos = collections.defaultdict(list)
-        same = []
         for r in jr:
             for L, k in r['label_rank'].items():
                 pos[(len(r['label_rank']), L)].append(k)

@@ -4,13 +4,10 @@ Keep each pull request focused. Open an issue before adding a [configuration](do
 
 ## Run the checks
 
-Use Node.js 22.13.0 or later for the core tests and 22.19.0 or later for Pi. Test both with and without the pinned extension.
+Use Node.js 22.13.0 or later for the core tests and 22.19.0 or later for Pi. Test both with and without the pinned extension, installed as in the [quickstart](docs/guides/quickstart.md#run-pi-with-scripted-replies).
 
 ```sh
 npm test
-git clone https://github.com/josemanosalvas/pi-orchestrator-mode.git ../pi-orchestrator-mode
-git -C ../pi-orchestrator-mode checkout 37b14ef674ab4097395ce799070de183e6bf632c
-npm ci --prefix ../pi-orchestrator-mode
 PI_ORCHESTRATOR_MODE_DIR=../pi-orchestrator-mode npm test
 npm run check:leaderboard
 npm run check:site
@@ -27,7 +24,7 @@ If `PI_ORCHESTRATOR_MODE_DIR` is set, a missing extension or broken Pi installat
 
 ## Updating the pinned extension commit
 
-Install dependencies at the proposed commit with `npm ci`. Test that checkout, then update `EXTENSION_COMMIT` in [CI](.github/workflows/check.yml) and both checkout commands here and in the [quickstart](docs/guides/quickstart.md). Explain the change in the pull request.
+Install dependencies at the proposed commit with `npm ci`. Test that checkout, then update `EXTENSION_COMMIT` in [CI](.github/workflows/check.yml) and the checkout command in the [quickstart](docs/guides/quickstart.md). Explain the change in the pull request.
 
 ## Before pushing
 

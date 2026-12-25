@@ -2,16 +2,23 @@
 The key (seed, label -> arm, run id) is written to key/, never into a set."""
 
 import sys, json, random, hashlib, os, collections
-import os as _os
 
-sys.path[:0] = [
-    _os.path.dirname(_os.path.abspath(__file__)),
-    _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
-]
-from load import ARMS, NAME, RES, records, tasks_dir, valid
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import paths
+from verdict import ARMN, ORDER
 
 SEED = 'sbp-council-2026-12-06'
-R = {(d['task'], d['rep'], d['arm']): d for d in valid(records())}
+RES = os.path.join(paths.EVALS_HOME, 'results')
+last = {}
+for line in open(os.path.join(paths.EVALS_HOME, 'sbp-results.jsonl')):
+    if line.strip():
+        d = json.loads(line)
+        last[d['run_id']] = d
+R = {
+    (d['task'], d['rep'], d['arm']): d
+    for d in last.values()
+    if d.get('hard51') is True and d.get('arm') in ORDER and not d.get('void')
+}
 sel = json.load(open('key/selection.json'))
 os.makedirs('sets', exist_ok=True)
 key = {'seed': SEED, 'sets': {}}
@@ -35,8 +42,8 @@ for i, t in enumerate(sorted(sel)):
     o1 = arms[:]
     rng.shuffle(o1)
     o2 = derange(o1, rng)
-    issue = open(f'{tasks_dir()}/{t}/instruction.md').read().strip()
-    gold = open(f'{tasks_dir()}/{t}/solution/gold_patch.diff', errors='replace').read().rstrip('\n')
+    issue = open(f'{paths.SWEBENCH_PRO_TASKS}/{t}/instruction.md').read().strip()
+    gold = open(f'{paths.SWEBENCH_PRO_TASKS}/{t}/solution/gold_patch.diff', errors='replace').read().rstrip('\n')
     entry = {'task': t, 'rep': rep, 'orders': {}}
     for n, order in ((1, o1), (2, o2)):
         parts = [f"<task>\n{issue}\n</task>", f"<reference_fix>\n{gold}\n</reference_fix>"]
@@ -70,5 +77,5 @@ for e in S.values():
     for n, o in e['orders'].items():
         for L, v in o['labels'].items():
             pos[(v['arm'], L)] += 1
-for a in ARMS:
-    print(NAME[a], [pos[(a, L)] for L in 'ABCD'])
+for a in ORDER:
+    print(ARMN[a], [pos[(a, L)] for L in 'ABCD'])

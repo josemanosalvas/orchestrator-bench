@@ -110,20 +110,18 @@ def metrics(T, names, routes, callcost=None):
         jn = [t for t in names if T[t]['Oj'] is not None]
         if jn:
             out['judged'] += st.mean(T[t]['Oj'] if route[t] else T[t]['Sj'] for t in jn)
-            out['judged_opus_share'] += sum(route[t] for t in jn) / len(jn)
     out = {k: v / len(routes) for k, v in out.items()}
     out['saving'] = 1 - out['cost'] / cO
-    out['scale'] = len(set(names)) and n
     return out
 
 
-def boot(T, routes, callcost, keys=('lift', 'ceil', 'saving', 'resolved')):
+def boot(T, routes, callcost):
     names = list(T)
-    samples = {k: [] for k in keys}
+    samples = {'lift': [], 'ceil': []}
     for _ in range(B):
         bs = random.choices(names, k=len(names))
         m = metrics(T, bs, routes, callcost)
-        for k in keys:
+        for k in samples:
             if m[k] == m[k]:
                 samples[k].append(m[k])
     ci = {}

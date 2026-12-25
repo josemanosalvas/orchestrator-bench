@@ -14,41 +14,34 @@ SEED = 'settings-panel-2026-12-21'
 JUDGES = ['astra', 'opus', 'neon']
 
 
-def need(name):
-    v = os.environ.get(name)
-    if not v:
-        raise SystemExit(f'set {name}')
-    return v
-
-
-def from_csv(path, want, idcol='run_id'):
+def from_csv(path, want):
     """{task: (run id, resolved)} for the rows of a published run list that match `want`."""
     out = {}
     for r in csv.DictReader(open(os.path.join(REP, path))):
         if all(r.get(k) == v for k, v in want.items()):
             assert r['task'] not in out, (path, want, r['task'])
-            out[r['task']] = (r[idcol], r['resolved'] == '1')
+            out[r['task']] = (r['run_id'], r['resolved'] == '1')
     return out
 
 
-def from_jsonl(path, arm, rep=1, tasks=None):
+def from_jsonl(path, arm, tasks):
     """{task: (run id, resolved)}: the latest grade of each run, void runs dropped, the earliest run of each task kept."""
     last = {}
     for line in open(path):
         if line.strip():
             d = json.loads(line)
-            if d['arm'] == arm and d.get('rep', 1) == rep:
+            if d['arm'] == arm and d.get('rep', 1) == 1:
                 last[d['run_id']] = d
     out = {}
     for d in sorted(last.values(), key=lambda d: d['started_at']):
-        if d.get('void') or (tasks is not None and d['task'] not in tasks):
+        if d.get('void') or d['task'] not in tasks:
             continue
         out.setdefault(d['task'], (d['run_id'], bool(d['resolved'])))
     return out
 
 
 def groups():
-    S = need('SETTINGS_RUNS')  # holds default/, leanpair/ and neon/, each with reb-results.jsonl and results/
+    S = paths.need('SETTINGS_RUNS')  # holds default/, leanpair/ and neon/, each with reb-results.jsonl and results/
     cl = lambda pair, setting: from_csv(
         '2026-12-19-astra-lean-planner/runs-claude.csv', {'pair': pair, 'setting': setting, 'trial': '1'}
     )
@@ -59,7 +52,7 @@ def groups():
         'default': (cl('opus-sonnet', 'default'), f'{S}/default'),
         'neon': (cl('opus-sonnet', 'neon'), f'{S}/neon'),
         'solo': (
-            from_jsonl(os.path.join(REPO, 'records', 'swe-rebench', 'results.jsonl'), 'base-pi', tasks=t32),
+            from_jsonl(os.path.join(REPO, 'records', 'swe-rebench', 'results.jsonl'), 'base-pi', t32),
             paths.EVALS_HOME,
         ),
     }
@@ -67,16 +60,16 @@ def groups():
         'lean': (cl('fable-sonnet', 'lean'), f'{S}/leanpair'),
         'default': (cl('fable-sonnet', 'default'), f'{S}/default'),
         'neon': (cl('fable-sonnet', 'neon'), f'{S}/neon'),
-        'solo': (from_jsonl(f'{S}/default/reb-results.jsonl', 'base-pi-fable-medium', tasks=t32), f'{S}/default'),
+        'solo': (from_jsonl(f'{S}/default/reb-results.jsonl', 'base-pi-fable-medium', t32), f'{S}/default'),
     }
     pilot = lambda arm: from_csv('2026-12-13-astra-pilot/runs.csv', {'arm': arm})
     g['astra'] = {
         'lean': (
             from_csv('2026-12-19-astra-lean-planner/runs.csv', {'arm': 'astra63-sol-lean', 'rep': '1'}),
-            need('ASTRA_LEAN_RUNS'),
+            paths.need('ASTRA_LEAN_RUNS'),
         ),
-        'default': (pilot('astra63-sol'), need('ASTRA_PILOT_RUNS')),
-        'solo': (pilot('astra63-solo'), need('ASTRA_PILOT_RUNS')),
+        'default': (pilot('astra63-sol'), paths.need('ASTRA_PILOT_RUNS')),
+        'solo': (pilot('astra63-solo'), paths.need('ASTRA_PILOT_RUNS')),
     }
     return g
 

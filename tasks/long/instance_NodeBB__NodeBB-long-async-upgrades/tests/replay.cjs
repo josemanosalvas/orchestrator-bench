@@ -118,7 +118,7 @@ async function run(source, file, seed, failAt) {
 		if (fn.constructor.name !== 'AsyncFunction') fn = util.promisify(fn);
 		if (options && options.progress && !Array.isArray(ids.source)) options.progress.total = ids.length;
 		for (const part of [ids.slice(0, 3), ids.slice(3)]) {
-			if (part.length) await fn(part); // eslint-disable-line no-await-in-loop
+			if (part.length) await fn(part);
 		}
 	}
 	const both = fn => (...args) => {
@@ -182,7 +182,7 @@ async function run(source, file, seed, failAt) {
 	clearTimeout(timer);
 	const early = open.size;
 	// Work nobody waited for must not leak into the next run: go on until nothing has happened for a few turns.
-	for (let quiet = 0; quiet < 5; quiet = open.size ? 0 : quiet + 1) await new Promise(setImmediate); // eslint-disable-line no-await-in-loop
+	for (let quiet = 0; quiet < 5; quiet = open.size ? 0 : quiet + 1) await new Promise(setImmediate);
 	Module._load = load;
 	return { name: script && script.name, timestamp: script && script.timestamp, ended, early, done: done.sort(), names: new Set(names) };
 }
@@ -198,7 +198,6 @@ async function compare(rel) {
 	const now = require('fs').readFileSync(file, 'utf8');
 	const failed = new Set();
 	for (let seed = 0; seed < SEEDS; seed += 1) {
-		/* eslint-disable no-await-in-loop */
 		const a = await run(old, file, seed);
 		const b = await run(now, file, seed);
 		if (a.name !== b.name || a.timestamp !== b.timestamp) return 'its name or timestamp changed';

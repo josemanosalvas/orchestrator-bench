@@ -1,12 +1,11 @@
 """Per-test results from a test run's output, as {"tests": [{"name", "status"}]}.
-Usage: summarize.py go|pytest|mocha|mocha-spec|jest <test output> <output.json>"""
+Usage: summarize.py go|pytest|mocha-spec|jest <test output> <output.json>"""
 import json, re, sys
 
 fmt, src, dst = sys.argv[1:4]
 text = open(src, errors='replace').read()
 tests = {}
 if fmt == 'go':
-    pkg = ''
     for line in text.splitlines():
         m = re.match(r'\s*--- (PASS|FAIL|SKIP): (\S+)', line)
         if m:
@@ -19,8 +18,6 @@ elif fmt == 'pytest':
         tests[m.group(1)] = {'XFAIL': 'SKIPPED', 'XPASS': 'PASSED'}.get(m.group(2), m.group(2))
     for m in re.finditer(r'^(PASSED|FAILED|ERROR|SKIPPED) (\S+::\S+)', text, re.M):
         tests.setdefault(m.group(2), m.group(1))
-    for m in re.finditer(r'^\[gw\d+\] \[\s*\d+%\] (PASSED|FAILED|ERROR|SKIPPED) (\S+)', text, re.M):
-        tests[m.group(2)] = m.group(1)
     for m in re.finditer(r'^ERROR (\S+)', text, re.M):
         tests.setdefault(m.group(1), 'ERROR')
 elif fmt == 'mocha-spec':
@@ -31,8 +28,8 @@ elif fmt == 'mocha-spec':
             tests[f'{word} {i + 1}'] = status
     if not tests:
         tests['test report'] = 'ERROR'
-elif fmt in ('mocha', 'jest'):
-    # Both runs write a JSON report between these two marker lines.
+elif fmt == 'jest':
+    # The run writes a JSON report between these two marker lines.
     m = re.search(r'^=====JSON-BEGIN=====\n(.*?)\n=====JSON-END=====$', text, re.S | re.M)
     data = None
     if m:
@@ -40,14 +37,7 @@ elif fmt in ('mocha', 'jest'):
             data = json.loads(m.group(1)[m.group(1).index('{'):])
         except ValueError:
             data = None
-    if data and fmt == 'mocha':
-        for t in data.get('passes', []):
-            tests[t['fullTitle']] = 'PASSED'
-        for t in data.get('failures', []):
-            tests[t['fullTitle'] + '#' + str(len(tests))] = 'FAILED'
-        for t in data.get('pending', []):
-            tests[t['fullTitle']] = 'SKIPPED'
-    elif data:
+    if data:
         for f in data.get('testResults', []):
             for t in f.get('assertionResults', []):
                 key = f['name'] + ' | ' + t['fullName']

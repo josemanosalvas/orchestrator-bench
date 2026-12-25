@@ -157,22 +157,7 @@ See `harness/lib/result-schema.mjs` and `docs/reports/2026-11-29-fixture-study/`
 | `hash-selector-text` | selector calls | Replaces the selector's free-text answer with `text_sha256` and `text_chars`. | 966 |
 | `copy` | selector curves and judged table | Copies the files byte for byte. They are numeric. | |
 
-### How every raw field is treated
-
-The publisher reads result files, panel keys and state, and selector outputs. It never reads task directories, patches or transcripts.
-
-| Field | Treatment | Why |
-|---|---|---|
-| `runner.thread` | dropped | quasi-identifier (see above) |
-| `runner.prompt.sections.cwd`, `runner.prompt.updates[].sections.cwd` | dropped | quasi-identifier (see above) |
-| `benchmark.name` (swe-rebench and long rows) | relabelled; original in `provenance.original` | wrong label in the source |
-| `usage` costs of an unlisted model | filled from Pi's reported cost | the run's price table had no rate |
-| `provenance` | added | |
-| `patch`, `submission`, `turns[].patch` | kept: they hold only counts and sha256 | |
-| `variant.*_prompt` | kept: they hold only `custom` and sha256 | |
-| `void` (seven Antigravity rows) | set; original in `provenance.original` | the runner missed the quota error |
-| `runner.error`, `void`, `regraded`, model ids, `price_key`, arm names | kept: fixed short strings | Every string is checked for leaks, and strings over 200 characters are refused. |
-| everything else | kept: numbers, booleans, timestamps, hashes, enums | |
+The publisher reads result files, panel keys and state, and selector outputs. It never reads task directories, patches or transcripts. Every string is checked for leaks, and strings over 200 characters are refused. Fields the table does not name are published unchanged.
 
 ## Judging
 
@@ -204,8 +189,6 @@ Fields of `orchestrator-bench/judgement@1`:
 - `provenance`: the council key and state file, each with its sha256.
 
 ## Counts the reports rely on
-
-Of 916 SWE-bench Pro run IDs, 521 have multiple rows. Of those, 83 represent new sessions and the rest are regrades. See the [retry audit](SELECTION.md#reruns-under-one-run-id).
 
 The December 7 report used the last grade per ID. Its resolved runs had the following judge coverage.
 

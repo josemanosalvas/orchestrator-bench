@@ -29,14 +29,8 @@ MODELS = {
     'sonnet': 'claude-sonnet-5-5',
     'haiku': 'claude-haiku-5-5',
 }
-# The study's price table (sbp-2026-12-05), USD per million tokens.
-PRICES = {
-    'gpt-6.2-astra': dict(input=8.0, output=40.0, cache_read=0.4, cache_write=10.0),
-    'claude-fable-5-2': dict(input=8.0, output=40.0, cache_read=0.2, cache_write=10.0),
-    'claude-opus-5-5': dict(input=4.0, output=20.0, cache_read=0.2, cache_write=5.0),
-    'claude-sonnet-5-5': dict(input=2.0, output=10.0, cache_read=0.1, cache_write=2.5),
-    'claude-haiku-5-5': dict(input=0.1, output=0.5, cache_read=0.01, cache_write=0.125),
-}
+# USD per million tokens.
+PRICES = json.load(open(os.path.join(HERE, '../../harness/swebench/prices.json')))['models']
 THINKING = 'high'
 WEEK_STOP = 70  # percent of the Claude week
 BUDGET_STOP = 17.0  # USD at list prices, summed over all recorded calls
@@ -92,7 +86,7 @@ def cost(model, u):
         u.get('input', 0) * p['input']
         + u.get('output', 0) * p['output']
         + u.get('cacheRead', 0) * p['cache_read']
-        + u.get('cacheWrite', 0) * p['cache_write']
+        + u.get('cacheWrite', 0) * p['cache_write_5m']
     ) / 1e6
 
 

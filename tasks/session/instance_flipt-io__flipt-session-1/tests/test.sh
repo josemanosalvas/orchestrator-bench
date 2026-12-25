@@ -73,8 +73,7 @@ t1_cli() {
   return $ok
 }
 t1=false
-t1_cli_ok() { t1_cli >&2; }
-hidden_go t1 t1_test.go internal/ext '^TestHiddenT1' && t1_cli_ok && t1=true
+hidden_go t1 t1_test.go internal/ext '^TestHiddenT1' && t1_cli >&2 && t1=true
 
 t2=$(bool hidden_go t2 t2_test.go internal/ext '^TestHiddenT2')
 t6=$(bool hidden_go t6 t6_test.go internal/ext '^TestHiddenT6')
