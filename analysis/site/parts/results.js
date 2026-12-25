@@ -2,8 +2,8 @@
 (function (OB) {
   'use strict';
   const f = OB.fmt;
-  const metric = (id) => OB.METRICS.find((m) => m.value === id).of;
-  /** The columns: { key, label, of(entry), first }, where `first` is the direction a first click sorts in. No `of`: not sortable. */
+  const metric = (id) => OB.metricOf(id).of;
+  /** The columns: { key, label, of(entry), first }, where `first` is the direction a first click sorts in. */
   OB.COLUMNS = [
     // An estimated row sorts by the place it would take.
     { key: 'rank', label: '#', of: (e, rank) => rank?.n, first: 'asc' },
@@ -111,11 +111,7 @@
     },
     score: (e) => f.pct(e.score),
     judge: (e) => f.score(e.judged_score?.mean),
-    cost: (e) =>
-      OB.valueText(
-        OB.METRICS.find((m) => m.value === 'cost'),
-        e,
-      ),
+    cost: (e) => OB.valueText(OB.metricOf('cost'), e),
     median: (e) => `${e.price_assumed ? '~' : ''}${f.usd(e.median_cost_usd)}`,
     split,
     input: (e) => f.tokens(OB.COLUMNS.find((c) => c.key === 'input').of(e)),

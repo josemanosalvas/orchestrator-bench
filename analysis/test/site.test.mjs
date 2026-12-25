@@ -229,7 +229,7 @@ test('the page carries docs/limitations.md: every how-to-read sentence and every
   }
   assert.deepEqual(
     limitations(
-      '\n## How to read the tables\n\n- A [link](x.md) and `code`.\n\n## Known limitations\n\n- **Few trials.** Five ([there](y.md#z)).\n',
+      '\n## How to read the tables\n\nA [link](x.md) and `code`.\n\n## Known limitations\n\n- **Few trials.** Five ([there](y.md#z)).\n',
     ),
     {
       source: 'docs/limitations.md',
