@@ -13,7 +13,7 @@ Pi + plan-execute extension (loop on) · [`astra63-sol`](../../../harness/sweben
 - Time per run: median 176.3 s, mean 196.7 s.
 - Leaderboard: unranked (task set A). Compare only within this task set.
 - Void runs left out: 2.
-- Retried infrastructure failures: 3.
+- Infrastructure failures not retried under the same ID: 3.
 
 ## Limitations
 

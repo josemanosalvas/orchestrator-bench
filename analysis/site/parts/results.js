@@ -29,7 +29,7 @@
       key: 'split',
       label: 'Split',
       title: 'Planner’s share of the cost',
-      of: (e) => OB.costShares(e)?.[0].share,
+      of: (e) => OB.costShares(e)?.find((p) => p.part !== 'scout').share,
       first: 'desc',
     },
     {

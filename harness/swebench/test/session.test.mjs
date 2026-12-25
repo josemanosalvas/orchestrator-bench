@@ -146,7 +146,7 @@ test('snapshotTree: the tree and patch after a turn, without touching the index 
     };
     const s0 = snapshotTree(manifest, 'turn-0');
     assert.equal(s0.tree, manifest.baseTree);
-    assert.equal(s0.patch, '');
+    assert.equal(s0.patch.length, 0);
     writeFileSync(join(run, 'a.txt'), 'one\ntwo\n');
     writeFileSync(join(run, 'new.txt'), 'x\n');
     const s1 = snapshotTree(manifest, 'turn-1');
@@ -155,7 +155,7 @@ test('snapshotTree: the tree and patch after a turn, without touching the index 
       { files: s1.stats.files, added: s1.stats.added, removed: s1.stats.removed },
       { files: 2, added: 2, removed: 0 },
     );
-    assert.match(s1.patch, /new\.txt/);
+    assert.match(s1.patch.toString(), /new\.txt/);
     assert.equal(
       git(run, 'status', '--porcelain').split('\n').length,
       2,
@@ -198,9 +198,10 @@ test('snapshotTree: edits to a tracked file that .gitignore matches are in the s
     writeFileSync(join(run, 'dist', 'new.js'), 'ignored and untracked\n');
     const s = snapshotTree(manifest, 'turn-1');
     assert.equal(s.stats.files, 2);
-    assert.match(s.patch, /^diff --git a\/dist\/b.js/m);
-    assert.match(s.patch, /^diff --git a\/src\/a.js/m);
-    assert.ok(!s.patch.includes('new.js'));
+    const patch = s.patch.toString();
+    assert.match(patch, /^diff --git a\/dist\/b.js/m);
+    assert.match(patch, /^diff --git a\/src\/a.js/m);
+    assert.ok(!patch.includes('new.js'));
   }));
 
 // A stand-in for `pi --mode rpc`: every prompt is one turn that writes workflow_done to the
@@ -217,9 +218,10 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   if (r.type === 'get_last_assistant_text' && process.env.FAKE_PI_DIES_ON_TEXT) return process.kill(process.pid, 'SIGKILL');
   if (r.type === 'get_last_assistant_text') return out({ type: 'response', id: r.id, success: true, data: { text: 'answer ' + n } });
   if (r.type === 'get_state') return out({ type: 'response', id: r.id, success: true, data: { sessionFile: null } });
-  if (r.type !== 'prompt') return;
+  if (r.type !== 'prompt' || r.message === '/mute') return;
   out({ type: 'response', id: r.id, success: true, data: {} });
   if (r.message.startsWith('/')) return;
+  if (r.message.includes('unreadable')) appendFileSync(telemetry, 'null\\n');
   if (r.message.includes('hang')) return;
   if (r.message.includes('killed')) return process.kill(process.pid, 'SIGKILL');
   n += 1;
@@ -336,6 +338,34 @@ test('a Pi killed by a signal ends the run as failed, with the turns so far', ()
       [['a', 'done']],
       'a finished turn is kept when Pi dies before giving its text',
     );
+  }));
+
+test('runPiTurns: a Pi that never answers the activation command times out', { timeout: 30_000 }, () =>
+  inTempDir(async (root) => {
+    const run = await runPiTurns({
+      ...fakePi(root),
+      cwd: root,
+      env: process.env,
+      activation: '/mute',
+      next: () => ({ id: 'a', message: 'first' }),
+      turnTimeoutMs: 1000,
+    });
+    assert.deepEqual([run.exit, run.turns.length], ['timeout', 0]);
+    assert.match(run.error, /activation/);
+  }),
+);
+
+test('an error while handling a record ends the run as failed at once, not as a timeout', () =>
+  inTempDir(async (root) => {
+    const opts = { ...fakePi(root), cwd: root, env: process.env };
+    const message = 'unreadable telemetry';
+    for (const run of [
+      await runPiRpc({ ...opts, message, timeoutMs: 5000 }),
+      await runPiTurns({ ...opts, next: () => ({ id: 'a', message }), turnTimeoutMs: 5000 }),
+    ]) {
+      assert.equal(run.exit, 'failed');
+      assert.match(run.error, /cannot handle a record from Pi/);
+    }
   }));
 
 test('a message Pi never reads ends the run as failed', () =>

@@ -4,9 +4,9 @@
 // --note: one line printed under the counted versions (why they changed, with a link).
 import { writeFileSync } from 'node:fs';
 import { renderMarkdown } from '../lib/render.mjs';
-import { parseArgs, readJsonl } from '../lib/util.mjs';
+import { readJsonl, scriptArgs } from '../lib/util.mjs';
 
-const a = parseArgs(process.argv.slice(2));
+const a = scriptArgs(process.argv.slice(2), { arms: 'value', note: 'value', out: 'value' });
 if (!a._[0]) {
   console.error('usage: render-results.mjs <results.jsonl> [--arms a,b] [--note text] [--out file]');
   process.exit(64);

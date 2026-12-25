@@ -13,9 +13,9 @@
 // The publisher takes the suite from the file's name, so write session runs with
 // --out <evals home>/session-results.jsonl (harness/scripts/publish-records.mjs, RUN_SOURCES).
 // Exit codes: 0 the session ran to the end of the script, 2 it did not,
-// 3 not runnable, or the grading container did not start for a snapshot (`docker run` exit
-// 125-127 without a reward: not a grade, so no record is appended; the work tree is already
-// torn down and nothing re-grades the saved turns/*/model.patch files), 64 usage.
+// 3 not runnable, or the verifier did not run for a snapshot (it wrote no reward: not a grade,
+// so no record is appended; the work tree is already torn down and nothing re-grades the saved
+// turns/*/model.patch files), 64 usage.
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { composeMessage, loadArms, suiteArmsFile } from '../lib/arms.mjs';
@@ -23,7 +23,9 @@ import { evalsHome, runPaths } from '../lib/paths.mjs';
 import { NotRunnable, preparePiRun } from '../lib/pi-cell.mjs';
 import { runPiTurnSession } from '../lib/pi-turns.mjs';
 import { piVariant } from '../lib/pi-runner.mjs';
-import { parseArgs } from '../lib/util.mjs';
+import { loadPrices } from '../lib/telemetry/cost.mjs';
+import { scriptArgs } from '../lib/util.mjs';
+import { SBP_PRICES } from './record.mjs';
 import { graderDidNotRun, replayPatch } from './replay.mjs';
 import {
   LOCATION_SENTENCE,
@@ -39,7 +41,20 @@ import { runVersions } from './versions.mjs';
 import { releaseWorkTree, setupTask, teardownTask } from './workspace.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
-const a = parseArgs(rest, { keep: 'bool', force: 'bool' });
+const a = scriptArgs(rest, {
+  keep: 'bool',
+  force: 'bool',
+  arm: 'value',
+  task: 'value',
+  'run-id': 'value',
+  user: 'value',
+  rep: 'value',
+  faux: 'value',
+  'turn-timeout': 'value',
+  pi: 'value',
+  'arms-file': 'value',
+  out: 'value',
+});
 const fail = (msg, code = 64) => {
   console.error(msg);
   process.exit(code);
@@ -49,7 +64,7 @@ const home = evalsHome();
 
 if (cmd !== 'run' || !a.arm || !a.task || !a['run-id'])
   fail(
-    'usage: sbp-session.mjs run --arm <pi arm> --task <id> --run-id <id> [--user direct|plan-first] [--rep n] [--faux script.json] [--turn-timeout sec] [--pi path] [--out file] [--keep] [--force]',
+    'usage: sbp-session.mjs run --arm <pi arm> --task <id> --run-id <id> [--user direct|plan-first] [--rep n] [--faux script.json] [--turn-timeout sec] [--pi path] [--arms-file file] [--out file] [--keep] [--force]',
   );
 const mode = a.user ?? 'direct';
 if (!USER_MODES.includes(mode)) fail(`--user must be one of ${USER_MODES.join(', ')}`);
@@ -116,6 +131,7 @@ const s = await runPiTurnSession({
   pi,
   turnTimeoutSec: Number(a['turn-timeout'] ?? task.agentTimeoutSec),
   promptTexts,
+  prices: loadPrices(SBP_PRICES),
   log,
 });
 
@@ -136,17 +152,17 @@ for (const [i, t] of turns.entries()) {
 const replays = new Map();
 for (const [i, t] of turns.entries()) {
   const dir = turnDir(i, t);
-  if (!t.snapshot.patch) {
+  if (!t.snapshot.patch.length) {
     t.replay = null;
     continue;
   }
   if (!replays.has(t.snapshot.stats.sha256)) {
     log(`${runId}: replaying the tree after turn ${i + 1} (${t.id})`);
     const r = replayPatch({ task, patch: t.snapshot.patch, outDir: dir, name: `pe-grade-${p.key}-${i + 1}` });
-    // The container never ran the verifier: not a grade, so no record. The work tree is already gone (teardown precedes the replays).
+    // Not a grade, so no record. The work tree is already gone (teardown precedes the replays).
     if (graderDidNotRun(r))
       fail(
-        `${runId}: the grading container did not start for the tree after turn ${i + 1} (docker run exited ${r.verifier_exit}, no reward written); no record was appended; the turns' patches are kept under ${join(p.outDir, 'turns')}, but no command grades them again, so the session has to be run again after fixing Docker (--force)`,
+        `${runId}: the verifier did not run for the tree after turn ${i + 1} (docker run exited ${r.verifier_exit}, no reward written); no record was appended; the turns' patches are kept under ${join(p.outDir, 'turns')}, but no command grades them again, so the session has to be run again after fixing the cause (--force)`,
         3,
       );
     replays.set(t.snapshot.stats.sha256, {

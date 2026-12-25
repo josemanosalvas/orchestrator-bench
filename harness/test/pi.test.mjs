@@ -249,6 +249,24 @@ test('pi loop summary: segments in order, first call after each switch, guard an
   assert.ok(!JSON.stringify(s).includes('sess-synthetic-1'));
 });
 
+test('pi loop summary: a segment costs the sum of its calls, each priced on its own', () => {
+  const twice = sample('pi-telemetry.jsonl').replace(/^.*"claude-sonnet-5-5".*"usage".*$/m, '$&\n$&');
+  const costs = (estimate) => {
+    const s = piLoopSummary(twice, { estimate }).segments[1];
+    assert.equal(s.calls, 2);
+    return s.cost_usd_est;
+  };
+  assert.equal(
+    costs((row) => (row.output > 400 ? 1000 : 1)),
+    2,
+    'a price tier sees one call of 400 output tokens, not 800',
+  );
+  assert.equal(
+    costs(() => null),
+    null,
+  );
+});
+
 /** A directory laid out like an extension checkout (only the entry point the resolver looks for). */
 function fakeExtensionDir() {
   const root = mkdtempSync(join(tmpdir(), 'pe-fake-ext-'));
@@ -304,7 +322,7 @@ test('pi runner: both arms get the same isolation flags; faux adds only the prov
 test('pi runner: agent dir holds only settings, the extension config (loop off) and a credential link', () => {
   const dir = join(mkdtempSync(join(tmpdir(), 'pe-pi-agent-')), 'agent');
   try {
-    const cfg = loadArms();
+    const cfg = loadArms(undefined, { armsFile: null });
     const r = prepareAgentDir({ dir, cfg, faux: false, authFile: join(dir, '..', 'missing.json') });
     assert.equal(existsSync(join(dir, 'auth.json')), false);
     const pe = JSON.parse(readFileSync(r.configFile, 'utf8'));
@@ -407,10 +425,12 @@ test('arms: an external file adds arms; prompt paths are relative to it; public 
       writeFileSync(v.file, JSON.stringify(arms));
       assert.throws(() => loadArms(undefined, { armsFile: v.file }), re);
     };
+    const activation = { type: 'command', text: '/plan-execute on' };
     bad({ arms: [{ id: 'ext-pi', harness: 'pi' }] }, /already defined/);
+    bad({ arms: [{ id: 'x', harness: 'pi', protocol: true }] }, /needs an activation command/);
     bad({ arms: [{ id: 'x', harness: 'pi', extension: { bashGuard: 'loose' } }] }, /bashGuard must be/);
     bad(
-      { arms: [{ id: 'x', harness: 'pi', protocol: true, extension: { review: 'always' } }] },
+      { arms: [{ id: 'x', harness: 'pi', protocol: true, activation, extension: { review: 'always' } }] },
       /review must be one of never, stuck, final/,
     );
     bad(

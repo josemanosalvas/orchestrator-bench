@@ -52,16 +52,16 @@ export function classifyTool(name, rawArgs, ctx) {
   return { class: 'other' };
 }
 
-export function defaultPhaseOf(model) {
-  if (!model) return null;
+/** Orchestrator mode names the phase in the model id; any other model has the phase of its thread. */
+function phaseOf(model, threadPhase) {
   if (/orchestrator/i.test(model)) return 'planner';
   if (/worker/i.test(model)) return 'executor';
-  return 'solo';
+  return threadPhase;
 }
 
 /**
  * @param {string} text JSONL content of one transcript.jsonl
- * @param {{ conversationId?: string, runDir?: string, internals?: string[], launchers?: string[] }} [opts]
+ * @param {{ conversationId?: string, phase?: string, runDir?: string, internals?: string[], launchers?: string[] }} [opts]
  */
 export function normaliseAntigravity(text, opts = {}) {
   const ctx = pathContext(opts);
@@ -74,7 +74,7 @@ export function normaliseAntigravity(text, opts = {}) {
   for (const r of parseJsonl(text)) {
     if (r.source !== 'MODEL' || !r.model) continue;
     const ts = r.created_at ? new Date(r.created_at).toISOString() : null;
-    const phase = defaultPhaseOf(r.model);
+    const phase = phaseOf(r.model, opts.phase ?? 'solo');
     if (prevPhase === 'executor' && phase === 'planner') {
       events.push(
         makeEvent({

@@ -286,6 +286,28 @@ export function readNew(file, offset) {
 }
 
 /**
+ * Calls `onRecord` with each JSON record Pi writes to `stream`, one per line, and
+ * `onError` when handling one throws. Lines that are not records are skipped.
+ */
+export function readRecords(stream, onRecord, onError) {
+  let rest = '';
+  stream.setEncoding('utf8');
+  stream.on('data', (chunk) => {
+    const lines = (rest + chunk).split('\n');
+    rest = lines.pop();
+    for (const line of lines) {
+      const [record] = parseJsonl(line);
+      if (!record?.type) continue;
+      try {
+        onRecord(record);
+      } catch (e) {
+        onError(e);
+      }
+    }
+  });
+}
+
+/**
  * Drive one cell over RPC. Sends `activation` (if any) as its own prompt, then
  * `message`, and resolves once the extension has written `workflow_done` after
  * the message was sent and Pi has settled, or on timeout / failure.
@@ -432,23 +454,7 @@ export function runPiRpc({
       }
     };
 
-    let buf = '';
-    child.stdout.setEncoding('utf8');
-    child.stdout.on('data', (chunk) => {
-      buf += chunk;
-      let nl;
-      while ((nl = buf.indexOf('\n')) !== -1) {
-        let line = buf.slice(0, nl);
-        buf = buf.slice(nl + 1);
-        if (line.endsWith('\r')) line = line.slice(0, -1);
-        if (!line) continue;
-        try {
-          onRecord(JSON.parse(line));
-        } catch {
-          /* not JSON */
-        }
-      }
-    });
+    readRecords(child.stdout, onRecord, (e) => finish('failed', `cannot handle a record from Pi: ${e.message}`));
     child.stderr.setEncoding('utf8');
     child.stderr.on('data', (d) => {
       stderr += d;

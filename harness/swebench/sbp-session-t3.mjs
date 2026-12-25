@@ -8,7 +8,7 @@
 //   node harness/swebench/sbp-session-t3.mjs turn --run-id <id> --thread <child thread id> [--force]
 //        after each finished turn: snapshots the tree and prints the next step,
 //        { action: 'send', threadId, message } or { action: 'collect' }; safe to repeat
-//   node harness/swebench/sbp-session-t3.mjs collect --run-id <id> --thread <child thread id> [--out <file>] [--keep] [--force]
+//   node harness/swebench/sbp-session-t3.mjs collect --run-id <id> --thread <child thread id> [--out <file>] [--arms-file <file>] [--keep] [--force]
 //        usage and events per turn, replays each distinct snapshot, appends the record
 //
 // A turn runs from the first root run a message started after the previous
@@ -18,17 +18,17 @@
 // publisher takes the suite from the file's name, so write session runs with
 // --out <evals home>/session-results.jsonl (harness/scripts/publish-records.mjs, RUN_SOURCES).
 // Exit codes: 0 done, 2 not settled (or the session did not reach the end of the script),
-// 3 not runnable, or the grading container did not start for a snapshot (`docker run` exit
-// 125-127 without a reward: not a grade, so no record is appended; the turns' patches and the
-// session state are saved, so run the same `collect` command again after fixing Docker), 64 usage.
+// 3 not runnable, or the verifier did not run for a snapshot (it wrote no reward: not a grade,
+// so no record is appended; the turns' patches and the session state are saved, so run the same
+// `collect` command again after fixing the cause), 64 usage.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { composeMessage, loadArms, suiteArmsFile } from '../lib/arms.mjs';
 import { evalsHome, runPaths } from '../lib/paths.mjs';
 import { cellState, delegateArgs, withState } from '../lib/t3-cell.mjs';
-import { NotSettled, collectT3Cell } from '../lib/t3-collect.mjs';
+import { NotCollected, collectT3Cell } from '../lib/t3-collect.mjs';
 import { defaultRoots } from '../lib/telemetry/locate.mjs';
-import { parseArgs } from '../lib/util.mjs';
+import { scriptArgs } from '../lib/util.mjs';
 import { graderDidNotRun, replayPatch } from './replay.mjs';
 import { LOCATION_SENTENCE, buildSessionRecord, loadSession, readChecks, snapshotTree } from './session.mjs';
 import {
@@ -49,13 +49,23 @@ import { runVersions } from './versions.mjs';
 import { releaseWorkTree, setupTask, teardownTask } from './workspace.mjs';
 
 const USAGE = [
-  'usage: sbp-session-t3.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--rep n] [--force]',
+  'usage: sbp-session-t3.mjs prepare --arm <t3 arm> --task <id> --run-id <id> [--rep n] [--arms-file file] [--force]',
   '       sbp-session-t3.mjs turn --run-id <id> --thread <child thread id> [--force]',
-  '       sbp-session-t3.mjs collect --run-id <id> --thread <child thread id> [--out file] [--keep] [--force]',
+  '       sbp-session-t3.mjs collect --run-id <id> --thread <child thread id> [--out file] [--arms-file file] [--keep] [--force]',
 ].join('\n');
 
 const [cmd, ...rest] = process.argv.slice(2);
-const a = parseArgs(rest, { keep: 'bool', force: 'bool' });
+const a = scriptArgs(rest, {
+  keep: 'bool',
+  force: 'bool',
+  arm: 'value',
+  task: 'value',
+  'run-id': 'value',
+  rep: 'value',
+  'arms-file': 'value',
+  thread: 'value',
+  out: 'value',
+});
 const fail = (msg, code = 64) => {
   console.error(msg);
   process.exit(code);
@@ -168,14 +178,15 @@ if (cmd === 'turn') {
 }
 
 // collect
-recordTurn();
 const cfg = arms();
-const armDef = cfg.arms.find((x) => x.id === manifest.arm) ?? null;
+const armDef = cfg.arms.find((x) => x.id === manifest.arm);
+if (!armDef) fail(`${runId}: arm ${manifest.arm} is not in the arms config (give the --arms-file the run used)`, 3);
+recordTurn();
 let c;
 try {
-  c = collectT3Cell({ threadId: a.thread, roots, manifest, outDir: p.outDir, force: a.force });
+  c = collectT3Cell({ threadId: a.thread, roots, manifest, armDef, outDir: p.outDir, force: a.force });
 } catch (e) {
-  if (e instanceof NotSettled) fail(e.message, 2);
+  if (e instanceof NotCollected) fail(e.message, e.exitCode);
   throw e;
 }
 teardownTask({ manifest, keepRunDir: a.keep });
@@ -193,24 +204,24 @@ const turns = state.turns.map((x, i) => ({
   done_reason: null,
   tool_calls: events ? events.per[i].filter((e) => e.kind === 'tool_call').length : null,
   usage: usage.per[i],
-  snapshot: { tree: x.tree, stats: x.stats, patch: readFileSync(join(p.outDir, x.dir, 'model.patch'), 'utf8') },
+  snapshot: { tree: x.tree, stats: x.stats, patch: readFileSync(join(p.outDir, x.dir, 'model.patch')) },
 }));
 
 // Replay each distinct non-empty snapshot once.
 const replays = new Map();
 for (const [i, x] of turns.entries()) {
   const dir = join(p.outDir, state.turns[i].dir);
-  if (!x.snapshot.patch) {
+  if (!x.snapshot.patch.length) {
     x.replay = null;
     continue;
   }
   if (!replays.has(x.snapshot.stats.sha256)) {
     log(`${runId}: replaying the tree after turn ${i + 1} (${x.id})`);
     const r = replayPatch({ task, patch: x.snapshot.patch, outDir: dir, name: `pe-grade-${p.key}-${i + 1}` });
-    // The container never ran the verifier: not a grade, so no record. Everything collect reads again is on disk (state, turns' patches, the thread's logs).
+    // Not a grade, so no record. Everything collect reads again is on disk (state, turns' patches, the thread's logs).
     if (graderDidNotRun(r))
       fail(
-        `${runId}: the grading container did not start for the tree after turn ${i + 1} (docker run exited ${r.verifier_exit}, no reward written); no record was appended; after fixing Docker, run the same collect command again (it re-reads the saved turns and the thread, and grades them)`,
+        `${runId}: the verifier did not run for the tree after turn ${i + 1} (docker run exited ${r.verifier_exit}, no reward written); no record was appended; after fixing the cause, run the same collect command again (it re-reads the saved turns and the thread, and grades them)`,
         3,
       );
     replays.set(x.snapshot.stats.sha256, {

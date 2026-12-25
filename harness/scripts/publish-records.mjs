@@ -51,7 +51,7 @@ import {
 } from '../lib/record-schemas.mjs';
 import { validateResult } from '../lib/result-schema.mjs';
 import { RESULT_SCHEMA } from '../lib/grade.mjs';
-import { isMain, parseArgs } from '../lib/util.mjs';
+import { isMain, scriptArgs } from '../lib/util.mjs';
 import { dropCwdHash } from './scrub-results.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
@@ -842,7 +842,12 @@ export function writeAll(files, root, { check = false } = {}) {
 }
 
 if (isMain(import.meta.url)) {
-  const a = parseArgs(process.argv.slice(2), { check: 'bool', write: 'bool' });
+  const a = scriptArgs(process.argv.slice(2), {
+    check: 'bool',
+    write: 'bool',
+    artifacts: 'value',
+    root: 'value',
+  });
   const artifacts = a.artifacts ?? process.env[ARTIFACTS_ENV];
   if (!artifacts || !!a.check === !!a.write) {
     console.error(
