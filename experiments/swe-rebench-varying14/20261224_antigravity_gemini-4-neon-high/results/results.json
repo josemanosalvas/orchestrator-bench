@@ -1,0 +1,300 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench-varying14",
+  "entry": "20261224_antigravity_gemini-4-neon-high",
+  "configuration": "ref-agy-neon",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 16,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 14,
+  "task_set": "swe-rebench-varying14",
+  "submitted_instances": 14,
+  "completed_instances": 14,
+  "submitted_runs": 16,
+  "completed_runs": 14,
+  "resolved_runs": 7,
+  "unresolved_runs": 7,
+  "void_runs": 2,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_celestoai__smolvm-172",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_mempalace__mempalace-1004",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ],
+  "completed_instance_ids": [
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_celestoai__smolvm-172",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_mempalace__mempalace-1004",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pdm-project__pdm-3759",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21"
+  ],
+  "submitted_ids": [
+    "sbp-reb-dbt-databricks-1428-ref-agy-neon-r1",
+    "sbp-reb-fromager-1124-ref-agy-neon-r1",
+    "sbp-reb-fusesoc-776-ref-agy-neon-r1",
+    "sbp-reb-hermes-webui-1818-ref-agy-neon-r1",
+    "sbp-reb-hermes-webui-1818-ref-agy-neon-r2",
+    "sbp-reb-hermes-webui-330-ref-agy-neon-r1",
+    "sbp-reb-mempalace-1004-ref-agy-neon-r1",
+    "sbp-reb-mtplx-21-ref-agy-neon-r1",
+    "sbp-reb-pdm-3759-ref-agy-neon-r1",
+    "sbp-reb-pygraphistry-1277-ref-agy-neon-r1",
+    "sbp-reb-qwenpaw-3278-ref-agy-neon-r1",
+    "sbp-reb-reframe-3660-ref-agy-neon-r1",
+    "sbp-reb-schemathesis-3778-ref-agy-neon-r1",
+    "sbp-reb-schemathesis-3778-ref-agy-neon-r2",
+    "sbp-reb-smolvm-172-ref-agy-neon-r1",
+    "sbp-reb-toqito-1538-ref-agy-neon-r1"
+  ],
+  "completed_ids": [
+    "sbp-reb-dbt-databricks-1428-ref-agy-neon-r1",
+    "sbp-reb-fromager-1124-ref-agy-neon-r1",
+    "sbp-reb-fusesoc-776-ref-agy-neon-r1",
+    "sbp-reb-hermes-webui-1818-ref-agy-neon-r2",
+    "sbp-reb-hermes-webui-330-ref-agy-neon-r1",
+    "sbp-reb-mempalace-1004-ref-agy-neon-r1",
+    "sbp-reb-mtplx-21-ref-agy-neon-r1",
+    "sbp-reb-pdm-3759-ref-agy-neon-r1",
+    "sbp-reb-pygraphistry-1277-ref-agy-neon-r1",
+    "sbp-reb-qwenpaw-3278-ref-agy-neon-r1",
+    "sbp-reb-reframe-3660-ref-agy-neon-r1",
+    "sbp-reb-schemathesis-3778-ref-agy-neon-r2",
+    "sbp-reb-smolvm-172-ref-agy-neon-r1",
+    "sbp-reb-toqito-1538-ref-agy-neon-r1"
+  ],
+  "resolved_ids": [
+    "sbp-reb-fusesoc-776-ref-agy-neon-r1",
+    "sbp-reb-hermes-webui-1818-ref-agy-neon-r2",
+    "sbp-reb-mempalace-1004-ref-agy-neon-r1",
+    "sbp-reb-reframe-3660-ref-agy-neon-r1",
+    "sbp-reb-schemathesis-3778-ref-agy-neon-r2",
+    "sbp-reb-smolvm-172-ref-agy-neon-r1",
+    "sbp-reb-toqito-1538-ref-agy-neon-r1"
+  ],
+  "unresolved_ids": [
+    "sbp-reb-dbt-databricks-1428-ref-agy-neon-r1",
+    "sbp-reb-fromager-1124-ref-agy-neon-r1",
+    "sbp-reb-hermes-webui-330-ref-agy-neon-r1",
+    "sbp-reb-mtplx-21-ref-agy-neon-r1",
+    "sbp-reb-pdm-3759-ref-agy-neon-r1",
+    "sbp-reb-pygraphistry-1277-ref-agy-neon-r1",
+    "sbp-reb-qwenpaw-3278-ref-agy-neon-r1"
+  ],
+  "void_ids": [
+    "sbp-reb-hermes-webui-1818-ref-agy-neon-r1",
+    "sbp-reb-schemathesis-3778-ref-agy-neon-r1"
+  ],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
+  "per_task": {
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-qwenpaw-3278-ref-agy-neon-r1"
+      ]
+    },
+    "instance_celestoai__smolvm-172": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-smolvm-172-ref-agy-neon-r1"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-dbt-databricks-1428-ref-agy-neon-r1"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1277": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pygraphistry-1277-ref-agy-neon-r1"
+      ]
+    },
+    "instance_mempalace__mempalace-1004": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-mempalace-1004-ref-agy-neon-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-1818": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-hermes-webui-1818-ref-agy-neon-r2"
+      ]
+    },
+    "instance_nesquena__hermes-webui-330_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-330-ref-agy-neon-r1"
+      ]
+    },
+    "instance_olofk__fusesoc-776_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-fusesoc-776-ref-agy-neon-r1"
+      ]
+    },
+    "instance_pdm-project__pdm-3759": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pdm-3759-ref-agy-neon-r1"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1124": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-fromager-1124-ref-agy-neon-r1"
+      ]
+    },
+    "instance_reframe-hpc__reframe-3660_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-reframe-3660-ref-agy-neon-r1"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3778": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-schemathesis-3778-ref-agy-neon-r2"
+      ]
+    },
+    "instance_vprusso__toqito-1538": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-toqito-1538-ref-agy-neon-r1"
+      ]
+    },
+    "instance_youssofal__mtplx-21": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-mtplx-21-ref-agy-neon-r1"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 14,
+    "runs": 14,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 7,
+    "resolved_rate_runs": {
+      "value": 0.5,
+      "ci95": [
+        0.268,
+        0.732
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.5,
+      "ci95": [
+        0.268,
+        0.732
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 2.5568,
+      "median_per_run": 1.9857,
+      "total": 35.8,
+      "runs_with_cost": 14,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 14
+        }
+      ],
+      "price_assumed_runs": 14
+    },
+    "wall_clock_s": {
+      "median": 616.2,
+      "mean": 758.9
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "14 tasks (fewer than 20)"
+    },
+    {
+      "code": "price",
+      "text": "price assumed for 14 of 14 runs (gemini-4-neon-high priced as gemini-4-neon); not counted in the cost: cache_write"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    },
+    {
+      "code": "posthoc",
+      "text": "on a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count"
+    }
+  ]
+}

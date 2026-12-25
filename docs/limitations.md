@@ -6,7 +6,7 @@ Compare configurations on the same tasks. Matching letters identify identical su
 
 ## Known limitations
 
-- **Scope.** Every row is a Pi run.
+- **Scope.** Every ranked row is a Pi run. The three Antigravity rows on the 14 varying SWE-rebench tasks have no rank: they ran in another program, once per task.
 - **Setup.** Pi ran bare: no skills, context files, MCP servers or extensions besides plan-execute.
 - **Pairs.** Except on ProgramBench, the planner could run only the shell commands on an allowlist, which the extension ships switched off. Pairs used several planner prompts, none with the extension's current [cap on the planner's reading](https://github.com/josemanosalvas/pi-orchestrator-mode/pull/5).
 - **Coverage.** Every ranked HARD-51 configuration had fewer than five trials per task. Unequal trial counts give some tasks more weight in the run rate. Rankings weight tasks equally.

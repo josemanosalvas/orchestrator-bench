@@ -307,6 +307,10 @@ test('a row is listed when its models run at their listed levels, and the others
   const crossed = [row(`${opus} medium`, `${sonnet} medium`), row(`${opus} high`, `${sonnet} high`)];
   assert.equal(names(crossed).length, 2);
 
+  // Neon was compared at two levels, so both are listed.
+  const neon = ['low', 'medium', 'high'].map((l) => row(`gemini-4-neon ${l}`));
+  assert.deepEqual(names(neon), [neon[1].id, neon[2].id]);
+
   for (const s of model.suites) {
     const listed = listedEntries(s.entries);
     for (const e of s.entries) {

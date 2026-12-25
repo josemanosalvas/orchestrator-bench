@@ -156,7 +156,10 @@ export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
     mismatches.push(
       `executor thinking in the records: ${obs.executor_thinking.join(', ')}; definition: ${executor.thinking}`,
     );
-  const t3Mismatch = rows.filter((r) => r.runner?.model_mismatch === true).length;
+  // Antigravity logs a model with its level as a suffix (gemini-4-neon at medium: gemini-4-neon-medium). That is no mismatch.
+  const levelSuffix =
+    scaffold === 'antigravity' && obs.planner_models.join() === `${planner.model}-${planner.thinking}`;
+  const t3Mismatch = levelSuffix ? 0 : rows.filter((r) => r.runner?.model_mismatch === true).length;
   if (t3Mismatch)
     mismatches.push(
       `${t3Mismatch} run(s) where the model in the provider's log differs from the one T3 was asked for (runner.model_mismatch): log ${obs.planner_models.join(', ')}`,
@@ -252,6 +255,8 @@ const LISTED_THINKING = [
   [/^claude-(sonnet|fable)-/, 'medium'],
   [/^gpt-[\d.]+-luna$/, 'max'],
 ];
+/** Neon has full coverage at two levels, which were run to be compared, so both are listed. */
+const ALSO_LISTED = { 'gemini-4-neon': ['medium'] };
 export const listedThinking = (model) => LISTED_THINKING.find(([id]) => id.test(model))?.[1] ?? 'high';
 
 /**
@@ -261,7 +266,7 @@ export const listedThinking = (model) => LISTED_THINKING.find(([id]) => id.test(
  */
 export function listedEntries(entries) {
   const roles = (e) => [e.configuration.planner, e.configuration.executor].filter(Boolean);
-  const listed = (r) => r.thinking === listedThinking(r.model);
+  const listed = (r) => r.thinking === listedThinking(r.model) || !!ALSO_LISTED[r.model]?.includes(r.thinking);
   const shown = new Set();
   for (const id of new Set(entries.map((e) => e.group.id))) {
     const set = entries.filter((e) => e.group.id === id);

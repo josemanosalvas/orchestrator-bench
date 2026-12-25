@@ -24,7 +24,8 @@
 //      trials per task were fixed in public before any of them ran
 //      (PLANNED_RUNS), is exempt from both: every planned trial counts in the
 //      suite it was planned for.
-//   5. Only runs in the programs of LISTED_PROGRAMS count.
+//   5. Only runs in the programs of LISTED_PROGRAMS count. The varying SWE-rebench subset, which has no
+//      ranking, also counts the Antigravity runs made on it.
 //   6. Nothing else is filtered: not base_dirty, not versions.repo.dirty.
 //
 // The fixture study of 2026-11-29 predates the rule and has its own, stated in
@@ -245,7 +246,7 @@ export function isPlanned(suite, r) {
   );
 }
 
-/** The programs whose runs the leaderboard, the results page and the README show. */
+/** The programs whose runs every suite counts. Only the varying SWE-rebench subset, which has no ranking, counts another (SUITES). */
 export const LISTED_PROGRAMS = Object.freeze(['pi']);
 
 const T3_PROGRAMS = { anthropic: 'claude-code', google: 'antigravity' };
@@ -302,7 +303,7 @@ export const SUITES = [
     id: 'swe-rebench-varying14',
     title: 'SWE-rebench, post-hoc varying subset (14 tasks)',
     records: 'records/swe-rebench/results.jsonl',
-    include: isListed,
+    include: (r) => isListed(r) || programOf(r) === 'antigravity',
     armsFile: 'harness/swebench/arms.json',
     outcome: 'resolved',
     posthoc: REBENCH_VARYING14,
@@ -375,14 +376,10 @@ export const EXCLUDED = [
   },
   {
     id: 'antigravity',
-    title: 'Antigravity, outside the ranking',
-    records: [
-      'records/fixtures/2026-11-29/results.jsonl',
-      'records/swebench-pro/results.jsonl',
-      'records/swe-rebench/results.jsonl',
-    ],
+    title: 'Antigravity on HARD-51 and the fixtures',
+    records: ['records/fixtures/2026-11-29/results.jsonl', 'records/swebench-pro/results.jsonl'],
     include: (r) => programOf(r) === 'antigravity',
-    reason: 'Ran in Antigravity, not Pi. The runs on 14 SWE-rebench tasks have a table of their own.',
+    reason: 'Ran in Antigravity, not Pi, on tasks of a ranked suite or the fixtures.',
   },
 ];
 

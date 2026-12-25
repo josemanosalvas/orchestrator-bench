@@ -26,7 +26,7 @@ An arm is a named configuration. Runners load [shared settings](../../harness/co
 
 Run each member of a pair alone in the same suite at the same thinking level. For Pi, set `protocol` to `false` as in `base-pi-sonnet`.
 
-The baseline of `pi-plan-execute` is `pi`, with the extension loaded and its loop off. The leaderboard lists Pi runs only.
+The baseline of `pi-plan-execute` is `pi`, with the extension loaded and its loop off. The leaderboard ranks Pi runs only.
 
 ## How records enter
 

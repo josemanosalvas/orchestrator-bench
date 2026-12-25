@@ -72,8 +72,8 @@ test('a total is the sum of its types and of its roles, and is missing with any 
     assert.deepEqual(Object.keys(t.by_phase), Object.keys(entry.cost_split), entry.entry);
   }
   assert.ok(
-    all.every(({ entry }) => entry.tokens.total !== null),
-    'every Pi run reports all its token types',
+    all.every(({ entry }) => (entry.tokens.total === null) === (entry.scaffold === 'antigravity')),
+    'every Pi run reports all its token types; Antigravity does not report cache writes',
   );
 });
 

@@ -31,7 +31,6 @@ const PARTS = [
   'compare',
   'tasks',
   'results',
-  'antigravity',
   'method',
 ];
 const part = (name, type) => `analysis/site/parts/${name}.${type}`;
@@ -381,7 +380,6 @@ export function siteData(model = buildModel()) {
     headline: lb.headline,
     limitations: limitations(),
     suites,
-    antigravity: lb.antigravity,
     excluded: lb.excluded,
   };
 }

@@ -64,6 +64,17 @@ test('a label names every model of its configuration, and no two rows of a list 
   }
 });
 
+test('a row that did not run in Pi says so, even where most rows of its list did not either', () => {
+  const g = OB.groups(OB.suite(data, 'swe-rebench-varying14'))[0];
+  const other = g.entries.filter((e) => e.scaffold === 'antigravity');
+  for (const list of [g.entries, other]) {
+    const notes = OB.notes(list);
+    for (const e of list)
+      assert.equal(notes.get(e.entry).includes('Antigravity'), e.scaffold === 'antigravity', e.entry);
+  }
+  assert.equal(other.length, 3);
+});
+
 test('no two rows of a list need a date to be told apart, and no label is listed twice', () => {
   for (const s of data.suites)
     for (const g of OB.groups(s)) {

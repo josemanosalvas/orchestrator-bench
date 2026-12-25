@@ -11,7 +11,7 @@
   const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
   // Ids that name a harness's role instead of a released model. No version is added: the records state none.
   const ALIASES = {
-    'gemini-pro-orchestrator-neon': 'Gemini Pro orchestrator',
+    'gemini-pro-orchestrator-neon': 'Gemini Neon orchestrator',
     'gemini-flash-worker-agy': 'Gemini Flash worker',
   };
   /** A model id as a short name. An id of another shape stays as it is. */
@@ -91,13 +91,10 @@
     (e) => OB.fmt.day(e.date),
   ];
   /**
-   * Map of entry key → the muted note its label needs in this list ('' for none): the harness where it is not the
-   * list's usual one, and whatever separates rows whose labels are the same.
+   * Map of entry key → the muted note its label needs in this list ('' for none): the harness where it is not Pi, and
+   * whatever separates rows whose labels are the same.
    */
   OB.notes = (entries) => {
-    const tally = new Map();
-    for (const e of entries) tally.set(OB.harness(e), (tally.get(OB.harness(e)) ?? 0) + 1);
-    const usual = [...tally].sort((a, b) => b[1] - a[1])[0]?.[0];
     const same = new Map();
     for (const e of entries) {
       const l = OB.label(e);
@@ -113,7 +110,7 @@
       }
       for (const e of group) {
         const f = facts.get(e).filter(Boolean);
-        if (OB.harness(e) !== usual && !f.includes(OB.harness(e))) f.unshift(OB.harness(e));
+        if (OB.harness(e) !== HARNESS.pi && !f.includes(OB.harness(e))) f.unshift(OB.harness(e));
         notes.set(OB.key(e), f.join(' · '));
       }
     }
