@@ -19,7 +19,7 @@ import {
 } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
-import { BENCH_ROOT, runPaths } from '../lib/paths.mjs';
+import { runPaths } from '../lib/paths.mjs';
 import { sh } from '../lib/util.mjs';
 import { sbpRoot } from './tasks.mjs';
 
@@ -33,6 +33,28 @@ export function docker(args, opts = {}) {
   if (r.code !== 0 && !opts.allowFail)
     throw new Error(`docker ${args.slice(0, 3).join(' ')} … failed (${r.code}): ${r.stderr.trim().slice(-500)}`);
   return r;
+}
+
+/** Give a directory a container wrote to back to this user, as root of a throwaway container of `image`, so it can be removed. */
+export function takeBack(dir, image) {
+  docker(
+    [
+      'run',
+      '--rm',
+      '--network',
+      'none',
+      '--user',
+      '0',
+      '-v',
+      `${dir}:/out`,
+      '--entrypoint',
+      '/bin/sh',
+      image,
+      '-c',
+      `chown -R ${process.getuid()}:${process.getgid()} /out`,
+    ],
+    { allowFail: true },
+  );
 }
 
 const containerName = (key) => `pe-sbx-${key}`;
@@ -109,10 +131,10 @@ function isCoreDump(file) {
  * work tree dropped), plus the untracked files .gitignore does not match.
  * Untracked files it matches are left out. A repository without a commit has no
  * tracked files, so only the second rule applies. The model's index and HEAD
- * are not touched.
+ * are not touched. `objects`: the object directory to write to, if not the repository's own.
  */
-export function writeTree(runDir, indexFile) {
-  return stageTree(runDir, indexFile)(['write-tree']).trim();
+export function writeTree(runDir, indexFile, objects = null) {
+  return stageTree(runDir, indexFile, objects)(['write-tree']).trim();
 }
 
 /**
@@ -148,8 +170,12 @@ export function writeFinalTree(runDir, indexFile, baseTree) {
 }
 
 /** Fill the index file from the work tree; returns git bound to that index. */
-function stageTree(runDir, indexFile) {
-  const env = { ...process.env, GIT_INDEX_FILE: indexFile };
+function stageTree(runDir, indexFile, objects = null) {
+  const env = {
+    ...process.env,
+    GIT_INDEX_FILE: indexFile,
+    ...(objects ? { GIT_OBJECT_DIRECTORY: objects } : {}),
+  };
   const git = (args, opts = {}) => {
     const r = sh('git', ['-C', runDir, ...args], { env, ...opts });
     if (r.code !== 0) throw new Error(`git ${args.join(' ')} failed in the run dir: ${r.stderr.trim()}`);
@@ -157,11 +183,19 @@ function stageTree(runDir, indexFile) {
   };
   rmSync(indexFile, { force: true });
   // `add -A` alone, from an empty index, skips every ignored path, tracked ones included.
-  if (sh('git', ['-C', runDir, 'rev-parse', '--verify', '--quiet', 'HEAD^{commit}']).code === 0)
-    git(['read-tree', 'HEAD']);
-  git(['add', '-A']);
+  if (hasCommit(runDir)) git(['read-tree', 'HEAD']);
+  // `add` stops at a repository without a commit inside this one: its files are taken as ordinary files.
+  const nested = git(['ls-files', '--others', '--exclude-standard', '-z'])
+    .split('\0')
+    .filter((f) => f.endsWith('/') && !hasCommit(join(runDir, f)));
+  git(['add', '-A', ...(nested.length ? ['--', '.', ...nested.map((d) => `:(exclude,literal)${d}`)] : [])]);
+  for (const d of nested) {
+    const tree = writeTree(join(runDir, d), `${indexFile}.nested`, objects ?? join(runDir, '.git', 'objects'));
+    git(['read-tree', `--prefix=${d}`, tree]);
+  }
   return git;
 }
+const hasCommit = (dir) => sh('git', ['-C', dir, 'rev-parse', '--verify', '--quiet', 'HEAD^{commit}']).code === 0;
 
 /** Where `sbx` finds its project's container: `<project>/.git/pe-sbx` (container name, then workdir). */
 export const SBX_CONFIG = join('.git', 'pe-sbx');
@@ -288,31 +322,20 @@ export function setupTask({ task, runId, arm = null, force = false, env = proces
     launchers: [sbx],
     createdAt: new Date().toISOString(),
   };
-  if (manifest.runDir.startsWith(BENCH_ROOT)) throw new Error('run dir overlaps the benchmark repository');
   mkdirSync(dirname(p.manifest), { recursive: true });
   writeFileSync(p.manifest, JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
 }
 
-/** The run's patch: base tree to the current work tree without core dumps, binary-safe. */
-export function collectPatch(manifest) {
-  const { tree: finalTree, coreDumps } = writeFinalTree(
-    manifest.runDir,
-    join(manifest.toolDir, 'final.index'),
-    manifest.baseTree,
-  );
-  const diff = sh('git', [
-    '-C',
-    manifest.runDir,
-    'diff',
-    '--binary',
-    '--no-color',
-    '--no-ext-diff',
-    manifest.baseTree,
-    finalTree,
-  ]);
-  if (diff.code !== 0) throw new Error(`git diff failed: ${diff.stderr.trim()}`);
-  const stat = sh('git', ['-C', manifest.runDir, 'diff', '--numstat', manifest.baseTree, finalTree]).stdout.trim();
+/** The difference between two trees of the run directory: the patch, byte for byte, and its numbers. */
+export function diffTrees(runDir, from, to) {
+  const git = (args, opts) => {
+    const r = sh('git', ['-C', runDir, 'diff', ...args, from, to], opts);
+    if (r.code !== 0) throw new Error(`git diff failed: ${r.stderr.toString().trim()}`);
+    return r.stdout;
+  };
+  const patch = git(['--binary', '--no-color', '--no-ext-diff'], { encoding: 'buffer' });
+  const stat = git(['--numstat']).trim();
   let added = 0,
     removed = 0;
   const files = [];
@@ -322,25 +345,19 @@ export function collectPatch(manifest) {
     removed += Number(d) || 0;
     files.push(f.join('\t'));
   }
-  const commits = sh('git', [
-    '-C',
-    manifest.runDir,
-    'rev-list',
-    '--count',
-    `${manifest.baseCommit}..HEAD`,
-  ]).stdout.trim();
   return {
-    patch: diff.stdout,
-    stats: {
-      files,
-      added,
-      removed,
-      bytes: Buffer.byteLength(diff.stdout),
-      sha256: createHash('sha256').update(diff.stdout).digest('hex'),
-      commits_added: Number(commits) || 0,
-      ...coreDumpCount(coreDumps),
-    },
+    patch,
+    stats: { files, added, removed, bytes: patch.length, sha256: createHash('sha256').update(patch).digest('hex') },
   };
+}
+
+/** The run's patch (a Buffer): base tree to the current work tree without core dumps. */
+export function collectPatch(manifest) {
+  const { runDir, toolDir, baseTree, baseCommit } = manifest;
+  const { tree, coreDumps } = writeFinalTree(runDir, join(toolDir, 'final.index'), baseTree);
+  const { patch, stats } = diffTrees(runDir, baseTree, tree);
+  const commits = sh('git', ['-C', runDir, 'rev-list', '--count', `${baseCommit}..HEAD`]).stdout.trim();
+  return { patch, stats: { ...stats, commits_added: Number(commits) || 0, ...coreDumpCount(coreDumps) } };
 }
 
 /** The record's note of left-out core dumps; nothing when there were none. */
@@ -348,13 +365,9 @@ export const coreDumpCount = (coreDumps) => (coreDumps.length ? { core_dumps_lef
 
 /** Stop the container, drop the local tag, and remove the run and tool dirs (the patch and results stay). */
 export function teardownTask({ manifest, keepRunDir = false }) {
-  const ctr = containerName(manifest.runKey);
-  // Files a background process of the container wrote after the last `sbx` call.
-  if (manifest.workdir)
-    docker(['exec', ctr, 'chown', '-R', `${process.getuid()}:${process.getgid()}`, manifest.workdir], {
-      allowFail: true,
-    });
-  docker(['rm', '-f', ctr], { allowFail: true });
+  docker(['rm', '-f', containerName(manifest.runKey)], { allowFail: true });
+  // Also for a kept run directory: a later teardown has no image tag to do it with.
+  if (existsSync(manifest.runDir)) takeBack(manifest.runDir, localImage(manifest.runKey));
   docker(['rmi', localImage(manifest.runKey)], { allowFail: true });
   if (!keepRunDir) {
     rmSync(manifest.runDir, { recursive: true, force: true });

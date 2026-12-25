@@ -7,6 +7,7 @@ import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { cleanEnv, sh } from '../lib/util.mjs';
+import { hitTimeout } from '../swebench/replay.mjs';
 import { benchRoot, commitOf, pbHome } from './tasks.mjs';
 
 /** A uvx `--from` requirement to use instead of the repository at the checkout's commit. */
@@ -35,6 +36,13 @@ export function scoreEval({ evalJson, taskId, uvx = 'uvx', env = process.env }) 
   if (r.code !== 0) throw new Error(`scoring ${taskId} failed (${r.code}): ${r.stderr.trim().slice(-500)}`);
   return JSON.parse(r.stdout);
 }
+
+/**
+ * True when gradeSubmission's result is not a grade: the grader wrote no result
+ * and was not stopped by its time limit. A submission it could not build or run
+ * has a result with an error code.
+ */
+export const graderDidNotRun = (g) => g.score == null && !g.timed_out;
 
 /**
  * @param {object} p
@@ -81,7 +89,7 @@ export function gradeSubmission({
   );
   const duration = Date.now() - started;
   writeFileSync(join(dir, 'grader.log'), `${r.stdout}\n${r.stderr}`);
-  const timedOut = r.code === 124 || r.code === 137;
+  const timedOut = hitTimeout(r, duration, timeoutSec);
   const out = { score: null, error: null, grader_exit: r.code, duration_ms: duration, timed_out: timedOut };
   if (!existsSync(evalJson))
     return { ...out, error: timedOut ? 'the grader timed out' : 'the grader wrote no eval.json' };

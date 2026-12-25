@@ -36,8 +36,8 @@
 // long-results.jsonl (tasks/long).
 // Exit codes: 0 graded, 2 graded but the run did not finish cleanly (a timeout, a failure, or a
 // session that ended on a provider error; or a gate failed),
-// 3 not runnable, or the patch could not be collected or the grading container did not start
-// (`docker run` exit 125-127 without a reward): not a grade, so nothing is appended and the
+// 3 not runnable, or a T3 thread that is still running, or the patch could not be collected or the
+// verifier did not run (it wrote no reward): not a grade, so nothing is appended and the
 // workspace and the call's inputs are kept; after fixing the cause, `grade-saved --run-id <id>`
 // finishes the job. 64 usage.
 import {
@@ -149,10 +149,10 @@ function grade({
     `${manifest.runId}: patch ${stats.files.length} file(s), +${stats.added} -${stats.removed}${stats.core_dumps_left_out ? `, ${stats.core_dumps_left_out} core dump(s) left out` : ''}; replaying`,
   );
   const replay = replayPatch({ task, patch, outDir: p.outDir, name: `pe-grade-${p.key}` });
-  // The container never ran the verifier: this is not a grade. Keep the workspace and record nothing.
+  // Not a grade: keep the workspace and record nothing.
   if (graderDidNotRun(replay)) {
     fail(
-      `${manifest.runId}: the grading container did not start (docker run exited ${replay.verifier_exit}, no reward written); nothing was recorded, and the workspace, ${join(p.outDir, 'model.patch')} and the run's inputs are kept; after fixing Docker, ${finish}`,
+      `${manifest.runId}: the verifier did not run (docker run exited ${replay.verifier_exit}, no reward written); nothing was recorded, and the workspace, ${join(p.outDir, 'model.patch')} and the run's inputs are kept; after fixing the cause, ${finish}`,
       3,
     );
   }
@@ -191,11 +191,11 @@ if (cmd === 'gate') {
   for (const id of ids) {
     const task = loadTask(id);
     const dir = join(home, 'sbp-gate', id);
-    const gold = replayPatch({ task, patch: readFileSync(task.goldPatchFile, 'utf8'), outDir: join(dir, 'gold') });
+    const gold = replayPatch({ task, patch: readFileSync(task.goldPatchFile), outDir: join(dir, 'gold') });
     const empty = replayPatch({ task, patch: '', outDir: join(dir, 'empty') });
     if (graderDidNotRun(gold) || graderDidNotRun(empty))
       fail(
-        `gate ${id}: the grading container did not start (docker run exited ${graderDidNotRun(gold) ? gold.verifier_exit : empty.verifier_exit}, no reward written); that is not a result: fix Docker and run the gate again`,
+        `gate ${id}: the verifier did not run (docker run exited ${graderDidNotRun(gold) ? gold.verifier_exit : empty.verifier_exit}, no reward written); that is not a result: fix the cause and run the gate again`,
         3,
       );
     const pass = gold.resolved && !empty.resolved;
@@ -296,7 +296,7 @@ if (cmd === 'collect-t3') {
   try {
     c = collectT3Cell({ threadId: a.thread, roots: defaultRoots(), manifest, outDir: p.outDir, force: a.force });
   } catch (e) {
-    if (e instanceof NotSettled) fail(e.message, 2);
+    if (e instanceof NotSettled) fail(e.message, 3);
     throw e;
   }
   grade({
@@ -310,7 +310,7 @@ if (cmd === 'collect-t3') {
     runner: c.runner,
     extra: { versions: runVersions({ harness: 't3', provider: cfg.t3?.targets?.[manifest.arm]?.providerInstanceId }) },
   });
-  process.exit(0);
+  process.exit(c.runner.exit === 'done' ? 0 : 2);
 }
 
 if (cmd === 'install-sbx') {
@@ -404,11 +404,12 @@ if (cmd === 'rerule') {
       log(`${r.run_id}: the manifest here is for another run directory; skipped`);
       continue;
     }
-    const events = normalisePiSession(sessionText, pathOptsFor(manifest)).events;
-    const rules = recordRules(
-      events,
-      cfg.arms.find((x) => x.id === r.arm),
-    );
+    const armDef = cfg.arms.find((x) => x.id === r.arm);
+    if (!armDef) {
+      log(`${r.run_id}: arm ${r.arm} is not in the arms config (give the --arms-file the run used); skipped`);
+      continue;
+    }
+    const rules = recordRules(normalisePiSession(sessionText, pathOptsFor(manifest)).events, armDef);
     // Runs from before `runner.ended_on` was recorded get it here; one that ended normally keeps its runner block as it is.
     const endedOn = piEndedOn(sessionText);
     const runner = (r.runner.ended_on ?? null) === endedOn ? r.runner : { ...r.runner, ended_on: endedOn };
@@ -464,7 +465,7 @@ if (cmd === 'grade-saved') {
     out: a.out ? resolve(a.out) : saved.out,
     keep: a.keep || saved.keep,
   });
-  process.exit(record.runner?.harness === 'pi' && (record.runner.exit !== 'done' || record.runner.ended_on) ? 2 : 0);
+  process.exit(record.runner.exit === 'done' && !record.runner.ended_on ? 0 : 2);
 }
 
 if (cmd === 'regrade') {
@@ -474,11 +475,11 @@ if (cmd === 'regrade') {
   const task = loadTask(manifest.task);
   const r = replayPatch({
     task,
-    patch: readFileSync(join(p.outDir, 'model.patch'), 'utf8'),
+    patch: readFileSync(join(p.outDir, 'model.patch')),
     outDir: join(p.outDir, 'regrade'),
   });
   console.log(JSON.stringify(r, null, 2));
-  process.exit(0);
+  process.exit(graderDidNotRun(r) ? 3 : 0);
 }
 
 fail(

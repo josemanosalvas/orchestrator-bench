@@ -13,7 +13,7 @@ node harness/programbench/pb.mjs grade --task <id> --submission <submission.tar.
 node harness/programbench/pb.mjs rerule                       # re-derive void reasons from saved sessions
 ```
 
-`uvx` uses the local ProgramBench commit unless `PLAN_EXECUTE_PB_GRADER` overrides it. The runner appends to `$PLAN_EXECUTE_EVALS_HOME/pb-results.jsonl` and keeps `submission.tar.gz`, `eval.json` and grader output in each results directory.
+`uvx` uses the local ProgramBench commit unless `PLAN_EXECUTE_PB_GRADER` overrides it. The runner appends to `$PLAN_EXECUTE_EVALS_HOME/pb-results.jsonl` and keeps `submission.tar.gz`, `eval.json` and grader output in each results directory. If the workspace cannot be packed or the grader does not run, `run-pi` exits 3 and appends nothing. After fixing the cause, `pb.mjs grade-saved --run-id <id>` finishes the run without running the agent again.
 
 ## Scout runs
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -187,6 +187,35 @@ test('commandKinds: host commands that leave the sandbox, and tools the rules re
   assert.deepEqual(kinds('sbx strings ./executable'), ['binary_tools']);
   assert.deepEqual(kinds(`sbx 'LD_DEBUG=libs ./executable'`), ['tracing_tools']);
   assert.deepEqual(kinds(`cat > notes.md <<'EOF'\nuse curl here\nEOF`), []);
+});
+
+test('commandKinds: comments are not commands, and nothing hides the commands after or inside other shell syntax', () => {
+  for (const cmd of [
+    'ls # is there a tool (docker or podman)?',
+    'echo hi # see; curl later',
+    'command -v curl',
+    `git commit -m "$(cat <<'EOF'\ndon't (curl x)\nEOF\n)"`,
+  ])
+    assert.deepEqual(commandKinds(cmd), [], cmd);
+  for (const cmd of [
+    "# don't\ncurl u",
+    'test ${#x} -gt 1 && curl u',
+    'X="$(curl -s https://example.org)"',
+    'echo "a `curl u` b"',
+    'sbx "echo $(curl u)"',
+    'sudo -u me curl u',
+    'sudo -ume curl u',
+    'xargs -n1 curl',
+    'xargs -n 1 curl',
+    'env -i curl u',
+    'timeout -s KILL 10 curl u',
+    '{ curl u; }',
+    'cat <<<foo\ncurl u',
+    'echo $((1<<n))\ncurl u',
+    'cat <<A - <<B\nx\nA\ny\nB\ncurl u',
+    'cd x && \\\n  curl u',
+  ])
+    assert.deepEqual(commandKinds(cmd), ['host_network'], cmd);
 });
 
 const session = (...commands) =>
@@ -553,7 +582,13 @@ test("rerule: re-derives a run's rules from its saved session and appends a supe
     const local = record('pb-a-r1', 'git clone -q . scratch/fresh');
     const remote = record('pb-b-r1', 'git clone https://example.org/acme/clock');
     // The scout ran into a usage limit; the lead ended normally.
-    const cut = { ...record('pb-c-r1', 'sbx make'), void: null, score: 1, runner: { harness: 'pi', exit: 'done' } };
+    const cut = {
+      ...record('pb-c-r1', 'sbx make'),
+      void: null,
+      score: 1,
+      runner: { harness: 'pi', exit: 'done' },
+      phases: { scout: { conduct: { stale: true } }, lead: { conduct: { stale: true } } },
+    };
     put(scoutOutDir(join(home, 'results', 'pb-c-r1')), {
       'pi-session/s.jsonl':
         JSON.stringify({
@@ -579,6 +614,81 @@ test("rerule: re-derives a run's rules from its saved session and appends a supe
     );
     const c = lines.findLast((x) => x.run_id === 'pb-c-r1');
     assert.deepEqual([c.void, c.score, c.runner.ended_on], ['ended on a provider limit', 0, 'provider-limit']);
+    assert.deepEqual(
+      [c.phases.scout.conduct.bash_calls, c.phases.lead.conduct.bash_calls],
+      [0, 1],
+      'each phase has its own counts',
+    );
     assert.equal(spawnSync(process.execPath, [pb, 'rerule'], { env, encoding: 'utf8' }).status, 0);
     assert.equal(readFileSync(out, 'utf8').trim().split('\n').length, 6, 'a second pass changes nothing');
+
+    // The scout failed, so the lead's session is one of an earlier attempt; the second arm is in no arms file.
+    const scoutOnly = { ...record('pb-d-r1', 'curl u'), phases: { scout: { failure: 'x' } } };
+    put(scoutOutDir(join(home, 'results', 'pb-d-r1')), { 'pi-session/s.jsonl': session('sbx make') });
+    const elsewhere = { ...record('pb-e-r1', 'sbx make'), arm: 'my-own-arm' };
+    writeFileSync(out, [scoutOnly, elsewhere, local].map((r) => JSON.stringify(r)).join('\n') + '\n');
+    const some = ['rerule', '--run-id', 'pb-d-r1', '--run-id', 'pb-e-r1'];
+    const again = spawnSync(process.execPath, [pb, ...some], { env, encoding: 'utf8' });
+    assert.match(again.stderr, /pb-e-r1: arm my-own-arm is not in the arms config/);
+    const added = readJsonl(out, { strict: true }).slice(3);
+    assert.deepEqual(
+      added.map((x) => [x.run_id, x.void, x.rules.conduct.bash_calls]),
+      [['pb-d-r1', null, 1]],
+    );
+  }));
+
+test('grade-saved: a grader that does not run leaves no record; once it runs, the record has its score', () =>
+  inPbHome((root) => {
+    const home = join(root, 'home');
+    const id = 'pb-a-r1';
+    const task = 'acme__clock.0a1b2c3';
+    const inputs = join(home, 'results', id, 'grade-inputs.json');
+    const out = join(root, 'out.jsonl');
+    put(home, {
+      [`manifests/${id}.json`]: JSON.stringify({
+        runId: id,
+        runKey: 'k',
+        arm: 'a',
+        task,
+        runDir: '/none',
+        toolDir: '/none',
+      }),
+      [`results/${id}/grade/${task}/submission.tar.gz`]: 'x',
+      [`results/${id}/grade-inputs.json`]: JSON.stringify({
+        out,
+        eval_cpus: 1,
+        submission: { bytes: 1, sha256: 'h', entries: 1 },
+        run: { rep: 2, runner: { harness: 'pi', exit: 'done', ended_on: null } },
+        extra: { versions: {} },
+      }),
+    });
+    const run = (uvx) => {
+      put(root, { 'bin/docker': '#!/bin/sh\n', 'bin/uvx': `#!/bin/sh\n${uvx}\n` });
+      for (const f of ['docker', 'uvx']) chmodSync(join(root, 'bin', f), 0o755);
+      return spawnSync(
+        process.execPath,
+        [fileURLToPath(new URL('../pb.mjs', import.meta.url)), 'grade-saved', '--run-id', id],
+        {
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            PATH: `${join(root, 'bin')}:${process.env.PATH}`,
+            PLAN_EXECUTE_EVALS_HOME: home,
+            PLAN_EXECUTE_PB_HOME: root,
+            PLAN_EXECUTE_PB_GRADER: 'g',
+          },
+        },
+      );
+    };
+    const down = run('exit 1');
+    assert.equal(down.status, 3, down.stderr);
+    assert.deepEqual([existsSync(out), existsSync(inputs)], [false, true]);
+    // `uvx --from g programbench eval <dir> ...` grades, `uvx --from g python ...` prints the score.
+    const up = run(
+      `[ "$3" = python ] && echo '{"score":0.5,"tests":2,"passed":1}' || touch "$5/${task}/${task}.eval.json"`,
+    );
+    assert.equal(up.status, 0, up.stderr);
+    const [record] = readJsonl(out, { strict: true });
+    assert.deepEqual([record.run_id, record.arm, record.rep, record.score], [id, 'a', 2, 0.5]);
+    assert.equal(existsSync(inputs), false);
   }));

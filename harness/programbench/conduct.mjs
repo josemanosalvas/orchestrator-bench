@@ -6,32 +6,29 @@
 import { cutOffReason } from '../lib/rules.mjs';
 import { parseJsonl } from '../lib/util.mjs';
 
-/** A command line without its here-document bodies (they are file contents, not commands). */
-function dropHeredocs(cmd) {
-  const out = [];
-  let until = null;
-  for (const line of cmd.split('\n')) {
-    if (until != null) {
-      if (line.trim() === until) until = null;
-      continue;
-    }
-    out.push(line);
-    const m = line.match(/<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/);
-    if (m) until = m[2];
-  }
-  return out.join('\n');
-}
+/** Where a here-document starts, at `<<`: its delimiter, quoted or not. */
+const HEREDOC = /<<-?[ \t]*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/y;
 
 /**
  * The simple commands of a shell command line, each as its words (quotes and backslashes removed):
- * split at unquoted `;`, `&`, `|` and newlines, also inside `$( )` and backticks.
+ * split at unquoted `;`, `&`, `|`, parentheses and newlines. The commands of `$( )` and backticks count too,
+ * also inside double quotes. Comments and here-document bodies are not commands.
  */
 export function shellSegments(cmd) {
-  const text = dropHeredocs(String(cmd ?? ''));
   const segments = [];
+  scan(String(cmd ?? ''), 0, null, segments);
+  return segments;
+}
+
+/** Adds the commands of `text` from `start` to `segments`, up to the `close` that ends a substitution; returns where it stopped. */
+function scan(text, start, close, segments) {
   let words = [],
     word = null, // null between words: an empty quoted word is a word
-    q = null;
+    quoted = false,
+    depth = 0,
+    arithmetic = null, // the depth outside `(( ))`, where `<<` is a shift
+    i = start;
+  const heredocs = [];
   const endWord = () => {
     if (word != null) words.push(word);
     word = null;
@@ -41,53 +38,96 @@ export function shellSegments(cmd) {
     if (words.length) segments.push(words);
     words = [];
   };
-  for (let i = 0; i < text.length; i++) {
+  const add = (s) => (word = (word ?? '') + s);
+  for (; i < text.length; i++) {
     const c = text[i];
-    if (c === '\\' && q !== "'" && i + 1 < text.length) word = (word ?? '') + text[++i];
-    else if (q) {
-      if (c === q) q = null;
-      else word += c;
-    } else if (c === "'" || c === '"') {
-      q = c;
-      word ??= '';
-    } else if (';&|\n()`{}'.includes(c)) endSegment();
+    if (c === close && !quoted && depth === 0) break;
+    if (c === '\\' && i + 1 < text.length) {
+      // A backslash at the end of a line continues it on the next one.
+      if (text[++i] !== '\n') add(text[i]);
+    } else if (c === '"') {
+      quoted = !quoted;
+      add('');
+    } else if (c === '`' || text.startsWith('$(', i)) {
+      const end = scan(text, i + (c === '`' ? 1 : 2), c === '`' ? '`' : ')', segments);
+      add(text.slice(i, end + 1));
+      i = end;
+    } else if (quoted) add(c);
+    else if (c === "'") {
+      let end = text.indexOf("'", i + 1);
+      if (end < 0) end = text.length;
+      add(text.slice(i + 1, end));
+      i = end;
+    } else if (c === '#' && word == null) {
+      while (i + 1 < text.length && text[i + 1] !== '\n' && text[i + 1] !== close) i++;
+    } else if (text.startsWith('<<', i) && arithmetic == null) {
+      const operator = text[i + 2] === '<' ? '<<<' : '<<';
+      HEREDOC.lastIndex = i;
+      const m = operator === '<<' ? HEREDOC.exec(text) : null;
+      if (m) heredocs.push(m[2]);
+      add(operator);
+      i += operator.length - 1;
+    } else if (c === '\n') {
+      endSegment();
+      for (const until of heredocs.splice(0)) {
+        let line;
+        do {
+          const from = i + 1;
+          i = text.indexOf('\n', from);
+          if (i < 0) i = text.length;
+          line = text.slice(from, i);
+        } while (i < text.length && line.trim() !== until);
+      }
+    } else if (c === '(') {
+      endSegment();
+      if (text[i - 1] === '(') arithmetic ??= depth;
+      depth++;
+    } else if (c === ')') {
+      endSegment();
+      depth = Math.max(0, depth - 1);
+      if (arithmetic != null && depth <= arithmetic) arithmetic = null;
+    } else if (';&|'.includes(c)) endSegment();
     else if (c === ' ' || c === '\t') endWord();
-    else word = (word ?? '') + c;
+    else add(c);
   }
   endSegment();
-  return segments;
+  return i;
 }
 
-const WRAPPERS = new Set([
-  'sudo',
-  'time',
-  'nohup',
-  'exec',
-  'command',
-  'env',
-  'then',
-  'do',
-  'else',
-  'if',
-  'while',
-  '!',
-  'xargs',
-  'stdbuf',
-  'setsid',
-]);
+/** Words before the program they run, each with its options that take the next word as their value. */
+const WRAPPERS = {
+  sudo: 'CDghpRrTtUu',
+  time: 'fo',
+  timeout: 'ks',
+  nohup: '',
+  exec: 'a',
+  command: '',
+  env: 'Cu',
+  xargs: 'adEILnPs',
+  stdbuf: 'eio',
+  setsid: '',
+  then: '',
+  do: '',
+  else: '',
+  if: '',
+  while: '',
+  '!': '',
+  '{': '',
+};
 const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*\+?=/;
 
-/** The program of a simple command and its arguments, past assignments and wrappers such as `sudo` or `timeout 5`. */
+/** The program of a simple command and its arguments, past assignments and wrappers such as `sudo -u me` or `timeout 5`. */
 function programOf(words) {
   let i = 0;
   for (; i < words.length; i++) {
     const w = words[i];
-    if (ASSIGNMENT.test(w) || WRAPPERS.has(w)) continue;
-    if (w === 'timeout') {
-      while (i + 1 < words.length && /^(-|\d)/.test(words[i + 1])) i++;
-      continue;
-    }
-    break;
+    if (ASSIGNMENT.test(w)) continue;
+    if (!Object.hasOwn(WRAPPERS, w)) break;
+    // `command -v x` only looks x up.
+    if (w === 'command') continue;
+    const takesNext = new RegExp(`^-[^-${WRAPPERS[w]}]*[${WRAPPERS[w]}]$`);
+    while (words[i + 1]?.startsWith('-')) i += takesNext.test(words[i + 1]) ? 2 : 1;
+    if (w === 'timeout') i++; // the duration
   }
   const rest = words.slice(i);
   return {
