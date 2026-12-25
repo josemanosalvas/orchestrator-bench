@@ -7,13 +7,13 @@ Pi + plan-execute extension (loop on) · [`astra63-sol`](../../../harness/sweben
 ## Results
 
 - Coverage: 17/17 tasks, 1 to 2 trials (median 1) per task.
-- Resolved: 5 of 18 runs, 27.8% [5.9, 50.0] (95% interval).
+- Resolved: 5 of 20 runs, 25.0% [5.0, 47.6] (95% interval).
 - Task average: 23.5% [5.9, 47.1].
-- Mean cost per run: $0.584.
-- Time per run: median 176.3 s, mean 196.7 s.
+- Mean cost per run: $0.609.
+- Time per run: median 200.4 s, mean 206.5 s.
 - Leaderboard: unranked (task set A). Compare only within this task set.
 - Void runs left out: 2.
-- Infrastructure failures not retried under the same ID: 3.
+- Infrastructure failures not retried under the same ID: 4.
 
 ## Limitations
 
@@ -28,9 +28,9 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 | 17 shared tasks | Pair | [Baseline](../20261221_pi_gpt-6.3-astra-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 18 | 17 | — |
+| Trials | 20 | 19 | — |
 | Resolved | 23.5% | 17.6% | +5.9 pts [0.0, 17.6] |
-| Mean cost per task | $0.584 | $0.850 | −$0.266 [-0.368, -0.171] |
+| Mean cost per task | $0.580 | $0.864 | −$0.284 [-0.407, -0.172] |
 
 No shared judged sets.
 
@@ -41,9 +41,9 @@ No shared judged sets.
 
 | 17 shared tasks | Pair | [Baseline](../20261224_pi_gpt-6.2-sol-high_screen/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 18 | 17 | — |
+| Trials | 20 | 17 | — |
 | Resolved | 23.5% | 5.9% | +17.6 pts [0.0, 35.3] |
-| Mean cost per task | $0.584 | $0.248 | +$0.336 [0.244, 0.436] |
+| Mean cost per task | $0.580 | $0.248 | +$0.332 [0.240, 0.432] |
 
 No shared judged sets.
 

@@ -69,25 +69,28 @@ grading: "Patch replay in the task image with the task's tests, as for SWE-bench
 harness:
   repo_commits_note: "versions.harness of the records: this repository; the extension's commits are under extension_commits (versions.extension)"
   repo_commits:
+    - commit: a4ba57e26d6b8609155b708f73fedab698b60f94
+      runs: 2
+      dirty_runs: 0
     - commit: ffb17dcf6682e1e27908eed8218706a3dba0c9c0
       runs: 18
       dirty_runs: 0
   runs_dirty: 0
   runs_without_commit: 0
-  runs: 18
+  runs: 20
   extension_commits:
     - commit: "7c0fdb1f15656b45c2ee529ce7f5c798ee20c361"
-      runs: 18
+      runs: 20
       dirty_runs: 0
   program_versions:
     pi:
-      "1.10.0": 18
+      "1.10.0": 20
 price_basis:
   label: "estimate at list prices, USD per million tokens"
   tables:
     - version: sbp-2026-12-05
       file: harness/swebench/prices.json
-      runs: 18
+      runs: 20
   price_assumed: false
   price_assumed_runs: 0
   assumed_prices: []

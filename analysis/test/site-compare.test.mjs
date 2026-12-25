@@ -202,16 +202,27 @@ test('a difference printed beside its two shares never contradicts them', () => 
     }
 });
 
-test('the default view keeps comparisons only when both configurations are visible', () => {
+test('the default view keeps comparisons only when both configurations are visible, or the baseline is a pilot row with a fuller one', () => {
+  let unlisted = 0;
   for (const suite of data.suites) {
     const view = OB.defaultView(suite);
     const keys = new Set(view.entries.map(OB.key));
-    const matches = suite.comparisons.filter((c) => keys.has(c.pair) && (!c.baseline || keys.has(c.baseline)));
+    const pilots = new Set(suite.entries.filter((e) => e.pilot).map(OB.key));
+    const matches = suite.comparisons.filter(
+      (c) => keys.has(c.pair) && (!c.baseline || keys.has(c.baseline) || pilots.has(c.baseline)),
+    );
     assert.deepEqual([...view.comparisons], matches);
+    for (const c of matches.filter((c) => c.baseline && !keys.has(c.baseline))) {
+      unlisted++;
+      const { model, thinking } = OB.entry(view, c.baseline).planner;
+      const same = (e) => !e.executor && !e.pilot && e.planner.model === model && e.planner.thinking === thinking;
+      assert.ok(view.entries.some(same), c.baseline);
+    }
     // The only pairs of the first view that missed tasks are those with an estimated rate, and partial batches of a full row.
     for (const g of OB.compareRows(view))
       for (const r of g.more) assert.ok(OB.isEstimated(r.pair) || r.c.pair_batch, r.c.pair);
   }
+  assert.ok(unlisted);
 });
 
 test('a pair of another program stands in the quadrant only, with its program named', () => {

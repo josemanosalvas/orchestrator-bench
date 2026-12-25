@@ -226,7 +226,7 @@ function entryOf(suite, keys, sel, ctx, batches = null) {
   const rows = counted.filter(has);
   const arm = batches ? batches.at(-1).configuration.arm : rows[0].arm;
   const session = rows[0]?.kind ? { kind: rows[0].kind, user: rows[0].user } : null;
-  const configuration = configurationOf({ key, arm, rows, defs: ctx.defs, cfg: ctx.cfg, session });
+  const configuration = configurationOf({ key, arm, rows, defs: ctx.defs, cfg: ctx.cfg, session, suiteId: suite.id });
   const infos = batches?.map((b) => batchInfo(b, suite.id));
   if (infos) configuration.arms = infos.map((b) => ({ arm: b.arm, defined_in: b.defined_in }));
   const date = ymd(

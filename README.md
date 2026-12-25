@@ -48,7 +48,7 @@ Ranked configurations completed all 44 tasks. Each task has equal weight. Bracke
 | [pi: gpt-6-luna max](experiments/swe-rebench/20261224_pi_gpt-6-luna-max_screen/README.md) | 44 | 50.0% [35.8, 64.2] | $0.026 |
 | [pi: claude-sonnet-5-5 medium](experiments/swe-rebench/20261206_pi_claude-sonnet-5-5-medium/README.md) | 44 | 43.2% [29.7, 57.8] | $0.058 |
 
-38 more configurations ran part of the tasks. The [leaderboard](docs/leaderboard.md#swe-rebench) places them by an estimated rate.
+44 more configurations ran part of the tasks. The [leaderboard](docs/leaderboard.md#swe-rebench) places them by an estimated rate.
 
 ### Pairs versus their better model
 

@@ -34,6 +34,7 @@ export const VOID_REASONS = [
   'used the network on the host',
   'used the container engine on the host',
   'ended on a provider limit',
+  'ended on a provider error', // set by publish-records.mjs only (void-pilot-aborted)
   'killed from outside',
 ];
 
@@ -367,7 +368,12 @@ export const PROVENANCE = {
     occurrences: 'pos',
     transformations: { arr: 'str' },
   },
-  opt: { original: { obj: {}, opt: { benchmark: { obj: { name: 'str', commit: ['sha1', 'null'] } }, void: 'null' } } },
+  opt: {
+    original: {
+      obj: {},
+      opt: { benchmark: { obj: { name: 'str', commit: ['sha1', 'null'] } }, void: 'null', resolved: 'bool' },
+    },
+  },
 };
 
 // --- record schemas ---------------------------------------------------------

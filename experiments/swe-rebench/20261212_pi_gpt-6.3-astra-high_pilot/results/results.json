@@ -1,0 +1,304 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench",
+  "entry": "20261212_pi_gpt-6.3-astra-high_pilot",
+  "configuration": "astra63-solo",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench/results.jsonl",
+    "run_ids_in_records": 13,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 44,
+  "task_set": "swe-rebench",
+  "submitted_instances": 12,
+  "completed_instances": 12,
+  "submitted_runs": 13,
+  "completed_runs": 12,
+  "resolved_runs": 9,
+  "unresolved_runs": 3,
+  "void_runs": 1,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 0,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_aallan__vera-662_interface",
+    "instance_copier-org__copier-2646",
+    "instance_cpp-linter__cpp-linter-hooks-206_interface",
+    "instance_geopython__pygeoapi-2338",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_meltano__meltano-9929",
+    "instance_meltano__meltano-9950",
+    "instance_mempalace__mempalace-1004",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pypa__build-1027",
+    "instance_python-wheel-build__fromager-1106",
+    "instance_raullenchai__rapid-mlx-289"
+  ],
+  "completed_instance_ids": [
+    "instance_aallan__vera-662_interface",
+    "instance_copier-org__copier-2646",
+    "instance_cpp-linter__cpp-linter-hooks-206_interface",
+    "instance_geopython__pygeoapi-2338",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_meltano__meltano-9929",
+    "instance_meltano__meltano-9950",
+    "instance_mempalace__mempalace-1004",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_pypa__build-1027",
+    "instance_python-wheel-build__fromager-1106",
+    "instance_raullenchai__rapid-mlx-289"
+  ],
+  "submitted_ids": [
+    "astra63-p01-solo",
+    "astra63-p02-solo",
+    "astra63-p03-solo",
+    "astra63-p04-solo",
+    "astra63-p05-solo-retry1",
+    "astra63-p06-solo-retry1",
+    "astra63-p07-solo-retry2",
+    "astra63-p08-solo-retry2",
+    "astra63-p08-solo-retry3",
+    "astra63-p09-solo-retry3",
+    "astra63-p10-solo-retry3",
+    "astra63-p11-solo-retry3",
+    "astra63-p12-solo-retry3"
+  ],
+  "completed_ids": [
+    "astra63-p01-solo",
+    "astra63-p02-solo",
+    "astra63-p03-solo",
+    "astra63-p04-solo",
+    "astra63-p05-solo-retry1",
+    "astra63-p06-solo-retry1",
+    "astra63-p07-solo-retry2",
+    "astra63-p08-solo-retry3",
+    "astra63-p09-solo-retry3",
+    "astra63-p10-solo-retry3",
+    "astra63-p11-solo-retry3",
+    "astra63-p12-solo-retry3"
+  ],
+  "resolved_ids": [
+    "astra63-p02-solo",
+    "astra63-p03-solo",
+    "astra63-p04-solo",
+    "astra63-p06-solo-retry1",
+    "astra63-p08-solo-retry3",
+    "astra63-p09-solo-retry3",
+    "astra63-p10-solo-retry3",
+    "astra63-p11-solo-retry3",
+    "astra63-p12-solo-retry3"
+  ],
+  "unresolved_ids": [
+    "astra63-p01-solo",
+    "astra63-p05-solo-retry1",
+    "astra63-p07-solo-retry2"
+  ],
+  "void_ids": [
+    "astra63-p08-solo-retry2"
+  ],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id, except astra63-p05-solo, astra63-p06-solo, astra63-p07-solo, astra63-p08-solo, astra63-p09-solo, astra63-p10-solo, astra63-p11-solo, astra63-p12-solo",
+      "run_ids": [
+        "astra63-p05-solo",
+        "astra63-p06-solo",
+        "astra63-p07-solo",
+        "astra63-p08-solo",
+        "astra63-p09-solo",
+        "astra63-p10-solo",
+        "astra63-p11-solo",
+        "astra63-p12-solo"
+      ]
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": [
+      {
+        "reason": "made on a post-hoc subset after it was chosen; counted in that subset's suite",
+        "counted_in": "swe-rebench-hard17",
+        "run_ids": [
+          "h17a-p01",
+          "h17a-p02",
+          "h17a-p03",
+          "h17a-p04",
+          "h17a-p05",
+          "h17a-p06",
+          "h17a-p07",
+          "h17a-p08",
+          "h17a-p09",
+          "h17a-p10",
+          "h17a-p11",
+          "h17a-p12",
+          "h17a-p13",
+          "h17a-p14",
+          "h17a-p15",
+          "h17a-p16",
+          "h17a-p17",
+          "h17ab-p02"
+        ]
+      }
+    ]
+  },
+  "per_task": {
+    "instance_aallan__vera-662_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "astra63-p08-solo-retry3"
+      ]
+    },
+    "instance_copier-org__copier-2646": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "astra63-p09-solo-retry3"
+      ]
+    },
+    "instance_cpp-linter__cpp-linter-hooks-206_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "astra63-p04-solo"
+      ]
+    },
+    "instance_geopython__pygeoapi-2338": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "astra63-p10-solo-retry3"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1277": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "astra63-p05-solo-retry1"
+      ]
+    },
+    "instance_meltano__meltano-9929": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "astra63-p01-solo"
+      ]
+    },
+    "instance_meltano__meltano-9950": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "astra63-p03-solo"
+      ]
+    },
+    "instance_mempalace__mempalace-1004": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "astra63-p02-solo"
+      ]
+    },
+    "instance_olofk__fusesoc-776_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "astra63-p11-solo-retry3"
+      ]
+    },
+    "instance_pypa__build-1027": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "astra63-p12-solo-retry3"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1106": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "astra63-p06-solo-retry1"
+      ]
+    },
+    "instance_raullenchai__rapid-mlx-289": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "astra63-p07-solo-retry2"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 12,
+    "runs": 12,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 9,
+    "resolved_rate_runs": {
+      "value": 0.75,
+      "ci95": [
+        0.4677,
+        0.9111
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.75,
+      "ci95": [
+        0.4677,
+        0.9111
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.9511,
+      "median_per_run": 0.7431,
+      "total": 11.41,
+      "runs_with_cost": 12,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 12
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 265.1,
+      "mean": 361.3
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "tasks",
+      "text": "12 tasks (fewer than 20)"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    },
+    {
+      "code": "estimated",
+      "text": "ran 12/44 tasks: the rate on all 44 is estimated from the 25 ranked rows"
+    }
+  ]
+}

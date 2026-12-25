@@ -38,8 +38,8 @@ With Sol, test scores rose from 7.75 to 8.61 and readability scores fell from 8.
 
 ## Protocol and limits
 
-On December 13, 2026 we drew 12 of the 44 [task IDs](../../../records/swe-rebench/results.jsonl) with `random.Random(20261212).sample(sorted(ids), 12)`. We used Pi 1.10.0, harness `a4ba57e`, extension `7c0fdb1` and [patch replay](../../guides/evaluation.md). Sonnet used medium thinking and the other models used high. We checked session errors for interruptions recorded as failures.
+On December 11, 2026 (UTC) we drew 12 of the 44 [task IDs](../../../records/swe-rebench/results.jsonl) with `random.Random(20261212).sample(sorted(ids), 12)`. We used Pi 1.10.0, harness `a4ba57e`, extension `7c0fdb1` and [patch replay](../../guides/evaluation.md). Sonnet used medium thinking and the other models used high. We checked session errors for interruptions recorded as failures.
 
 Gemini 4 Neon and Claude Fable 5.2 each scored two orders of anonymised passing patches using the [rubric](../../../analysis/judging/reb/rubric.py) without reference fixes. Every patch changed position. Each judge used file tools in one session per order. Earlier tasks could influence later scores. The 208 assessments cover 52 patches on nine tasks.
 
-This pilot uses a different [judging protocol](../../../analysis/judging/README.md) and stays outside the leaderboard.
+The runs are on the [leaderboard](../../../records/SELECTION.md#astra-pilot) with estimated rates. The scores are not, because the pilot used a different [judging protocol](../../../analysis/judging/README.md).

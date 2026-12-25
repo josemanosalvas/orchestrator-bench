@@ -658,7 +658,7 @@
       },
       "plannerThinking": "high",
       "executorThinking": "high",
-      "note": "Astra 6.3 high plans, Sol 6.2 high executes. Ran on the 17 hard SWE-rebench tasks, December 19-21, 2026."
+      "note": "Astra 6.3 high plans, Sol 6.2 high executes. Ran in the 12-task pilot of December 11-12, 2026, and on the 17 hard SWE-rebench tasks, December 19-21, 2026."
     },
     {
       "id": "astra63-solo",
@@ -671,7 +671,86 @@
       "executor": null,
       "activation": null,
       "plannerThinking": "high",
-      "note": "Astra 6.3 high alone. Ran on the 17 hard SWE-rebench tasks, December 19-21, 2026."
+      "note": "Astra 6.3 high alone. Ran in the 12-task pilot of December 11-12, 2026, and on the 17 hard SWE-rebench tasks, December 19-21, 2026."
+    },
+    {
+      "id": "astra63-opus",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6.3-astra"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "plannerThinking": "high",
+      "executorThinking": "high",
+      "note": "Astra 6.3 high plans, Opus 5.5 high executes. Ran in the 12-task pilot of December 11-12, 2026."
+    },
+    {
+      "id": "astra63-sonnet",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6.3-astra"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "plannerThinking": "high",
+      "executorThinking": "medium",
+      "note": "Astra 6.3 high plans, Sonnet 5.5 medium executes. Ran in the 12-task pilot of December 11-12, 2026."
+    },
+    {
+      "id": "astra62-sonnet",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 2,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6.2-astra"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "plannerThinking": "high",
+      "executorThinking": "medium",
+      "note": "Astra 6.2 high plans, Sonnet 5.5 medium executes. Ran in the 12-task pilot of December 11-12, 2026."
+    },
+    {
+      "id": "astra62-solo",
+      "harness": "pi",
+      "protocol": false,
+      "planner": {
+        "provider": "openai-codex",
+        "id": "gpt-6.2-astra"
+      },
+      "executor": null,
+      "activation": null,
+      "plannerThinking": "high",
+      "note": "Astra 6.2 high alone. Ran in the 12-task pilot of December 11-12, 2026."
     },
     {
       "id": "base-pi-opus56-high",

@@ -6,8 +6,8 @@ Each suite has one directory per configuration, dated by its last counted run. O
 
 | Suite | Entries | Counted runs | Records |
 |---|---|---|---|
-| `swe-rebench` | 60 | 3700 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
-| `swe-rebench-hard17` | 67 | 1582 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
+| `swe-rebench` | 66 | 3772 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
+| `swe-rebench-hard17` | 71 | 1594 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
 | `swe-rebench-varying14` | 58 | 979 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
 | `swebench-pro-hard51` | 24 | 876 | [`records/swebench-pro/results.jsonl`](../records/swebench-pro/results.jsonl) |
 | `long` | 4 | 90 | [`records/long/results.jsonl`](../records/long/results.jsonl) |

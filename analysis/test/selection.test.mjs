@@ -206,6 +206,8 @@ test('only the complete 660 trials of #83 replace the three screen rows, without
 
 /** The runs of the planner prompt study, made on December 19 to 21. */
 const inPromptStudy = (r) => /\/prompt-study\//.test(r.provenance.source);
+/** The attempts of the Astra pilot, made on December 11 and 12. */
+const inAstraPilot = (r) => /\/astra-pilot\//.test(r.provenance.source);
 
 test('the post-hoc subset: Fable rows as in the report, the later runs of Opus and the pair, no Sonnet row', () => {
   const { suite, counted: all, outcomeDependent } = selectSuite('swe-rebench-hard17');
@@ -263,14 +265,32 @@ test('the default-prompt runs of the planner prompt study count once per task, a
   assert.deepEqual([later.length, later.every((x) => x.row.rep === 2)], [24, true]);
 });
 
+test('the Astra pilot counts one run per arm on 12 tasks, its aborted attempts are void, and later runs of its arms stay out', () => {
+  const { suite, counted, voided } = selectSuite('swe-rebench');
+  const arms = ['astra63-opus', 'astra63-sol', 'astra63-sonnet', 'astra63-solo', 'astra62-sonnet', 'astra62-solo'];
+  const of = (a) => counted.filter((r) => r.arm === a);
+  assert.deepEqual(
+    arms.map((a) => tally(suite, of(a))),
+    ['10/12', '9/12', '9/12', '9/12', '8/12', '8/12'],
+  );
+  assert.ok(arms.every((a) => of(a).every(inAstraPilot) && new Set(of(a).map(taskOf)).size === 12));
+  const cost = arms.flatMap(of).reduce((n, r) => n + r.usage.cost_usd_est, 0);
+  assert.equal(cost.toFixed(2), '54.38', 'the cost in the report');
+  const aborted = readRows('records/swe-rebench/results.jsonl').filter((r) => inAstraPilot(r) && r.void);
+  assert.deepEqual([aborted.length, aborted.some((r) => r.resolved)], [57, false]);
+  assert.equal(voided.filter(inAstraPilot).length, 7);
+  const hard = selectSuite('swe-rebench-hard17').counted.filter(inAstraPilot);
+  assert.deepEqual([hard.length, hard.some((r) => r.resolved)], [12, false]);
+});
+
 test('the hard subset counts Astra 6.3 on all 17 tasks, with both runs of the task queued twice', () => {
   const { suite, counted, voided, neverAttempted } = selectSuite('swe-rebench-hard17');
   const of = (arm) => counted.filter((r) => r.arm === arm);
   assert.deepEqual(
     ['astra63-sol', 'astra63-solo'].map((a) => [tally(suite, of(a)), new Set(of(a).map(taskOf)).size]),
     [
-      ['5/18', 17],
-      ['3/17', 17],
+      ['5/20', 17],
+      ['3/19', 17],
     ],
   );
   assert.equal(
@@ -403,8 +423,8 @@ test('rule 1 on the records: re-grades, infrastructure failures and second real 
   assert.deepEqual(kinds('swebench-pro-hard51'), { regrade: 734, infrastructure: 76, 'rerun-after-attempt': 7 });
   assert.deepEqual(kinds('long'), { regrade: 1 });
   assert.deepEqual(kinds('programbench'), { regrade: 2 });
-  // Issue #2: 150 Fable cells the provider refused before any output, run again, and three records re-graded void. Three more are Astra runs, two are of issue #51 and six are the stalled sessions of issue #30. The Astra screen adds six.
-  assert.deepEqual(kinds('swe-rebench'), { infrastructure: 167, regrade: 3 });
+  // Issue #2: 150 Fable cells the provider refused before any output, run again, and three records re-graded void. Three more are Astra runs, two are of issue #51 and six are the stalled sessions of issue #30. The Astra screen adds six and the Astra pilot 50.
+  assert.deepEqual(kinds('swe-rebench'), { infrastructure: 217, regrade: 3 });
   for (const id of ['session', 'fixtures']) assert.deepEqual(kinds(id), {}, id);
   // A subset reports only what was set aside on its own tasks.
   for (const id of ['swe-rebench-hard17', 'swe-rebench-varying14']) {
@@ -799,7 +819,8 @@ test('the 24 changing tasks are those whose outcome differed between the valid P
   const runs = chooseRows(readRows('records/swe-rebench/results.jsonl')).chosen.filter(
     (r) =>
       r.void == null &&
-      !inPromptStudy(r) && // published after the list was fixed
+      !inPromptStudy(r) && // published after the list was fixed, like the next
+      !inAstraPilot(r) &&
       programOf(r) === 'pi' &&
       Date.parse(r.started_at) < Date.parse(file.fixed_at) &&
       !running.includes(planOf(r.arm)?.id),

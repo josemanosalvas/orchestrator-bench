@@ -8,7 +8,7 @@
     "rule": "records/SELECTION.md",
     "code": "analysis/lib/selection.mjs",
     "records": "records/swe-rebench/results.jsonl",
-    "run_ids_in_records": 20,
+    "run_ids_in_records": 22,
     "superseded_by_version": 0
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
@@ -16,10 +16,10 @@
   "task_set": "swe-rebench-hard17",
   "submitted_instances": 17,
   "completed_instances": 17,
-  "submitted_runs": 20,
-  "completed_runs": 18,
+  "submitted_runs": 22,
+  "completed_runs": 20,
   "resolved_runs": 5,
-  "unresolved_runs": 13,
+  "unresolved_runs": 15,
   "void_runs": 2,
   "superseded_runs": 0,
   "timeout_runs": 0,
@@ -64,6 +64,8 @@
     "instance_youssofal__mtplx-21"
   ],
   "submitted_ids": [
+    "astra63-p01-sol",
+    "astra63-p05-sol-retry1",
     "h17as-p01",
     "h17as-p02",
     "h17as-p03",
@@ -86,6 +88,8 @@
     "h17asd-p17"
   ],
   "completed_ids": [
+    "astra63-p01-sol",
+    "astra63-p05-sol-retry1",
     "h17as-p01",
     "h17as-p02",
     "h17as-p03",
@@ -113,6 +117,8 @@
     "h17asd-p17"
   ],
   "unresolved_ids": [
+    "astra63-p01-sol",
+    "astra63-p05-sol-retry1",
     "h17as-p01",
     "h17as-p03",
     "h17as-p05",
@@ -139,8 +145,9 @@
     "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
     "earlier_grades_of_counted_attempts": 0,
     "infrastructure_failures": {
-      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id, except h17asb-p04, h17asb-p17, h17asc-p04",
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id, except astra63-p05-sol, h17asb-p04, h17asb-p17, h17asc-p04",
       "run_ids": [
+        "astra63-p05-sol",
         "h17asb-p04",
         "h17asb-p17",
         "h17asc-p04"
@@ -176,9 +183,10 @@
       ]
     },
     "instance_graphistry__pygraphistry-1277": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
+        "astra63-p05-sol-retry1",
         "h17as-p05"
       ]
     },
@@ -211,9 +219,10 @@
       ]
     },
     "instance_meltano__meltano-9929": {
-      "trials": 1,
+      "trials": 2,
       "resolved": 0,
       "run_ids": [
+        "astra63-p01-sol",
         "h17as-p08"
       ]
     },
@@ -276,7 +285,7 @@
   },
   "statistics": {
     "tasks": 17,
-    "runs": 18,
+    "runs": 20,
     "trials_per_task": {
       "min": 1,
       "median": 1,
@@ -284,10 +293,10 @@
     },
     "resolved_runs": 5,
     "resolved_rate_runs": {
-      "value": 0.2778,
+      "value": 0.25,
       "ci95": [
-        0.0588,
-        0.5
+        0.05,
+        0.4762
       ],
       "method": "task-bootstrap"
     },
@@ -300,22 +309,22 @@
       "method": "task-bootstrap"
     },
     "cost_usd": {
-      "mean_per_run": 0.5838,
-      "median_per_run": 0.5804,
-      "total": 10.51,
-      "runs_with_cost": 18,
+      "mean_per_run": 0.6091,
+      "median_per_run": 0.6126,
+      "total": 12.18,
+      "runs_with_cost": 20,
       "price_tables": [
         {
           "version": "sbp-2026-12-05",
           "file": "harness/swebench/prices.json",
-          "runs": 18
+          "runs": 20
         }
       ],
       "price_assumed_runs": 0
     },
     "wall_clock_s": {
-      "median": 176.3,
-      "mean": 196.7
+      "median": 200.4,
+      "mean": 206.5
     },
     "judged": null
   },
@@ -355,8 +364,8 @@
       "baseline_ranked": false,
       "baseline_coverage": "17/17",
       "common_tasks": 17,
-      "runs_pair": 18,
-      "runs_baseline": 17,
+      "runs_pair": 20,
+      "runs_baseline": 19,
       "resolved_rate": {
         "pair": 0.2353,
         "baseline": 0.1765,
@@ -369,12 +378,12 @@
         "identical_on_every_task": false
       },
       "cost_usd": {
-        "pair": 0.5841,
-        "baseline": 0.8503,
-        "diff": -0.2662,
+        "pair": 0.5799,
+        "baseline": 0.8635,
+        "diff": -0.2837,
         "ci95": [
-          -0.3676,
-          -0.171
+          -0.4074,
+          -0.1719
         ],
         "excludes_zero": true,
         "tasks": 17
@@ -399,7 +408,7 @@
       "baseline_ranked": false,
       "baseline_coverage": "17/17",
       "common_tasks": 17,
-      "runs_pair": 18,
+      "runs_pair": 20,
       "runs_baseline": 17,
       "resolved_rate": {
         "pair": 0.2353,
@@ -413,12 +422,12 @@
         "identical_on_every_task": false
       },
       "cost_usd": {
-        "pair": 0.5841,
+        "pair": 0.5799,
         "baseline": 0.248,
-        "diff": 0.3361,
+        "diff": 0.3319,
         "ci95": [
-          0.2441,
-          0.4362
+          0.2405,
+          0.4323
         ],
         "excludes_zero": true,
         "tasks": 17

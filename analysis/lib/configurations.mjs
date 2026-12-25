@@ -5,7 +5,7 @@
 // A field that no definition gives is marked in `inferred` with its source.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { planOf } from './selection.mjs';
+import { planIn, planOf } from './selection.mjs';
 import { loadArms } from '../../harness/lib/arms.mjs';
 import { BENCH_ROOT, CONFIG_DIR } from '../../harness/lib/paths.mjs';
 
@@ -69,7 +69,7 @@ function observe(rows) {
  * The configuration of one arm in one suite. `key` is the configuration key
  * (analysis/lib/selection.mjs configKeyOf), `rows` its counted records.
  */
-export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
+export function configurationOf({ key, arm, rows, defs, cfg, session = null, suiteId }) {
   const entry = defs.get(arm);
   if (!entry) throw new Error(`arm ${arm} is defined in no arms file the suite loads`);
   const { def, file } = entry;
@@ -164,6 +164,7 @@ export function configurationOf({ key, arm, rows, defs, cfg, session = null }) {
     arm,
     defined_in: file,
     ...(planOf(arm)?.screen ? { screen: true } : {}),
+    ...(planIn(suiteId, arm)?.pilot ? { pilot: true } : {}),
     scaffold,
     scaffold_display: SCAFFOLDS[scaffold],
     harness: def.harness,
@@ -222,8 +223,9 @@ export function configurationIdentity(c, { def, rows }) {
   } = def;
   const settings = { ...rest, ...(activation ? { activation: { ...activation, note: undefined } } : {}) };
   return JSON.stringify({
-    // Screen trials stand on their own, even where an earlier subset ran the same model.
+    // Screen and pilot trials stand on their own, even where the same model ran before or after.
     screen: c.screen ?? false,
+    pilot: c.pilot ?? false,
     scaffold: c.scaffold,
     harness: c.harness,
     mode: c.mode,
@@ -254,7 +256,8 @@ export const listedThinking = (model) => LISTED_THINKING.find(([id]) => id.test(
 /**
  * The entries of one suite that the results page lists before the reader asks for all of them, as a Set: those whose
  * planner and executor both run at their model's listed level. Where a task set never ran a model at that level, the
- * model hides no row there. A task set that would be left without rows keeps them all.
+ * model hides no row there. A pilot row is not listed beside another row of the same models and levels. A task set that
+ * would be left without rows keeps them all.
  */
 export function listedEntries(entries) {
   const roles = (e) => [e.configuration.planner, e.configuration.executor].filter(Boolean);
@@ -269,7 +272,11 @@ export function listedEntries(entries) {
           .map((r) => r.model),
       ),
     );
-    const keep = set.filter((e) => roles(e).every((r) => listed(r) || !ran.has(r.model)));
+    const models = (e) => JSON.stringify([e.configuration.scaffold, ...roles(e).map((r) => [r.model, r.thinking])]);
+    const others = new Set(set.filter((e) => !e.configuration.pilot).map(models));
+    const keep = set.filter(
+      (e) => roles(e).every((r) => listed(r) || !ran.has(r.model)) && !(e.configuration.pilot && others.has(models(e))),
+    );
     for (const e of keep.length ? keep : set) shown.add(e);
   }
   return shown;
@@ -284,6 +291,7 @@ export function configurationSlug(c) {
   const bits = [c.scaffold, part(c.planner)];
   if (c.executor) bits.push(part(c.executor));
   if (c.screen) bits.push('screen');
+  if (c.pilot) bits.push('pilot');
   if (c.review) bits.push(`review-${c.review}`);
   if (c.scout) bits.push(`scout-${part(c.scout)}`);
   if (c.session) bits.push(`${c.session.kind}-${c.session.user}`);

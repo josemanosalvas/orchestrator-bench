@@ -18,7 +18,7 @@
 // machine B is the one whose workspaces/ holds h2h/results-h2h.jsonl; machine C,
 // a contributor's, is the one whose only result file is reb-results.jsonl. A
 // directory with hard17/reb-results.jsonl holds later runs and judging of machine A,
-// one folder per batch (hard17/, opus56/, opus56-grid/, agy-varying14/, agy-neon-medium/, astra63-screen/, opus56-haiku55/, prompt-study/). A directory with hard51-openai/sbp-results.jsonl
+// one folder per batch (hard17/, opus56/, opus56-grid/, agy-varying14/, agy-neon-medium/, astra63-screen/, opus56-haiku55/, prompt-study/, astra-pilot/). A directory with hard51-openai/sbp-results.jsonl
 // holds later runs of machine B (hard51-openai/, fable-pairs/), and one with
 // opus56-sonnet56/reb-results.jsonl later runs of machine C.
 //
@@ -55,7 +55,7 @@ import { isMain, parseArgs } from '../lib/util.mjs';
 import { dropCwdHash } from './scrub-results.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.14.0';
+export const SCRIPT_VERSION = '1.15.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -80,6 +80,9 @@ const LATE_B_FILE = join('hard51-openai', 'sbp-results.jsonl');
 const LATE_C_FILE = join('opus56-sonnet56', 'reb-results.jsonl');
 /** Antigravity runs that its quota cut off, kept apart from the graded ones when they were made. */
 const QUOTA_FILES = ['agy-varying14/reb-results-quota.jsonl', 'agy-neon-medium/reb-results-quota.jsonl'];
+/** Attempts of the Astra pilot that ended on a provider error and were repeated. One was a failed credential check, the others the usage limit. */
+const PILOT_ABORTED = 'astra-pilot/reb-results-aborted.jsonl';
+const PILOT_CREDENTIAL = 'astra63-p12-sonnet-retry4';
 
 /**
  * { A, B, C, late, lateB, lateC }: the workspaces/ directory of each machine in the archive (all but A may be
@@ -175,6 +178,19 @@ export const TRANSFORMS = {
       return true;
     },
   },
+  'void-pilot-aborted': {
+    rule: `In rows of ${PILOT_ABORTED}, set void to "ended on a provider limit", or for ${PILOT_CREDENTIAL} to "ended on a provider error" (a failed credential check). The last reply in each of these Pi sessions is that error. The runner of the time did not look for it and wrote null. A void run is not resolved, so resolved becomes false on the one attempt whose patch passed. The original values are kept in provenance.original.`,
+    apply: (r, ctx) => {
+      if (ctx.path !== PILOT_ABORTED || r.void !== null) return false;
+      ctx.original.void = null;
+      r.void = `ended on a provider ${r.run_id === PILOT_CREDENTIAL ? 'error' : 'limit'}`;
+      if (r.resolved) {
+        ctx.original.resolved = true;
+        r.resolved = false;
+      }
+      return true;
+    },
+  },
   'relabel-long': {
     rule: `In rows of long-results.jsonl whose run_id starts with "sbp-long-" and whose benchmark.name is "swebench-pro-v2", set benchmark.name to "${LONG_LABEL}" (the runner wrote the SWE-bench Pro label for these tasks, which are this benchmark's own long tasks under tasks/long/). benchmark.commit stays as written: it is the commit of the long-tasks repository. The original benchmark object is kept in provenance.original.benchmark.`,
     apply: (r, ctx) => {
@@ -202,7 +218,14 @@ const SWEBENCH_PRO = {
 const SWE_REBENCH = {
   out: 'records/swe-rebench/results.jsonl',
   schema: SBP_RESULT,
-  transforms: ['drop-runner-thread', 'drop-prompt-cwd-hash', 'relabel-swe-rebench', 'price-from-pi', 'void-quota-runs'],
+  transforms: [
+    'drop-runner-thread',
+    'drop-prompt-cwd-hash',
+    'relabel-swe-rebench',
+    'price-from-pi',
+    'void-quota-runs',
+    'void-pilot-aborted',
+  ],
 };
 
 /** Sources with the same `out` are published into one file, in this order. `dir` is the located directory (default: the machine's own). */
@@ -225,6 +248,8 @@ export const RUN_SOURCES = [
   { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'opus56-haiku55/reb-results.jsonl' },
   { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'prompt-study/pilot/reb-results.jsonl' },
   { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'prompt-study/confirm/reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'astra-pilot/reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'A', dir: 'late', path: PILOT_ABORTED },
   {
     machine: 'A',
     path: 'long-results.jsonl',
