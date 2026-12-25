@@ -971,7 +971,7 @@
     return svg;
   };
   /** What the colours and shapes of these points mean. `more` are further items for the shapes. */
-  const legend = (OB.scatterLegend = (points, left, more = []) => {
+  const legend = (OB.scatterLegend = (points, left, more = [], partial = 'Partial coverage') => {
     const key = (point, ...text) =>
       h(
         'li',
@@ -1010,7 +1010,7 @@
               h('span', null, 'Pair ', h('span', { class: 'muted', text: 'planner ring, executor dot' })),
             )
           : null,
-        points.some((p) => !p.primary) ? key({}, 'Partial coverage') : null,
+        points.some((p) => !p.primary) ? key({}, partial) : null,
         points.some((p) => p.assumed)
           ? key({ pair: points.every((p) => !p.assumed || p.pair), primary: true, assumed: true }, 'Assumed price')
           : null,

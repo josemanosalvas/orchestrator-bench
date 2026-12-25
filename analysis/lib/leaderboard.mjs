@@ -72,7 +72,7 @@ function publishComparison({ per_task, ...c }) {
   return {
     ...c,
     resolved_rate: pair(c.resolved_rate, 4),
-    cost_usd: pair(c.cost_usd, 4),
+    cost_usd: { ...pair(c.cost_usd, 4), ratio_ci95: roundCi(c.cost_usd.ratio_ci95, 4) },
     judged: c.judged.map((u) => ({
       ...pair(u, 2),
       preference: { ...u.preference, pair: round(u.preference.pair, 4), ci95: roundCi(u.preference.ci95, 4) },

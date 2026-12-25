@@ -8,7 +8,7 @@
 .sc-dot{outline:none}
 .sc-core{fill:var(--c);stroke:var(--page);stroke-width:1.5;paint-order:stroke}
 .sc-ring{fill:var(--page);stroke:var(--c)}
-.sc-dot.part,.sc-key.part{opacity:.45}
+.sc-dot.part,.sc-key.part{opacity:var(--o,.45)}
 .sc-dot.part:has(.assumed){opacity:.7}
 .sc-core.assumed{fill:var(--page);stroke-width:1.4}
 .assumed{stroke:var(--c);stroke-dasharray:2.2 1.8;paint-order:normal}

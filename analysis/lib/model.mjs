@@ -26,7 +26,7 @@ import {
   suiteById,
   taskOf,
 } from './selection.mjs';
-import { mean, median, pairedDiff, preference, resolvedRate, round, sum } from './stats.mjs';
+import { bootstrap, mean, median, pairedDiff, preference, resolvedRate, round, sum } from './stats.mjs';
 import { recordVersions } from '../../harness/swebench/versions.mjs';
 import { batchesOf, estimateIn, manifestFor, rankGroup, setFileAt, taskGroups } from './ranking.mjs';
 
@@ -626,10 +626,14 @@ function compare(suite, entries, owner, pair, role, judging) {
     `${id}/resolved`,
     { range: [-1, 1] },
   );
-  const cost = pairedDiff(
-    common.map((t) => ({ a: pt.get(t).cost, b: bt.get(t).cost })).filter((p) => p.a != null && p.b != null),
-    `${id}/cost`,
-  );
+  const priced = common
+    .map((t) => ({ a: pt.get(t).cost, b: bt.get(t).cost }))
+    .filter((p) => p.a != null && p.b != null);
+  const cost = pairedDiff(priced, `${id}/cost`);
+  // The ratio of the two means over the same draws as the difference, so both intervals agree on which side is cheaper.
+  const costRatio = priced.every((p) => p.b > 0)
+    ? bootstrap(priced, (s) => sum(s.map((p) => p.a)) / sum(s.map((p) => p.b)), `${id}/cost`)
+    : null;
   // Judged: per unit, the sets where both are candidates; the unit with most such sets is shown first. A task judged
   // in several sets counts once, by the mean over its sets. The tables show
   // the preference, how often judges rank the pair's patch above the baseline's; the score difference is published in JSON.
@@ -733,6 +737,7 @@ function compare(suite, entries, owner, pair, role, judging) {
       baseline: cost.b,
       diff: cost.diff,
       ci95: cost.ci ?? null,
+      ratio_ci95: costRatio,
       excludes_zero: cost.excludes_zero,
       tasks: cost.n,
     },

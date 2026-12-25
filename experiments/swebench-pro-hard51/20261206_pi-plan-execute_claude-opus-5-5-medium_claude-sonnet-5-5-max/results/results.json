@@ -160,6 +160,7 @@
         "baseline": 0.2398,
         "diff": 0.3967,
         "ci95": null,
+        "ratio_ci95": null,
         "excludes_zero": null,
         "tasks": 1
       },

@@ -71,22 +71,30 @@ test('the single model is in the middle, and every quadrant is as large as the o
   }
 });
 
-test('the intervals of a full-coverage pair are whole, but for a cost below zero', () => {
-  let cut = 0;
+test('the intervals that always show are whole, and any other is whole up to the frame', () => {
   for (const { panel, name } of panels) {
     const { plot, dots } = OB.quadrantLayout(panel, 1000);
     for (const d of dots) {
       assert.equal(d.bars.length, d.primary ? Number(Boolean(d.xci)) + Number(Boolean(d.yci)) : 0, name);
       for (const [x, y] of d.bars.flat()) {
-        assert.ok(x >= plot.left - 1e-6 && x <= plot.right + 1e-6 && y >= plot.top && y <= plot.bottom, name);
-        if (x === plot.left) {
-          assert.ok(d.xci[0] <= 0, name);
-          cut++;
-        }
+        // One that is wider than the frame still shows on which side of the centre lines it is.
+        if (d.open) assert.ok(x >= plot.left - 1e-6 && x <= plot.right + 1e-6 && y >= plot.top && y <= plot.bottom, name);
       }
     }
   }
-  assert.ok(cut, 'the data has such an interval');
+});
+
+test('the scales are no wider than the dots and the intervals that always show need', () => {
+  for (const { panel, name } of panels) {
+    const { plot, dots, centre } = OB.quadrantLayout(panel, 1000),
+      seen = dots.flatMap((d) => [[d.cx, d.cy], ...(d.open ? d.bars.flat() : [])]);
+    assert.ok(Math.max(...seen.map(([x]) => Math.abs(x - centre.cx))) > (plot.right - plot.left) / 4, name);
+    if (panel.height !== OB.QUADRANT_HEIGHT.judge)
+      assert.ok(Math.max(...seen.map(([, y]) => Math.abs(y - centre.cy))) > (plot.bottom - plot.top) / 4, name);
+    // The two means and the ends are rounded, so the ratio may miss an end by a hair.
+    for (const { x, xci } of panel.points)
+      if (xci) assert.ok(xci[0] > 0 && xci[0] <= x * 1.001 && x <= xci[1] * 1.001, name);
+  }
 });
 
 test('an interval crosses a centre line exactly when the record calls the difference unclear', () => {
@@ -118,6 +126,8 @@ test('the first view names every pair on a wide screen, and among many only thos
           what,
         );
         for (const d of named) assert.ok(due.includes(d), `${what}: ${d.key}`);
+        // The intervals that always show are those of the pairs due a name, on a phone too.
+        for (const d of dots) assert.equal(d.open, due.includes(d), `${what}: ${d.key}`);
         if (width > 1000) assert.equal(named.length, due.length, what);
         if (width < 600) assert.equal(named.length, 0, what);
       }
@@ -139,18 +149,43 @@ test('a comparison without a cost or a quality is left out, and one without inte
   assert.equal(of({ resolved_rate: { diff: null } }).length, 0);
   const [panel] = of({
     resolved_rate: { ...c.resolved_rate, ci95: null },
-    cost_usd: { ...c.cost_usd, ci95: null },
+    cost_usd: { ...c.cost_usd, ci95: null, ratio_ci95: null },
   });
   assert.deepEqual(plain(OB.quadrantLayout(panel, 1000).dots[0].bars), []);
 });
 
-test('half and double the cost are equally far from the centre, and ticks are round percentages', () => {
+test('the same percentage is equally far on both sides of the centre, and no tick is below -100%', () => {
   assert.deepEqual([0.5, 0.75, 1, 1.346, 2].map(OB.costChange), ['\u221250%', '\u221225%', '0%', '+35%', '+100%']);
-  assert.deepEqual(plain(OB.quadrantCosts(2)), [0.5, 0.75, 1, 1.5, 2]);
-  for (const ratio of [1.25, 1.5, 2, 3, 4, 10, 100]) {
-    const ticks = OB.quadrantCosts(ratio);
-    assert.ok(ticks.includes(1) && ticks.length >= 3 && ticks[0] >= 0.999 / ratio && ticks.at(-1) <= ratio * 1.001);
+  assert.deepEqual(plain(OB.quadrantCosts(1.25)), [0, 0.5, 1, 1.5, 2]);
+  for (const { panel, name } of panels)
+    for (const width of [288, 343, 560, 700, 1136]) {
+      const { x, xTicks, centre } = OB.quadrantLayout(panel, width),
+        what = `${name} at ${width}`;
+      assert.ok(Math.abs(x(0.5) + x(1.5) - 2 * centre.cx) < 1e-6, what);
+      assert.ok(xTicks.includes(1) && xTicks.length >= 3 && xTicks[0] >= 0, what);
+      for (const v of xTicks.filter((t) => t < 1)) assert.ok(xTicks.some((t) => Math.abs(t + v - 2) < 1e-9), what);
+      xTicks.forEach((v, i) => {
+        if (i) assert.ok(x(v) - x(xTicks[i - 1]) >= 40, `${what}: labels apart`);
+      });
+    }
+});
+
+test('only a partial pair far beyond the others stands at the edge, and it says so', () => {
+  let n = 0;
+  for (const { panel, name } of panels) {
+    const { dots, x } = OB.quadrantLayout(panel, 1000),
+      { cost } = OB.quadrantScale(panel);
+    for (const d of dots) {
+      assert.equal(Boolean(d.beyond), Math.abs(d.x - 1) > cost * 1.0001, name);
+      if (d.beyond) {
+        n++;
+        assert.ok(!d.primary, name);
+        assert.equal(dots.filter((o) => o.edge?.includes(d.x) && o.beyond === d.beyond).length, 1, `${name}: its value shows once`);
+        assert.ok(Math.abs(d.cx - x(1 + d.beyond * cost)) < 12, name);
+      }
+    }
   }
+  assert.ok(n, 'the data has such a pair');
 });
 
 test("the tooltip's costs carry as many decimals as their difference", () => {
@@ -226,4 +261,39 @@ test('a pair of another program stands in the quadrant only, with its program na
       }
   }
   assert.equal(n, 2);
+});
+
+test('a picked planner names its pairs and dims the others, and no dot moves', () => {
+  let picks = 0;
+  for (const suite of data.suites.flatMap((x) => [x, OB.defaultView(x)]))
+    for (const panel of OB.quadrantPanels(suite)) {
+      const planners = OB.quadrantPlanners(panel),
+        rest = OB.quadrantLayout(panel, 1136);
+      if (panel.points.filter((p) => p.primary).length <= OB.QUADRANT_NAMES) assert.equal(planners.length, 0);
+      for (const { name } of planners)
+        for (const width of [343, 1136]) {
+          picks++;
+          const { dots } = OB.quadrantLayout(panel, width, undefined, undefined, name),
+            many = dots.filter((d) => !d.dim).length > 12;
+          for (const d of dots) {
+            const mine = OB.modelName(d.entry.planner.model) === name;
+            assert.equal(d.dim, !mine);
+            assert.equal(Boolean(d.label), mine && width > 1000 && (d.primary || !many), `${panel.id} at ${width}, ${name}: ${OB.label(d.entry)}`);
+          }
+          if (width === 1136)
+            assert.deepEqual(plain(dots.map((d) => [d.cx, d.cy])), plain(rest.dots.map((d) => [d.cx, d.cy])));
+        }
+    }
+  assert.ok(picks);
+});
+
+test('a partial pair is fainter the fewer tasks it shares, and always fainter than a full one', () => {
+  for (const { panel, name } of panels)
+    for (const p of panel.points) {
+      assert.ok(p.share > 0 && p.share <= 1, `${name}: ${OB.label(p.entry)}`);
+      if (p.primary) assert.equal(p.share, 1, `${name}: ${OB.label(p.entry)}`);
+    }
+  const fades = [1 / 51, 2 / 17, 12 / 44, 43 / 44].map(OB.quadrantFade);
+  assert.deepEqual(plain(fades), plain([...fades].sort((a, b) => a - b)));
+  assert.ok(fades[0] > 0.2 && fades.at(-1) < 0.8);
 });
