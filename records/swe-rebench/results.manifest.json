@@ -1,8 +1,8 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
   "output": "records/swe-rebench/results.jsonl",
-  "output_sha256": "d9b90759ec5526d33055c4a34e80ab7e57a79b4fb963bb5f685a3576210ed2dd",
-  "output_bytes": 31466655,
+  "output_sha256": "b4da878f7519576625392afe55c8b5acdbb3a9b25b08a3519e4bc7d972171326",
+  "output_bytes": 31976378,
   "sources": [
     {
       "machine": "A",
@@ -143,13 +143,20 @@
       "sha256": "e19f3b4008d8969a2d1f960dde60c1ebf5e9b6c369744f080540880874d836ca",
       "bytes": 3610686,
       "rows": 660
+    },
+    {
+      "machine": "A",
+      "path": "workspaces/astra63-haiku55-screen/reb-results.jsonl",
+      "sha256": "2dfa278ffd6bb46b1bd3f876e4bc9634a5ecf175d07285a95dbeaa61837324bb",
+      "bytes": 493752,
+      "rows": 68
     }
   ],
-  "rows_in": 5374,
-  "rows_out": 5374,
+  "rows_in": 5442,
+  "rows_out": 5442,
   "script": {
     "path": "harness/scripts/publish-records.mjs",
-    "version": "1.19.0"
+    "version": "1.20.0"
   },
   "transformations": [
     {
@@ -160,7 +167,7 @@
     {
       "name": "drop-prompt-cwd-hash",
       "rule": "Delete runner.prompt.sections.cwd (and any cwd in runner.prompt.updates[].sections): a 12-hex-character hash of the system-prompt section that states the absolute run directory under the home directory. The run directory name is derived from the public run id, so a guessed user name could be confirmed against it. The other section hashes are kept.",
-      "rows": 5325
+      "rows": 5393
     },
     {
       "name": "relabel-swe-rebench",
@@ -185,15 +192,15 @@
     {
       "name": "add-provenance",
       "rule": "Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.",
-      "rows": 5374
+      "rows": 5442
     }
   ],
   "counts": {
-    "run_ids": 5207,
+    "run_ids": 5275,
     "run_ids_with_several_rows": 165,
     "by_status": {
-      "resolved": 3014,
-      "unresolved": 2278,
+      "resolved": 3050,
+      "unresolved": 2310,
       "void: ended on a provider error": 1,
       "void: ended on a provider limit": 79,
       "void: read evaluation internals": 2

@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-astra63-high-opus56-high-scr`]
 - Task average: 55.7% [40.9, 69.3].
 - Mean cost per run: $0.751.
 - Time per run: median 175.9 s, mean 375 s.
-- Leaderboard: ranked 21 of 27 by task-average resolution rate.
+- Leaderboard: ranked 21 of 28 by task-average resolution rate.
 
 ## Limitations
 

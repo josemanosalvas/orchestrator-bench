@@ -10,14 +10,14 @@ Pi + plan-execute extension (loop on) · [`astra62-sonnet`](../../../harness/swe
 - Resolved: 8 of 12 runs, 66.7% [39.1, 86.2] (95% interval).
 - Mean cost per run: $0.467.
 - Time per run: median 95.9 s, mean 293.4 s.
-- Leaderboard: not ranked: it ran 12/44 tasks (task set B). Estimated on all 44: ≈53.6% [35.2, 68.2], about place 24 of the 27 ranked.
+- Leaderboard: not ranked: it ran 12/44 tasks (task set B). Estimated on all 44: ≈53.5% [35.1, 68.1], about place 25 of the 28 ranked.
 - Void runs left out: 1.
 - Infrastructure failures not retried under the same ID: 8.
 
 ## Limitations
 
 - No judge scores.
-- Ran 12/44 tasks: the rate on all 44 is estimated from the 27 ranked rows.
+- Ran 12/44 tasks: the rate on all 44 is estimated from the 28 ranked rows.
 
 ## Single-model comparisons
 

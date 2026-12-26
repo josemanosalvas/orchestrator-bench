@@ -261,7 +261,7 @@ test('only configurations that completed every task of their task set are ranked
     ],
   );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 27, 40]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 28, 40]);
   const pilot = reb.groups[0].partial.filter((e) => e.configuration.pilot);
   // A screen of December 24 stopped before all 44 tasks, and no other run of that pair exists.
   const stopped = reb.groups[0].partial.filter((e) => e.configuration.screen);
@@ -283,8 +283,8 @@ test('only configurations that completed every task of their task set are ranked
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
   assert.deepEqual(
     [sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length],
-    [17, 0, 72],
-    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, five more of the planned runs, 39 of the grid, four of them pooled with planned trials, 11 of the Astra screen, two of them pooled with an earlier batch, two more of the Astra pilot and two more of the screens of December 24',
+    [17, 0, 73],
+    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, five more of the planned runs, 39 of the grid, four of them pooled with planned trials, 11 of the Astra screen, two of them pooled with an earlier batch, two more of the Astra pilot, two more of the screens of December 24 and the screen of #114',
   );
   assert.ok(
     !sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'),
