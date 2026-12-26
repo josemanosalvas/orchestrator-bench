@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- CI still checks the leaderboard and results page on every run. It repeats the checks through the command line only when the scripts, tests or workflow change or the base commit is unavailable.
 - Registered the screen of [issue #114](https://github.com/josemanosalvas/orchestrator-bench/issues/114): Astra 6.3 planning for Haiku 5.5 on SWE-rebench, 68 runs. No published number changes.
 - The [quadrant](site/index.html#compare) is easier to read. No published number changes.
   - The cost scale is linear: the same percentage is equally far on both sides. A partial pair far beyond the others stands at the edge with its value.
