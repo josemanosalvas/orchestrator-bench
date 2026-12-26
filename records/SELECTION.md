@@ -33,6 +33,8 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 [Issue #85](https://github.com/josemanosalvas/orchestrator-bench/issues/85) registered `swe-rebench-antigravity` on December 25, 2026 at 12:33 UTC. It specifies one trial of `ref-agy-high` and `ref-agy-neon` on the 30 tasks they had not run. Their 28 earlier runs, on the [14 varying tasks](../tasks/sets/swe-rebench-varying14.json), also count in the full suite once both have a valid run on all 44 tasks. This is an exception to rule 4: those results were known when the plan was posted. The 14 tasks were chosen from Fable and Opus results. A run cut off by a quota is void and repeated under a new ID.
 
+[Issue #114](https://github.com/josemanosalvas/orchestrator-bench/issues/114) registered `swe-rebench-astra63-haiku55-screen` on December 26, 2026 at 07:47 UTC. It specifies the 68 runs of an [entry screen](../docs/guides/configurations.md#screen-first) for `screen-astra63-high-haiku55-medium`. The comparison uses Astra alone (`base-pi-astra63-high` from #83).
+
 ### Astra pilot
 
 The [pilot](../docs/reports/2026-12-13-astra-pilot/README.md) ran `astra63-solo`, `astra63-opus`, `astra63-sonnet`, `astra63-sol`, `astra62-solo` and `astra62-sonnet` once each on 12 tasks. The arms and the tasks, drawn at random from the 44, were saved on December 11, 2026 at 23:13:51 UTC, 13 seconds before the first run.
