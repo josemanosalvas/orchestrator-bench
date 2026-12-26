@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- [Opus 5.6 planning for Luna 6](docs/reports/2026-12-26-opus-luna-6/README.md) solved 3.9 points more tasks than Opus alone on SWE-rebench, at 16% lower cost. Both intervals include no change. The screening rule keeps it. All 68 runs of [issue #116](https://github.com/josemanosalvas/orchestrator-bench/issues/116) are in the records (publisher 1.21.0).
 - [Closer testing](docs/reports/2026-12-25-opus-haiku-5-5/README.md#do-the-patches-hold-up) of the patches of Opus 5.6 planning for Haiku 5.5 and of Opus 5.6 alone: 97 of 219 runs against 93 of 220 gave a patch that is good enough, a difference of +1.8 points (−3.6 to +8.2). No rank or record changes.
 - CI still checks the leaderboard and results page on every run. It repeats the checks through the command line only when the scripts, tests or workflow change or the base commit is unavailable.
 - [Astra 6.3 planning for Haiku 5.5](docs/reports/2026-12-26-astra-haiku-5-5/README.md) solved 4.8 points fewer tasks than Astra alone on SWE-rebench, at 79% lower cost. The screening rule drops it. All 68 runs of [issue #114](https://github.com/josemanosalvas/orchestrator-bench/issues/114) are in the records (publisher 1.20.0). Across all pairs the estimated saving rises from 7% to 14%.
@@ -12,7 +13,6 @@
   - The horizontal lines are the intervals of the cost ratio (`ratio_ci95` in [leaderboard.json](experiments/leaderboard.json)). Before, they came from the difference in dollars, which could reach a cost of zero and stretch the axis to 50 or 100 times.
   - On a crowded chart, picking a planner names its pairs and dims the others. On phones it only dims.
   - Only the winning pairs and those of a picked planner always show their intervals on a crowded chart. The others show theirs on hover or tap. Both scales fit the dots and the intervals that always show; a longer one runs off the frame.
-- Registered the screen of [issue #116](https://github.com/josemanosalvas/orchestrator-bench/issues/116): Opus 5.6 planning for Luna 6 on SWE-rebench, 68 runs. No published number changes.
 - [Astra 6.3 planning for Sol 6.2](docs/reports/2026-12-25-astra-sol/README.md) cost 61% less than Astra alone on SWE-rebench. The 660 runs of [issue #83](https://github.com/josemanosalvas/orchestrator-bench/issues/83) leave open whether the solve rate dropped by less than five points. Across all pairs the estimated saving falls from 13% to 7%.
 - The publisher (1.19.0) includes all 660 attempts. The leaderboard now recognises a completed study even when a trial is void. Only valid trials count towards scores. The cost chart can bend lines closer to either end to avoid other points.
 - Fable 5.2 planning for Luna 6 ([issue #63](https://github.com/josemanosalvas/orchestrator-bench/issues/63)) solved 66.8% of 220 runs on SWE-rebench, five on each of the 44 tasks, at $0.60 per run. No other row with five trials solves more. Opus 5.6 alone solves 60.9% at $0.56.

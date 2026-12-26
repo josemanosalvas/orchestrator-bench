@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`sc63-astra-luna`](../../../harness/sw
 - Resolved: 24 of 44 runs, 54.5% [40.1, 68.3] (95% interval).
 - Mean cost per run: $0.288.
 - Time per run: median 407.3 s, mean 535.6 s.
-- Leaderboard: ranked 23 of 28 by task-average resolution rate.
+- Leaderboard: ranked 24 of 29 by task-average resolution rate.
 
 ## Limitations
 
