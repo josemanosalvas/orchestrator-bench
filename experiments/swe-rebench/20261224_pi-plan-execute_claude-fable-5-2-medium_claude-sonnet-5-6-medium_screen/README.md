@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-medium-sonnet56-medium-s
 - Resolved: 28 of 44 runs, 63.6% [48.9, 76.2] (95% interval).
 - Mean cost per run: $0.525.
 - Time per run: median 133.5 s, mean 181.9 s.
-- Leaderboard: ranked 6 of 28 by task-average resolution rate.
+- Leaderboard: ranked 7 of 29 by task-average resolution rate.
 
 ## Limitations
 

@@ -20,6 +20,7 @@
 
 ## Studies
 
+- [Screen: Opus 5.6 planning for Luna 6 on SWE-rebench](reports/2026-12-26-opus-luna-6/README.md) (68 runs)
 - [Screen: Astra 6.3 planning for Haiku 5.5 on SWE-rebench](reports/2026-12-26-astra-haiku-5-5/README.md) (68 runs)
 - [Astra 6.3 planning for Sol 6.2 on SWE-rebench](reports/2026-12-25-astra-sol/README.md) (5 trials per task)
 - [Opus 5.6 planning for Haiku 5.5 on SWE-rebench](reports/2026-12-25-opus-haiku-5-5/README.md)

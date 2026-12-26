@@ -10,12 +10,12 @@ Pi + plan-execute extension (loop on) · [`ext-pi-sol62-high-luna-max-scr`](../.
 - Resolved: 9 of 29 runs, 31.0% [17.3, 49.2] (95% interval).
 - Mean cost per run: $0.123.
 - Time per run: median 395.8 s, mean 544.3 s.
-- Leaderboard: not ranked: it ran 29/44 tasks (task set A). Estimated on all 44: ≈49.8% [34.7, 64.5], about place 28 of the 28 ranked.
+- Leaderboard: not ranked: it ran 29/44 tasks (task set A). Estimated on all 44: ≈49.8% [34.7, 64.5], about place 29 of the 29 ranked.
 
 ## Limitations
 
 - No judge scores.
-- Ran 29/44 tasks: the rate on all 44 is estimated from the 28 ranked rows.
+- Ran 29/44 tasks: the rate on all 44 is estimated from the 29 ranked rows.
 
 ## Single-model comparisons
 
