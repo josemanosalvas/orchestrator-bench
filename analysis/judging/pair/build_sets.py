@@ -2,6 +2,8 @@
 The patches are from the first trial both solved, or each side's first solved trial where they share none. No reference
 fix. Two seeded orders: the second swaps the patches. The key goes to key/, never into a set.
 Usage: build_sets.py <pair arm>=<runs dir> <single arm>=<runs dir> --seed <text> [--judges opus56,astra]
+  [--records <results.jsonl>] [--max-tasks 60]
+With --max-tasks the seed draws that many of the tasks both solved.
 A runs dir holds results/<run id>/model.patch. Run from a work directory with key/ and sets/."""
 
 import argparse, collections, hashlib, json, os, random, sys
@@ -16,19 +18,25 @@ parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.R
 parser.add_argument('sides', nargs=2)
 parser.add_argument('--seed', required=True)
 parser.add_argument('--judges', default='opus56,astra')
+parser.add_argument('--records', default=os.path.join(REPO, 'records', 'swe-rebench', 'results.jsonl'))
+parser.add_argument('--max-tasks', type=int)
 args = parser.parse_args()
 dirs = dict(s.split('=', 1) for s in args.sides)
 arms = list(dirs)
 
 solved = {a: collections.defaultdict(dict) for a in arms}
-for line in open(os.path.join(REPO, 'records', 'swe-rebench', 'results.jsonl')):
+for line in open(args.records):
     r = json.loads(line)
     if r['arm'] in dirs and r['resolved'] and not r['void']:
         solved[r['arm']][r['task']][r['rep']] = r
 
 key = {'seed': args.seed, 'sets': {}}
 state = {}
-for i, task in enumerate(sorted(set(solved[arms[0]]) & set(solved[arms[1]]))):
+tasks = sorted(set(solved[arms[0]]) & set(solved[arms[1]]))
+print('tasks both solved', len(tasks))
+if args.max_tasks and len(tasks) > args.max_tasks:
+    tasks = sorted(random.Random(f'{args.seed}/tasks').sample(tasks, args.max_tasks))
+for i, task in enumerate(tasks):
     sid = f's{i + 1:02d}'
     shared = set.intersection(*(set(solved[a][task]) for a in arms))
     runs, patches = {}, {}

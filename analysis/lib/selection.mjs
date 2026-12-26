@@ -344,6 +344,14 @@ export const PLANNED_RUNS = [
     fixedAt: '2026-12-25T12:33:24Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/85',
   },
+  {
+    id: 'swe-rebench-new',
+    suite: 'swe-rebench-new',
+    arms: ['ext-pi-opus56-high-haiku55-medium-new', 'base-pi-opus56-high-new', 'base-pi-sonnet56-high-new'],
+    trials: 2,
+    fixedAt: '2026-12-26T07:43:09Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/119',
+  },
 ];
 /** The planned run an arm belongs to, or null. */
 export const planOf = (arm) => PLANNED_RUNS.find((p) => p.arms.includes(arm)) ?? null;
@@ -454,6 +462,14 @@ export const SUITES = [
     armsFile: 'harness/swebench/arms.json',
     posthoc: REBENCH_VARYING14,
     listsEveryProgram: true,
+  },
+  {
+    id: 'swe-rebench-new',
+    title: 'SWE-rebench, 141 new tasks',
+    records: 'records/swe-rebench-new/results.jsonl',
+    include: isCompared,
+    armsFile: 'harness/swebench/arms.json',
+    tasksFile: 'tasks/sets/swe-rebench-new.json',
   },
   {
     id: 'swebench-pro-hard51',

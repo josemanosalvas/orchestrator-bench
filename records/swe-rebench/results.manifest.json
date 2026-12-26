@@ -163,7 +163,7 @@
   "rows_out": 5510,
   "script": {
     "path": "harness/scripts/publish-records.mjs",
-    "version": "1.21.0"
+    "version": "1.22.0"
   },
   "transformations": [
     {

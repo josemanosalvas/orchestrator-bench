@@ -54,17 +54,20 @@
   OB.cellInk = (share) => (share === 1 ? 1 : 0.18 + 0.6 * share);
   const NAME = 316,
     SMALLEST = 7,
+    THINNEST = 6,
     LARGEST = 24;
   /**
-   * The layout of a grid of `n` tasks in `width` px: { stacked, few, pitch, gap }. Cells are whole pixels, capped. Where
-   * they do not fit beside the names they take a line of their own, so every task is always in view. Where
+   * The layout of a grid of `n` tasks in `width` px: { stacked, few, lines, pitch, gap }. Cells are whole pixels, capped. Where
+   * they do not fit beside the names they take a line of their own, or several `lines` of one length, so every task is always in view. Where
    * the cap leaves the grid short of the page's edge (`few` tasks), the count follows the last cell instead of standing at that edge.
    */
   OB.taskLayout = (width, n) => {
     const beside = Math.floor((width - NAME - 158) / n),
       stacked = width <= 712 || beside < SMALLEST; // 158: the rank, the count and the gaps.
-    const pitch = Math.max(1, Math.min(LARGEST, stacked ? Math.floor(width / n) : beside));
-    return { stacked, few: !stacked && beside > LARGEST, pitch, gap: pitch > 14 ? 3 : pitch > 7 ? 2 : 1 };
+    let lines = 1;
+    while (stacked && Math.floor(width / Math.ceil(n / lines)) < THINNEST) lines++;
+    const pitch = Math.min(LARGEST, stacked ? Math.floor(width / Math.ceil(n / lines)) : beside);
+    return { stacked, few: !stacked && beside > LARGEST, lines, pitch, gap: pitch > 14 ? 3 : pitch > 7 ? 2 : 1 };
   };
   if (typeof document === 'undefined') return;
   const { h } = OB;
@@ -154,15 +157,21 @@
   };
 
   const figure = (suite, grid, width) => {
-    const { stacked, few, pitch, gap } = OB.taskLayout(width, grid.order.length);
+    const { stacked, few, lines, pitch, gap } = OB.taskLayout(width, grid.order.length);
     const band = h('div', { class: 'tk-band', 'aria-hidden': 'true', hidden: true });
     const el = h(
       'div',
       {
-        class: `tk${stacked ? ' stacked' : ''}${few ? ' few' : ''}`,
+        class: `tk${stacked ? ' stacked' : ''}${few ? ' few' : ''}${lines > 1 ? ' lines' : ''}`,
         role: 'grid',
         'aria-label': `${grid.title || suite.short}, resolved trials per task, easiest first`,
-        style: { '--p': `${pitch}px`, '--g': `${gap}px`, '--n': grid.order.length },
+        style: {
+          '--p': `${pitch}px`,
+          '--g': `${gap}px`,
+          '--n': grid.order.length,
+          '--l': lines,
+          '--row': Math.ceil(grid.order.length / lines),
+        },
       },
       h(
         'div',

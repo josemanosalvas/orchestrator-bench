@@ -37,7 +37,7 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 [Issue #116](https://github.com/josemanosalvas/orchestrator-bench/issues/116) registered `swe-rebench-opus56-luna6-screen` on December 26, 2026 at 09:34 UTC. It specifies the 68 runs of an [entry screen](../docs/guides/configurations.md#screen-first) for `screen-opus56-high-luna6-max`. The [comparison](../docs/reports/2026-12-26-opus-luna-6/README.md) uses Opus alone (`base-pi-opus56-high` from #26).
 
-[Issue #119](https://github.com/josemanosalvas/orchestrator-bench/issues/119) registered two trials of `ext-pi-opus56-high-haiku55-medium-new`, `base-pi-opus56-high-new` and `base-pi-sonnet56-high-new` on December 26, 2026 at 07:43 UTC, on [141 other SWE-rebench tasks](../tasks/sets/swe-rebench-new.json). They will form a suite of their own and never join the 44-task suite.
+[Issue #119](https://github.com/josemanosalvas/orchestrator-bench/issues/119) registered two trials of `ext-pi-opus56-high-haiku55-medium-new`, `base-pi-opus56-high-new` and `base-pi-sonnet56-high-new` on December 26, 2026 at 07:43 UTC, on [141 other SWE-rebench tasks](../tasks/sets/swe-rebench-new.json). They form a suite of their own, `swe-rebench-new`, and never join the 44-task suite. The [report](../docs/reports/2026-12-27-opus-haiku-confirmation/README.md) states the decision.
 
 ### Astra pilot
 
