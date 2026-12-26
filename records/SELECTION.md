@@ -37,6 +37,8 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 [Issue #116](https://github.com/josemanosalvas/orchestrator-bench/issues/116) registered `swe-rebench-opus56-luna6-screen` on December 26, 2026 at 09:34 UTC. It specifies the 68 runs of an [entry screen](../docs/guides/configurations.md#screen-first) for `screen-opus56-high-luna6-max`. The comparison uses Opus alone (`base-pi-opus56-high` from #26).
 
+[Issue #119](https://github.com/josemanosalvas/orchestrator-bench/issues/119) registered two trials of `ext-pi-opus56-high-haiku55-medium-new`, `base-pi-opus56-high-new` and `base-pi-sonnet56-high-new` on December 26, 2026 at 07:43 UTC, on [141 other SWE-rebench tasks](../tasks/sets/swe-rebench-new.json). They will form a suite of their own and never join the 44-task suite.
+
 ### Astra pilot
 
 The [pilot](../docs/reports/2026-12-13-astra-pilot/README.md) ran `astra63-solo`, `astra63-opus`, `astra63-sonnet`, `astra63-sol`, `astra62-solo` and `astra62-sonnet` once each on 12 tasks. The arms and the tasks, drawn at random from the 44, were saved on December 11, 2026 at 23:13:51 UTC, 13 seconds before the first run.

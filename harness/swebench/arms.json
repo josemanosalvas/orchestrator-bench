@@ -943,6 +943,56 @@
       "note": "Arm of the 5-trial SWE-rebench run of issue #56 (josemanosalvas/orchestrator-bench)."
     },
     {
+      "id": "ext-pi-opus56-high-haiku55-medium-new",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "anthropic",
+        "id": "claude-haiku-5-5"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "plannerThinking": "high",
+      "executorThinking": "medium",
+      "note": "Opus 5.6 high plans, Haiku 5.5 medium executes, prompt version 3 (extension 37b14ef). Arm of the two-trial run on new SWE-rebench tasks of issue #119 (josemanosalvas/orchestrator-bench)."
+    },
+    {
+      "id": "base-pi-opus56-high-new",
+      "harness": "pi",
+      "protocol": false,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "setup": "base-pi with Opus 5.6 as the only model, at high reasoning.",
+      "plannerThinking": "high",
+      "note": "Arm of the two-trial run on new SWE-rebench tasks of issue #119 (josemanosalvas/orchestrator-bench)."
+    },
+    {
+      "id": "base-pi-sonnet56-high-new",
+      "harness": "pi",
+      "protocol": false,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-sonnet-5-6"
+      },
+      "executor": null,
+      "activation": null,
+      "setup": "base-pi with Sonnet 5.6 as the only model, at high reasoning.",
+      "plannerThinking": "high",
+      "note": "Arm of the two-trial run on new SWE-rebench tasks of issue #119 (josemanosalvas/orchestrator-bench)."
+    },
+    {
       "id": "ext-pi-opus56-low-sonnet56-low-g",
       "harness": "pi",
       "protocol": true,
