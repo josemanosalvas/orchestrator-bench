@@ -323,6 +323,18 @@ export const PLANNED_RUNS = [
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/114',
   },
   {
+    id: 'swe-rebench-opus56-luna6-screen',
+    screen: true,
+    suite: 'swe-rebench',
+    arms: ['screen-opus56-high-luna6-max'],
+    // Issue #116 screens the pair against the Opus runs of #26. Luna alone comes from the Astra 6.3 screen.
+    baselines: { planner: 'base-pi-opus56-high', executor: 'sc63-luna' },
+    trials: 2,
+    repeats: { tasksFile: CHANGING24_FILE, otherTrials: 1 },
+    fixedAt: '2026-12-26T09:34:42Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/116',
+  },
+  {
     id: 'swe-rebench-antigravity',
     suite: 'swe-rebench',
     arms: ['ref-agy-high', 'ref-agy-neon'],

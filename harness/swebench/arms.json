@@ -2139,6 +2139,32 @@
       "plannerThinking": "high",
       "executorThinking": "medium",
       "note": "Entry screen of issue #114: 68 runs, two on each of the 24 changing tasks and one on each of the other 20."
+    },
+    {
+      "id": "screen-opus56-high-luna6-max",
+      "harness": "pi",
+      "protocol": true,
+      "prompt_version": 3,
+      "baseline": null,
+      "planner": {
+        "provider": "anthropic",
+        "id": "claude-opus-5-6"
+      },
+      "executor": {
+        "provider": "openai-codex",
+        "id": "gpt-6-luna"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on",
+        "note": "sent as its own input before the task message"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "plannerThinking": "high",
+      "executorThinking": "max",
+      "note": "Entry screen of issue #116: 68 runs, two on each of the 24 changing tasks and one on each of the other 20."
     }
   ],
   "t3": {
