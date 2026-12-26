@@ -8,7 +8,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-sol62-high`](..
 - Resolved: 125 of 220 runs, 56.8% [43.2, 70.0] (95% interval).
 - Mean cost per run: $0.275.
 - Time per run: median 277.6 s, mean 381.6 s.
-- Leaderboard: ranked 18 of 27 by task-average resolution rate.
+- Leaderboard: ranked 18 of 28 by task-average resolution rate.
 
 ## Limitations
 

@@ -33,7 +33,7 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 [Issue #85](https://github.com/josemanosalvas/orchestrator-bench/issues/85) registered `swe-rebench-antigravity` on December 25, 2026 at 12:33 UTC. It specifies one trial of `ref-agy-high` and `ref-agy-neon` on the 30 tasks they had not run. Their 28 earlier runs, on the [14 varying tasks](../tasks/sets/swe-rebench-varying14.json), also count in the full suite once both have a valid run on all 44 tasks. This is an exception to rule 4: those results were known when the plan was posted. The 14 tasks were chosen from Fable and Opus results. A run cut off by a quota is void and repeated under a new ID.
 
-[Issue #114](https://github.com/josemanosalvas/orchestrator-bench/issues/114) registered `swe-rebench-astra63-haiku55-screen` on December 26, 2026 at 07:47 UTC. It specifies the 68 runs of an [entry screen](../docs/guides/configurations.md#screen-first) for `screen-astra63-high-haiku55-medium`. The comparison uses Astra alone (`base-pi-astra63-high` from #83).
+[Issue #114](https://github.com/josemanosalvas/orchestrator-bench/issues/114) registered `swe-rebench-astra63-haiku55-screen` on December 26, 2026 at 07:47 UTC. It specifies the 68 runs of an [entry screen](../docs/guides/configurations.md#screen-first) for `screen-astra63-high-haiku55-medium`. The [comparison](../docs/reports/2026-12-26-astra-haiku-5-5/README.md) uses Astra alone (`base-pi-astra63-high` from #83).
 
 ### Astra pilot
 

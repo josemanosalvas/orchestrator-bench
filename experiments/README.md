@@ -6,9 +6,9 @@ Each suite has one directory per configuration, dated by its last counted run. O
 
 | Suite | Entries | Counted runs | Records |
 |---|---|---|---|
-| `swe-rebench` | 67 | 4732 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
-| `swe-rebench-hard17` | 72 | 1981 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
-| `swe-rebench-varying14` | 61 | 1286 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
+| `swe-rebench` | 68 | 4800 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
+| `swe-rebench-hard17` | 73 | 2009 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
+| `swe-rebench-varying14` | 62 | 1314 | [`records/swe-rebench/results.jsonl`](../records/swe-rebench/results.jsonl) |
 | `swebench-pro-hard51` | 24 | 876 | [`records/swebench-pro/results.jsonl`](../records/swebench-pro/results.jsonl) |
 | `long` | 4 | 90 | [`records/long/results.jsonl`](../records/long/results.jsonl) |
 | `session` | 7 | 90 | [`records/session/results.jsonl`](../records/session/results.jsonl) |

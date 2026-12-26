@@ -88,7 +88,7 @@ test('SWE-bench Pro: hard51 agrees with tasks/sets/hard-51.json; SWE-rebench and
   assert.ok(reb.every((r) => r.benchmark.name === 'swe-rebench'));
   // The runner writes the right label itself since the harness fix that preceded the Opus 5.6 runs.
   const labelled = (r) =>
-    /^workspaces\/(opus56(-grid)?|agy-varying14|agy-neon-medium|fable-pairs|opus56-sonnet56|astra63-screen|astra63-sol62|opus56-haiku55|mix-screens|fable-luna)\/reb-results(-quota)?\.jsonl$/.test(
+    /^workspaces\/(opus56(-grid)?|agy-varying14|agy-neon-medium|fable-pairs|opus56-sonnet56|astra63-screen|astra63-sol62|astra63-haiku55-screen|opus56-haiku55|mix-screens|fable-luna)\/reb-results(-quota)?\.jsonl$/.test(
       r.provenance.source,
     );
   assert.ok(
