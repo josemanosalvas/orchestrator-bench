@@ -24,15 +24,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22.13.0' # engines.node in package.json: >=22.13.0
       - name: Tests without the extension
         run: npm test
-      - name: The generated leaderboard and README block match the records
-        run: npm run check:leaderboard
-      - name: The generated results page matches the records and its sources
-        run: npm run check:site
+      # npm test already compares both outputs. Exercise the commands when
+      # their wiring changes, or when a shallow checkout lacks the base.
+      - name: Check the generator commands when they change
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null ||
+             ! git diff --quiet "$BASE" HEAD -- package.json .github/workflows/check.yml \
+              analysis/scripts/ analysis/test/leaderboard.test.mjs analysis/test/site.test.mjs; then
+            npm run check:leaderboard
+            npm run check:site
+          fi
       - name: Leak check over the published records and every tracked file
         run: node harness/scripts/check-leaks.mjs --all
 
