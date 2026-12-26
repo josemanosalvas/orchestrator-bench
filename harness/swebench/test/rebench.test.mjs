@@ -169,3 +169,11 @@ test('swe-rebench set: the 44 tasks of the records, and the post-hoc subsets wit
     for (const id of tasks) assert.ok(set.tasks.includes(id), id);
   }
 });
+
+test('swe-rebench-new set: 141 tasks, none of them in the 44-task suite', () => {
+  const { tasks } = loadSet('swe-rebench-new');
+  assert.equal(new Set(tasks).size, 141);
+  assert.equal(tasks.length, 141);
+  const suite = new Set(loadSet('swe-rebench').tasks);
+  for (const id of tasks) assert.ok(!suite.has(id), id);
+});
