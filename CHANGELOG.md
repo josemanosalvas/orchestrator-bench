@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- [Closer testing](docs/reports/2026-12-25-opus-haiku-5-5/README.md#do-the-patches-hold-up) of the patches of Opus 5.6 planning for Haiku 5.5 and of Opus 5.6 alone: 97 of 219 runs against 93 of 220 gave a patch that is good enough, a difference of +1.8 points (−3.6 to +8.2). No rank or record changes.
 - CI still checks the leaderboard and results page on every run. It repeats the checks through the command line only when the scripts, tests or workflow change or the base commit is unavailable.
 - [Astra 6.3 planning for Haiku 5.5](docs/reports/2026-12-26-astra-haiku-5-5/README.md) solved 4.8 points fewer tasks than Astra alone on SWE-rebench, at 79% lower cost. The screening rule drops it. All 68 runs of [issue #114](https://github.com/josemanosalvas/orchestrator-bench/issues/114) are in the records (publisher 1.20.0). Across all pairs the estimated saving rises from 7% to 14%.
 - Registered [issue #119](https://github.com/josemanosalvas/orchestrator-bench/issues/119): two trials of Opus 5.6 planning for Haiku 5.5, Opus 5.6 alone and Sonnet 5.6 alone on [141 new SWE-rebench tasks](tasks/sets/swe-rebench-new.json). No published number changes.

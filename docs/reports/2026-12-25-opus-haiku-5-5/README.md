@@ -1,6 +1,6 @@
 # Opus 5.6 planning for Haiku 5.5 on SWE-rebench
 
-Opus 5.6 planning for Haiku 5.5 cost 41% less than Opus 5.6 alone. Whether it solves more of the 44 tasks is unclear. Blind judges clearly preferred the patches of Opus alone.
+Opus 5.6 planning for Haiku 5.5 cost 41% less than Opus 5.6 alone. Whether it solves more of the 44 tasks is unclear. About as many of its patches hold up under closer testing. Blind judges clearly preferred the patches of Opus alone.
 
 | Configuration | Resolved | USD per run | Timeouts |
 |---|---:|---:|---:|
@@ -43,9 +43,40 @@ Two judges compared one patch of the pair with one of Opus alone on each of the 
 | Astra 6.3 high | 27% [12, 41] | 5, 5, 18 |
 | Opus 5.6 high | 9% [0, 20] | 2, 1, 25 |
 
-The usual reason was that the pair fixed the reported case and missed neighbouring ones. We did not check these reasons against the code. Opus 5.6 may favour its own patches, but Astra preferred those of Opus alone too.
+The usual reason was that the pair fixed the reported case and missed neighbouring ones. The [tests below](#do-the-patches-hold-up) run the code instead. Opus 5.6 may favour its own patches, but Astra preferred those of Opus alone too.
 
 Each patch is from the first trial both solved, or each side's first solved trial on the two tasks where they share none. Every pair of patches was judged in both orders. All 112 judgements are valid; two replies were unreadable and asked for again. We chose the tasks, patches and judges before judging, after the results above were known. See the [method](../../../analysis/judging/README.md) and [records](../../../records/README.md#judging).
+
+## Do the patches hold up?
+
+Passing a task's tests does not make a patch good enough to merge. On December 26 we looked for faults those tests miss. A patch is **good enough** if it passes every added test that the maintainers' own fix passes. Runs that did not solve the task count as failures.
+
+| | Pair | Opus 5.6 alone | Difference, points |
+|---|---:|---:|---:|
+| Solved | 139/219 | 134/220 | +2.7 [−1.8, +8.2] |
+| **Good enough** | **97/219** | **93/220** | **+1.8 [−3.6, +8.2]** |
+| Also passes the tests the maintainers' fix fails | 39/219 | 45/220 | −2.7 [−9.5, +3.6] |
+| USD per good-enough patch | $0.75 | $1.33 | |
+
+Our rule, set before the tests were written, was that the pair may be at most five points worse, over the whole interval. It passes narrowly: with only the tests both models called required, the interval starts at −5.5.
+
+1. Opus 5.6 and Astra 6.3 each tried to break one patch per side on every task that side solved: 60 patches, one session per model and patch, with equal limits. They did not know who wrote a patch.
+2. The other model judged whether each test was fair, without seeing the patch. 165 tests counted, 149 of them from Astra. The maintainers' fix passes 53.
+3. Every counted test ran on all 273 solving patches. A failure counts if it repeats and neither model, shown the failure, calls the test unfair.
+
+A first round failed. The same models wrote tests from the task alone, and 547 counted. These flagged two patches, and none of 20 with faults we already knew. The second round caught 19 of the 20. The table uses both.
+
+Only the difference between the sides means something: the harder one looks, the fewer patches pass.
+
+**Readability and fit.** Told to ignore correctness, the same two judges preferred the pair's patch in 31% [17, 46] of 112 judgements, on the patches ranked above.
+
+The [run list](fix-quality.csv) and the [judgements](readability.csv) are here. The tests stay private because they quote upstream code. To repeat the main comparison:
+
+```sh
+npm run compare -- --a arm=ext-pi-opus56-high-haiku55-medium --b arm=base-pi-opus56-high docs/reports/2026-12-25-opus-haiku-5-5/fix-quality.csv
+```
+
+In that list, `resolved` means good enough.
 
 ## Runs
 
