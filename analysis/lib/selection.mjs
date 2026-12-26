@@ -311,6 +311,18 @@ export const PLANNED_RUNS = [
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/83',
   },
   {
+    id: 'swe-rebench-astra63-haiku55-screen',
+    screen: true,
+    suite: 'swe-rebench',
+    arms: ['screen-astra63-high-haiku55-medium'],
+    // Issue #114 screens the pair against the Astra runs of #83. Haiku alone comes from #56.
+    baselines: { planner: 'base-pi-astra63-high', executor: 'base-pi-haiku55-medium' },
+    trials: 2,
+    repeats: { tasksFile: CHANGING24_FILE, otherTrials: 1 },
+    fixedAt: '2026-12-26T07:47:26Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/114',
+  },
+  {
     id: 'swe-rebench-antigravity',
     suite: 'swe-rebench',
     arms: ['ref-agy-high', 'ref-agy-neon'],
