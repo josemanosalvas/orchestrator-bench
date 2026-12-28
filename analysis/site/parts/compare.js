@@ -147,7 +147,9 @@
   /** The cost ticks as ratios: the same round percentages on both sides, where they exist: nothing costs less than -100%. `half` is the width of a side in pixels. */
   OB.quadrantCosts = (cost, half = 500) => {
     const steps = [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 20],
-      step = steps.find((v) => (v / cost) * half >= Math.max(47, half / 4)) ?? cost,
+      preferred = steps.find((v) => (v / cost) * half >= Math.max(47, half / 4)) ?? cost,
+      // When the first negative tick would fall below −100%, keep two positive ticks.
+      step = preferred > 1 ? Math.min(preferred, cost / 2) : preferred,
       side = Array.from({ length: Math.floor(cost / step + 1e-9) }, (_, i) => Number(((i + 1) * step).toPrecision(6)));
     return [...side.filter((v) => v <= 1).map((v) => 1 - v).reverse(), 1, ...side.map((v) => 1 + v)];
   };

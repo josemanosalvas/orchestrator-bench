@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- [Astra, Sol and Luna on SWE-rebench](docs/reports/2026-12-26-openai-shortlist/README.md) adds 340 attempts to the records (publisher 1.23.0). Sol low alone solved 55.7% at $0.093 per run. Astra high → Sol high solved 59.1% in this screen and 58.6% with earlier runs included. The leaderboard now shows the three new ranked low-effort settings by default.
 - [Opus 5.6 planning for Luna 6](docs/reports/2026-12-26-opus-luna-6/README.md) solved 3.9 points more tasks than Opus alone on SWE-rebench, at 16% lower cost. Both intervals include no change. The screening rule keeps it. All 68 runs of [issue #116](https://github.com/josemanosalvas/orchestrator-bench/issues/116) are in the records (publisher 1.21.0).
 - [Closer testing](docs/reports/2026-12-25-opus-haiku-5-5/README.md#do-the-patches-hold-up) of the patches of Opus 5.6 planning for Haiku 5.5 and of Opus 5.6 alone: 97 of 219 runs against 93 of 220 gave a patch that is good enough, a difference of +1.8 points (−3.6 to +8.2). No rank or record changes.
 - CI still checks the leaderboard and results page on every run. It repeats the checks through the command line only when the scripts, tests or workflow change or the base commit is unavailable.

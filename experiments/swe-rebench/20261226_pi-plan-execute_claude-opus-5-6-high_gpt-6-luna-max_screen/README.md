@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`screen-opus56-high-luna6-max`](../../
 - Task average: 64.8% [50.0, 78.4].
 - Mean cost per run: $0.451.
 - Time per run: median 537 s, mean 686.3 s.
-- Leaderboard: ranked 5 of 29 by task-average resolution rate.
+- Leaderboard: ranked 5 of 32 by task-average resolution rate.
 
 ## Limitations
 
