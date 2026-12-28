@@ -78,7 +78,10 @@ function rawRecords() {
     astraSol: swe('sbp-reb-x-ext-pi-astra63-high-sol62-high-r1'),
     astraHaiku: swe('sbp-reb-x-screen-astra63-high-haiku55-medium-r1'),
     opusLuna: swe('sbp-reb-x-screen-opus56-high-luna6-max-r1'),
+    shortlist: swe('sbp-reb-x-mix-sol-low-r1'),
     agyRest: swe('sbp-reb-y-ref-agy-high-r1'),
+    confirmA: swe('sbp-reb-x-ext-pi-opus56-high-haiku55-medium-new-r1'),
+    confirmB: swe('sbp-reb-x-ext-pi-opus56-high-haiku55-medium-new-r2'),
     screen: swe('sbp-reb-x-sc63-astra-r1'),
     haiku: swe('sbp-reb-x-base-pi-haiku55-medium-r1'),
     pilot: swe('dffs-p01'),
@@ -246,7 +249,11 @@ function archive({ extraSbp = [] } = {}) {
   mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'astra63-haiku55-screen'));
   w(join(root, 'raw', 'm4', 'workspaces', 'astra63-haiku55-screen', 'reb-results.jsonl'), r.astraHaiku);
   mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'opus56-luna6-screen'));
+  mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'openai-shortlist'));
   w(join(root, 'raw', 'm4', 'workspaces', 'opus56-luna6-screen', 'reb-results.jsonl'), r.opusLuna);
+  w(join(root, 'raw', 'm4', 'workspaces', 'openai-shortlist', 'reb-results.jsonl'), r.shortlist);
+  mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'opus56-haiku55-confirm'));
+  w(join(root, 'raw', 'm4', 'workspaces', 'opus56-haiku55-confirm', 'reb-results.jsonl'), r.confirmA);
   const lateB = join(root, 'raw', 'm5', 'workspaces', 'hard51-openai');
   mkdirSync(lateB, { recursive: true });
   w(join(lateB, 'sbp-results.jsonl'), r.openai);
@@ -256,6 +263,7 @@ function archive({ extraSbp = [] } = {}) {
   for (const [dir, recs] of [
     ['mix-screens', r.mix],
     ['fable-luna', r.luna],
+    ['opus56-haiku55-confirm', r.confirmB],
     ['agy-rest30', r.agyRest],
   ]) {
     mkdirSync(join(root, 'raw', 'm5', 'workspaces', dir));
@@ -449,6 +457,7 @@ test('a suite with several sources: rows of A, C and the later runs of A, B and 
         ['A', 'workspaces/astra63-sol62/reb-results.jsonl', 1],
         ['A', 'workspaces/astra63-haiku55-screen/reb-results.jsonl', 1],
         ['A', 'workspaces/opus56-luna6-screen/reb-results.jsonl', 1],
+        ['A', 'workspaces/openai-shortlist/reb-results.jsonl', 1],
         ['B', 'workspaces/agy-rest30/reb-results.jsonl', 1],
       ],
     );
@@ -480,20 +489,21 @@ test('a suite with several sources: rows of A, C and the later runs of A, B and 
         ['A', 1, src('m4', 'astra63-sol62')],
         ['A', 1, src('m4', 'astra63-haiku55-screen')],
         ['A', 1, src('m4', 'opus56-luna6-screen')],
+        ['A', 1, src('m4', 'openai-shortlist')],
         ['B', 1, src('m5', 'agy-rest30')],
       ],
     );
-    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [24, 24, 24]);
+    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [25, 25, 25]);
     assert.equal(
       Object.values(man.counts.by_status).reduce((a, b) => a + b, 0),
-      24,
+      25,
     );
     assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-5), [
       ['relabel-swe-rebench', 3],
       ['price-from-pi', 1],
       ['void-quota-runs', 2],
       ['void-pilot-aborted', 2],
-      ['add-provenance', 24],
+      ['add-provenance', 25],
     ]);
     assert.deepEqual(
       recs.slice(5, 13).map((r) => [r.void, r.provenance.original?.void === null]),
@@ -510,9 +520,9 @@ test('a suite with several sources: rows of A, C and the later runs of A, B and 
       'only a run in a quota file becomes void, and its original value is kept',
     );
     assert.deepEqual(
-      recs.slice(-9, -6).map((r) => [r.void, r.resolved, r.provenance.original ?? null]),
+      recs.slice(15, 18).map((r) => [r.void, r.resolved, r.provenance.original ?? null]),
       [
-        [null, recs.at(-9).resolved, null],
+        [null, recs[15].resolved, null],
         ['ended on a provider limit', false, { void: null, resolved: true }],
         ['ended on a provider error', false, { void: null }],
       ],

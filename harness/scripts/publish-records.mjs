@@ -18,8 +18,8 @@
 // machine B is the one whose workspaces/ holds h2h/results-h2h.jsonl; machine C,
 // a contributor's, is the one whose only result file is reb-results.jsonl. A
 // directory with hard17/reb-results.jsonl holds later runs and judging of machine A,
-// one folder per batch (hard17/, opus56/, opus56-grid/, agy-varying14/, agy-neon-medium/, astra63-screen/, opus56-haiku55/, prompt-study/, astra-pilot/, astra63-sol62/, astra63-haiku55-screen/, opus56-luna6-screen/). A directory with hard51-openai/sbp-results.jsonl
-// holds later runs of machine B (hard51-openai/, fable-pairs/, mix-screens/, fable-luna/, agy-rest30/), and one with
+// one folder per batch (hard17/, opus56/, opus56-grid/, agy-varying14/, agy-neon-medium/, astra63-screen/, opus56-haiku55/, prompt-study/, astra-pilot/, astra63-sol62/, astra63-haiku55-screen/, opus56-luna6-screen/, openai-shortlist/, opus56-haiku55-confirm/). A directory with hard51-openai/sbp-results.jsonl
+// holds later runs of machine B (hard51-openai/, fable-pairs/, mix-screens/, fable-luna/, opus56-haiku55-confirm/, agy-rest30/), and one with
 // opus56-sonnet56/reb-results.jsonl later runs of machine C.
 //
 // What it writes (records/README.md describes every field and transformation):
@@ -55,7 +55,7 @@ import { isMain, scriptArgs } from '../lib/util.mjs';
 import { dropCwdHash } from './scrub-results.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.22.0';
+export const SCRIPT_VERSION = '1.25.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -228,6 +228,9 @@ const SWE_REBENCH = {
   ],
 };
 
+/** The 141 tasks of issue #119, a suite of their own. */
+const SWE_REBENCH_NEW = { ...SWE_REBENCH, out: 'records/swe-rebench-new/results.jsonl' };
+
 /** Sources with the same `out` are published into one file, in this order. `dir` is the located directory (default: the machine's own). */
 export const RUN_SOURCES = [
   { ...SWEBENCH_PRO, machine: 'A', path: 'sbp-results.jsonl' },
@@ -255,7 +258,10 @@ export const RUN_SOURCES = [
   { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'astra63-sol62/reb-results.jsonl' },
   { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'astra63-haiku55-screen/reb-results.jsonl' },
   { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'opus56-luna6-screen/reb-results.jsonl' },
+  { ...SWE_REBENCH, machine: 'A', dir: 'late', path: 'openai-shortlist/reb-results.jsonl' },
   { ...SWE_REBENCH, machine: 'B', dir: 'lateB', path: 'agy-rest30/reb-results.jsonl' },
+  { ...SWE_REBENCH_NEW, machine: 'A', dir: 'late', path: 'opus56-haiku55-confirm/reb-results.jsonl' },
+  { ...SWE_REBENCH_NEW, machine: 'B', dir: 'lateB', path: 'opus56-haiku55-confirm/reb-results.jsonl' },
   {
     machine: 'A',
     path: 'long-results.jsonl',
@@ -352,6 +358,16 @@ export const COUNCILS = [
     criteria: [],
     rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }],
   },
+  // Issue #119: the pair against each model alone on the 141 new tasks.
+  ...['opus', 'sonnet'].map((single) => ({
+    id: `swe-rebench-new-${single}`,
+    dir: `sbp-council-opus56-haiku55-confirm-${single}`,
+    from: 'late',
+    code: 'analysis/judging/settings/rubric.py',
+    reference: false,
+    criteria: [],
+    rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }],
+  })),
 ].map((c) => ({ ...c, out: `records/judging/${c.id}.jsonl` }));
 
 export const SELECTOR = {

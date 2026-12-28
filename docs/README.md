@@ -21,6 +21,8 @@
 ## Studies
 
 - [Antigravity's orchestrator against Gemini 4 Neon alone on 44 SWE-rebench tasks](reports/2026-12-28-antigravity-44-tasks/README.md)
+- [Confirmation: Opus 5.6 planning for Haiku 5.5 on 141 new SWE-rebench tasks](reports/2026-12-27-opus-haiku-confirmation/README.md) (846 runs)
+- [Astra, Sol and Luna on SWE-rebench](reports/2026-12-26-openai-shortlist/README.md) (340 runs and a comparison with eight published Claude and OpenAI pairs)
 - [Screen: Opus 5.6 planning for Luna 6 on SWE-rebench](reports/2026-12-26-opus-luna-6/README.md) (68 runs)
 - [Screen: Astra 6.3 planning for Haiku 5.5 on SWE-rebench](reports/2026-12-26-astra-haiku-5-5/README.md) (68 runs)
 - [Astra 6.3 planning for Sol 6.2 on SWE-rebench](reports/2026-12-25-astra-sol/README.md) (5 trials per task)

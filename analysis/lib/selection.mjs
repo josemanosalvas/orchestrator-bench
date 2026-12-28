@@ -335,6 +335,22 @@ export const PLANNED_RUNS = [
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/116',
   },
   {
+    id: 'swe-rebench-openai-shortlist',
+    screen: true,
+    suite: 'swe-rebench',
+    arms: [
+      'mix-luna-low-sol-low',
+      'mix-luna-low-luna-high',
+      'mix-sol-low',
+      'mix-astra-low-sol-low',
+      'mix-astra-high-sol-high',
+    ],
+    trials: 2,
+    repeats: { tasksFile: CHANGING24_FILE, otherTrials: 1 },
+    fixedAt: '2026-12-26T18:29:29.934Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#openai-shortlist',
+  },
+  {
     id: 'swe-rebench-antigravity',
     suite: 'swe-rebench',
     arms: ['ref-agy-high', 'ref-agy-neon'],
@@ -343,6 +359,14 @@ export const PLANNED_RUNS = [
     trials: 1,
     fixedAt: '2026-12-25T12:33:24Z',
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/85',
+  },
+  {
+    id: 'swe-rebench-new',
+    suite: 'swe-rebench-new',
+    arms: ['ext-pi-opus56-high-haiku55-medium-new', 'base-pi-opus56-high-new', 'base-pi-sonnet56-high-new'],
+    trials: 2,
+    fixedAt: '2026-12-26T07:43:09Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/119',
   },
 ];
 /** The planned run an arm belongs to, or null. */
@@ -454,6 +478,14 @@ export const SUITES = [
     armsFile: 'harness/swebench/arms.json',
     posthoc: REBENCH_VARYING14,
     listsEveryProgram: true,
+  },
+  {
+    id: 'swe-rebench-new',
+    title: 'SWE-rebench, 141 new tasks',
+    records: 'records/swe-rebench-new/results.jsonl',
+    include: isCompared,
+    armsFile: 'harness/swebench/arms.json',
+    tasksFile: 'tasks/sets/swe-rebench-new.json',
   },
   {
     id: 'swebench-pro-hard51',

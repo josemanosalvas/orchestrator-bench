@@ -125,7 +125,7 @@ test('every task of a grid is in view at every width: beside the name, or on a l
       const n = grid.order.length,
         l = OB.taskLayout(width, n);
       assert.ok(Number.isInteger(l.pitch) && l.pitch >= 6 && l.pitch <= 24 && l.gap < l.pitch, `${width} ${grid.id}`);
-      assert.ok(n * l.pitch + (l.stacked ? 0 : 316 + 158) <= width, `${width} ${grid.id}`);
+      assert.ok(Math.ceil(n / l.lines) * l.pitch + (l.stacked ? 0 : 316 + 158) <= width, `${width} ${grid.id}`);
       // The count stands at the page's edge only where the cells reach it: never a blank band between the two.
       const blank = width - 316 - 158 - n * l.pitch;
       if (!l.stacked && !l.few) assert.ok(blank < n, `${width} ${grid.id}: ${blank}`);
@@ -134,9 +134,15 @@ test('every task of a grid is in view at every width: beside the name, or on a l
   for (const { grid } of grids)
     assert.deepEqual(
       [358, 1040].map((w) => OB.taskLayout(w, grid.order.length).stacked),
-      [true, false],
+      // The 141 new tasks take a line of their own at every width.
+      [true, grid.order.length > 100],
       grid.id,
     );
+  assert.deepEqual(
+    [328, 713, 900, 1040].map((w) => OB.taskLayout(w, 141).lines),
+    [3, 2, 1, 1],
+  );
+  assert.equal(OB.taskLayout(328, 51).lines, 1);
   assert.deepEqual(
     [3, 14, 17, 44, 51].map((n) => OB.taskLayout(1040, n).few),
     [true, true, true, false, false],
