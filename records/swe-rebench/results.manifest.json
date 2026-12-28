@@ -1,8 +1,8 @@
 {
   "schema": "orchestrator-bench/publish-manifest@1",
   "output": "records/swe-rebench/results.jsonl",
-  "output_sha256": "34a9a97aa75a5c9adb2b10f7093ce149ba5e6221668077734db9e46d15dcfe25",
-  "output_bytes": 32476366,
+  "output_sha256": "900788c1e269b85eeb4f1469353d417c70af4c7a7fdac35174943dd4485b9ff5",
+  "output_bytes": 32661464,
   "sources": [
     {
       "machine": "A",
@@ -157,19 +157,26 @@
       "sha256": "2a8194d0c5fd07066a4fa51451a0930e478a78fcf5f29cf20d554164f19df2fe",
       "bytes": 484221,
       "rows": 68
+    },
+    {
+      "machine": "B",
+      "path": "workspaces/agy-rest30/reb-results.jsonl",
+      "sha256": "fb72830cdc098f49b8a7d881cca1b2760170c9817f899069dcce1143a17e64d6",
+      "bytes": 172027,
+      "rows": 60
     }
   ],
-  "rows_in": 5510,
-  "rows_out": 5510,
+  "rows_in": 5570,
+  "rows_out": 5570,
   "script": {
     "path": "harness/scripts/publish-records.mjs",
-    "version": "1.21.0"
+    "version": "1.22.0"
   },
   "transformations": [
     {
       "name": "drop-runner-thread",
       "rule": "Delete runner.thread: a 12-hex-character sha256 prefix of the T3 thread id (T3-harness runs only). Anyone holding a thread id could confirm which cell it ran; nothing uses it.",
-      "rows": 49
+      "rows": 109
     },
     {
       "name": "drop-prompt-cwd-hash",
@@ -199,15 +206,15 @@
     {
       "name": "add-provenance",
       "rule": "Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.",
-      "rows": 5510
+      "rows": 5570
     }
   ],
   "counts": {
-    "run_ids": 5343,
+    "run_ids": 5403,
     "run_ids_with_several_rows": 165,
     "by_status": {
-      "resolved": 3093,
-      "unresolved": 2335,
+      "resolved": 3135,
+      "unresolved": 2353,
       "void: ended on a provider error": 1,
       "void: ended on a provider limit": 79,
       "void: read evaluation internals": 2

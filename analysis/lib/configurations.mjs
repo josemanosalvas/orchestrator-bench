@@ -25,9 +25,10 @@ export const BASELINE_SCAFFOLD = { 'pi-plan-execute': 'pi', antigravity: 'antigr
 
 /**
  * A model that is compared with another model's runs by itself. Our choice, not a recorded fact: Antigravity logs the
- * planner of its Orchestrator (Neon) mode under a name of its own, and we compare it with Neon. The comparison says so.
+ * planner of its Orchestrator (Neon) mode under a name of its own and offers no thinking level for it. We compare it with
+ * Neon at high. The comparison says so.
  */
-export const BASELINE_MODEL = { 'gemini-pro-orchestrator-neon': 'gemini-4-neon' };
+export const BASELINE_MODEL = { 'gemini-pro-orchestrator-neon': { model: 'gemini-4-neon', thinking: 'high' } };
 
 /** The arm definitions a suite's runner loaded: Map id -> { def, file }, plus the shared settings. */
 export function loadDefinitions(suite) {

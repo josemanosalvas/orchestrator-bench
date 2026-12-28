@@ -1,119 +1,130 @@
 {
   "schema": "orchestrator-bench/results@1",
   "generated_by": "analysis/scripts/build-leaderboard.mjs",
-  "suite": "swe-rebench-varying14",
-  "entry": "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+  "suite": "swe-rebench-hard17",
+  "entry": "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
   "configuration": "ref-agy-high",
   "selection": {
     "rule": "records/SELECTION.md",
     "code": "analysis/lib/selection.mjs",
     "records": "records/swe-rebench/results.jsonl",
-    "run_ids_in_records": 17,
+    "run_ids_in_records": 18,
     "superseded_by_version": 0
   },
   "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
-  "total_instances": 14,
-  "task_set": "swe-rebench-varying14",
-  "submitted_instances": 14,
-  "completed_instances": 14,
-  "submitted_runs": 17,
-  "completed_runs": 14,
-  "resolved_runs": 6,
-  "unresolved_runs": 8,
-  "void_runs": 3,
+  "total_instances": 17,
+  "task_set": "swe-rebench-hard17",
+  "submitted_instances": 17,
+  "completed_instances": 17,
+  "submitted_runs": 18,
+  "completed_runs": 17,
+  "resolved_runs": 2,
+  "unresolved_runs": 15,
+  "void_runs": 1,
   "superseded_runs": 0,
   "timeout_runs": 0,
   "empty_patch_runs": 0,
   "error_runs": 0,
   "submitted_instance_ids": [
     "instance_agentscope-ai__qwenpaw-3278",
-    "instance_celestoai__smolvm-172",
+    "instance_azure-samples__azure-search-openai-demo-3025",
     "instance_databricks__dbt-databricks-1428",
     "instance_graphistry__pygraphistry-1277",
-    "instance_mempalace__mempalace-1004",
-    "instance_nesquena__hermes-webui-1818",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_itsdnns__docsight-437",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_meltano__meltano-9929",
+    "instance_nesquena__hermes-webui-2056",
     "instance_nesquena__hermes-webui-330_interface",
-    "instance_olofk__fusesoc-776_interface",
+    "instance_pallets-eco__wtforms-892_interface",
     "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
     "instance_python-wheel-build__fromager-1124",
-    "instance_reframe-hpc__reframe-3660_interface",
-    "instance_schemathesis__schemathesis-3778",
-    "instance_vprusso__toqito-1538",
     "instance_youssofal__mtplx-21"
   ],
   "completed_instance_ids": [
     "instance_agentscope-ai__qwenpaw-3278",
-    "instance_celestoai__smolvm-172",
+    "instance_azure-samples__azure-search-openai-demo-3025",
     "instance_databricks__dbt-databricks-1428",
     "instance_graphistry__pygraphistry-1277",
-    "instance_mempalace__mempalace-1004",
-    "instance_nesquena__hermes-webui-1818",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_itsdnns__docsight-437",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_meltano__meltano-9929",
+    "instance_nesquena__hermes-webui-2056",
     "instance_nesquena__hermes-webui-330_interface",
-    "instance_olofk__fusesoc-776_interface",
+    "instance_pallets-eco__wtforms-892_interface",
     "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
     "instance_python-wheel-build__fromager-1124",
-    "instance_reframe-hpc__reframe-3660_interface",
-    "instance_schemathesis__schemathesis-3778",
-    "instance_vprusso__toqito-1538",
     "instance_youssofal__mtplx-21"
   ],
   "submitted_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ref-agy-high-r1",
+    "sbp-reb-datamodel-code-generator-3070-ref-agy-high-r1",
+    "sbp-reb-datamodel-code-generator-3071-ref-agy-high-r1",
     "sbp-reb-dbt-databricks-1428-ref-agy-high-r1",
+    "sbp-reb-docsight-437-ref-agy-high-r1",
     "sbp-reb-fromager-1124-ref-agy-high-r1",
     "sbp-reb-fromager-1124-ref-agy-high-r2",
-    "sbp-reb-fusesoc-776-ref-agy-high-r1",
-    "sbp-reb-hermes-webui-1818-ref-agy-high-r1",
-    "sbp-reb-hermes-webui-1818-ref-agy-high-r2",
+    "sbp-reb-hermes-webui-2056-ref-agy-high-r1",
     "sbp-reb-hermes-webui-330-ref-agy-high-r1",
-    "sbp-reb-mempalace-1004-ref-agy-high-r1",
+    "sbp-reb-huggingface_hub-4056-ref-agy-high-r1",
+    "sbp-reb-meltano-9929-ref-agy-high-r1",
     "sbp-reb-mtplx-21-ref-agy-high-r1",
     "sbp-reb-pdm-3759-ref-agy-high-r1",
+    "sbp-reb-pennylane-9298-ref-agy-high-r1",
     "sbp-reb-pygraphistry-1277-ref-agy-high-r1",
+    "sbp-reb-pyinfra-1679-ref-agy-high-r1",
     "sbp-reb-qwenpaw-3278-ref-agy-high-r1",
-    "sbp-reb-reframe-3660-ref-agy-high-r1",
-    "sbp-reb-schemathesis-3778-ref-agy-high-r1",
-    "sbp-reb-schemathesis-3778-ref-agy-high-r2",
-    "sbp-reb-smolvm-172-ref-agy-high-r1",
-    "sbp-reb-toqito-1538-ref-agy-high-r1"
+    "sbp-reb-wtforms-892-ref-agy-high-r1"
   ],
   "completed_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ref-agy-high-r1",
+    "sbp-reb-datamodel-code-generator-3070-ref-agy-high-r1",
+    "sbp-reb-datamodel-code-generator-3071-ref-agy-high-r1",
     "sbp-reb-dbt-databricks-1428-ref-agy-high-r1",
+    "sbp-reb-docsight-437-ref-agy-high-r1",
     "sbp-reb-fromager-1124-ref-agy-high-r2",
-    "sbp-reb-fusesoc-776-ref-agy-high-r1",
-    "sbp-reb-hermes-webui-1818-ref-agy-high-r2",
+    "sbp-reb-hermes-webui-2056-ref-agy-high-r1",
     "sbp-reb-hermes-webui-330-ref-agy-high-r1",
-    "sbp-reb-mempalace-1004-ref-agy-high-r1",
+    "sbp-reb-huggingface_hub-4056-ref-agy-high-r1",
+    "sbp-reb-meltano-9929-ref-agy-high-r1",
     "sbp-reb-mtplx-21-ref-agy-high-r1",
     "sbp-reb-pdm-3759-ref-agy-high-r1",
+    "sbp-reb-pennylane-9298-ref-agy-high-r1",
     "sbp-reb-pygraphistry-1277-ref-agy-high-r1",
+    "sbp-reb-pyinfra-1679-ref-agy-high-r1",
     "sbp-reb-qwenpaw-3278-ref-agy-high-r1",
-    "sbp-reb-reframe-3660-ref-agy-high-r1",
-    "sbp-reb-schemathesis-3778-ref-agy-high-r2",
-    "sbp-reb-smolvm-172-ref-agy-high-r1",
-    "sbp-reb-toqito-1538-ref-agy-high-r1"
+    "sbp-reb-wtforms-892-ref-agy-high-r1"
   ],
   "resolved_ids": [
-    "sbp-reb-fusesoc-776-ref-agy-high-r1",
-    "sbp-reb-hermes-webui-1818-ref-agy-high-r2",
-    "sbp-reb-mempalace-1004-ref-agy-high-r1",
-    "sbp-reb-reframe-3660-ref-agy-high-r1",
-    "sbp-reb-schemathesis-3778-ref-agy-high-r2",
-    "sbp-reb-toqito-1538-ref-agy-high-r1"
+    "sbp-reb-huggingface_hub-4056-ref-agy-high-r1",
+    "sbp-reb-pennylane-9298-ref-agy-high-r1"
   ],
   "unresolved_ids": [
+    "sbp-reb-azure-search-openai-demo-3025-ref-agy-high-r1",
+    "sbp-reb-datamodel-code-generator-3070-ref-agy-high-r1",
+    "sbp-reb-datamodel-code-generator-3071-ref-agy-high-r1",
     "sbp-reb-dbt-databricks-1428-ref-agy-high-r1",
+    "sbp-reb-docsight-437-ref-agy-high-r1",
     "sbp-reb-fromager-1124-ref-agy-high-r2",
+    "sbp-reb-hermes-webui-2056-ref-agy-high-r1",
     "sbp-reb-hermes-webui-330-ref-agy-high-r1",
+    "sbp-reb-meltano-9929-ref-agy-high-r1",
     "sbp-reb-mtplx-21-ref-agy-high-r1",
     "sbp-reb-pdm-3759-ref-agy-high-r1",
     "sbp-reb-pygraphistry-1277-ref-agy-high-r1",
+    "sbp-reb-pyinfra-1679-ref-agy-high-r1",
     "sbp-reb-qwenpaw-3278-ref-agy-high-r1",
-    "sbp-reb-smolvm-172-ref-agy-high-r1"
+    "sbp-reb-wtforms-892-ref-agy-high-r1"
   ],
   "void_ids": [
-    "sbp-reb-fromager-1124-ref-agy-high-r1",
-    "sbp-reb-hermes-webui-1818-ref-agy-high-r1",
-    "sbp-reb-schemathesis-3778-ref-agy-high-r1"
+    "sbp-reb-fromager-1124-ref-agy-high-r1"
   ],
   "superseded_ids": [],
   "timeout_ids": [],
@@ -140,11 +151,11 @@
         "sbp-reb-qwenpaw-3278-ref-agy-high-r1"
       ]
     },
-    "instance_celestoai__smolvm-172": {
+    "instance_azure-samples__azure-search-openai-demo-3025": {
       "trials": 1,
       "resolved": 0,
       "run_ids": [
-        "sbp-reb-smolvm-172-ref-agy-high-r1"
+        "sbp-reb-azure-search-openai-demo-3025-ref-agy-high-r1"
       ]
     },
     "instance_databricks__dbt-databricks-1428": {
@@ -161,18 +172,46 @@
         "sbp-reb-pygraphistry-1277-ref-agy-high-r1"
       ]
     },
-    "instance_mempalace__mempalace-1004": {
+    "instance_huggingface__huggingface_hub-4056": {
       "trials": 1,
       "resolved": 1,
       "run_ids": [
-        "sbp-reb-mempalace-1004-ref-agy-high-r1"
+        "sbp-reb-huggingface_hub-4056-ref-agy-high-r1"
       ]
     },
-    "instance_nesquena__hermes-webui-1818": {
+    "instance_itsdnns__docsight-437": {
       "trials": 1,
-      "resolved": 1,
+      "resolved": 0,
       "run_ids": [
-        "sbp-reb-hermes-webui-1818-ref-agy-high-r2"
+        "sbp-reb-docsight-437-ref-agy-high-r1"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3070": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3070-ref-agy-high-r1"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3071": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3071-ref-agy-high-r1"
+      ]
+    },
+    "instance_meltano__meltano-9929": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-meltano-9929-ref-agy-high-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-2056": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-2056-ref-agy-high-r1"
       ]
     },
     "instance_nesquena__hermes-webui-330_interface": {
@@ -182,11 +221,11 @@
         "sbp-reb-hermes-webui-330-ref-agy-high-r1"
       ]
     },
-    "instance_olofk__fusesoc-776_interface": {
+    "instance_pallets-eco__wtforms-892_interface": {
       "trials": 1,
-      "resolved": 1,
+      "resolved": 0,
       "run_ids": [
-        "sbp-reb-fusesoc-776-ref-agy-high-r1"
+        "sbp-reb-wtforms-892-ref-agy-high-r1"
       ]
     },
     "instance_pdm-project__pdm-3759": {
@@ -196,32 +235,25 @@
         "sbp-reb-pdm-3759-ref-agy-high-r1"
       ]
     },
+    "instance_pennylaneai__pennylane-9298": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pennylane-9298-ref-agy-high-r1"
+      ]
+    },
+    "instance_pyinfra-dev__pyinfra-1679_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pyinfra-1679-ref-agy-high-r1"
+      ]
+    },
     "instance_python-wheel-build__fromager-1124": {
       "trials": 1,
       "resolved": 0,
       "run_ids": [
         "sbp-reb-fromager-1124-ref-agy-high-r2"
-      ]
-    },
-    "instance_reframe-hpc__reframe-3660_interface": {
-      "trials": 1,
-      "resolved": 1,
-      "run_ids": [
-        "sbp-reb-reframe-3660-ref-agy-high-r1"
-      ]
-    },
-    "instance_schemathesis__schemathesis-3778": {
-      "trials": 1,
-      "resolved": 1,
-      "run_ids": [
-        "sbp-reb-schemathesis-3778-ref-agy-high-r2"
-      ]
-    },
-    "instance_vprusso__toqito-1538": {
-      "trials": 1,
-      "resolved": 1,
-      "run_ids": [
-        "sbp-reb-toqito-1538-ref-agy-high-r1"
       ]
     },
     "instance_youssofal__mtplx-21": {
@@ -233,47 +265,47 @@
     }
   },
   "statistics": {
-    "tasks": 14,
-    "runs": 14,
+    "tasks": 17,
+    "runs": 17,
     "trials_per_task": {
       "min": 1,
       "median": 1,
       "max": 1
     },
-    "resolved_runs": 6,
+    "resolved_runs": 2,
     "resolved_rate_runs": {
-      "value": 0.4286,
+      "value": 0.1176,
       "ci95": [
-        0.2138,
-        0.6741
+        0.0329,
+        0.3434
       ],
       "method": "wilson"
     },
     "resolved_rate_tasks": {
-      "value": 0.4286,
+      "value": 0.1176,
       "ci95": [
-        0.2138,
-        0.6741
+        0.0329,
+        0.3434
       ],
       "method": "wilson"
     },
     "cost_usd": {
-      "mean_per_run": 3.4823,
-      "median_per_run": 2.7995,
-      "total": 48.75,
-      "runs_with_cost": 14,
+      "mean_per_run": 2.9387,
+      "median_per_run": 2.4365,
+      "total": 49.96,
+      "runs_with_cost": 17,
       "price_tables": [
         {
           "version": "sbp-2026-12-05",
           "file": "harness/swebench/prices.json",
-          "runs": 14
+          "runs": 17
         }
       ],
-      "price_assumed_runs": 14
+      "price_assumed_runs": 17
     },
     "wall_clock_s": {
-      "median": 666.7,
-      "mean": 876.2
+      "median": 636.8,
+      "mean": 737.6
     },
     "judged": null
   },
@@ -284,11 +316,11 @@
     },
     {
       "code": "tasks",
-      "text": "14 tasks (fewer than 20)"
+      "text": "17 tasks (fewer than 20)"
     },
     {
       "code": "price",
-      "text": "price assumed for 14 of 14 runs (gemini-flash-worker-agy priced as gemini-flash-latest; gemini-pro-orchestrator-neon priced as gemini-4-neon); not counted in the cost: cache_write"
+      "text": "price assumed for 17 of 17 runs (gemini-flash-worker-agy priced as gemini-flash-latest; gemini-pro-orchestrator-neon priced as gemini-4-neon); not counted in the cost: cache_write"
     },
     {
       "code": "judged",
@@ -300,75 +332,75 @@
     },
     {
       "code": "posthoc",
-      "text": "on a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count"
+      "text": "on a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count"
     }
   ],
   "paired_comparisons": [
     {
-      "suite": "swe-rebench-varying14",
-      "pair": "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+      "suite": "swe-rebench-hard17",
+      "pair": "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
       "pair_arm": "ref-agy-high",
       "baseline_role": "planner",
       "pair_ranked": false,
-      "pair_coverage": "14/14",
+      "pair_coverage": "17/17",
       "chosen_for": "gemini-pro-orchestrator-neon",
       "wanted": "gemini-4-neon at high, alone, in antigravity",
-      "baseline": "20261224_antigravity_gemini-4-neon-high",
+      "baseline": "20261227_antigravity_gemini-4-neon-high",
       "baseline_arm": "ref-agy-neon",
       "baseline_ranked": false,
-      "baseline_coverage": "14/14",
-      "common_tasks": 14,
-      "runs_pair": 14,
-      "runs_baseline": 14,
+      "baseline_coverage": "17/17",
+      "common_tasks": 17,
+      "runs_pair": 17,
+      "runs_baseline": 17,
       "resolved_rate": {
-        "pair": 0.4286,
-        "baseline": 0.5,
-        "diff": -0.0714,
+        "pair": 0.1176,
+        "baseline": 0.1176,
+        "diff": 0,
         "ci95": [
-          -0.2143,
-          0
+          -0.1843,
+          0.1843
         ],
         "excludes_zero": false,
-        "identical_on_every_task": false
+        "identical_on_every_task": true
       },
       "cost_usd": {
-        "pair": 3.4823,
-        "baseline": 2.5568,
-        "diff": 0.9255,
+        "pair": 2.9387,
+        "baseline": 2.0801,
+        "diff": 0.8586,
         "ci95": [
-          0.6574,
-          1.2248
+          0.6703,
+          1.0828
         ],
         "ratio_ci95": [
-          1.2781,
-          1.4652
+          1.3297,
+          1.5057
         ],
         "excludes_zero": true,
-        "tasks": 14
+        "tasks": 17
       },
       "judged": [],
       "notes": [
         "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
         "pair: mode inferred, not recorded (source in the entry's metadata.yaml)",
-        "pair: price assumed for 14 of 14 runs",
-        "single: price assumed for 14 of 14 runs",
-        "baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself"
+        "pair: price assumed for 17 of 17 runs",
+        "single: price assumed for 17 of 17 runs",
+        "baseline chosen by us: gemini-4-neon at high stands for gemini-pro-orchestrator-neon, which has no runs by itself"
       ],
       "better_model": null
     },
     {
-      "suite": "swe-rebench-varying14",
-      "pair": "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+      "suite": "swe-rebench-hard17",
+      "pair": "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
       "pair_arm": "ref-agy-high",
       "baseline_role": "executor",
       "pair_ranked": false,
-      "pair_coverage": "14/14",
+      "pair_coverage": "17/17",
       "wanted": "gemini-flash-worker-agy at an unrecorded level, alone, in antigravity",
       "baseline": null,
       "reason": "no proper baseline: the executor's thinking level is not set or not recorded, so no single-model configuration can be matched to it",
       "near_matches_not_used": [
         {
-          "entry": "20261224_antigravity_gemini-4-neon-high",
+          "entry": "20261227_antigravity_gemini-4-neon-high",
           "why": "another model (gemini-4-neon) in the same scaffold"
         },
         {

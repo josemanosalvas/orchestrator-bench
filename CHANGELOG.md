@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- [Antigravity's orchestrator](docs/reports/2026-12-28-antigravity-44-tasks/README.md) cost 37% more than Gemini 4 Neon alone on the 44 SWE-rebench tasks and solved 27 against 28. The 60 runs of [issue #85](https://github.com/josemanosalvas/orchestrator-bench/issues/85) are in the records (publisher 1.22.0). No rank changes.
+- The leaderboard no longer lists Antigravity's orchestrator at high thinking: it has no thinking level. It is still compared with Neon at high.
 - [Opus 5.6 planning for Luna 6](docs/reports/2026-12-26-opus-luna-6/README.md) solved 3.9 points more tasks than Opus alone on SWE-rebench, at 16% lower cost. Both intervals include no change. The screening rule keeps it. All 68 runs of [issue #116](https://github.com/josemanosalvas/orchestrator-bench/issues/116) are in the records (publisher 1.21.0).
 - [Closer testing](docs/reports/2026-12-25-opus-haiku-5-5/README.md#do-the-patches-hold-up) of the patches of Opus 5.6 planning for Haiku 5.5 and of Opus 5.6 alone: 97 of 219 runs against 93 of 220 gave a patch that is good enough, a difference of +1.8 points (−3.6 to +8.2). No rank or record changes.
 - CI still checks the leaderboard and results page on every run. It repeats the checks through the command line only when the scripts, tests or workflow change or the base commit is unavailable.
@@ -51,7 +53,6 @@
 - The leaderboard tells the three SWE-rebench infrastructure failures that never ran again under their ID from those that did. No rate, cost or rank changes.
 - `scrub-results.mjs` also drops the hash of the run directory, which could confirm a guessed user name. Removed it from 60 rows of the [fixture records](records/fixtures/2026-11-29/results.jsonl).
 - The two SWE-rebench subsets count the infrastructure failures, stalled sessions and earlier grades of their own tasks only. Before, they showed the full suite's. No rate, cost or rank changes.
-- Registered the plan of [issue #85](https://github.com/josemanosalvas/orchestrator-bench/issues/85): Antigravity's orchestrator and Gemini 4 Neon alone on the other 30 SWE-rebench tasks. Their runs on the 14 varying tasks count in the full suite once all 44 are done. No published number changes.
 - Registered [issue #83](https://github.com/josemanosalvas/orchestrator-bench/issues/83) for five new trials of Astra 6.3 planning for Sol 6.2 and each model alone on all 44 SWE-rebench tasks.
 - A new SWE-rebench configuration is [screened](docs/guides/configurations.md#screen-first) in 68 runs, and a [ranked entry](docs/guides/configurations.md#ranked-entry) takes 92 new runs instead of 220. `npm run screen` gives the screen's verdict. Plans already posted keep five trials.
 - [Astra 6.3 on SWE-rebench](docs/reports/2026-12-25-astra-6-3-screen/README.md) covers 11 configurations in one trial per task. Astra planning for Sol solved one fewer task than Astra alone at 61% lower cost. All 11 rows appear in the rankings. The publisher (1.12.0) includes all 492 attempts. The three rows covered by #83 switch to its fresh trials once complete.

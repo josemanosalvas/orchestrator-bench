@@ -141,8 +141,13 @@ export function rankGroup(g) {
         .flatMap((e) => e.perTask.map((t) => t.task)),
     );
   for (const s of sets) {
+    // A set that only other programs ran has no row in the table, so no description points to it.
     const within = sets.find(
-      (x) => x !== s && x.tasks.size > s.tasks.size && [...s.tasks].every((t) => x.tasks.has(t)),
+      (x) =>
+        x !== s &&
+        x.tasks.size > s.tasks.size &&
+        !x.entries.every((e) => e.compareOnly) &&
+        [...s.tasks].every((t) => x.tasks.has(t)),
     );
     const ran = (arm) => s.entries.some((e) => hasArm(e, arm));
     // A set is marked when its rows come from the queue that ran on a post-hoc task set (overlap alone can be a coincidence of queue order).

@@ -1,4 +1,4 @@
-# SWE-rebench, post-hoc hard subset (17 tasks): gemini-pro-orchestrator-neon high → gemini-flash-worker-agy
+# SWE-rebench, post-hoc varying subset (14 tasks): gemini-pro-orchestrator-neon → gemini-flash-worker-agy
 
 Antigravity (through T3) · [`ref-agy-high`](../../../harness/swebench/arms.json) · pair
 
@@ -7,18 +7,18 @@ Antigravity (through T3) · [`ref-agy-high`](../../../harness/swebench/arms.json
 
 ## Results
 
-- Coverage: 7/17 tasks, 1 trial per task.
-- Resolved: 0 of 7 runs, 0.0% [0.0, 35.4] (95% interval).
-- Mean cost per run: $3.504.
-- Time per run: median 674 s, mean 875.3 s.
-- Leaderboard: unranked, because it did not run in Pi. Compare it only with runs of the same program.
-- Void runs left out: 1.
+- Coverage: 14/14 tasks, 1 trial per task.
+- Resolved: 6 of 14 runs, 42.9% [21.4, 67.4] (95% interval).
+- Mean cost per run: $3.482.
+- Time per run: median 666.7 s, mean 876.2 s.
+- Leaderboard: unranked (task set A). Compare only within this task set.
+- Void runs left out: 3.
 
 ## Limitations
 
-- Price assumed for 7 of 7 runs (gemini-flash-worker-agy priced as gemini-flash-latest; gemini-pro-orchestrator-neon priced as gemini-4-neon); not counted in the cost: cache_write.
+- Price assumed for 14 of 14 runs (gemini-flash-worker-agy priced as gemini-flash-latest; gemini-pro-orchestrator-neon priced as gemini-4-neon); not counted in the cost: cache_write.
 - No judge scores.
-- On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
+- On a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count.
 
 ## Single-model comparisons
 
@@ -26,19 +26,19 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 
 ### Against gemini-4-neon high
 
-| 7 shared tasks | Pair | [Baseline](../20261224_antigravity_gemini-4-neon-high/README.md) | Difference [95%] |
+| 14 shared tasks | Pair | [Baseline](../20261224_antigravity_gemini-4-neon-high/README.md) | Difference [95%] |
 |---|---:|---:|---:|
-| Trials | 7 | 7 | — |
-| Resolved | 0.0% | 0.0% | +0.0 pts [-35.4, 35.4] |
-| Mean cost per task | $3.504 | $2.556 | +$0.948 [0.535, 1.463] |
+| Trials | 14 | 14 | — |
+| Resolved | 42.9% | 50.0% | −7.1 pts [-21.4, 0.0] |
+| Mean cost per task | $3.482 | $2.557 | +$0.925 [0.657, 1.225] |
 
 No shared judged sets.
 
 - pair: executor inferred, not recorded (source in the entry's metadata.yaml)
 - pair: mode inferred, not recorded (source in the entry's metadata.yaml)
-- pair: price assumed for 7 of 7 runs
-- single: price assumed for 7 of 7 runs
-- baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself
+- pair: price assumed for 14 of 14 runs
+- single: price assumed for 14 of 14 runs
+- baseline chosen by us: gemini-4-neon at high stands for gemini-pro-orchestrator-neon, which has no runs by itself
 
 ### Against gemini-flash-worker-agy an unrecorded level
 
