@@ -6,7 +6,7 @@ Compare configurations on the same tasks. Matching letters identify identical su
 
 ## Known limitations
 
-- **Scope.** Every ranked row is a Pi run, and so is every pair in the headline. Antigravity's orchestrator is compared only with Gemini 4 Neon in Antigravity, on 6 to 14 tasks run once each. Its prompts are not public, and its prices are assumed.
+- **Scope.** Every ranked row is a Pi run, and so is every pair in the headline. Antigravity's orchestrator is compared only with Gemini 4 Neon in Antigravity, on 6 to 44 tasks run once each. Its prompts are not public, and its prices are assumed.
 - **Setup.** Pi ran bare: no skills, context files, MCP servers or extensions besides plan-execute.
 - **Pairs.** Except on ProgramBench, the planner could run only the shell commands on an allowlist, which the extension ships switched off. Their planner prompts varied: only the Opus 5.6 pairs and the Astra 6.3 screen had the extension's current [cap on the planner's reading](https://github.com/josemanosalvas/pi-orchestrator-mode/pull/5).
 - **Coverage.** Every ranked HARD-51 configuration had fewer than five trials per task. Unequal trial counts give some tasks more weight in the run rate. Rankings weight tasks equally.

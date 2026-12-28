@@ -1,4 +1,4 @@
-# SWE-bench Pro, HARD-51: gemini-pro-orchestrator-neon high → gemini-flash-worker-agy
+# SWE-bench Pro, HARD-51: gemini-pro-orchestrator-neon → gemini-flash-worker-agy
 
 Antigravity (through T3) · [`ref-agy-high`](../../../harness/swebench/arms.json) · pair
 
@@ -38,7 +38,7 @@ No shared judged sets.
 - pair: mode inferred, not recorded (source in the entry's metadata.yaml)
 - pair: price assumed for 7 of 7 runs
 - single: price assumed for 6 of 6 runs
-- baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself
+- baseline chosen by us: gemini-4-neon at high stands for gemini-pro-orchestrator-neon, which has no runs by itself
 
 ### Against gemini-flash-worker-agy an unrecorded level
 

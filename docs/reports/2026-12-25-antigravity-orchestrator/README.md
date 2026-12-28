@@ -1,6 +1,6 @@
 # Antigravity's orchestrator against Gemini 4 Neon alone
 
-On 14 SWE-rebench tasks, Antigravity's Orchestrator (Neon) mode cost 36% more than Gemini 4 Neon alone, with no sign that it solved more.
+On 14 SWE-rebench tasks, Antigravity's Orchestrator (Neon) mode cost 36% more than Gemini 4 Neon alone, with no sign that it solved more. A [later report](../2026-12-28-antigravity-44-tasks/README.md) covers all 44 tasks.
 
 | Configuration | Solved | USD per run | Median minutes |
 |---|---:|---:|---:|
@@ -31,11 +31,11 @@ The orchestrator model hands work to a Flash worker. Over the 14 tasks it cost $
 
 ## Runs
 
-The tasks are the [14 whose outcome varied](../../../records/SELECTION.md#tasks-whose-outcome-varies) in earlier runs. Each configuration ran once per task on December 23–25, 2026, in Antigravity 1.6.2 through T3 Code, with thinking set to high.
+The tasks are the [14 whose outcome varied](../../../records/SELECTION.md#tasks-whose-outcome-varies) in earlier runs. Each configuration ran once per task on December 23–25, 2026, in Antigravity 1.6.2 through T3 Code. Neon alone ran at high thinking; the orchestrator has no thinking level.
 
 Antigravity's quota cut off five more runs before they left a patch: both on `hermes-webui-1818` and `schemathesis-3778`, and the orchestrator's on `fromager-1124`. They are void, cost an estimated $8.68, and were each repeated once under a new ID.
 
-The [records](../../../records/swe-rebench/results.jsonl) hold all 33 runs. This prints the comparison:
+The [records](../../../records/swe-rebench/results.jsonl) hold all 33 runs. This printed the comparison before the other 30 tasks were added. It now covers all 44:
 
 ```sh
 node analysis/scripts/compare-settings.mjs --a arm=ref-agy-high --b arm=ref-agy-neon records/swe-rebench/results.jsonl

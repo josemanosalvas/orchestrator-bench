@@ -260,7 +260,7 @@ test('a pair of another program stands in the quadrant only, with its program na
         assert.match(p.note, /Antigravity/);
       }
   }
-  assert.equal(n, 2);
+  assert.equal(n, 3);
 });
 
 test('a picked planner names its pairs and dims the others, and no dot moves', () => {

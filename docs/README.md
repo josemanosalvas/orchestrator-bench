@@ -20,6 +20,7 @@
 
 ## Studies
 
+- [Antigravity's orchestrator against Gemini 4 Neon alone on 44 SWE-rebench tasks](reports/2026-12-28-antigravity-44-tasks/README.md)
 - [Confirmation: Opus 5.6 planning for Haiku 5.5 on 141 new SWE-rebench tasks](reports/2026-12-27-opus-haiku-confirmation/README.md) (846 runs)
 - [Astra, Sol and Luna on SWE-rebench](reports/2026-12-26-openai-shortlist/README.md) (340 runs and a comparison with eight published Claude and OpenAI pairs)
 - [Screen: Opus 5.6 planning for Luna 6 on SWE-rebench](reports/2026-12-26-opus-luna-6/README.md) (68 runs)
@@ -30,7 +31,7 @@
 - [Opus 5.6 planning for Sonnet 5.6 on SWE-rebench](reports/2026-12-25-opus-sonnet-5-6/README.md)
 - [Fable 5.2 planning for Opus 5.6 on SWE-rebench](reports/2026-12-25-fable-opus-5-6/README.md)
 - [Gemini 4 Neon: medium against high thinking](reports/2026-12-25-neon-medium/README.md)
-- [Antigravity's orchestrator against Gemini 4 Neon alone](reports/2026-12-25-antigravity-orchestrator/README.md)
+- [Antigravity's orchestrator against Gemini 4 Neon alone on 14 SWE-rebench tasks](reports/2026-12-25-antigravity-orchestrator/README.md)
 - [Fable 5.2 and Opus 5.6 planning for Sonnet 5.6 and Haiku 5.5 on 157 SWE-rebench tasks](reports/2026-12-24-fable-opus-sonnet-157-tasks/README.md) (exploratory)
 - [Five OpenAI-only configurations on all of HARD-51](reports/2026-12-24-openai-hard51/README.md)
 - [Reasoning effort in Opus 5.6 pairs: stopped early](reports/2026-12-24-opus-5-6-effort-grid/README.md)

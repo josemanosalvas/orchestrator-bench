@@ -51,7 +51,7 @@
       "title": "SWE-rebench",
       "records": "records/swe-rebench/results.jsonl",
       "tasks_in_suite": 44,
-      "counted_runs": 5207,
+      "counted_runs": 5295,
       "set_aside": {
         "regrade_rows": 3,
         "regrade_rows_with_another_void_verdict": 3,
@@ -59,11 +59,11 @@
         "reruns_after_attempt": 0,
         "outcome_dependent": {
           "later_runs": 20,
-          "on_posthoc_subset": 256,
+          "on_posthoc_subset": 223,
           "chose_the_subset": 0,
           "before_the_subset": 0
         },
-        "void_runs": 15,
+        "void_runs": 20,
         "superseded_version_runs": 0,
         "held_out_ids": [
           "sbp-reb-azure-search-openai-demo-3025-sc63-astra-r1",
@@ -511,6 +511,17 @@
           ],
           "screen": true,
           "counted_runs": 339
+        },
+        {
+          "id": "swe-rebench-antigravity",
+          "plan": "https://github.com/josemanosalvas/orchestrator-bench/issues/85",
+          "fixed_at": "2026-12-25T12:33:24Z",
+          "trials_per_task": 1,
+          "arms": [
+            "ref-agy-high",
+            "ref-agy-neon"
+          ],
+          "counted_runs": 60
         }
       ],
       "rank_rule": "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them.",
@@ -595,7 +606,9 @@
             "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-low",
             "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-sonnet-5-6-low",
             "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-xhigh",
-            "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-medium"
+            "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-medium",
+            "20261227_antigravity_gemini-4-neon-high",
+            "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy"
           ],
           "estimated": [
             "20261226_pi-plan-execute_gpt-6-luna-low_gpt-6-luna-high_screen",
@@ -760,6 +773,16 @@
               "description": "6 tasks; all within set D",
               "entries": [
                 "20261224_pi-plan-execute_claude-opus-5-6-medium_claude-opus-5-6-medium"
+              ]
+            },
+            {
+              "label": "K",
+              "tasks": 44,
+              "posthoc": false,
+              "description": "44 tasks",
+              "entries": [
+                "20261227_antigravity_gemini-4-neon-high",
+                "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy"
               ]
             }
           ]
@@ -5965,6 +5988,109 @@
             "tasks",
             "judged",
             "estimated"
+          ]
+        },
+        {
+          "ranked": false,
+          "rank": null,
+          "compare_only": true,
+          "coverage": "44/44",
+          "task_set": "swe-rebench",
+          "partial_task_set": "K",
+          "entry": "20261227_antigravity_gemini-4-neon-high",
+          "path": "experiments/swe-rebench/20261227_antigravity_gemini-4-neon-high",
+          "arm": "ref-agy-neon",
+          "scaffold": "antigravity",
+          "mode": "single",
+          "planner": "gemini-4-neon high",
+          "executor": null,
+          "tasks": 44,
+          "runs": 44,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 28,
+          "resolved_rate_runs": {
+            "value": 0.6364,
+            "ci95": [
+              0.4887,
+              0.7622
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.6364,
+            "ci95": [
+              0.4887,
+              0.7622
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 2.2047,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": true,
+          "judged": null,
+          "date": "2026-12-27",
+          "flags": [
+            "trials",
+            "price",
+            "judged"
+          ]
+        },
+        {
+          "ranked": false,
+          "rank": null,
+          "compare_only": true,
+          "coverage": "44/44",
+          "task_set": "swe-rebench",
+          "partial_task_set": "K",
+          "entry": "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+          "path": "experiments/swe-rebench/20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+          "arm": "ref-agy-high",
+          "scaffold": "antigravity",
+          "mode": "pair",
+          "planner": "gemini-pro-orchestrator-neon",
+          "executor": "gemini-flash-worker-agy",
+          "tasks": 44,
+          "runs": 44,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 27,
+          "resolved_rate_runs": {
+            "value": 0.6136,
+            "ci95": [
+              0.4662,
+              0.7428
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.6136,
+            "ci95": [
+              0.4662,
+              0.7428
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 3.0273,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": true,
+          "judged": null,
+          "date": "2026-12-27",
+          "flags": [
+            "trials",
+            "price",
+            "judged",
+            "inferred"
           ]
         }
       ],
@@ -12082,6 +12208,80 @@
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
           "better_model": true
+        },
+        {
+          "suite": "swe-rebench",
+          "pair": "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+          "pair_arm": "ref-agy-high",
+          "baseline_role": "planner",
+          "pair_ranked": false,
+          "pair_coverage": "44/44",
+          "chosen_for": "gemini-pro-orchestrator-neon",
+          "wanted": "gemini-4-neon at high, alone, in antigravity",
+          "baseline": "20261227_antigravity_gemini-4-neon-high",
+          "baseline_arm": "ref-agy-neon",
+          "baseline_ranked": false,
+          "baseline_coverage": "44/44",
+          "common_tasks": 44,
+          "runs_pair": 44,
+          "runs_baseline": 44,
+          "resolved_rate": {
+            "pair": 0.6136,
+            "baseline": 0.6364,
+            "diff": -0.0227,
+            "ci95": [
+              -0.0682,
+              0
+            ],
+            "excludes_zero": false,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 3.0273,
+            "baseline": 2.2047,
+            "diff": 0.8226,
+            "ci95": [
+              0.6678,
+              0.9861
+            ],
+            "ratio_ci95": [
+              1.2955,
+              1.4571
+            ],
+            "excludes_zero": true,
+            "tasks": 44
+          },
+          "judged": [],
+          "notes": [
+            "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
+            "pair: mode inferred, not recorded (source in the entry's metadata.yaml)",
+            "pair: price assumed for 44 of 44 runs",
+            "single: price assumed for 44 of 44 runs",
+            "baseline chosen by us: gemini-4-neon at high stands for gemini-pro-orchestrator-neon, which has no runs by itself"
+          ],
+          "better_model": null
+        },
+        {
+          "suite": "swe-rebench",
+          "pair": "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+          "pair_arm": "ref-agy-high",
+          "baseline_role": "executor",
+          "pair_ranked": false,
+          "pair_coverage": "44/44",
+          "wanted": "gemini-flash-worker-agy at an unrecorded level, alone, in antigravity",
+          "baseline": null,
+          "reason": "no proper baseline: the executor's thinking level is not set or not recorded, so no single-model configuration can be matched to it",
+          "near_matches_not_used": [
+            {
+              "entry": "20261227_antigravity_gemini-4-neon-high",
+              "why": "another model (gemini-4-neon) in the same scaffold"
+            }
+          ],
+          "notes": [
+            "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
+            "pair: mode inferred, not recorded (source in the entry's metadata.yaml)"
+          ],
+          "better_model": null
         }
       ]
     },
@@ -12090,7 +12290,7 @@
       "title": "SWE-rebench, post-hoc hard subset (17 tasks)",
       "records": "records/swe-rebench/results.jsonl",
       "tasks_in_suite": 17,
-      "counted_runs": 2177,
+      "counted_runs": 2197,
       "set_aside": {
         "regrade_rows": 2,
         "regrade_rows_with_another_void_verdict": 2,
@@ -12251,8 +12451,8 @@
             "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-low",
             "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-medium",
             "20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-xhigh",
-            "20261224_antigravity_gemini-4-neon-high",
-            "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+            "20261227_antigravity_gemini-4-neon-high",
+            "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
             "20261225_antigravity_gemini-4-neon-medium"
           ],
           "estimated": [],
@@ -12295,7 +12495,9 @@
                 "20261226_pi-plan-execute_gpt-6-luna-low_gpt-6.2-sol-low_screen",
                 "20261226_pi-plan-execute_gpt-6.3-astra-high_claude-haiku-5-5-medium_screen",
                 "20261226_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high",
-                "20261226_pi-plan-execute_gpt-6.3-astra-low_gpt-6.2-sol-low_screen"
+                "20261226_pi-plan-execute_gpt-6.3-astra-low_gpt-6.2-sol-low_screen",
+                "20261227_antigravity_gemini-4-neon-high",
+                "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy"
               ]
             },
             {
@@ -12394,8 +12596,6 @@
               "posthoc": false,
               "description": "7 tasks; all within set A",
               "entries": [
-                "20261224_antigravity_gemini-4-neon-high",
-                "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
                 "20261225_antigravity_gemini-4-neon-medium"
               ]
             }
@@ -17012,47 +17212,47 @@
           "ranked": false,
           "rank": null,
           "compare_only": true,
-          "coverage": "7/17",
+          "coverage": "17/17",
           "task_set": "swe-rebench-hard17",
-          "partial_task_set": "H",
-          "entry": "20261224_antigravity_gemini-4-neon-high",
-          "path": "experiments/swe-rebench-hard17/20261224_antigravity_gemini-4-neon-high",
+          "partial_task_set": "A",
+          "entry": "20261227_antigravity_gemini-4-neon-high",
+          "path": "experiments/swe-rebench-hard17/20261227_antigravity_gemini-4-neon-high",
           "arm": "ref-agy-neon",
           "scaffold": "antigravity",
           "mode": "single",
           "planner": "gemini-4-neon high",
           "executor": null,
-          "tasks": 7,
-          "runs": 7,
+          "tasks": 17,
+          "runs": 17,
           "trials_per_task": {
             "min": 1,
             "median": 1,
             "max": 1
           },
-          "resolved_runs": 0,
+          "resolved_runs": 2,
           "resolved_rate_runs": {
-            "value": 0,
+            "value": 0.1176,
             "ci95": [
-              0,
-              0.3543
+              0.0329,
+              0.3434
             ],
             "method": "wilson"
           },
           "resolved_rate_tasks": {
-            "value": 0,
+            "value": 0.1176,
             "ci95": [
-              0,
-              0.3543
+              0.0329,
+              0.3434
             ],
             "method": "wilson"
           },
-          "mean_cost_usd": 2.5556,
+          "mean_cost_usd": 2.0801,
           "price_tables": [
             "sbp-2026-12-05"
           ],
           "price_assumed": true,
           "judged": null,
-          "date": "2026-12-24",
+          "date": "2026-12-27",
           "flags": [
             "trials",
             "tasks",
@@ -17065,47 +17265,47 @@
           "ranked": false,
           "rank": null,
           "compare_only": true,
-          "coverage": "7/17",
+          "coverage": "17/17",
           "task_set": "swe-rebench-hard17",
-          "partial_task_set": "H",
-          "entry": "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
-          "path": "experiments/swe-rebench-hard17/20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "partial_task_set": "A",
+          "entry": "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+          "path": "experiments/swe-rebench-hard17/20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
           "arm": "ref-agy-high",
           "scaffold": "antigravity",
           "mode": "pair",
-          "planner": "gemini-pro-orchestrator-neon high",
+          "planner": "gemini-pro-orchestrator-neon",
           "executor": "gemini-flash-worker-agy",
-          "tasks": 7,
-          "runs": 7,
+          "tasks": 17,
+          "runs": 17,
           "trials_per_task": {
             "min": 1,
             "median": 1,
             "max": 1
           },
-          "resolved_runs": 0,
+          "resolved_runs": 2,
           "resolved_rate_runs": {
-            "value": 0,
+            "value": 0.1176,
             "ci95": [
-              0,
-              0.3543
+              0.0329,
+              0.3434
             ],
             "method": "wilson"
           },
           "resolved_rate_tasks": {
-            "value": 0,
+            "value": 0.1176,
             "ci95": [
-              0,
-              0.3543
+              0.0329,
+              0.3434
             ],
             "method": "wilson"
           },
-          "mean_cost_usd": 3.5036,
+          "mean_cost_usd": 2.9387,
           "price_tables": [
             "sbp-2026-12-05"
           ],
           "price_assumed": true,
           "judged": null,
-          "date": "2026-12-24",
+          "date": "2026-12-27",
           "flags": [
             "trials",
             "tasks",
@@ -23209,69 +23409,69 @@
         },
         {
           "suite": "swe-rebench-hard17",
-          "pair": "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "pair": "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
           "pair_arm": "ref-agy-high",
           "baseline_role": "planner",
           "pair_ranked": false,
-          "pair_coverage": "7/17",
+          "pair_coverage": "17/17",
           "chosen_for": "gemini-pro-orchestrator-neon",
           "wanted": "gemini-4-neon at high, alone, in antigravity",
-          "baseline": "20261224_antigravity_gemini-4-neon-high",
+          "baseline": "20261227_antigravity_gemini-4-neon-high",
           "baseline_arm": "ref-agy-neon",
           "baseline_ranked": false,
-          "baseline_coverage": "7/17",
-          "common_tasks": 7,
-          "runs_pair": 7,
-          "runs_baseline": 7,
+          "baseline_coverage": "17/17",
+          "common_tasks": 17,
+          "runs_pair": 17,
+          "runs_baseline": 17,
           "resolved_rate": {
-            "pair": 0,
-            "baseline": 0,
+            "pair": 0.1176,
+            "baseline": 0.1176,
             "diff": 0,
             "ci95": [
-              -0.3543,
-              0.3543
+              -0.1843,
+              0.1843
             ],
             "excludes_zero": false,
             "identical_on_every_task": true
           },
           "cost_usd": {
-            "pair": 3.5036,
-            "baseline": 2.5556,
-            "diff": 0.948,
+            "pair": 2.9387,
+            "baseline": 2.0801,
+            "diff": 0.8586,
             "ci95": [
-              0.5355,
-              1.4626
+              0.6703,
+              1.0828
             ],
             "ratio_ci95": [
-              1.239,
-              1.5327
+              1.3297,
+              1.5057
             ],
             "excludes_zero": true,
-            "tasks": 7
+            "tasks": 17
           },
           "judged": [],
           "notes": [
             "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
             "pair: mode inferred, not recorded (source in the entry's metadata.yaml)",
-            "pair: price assumed for 7 of 7 runs",
-            "single: price assumed for 7 of 7 runs",
-            "baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself"
+            "pair: price assumed for 17 of 17 runs",
+            "single: price assumed for 17 of 17 runs",
+            "baseline chosen by us: gemini-4-neon at high stands for gemini-pro-orchestrator-neon, which has no runs by itself"
           ],
           "better_model": null
         },
         {
           "suite": "swe-rebench-hard17",
-          "pair": "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "pair": "20261227_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
           "pair_arm": "ref-agy-high",
           "baseline_role": "executor",
           "pair_ranked": false,
-          "pair_coverage": "7/17",
+          "pair_coverage": "17/17",
           "wanted": "gemini-flash-worker-agy at an unrecorded level, alone, in antigravity",
           "baseline": null,
           "reason": "no proper baseline: the executor's thinking level is not set or not recorded, so no single-model configuration can be matched to it",
           "near_matches_not_used": [
             {
-              "entry": "20261224_antigravity_gemini-4-neon-high",
+              "entry": "20261227_antigravity_gemini-4-neon-high",
               "why": "another model (gemini-4-neon) in the same scaffold"
             },
             {
@@ -23370,7 +23570,7 @@
           "ranked": [],
           "partial": [
             "20261224_antigravity_gemini-4-neon-high",
-            "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+            "20261224_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
             "20261224_pi_gpt-6-luna-max_screen",
             "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium_screen",
             "20261224_pi-plan-execute_claude-opus-5-6-high_gpt-6.3-astra-high_screen",
@@ -23446,7 +23646,7 @@
               "description": "14 tasks",
               "entries": [
                 "20261224_antigravity_gemini-4-neon-high",
-                "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+                "20261224_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
                 "20261224_pi_gpt-6-luna-max_screen",
                 "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium_screen",
                 "20261224_pi-plan-execute_claude-opus-5-6-high_gpt-6.3-astra-high_screen",
@@ -23608,12 +23808,12 @@
           "coverage": "14/14",
           "task_set": "swe-rebench-varying14",
           "partial_task_set": "A",
-          "entry": "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
-          "path": "experiments/swe-rebench-varying14/20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "entry": "20261224_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+          "path": "experiments/swe-rebench-varying14/20261224_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
           "arm": "ref-agy-high",
           "scaffold": "antigravity",
           "mode": "pair",
-          "planner": "gemini-pro-orchestrator-neon high",
+          "planner": "gemini-pro-orchestrator-neon",
           "executor": "gemini-flash-worker-agy",
           "tasks": 14,
           "runs": 14,
@@ -27529,7 +27729,7 @@
       "comparisons": [
         {
           "suite": "swe-rebench-varying14",
-          "pair": "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "pair": "20261224_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
           "pair_arm": "ref-agy-high",
           "baseline_role": "planner",
           "pair_ranked": false,
@@ -27575,13 +27775,13 @@
             "pair: mode inferred, not recorded (source in the entry's metadata.yaml)",
             "pair: price assumed for 14 of 14 runs",
             "single: price assumed for 14 of 14 runs",
-            "baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself"
+            "baseline chosen by us: gemini-4-neon at high stands for gemini-pro-orchestrator-neon, which has no runs by itself"
           ],
           "better_model": null
         },
         {
           "suite": "swe-rebench-varying14",
-          "pair": "20261224_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "pair": "20261224_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
           "pair_arm": "ref-agy-high",
           "baseline_role": "executor",
           "pair_ranked": false,
@@ -32852,7 +33052,7 @@
             "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-xhigh",
             "20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-max",
             "20261206_pi-plan-execute_claude-opus-5-5-medium_claude-sonnet-5-5-max",
-            "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+            "20261206_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
             "20261206_antigravity_gemini-4-neon-high"
           ],
           "estimated": [
@@ -32928,7 +33128,7 @@
               "posthoc": false,
               "description": "7 tasks; all within set A",
               "entries": [
-                "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy"
+                "20261206_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy"
               ]
             },
             {
@@ -34283,12 +34483,12 @@
           "coverage": "7/51",
           "task_set": "swebench-pro-hard51",
           "partial_task_set": "F",
-          "entry": "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
-          "path": "experiments/swebench-pro-hard51/20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "entry": "20261206_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
+          "path": "experiments/swebench-pro-hard51/20261206_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
           "arm": "ref-agy-high",
           "scaffold": "antigravity",
           "mode": "pair",
-          "planner": "gemini-pro-orchestrator-neon high",
+          "planner": "gemini-pro-orchestrator-neon",
           "executor": "gemini-flash-worker-agy",
           "tasks": 7,
           "runs": 7,
@@ -35923,7 +36123,7 @@
         },
         {
           "suite": "swebench-pro-hard51",
-          "pair": "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "pair": "20261206_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
           "pair_arm": "ref-agy-high",
           "baseline_role": "planner",
           "pair_ranked": false,
@@ -35969,13 +36169,13 @@
             "pair: mode inferred, not recorded (source in the entry's metadata.yaml)",
             "pair: price assumed for 7 of 7 runs",
             "single: price assumed for 6 of 6 runs",
-            "baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself"
+            "baseline chosen by us: gemini-4-neon at high stands for gemini-pro-orchestrator-neon, which has no runs by itself"
           ],
           "better_model": null
         },
         {
           "suite": "swebench-pro-hard51",
-          "pair": "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+          "pair": "20261206_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
           "pair_arm": "ref-agy-high",
           "baseline_role": "executor",
           "pair_ranked": false,

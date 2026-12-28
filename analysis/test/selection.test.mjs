@@ -110,7 +110,10 @@ test('HARD-51 judged: 7.88, 6.93, 7.49, 4.47 on 44, 44, 35, 44 sets of the hard5
 
 test('SWE-rebench counts first runs only outside the planned run: 27/44, 23/44, 19/44; costs $0.54, $0.60, $0.06', () => {
   const { suite, counted: all, planned } = selectSuite('swe-rebench');
-  const counted = all.filter((r) => !planned.includes(r));
+  // The 28 earlier runs that issue #85 continues count too.
+  const continued = (r) => planOf(r.arm)?.id === 'swe-rebench-antigravity';
+  const counted = all.filter((r) => !planned.includes(r) && !continued(r));
+  assert.equal(all.filter((r) => !planned.includes(r) && continued(r)).length, 28);
   assert.ok(counted.every((r) => r.rep === 1));
   assert.deepEqual([...new Set(counted.map((r) => r.arm))].sort(), ['base-pi', 'base-pi-sonnet', 'ext-pi']);
   assert.equal(counted.length, 132);
@@ -762,39 +765,28 @@ test('issue #30: the four original arms count from the issue, the added arm from
 
 test('issue #85: the earlier Antigravity runs count in the full suite only once both arms have a valid run on all 44 tasks', () => {
   const base = suiteById('swe-rebench');
-  const tasks = JSON.parse(readFileSync(join(BENCH_ROOT, base.tasksFile), 'utf8')).tasks;
   const plan = planOf('ref-agy-high');
   const published = readRows(base.records).filter((r) => plan.arms.includes(r.arm));
-  const done = new Set(published.map(taskOf));
-  const fresh = plan.arms.flatMap((arm) =>
-    tasks
-      .filter((t) => !done.has(t))
-      .map((task) => ({
-        ...published.find((r) => r.arm === arm && !r.void),
-        run_id: `${arm}-${task}`,
-        task,
-        started_at: '2026-12-26T00:00:00Z',
-        ended_at: '2026-12-26T00:10:00Z',
-      })),
-  );
-  assert.equal(fresh.length, 60);
+  const [earlier, fresh] = [false, true].map((x) => published.filter((r) => isPlanned(base, r) === x));
+  assert.deepEqual([earlier.filter((r) => !r.void).length, fresh.length], [28, 60]);
+  assert.equal(new Set(fresh.map(taskOf)).size, 30);
   const select = (rows) => {
     const root = mkdtempSync(join(tmpdir(), 'continued-'));
     mkdirSync(join(root, 'records'));
     writeFileSync(join(root, 'records', 'reb.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n'));
     return selectSuite({ ...base, records: 'records/reb.jsonl' }, { root });
   };
-  assert.equal(select(published).counted.length, 0);
-  assert.equal(select([...published, ...fresh.slice(1)]).counted.length, 59);
-  assert.equal(select([...published, { ...fresh[0], void: 'quota' }, ...fresh.slice(1)]).counted.length, 59);
-  const all = select([...published, ...fresh]);
+  assert.equal(select(earlier).counted.length, 0);
+  assert.equal(select([...earlier, ...fresh.slice(1)]).counted.length, 59);
+  assert.equal(select([...earlier, { ...fresh[0], void: 'quota' }, ...fresh.slice(1)]).counted.length, 59);
+  const all = select(published);
   for (const arm of plan.arms) {
     const mine = all.counted.filter((r) => r.arm === arm);
     assert.deepEqual([mine.length, new Set(mine.map(taskOf)).size], [44, 44], arm);
   }
   // A quota cut-off that was repeated does not stand in for the task.
   const repeat = { ...fresh[0], run_id: `${fresh[0].run_id}-r2`, started_at: '2026-12-26T01:00:00Z' };
-  assert.equal(select([...published, { ...fresh[0], void: 'quota' }, ...fresh.slice(1), repeat]).counted.length, 88);
+  assert.equal(select([...earlier, { ...fresh[0], void: 'quota' }, ...fresh.slice(1), repeat]).counted.length, 88);
 });
 
 test('subset cutoff follows the supplied rows and compares instants across time zones', () => {

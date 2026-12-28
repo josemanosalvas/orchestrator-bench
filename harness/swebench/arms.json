@@ -559,7 +559,7 @@
       "executor": null,
       "activation": {
         "type": "model",
-        "note": "Orchestrator (Neon) with thought_level pinned at high; its worker model is chosen by Antigravity"
+        "note": "Orchestrator (Neon), which has no thinking level; its worker model is chosen by Antigravity"
       }
     },
     {
@@ -2334,9 +2334,7 @@
       "ref-agy-high": {
         "providerInstanceId": "antigravity",
         "model": "gemini-pro-orchestrator-neon",
-        "options": {
-          "thought_level": "high"
-        }
+        "options": {}
       },
       "ref-agy-neon": {
         "providerInstanceId": "antigravity",

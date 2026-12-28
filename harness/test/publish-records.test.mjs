@@ -79,6 +79,7 @@ function rawRecords() {
     astraHaiku: swe('sbp-reb-x-screen-astra63-high-haiku55-medium-r1'),
     opusLuna: swe('sbp-reb-x-screen-opus56-high-luna6-max-r1'),
     shortlist: swe('sbp-reb-x-mix-sol-low-r1'),
+    agyRest: swe('sbp-reb-y-ref-agy-high-r1'),
     confirmA: swe('sbp-reb-x-ext-pi-opus56-high-haiku55-medium-new-r1'),
     confirmB: swe('sbp-reb-x-ext-pi-opus56-high-haiku55-medium-new-r2'),
     screen: swe('sbp-reb-x-sc63-astra-r1'),
@@ -263,6 +264,7 @@ function archive({ extraSbp = [] } = {}) {
     ['mix-screens', r.mix],
     ['fable-luna', r.luna],
     ['opus56-haiku55-confirm', r.confirmB],
+    ['agy-rest30', r.agyRest],
   ]) {
     mkdirSync(join(root, 'raw', 'm5', 'workspaces', dir));
     w(join(root, 'raw', 'm5', 'workspaces', dir, 'reb-results.jsonl'), recs);
@@ -456,6 +458,7 @@ test('a suite with several sources: rows of A, C and the later runs of A, B and 
         ['A', 'workspaces/astra63-haiku55-screen/reb-results.jsonl', 1],
         ['A', 'workspaces/opus56-luna6-screen/reb-results.jsonl', 1],
         ['A', 'workspaces/openai-shortlist/reb-results.jsonl', 1],
+        ['B', 'workspaces/agy-rest30/reb-results.jsonl', 1],
       ],
     );
     const man = JSON.parse(files.get(out.replace('.jsonl', '.manifest.json')));
@@ -487,19 +490,20 @@ test('a suite with several sources: rows of A, C and the later runs of A, B and 
         ['A', 1, src('m4', 'astra63-haiku55-screen')],
         ['A', 1, src('m4', 'opus56-luna6-screen')],
         ['A', 1, src('m4', 'openai-shortlist')],
+        ['B', 1, src('m5', 'agy-rest30')],
       ],
     );
-    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [24, 24, 24]);
+    assert.deepEqual([man.rows_in, man.rows_out, man.counts.run_ids], [25, 25, 25]);
     assert.equal(
       Object.values(man.counts.by_status).reduce((a, b) => a + b, 0),
-      24,
+      25,
     );
     assert.deepEqual(man.transformations.map((t) => [t.name, t.rows]).slice(-5), [
       ['relabel-swe-rebench', 3],
       ['price-from-pi', 1],
       ['void-quota-runs', 2],
       ['void-pilot-aborted', 2],
-      ['add-provenance', 24],
+      ['add-provenance', 25],
     ]);
     assert.deepEqual(
       recs.slice(5, 13).map((r) => [r.void, r.provenance.original?.void === null]),

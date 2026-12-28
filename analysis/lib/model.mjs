@@ -561,7 +561,7 @@ const batchUsed = (owner, batch) => ({
  */
 function compare(suite, entries, owner, pair, role, judging) {
   const own = pair.configuration[role];
-  const want = { ...own, model: BASELINE_MODEL[own.model] ?? own.model };
+  const want = { ...own, ...BASELINE_MODEL[own.model] };
   const scaffold = BASELINE_SCAFFOLD[pair.configuration.scaffold];
   const base = {
     suite: suite.id,
@@ -672,7 +672,9 @@ function compare(suite, entries, owner, pair, role, judging) {
   units.sort((x, y) => (x.unit === primary ? -1 : y.unit === primary ? 1 : 0));
   const notes = conditionNotes(pair, b, units);
   if (want.model !== own.model)
-    notes.push(`baseline chosen by us: ${want.model} stands for ${own.model}, which has no runs by itself`);
+    notes.push(
+      `baseline chosen by us: ${want.model} at ${want.thinking} stands for ${own.model}, which has no runs by itself`,
+    );
   if (owner !== pair)
     notes.push(
       `pair: only the ${pair.rows.length} runs of ${pair.configuration.arm}, of the entry's ${owner.rows.length}`,

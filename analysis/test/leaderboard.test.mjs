@@ -59,10 +59,11 @@ test('a pair is compared with each of its models by itself, once where both are 
         }
         const b = s.entries.find((x) => x.id === c.baseline);
         assert.equal(b.configuration.mode, 'single');
-        const { model: own } = e.configuration[role];
-        assert.equal(b.configuration.planner.model, BASELINE_MODEL[own] ?? own, `${e.id} ${role}`);
+        const { model: own, thinking } = e.configuration[role];
+        const want = BASELINE_MODEL[own] ?? { model: own, thinking };
+        assert.equal(b.configuration.planner.model, want.model, `${e.id} ${role}`);
+        assert.equal(b.configuration.planner.thinking, want.thinking, `${e.id} ${role}`);
         assert.equal(c.chosen_for, own in BASELINE_MODEL ? own : undefined, `${e.id} ${role}`);
-        assert.equal(b.configuration.planner.thinking, e.configuration[role].thinking, `${e.id} ${role}`);
         assert.ok(c.common_tasks > 0);
       }
     }
@@ -262,8 +263,10 @@ test('only configurations that completed every task of their task set are ranked
     ],
   );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 32, 41]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 32, 43]);
   const pilot = reb.groups[0].partial.filter((e) => e.configuration.pilot);
+  const antigravity = reb.groups[0].partial.filter((e) => e.compareOnly);
+  assert.deepEqual(antigravity.map((e) => e.configuration.arm).sort(), ['ref-agy-high', 'ref-agy-neon']);
   // One screen stopped early. The Luna pair lost one task to an evaluation access exclusion.
   const partialScreens = reb.groups[0].partial.filter((e) => e.configuration.screen);
   assert.deepEqual(
@@ -274,7 +277,9 @@ test('only configurations that completed every task of their task set are ranked
     ],
   );
   assert.ok(
-    reb.groups[0].partial.every((e) => isGrid(e.configuration.arm) || pilot.includes(e) || partialScreens.includes(e)),
+    reb.groups[0].partial.every(
+      (e) => isGrid(e.configuration.arm) || [pilot, partialScreens, antigravity].some((xs) => xs.includes(e)),
+    ),
   );
   assert.ok(pilot.length === 4 && pilot.every((e) => e.rows.length === 12 && e.id.endsWith('_pilot')));
   assert.deepEqual(
@@ -924,29 +929,36 @@ test('every entry ran in Pi, except the Antigravity ones, which only the varying
   assert.deepEqual(
     other.sort((a, b) => a.slice(0, 2).join().localeCompare(b.slice(0, 2).join(), 'en')),
     [
-      ['swe-rebench-hard17', 'ref-agy-high', false, true, 0, 7, []],
-      ['swe-rebench-hard17', 'ref-agy-neon', false, true, 0, 7, []],
+      ['swe-rebench-hard17', 'ref-agy-high', false, true, 2, 17, []],
+      ['swe-rebench-hard17', 'ref-agy-neon', false, true, 2, 17, []],
       ['swe-rebench-hard17', 'ref-agy-neon-medium', false, true, 1, 7, []],
       ['swe-rebench-varying14', 'ref-agy-high', false, false, 6, 14, []],
       ['swe-rebench-varying14', 'ref-agy-neon', false, false, 7, 14, []],
       ['swe-rebench-varying14', 'ref-agy-neon-medium', false, false, 8, 14, []],
+      ['swe-rebench', 'ref-agy-high', false, true, 27, 44, []],
+      ['swe-rebench', 'ref-agy-neon', false, true, 28, 44, []],
       ['swebench-pro-hard51', 'ref-agy-high', false, true, 7, 7, []],
       ['swebench-pro-hard51', 'ref-agy-neon', false, true, 6, 6, []],
     ],
   );
 });
 
-test("Antigravity's orchestrator is compared with Neon at its own level, and the comparison says we chose that", () => {
+test("Antigravity's orchestrator has no thinking level and is compared with Neon at high, and the comparison says we chose that", () => {
   const found = model.suites.flatMap((s) => s.comparisons).filter((c) => c.chosen_for && c.baseline);
   assert.deepEqual(
     found.map((c) => [c.suite, c.pair_arm, c.baseline_arm, c.common_tasks, c.better_model]),
     [
-      ['swe-rebench-hard17', 'ref-agy-high', 'ref-agy-neon', 7, null],
+      ['swe-rebench', 'ref-agy-high', 'ref-agy-neon', 44, null],
+      ['swe-rebench-hard17', 'ref-agy-high', 'ref-agy-neon', 17, null],
       ['swe-rebench-varying14', 'ref-agy-high', 'ref-agy-neon', 14, null],
       ['swebench-pro-hard51', 'ref-agy-high', 'ref-agy-neon', 6, null],
     ],
   );
-  for (const c of found) assert.ok(c.notes.some((n) => n.startsWith('baseline chosen by us: ')));
+  for (const c of found) {
+    assert.ok(c.notes.some((n) => n.startsWith('baseline chosen by us: gemini-4-neon at high ')));
+    const pair = model.suites.find((s) => s.suite.id === c.suite).entries.find((e) => e.id === c.pair);
+    assert.equal(pair.configuration.planner.thinking, null);
+  }
 });
 
 test('both sides of a comparison ran in one program, and outside Pi in the same version; the headline counts Pi only', () => {
@@ -963,7 +975,19 @@ test('both sides of a comparison ran in one program, and outside Pi in the same 
       assert.deepEqual(versions(pair), versions(single), c.pair);
       assert.equal(isHeadline(c), false);
     }
-  assert.equal(other, 3);
+  assert.equal(other, 4);
+});
+
+test('the leaderboard lists every task set that another set is said to be within', () => {
+  let named = 0;
+  for (const section of files.get('docs/leaderboard.md').split(/^## /m)) {
+    const listed = new Set([...section.matchAll(/^- Set ([A-Z]):/gm)].map((m) => m[1]));
+    for (const [, label] of section.matchAll(/all within set ([A-Z])/g)) {
+      named++;
+      assert.ok(listed.has(label), `${section.split('\n')[0]}: set ${label}`);
+    }
+  }
+  assert.ok(named > 0);
 });
 
 test('a run of every task in another program is not ranked', () => {

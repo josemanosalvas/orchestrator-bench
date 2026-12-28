@@ -2,7 +2,7 @@
   "schema": "orchestrator-bench/results@1",
   "generated_by": "analysis/scripts/build-leaderboard.mjs",
   "suite": "swebench-pro-hard51",
-  "entry": "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+  "entry": "20261206_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
   "configuration": "ref-agy-high",
   "selection": {
     "rule": "records/SELECTION.md",
@@ -216,7 +216,7 @@
   "paired_comparisons": [
     {
       "suite": "swebench-pro-hard51",
-      "pair": "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+      "pair": "20261206_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
       "pair_arm": "ref-agy-high",
       "baseline_role": "planner",
       "pair_ranked": false,
@@ -262,13 +262,13 @@
         "pair: mode inferred, not recorded (source in the entry's metadata.yaml)",
         "pair: price assumed for 7 of 7 runs",
         "single: price assumed for 6 of 6 runs",
-        "baseline chosen by us: gemini-4-neon stands for gemini-pro-orchestrator-neon, which has no runs by itself"
+        "baseline chosen by us: gemini-4-neon at high stands for gemini-pro-orchestrator-neon, which has no runs by itself"
       ],
       "better_model": null
     },
     {
       "suite": "swebench-pro-hard51",
-      "pair": "20261206_antigravity_gemini-pro-orchestrator-neon-high_gemini-flash-worker-agy",
+      "pair": "20261206_antigravity_gemini-pro-orchestrator-neon_gemini-flash-worker-agy",
       "pair_arm": "ref-agy-high",
       "baseline_role": "executor",
       "pair_ranked": false,
