@@ -335,6 +335,22 @@ export const PLANNED_RUNS = [
     plan: 'https://github.com/josemanosalvas/orchestrator-bench/issues/116',
   },
   {
+    id: 'swe-rebench-openai-shortlist',
+    screen: true,
+    suite: 'swe-rebench',
+    arms: [
+      'mix-luna-low-sol-low',
+      'mix-luna-low-luna-high',
+      'mix-sol-low',
+      'mix-astra-low-sol-low',
+      'mix-astra-high-sol-high',
+    ],
+    trials: 2,
+    repeats: { tasksFile: CHANGING24_FILE, otherTrials: 1 },
+    fixedAt: '2026-12-26T18:29:29.934Z',
+    plan: 'https://github.com/josemanosalvas/orchestrator-bench/blob/main/records/SELECTION.md#openai-shortlist',
+  },
+  {
     id: 'swe-rebench-antigravity',
     suite: 'swe-rebench',
     arms: ['ref-agy-high', 'ref-agy-neon'],

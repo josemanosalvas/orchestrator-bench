@@ -262,16 +262,19 @@ test('only configurations that completed every task of their task set are ranked
     ],
   );
   const reb = model.suites.find((s) => s.suite.id === 'swe-rebench');
-  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 29, 40]);
+  assert.deepEqual([reb.groups[0].tasks.size, reb.groups[0].ranked.length, reb.groups[0].partial.length], [44, 32, 41]);
   const pilot = reb.groups[0].partial.filter((e) => e.configuration.pilot);
-  // A screen of December 24 stopped before all 44 tasks, and no other run of that pair exists.
-  const stopped = reb.groups[0].partial.filter((e) => e.configuration.screen);
+  // One screen stopped early. The Luna pair lost one task to an evaluation access exclusion.
+  const partialScreens = reb.groups[0].partial.filter((e) => e.configuration.screen);
   assert.deepEqual(
-    stopped.map((e) => [e.configuration.arm, e.rows.length]),
-    [['ext-pi-sol62-high-luna-max-scr', 29]],
+    partialScreens.map((e) => [e.configuration.arm, e.rows.length]).sort(),
+    [
+      ['ext-pi-sol62-high-luna-max-scr', 29],
+      ['mix-luna-low-luna-high', 67],
+    ],
   );
   assert.ok(
-    reb.groups[0].partial.every((e) => isGrid(e.configuration.arm) || pilot.includes(e) || stopped.includes(e)),
+    reb.groups[0].partial.every((e) => isGrid(e.configuration.arm) || pilot.includes(e) || partialScreens.includes(e)),
   );
   assert.ok(pilot.length === 4 && pilot.every((e) => e.rows.length === 12 && e.id.endsWith('_pilot')));
   assert.deepEqual(
@@ -284,8 +287,8 @@ test('only configurations that completed every task of their task set are ranked
   const sub = model.suites.find((s) => s.suite.id === 'swe-rebench-hard17');
   assert.deepEqual(
     [sub.groups[0].tasks.size, sub.groups[0].ranked.length, sub.groups[0].partial.length],
-    [17, 0, 74],
-    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, five more of the planned runs, 39 of the grid, four of them pooled with planned trials, 11 of the Astra screen, two of them pooled with an earlier batch, two more of the Astra pilot, two more of the screens of December 24 and the screens of #114 and #116',
+    [17, 0, 78],
+    'three rows of Antigravity, ten configurations of the first batch, three of them pooled with planned trials, five more of the planned runs, 39 of the grid, four of them pooled with planned trials, 11 of the Astra screen, two of them pooled with an earlier batch, two more of the Astra pilot, two more of the screens of December 24, the screens of #114 and #116 and four new configurations of the OpenAI shortlist',
   );
   assert.ok(
     !sub.entries.some((e) => e.configuration.arm === 'base-pi-sonnet'),
@@ -509,9 +512,9 @@ test('an entry whose batches ran differently worded prompts says so: Fable → O
     reworded.map((e) => e.configuration.arm),
     [
       'ext-pi-fable-medium-opus-high',
-      'ext-pi-astra63-high-sol62-high',
+      'mix-astra-high-sol-high',
       'ext-pi-fable-medium-opus-high',
-      'ext-pi-astra63-high-sol62-high',
+      'mix-astra-high-sol-high',
     ],
   );
   for (const e of model.suites.flatMap((s) => s.entries)) {
@@ -580,6 +583,7 @@ test('a screen or a pilot is pooled with the other runs of its configuration, an
         [
           ['astra63-sol', 12],
           ['ext-pi-astra63-high-sol62-high', 219],
+          ['mix-astra-high-sol-high', 68],
         ],
         false,
       ],
