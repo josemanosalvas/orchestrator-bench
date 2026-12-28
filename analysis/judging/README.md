@@ -10,6 +10,7 @@ Judges score patches from resolved runs without seeing model names or which agen
 | `screen/` | `swebench-pro-thinking-screen` | the thinking-level arms, plus two HARD-51 anchors (rep 1), on 15 tasks | no | 2 | opus, neon |
 | `settings/` | `swe-rebench-settings` | per pair, its planner's model by itself and the pair under the lean prompt, the default prompt and the Neon setup, on the tasks all of them resolved: 13 with Opus → Sonnet, 16 with Fable → Sonnet, 9 with Astra → Sol (no Neon setup) | no | 2 | astra, opus, neon |
 | `pair/` | `swe-rebench-opus56-haiku55` | Opus 5.6 → Haiku 5.5 and Opus 5.6 alone on the 28 tasks both solved | no | 2 | opus56, astra |
+| `pair/` | `swe-rebench-new-opus`, `swe-rebench-new-sonnet` | the same pair against Opus 5.6 alone and Sonnet 5.6 alone, on 60 of the new tasks both solved | no | 2 | opus56, astra |
 | `long/` | `long-vague-session`, rounds r1–r4 | r1: long tasks; r2: long tasks against the T3 skill and Claude Code; r3: vague requests; r4: scripted sessions | no | 1 | opus, sol (r1, r3), neon (r2–r4) |
 
 ## Judges

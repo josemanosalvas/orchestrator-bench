@@ -18,6 +18,8 @@ export const UNIT_ORDER = [
   'swebench-pro-hard51-noref',
   'swe-rebench',
   'swe-rebench-opus56-haiku55',
+  'swe-rebench-new-opus',
+  'swe-rebench-new-sonnet',
   'long-vague-session/r1',
   'long-vague-session/r2',
   'long-vague-session/r3',

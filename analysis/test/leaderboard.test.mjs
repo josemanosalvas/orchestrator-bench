@@ -160,6 +160,7 @@ test('entries: one per configuration, unique names, and the suites and exclusion
       'swe-rebench',
       'swe-rebench-hard17',
       'swe-rebench-varying14',
+      'swe-rebench-new',
       'swebench-pro-hard51',
       'long',
       'session',

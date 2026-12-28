@@ -40,6 +40,12 @@
 .tk.stacked .tk-rank.cov{font-size:11px}
 .tk.stacked .tk-more .tk-row{padding-block:5px;row-gap:4px}
 .tk.stacked .tk-more .tk-cells{height:14px;--h:14px}
+/* Many tasks on a narrow page: the cells wrap into lines of one length, where a column is no longer one task. */
+@media screen{
+  .tk.lines .tk-cells{flex-wrap:wrap;width:calc(var(--row)*var(--p));height:calc(var(--l)*20px)}
+  .tk.lines .tk-more .tk-cells{height:calc(var(--l)*16px)}
+  .tk.lines .tk-band{display:none}
+}
 
 /* Paper is narrower than the screen the cells were measured for, so they share the width there is. */
 @media print{

@@ -23,12 +23,13 @@ ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mj
 |---|---|---|---|---|---|---|
 | `swebench-pro/` | `sbp-result@1` | 1769 | 916 (883 HARD-51) | 54 | 1365 resolved, 292 unresolved, 112 void | A `sbp-results.jsonl` (1542 rows), then B `hard51-openai/sbp-results.jsonl` (224) and `hard51-openai/sbp-redo-results.jsonl` (3) |
 | `swe-rebench/` | `sbp-result@1` | 5850 | 5683 | 44 | 3252 resolved, 2515 unresolved, 83 void | A `reb-results.jsonl` (297 rows), C `reb-results.jsonl` (813), then A `hard17/reb-results.jsonl` (41), `opus56/reb-results.jsonl` (220), `opus56-grid/reb-results.jsonl` (328), `agy-varying14/reb-results.jsonl` (28) and `agy-varying14/reb-results-quota.jsonl` (5), then B `fable-pairs/reb-results.jsonl` (222), then A `agy-neon-medium/reb-results.jsonl` (14) and `agy-neon-medium/reb-results-quota.jsonl` (2), then C `opus56-sonnet56/reb-results.jsonl` (1106), then A `astra63-screen/reb-results.jsonl` (492), `opus56-haiku55/reb-results.jsonl` (440), `prompt-study/pilot/reb-results.jsonl` (48), `prompt-study/confirm/reb-results.jsonl` (96), `astra-pilot/reb-results.jsonl` (72) and `astra-pilot/reb-results-aborted.jsonl` (57), then B `mix-screens/reb-results.jsonl` (213) and `fable-luna/reb-results.jsonl` (220), then A `astra63-sol62/reb-results.jsonl` (660), `astra63-haiku55-screen/reb-results.jsonl` (68), `opus56-luna6-screen/reb-results.jsonl` (68) and `openai-shortlist/reb-results.jsonl` (340) |
+| `swe-rebench-new/` | `sbp-result@1` | 846 | 846 | 141 | 419 resolved, 427 unresolved | A `opus56-haiku55-confirm/reb-results.jsonl` (474 rows), then B `opus56-haiku55-confirm/reb-results.jsonl` (372) |
 | `long/` | `sbp-result@1` | 127 | 126 | 6 | 126 resolved, 1 unresolved | A `long-results.jsonl` |
 | `session/` | `sbp-session@1` | 102 | 102 | 9 | 102 resolved | A `session-results.jsonl` |
 | `programbench/` | `pb-result@1` | 18 | 16 | 3 | 3 resolved, 12 unresolved, 3 void | A `pb-results.jsonl` |
 | `fixtures/2026-11-29-h2h/` | `result@1` | 36 | 36 | 4 | 34 pass, 2 void | B `h2h/results-h2h.jsonl` |
 | `fixtures/2026-11-29/` | `result@1` | 100 | 100 | | committed earlier; see `docs/reports/2026-11-29-fixture-study/` | |
-| `judging/<council>.jsonl` | `judgement@1` | 850 | | | see [Judging](#judging) | A council state |
+| `judging/<council>.jsonl` | `judgement@1` | 1330 | | | see [Judging](#judging) | A council state |
 
 Filter out non-null `void` values even when `resolved` is true. ProgramBench preserves the raw verdict. Evaluation access voided 109 SWE-bench Pro rows, three SWE-rebench rows, two ProgramBench rows and two h2h rows. Host network use voided one ProgramBench row. A failed credential check cut off one SWE-rebench row, and a provider limit the other 79 and three SWE-bench Pro runs.
 
@@ -38,7 +39,7 @@ The 69 SWE-bench Pro rows with `hard51: false` cover 33 pilot IDs outside the le
 
 Archive paths use `raw/<A>/` for the five suite result files and judging state, and `raw/<B>/` for fixtures. The 11 other result files on B contain earlier grades of the same 100 fixture runs and one smoke test. `hard17/reb-results.jsonl` holds the Astra 6.3 runs of December 19–21, 2026, made on A after `raw/<A>/` was copied and kept in a directory of its own. The same directory holds the `swe-rebench-settings` panel of December 21 and, in `opus56/`, the 220 Opus 5.6 runs of [issue #26](https://github.com/josemanosalvas/orchestrator-bench/issues/26), made on A on December 22. `opus56-grid/` holds the 328 runs of [issue #34](https://github.com/josemanosalvas/orchestrator-bench/issues/34) (December 23–24), `agy-varying14/` the 33 [Antigravity runs](../docs/reports/2026-12-25-antigravity-orchestrator/README.md) of December 23–25, and `agy-neon-medium/` the 16 [at medium thinking](../docs/reports/2026-12-25-neon-medium/README.md) of December 25. The 492 rows in `astra63-screen/` match the [Astra screen](../docs/reports/2026-12-25-astra-6-3-screen/results.jsonl) with provenance added. `astra63-sol62/` holds the 660 runs of the [five-trial study](../docs/reports/2026-12-25-astra-sol/README.md). `astra63-haiku55-screen/` and `opus56-luna6-screen/` hold the 68 runs each of the [Astra → Haiku](../docs/reports/2026-12-26-astra-haiku-5-5/README.md) and [Opus → Luna](../docs/reports/2026-12-26-opus-luna-6/README.md) screens. `openai-shortlist/` holds the 340 runs of the [OpenAI shortlist](../docs/reports/2026-12-26-openai-shortlist/README.md). `opus56-haiku55/` holds the 440 runs of [issue #56](https://github.com/josemanosalvas/orchestrator-bench/issues/56) (December 24–25). `prompt-study/` holds the 144 default-prompt runs of the [planner prompt study](SELECTION.md#planner-prompt-study) (December 19–21), and `astra-pilot/` the 72 runs and 57 interrupted attempts of the [Astra pilot](SELECTION.md#astra-pilot) (December 11–12).
 
-`hard51-openai/` holds the runs of [issue #41](https://github.com/josemanosalvas/orchestrator-bench/issues/41), made on B on December 23 and 24 and also kept in a directory of its own. Beside it, `fable-pairs/` holds the 220 runs of [issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51), made on B on December 24 and 25. Two of its 222 rows are runs the provider refused before any output. `mix-screens/` holds the 213 runs of the [mix screens](SELECTION.md#mix-screens) of December 24, one file made of each pair's rows in turn, and `fable-luna/` the 220 runs of [issue #63](https://github.com/josemanosalvas/orchestrator-bench/issues/63), made on B on December 25.
+`hard51-openai/` holds the runs of [issue #41](https://github.com/josemanosalvas/orchestrator-bench/issues/41), made on B on December 23 and 24 and also kept in a directory of its own. Beside it, `fable-pairs/` holds the 220 runs of [issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51), made on B on December 24 and 25. Two of its 222 rows are runs the provider refused before any output. `mix-screens/` holds the 213 runs of the [mix screens](SELECTION.md#mix-screens) of December 24, one file made of each pair's rows in turn, and `fable-luna/` the 220 runs of [issue #63](https://github.com/josemanosalvas/orchestrator-bench/issues/63), made on B on December 25. `opus56-haiku55-confirm/`, on both machines, holds the 846 runs of [issue #119](https://github.com/josemanosalvas/orchestrator-bench/issues/119), made on December 26: trial 1 and trial 2 of the last 17 tasks on A, trial 2 of the first 124 on B.
 
 C is the contributor's machine of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2). `raw/<C>/` holds the results file attached there on December 20, 2026, already scrubbed. `opus56-sonnet56/`, in a directory of its own, holds the 1,106 rows of [issue #30](https://github.com/josemanosalvas/orchestrator-bench/issues/30) (December 22–25), also scrubbed: 1,100 runs and six repeats. The contributor keeps the patches and transcripts.
 
@@ -98,6 +99,7 @@ Before the repository split, `versions.repo` identified the combined harness and
 |---|---|---|---|
 | swebench-pro | 1442 | 312 | 15 |
 | swe-rebench | 256 | 5594 | 0 |
+| swe-rebench-new | 0 | 846 | 0 |
 | long | 101 | 26 | 0 |
 | session | 56 | 46 | 0 |
 | programbench | 18 | 0 | 0 |
@@ -154,7 +156,7 @@ See `harness/lib/result-schema.mjs` and `docs/reports/2026-11-29-fixture-study/`
 | `void-pilot-aborted` | rows of `astra-pilot/reb-results-aborted.jsonl` | Sets `void` to `ended on a provider limit`, or to `ended on a provider error` on the one run stopped by a failed credential check. The last reply of each session is that error, which the runner of the time did not look for. One of these patches passed, and its `resolved` becomes `false`, as on every void run. Added in script version 1.17.0. | 57 |
 | `relabel-long` | `long-results.jsonl` rows with run id `sbp-long-*` and `benchmark.name: "swebench-pro-v2"` | Sets `benchmark.name` to `orchestrator-bench-long`. These are this benchmark's own long tasks (`tasks/long/`), not SWE-bench Pro tasks. `commit` stays as written: the long-tasks repository's commit. The original value is kept in `provenance.original.benchmark`. Added in script version 1.1.0. | 127 |
 | `add-provenance` | every run record | Adds `provenance`. | all |
-| `judgement-scores-only` | council state → `judging/` | See [Judging](#judging). | 850 |
+| `judgement-scores-only` | council state → `judging/` | See [Judging](#judging). | 1330 |
 | `hash-selector-text` | selector calls | Replaces the selector's free-text answer with `text_sha256` and `text_chars`. | 966 |
 | `copy` | selector curves and judged table | Copies the files byte for byte. They are numeric. | |
 
@@ -173,8 +175,10 @@ Each [panel](../analysis/judging/README.md) writes one row per set, order and ju
 | `long-vague-session` (rounds r1–r4) | 60 | 1 | opus, sol, neon | no | 138 (84) |
 | `swe-rebench-settings` | 38 | 2 | astra, opus, neon | no | 228 (228) |
 | `swe-rebench-opus56-haiku55` | 28 | 2 | opus56, astra | no | 112 (112) |
+| `swe-rebench-new-opus` | 60 | 2 | opus56, astra | no | 240 (240) |
+| `swe-rebench-new-sonnet` | 60 | 2 | opus56, astra | no | 240 (240) |
 
-In the last two the judges ranked the patches and gave no scores, so `rubric.criteria` is empty and every `scores` is `null`. In `swe-rebench-settings` a candidate's `arm` is its setting: `lean`, `default`, `neon`, or `solo` for the planner's model by itself. The set id starts with the pair: `opus`, `fable` or `astra`. Most of its `run_id` values are not in `records/`: they are in the [run lists](../docs/reports/2026-12-19-astra-lean-planner/README.md#method) of the report that describes these runs.
+In the last four the judges ranked the patches and gave no scores, so `rubric.criteria` is empty and every `scores` is `null`. In `swe-rebench-settings` a candidate's `arm` is its setting: `lean`, `default`, `neon`, or `solo` for the planner's model by itself. The set id starts with the pair: `opus`, `fable` or `astra`. Most of its `run_id` values are not in `records/`: they are in the [run lists](../docs/reports/2026-12-19-astra-lean-planner/README.md#method) of the report that describes these runs.
 
 Fields of `orchestrator-bench/judgement@1`:
 

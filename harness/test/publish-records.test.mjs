@@ -79,6 +79,8 @@ function rawRecords() {
     astraHaiku: swe('sbp-reb-x-screen-astra63-high-haiku55-medium-r1'),
     opusLuna: swe('sbp-reb-x-screen-opus56-high-luna6-max-r1'),
     shortlist: swe('sbp-reb-x-mix-sol-low-r1'),
+    confirmA: swe('sbp-reb-x-ext-pi-opus56-high-haiku55-medium-new-r1'),
+    confirmB: swe('sbp-reb-x-ext-pi-opus56-high-haiku55-medium-new-r2'),
     screen: swe('sbp-reb-x-sc63-astra-r1'),
     haiku: swe('sbp-reb-x-base-pi-haiku55-medium-r1'),
     pilot: swe('dffs-p01'),
@@ -249,6 +251,8 @@ function archive({ extraSbp = [] } = {}) {
   mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'openai-shortlist'));
   w(join(root, 'raw', 'm4', 'workspaces', 'opus56-luna6-screen', 'reb-results.jsonl'), r.opusLuna);
   w(join(root, 'raw', 'm4', 'workspaces', 'openai-shortlist', 'reb-results.jsonl'), r.shortlist);
+  mkdirSync(join(root, 'raw', 'm4', 'workspaces', 'opus56-haiku55-confirm'));
+  w(join(root, 'raw', 'm4', 'workspaces', 'opus56-haiku55-confirm', 'reb-results.jsonl'), r.confirmA);
   const lateB = join(root, 'raw', 'm5', 'workspaces', 'hard51-openai');
   mkdirSync(lateB, { recursive: true });
   w(join(lateB, 'sbp-results.jsonl'), r.openai);
@@ -258,6 +262,7 @@ function archive({ extraSbp = [] } = {}) {
   for (const [dir, recs] of [
     ['mix-screens', r.mix],
     ['fable-luna', r.luna],
+    ['opus56-haiku55-confirm', r.confirmB],
   ]) {
     mkdirSync(join(root, 'raw', 'm5', 'workspaces', dir));
     w(join(root, 'raw', 'm5', 'workspaces', dir, 'reb-results.jsonl'), recs);

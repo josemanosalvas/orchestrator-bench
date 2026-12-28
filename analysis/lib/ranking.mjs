@@ -10,6 +10,7 @@ export const setFileAt = (rel) => JSON.parse(readFileSync(join(BENCH_ROOT, rel),
 const manifests = {
   'swebench-pro-hard51': 'tasks/sets/hard-51.json',
   'swe-rebench': suiteById('swe-rebench').tasksFile,
+  'swe-rebench-new': suiteById('swe-rebench-new').tasksFile,
 };
 export const manifestFor = (id) => setFileAt(manifests[id]);
 

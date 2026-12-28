@@ -71,6 +71,7 @@ const SUITE_INFO = {
   'swe-rebench': rebenchSuite(suiteById('swe-rebench')),
   'swe-rebench-hard17': rebenchSuite(REBENCH_HARD17, 'hard'),
   'swe-rebench-varying14': rebenchSuite(REBENCH_VARYING14, 'varying'),
+  'swe-rebench-new': rebenchSuite(suiteById('swe-rebench-new')),
   long: (rows) => ({
     task_source: {
       benchmark: 'orchestrator-bench long tasks (this repository, tasks/long/)',

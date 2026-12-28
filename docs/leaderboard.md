@@ -319,6 +319,20 @@ Not counted:
 - Set D: 4 tasks; all within set A.
 - Set E: 3 tasks; all within set A.
 
+## SWE-rebench, 141 new tasks
+
+141 tasks; task source: SWE-rebench. 846 counted runs from `records/swe-rebench-new/results.jsonl`.
+
+All rows count.
+
+### Ranked: completed all 141 tasks (3 configurations)
+
+| # | Scaffold | Mode | Planner | Executor | Thinking | Tasks | Runs | % resolved, task average [95%] | % resolved, runs [95%] | Mean cost per run | Judged | Date | Flags |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | pi | single | [claude-opus-5-6](../experiments/swe-rebench-new/20261226_pi_claude-opus-5-6-high/README.md) | — | high | 141/141 | 282 | 53.5% [45.4, 61.3] | 53.5% [45.4, 61.3] | $0.348 | 60 sets, swe-rebench-new-opus | 2026-12-26 | 2 trials/task; ranked, not scored |
+| 2 | pi-plan-execute | pair | [claude-opus-5-6](../experiments/swe-rebench-new/20261226_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium/README.md) | claude-haiku-5-5 | high → medium | 141/141 | 282 | 51.8% [43.6, 59.6] | 51.8% [43.6, 59.6] | $0.247 | 60 sets, swe-rebench-new-opus | 2026-12-26 | 2 trials/task; ranked, not scored |
+| 3 | pi | single | [claude-sonnet-5-6](../experiments/swe-rebench-new/20261226_pi_claude-sonnet-5-6-high/README.md) | — | high | 141/141 | 282 | 43.3% [35.8, 51.4] | 43.3% [35.8, 51.4] | $0.232 | 60 sets, swe-rebench-new-sonnet | 2026-12-26 | 2 trials/task; ranked, not scored |
+
 ## SWE-bench Pro, HARD-51
 
 51 tasks; task source: SWE-bench Pro V2 (66f9276). 876 counted runs from `records/swebench-pro/results.jsonl`.
@@ -466,7 +480,7 @@ Differences subtract the baseline from the pair. Resolution and cost weight shar
 | Partial | 100 | 90 | 0 |
 | Post-hoc subsets | 240 | 202 | 4 |
 
-Across all rows, 56 comparisons have no matching baseline.
+Across all rows, 57 comparisons have no matching baseline.
 
 | Suite | Pair | Baseline | Better | Coverage (pair / single) | Common tasks | Runs (pair / single) | Resolved, pair vs single | Δ resolved [95%] | Δ cost per task [95%] | Judges prefer the pair [95%] (sets, unit) | Excludes zero (judges: 50%) | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -835,6 +849,8 @@ Across all rows, 56 comparisons have no matching baseline.
 | swe-rebench-varying14 | pi-plan-execute: [claude-opus-5-6 xhigh → claude-sonnet-5-6 medium](../experiments/swe-rebench-varying14/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-medium/README.md) | pi: [claude-sonnet-5-6 medium](../experiments/swe-rebench-varying14/20261225_pi_claude-sonnet-5-6-medium/README.md) | — | 3/14 / 4/14 | 3 | 3 / 3 | 33.3% vs 33.3% | +0.0 pts [-56.1, 56.1] | +$0.258 [0.162, 0.382] | — | cost | shell allowlist: on for the pair's planner, never for a single model; baseline: only the 4 runs of base-pi-sonnet56-medium-g, of the entry's 74, from the pair's planned run (swe-rebench-opus56-grid) |
 | swe-rebench-varying14 | pi-plan-execute: [claude-opus-5-6 xhigh → claude-sonnet-5-6 xhigh](../experiments/swe-rebench-varying14/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-xhigh/README.md) | pi: [claude-opus-5-6 xhigh](../experiments/swe-rebench-varying14/20261224_pi_claude-opus-5-6-xhigh/README.md) | yes | 3/14 / 4/14 | 3 | 3 / 3 | 100.0% vs 66.7% | +33.3 pts [0.0, 100.0] | +$0.168 [-0.142, 0.413] | — | none | shell allowlist: on for the pair's planner, never for a single model |
 | swe-rebench-varying14 | pi-plan-execute: [claude-opus-5-6 xhigh → claude-sonnet-5-6 xhigh](../experiments/swe-rebench-varying14/20261224_pi-plan-execute_claude-opus-5-6-xhigh_claude-sonnet-5-6-xhigh/README.md) | pi: [claude-sonnet-5-6 xhigh](../experiments/swe-rebench-varying14/20261224_pi_claude-sonnet-5-6-xhigh/README.md) | — | 3/14 / 4/14 | 3 | 3 / 3 | 100.0% vs 33.3% | +66.7 pts [0.0, 100.0] | +$0.722 [0.248, 1.474] | — | cost | shell allowlist: on for the pair's planner, never for a single model |
+| swe-rebench-new | pi-plan-execute: [claude-opus-5-6 high → claude-haiku-5-5 medium](../experiments/swe-rebench-new/20261226_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium/README.md) | pi: [claude-opus-5-6 high](../experiments/swe-rebench-new/20261226_pi_claude-opus-5-6-high/README.md) | — | 141/141 / 141/141 | 141 | 282 / 282 | 51.8% vs 53.5% | −1.8 pts [-5.0, 1.1] | −$0.101 [-0.126, -0.078] | 14.2% [7.9, 21.7] (60 sets, swe-rebench-new-opus) | cost, judges | shell allowlist: on for the pair's planner, never for a single model |
+| swe-rebench-new | pi-plan-execute: [claude-opus-5-6 high → claude-haiku-5-5 medium](../experiments/swe-rebench-new/20261226_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium/README.md) | none: no single-model configuration of claude-haiku-5-5 at medium in pi ran in this suite | — | 141/141 / — | — | — | — | — | — | — | — | — |
 | swebench-pro-hard51 | pi-plan-execute: [claude-opus-5-5 high → claude-sonnet-5-5 medium](../experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | pi: [claude-opus-5-5 high](../experiments/swebench-pro-hard51/20261206_pi_claude-opus-5-5-high/README.md) | yes | 51/51 / 51/51 | 51 | 152 / 150 | 98.0% vs 96.7% | +1.3 pts [-2.0, 4.6] | +$0.037 [-0.013, 0.081] | 23.5% [13.6, 34.1] (44 sets, swebench-pro-hard51) | judges | shell allowlist: on for the pair's planner, never for a single model; judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 21.6%), 15 sets of swebench-pro-thinking-screen (pair preferred 13.3%) |
 | swebench-pro-hard51 | pi-plan-execute: [claude-opus-5-5 high → claude-sonnet-5-5 medium](../experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | pi: [claude-sonnet-5-5 medium](../experiments/swebench-pro-hard51/20261206_pi_claude-sonnet-5-5-medium/README.md) | — | 51/51 / 51/51 | 51 | 152 / 153 | 98.0% vs 73.9% | +24.2 pts [15.0, 34.0] | +$0.588 [0.506, 0.673] | 92.0% [85.6, 97.3] (44 sets, swebench-pro-hard51) | resolved, cost, judges | shell allowlist: on for the pair's planner, never for a single model; judged also on 44 sets of swebench-pro-hard51-noref (pair preferred 93.2%) |
 | swebench-pro-hard51 | pi-plan-execute: [claude-opus-5-5 high → gpt-6-luna max](../experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_gpt-6-luna-max/README.md) | pi: [claude-opus-5-5 high](../experiments/swebench-pro-hard51/20261206_pi_claude-opus-5-5-high/README.md) | yes | 51/51 / 51/51 | 51 | 51 / 150 | 94.1% vs 96.7% | −2.6 pts [-9.2, 2.6] | +$0.077 [-0.021, 0.188] | 31.0% [18.6, 43.8] (35 sets, swebench-pro-hard51) | judges | shell allowlist: on for the pair's planner, never for a single model; judged also on 35 sets of swebench-pro-hard51-noref (pair preferred 28.6%) |
