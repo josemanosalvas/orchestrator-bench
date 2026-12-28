@@ -193,7 +193,7 @@
     const against = (o) => [from, to].some((e) => Math.hypot(o.cx - e.cx, o.cy - e.cy) < o.r + e.r + 6);
     let best = null;
     // If every centred curve crosses a mark, try moving the bend towards either end.
-    for (const fraction of [0.5, 1 / 3, 2 / 3]) {
+    for (const fraction of [0.5, 1 / 3, 2 / 3, 0.15, 0.85]) {
       if (best && !best.under) break;
       const centre = along(a, u, d * fraction);
       search: for (const bow of [

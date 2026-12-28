@@ -21,22 +21,22 @@ leaderboard:
   coverage: "29/44"
   ranked: false
   rank: null
-  ranked_configurations: 29
-  partial_task_set: A
+  ranked_configurations: 32
+  partial_task_set: B
   estimate:
-    value: 0.498
+    value: 0.5016
     ci95:
-      - 0.347
-      - 0.6449
-    place: 29
+      - 0.3514
+      - 0.6499
+    place: 31
     tasks_run: 29
     tasks_filled: 15
     runs: 29
-    reference_rows: 29
-    reference_on_tasks_run: 0.4098
-    reference_on_all_tasks: 0.5916
-    measured_shift: -0.0994
-    shift: -0.0824
+    reference_rows: 32
+    reference_on_tasks_run: 0.3995
+    reference_on_all_tasks: 0.5856
+    measured_shift: -0.0891
+    shift: -0.0739
     prior_runs: 6
   rule: "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them."
 configuration:
@@ -120,4 +120,4 @@ assets:
 flags:
   - "fewer than 5 trials per task: 1 on every task"
   - "no judge scores"
-  - "ran 29/44 tasks: the rate on all 44 is estimated from the 29 ranked rows"
+  - "ran 29/44 tasks: the rate on all 44 is estimated from the 32 ranked rows"

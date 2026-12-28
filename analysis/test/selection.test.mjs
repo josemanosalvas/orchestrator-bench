@@ -168,6 +168,29 @@ test('the Astra screen keeps all attempts in the records and yields three rows t
   for (const arm of screen.arms) assert.equal(new Set(runs.filter((r) => r.arm === arm).map(taskOf)).size, 44);
 });
 
+test('the OpenAI shortlist counts 339 of 340 scheduled trials, including seven provider failures', () => {
+  const { suite, planned, voided } = selectSuite('swe-rebench');
+  const plan = planOf('mix-sol-low');
+  const inPlan = (r) => plan.arms.includes(r.arm);
+  const runs = planned.filter(inPlan);
+  const excluded = voided.filter(inPlan);
+  assert.deepEqual(excluded.map((r) => r.run_id), ['sbp-reb-lsdb-1349-mix-luna-low-luna-high-r1']);
+  assert.equal(tally(suite, runs), '159/339');
+  assert.equal(tally(suite, runs.filter((r) => r.runner.ended_on === 'provider-error')), '0/7');
+  const schedule = readFileSync(join(BENCH_ROOT, 'docs/reports/2026-12-26-openai-shortlist/order.tsv'), 'utf8')
+    .trim()
+    .split('\n')
+    .slice(1)
+    .map((line) => {
+      const [trial, task, , arm, id] = line.split('\t');
+      return [id, task, arm, Number(trial)];
+    });
+  assert.deepEqual(
+    [...runs, ...excluded].map((r) => [r.run_id, r.task, r.arm, r.rep]).sort(),
+    schedule.sort(),
+  );
+});
+
 test('#83 covers all 660 slots, including one void and two graded timeouts', () => {
   const { suite, planned, voided } = selectSuite('swe-rebench');
   const { arms } = planOf('base-pi-astra63-high');
@@ -508,8 +531,8 @@ test('rule 3: timeouts and empty patches stay as counted runs; a timeout is grad
   );
   // Two in HARD-51: Luna's flipt-c1728053 run, and the first real attempt of tutanota-f373ac38 ext-pi r3 (rule 1).
   assert.equal(sbp.counted.filter(isEmptyPatch).length, 2);
-  // One first run, two runs of the grid of issue #34 and three of issue #30.
-  assert.equal(reb.counted.filter(isEmptyPatch).length, 6);
+  // One first run, two runs of the grid of issue #34, three of issue #30 and eleven of the OpenAI shortlist.
+  assert.equal(reb.counted.filter(isEmptyPatch).length, 17);
   for (const s of [sbp, reb]) assert.ok(s.counted.filter(isEmptyPatch).every((r) => !isResolved(s.suite, r)));
   // All six HARD-51 timeouts and the SWE-rebench first-run timeout left a patch that passes. The
   // report counts them as resolved: forcing them unresolved would give base-pi 144/150

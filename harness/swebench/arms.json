@@ -2215,6 +2215,118 @@
       "plannerThinking": "high",
       "executorThinking": "max",
       "note": "Entry screen of issue #116: 68 runs, two on each of the 24 changing tasks and one on each of the other 20."
+    },
+    {
+      "id": "mix-luna-low-sol-low",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6-luna",
+        "provider": "openai-codex"
+      },
+      "plannerThinking": "low",
+      "executor": {
+        "id": "gpt-6.2-sol",
+        "provider": "openai-codex"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "prompt_version": 3,
+      "executorThinking": "low"
+    },
+    {
+      "id": "mix-luna-low-luna-high",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6-luna",
+        "provider": "openai-codex"
+      },
+      "plannerThinking": "low",
+      "executor": {
+        "id": "gpt-6-luna",
+        "provider": "openai-codex"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "prompt_version": 3,
+      "executorThinking": "high"
+    },
+    {
+      "id": "mix-sol-low",
+      "harness": "pi",
+      "protocol": false,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.2-sol",
+        "provider": "openai-codex"
+      },
+      "plannerThinking": "low",
+      "executor": null,
+      "activation": null,
+      "telemetry": [
+        "pi"
+      ]
+    },
+    {
+      "id": "mix-astra-low-sol-low",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "plannerThinking": "low",
+      "executor": {
+        "id": "gpt-6.2-sol",
+        "provider": "openai-codex"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "prompt_version": 3,
+      "executorThinking": "low"
+    },
+    {
+      "id": "mix-astra-high-sol-high",
+      "harness": "pi",
+      "protocol": true,
+      "baseline": null,
+      "planner": {
+        "id": "gpt-6.3-astra",
+        "provider": "openai-codex"
+      },
+      "plannerThinking": "high",
+      "executor": {
+        "id": "gpt-6.2-sol",
+        "provider": "openai-codex"
+      },
+      "activation": {
+        "type": "command",
+        "text": "/plan-execute on"
+      },
+      "telemetry": [
+        "pi"
+      ],
+      "prompt_version": 3,
+      "executorThinking": "high"
     }
   ],
   "t3": {

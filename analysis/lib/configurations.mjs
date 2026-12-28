@@ -245,7 +245,14 @@ const LISTED_THINKING = [
   [/^gpt-[\d.]+-luna$/, 'max'],
 ];
 /** These models have full coverage at two levels, so both are listed. */
-const ALSO_LISTED = { 'gemini-4-neon': ['medium'], 'claude-sonnet-5-5': ['high'], 'claude-sonnet-5-6': ['high'] };
+const ALSO_LISTED = {
+  'gemini-4-neon': ['medium'],
+  'claude-sonnet-5-5': ['high'],
+  'claude-sonnet-5-6': ['high'],
+  'gpt-6.3-astra': ['low'],
+  'gpt-6.2-sol': ['low'],
+  'gpt-6-luna': ['low'],
+};
 export const listedThinking = (model) => LISTED_THINKING.find(([id]) => id.test(model))?.[1] ?? 'high';
 
 /**
