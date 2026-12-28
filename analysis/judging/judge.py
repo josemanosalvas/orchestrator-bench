@@ -43,9 +43,11 @@ def command(target):
 
 
 def read(provider, out):
-    """The program's event stream as { reply, tools, usage, error }. inputTokens includes the cached ones."""
+    """The program's event stream as { reply, tools, models, usage, error }. inputTokens includes the cached ones.
+    `models` are the models Claude Code says answered; Codex does not name them."""
     reply = error = None
     tools = []
+    models = set()
     u = {}
     for line in out.splitlines():
         try:
@@ -55,6 +57,7 @@ def read(provider, out):
         kind = d.get('type')
         if provider == 'claudeAgent':
             if kind == 'assistant':
+                models.add(d['message'].get('model'))
                 tools += [c.get('name') for c in d['message']['content'] if 'tool_use' in c.get('type', '')]
             elif kind == 'result':
                 if d.get('is_error'):
@@ -87,12 +90,12 @@ def read(provider, out):
             }
         elif kind in ('turn.failed', 'error'):
             error = json.dumps(d)
-    return {'reply': reply, 'tools': tools, 'usage': u, 'error': error}
+    return {'reply': reply, 'tools': tools, 'models': sorted(map(str, models)), 'usage': u, 'error': error}
 
 
 def attempt(got, rc, at, labels, parse):
     """One attempt as the state file keeps it: (attempt, accepted, failed). `parse` gives (verdict or None, note)."""
-    a = {'at': at, 'rc': rc, 'protocol': 'cli', 'tools': got['tools'], 'usage': got['usage']}
+    a = {'at': at, 'rc': rc, 'protocol': 'cli', 'tools': got['tools'], 'models': got['models'], 'usage': got['usage']}
     if rc != 0 or not got['reply']:
         return {**a, 'note': f'run failed rc={rc}', 'err': (got['error'] or '')[-600:]}, False, True
     verdict, note = parse(got['reply'], labels)
@@ -118,6 +121,10 @@ def ask(target, text, labels, parse):
         except subprocess.TimeoutExpired:
             rc, got, err = -9, read(target['provider'], ''), 'timeout'
     got['error'] = got['error'] or err
+    # After a refusal Claude Code goes on with another model: that reply is not the judge's.
+    other = [m for m in got['models'] if m not in (target['model'], '<synthetic>')]
+    if other:
+        rc, got['error'] = rc or 1, f'answered by {", ".join(other)}'
     return attempt(got, rc, at, labels, parse)
 
 

@@ -60,7 +60,7 @@ Passing a task's tests does not make a patch good enough to merge. On December 2
 
 Our rule, set before the tests were written, was that the pair may be at most five points worse, over the whole interval. It passes narrowly: with only the tests both models called required, the interval starts at −5.5.
 
-1. Opus 5.6 and Astra 6.3 each tried to break one patch per side on every task that side solved: 60 patches, one session per model and patch, with equal limits. They did not know who wrote a patch.
+1. Opus and Astra 6.3 each tried to break one patch per side on every task that side solved: 60 patches, one session per model and patch, with equal limits. They did not know who wrote a patch. **Corrected on December 28:** we asked for Opus 5.6, but a safety filter refused the task and Claude Code switched to Opus 5.5 in 54 of the 60 sessions: 29 of 31 on patches of the pair, 25 of 29 on those of Opus alone.
 2. The other model judged whether each test was fair, without seeing the patch. 165 tests counted, 149 of them from Astra. The maintainers' fix passes 53.
 3. Every counted test ran on all 273 solving patches. A failure counts if it repeats and neither model, shown the failure, calls the test unfair.
 

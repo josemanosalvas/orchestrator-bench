@@ -29,8 +29,9 @@ say = lambda **event: print(json.dumps(event))
 if os.path.basename(sys.argv[0]) == 'claude':
     assert sys.argv[sys.argv.index('--tools') + 1] == '', sys.argv
     say(type='system', subtype='init')
-    if does == 'tool': say(type='assistant', message={'content': [{'type': 'tool_use', 'name': 'Bash'}]})
-    say(type='assistant', message={'content': [{'type': 'text', 'text': reply}]})
+    model = 'claude-other' if does == 'switch' else sys.argv[sys.argv.index('--model') + 1]
+    if does == 'tool': say(type='assistant', message={'model': model, 'content': [{'type': 'tool_use', 'name': 'Bash'}]})
+    say(type='assistant', message={'model': model, 'content': [{'type': 'text', 'text': reply}]})
     usage = {'input_tokens': 2, 'cache_read_input_tokens': 10, 'cache_creation_input_tokens': 30, 'output_tokens': 5}
     say(type='result', is_error=False, result=reply, usage={**usage, 'output_tokens_details': {'thinking_tokens': 4}})
 else:
@@ -41,7 +42,7 @@ else:
     say(type='turn.completed', usage={'input_tokens': 42, 'cached_input_tokens': 10, 'output_tokens': 5, 'reasoning_output_tokens': 4})
 `;
 
-test('a tool call, a malformed reply and a failed run are not accepted, no API key reaches a judge, and one process judges at a time', () => {
+test('a tool call, a malformed reply, a failed run and an answer of another model are not accepted, no API key reaches a judge, and one process judges at a time', () => {
   inTempDir((root) => {
     const good = reply({ A: score(8), B: score(6) });
     const sets = {
@@ -49,6 +50,7 @@ test('a tool call, a malformed reply and a failed run are not accepted, no API k
       s2: `JUDGE tool ${good}`,
       s3: `JUDGE answer ${reply({ A: 7, B: 6 })}`,
       s4: `JUDGE fail ${good}`,
+      s5: `JUDGE switch ${good}`,
     };
     const ids = Object.keys(sets);
     const labels = { A: { arm: 'base-pi' }, B: { arm: 'ext-pi' } };
@@ -97,6 +99,10 @@ test('a tool call, a malformed reply and a failed run are not accepted, no API k
       assert.match(last.s4.attempts[2].note, /^run failed/, j);
       assert.match(last.s4.attempts[2].err, /no allowance left/, j);
     }
+    const switched = state['s5-opus56'];
+    assert.equal(switched.done, undefined);
+    assert.match(switched.attempts[2].err, /answered by claude-other/);
+    assert.deepEqual(state['s1-opus56'].attempts[2].models, ['claude-opus-5-6']);
   });
 });
 
