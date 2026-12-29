@@ -40,8 +40,11 @@
       "excludes_one": true
     },
     "answer": {
-      "verdict": "Unclear.",
-      "text": "Against the better model alone, the change in solve rate was uncertain and pairs cost 14% less.",
+      "verdict": "No pair recommended.",
+      "text": "A pair solves about what its better model solves alone. It costs less when the executor is much cheaper, and with the cheap executors we checked its code is noisier.",
+      "short": "They solve no more tasks, and cheap executors write noisier code.",
+      "report": "docs/reports/2026-12-29-closing-result/README.md",
+      "average": "Against the better model alone, the change in solve rate was uncertain and pairs cost 14% less.",
       "basis": "20 model pairs, 21 comparisons, 44–51 tasks per comparison"
     }
   },

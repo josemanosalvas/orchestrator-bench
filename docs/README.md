@@ -20,6 +20,7 @@
 
 ## Studies
 
+- [Closing result: a pair against one model alone](reports/2026-12-29-closing-result/README.md) (30 blind votes by a person, 600 judgements on noise)
 - [Are the SWE-rebench tests fair?](reports/2026-12-29-hidden-tests/README.md) (two models' opinion on 122 tasks)
 - [Judging 25 more comparisons](reports/2026-12-29-judging-25-comparisons/README.md) (2,728 judgements)
 - [Antigravity's orchestrator against Gemini 4 Neon alone on 44 SWE-rebench tasks](reports/2026-12-28-antigravity-44-tasks/README.md)
