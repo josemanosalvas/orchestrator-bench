@@ -20,6 +20,7 @@
 
 ## Studies
 
+- [Are the SWE-rebench tests fair?](reports/2026-12-29-hidden-tests/README.md) (two models' opinion on 122 tasks)
 - [Judging 25 more comparisons](reports/2026-12-29-judging-25-comparisons/README.md) (2,728 judgements)
 - [Antigravity's orchestrator against Gemini 4 Neon alone on 44 SWE-rebench tasks](reports/2026-12-28-antigravity-44-tasks/README.md)
 - [Confirmation: Opus 5.6 planning for Haiku 5.5 on 141 new SWE-rebench tasks](reports/2026-12-27-opus-haiku-confirmation/README.md) (846 runs)

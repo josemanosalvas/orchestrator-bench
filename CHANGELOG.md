@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Two models judged the hidden tests of 122 SWE-rebench tasks. On 79, both said that [a correct fix could fail them](docs/reports/2026-12-29-hidden-tests/README.md). No person has checked this. No rank or record changes.
 - The 2,821 runs on [157 SWE-rebench tasks](docs/reports/2026-12-24-fable-opus-sonnet-157-tasks/README.md) by leothiemard are on the results page and the leaderboard as a suite of their own, without ranks, and in the records (publisher 1.27.0). They include the only runs of Fable 5.2 planning for Haiku 5.5. No other number changes.
 - [Judging 25 more comparisons](docs/reports/2026-12-29-judging-25-comparisons/README.md): both blind judges clearly prefer the pair in 7, the single model in 7, and 11 are unclear. Opus 5.6 rates the patches of Opus 5.6 alone higher than Astra 6.3 does. The 2,728 judgements are in the records (publisher 1.26.0). No rank or headline changes.
 - [Closer testing](docs/reports/2026-12-27-opus-haiku-confirmation/README.md#do-the-patches-hold-up) of the 141-task patches of Opus 5.6 planning for Haiku 5.5 and of Opus 5.6 alone: 116 of 282 runs against 126 gave a patch that is good enough, −3.5 points (−8.2 to +0.7). That misses the posted limit of −5. No rank or record changes.
