@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- [Closing result](docs/reports/2026-12-29-closing-result/README.md): a pair solves about what its better model solves alone, costs less with a much cheaper executor, and then writes noisier code. We recommend no pair. Issues #115, #116 and #117 are closed without further runs. New in the report: 30 blind votes by a person and 600 judgements on noise. No rank, record or generated number changes.
 - Two models judged the hidden tests of 122 SWE-rebench tasks. On 79, both said that [a correct fix could fail them](docs/reports/2026-12-29-hidden-tests/README.md). No person has checked this. No rank or record changes.
 - The 2,821 runs on [157 SWE-rebench tasks](docs/reports/2026-12-24-fable-opus-sonnet-157-tasks/README.md) by leothiemard are on the results page and the leaderboard as a suite of their own, without ranks, and in the records (publisher 1.27.0). They include the only runs of Fable 5.2 planning for Haiku 5.5. No other number changes.
 - [Judging 25 more comparisons](docs/reports/2026-12-29-judging-25-comparisons/README.md): both blind judges clearly prefer the pair in 7, the single model in 7, and 11 are unclear. Opus 5.6 rates the patches of Opus 5.6 alone higher than Astra 6.3 does. The 2,728 judgements are in the records (publisher 1.26.0). No rank or headline changes.

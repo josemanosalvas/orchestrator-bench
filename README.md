@@ -1,6 +1,8 @@
 # <img src="docs/assets/icon.svg" width="32" align="absmiddle" alt=""> Orchestrator-Bench
 
-Does a coding agent solve more tasks when one model plans the change and another implements it? We compare a planner → executor pair with each of its models working by itself in the same program, on task resolution, patch quality and cost per run. The rankings and the averages cover [Pi](https://pi.dev) only.
+Is a coding agent better when one model plans the change and another implements it? We compare a planner → executor pair with each of its models working by itself in the same program, on task resolution, patch quality and cost per run. The rankings and the averages cover [Pi](https://pi.dev) only.
+
+**Closing result, December 29, 2026: a pair solves about what its better model solves alone. It costs less when the executor is much cheaper, and with the cheap executors we checked its code is noisier.** We recommend no pair, and no more pair runs are planned. [Report](docs/reports/2026-12-29-closing-result/README.md).
 
 In the tables, `pi` is Pi with one model. `pi-plan-execute` is Pi with [pi-orchestrator-mode](https://github.com/josemanosalvas/pi-orchestrator-mode), the planner → executor extension this benchmark tests. `high` and `medium` are thinking levels. HARD-51 is a set of [51 SWE-bench Pro V2 tasks](tasks/sets/hard-51.json).
 
