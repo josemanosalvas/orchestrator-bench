@@ -46,7 +46,7 @@ The same day, the same two judges ranked Fable 5.2 medium → Sonnet 5.6 medium 
 |---|---|---|---|---|---|
 | Fable 5.2 → Sonnet 5.6 | Fable 5.2 | 18 | 61% [39, 81] | 58% [36, 81] | — |
 
-The pair ran once per task. These are the 18 tasks on which we hold a passing patch of both sides; a contributor's runs of Fable 5.2 alone would add ten. All 72 judgements are valid and are in [`swe-rebench-fable-sonnet56`](../../../records/judging/swe-rebench-fable-sonnet56.jsonl).
+The pair ran once per task. These are the 18 tasks on which we hold a passing patch of both sides; a contributor's runs of Fable 5.2 alone would add ten. The leaderboard takes this pair's solve rate and cost against that contributor's batch, and its judge preference from our own batch of the same configuration. All 72 judgements are valid and are in [`swe-rebench-fable-sonnet56`](../../../records/judging/swe-rebench-fable-sonnet56.jsonl).
 
 ## Do judges favour their own model?
 

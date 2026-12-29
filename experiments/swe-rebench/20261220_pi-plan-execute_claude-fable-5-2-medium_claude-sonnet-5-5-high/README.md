@@ -31,9 +31,10 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 65.9% | 64.5% | +1.4 pts [-3.6, 7.3] |
 | Mean cost per task | $0.638 | $0.522 | +$0.116 [0.054, 0.182] |
 
-No shared judged sets.
+Judges prefer the pair in 59.4% [39.6, 78.1] of judgements (16 sets, swe-rebench-settings).
 
 - shell allowlist: on for the pair's planner, never for a single model
+- judged (swe-rebench-settings): in 16 of 16 sets the baseline's patch is from another batch of its configuration
 - baseline: only the 218 runs of base-pi-fable-medium-r2, of the entry's 250, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-prompt-study-fable)
 
 ### Against claude-sonnet-5-5 high

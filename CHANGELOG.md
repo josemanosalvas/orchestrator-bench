@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Two blind judges show [no clear preference](docs/reports/2026-12-29-judging-25-comparisons/README.md#one-more-comparison) between the patches of Fable 5.2 planning for Sonnet 5.6 and those of Fable 5.2 alone, on 18 SWE-rebench tasks. The 72 judgements are in the records (publisher 1.28.0). No rank or headline changes.
+- A comparison now counts the judges' rankings of [any batch of its baseline's configuration](analysis/README.md#pair-versus-single), not only of the batch its solve rate and cost come from. Three comparisons gain a judge preference, none of them clear, each with a note.
 - Two models judged the hidden tests of 122 SWE-rebench tasks. On 79, both said that [a correct fix could fail them](docs/reports/2026-12-29-hidden-tests/README.md). No person has checked this. No rank or record changes.
 - The 2,821 runs on [157 SWE-rebench tasks](docs/reports/2026-12-24-fable-opus-sonnet-157-tasks/README.md) by leothiemard are on the results page and the leaderboard as a suite of their own, without ranks, and in the records (publisher 1.27.0). They include the only runs of Fable 5.2 planning for Haiku 5.5. No other number changes.
 - [Judging 25 more comparisons](docs/reports/2026-12-29-judging-25-comparisons/README.md): both blind judges clearly prefer the pair in 7, the single model in 7, and 11 are unclear. Opus 5.6 rates the patches of Opus 5.6 alone higher than Astra 6.3 does. The 2,728 judgements are in the records (publisher 1.26.0). No rank or headline changes.

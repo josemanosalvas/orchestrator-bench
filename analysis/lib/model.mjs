@@ -639,9 +639,13 @@ function compare(suite, entries, owner, pair, role, judging) {
   // Judged: per unit, the sets where both are candidates; the unit with most such sets is shown first. A task judged
   // in several sets counts once, by the mean over its sets. The tables show
   // the preference, how often judges rank the pair's patch above the baseline's; the score difference is published in JSON.
+  // The baseline's patch may come from any batch of its configuration: judges see one patch of the single model, and the
+  // batch a plan names for the solve rate and the cost is not always the one whose patches we hold. The pair's patch is
+  // always from the batch compared.
   const sa = scoresFor(judging, pair.judgedIds);
-  const sb = scoresFor(judging, b.judgedIds);
-  const prefs = preferencesFor(judging, pair.judgedIds, b.judgedIds);
+  const sb = scoresFor(judging, baselineOwner.judgedIds);
+  const prefs = preferencesFor(judging, pair.judgedIds, baselineOwner.judgedIds);
+  const compared = preferencesFor(judging, pair.judgedIds, b.judgedIds);
   const units = [];
   for (const [unit, shares] of prefs) {
     const sets = [...shares.keys()].sort();
@@ -672,6 +676,13 @@ function compare(suite, entries, owner, pair, role, judging) {
   const primary = primaryUnit(new Map(units.map((u) => [u.unit, u.sets])));
   units.sort((x, y) => (x.unit === primary ? -1 : y.unit === primary ? 1 : 0));
   const notes = conditionNotes(pair, b, units);
+  for (const u of units) {
+    const within = compared.get(u.unit)?.size ?? 0;
+    if (within < u.sets)
+      notes.push(
+        `judged (${u.unit}): in ${u.sets - within} of ${u.sets} sets the baseline's patch is from another batch of its configuration`,
+      );
+  }
   if (want.model !== own.model)
     notes.push(
       `baseline chosen by us: ${want.model} at ${want.thinking} stands for ${own.model}, which has no runs by itself`,

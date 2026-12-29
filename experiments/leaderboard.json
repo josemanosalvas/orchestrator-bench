@@ -6259,9 +6259,29 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-settings",
+              "sets": 16,
+              "tasks": 16,
+              "preference": {
+                "pair": 0.5938,
+                "ci95": [
+                  0.3958,
+                  0.7813
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged (swe-rebench-settings): in 16 of 16 sets the baseline's patch is from another batch of its configuration",
             "baseline: only the 218 runs of base-pi-fable-medium-r2, of the entry's 250, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-prompt-study-fable)"
           ],
           "better_model": null
@@ -6824,9 +6844,29 @@
             "excludes_zero": false,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-fable-sonnet56",
+              "sets": 18,
+              "tasks": 18,
+              "preference": {
+                "pair": 0.5972,
+                "ci95": [
+                  0.3889,
+                  0.8056
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged (swe-rebench-fable-sonnet56): in 18 of 18 sets the baseline's patch is from another batch of its configuration",
             "baseline: only the 218 runs of base-pi-fable-medium-r2, of the entry's 250, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-mix-screens)"
           ],
           "better_model": true
@@ -18189,9 +18229,29 @@
             "excludes_zero": false,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-fable-sonnet56",
+              "sets": 3,
+              "tasks": 3,
+              "preference": {
+                "pair": 1,
+                "ci95": [
+                  0.4385,
+                  1
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged (swe-rebench-fable-sonnet56): in 3 of 3 sets the baseline's patch is from another batch of its configuration",
             "baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 133, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-mix-screens)"
           ],
           "better_model": true
