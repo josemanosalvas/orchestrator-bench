@@ -18,12 +18,14 @@ const score = (overall) => ({
 });
 const reply = (scores) => JSON.stringify({ scores, ranking: ['A', 'B'] });
 
-// One stand-in for claude and codex. The set's text says what the judge does and replies, and the reply is discarded
+// One stand-in for claude, codex and agy. The set's text says what the judge does and replies, and the reply is discarded
 // (exit code 3) if the program was given an API key or started in a directory with files.
 const PROGRAM = `#!/usr/bin/env python3
 import json, os, re, sys
-does, reply = re.search(r'JUDGE (\\w+) (.*)', sys.stdin.read()).groups()
-if os.listdir('.') or 'ANTHROPIC_API_KEY' in os.environ or 'OPENAI_API_KEY' in os.environ: sys.exit(3)
+text = sys.stdin.read()
+if os.path.basename(sys.argv[0]) == 'agy': text = json.loads(text)['message']['content']
+does, reply = re.search(r'JUDGE (\\w+) (.*)', text).groups()
+if os.listdir('.') or any(k in os.environ for k in ('ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY')): sys.exit(3)
 if does == 'fail': sys.exit('no allowance left')
 say = lambda **event: print(json.dumps(event))
 if os.path.basename(sys.argv[0]) == 'claude':
@@ -34,6 +36,13 @@ if os.path.basename(sys.argv[0]) == 'claude':
     say(type='assistant', message={'model': model, 'content': [{'type': 'text', 'text': reply}]})
     usage = {'input_tokens': 2, 'cache_read_input_tokens': 10, 'cache_creation_input_tokens': 30, 'output_tokens': 5}
     say(type='result', is_error=False, result=reply, usage={**usage, 'output_tokens_details': {'thinking_tokens': 4}})
+elif os.path.basename(sys.argv[0]) == 'agy':
+    assert 'command(*)' in json.loads(sys.argv[sys.argv.index('--settings') + 1])['permissions']['deny'], sys.argv
+    model = 'gemini-other-high' if does == 'switch' else sys.argv[sys.argv.index('--model') + 1]
+    say(event='init', init={'model': model})
+    if does == 'tool': say(event='step_update', step_update={'step_type': 'tool', 'tool_name': 'view_file'})
+    usage = {'input_tokens': 42, 'cache_read_tokens': 10, 'output_tokens': 5, 'thinking_tokens': 4}
+    say(event='result', result={'status': 'SUCCESS', 'response': reply, 'usage': usage})
 else:
     assert '--ephemeral' in sys.argv and 'read-only' in sys.argv, sys.argv
     say(type='item.completed', item={'type': 'reasoning', 'text': 'hm'})
@@ -103,6 +112,37 @@ test('a tool call, a malformed reply, a failed run and an answer of another mode
     assert.equal(switched.done, undefined);
     assert.match(switched.attempts[2].err, /answered by claude-other/);
     assert.deepEqual(state['s1-opus56'].attempts[2].models, ['claude-opus-5-6']);
+  });
+});
+
+test('the Gemini judge runs through Antigravity, and a tool call or an answer of another model is not accepted', () => {
+  inTempDir((root) => {
+    const good = reply({ A: score(8), B: score(6) });
+    const sets = { s1: `JUDGE answer ${good}`, s2: `JUDGE tool ${good}`, s3: `JUDGE switch ${good}` };
+    const ids = Object.keys(sets);
+    const labels = { A: { arm: 'base-pi' }, B: { arm: 'ext-pi' } };
+    const attempts = [{ note: 'no JSON' }, { note: 'no JSON' }];
+    put(root, {
+      'bin/agy': PROGRAM,
+      'key/sets-key.json': JSON.stringify({
+        sets: Object.fromEntries(ids.map((s) => [s, { orders: { 1: { labels } } }])),
+      }),
+      'key/full.json': JSON.stringify(
+        Object.fromEntries(ids.map((s) => [s, { set: s, order: '1', judge: 'neon', attempts }])),
+      ),
+      ...Object.fromEntries(ids.map((s) => [`sets/${s}-order1.txt`, `${sets[s]}\n`])),
+    });
+    spawnSync('chmod', ['+x', join(root, 'bin', 'agy')]);
+    const env = { ANTIGRAVITY_BIN: join(root, 'bin', 'agy'), GEMINI_API_KEY: 'x' };
+    const r = python(root, [join(JUDGING, 'run_full.py'), 'reb'], env);
+    assert.equal(r.status, 0, r.stderr);
+    const state = JSON.parse(readFileSync(join(root, 'key', 'full.json'), 'utf8'));
+    assert.equal(state.s1.done, true, r.stdout);
+    const { models, usage } = state.s1.attempts[2];
+    assert.deepEqual(models, ['gemini-4-neon']);
+    assert.deepEqual([usage.inputTokens, usage.cachedInputTokens, usage.reasoningTokens], [42, 10, 4]);
+    assert.equal(state.s2.attempts[2].note, 'tool call: discarded');
+    assert.match(state.s3.attempts[2].err, /answered by gemini-other/);
   });
 });
 

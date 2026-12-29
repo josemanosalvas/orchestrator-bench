@@ -806,6 +806,11 @@
         "unit": "swe-rebench-opus56-haiku55",
         "file": "records/judging/swe-rebench-opus56-haiku55.jsonl",
         "sets": 8
+      },
+      {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 26
       }
     ]
   },

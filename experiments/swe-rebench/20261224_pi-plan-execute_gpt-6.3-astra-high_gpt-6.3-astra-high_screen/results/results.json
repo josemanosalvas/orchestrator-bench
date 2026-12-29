@@ -628,7 +628,14 @@
       "median": 174.9,
       "mean": 231.7
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 23
+      }
+    ]
   },
   "flags": [
     {
@@ -637,7 +644,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     }
   ],
   "paired_comparisons": [
@@ -687,7 +694,26 @@
         "excludes_zero": true,
         "tasks": 44
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 23,
+          "tasks": 23,
+          "preference": {
+            "pair": 0.2935,
+            "ci95": [
+              0.1413,
+              0.4565
+            ],
+            "excludes_half": true
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)"

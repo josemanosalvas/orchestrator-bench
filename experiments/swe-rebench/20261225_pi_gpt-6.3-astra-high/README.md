@@ -9,7 +9,7 @@ Pi, plan-execute extension loaded with its loop off · [`astra63-solo`](../../..
 - Task average: 60.7% [46.4, 75.0].
 - Mean cost per run: $1.117.
 - Time per run: median 292.8 s, mean 407.7 s.
-- Ranked by judges: 9 sets (swe-rebench-settings).
+- Ranked by judges: 193 sets (swe-rebench-pairs), 9 sets (swe-rebench-settings).
 - Leaderboard: ranked 13 of 32 by task-average resolution rate.
 - Void runs left out: 1.
 - Infrastructure failures not retried under the same ID: 8.

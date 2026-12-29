@@ -724,7 +724,14 @@
       "median": 537,
       "mean": 686.3
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 47
+      }
+    ]
   },
   "flags": [
     {
@@ -737,7 +744,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     }
   ],
   "paired_comparisons": [
@@ -787,7 +794,26 @@
         "excludes_zero": false,
         "tasks": 44
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 27,
+          "tasks": 27,
+          "preference": {
+            "pair": 0.1852,
+            "ci95": [
+              0.0833,
+              0.3056
+            ],
+            "excludes_half": true
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "baseline: only the 220 runs of base-pi-opus56-high, of the entry's 448, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-luna6-screen)"
@@ -835,7 +861,26 @@
         "excludes_zero": true,
         "tasks": 44
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 20,
+          "tasks": 20,
+          "preference": {
+            "pair": 0.875,
+            "ci95": [
+              0.7875,
+              0.95
+            ],
+            "excludes_half": true
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "baseline from sc63-luna, specified by the pair's plan (swe-rebench-opus56-luna6-screen)"

@@ -10,11 +10,12 @@ Pi + plan-execute extension (loop on) · [`sc63-astra-astra`](../../../harness/s
 - Resolved: 6 of 14 runs, 42.9% [21.4, 67.4] (95% interval).
 - Mean cost per run: $0.744.
 - Time per run: median 190.1 s, mean 241.9 s.
+- Ranked by judges: 5 sets (swe-rebench-pairs).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations
 
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 - On a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count.
 
 ## Single-model comparisons
@@ -29,7 +30,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 42.9% | 45.7% | −2.9 pts [-22.9, 18.6] |
 | Mean cost per task | $0.744 | $1.392 | −$0.648 [-1.030, -0.321] |
 
-No shared judged sets.
+Judges prefer the pair in 5.0% [0.0, 15.0] of judgements (5 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - baseline from the confirmation (swe-rebench-astra63-sol62)

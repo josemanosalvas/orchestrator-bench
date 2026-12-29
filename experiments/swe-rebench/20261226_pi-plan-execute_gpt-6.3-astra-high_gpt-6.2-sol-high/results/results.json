@@ -1696,6 +1696,11 @@
     "judged": null,
     "ranked": [
       {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 27
+      },
+      {
         "unit": "swe-rebench-settings",
         "file": "records/judging/swe-rebench-settings.jsonl",
         "sets": 9
@@ -1822,7 +1827,26 @@
         "excludes_zero": true,
         "tasks": 44
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 27,
+          "tasks": 27,
+          "preference": {
+            "pair": 0.2037,
+            "ci95": [
+              0.1204,
+              0.2963
+            ],
+            "excludes_half": true
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "pair: only the 219 runs of ext-pi-astra63-high-sol62-high, of the entry's 299"

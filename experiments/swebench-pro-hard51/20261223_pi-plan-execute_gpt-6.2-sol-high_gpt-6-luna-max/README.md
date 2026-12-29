@@ -10,12 +10,13 @@ Pi + plan-execute extension (loop on) · [`ext-pi-sol-luna-max`](../../../harnes
 - Resolved: 44 of 51 runs, 86.3% [74.3, 93.2] (95% interval).
 - Mean cost per run: $0.229.
 - Time per run: median 776 s, mean 879.6 s.
+- Ranked by judges: 82 sets (swebench-pro-hard51-pairs).
 - Leaderboard: ranked 5 of 9 by task-average resolution rate.
 
 ## Limitations
 
 - 6 of 51 counted runs ran from a harness checkout with uncommitted changes.
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 
 ## Single-model comparisons
 
@@ -29,7 +30,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 86.3% | 90.2% | −3.9 pts [-11.8, 3.9] |
 | Mean cost per task | $0.229 | $0.338 | −$0.109 [-0.136, -0.081] |
 
-No shared judged sets.
+Judges prefer the pair in 29.1% [19.2, 39.5] of judgements (43 sets, swebench-pro-hard51-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 
@@ -41,7 +42,7 @@ No shared judged sets.
 | Resolved | 86.3% | 82.4% | +3.9 pts [-7.8, 15.7] |
 | Mean cost per task | $0.229 | $0.037 | +$0.192 [0.164, 0.224] |
 
-No shared judged sets.
+Judges prefer the pair in 93.6% [88.5, 98.7] of judgements (39 sets, swebench-pro-hard51-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - harness checkout with uncommitted changes: pair 12% of runs, single 14%

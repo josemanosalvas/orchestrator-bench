@@ -92,10 +92,11 @@ selection:
 assets:
   records: records/swe-rebench/results.jsonl
   run_ids: "results/results.json (completed_ids)"
-  judging: []
+  judging:
+    - records/judging/swe-rebench-pairs.jsonl
   trajectories: "none published"
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:
   - "fewer than 5 trials per task: 1 to 2 (median 2)"
   - "tasks have different numbers of counted runs (1 to 2), so the run-level rate weights some tasks more than others; the task-averaged rate is 55.7%"
-  - "no judge scores"
+  - "judges ranked its patches and gave no scores"

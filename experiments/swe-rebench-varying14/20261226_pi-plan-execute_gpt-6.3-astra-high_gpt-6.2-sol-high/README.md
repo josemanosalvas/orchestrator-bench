@@ -10,12 +10,13 @@ Pi + plan-execute extension (loop on) · [`ext-pi-astra63-high-sol62-high`](../.
 - Resolved: 51 of 98 runs, 52.0% [26.5, 76.5] (95% interval).
 - Mean cost per run: $0.472.
 - Time per run: median 209.9 s, mean 314.9 s.
+- Ranked by judges: 8 sets (swe-rebench-pairs).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations
 
 - Pools 2 batches: 70 of ext-pi-astra63-high-sol62-high (machine A); 28 of mix-astra-high-sol-high (machine A).
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 - On a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count.
 
 ## Single-model comparisons
@@ -43,7 +44,7 @@ No shared judged sets.
 | Resolved | 51.4% | 50.0% | +1.4 pts [-7.1, 10.0] |
 | Mean cost per task | $0.479 | $0.332 | +$0.148 [0.055, 0.252] |
 
-No shared judged sets.
+Judges prefer the pair in 21.9% [6.3, 40.6] of judgements (8 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 70 runs of ext-pi-astra63-high-sol62-high, of the entry's 98
