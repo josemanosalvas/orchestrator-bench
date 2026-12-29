@@ -141,6 +141,7 @@ function placeText(e) {
   if (e.compareOnly) return 'unranked, because it did not run in Pi. Compare it only with runs of the same program.';
   if (e.estimate)
     return `not ranked: it ran ${e.coverage.text} tasks (task set ${e.taskSet}). Estimated on all ${g.tasks.size}: ${estimateCell(e.estimate)}, about place ${e.estimate.place} of the ${g.ranked.length} ranked.`;
+  if (g.unranked) return `not ranked: it ran ${e.coverage.text} tasks. ${g.unranked}`;
   return `unranked (task set ${e.taskSet}). Compare only within this task set.`;
 }
 
@@ -438,6 +439,7 @@ export function leaderboardJson(model) {
             ranked: false,
           }
         : {}),
+      ...(s.suite.unranked ? { ranked: false, unranked_because: s.suite.unranked } : {}),
       ...(s.suite.firstRunOnly
         ? { runs_counted: 'first run per configuration and task, plus all planned trials' }
         : {}),
@@ -690,6 +692,7 @@ function leaderboardMd(model) {
         `We selected ${s.suite.posthoc.selection} (\`${s.suite.posthoc.tasksFile}\`). Only subsequent runs count. These results apply to the selected tasks alone.`,
         '',
       );
+    if (s.suite.unranked) L.push(`${s.suite.unranked} They have no ranks and are not in the headline.`, '');
     L.push(setAsideText(s, model), '');
     for (const w of model.waiting.filter((x) => x.posthoc.parent === s.suite.id)) {
       L.push(`No run counts yet on \`${w.id}\`: ${w.posthoc.selection} ([task list](../${w.posthoc.tasksFile})).`, '');
@@ -752,14 +755,16 @@ function leaderboardMd(model) {
             L.push(`- Set ${t.label}: ${t.description}.`);
           if (estimated.length) L.push('');
         }
-      } else if (!g.posthoc) {
+      } else if (!g.posthoc && !g.unranked) {
         L.push(h('Ranked'), '', `No configuration completed all ${g.tasks.size} tasks, so none is ranked.`, '');
       }
       // Rows of another program are in the comparisons below, not beside the Pi rows.
       const partial = g.partial.filter((e) => !e.compareOnly && !e.estimate);
-      if (partial.length && g.posthoc) {
+      if (partial.length && (g.posthoc || g.unranked)) {
         L.push(
-          h(`Post-hoc subset, not ranked (${partial.length} configuration${partial.length === 1 ? '' : 's'})`),
+          h(
+            `${g.posthoc ? 'Post-hoc subset, not' : 'Not'} ranked (${partial.length} configuration${partial.length === 1 ? '' : 's'})`,
+          ),
           '',
         );
       } else if (partial.length) {
@@ -930,21 +935,27 @@ function readmeSummary(model) {
   return { words, table };
 }
 
-/** The counts over the comparisons the README leaves out (partial coverage, post-hoc subsets, no baseline), written above the table of docs/leaderboard.md. */
+/** The counts over the comparisons the README leaves out (partial coverage, post-hoc subsets, suites without ranks, no baseline), written above the table of docs/leaderboard.md. */
 function outsideSummary(model) {
   const all = model.suites.flatMap((s) => s.comparisons.map((c) => ({ s, c })));
-  const partial = all.filter((x) => !x.s.suite.posthoc && (!x.c.pair_ranked || (x.c.baseline && !isHeadline(x.c))));
+  const partial = all.filter(
+    (x) => !x.s.suite.posthoc && !x.s.suite.unranked && (!x.c.pair_ranked || (x.c.baseline && !isHeadline(x.c))),
+  );
   const partialMatched = partial.filter((x) => x.c.baseline);
   const partialEx = partialMatched.filter((x) => x.c.resolved_rate.excludes_zero);
   const posthoc = all.filter((x) => x.s.suite.posthoc);
   const posthocMatched = posthoc.filter((x) => x.c.baseline);
   const posthocEx = posthocMatched.filter((x) => x.c.resolved_rate.excludes_zero);
+  const unranked = all.filter((x) => x.s.suite.unranked);
+  const unrankedMatched = unranked.filter((x) => x.c.baseline);
+  const unrankedEx = unrankedMatched.filter((x) => x.c.resolved_rate.excludes_zero);
   const noBaseline = all.filter((x) => !x.c.baseline).length;
   return [
     '| Coverage | Comparisons | Matching baselines | Resolution intervals excluding zero |',
     '|---|---:|---:|---:|',
     `| Partial | ${partial.length} | ${partialMatched.length} | ${partialEx.length} |`,
     `| Post-hoc subsets | ${posthoc.length} | ${posthocMatched.length} | ${posthocEx.length} |`,
+    `| Suites without ranks | ${unranked.length} | ${unrankedMatched.length} | ${unrankedEx.length} |`,
     '',
     `Across all rows, ${plural(noBaseline, 'comparison')} ${noBaseline === 1 ? 'has' : 'have'} no matching baseline.`,
   ].join('\n');

@@ -8,6 +8,7 @@
 | Pilot | [Three tasks](../../tasks/sets/pilot-1.json) from the same checkout, one each from navidrome, ansible and NodeBB. | `sbp.mjs`, unranked |
 | SWE-rebench | [44 IDs](../../tasks/sets/swe-rebench.json) from a [Harbor export](#swe-rebench-tasks). The records omit the version. | `sbp.mjs` |
 | SWE-rebench, new tasks | [141 other IDs](../../tasks/sets/swe-rebench-new.json) from the same export, for [issue #119](https://github.com/josemanosalvas/orchestrator-bench/issues/119) | `sbp.mjs` |
+| SWE-rebench, 157 tasks | [The 44 and 113 more IDs](../../tasks/sets/swe-rebench-157.json) from the same export, for [issue #49](https://github.com/josemanosalvas/orchestrator-bench/issues/49) | `sbp.mjs`, unranked |
 | [Long](../../tasks/long/) | Six original tasks in SWE-bench Pro images | `sbp.mjs` with `PLAN_EXECUTE_SBP_ROOT` pointing to `tasks/long` |
 | [Session](../../tasks/session/) | Six two-message requests and three eight-message sessions | `sbp-session.mjs` or `sbp-session-t3.mjs` |
 | ProgramBench | tty-clock, dupl and code-minimap at `895f659`, with mini-swe-agent's prompt at `04d809c` | [`pb.mjs`](../../harness/programbench/README.md) |

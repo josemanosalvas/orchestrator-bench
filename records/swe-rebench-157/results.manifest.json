@@ -1,0 +1,67 @@
+{
+  "schema": "orchestrator-bench/publish-manifest@1",
+  "output": "records/swe-rebench-157/results.jsonl",
+  "output_sha256": "41bd246fceb7e0bf2a440abbf2f83f026dfc9f1f760892caaf0846f5d8eaa0a5",
+  "output_bytes": 15961083,
+  "sources": [
+    {
+      "machine": "C",
+      "path": "workspaces/tasks-157/reb-results.jsonl",
+      "sha256": "af62bdecd04dc3e12cfd290ad87cc74b985a24bc59e480f00840055f4fe3a1c9",
+      "bytes": 15330286,
+      "rows": 2821
+    }
+  ],
+  "rows_in": 2821,
+  "rows_out": 2821,
+  "script": {
+    "path": "harness/scripts/publish-records.mjs",
+    "version": "1.26.0"
+  },
+  "transformations": [
+    {
+      "name": "drop-runner-thread",
+      "rule": "Delete runner.thread: a 12-hex-character sha256 prefix of the T3 thread id (T3-harness runs only). Anyone holding a thread id could confirm which cell it ran; nothing uses it.",
+      "rows": 0
+    },
+    {
+      "name": "drop-prompt-cwd-hash",
+      "rule": "Delete runner.prompt.sections.cwd (and any cwd in runner.prompt.updates[].sections): a 12-hex-character hash of the system-prompt section that states the absolute run directory under the home directory. The run directory name is derived from the public run id, so a guessed user name could be confirmed against it. The other section hashes are kept.",
+      "rows": 2821
+    },
+    {
+      "name": "relabel-swe-rebench",
+      "rule": "In rows of a reb-results.jsonl whose task is in tasks/sets/swe-rebench.json and whose benchmark is {name: \"swebench-pro-v2\", commit: null}, set benchmark.name to \"swe-rebench\" (the runner wrote the SWE-bench Pro label for these SWE-rebench tasks). benchmark.commit stays null: the task source (a Harbor download of swe-rebench-leaderboard) has no version. The original benchmark object is kept in provenance.original.benchmark.",
+      "rows": 0
+    },
+    {
+      "name": "price-from-pi",
+      "rule": "In usage rows whose model the run's price table did not list (cost_usd_est null, cost_basis_missing [\"price\"]) and harness/swebench/prices.json lists now, set cost_usd_est to reported_cost_usd, which Pi summed request by request at the same rates, price_key to the model and cost_basis_missing to []. Then set usage.cost_usd_est to the sum over the rows. The original values were null.",
+      "rows": 0
+    },
+    {
+      "name": "void-quota-runs",
+      "rule": "In rows of agy-varying14/reb-results-quota.jsonl and agy-neon-medium/reb-results-quota.jsonl, set void to \"ended on a provider limit\". Each of these Antigravity runs failed with its quota error and left no patch. The runner reads that ending from Pi sessions only, so it wrote null. The original value is kept in provenance.original.void.",
+      "rows": 0
+    },
+    {
+      "name": "void-pilot-aborted",
+      "rule": "In rows of astra-pilot/reb-results-aborted.jsonl, set void to \"ended on a provider limit\", or for astra63-p12-sonnet-retry4 to \"ended on a provider error\" (a failed credential check). The last reply in each of these Pi sessions is that error. The runner of the time did not look for it and wrote null. A void run is not resolved, so resolved becomes false on the one attempt whose patch passed. The original values are kept in provenance.original.",
+      "rows": 0
+    },
+    {
+      "name": "add-provenance",
+      "rule": "Append provenance: the source machine (A, B or C) and file, the 1-based line, the sha256 of the raw line bytes, the occurrence of the run_id in that file (k of n, in file order: later lines are reruns or regrades of the same run id), the transformations that changed this row, and original values of any field a transformation changed.",
+      "rows": 2821
+    }
+  ],
+  "counts": {
+    "run_ids": 2821,
+    "run_ids_with_several_rows": 0,
+    "by_status": {
+      "resolved": 1649,
+      "unresolved": 1171,
+      "void: read evaluation internals": 1
+    }
+  }
+}

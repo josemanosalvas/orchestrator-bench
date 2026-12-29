@@ -11,6 +11,7 @@ const manifests = {
   'swebench-pro-hard51': 'tasks/sets/hard-51.json',
   'swe-rebench': suiteById('swe-rebench').tasksFile,
   'swe-rebench-new': suiteById('swe-rebench-new').tasksFile,
+  'swe-rebench-157': suiteById('swe-rebench-157').tasksFile,
 };
 export const manifestFor = (id) => setFileAt(manifests[id]);
 
@@ -55,6 +56,7 @@ export function taskGroups(suite, info, rows, entries) {
       title: null,
       tasks,
       members: entries,
+      unranked: suite.unranked,
       basis: manifests[suite.id] ?? 'the tasks that appear in the records',
       flagged: (suite.flaggedTaskSets ?? []).map((f) => ({ ...f, tasks: new Set(setFileAt(f.tasksFile).tasks) })),
     },
@@ -90,7 +92,7 @@ export function estimateIn(g, perTask, label, selectedBy = []) {
  * resolved rate averaged over tasks (ties share a rank); the rest are partial
  * coverage, ordered by task count then name, and labelled by task set. A partial
  * row of a ranked program gets an estimated rate on the whole set and the place
- * it would take (`estimate`), unless the set is a post-hoc subset, which has no ranking.
+ * it would take (`estimate`), unless the set is a post-hoc subset or `unranked`, which have no ranking.
  */
 export function rankGroup(g) {
   // A batch of a pooled entry gets the coverage of its own runs, for the comparisons that use them; only entries are ranked.
@@ -102,7 +104,7 @@ export function rankGroup(g) {
     e.coverage = { tasks_run: done.length, tasks_in_suite: g.tasks.size, text: `${done.length}/${g.tasks.size}` };
     // A row of another program is shown in its comparison only, except where the suite lists every program.
     e.compareOnly = !g.listsEveryProgram && !RANKED_SCAFFOLDS.includes(e.configuration.scaffold);
-    e.ranked = !g.posthoc && !e.compareOnly && done.length === g.tasks.size;
+    e.ranked = !g.posthoc && !g.unranked && !e.compareOnly && done.length === g.tasks.size;
     e.rank = null;
     e.taskSet = null;
   }

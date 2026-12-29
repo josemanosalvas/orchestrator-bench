@@ -2,7 +2,7 @@
 
 Opus 5.6 planning for Haiku 5.5 solved more tasks than Opus 5.6 alone and cost a third less, in one trial per task. The other three pairs solved about as many as their planner alone.
 
-leothiemard made the runs and first reported them in [issue #49](https://github.com/josemanosalvas/orchestrator-bench/issues/49). **They are exploratory:** no plan was posted before they started, and later passes were chosen after earlier results had been read. They stay off the leaderboard and out of the [published records](../../../records/README.md).
+leothiemard made the runs and first reported them in [issue #49](https://github.com/josemanosalvas/orchestrator-bench/issues/49). No plan was posted before they started, and later passes were chosen after earlier results had been read, so they are on the [leaderboard](../../leaderboard.md#swe-rebench-157-tasks) without ranks.
 
 | Configuration | Trials | Resolved | USD per run |
 |---|---:|---:|---:|
@@ -43,7 +43,7 @@ Issue #49 has the remaining details.
 
 ## Data
 
-[results.jsonl](results.jsonl) holds the 2,821 [records](../../../records/README.md#schemas-and-fields), and [arms.json](arms.json) the eight configurations. The records are those of the issue without `runner.prompt.sections.cwd`, which the published records leave out too. To repeat a row:
+[results.jsonl](results.jsonl) holds the 2,821 [records](../../../records/README.md#schemas-and-fields), and [arms.json](arms.json) the eight configurations. The same rows with their provenance are in [`records/swe-rebench-157/`](../../../records/swe-rebench-157/results.jsonl). To repeat a row:
 
 ```sh
 npm run compare -- --a arm=ext-pi-opus56-high-haiku55-medium-b2 --b arm=base-pi-opus56-high-b1 docs/reports/2026-12-24-fable-opus-sonnet-157-tasks/results.jsonl

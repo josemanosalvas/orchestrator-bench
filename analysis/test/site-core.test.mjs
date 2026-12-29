@@ -90,7 +90,7 @@ test('one tab holds SWE-rebench, with a menu of its task sets, and the page neve
   }
   assert.deepEqual(plain(OB.taskSets(data, suite('long'))), []);
   for (const s of data.suites) {
-    assert.equal(Boolean(s.set_note), OB.isPosthoc(s), `${s.id} says why its tasks were picked`);
+    assert.equal(Boolean(s.set_note), s.ranked === false, `${s.id} says why it has no ranks`);
     const shown = [
       s.set_note ?? '',
       s.title,
@@ -464,6 +464,18 @@ test('one switch selects complete runs at listed levels or every configuration a
     const js = read(`analysis/site/parts/${part}.js`);
     assert.ok(js.includes('OB.view(') && /\[[^\]]*'all'[^\]]*\]\.some\(\(k\) => changed\.has\(k\)\)/.test(js), part);
   }
+});
+
+test('the 157 tasks have no ranks, and every configuration that ran them stands in one list', () => {
+  const s = OB.suite(data, 'swe-rebench-157');
+  assert.ok(OB.isUnranked(s) && s.entries.every((e) => !e.ranked && e.rank === null && !e.estimate));
+  assert.equal(s.comparisons.filter((c) => c.pair_ranked || c.baseline_ranked).length, 0, 'none is in the headline');
+  assert.equal(OB.defaultView(s), s);
+  assert.equal(OB.scatterPanels(s)[0].points.length, 8);
+  const [g] = OB.leaderboard(s, metric('resolved'));
+  assert.deepEqual([g.rows.length, g.more.length, g.rows[0].entry.coverage], [8, 0, '156/157']);
+  assert.ok(g.rows.every((r) => r.rank === null && r.place === null));
+  assert.ok(OB.quadrantPanels(s)[0].points.every((p) => p.primary));
 });
 
 test('each task set remains visible when only nonstandard or partial configurations ran', () => {

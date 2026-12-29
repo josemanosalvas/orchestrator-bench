@@ -678,7 +678,8 @@
         .map((mine) => mine.sort((a, b) => a.place - b.place)[0].key),
     );
     const due = (d) => spared(d) || lone.has(d.key);
-    for (const d of dots) d.must = lone.has(d.key);
+    // At full width every row of a plot that is not crowded has its name, if need be at a far place.
+    for (const d of dots) d.must = lone.has(d.key) || (!crowded && width >= 900 && d.primary);
     // A listed row with an estimate stands in the first view too. Where the plot is not crowded it is named after the
     // full-coverage rows.
     const opens = (d) => !d.primary && !crowded && OB.isEstimated(d.entry) && d.entry.listed !== false,

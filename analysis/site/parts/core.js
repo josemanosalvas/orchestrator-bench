@@ -226,6 +226,8 @@
     return state.all ? suite : OB.defaultView(suite);
   };
   OB.isPosthoc = (suite) => Boolean(suite.posthoc_subset_of);
+  /** A whole suite without ranks: its rows stand together, each with its coverage. */
+  OB.isUnranked = (suite) => suite.ranked === false && !OB.isPosthoc(suite);
   OB.entry = (suite, key) => suite.entries.find((e) => OB.key(e) === key) ?? null;
   /** The rows of the lists and of Quality vs cost. A `compare_only` entry ran in a program other than Pi: only Pair vs single model shows it. */
   OB.rows = (suite) => suite.entries.filter((e) => !e.compare_only);
@@ -245,9 +247,11 @@
     const [a, b] = entry.coverage.split('/');
     return a === b;
   };
-  /** Whether a row stands before the hairline: ranked, or, where it cannot be (a post-hoc subset, another program), run on every task. The others are partial. */
+  /** Whether a row stands before the hairline: ranked, in a suite without ranks, or, where it cannot be (a post-hoc subset, another program), run on every task. The others are partial. */
   OB.isPrimary = (suite, entry) =>
-    entry.ranked || ((OB.isPosthoc(suite) || Boolean(entry.compare_only)) && OB.fullCoverage(entry));
+    entry.ranked ||
+    OB.isUnranked(suite) ||
+    ((OB.isPosthoc(suite) || Boolean(entry.compare_only)) && OB.fullCoverage(entry));
 
   /** Whether a row ran part of its task set and has an estimated resolved share on the whole of it. */
   OB.isEstimated = (entry) => Boolean(entry.estimate);

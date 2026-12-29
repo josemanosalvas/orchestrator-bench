@@ -1,6 +1,7 @@
 /* A strip of task cells per configuration, in columns: rank, name, cells, count. */
 .tk-in{position:relative;z-index:0}
-.tk-row{display:grid;grid-template-columns:44px 316px calc(var(--n)*var(--p)) minmax(72px,1fr);column-gap:14px}
+.tk.wide{--rank:50px}
+.tk-row{display:grid;grid-template-columns:var(--rank,44px) 316px calc(var(--n)*var(--p)) minmax(72px,1fr);column-gap:14px}
 .tk-row{--y:2px;min-height:26px;padding-block:var(--y);font-size:13px;position:relative}
 .tk-row::before{content:"";position:absolute;inset:0 -10px;border-radius:3px;z-index:-2}
 .tk-row.is-on::before{background:var(--wash)}
@@ -34,7 +35,7 @@
 .tk-ramp .tk-cell{height:10px}
 
 /* Too narrow for names and cells side by side: the cells take the line below. */
-.tk.stacked .tk-row{grid-template-columns:34px minmax(0,1fr) auto;column-gap:10px;row-gap:6px;padding-block:7px}
+.tk.stacked .tk-row{grid-template-columns:var(--rank,34px) minmax(0,1fr) auto;column-gap:10px;row-gap:6px;padding-block:7px}
 .tk.stacked .tk-cells{grid-column:1/-1;grid-row:2;height:18px}
 .tk.stacked .tk-n{font-size:12px}
 .tk.stacked .tk-rank.cov{font-size:11px}
@@ -49,7 +50,7 @@
 
 /* Paper is narrower than the screen the cells were measured for, so they share the width there is. */
 @media print{
-  .tk.tk .tk-row{grid-template-columns:36px minmax(0,250px) minmax(0,1fr) 58px;column-gap:10px}
+  .tk.tk .tk-row{grid-template-columns:var(--rank,36px) minmax(0,250px) minmax(0,1fr) 58px;column-gap:10px}
   .tk.tk .tk-cells{grid-column:3;grid-row:1;min-width:0}
   .tk.tk .tk-n{text-align:right;font-size:12px}
   .tk .tk-cells .tk-cell{flex:1 1 0;width:auto;max-width:24px}

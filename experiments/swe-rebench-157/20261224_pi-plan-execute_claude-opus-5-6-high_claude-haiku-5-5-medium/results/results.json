@@ -1,0 +1,2089 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench-157",
+  "entry": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium",
+  "configuration": "ext-pi-opus56-high-haiku55-medium-b2",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench-157/results.jsonl",
+    "run_ids_in_records": 157,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 157,
+  "task_set": "swe-rebench-157",
+  "submitted_instances": 157,
+  "completed_instances": 156,
+  "submitted_runs": 157,
+  "completed_runs": 156,
+  "resolved_runs": 101,
+  "unresolved_runs": 55,
+  "void_runs": 1,
+  "superseded_runs": 0,
+  "timeout_runs": 0,
+  "empty_patch_runs": 1,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_AbsaOSS__generate-release-notes-207",
+    "instance_BerriAI__litellm-15753",
+    "instance_BerriAI__litellm-16275",
+    "instance_BerriAI__litellm-16487",
+    "instance_ImperialCollegeLondon__proCAT-503",
+    "instance_ImperialCollegeLondon__virtual_ecosystem-1232",
+    "instance_PyPSA__PyPSA-1498",
+    "instance_SciTools__iris-6754",
+    "instance_UXARRAY__uxarray-1423",
+    "instance_Ultraplot__UltraPlot-357",
+    "instance_aallan__vera-662_interface",
+    "instance_adrn__gala-495",
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_alibaba__opensandbox-426",
+    "instance_astronomy-commons__hats-648",
+    "instance_astronomy-commons__lsdb-1349",
+    "instance_astropy__astropy-18681",
+    "instance_astropy__astropy-18752",
+    "instance_astropy__astropy-19055",
+    "instance_astropy__astropy-19438",
+    "instance_avaiga__taipy-2797",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_basicmachines-co__basic-memory-334",
+    "instance_basicmachines-co__basic-memory-484",
+    "instance_beeware__briefcase-2651",
+    "instance_calliope-project__calliope-854",
+    "instance_celestoai__smolvm-172",
+    "instance_chaoss__augur-3512",
+    "instance_con__nwb2bids-347_interface",
+    "instance_containers__ramalama-2487",
+    "instance_copier-org__copier-2646",
+    "instance_cpp-linter__cpp-linter-hooks-206_interface",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_deepset-ai__haystack-10189",
+    "instance_destine-climate-dt__aqua-2768",
+    "instance_docling-project__docling-2998",
+    "instance_dstackai__gpuhunt-197",
+    "instance_equinor__ert-12275",
+    "instance_equinor__ert-12491",
+    "instance_fsspec__universal_pathlib-529",
+    "instance_genericmappingtools__pygmt-4463",
+    "instance_geopython__pygeoapi-2338",
+    "instance_getmoto__moto-9356",
+    "instance_getmoto__moto-9440",
+    "instance_getmoto__moto-9903",
+    "instance_graphistry__pygraphistry-1107_interface",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_harumiweb__exstruct-113",
+    "instance_hdmf-dev__hdmf-1374",
+    "instance_hiero-ledger__hiero-sdk-python-1914_interface",
+    "instance_hiero-ledger__hiero-sdk-python-2007_interface",
+    "instance_holoviz__param-1117",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_huggingface__transformers-43721_interface",
+    "instance_imperialcollegelondon__pyrealm-593",
+    "instance_itsdnns__docsight-437",
+    "instance_jlowin__fastmcp-3235",
+    "instance_jlowin__fastmcp-3237_interface",
+    "instance_joke2k__django-environ-592",
+    "instance_jsonpickle__jsonpickle-587",
+    "instance_keras-team__keras-22316",
+    "instance_keras-team__keras-22642",
+    "instance_koxudaxi__datamodel-code-generator-3046",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_kubeflow__pipelines-13112",
+    "instance_line__line-bot-sdk-python-981_interface",
+    "instance_marimo-team__marimo-6629",
+    "instance_marimo-team__marimo-6819",
+    "instance_marshmallow-code__marshmallow-2925_interface",
+    "instance_meltano__meltano-9929",
+    "instance_meltano__meltano-9950",
+    "instance_mempalace__mempalace-1004",
+    "instance_mmornati__home-assistant-csnet-home-132",
+    "instance_mwouts__jupytext-1443",
+    "instance_narwhals-dev__narwhals-3480",
+    "instance_ncar__geocat-comp-807",
+    "instance_ncar__geocat-comp-811",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_newton-physics__newton-1653",
+    "instance_nilearn__nilearn-5739",
+    "instance_nilearn__nilearn-5741",
+    "instance_nilearn__nilearn-6031_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_omni-us__jsonargparse-781",
+    "instance_openai__openai-agents-python-1984",
+    "instance_opsmill__infrahub-8423",
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_pallets__click-3239",
+    "instance_pandas-dev__pandas-63945",
+    "instance_pandas-dev__pandas-64104",
+    "instance_pandas-dev__pandas-64797",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pipecat-ai__pipecat-4283",
+    "instance_piskvorky__smart_open-889",
+    "instance_piskvorky__smart_open-892",
+    "instance_psf__black-4952",
+    "instance_py-pdf__pdfly-219",
+    "instance_pycqa__isort-2491",
+    "instance_pyinfra-dev__pyinfra-1630",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
+    "instance_pyjanitor-devs__pyjanitor-1593",
+    "instance_pymc-devs__pytensor-1668",
+    "instance_pypa__build-1027",
+    "instance_pytest-dev__pyfakefs-1286",
+    "instance_python-scim__scim2-models-120",
+    "instance_python-scim__scim2-models-126",
+    "instance_python-scim__scim2-models-139_interface",
+    "instance_python-wheel-build__fromager-1106",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_raullenchai__rapid-mlx-227",
+    "instance_raullenchai__rapid-mlx-289",
+    "instance_raullenchai__rapid-mlx-341_interface",
+    "instance_reata__sqllineage-743",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_run-llama__llama_index-20748_interface",
+    "instance_schemathesis__schemathesis-3270",
+    "instance_schemathesis__schemathesis-3334",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_schemathesis__schemathesis-3933",
+    "instance_scientific-python__docstub-123",
+    "instance_scikit-rf__scikit-rf-1336",
+    "instance_scipp__plopp-513",
+    "instance_scipy__scipy-24454",
+    "instance_sciunto-org__python-bibtexparser-515",
+    "instance_scrapy__scrapy-7351_interface",
+    "instance_sissbruecker__linkding-1291",
+    "instance_skrub-data__skrub-1899",
+    "instance_spack__spack-52244",
+    "instance_sqlfluff__sqlfluff-7617",
+    "instance_sqlfluff__sqlfluff-7622",
+    "instance_stanfordnlp__dspy-9478_interface",
+    "instance_strands-agents__sdk-python-1719",
+    "instance_strands-agents__sdk-python-994",
+    "instance_stravalib__stravalib-709_interface",
+    "instance_sunpy__sunpy-8548_interface",
+    "instance_sympy__sympy-28454",
+    "instance_tobymao__sqlglot-6174",
+    "instance_tobymao__sqlglot-6374",
+    "instance_tobymao__sqlglot-6573",
+    "instance_tobymao__sqlglot-6991",
+    "instance_tobymao__sqlglot-7187",
+    "instance_tobymao__sqlglot-7457",
+    "instance_tobymao__sqlglot-7479",
+    "instance_tox-dev__tox-3666",
+    "instance_tox-dev__tox-3759",
+    "instance_tox-dev__tox-3904",
+    "instance_ucfopen__canvasapi-716",
+    "instance_unit8co__darts-2985",
+    "instance_vprusso__toqito-1484_interface",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21",
+    "instance_yukinarit__pyserde-682",
+    "instance_zauberzeug__nicegui-5858"
+  ],
+  "completed_instance_ids": [
+    "instance_aallan__vera-662_interface",
+    "instance_AbsaOSS__generate-release-notes-207",
+    "instance_adrn__gala-495",
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_alibaba__opensandbox-426",
+    "instance_astronomy-commons__hats-648",
+    "instance_astronomy-commons__lsdb-1349",
+    "instance_astropy__astropy-18681",
+    "instance_astropy__astropy-18752",
+    "instance_astropy__astropy-19055",
+    "instance_astropy__astropy-19438",
+    "instance_avaiga__taipy-2797",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_basicmachines-co__basic-memory-334",
+    "instance_basicmachines-co__basic-memory-484",
+    "instance_beeware__briefcase-2651",
+    "instance_BerriAI__litellm-15753",
+    "instance_BerriAI__litellm-16275",
+    "instance_BerriAI__litellm-16487",
+    "instance_calliope-project__calliope-854",
+    "instance_celestoai__smolvm-172",
+    "instance_chaoss__augur-3512",
+    "instance_con__nwb2bids-347_interface",
+    "instance_containers__ramalama-2487",
+    "instance_copier-org__copier-2646",
+    "instance_cpp-linter__cpp-linter-hooks-206_interface",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_deepset-ai__haystack-10189",
+    "instance_destine-climate-dt__aqua-2768",
+    "instance_docling-project__docling-2998",
+    "instance_dstackai__gpuhunt-197",
+    "instance_equinor__ert-12275",
+    "instance_equinor__ert-12491",
+    "instance_fsspec__universal_pathlib-529",
+    "instance_genericmappingtools__pygmt-4463",
+    "instance_geopython__pygeoapi-2338",
+    "instance_getmoto__moto-9356",
+    "instance_getmoto__moto-9440",
+    "instance_getmoto__moto-9903",
+    "instance_graphistry__pygraphistry-1107_interface",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_harumiweb__exstruct-113",
+    "instance_hdmf-dev__hdmf-1374",
+    "instance_hiero-ledger__hiero-sdk-python-1914_interface",
+    "instance_hiero-ledger__hiero-sdk-python-2007_interface",
+    "instance_holoviz__param-1117",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_huggingface__transformers-43721_interface",
+    "instance_ImperialCollegeLondon__proCAT-503",
+    "instance_imperialcollegelondon__pyrealm-593",
+    "instance_ImperialCollegeLondon__virtual_ecosystem-1232",
+    "instance_itsdnns__docsight-437",
+    "instance_jlowin__fastmcp-3235",
+    "instance_jlowin__fastmcp-3237_interface",
+    "instance_joke2k__django-environ-592",
+    "instance_jsonpickle__jsonpickle-587",
+    "instance_keras-team__keras-22316",
+    "instance_keras-team__keras-22642",
+    "instance_koxudaxi__datamodel-code-generator-3046",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_kubeflow__pipelines-13112",
+    "instance_line__line-bot-sdk-python-981_interface",
+    "instance_marimo-team__marimo-6629",
+    "instance_marimo-team__marimo-6819",
+    "instance_marshmallow-code__marshmallow-2925_interface",
+    "instance_meltano__meltano-9929",
+    "instance_meltano__meltano-9950",
+    "instance_mempalace__mempalace-1004",
+    "instance_mmornati__home-assistant-csnet-home-132",
+    "instance_mwouts__jupytext-1443",
+    "instance_ncar__geocat-comp-807",
+    "instance_ncar__geocat-comp-811",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_newton-physics__newton-1653",
+    "instance_nilearn__nilearn-5739",
+    "instance_nilearn__nilearn-5741",
+    "instance_nilearn__nilearn-6031_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_omni-us__jsonargparse-781",
+    "instance_openai__openai-agents-python-1984",
+    "instance_opsmill__infrahub-8423",
+    "instance_pallets__click-3239",
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_pandas-dev__pandas-63945",
+    "instance_pandas-dev__pandas-64104",
+    "instance_pandas-dev__pandas-64797",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pipecat-ai__pipecat-4283",
+    "instance_piskvorky__smart_open-889",
+    "instance_piskvorky__smart_open-892",
+    "instance_psf__black-4952",
+    "instance_py-pdf__pdfly-219",
+    "instance_pycqa__isort-2491",
+    "instance_pyinfra-dev__pyinfra-1630",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
+    "instance_pyjanitor-devs__pyjanitor-1593",
+    "instance_pymc-devs__pytensor-1668",
+    "instance_pypa__build-1027",
+    "instance_PyPSA__PyPSA-1498",
+    "instance_pytest-dev__pyfakefs-1286",
+    "instance_python-scim__scim2-models-120",
+    "instance_python-scim__scim2-models-126",
+    "instance_python-scim__scim2-models-139_interface",
+    "instance_python-wheel-build__fromager-1106",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_raullenchai__rapid-mlx-227",
+    "instance_raullenchai__rapid-mlx-289",
+    "instance_raullenchai__rapid-mlx-341_interface",
+    "instance_reata__sqllineage-743",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_run-llama__llama_index-20748_interface",
+    "instance_schemathesis__schemathesis-3270",
+    "instance_schemathesis__schemathesis-3334",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_schemathesis__schemathesis-3933",
+    "instance_scientific-python__docstub-123",
+    "instance_scikit-rf__scikit-rf-1336",
+    "instance_scipp__plopp-513",
+    "instance_scipy__scipy-24454",
+    "instance_SciTools__iris-6754",
+    "instance_sciunto-org__python-bibtexparser-515",
+    "instance_scrapy__scrapy-7351_interface",
+    "instance_sissbruecker__linkding-1291",
+    "instance_skrub-data__skrub-1899",
+    "instance_spack__spack-52244",
+    "instance_sqlfluff__sqlfluff-7617",
+    "instance_sqlfluff__sqlfluff-7622",
+    "instance_stanfordnlp__dspy-9478_interface",
+    "instance_strands-agents__sdk-python-1719",
+    "instance_strands-agents__sdk-python-994",
+    "instance_stravalib__stravalib-709_interface",
+    "instance_sunpy__sunpy-8548_interface",
+    "instance_sympy__sympy-28454",
+    "instance_tobymao__sqlglot-6174",
+    "instance_tobymao__sqlglot-6374",
+    "instance_tobymao__sqlglot-6573",
+    "instance_tobymao__sqlglot-6991",
+    "instance_tobymao__sqlglot-7187",
+    "instance_tobymao__sqlglot-7457",
+    "instance_tobymao__sqlglot-7479",
+    "instance_tox-dev__tox-3666",
+    "instance_tox-dev__tox-3759",
+    "instance_tox-dev__tox-3904",
+    "instance_ucfopen__canvasapi-716",
+    "instance_Ultraplot__UltraPlot-357",
+    "instance_unit8co__darts-2985",
+    "instance_UXARRAY__uxarray-1423",
+    "instance_vprusso__toqito-1484_interface",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21",
+    "instance_yukinarit__pyserde-682",
+    "instance_zauberzeug__nicegui-5858"
+  ],
+  "submitted_ids": [
+    "sbp-reb-PyPSA-1498-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-UltraPlot-357-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-aqua-2768-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-astropy-18681-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-astropy-18752-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-astropy-19055-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-astropy-19438-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-augur-3512-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-basic-memory-334-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-basic-memory-484-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-black-4952-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-briefcase-2651-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-build-1027-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-calliope-854-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-canvasapi-716-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-click-3239-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-copier-2646-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-cpp-linter-hooks-206-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-darts-2985-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-datamodel-code-generator-3046-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-datamodel-code-generator-3070-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-datamodel-code-generator-3071-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-django-environ-592-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-docling-2998-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-docsight-437-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-docstub-123-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-dspy-9478-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-ert-12275-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-ert-12491-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-exstruct-113-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fastmcp-3235-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fastmcp-3237-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fromager-1106-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fromager-1124-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fusesoc-776-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-gala-495-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-generate-release-notes-207-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-geocat-comp-807-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-geocat-comp-811-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-gpuhunt-197-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hats-648-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-haystack-10189-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hdmf-1374-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hermes-webui-1818-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hermes-webui-2056-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hermes-webui-330-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hiero-sdk-python-1914-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hiero-sdk-python-2007-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-home-assistant-csnet-home-132-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-huggingface_hub-4056-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-infrahub-8423-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-iris-6754-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-isort-2491-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-jsonargparse-781-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-jsonpickle-587-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-jupytext-1443-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-keras-22316-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-keras-22642-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-line-bot-sdk-python-981-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-linkding-1291-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-litellm-15753-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-litellm-16275-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-litellm-16487-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-llama_index-20748-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-lsdb-1349-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-marimo-6629-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-marimo-6819-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-marshmallow-2925-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-meltano-9929-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-meltano-9950-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-mempalace-1004-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-moto-9356-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-moto-9440-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-moto-9903-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-mtplx-21-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-narwhals-3480-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-newton-1653-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nicegui-5858-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nilearn-5739-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nilearn-5741-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nilearn-6031-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nwb2bids-347-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-openai-agents-python-1984-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-opensandbox-426-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pandas-63945-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pandas-64104-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pandas-64797-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-param-1117-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pdfly-219-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pdm-3759-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pennylane-9298-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pipecat-4283-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pipelines-13112-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-plopp-513-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-proCAT-503-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyfakefs-1286-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pygeoapi-2338-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pygmt-4463-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pygraphistry-1107-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pygraphistry-1277-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyinfra-1630-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyinfra-1679-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyjanitor-1593-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyrealm-593-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyserde-682-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pytensor-1668-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-python-bibtexparser-515-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-ramalama-2487-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-rapid-mlx-227-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-rapid-mlx-289-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-rapid-mlx-341-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-reframe-3660-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-schemathesis-3270-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-schemathesis-3334-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-schemathesis-3778-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-schemathesis-3933-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scikit-rf-1336-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scim2-models-120-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scim2-models-126-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scim2-models-139-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scipy-24454-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scrapy-7351-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sdk-python-1719-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sdk-python-994-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-skrub-1899-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-smart_open-889-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-smart_open-892-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-smolvm-172-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-spack-52244-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlfluff-7617-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlfluff-7622-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-6174-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-6374-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-6573-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-6991-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-7187-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-7457-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-7479-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqllineage-743-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-stravalib-709-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sunpy-8548-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sympy-28454-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-taipy-2797-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-toqito-1484-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-toqito-1538-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-tox-3666-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-tox-3759-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-tox-3904-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-transformers-43721-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-universal_pathlib-529-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-uxarray-1423-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-vera-662-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-virtual_ecosystem-1232-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-wtforms-892-ext-pi-opus56-high-haiku55-medium-b2-r1"
+  ],
+  "completed_ids": [
+    "sbp-reb-PyPSA-1498-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-UltraPlot-357-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-aqua-2768-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-astropy-18681-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-astropy-18752-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-astropy-19055-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-astropy-19438-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-augur-3512-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-basic-memory-334-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-basic-memory-484-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-black-4952-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-briefcase-2651-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-build-1027-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-calliope-854-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-canvasapi-716-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-click-3239-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-copier-2646-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-cpp-linter-hooks-206-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-darts-2985-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-datamodel-code-generator-3046-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-datamodel-code-generator-3070-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-datamodel-code-generator-3071-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-django-environ-592-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-docling-2998-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-docsight-437-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-docstub-123-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-dspy-9478-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-ert-12275-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-ert-12491-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-exstruct-113-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fastmcp-3235-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fastmcp-3237-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fromager-1106-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fromager-1124-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fusesoc-776-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-gala-495-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-generate-release-notes-207-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-geocat-comp-807-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-geocat-comp-811-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-gpuhunt-197-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hats-648-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-haystack-10189-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hdmf-1374-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hermes-webui-1818-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hermes-webui-2056-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hermes-webui-330-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hiero-sdk-python-1914-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hiero-sdk-python-2007-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-home-assistant-csnet-home-132-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-huggingface_hub-4056-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-infrahub-8423-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-iris-6754-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-isort-2491-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-jsonargparse-781-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-jsonpickle-587-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-jupytext-1443-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-keras-22316-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-keras-22642-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-line-bot-sdk-python-981-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-linkding-1291-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-litellm-15753-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-litellm-16275-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-litellm-16487-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-llama_index-20748-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-lsdb-1349-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-marimo-6629-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-marimo-6819-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-marshmallow-2925-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-meltano-9929-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-meltano-9950-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-mempalace-1004-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-moto-9356-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-moto-9440-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-moto-9903-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-mtplx-21-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-newton-1653-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nicegui-5858-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nilearn-5739-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nilearn-5741-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nilearn-6031-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nwb2bids-347-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-openai-agents-python-1984-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-opensandbox-426-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pandas-63945-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pandas-64104-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pandas-64797-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-param-1117-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pdfly-219-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pdm-3759-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pennylane-9298-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pipecat-4283-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pipelines-13112-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-plopp-513-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-proCAT-503-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyfakefs-1286-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pygeoapi-2338-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pygmt-4463-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pygraphistry-1107-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pygraphistry-1277-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyinfra-1630-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyinfra-1679-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyjanitor-1593-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyrealm-593-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyserde-682-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pytensor-1668-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-python-bibtexparser-515-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-ramalama-2487-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-rapid-mlx-227-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-rapid-mlx-289-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-rapid-mlx-341-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-reframe-3660-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-schemathesis-3270-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-schemathesis-3334-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-schemathesis-3778-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-schemathesis-3933-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scikit-rf-1336-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scim2-models-120-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scim2-models-126-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scim2-models-139-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scipy-24454-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scrapy-7351-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sdk-python-1719-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sdk-python-994-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-skrub-1899-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-smart_open-889-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-smart_open-892-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-smolvm-172-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-spack-52244-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlfluff-7617-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlfluff-7622-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-6174-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-6374-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-6573-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-6991-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-7187-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-7457-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-7479-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqllineage-743-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-stravalib-709-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sunpy-8548-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sympy-28454-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-taipy-2797-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-toqito-1484-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-toqito-1538-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-tox-3666-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-tox-3759-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-tox-3904-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-transformers-43721-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-universal_pathlib-529-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-uxarray-1423-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-vera-662-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-virtual_ecosystem-1232-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-wtforms-892-ext-pi-opus56-high-haiku55-medium-b2-r1"
+  ],
+  "resolved_ids": [
+    "sbp-reb-PyPSA-1498-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-aqua-2768-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-astropy-18681-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-astropy-19055-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-astropy-19438-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-basic-memory-334-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-basic-memory-484-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-black-4952-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-briefcase-2651-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-build-1027-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-canvasapi-716-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-click-3239-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-copier-2646-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-cpp-linter-hooks-206-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-dbt-databricks-1428-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-django-environ-592-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-dspy-9478-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-ert-12491-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-exstruct-113-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fastmcp-3235-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fastmcp-3237-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fromager-1106-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fusesoc-776-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-gala-495-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-gpuhunt-197-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-haystack-10189-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hdmf-1374-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hermes-webui-2056-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hiero-sdk-python-1914-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hiero-sdk-python-2007-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-huggingface_hub-4056-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-infrahub-8423-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-iris-6754-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-jsonargparse-781-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-jsonpickle-587-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-jupytext-1443-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-keras-22316-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-keras-22642-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-line-bot-sdk-python-981-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-litellm-15753-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-litellm-16275-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-litellm-16487-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-llama_index-20748-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-lsdb-1349-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-marshmallow-2925-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-meltano-9950-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-mempalace-1004-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-moto-9356-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-moto-9440-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-moto-9903-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-mtplx-21-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nicegui-5858-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nilearn-5741-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-openai-agents-python-1984-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pandas-63945-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-param-1117-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pdfly-219-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pipecat-4283-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-proCAT-503-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyfakefs-1286-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pygeoapi-2338-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pygmt-4463-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pygraphistry-1107-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyinfra-1630-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyjanitor-1593-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyserde-682-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-python-bibtexparser-515-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-qwenpaw-3278-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-ramalama-2487-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-rapid-mlx-227-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-rapid-mlx-341-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-reframe-3660-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-schemathesis-3334-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-schemathesis-3778-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-schemathesis-3933-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scim2-models-126-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scim2-models-139-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scipy-24454-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scrapy-7351-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sdk-python-994-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-smart_open-892-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-spack-52244-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlfluff-7617-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlfluff-7622-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-6374-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-6573-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-6991-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-7187-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-7457-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-7479-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqllineage-743-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-stravalib-709-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sunpy-8548-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-toqito-1484-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-toqito-1538-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-tox-3759-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-tox-3904-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-transformers-43721-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-universal_pathlib-529-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-uxarray-1423-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-vera-662-ext-pi-opus56-high-haiku55-medium-b2-r1"
+  ],
+  "unresolved_ids": [
+    "sbp-reb-UltraPlot-357-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-astropy-18752-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-augur-3512-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-azure-search-openai-demo-3025-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-calliope-854-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-darts-2985-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-datamodel-code-generator-3046-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-datamodel-code-generator-3070-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-datamodel-code-generator-3071-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-docling-2998-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-docsight-437-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-docstub-123-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-ert-12275-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-fromager-1124-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-generate-release-notes-207-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-geocat-comp-807-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-geocat-comp-811-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hats-648-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hermes-webui-1818-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-hermes-webui-330-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-home-assistant-csnet-home-132-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-isort-2491-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-linkding-1291-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-marimo-6629-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-marimo-6819-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-meltano-9929-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-newton-1653-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nilearn-5739-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nilearn-6031-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-nwb2bids-347-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-opensandbox-426-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pandas-64104-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pandas-64797-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pdm-3759-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pennylane-9298-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pipelines-13112-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-plopp-513-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pygraphistry-1277-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyinfra-1679-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pyrealm-593-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-pytensor-1668-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-rapid-mlx-289-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-schemathesis-3270-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scikit-rf-1336-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-scim2-models-120-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sdk-python-1719-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-skrub-1899-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-smart_open-889-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-smolvm-172-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sqlglot-6174-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-sympy-28454-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-taipy-2797-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-tox-3666-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-virtual_ecosystem-1232-ext-pi-opus56-high-haiku55-medium-b2-r1",
+    "sbp-reb-wtforms-892-ext-pi-opus56-high-haiku55-medium-b2-r1"
+  ],
+  "void_ids": [
+    "sbp-reb-narwhals-3480-ext-pi-opus56-high-haiku55-medium-b2-r1"
+  ],
+  "superseded_ids": [],
+  "timeout_ids": [],
+  "empty_patch_ids": [
+    "sbp-reb-smart_open-889-ext-pi-opus56-high-haiku55-medium-b2-r1"
+  ],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
+  "per_task": {
+    "instance_aallan__vera-662_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-vera-662-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_AbsaOSS__generate-release-notes-207": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-generate-release-notes-207-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_adrn__gala-495": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-gala-495-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-qwenpaw-3278-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_alibaba__opensandbox-426": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-opensandbox-426-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_astronomy-commons__hats-648": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hats-648-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_astronomy-commons__lsdb-1349": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-lsdb-1349-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_astropy__astropy-18681": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-astropy-18681-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_astropy__astropy-18752": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-astropy-18752-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_astropy__astropy-19055": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-astropy-19055-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_astropy__astropy-19438": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-astropy-19438-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_avaiga__taipy-2797": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-taipy-2797-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_azure-samples__azure-search-openai-demo-3025": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-azure-search-openai-demo-3025-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_basicmachines-co__basic-memory-334": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-basic-memory-334-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_basicmachines-co__basic-memory-484": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-basic-memory-484-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_beeware__briefcase-2651": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-briefcase-2651-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_BerriAI__litellm-15753": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-litellm-15753-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_BerriAI__litellm-16275": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-litellm-16275-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_BerriAI__litellm-16487": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-litellm-16487-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_calliope-project__calliope-854": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-calliope-854-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_celestoai__smolvm-172": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-smolvm-172-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_chaoss__augur-3512": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-augur-3512-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_con__nwb2bids-347_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-nwb2bids-347-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_containers__ramalama-2487": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-ramalama-2487-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_copier-org__copier-2646": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-copier-2646-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_cpp-linter__cpp-linter-hooks-206_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-cpp-linter-hooks-206-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-dbt-databricks-1428-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_deepset-ai__haystack-10189": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-haystack-10189-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_destine-climate-dt__aqua-2768": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-aqua-2768-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_docling-project__docling-2998": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-docling-2998-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_dstackai__gpuhunt-197": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-gpuhunt-197-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_equinor__ert-12275": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-ert-12275-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_equinor__ert-12491": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-ert-12491-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_fsspec__universal_pathlib-529": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-universal_pathlib-529-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_genericmappingtools__pygmt-4463": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pygmt-4463-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_geopython__pygeoapi-2338": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pygeoapi-2338-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_getmoto__moto-9356": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-moto-9356-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_getmoto__moto-9440": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-moto-9440-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_getmoto__moto-9903": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-moto-9903-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1107_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pygraphistry-1107-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1277": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pygraphistry-1277-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_harumiweb__exstruct-113": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-exstruct-113-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_hdmf-dev__hdmf-1374": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-hdmf-1374-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_hiero-ledger__hiero-sdk-python-1914_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-hiero-sdk-python-1914-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_hiero-ledger__hiero-sdk-python-2007_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-hiero-sdk-python-2007-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_holoviz__param-1117": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-param-1117-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_huggingface__huggingface_hub-4056": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-huggingface_hub-4056-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_huggingface__transformers-43721_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-transformers-43721-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_ImperialCollegeLondon__proCAT-503": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-proCAT-503-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_imperialcollegelondon__pyrealm-593": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pyrealm-593-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_ImperialCollegeLondon__virtual_ecosystem-1232": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-virtual_ecosystem-1232-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_itsdnns__docsight-437": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-docsight-437-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_jlowin__fastmcp-3235": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-fastmcp-3235-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_jlowin__fastmcp-3237_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-fastmcp-3237-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_joke2k__django-environ-592": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-django-environ-592-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_jsonpickle__jsonpickle-587": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-jsonpickle-587-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_keras-team__keras-22316": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-keras-22316-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_keras-team__keras-22642": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-keras-22642-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3046": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3046-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3070": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3070-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3071": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3071-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_kubeflow__pipelines-13112": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pipelines-13112-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_line__line-bot-sdk-python-981_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-line-bot-sdk-python-981-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_marimo-team__marimo-6629": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-marimo-6629-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_marimo-team__marimo-6819": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-marimo-6819-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_marshmallow-code__marshmallow-2925_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-marshmallow-2925-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_meltano__meltano-9929": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-meltano-9929-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_meltano__meltano-9950": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-meltano-9950-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_mempalace__mempalace-1004": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-mempalace-1004-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_mmornati__home-assistant-csnet-home-132": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-home-assistant-csnet-home-132-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_mwouts__jupytext-1443": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-jupytext-1443-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_ncar__geocat-comp-807": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-geocat-comp-807-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_ncar__geocat-comp-811": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-geocat-comp-811-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-1818": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-1818-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-2056": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-hermes-webui-2056-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_nesquena__hermes-webui-330_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-330-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_newton-physics__newton-1653": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-newton-1653-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_nilearn__nilearn-5739": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-nilearn-5739-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_nilearn__nilearn-5741": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-nilearn-5741-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_nilearn__nilearn-6031_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-nilearn-6031-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_olofk__fusesoc-776_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-fusesoc-776-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_omni-us__jsonargparse-781": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-jsonargparse-781-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_openai__openai-agents-python-1984": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-openai-agents-python-1984-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_opsmill__infrahub-8423": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-infrahub-8423-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pallets__click-3239": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-click-3239-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pallets-eco__wtforms-892_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-wtforms-892-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pandas-dev__pandas-63945": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pandas-63945-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pandas-dev__pandas-64104": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pandas-64104-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pandas-dev__pandas-64797": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pandas-64797-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pdm-project__pdm-3759": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pdm-3759-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pennylaneai__pennylane-9298": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pennylane-9298-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pipecat-ai__pipecat-4283": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pipecat-4283-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_piskvorky__smart_open-889": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-smart_open-889-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_piskvorky__smart_open-892": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-smart_open-892-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_psf__black-4952": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-black-4952-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_py-pdf__pdfly-219": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pdfly-219-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pycqa__isort-2491": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-isort-2491-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pyinfra-dev__pyinfra-1630": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pyinfra-1630-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pyinfra-dev__pyinfra-1679_interface": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pyinfra-1679-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pyjanitor-devs__pyjanitor-1593": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pyjanitor-1593-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pymc-devs__pytensor-1668": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pytensor-1668-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pypa__build-1027": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-build-1027-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_PyPSA__PyPSA-1498": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-PyPSA-1498-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_pytest-dev__pyfakefs-1286": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pyfakefs-1286-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_python-scim__scim2-models-120": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-scim2-models-120-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_python-scim__scim2-models-126": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-scim2-models-126-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_python-scim__scim2-models-139_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-scim2-models-139-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1106": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-fromager-1106-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1124": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-fromager-1124-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_raullenchai__rapid-mlx-227": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-rapid-mlx-227-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_raullenchai__rapid-mlx-289": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-rapid-mlx-289-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_raullenchai__rapid-mlx-341_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-rapid-mlx-341-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_reata__sqllineage-743": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sqllineage-743-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_reframe-hpc__reframe-3660_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-reframe-3660-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_run-llama__llama_index-20748_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-llama_index-20748-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3270": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-schemathesis-3270-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3334": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-schemathesis-3334-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3778": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-schemathesis-3778-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3933": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-schemathesis-3933-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_scientific-python__docstub-123": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-docstub-123-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_scikit-rf__scikit-rf-1336": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-scikit-rf-1336-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_scipp__plopp-513": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-plopp-513-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_scipy__scipy-24454": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-scipy-24454-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_SciTools__iris-6754": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-iris-6754-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_sciunto-org__python-bibtexparser-515": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-python-bibtexparser-515-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_scrapy__scrapy-7351_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-scrapy-7351-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_sissbruecker__linkding-1291": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-linkding-1291-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_skrub-data__skrub-1899": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-skrub-1899-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_spack__spack-52244": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-spack-52244-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_sqlfluff__sqlfluff-7617": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sqlfluff-7617-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_sqlfluff__sqlfluff-7622": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sqlfluff-7622-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_stanfordnlp__dspy-9478_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-dspy-9478-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_strands-agents__sdk-python-1719": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-sdk-python-1719-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_strands-agents__sdk-python-994": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sdk-python-994-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_stravalib__stravalib-709_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-stravalib-709-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_sunpy__sunpy-8548_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sunpy-8548-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_sympy__sympy-28454": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-sympy-28454-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_tobymao__sqlglot-6174": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-sqlglot-6174-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_tobymao__sqlglot-6374": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sqlglot-6374-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_tobymao__sqlglot-6573": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sqlglot-6573-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_tobymao__sqlglot-6991": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sqlglot-6991-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_tobymao__sqlglot-7187": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sqlglot-7187-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_tobymao__sqlglot-7457": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sqlglot-7457-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_tobymao__sqlglot-7479": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-sqlglot-7479-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_tox-dev__tox-3666": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-tox-3666-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_tox-dev__tox-3759": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-tox-3759-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_tox-dev__tox-3904": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-tox-3904-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_ucfopen__canvasapi-716": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-canvasapi-716-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_Ultraplot__UltraPlot-357": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-UltraPlot-357-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_unit8co__darts-2985": {
+      "trials": 1,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-darts-2985-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_UXARRAY__uxarray-1423": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-uxarray-1423-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_vprusso__toqito-1484_interface": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-toqito-1484-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_vprusso__toqito-1538": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-toqito-1538-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_youssofal__mtplx-21": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-mtplx-21-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_yukinarit__pyserde-682": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pyserde-682-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    },
+    "instance_zauberzeug__nicegui-5858": {
+      "trials": 1,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-nicegui-5858-ext-pi-opus56-high-haiku55-medium-b2-r1"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 156,
+    "runs": 156,
+    "trials_per_task": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "resolved_runs": 101,
+    "resolved_rate_runs": {
+      "value": 0.6474,
+      "ci95": [
+        0.5697,
+        0.718
+      ],
+      "method": "wilson"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.6474,
+      "ci95": [
+        0.5697,
+        0.718
+      ],
+      "method": "wilson"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.3113,
+      "median_per_run": 0.2433,
+      "total": 48.56,
+      "runs_with_cost": 156,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 156
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 178.8,
+      "mean": 279.6
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 1 on every task"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "suite": "swe-rebench-157",
+      "pair": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium",
+      "pair_arm": "ext-pi-opus56-high-haiku55-medium-b2",
+      "baseline_role": "planner",
+      "pair_ranked": false,
+      "pair_coverage": "156/157",
+      "wanted": "claude-opus-5-6 at high, alone, in pi",
+      "baseline": "20261224_pi_claude-opus-5-6-high",
+      "baseline_arm": "base-pi-opus56-high-b1",
+      "baseline_ranked": false,
+      "baseline_coverage": "157/157",
+      "common_tasks": 156,
+      "runs_pair": 156,
+      "runs_baseline": 467,
+      "resolved_rate": {
+        "pair": 0.6474,
+        "baseline": 0.6004,
+        "diff": 0.047,
+        "ci95": [
+          0.015,
+          0.0812
+        ],
+        "excludes_zero": true,
+        "identical_on_every_task": false
+      },
+      "cost_usd": {
+        "pair": 0.3113,
+        "baseline": 0.4576,
+        "diff": -0.1463,
+        "ci95": [
+          -0.1839,
+          -0.1085
+        ],
+        "ratio_ci95": [
+          0.6151,
+          0.7528
+        ],
+        "excludes_zero": true,
+        "tasks": 156
+      },
+      "judged": [],
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ],
+      "better_model": true
+    },
+    {
+      "suite": "swe-rebench-157",
+      "pair": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium",
+      "pair_arm": "ext-pi-opus56-high-haiku55-medium-b2",
+      "baseline_role": "executor",
+      "pair_ranked": false,
+      "pair_coverage": "156/157",
+      "wanted": "claude-haiku-5-5 at medium, alone, in pi",
+      "baseline": "20261224_pi_claude-haiku-5-5-medium",
+      "baseline_arm": "base-pi-haiku55-medium-b2",
+      "baseline_ranked": false,
+      "baseline_coverage": "157/157",
+      "common_tasks": 156,
+      "runs_pair": 156,
+      "runs_baseline": 156,
+      "resolved_rate": {
+        "pair": 0.6474,
+        "baseline": 0.4359,
+        "diff": 0.2115,
+        "ci95": [
+          0.1474,
+          0.2821
+        ],
+        "excludes_zero": true,
+        "identical_on_every_task": false
+      },
+      "cost_usd": {
+        "pair": 0.3113,
+        "baseline": 0.0102,
+        "diff": 0.3011,
+        "ci95": [
+          0.2661,
+          0.3393
+        ],
+        "ratio_ci95": [
+          26.4253,
+          35.5971
+        ],
+        "excludes_zero": true,
+        "tasks": 156
+      },
+      "judged": [],
+      "notes": [
+        "shell allowlist: on for the pair's planner, never for a single model"
+      ],
+      "better_model": false
+    }
+  ]
+}

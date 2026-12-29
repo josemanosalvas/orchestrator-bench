@@ -10,7 +10,7 @@ const views = data.suites.flatMap((suite) =>
 );
 const panels = data.suites.flatMap((suite) =>
   [suite, OB.defaultView(suite)].flatMap((view, i) =>
-    OB.quadrantPanels(view).map((panel) => ({ panel, name: `${panel.id}${i ? '' : ', all'}` })),
+    OB.quadrantPanels(view).map((panel) => ({ suite, panel, name: `${panel.id}${i ? '' : ', all'}` })),
   ),
 );
 
@@ -288,10 +288,11 @@ test('a picked planner names its pairs and dims the others, and no dot moves', (
 });
 
 test('a partial pair is fainter the fewer tasks it shares, and always fainter than a full one', () => {
-  for (const { panel, name } of panels)
+  for (const { suite, panel, name } of panels)
     for (const p of panel.points) {
       assert.ok(p.share > 0 && p.share <= 1, `${name}: ${OB.label(p.entry)}`);
-      if (p.primary) assert.equal(p.share, 1, `${name}: ${OB.label(p.entry)}`);
+      // A suite without ranks keeps its rows together, so one void run makes none of them partial.
+      if (p.primary && !OB.isUnranked(suite)) assert.equal(p.share, 1, `${name}: ${OB.label(p.entry)}`);
     }
   const fades = [1 / 51, 2 / 17, 12 / 44, 43 / 44].map(OB.quadrantFade);
   assert.deepEqual(plain(fades), plain([...fades].sort((a, b) => a - b)));
