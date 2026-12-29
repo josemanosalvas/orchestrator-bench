@@ -24,6 +24,7 @@ ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mj
 | `swebench-pro/` | `sbp-result@1` | 1769 | 916 (883 HARD-51) | 54 | 1365 resolved, 292 unresolved, 112 void | A `sbp-results.jsonl` (1542 rows), then B `hard51-openai/sbp-results.jsonl` (224) and `hard51-openai/sbp-redo-results.jsonl` (3) |
 | `swe-rebench/` | `sbp-result@1` | 5910 | 5743 | 44 | 3294 resolved, 2533 unresolved, 83 void | A `reb-results.jsonl` (297 rows), C `reb-results.jsonl` (813), then A `hard17/reb-results.jsonl` (41), `opus56/reb-results.jsonl` (220), `opus56-grid/reb-results.jsonl` (328), `agy-varying14/reb-results.jsonl` (28) and `agy-varying14/reb-results-quota.jsonl` (5), then B `fable-pairs/reb-results.jsonl` (222), then A `agy-neon-medium/reb-results.jsonl` (14) and `agy-neon-medium/reb-results-quota.jsonl` (2), then C `opus56-sonnet56/reb-results.jsonl` (1106), then A `astra63-screen/reb-results.jsonl` (492), `opus56-haiku55/reb-results.jsonl` (440), `prompt-study/pilot/reb-results.jsonl` (48), `prompt-study/confirm/reb-results.jsonl` (96), `astra-pilot/reb-results.jsonl` (72) and `astra-pilot/reb-results-aborted.jsonl` (57), then B `mix-screens/reb-results.jsonl` (213) and `fable-luna/reb-results.jsonl` (220), then A `astra63-sol62/reb-results.jsonl` (660), `astra63-haiku55-screen/reb-results.jsonl` (68), `opus56-luna6-screen/reb-results.jsonl` (68) and `openai-shortlist/reb-results.jsonl` (340), then B `agy-rest30/reb-results.jsonl` (60) |
 | `swe-rebench-new/` | `sbp-result@1` | 846 | 846 | 141 | 419 resolved, 427 unresolved | A `opus56-haiku55-confirm/reb-results.jsonl` (474 rows), then B `opus56-haiku55-confirm/reb-results.jsonl` (372) |
+| `swe-rebench-157/` | `sbp-result@1` | 2821 | 2821 | 157 | 1649 resolved, 1171 unresolved, 1 void | C `tasks-157/reb-results.jsonl` |
 | `long/` | `sbp-result@1` | 127 | 126 | 6 | 126 resolved, 1 unresolved | A `long-results.jsonl` |
 | `session/` | `sbp-session@1` | 102 | 102 | 9 | 102 resolved | A `session-results.jsonl` |
 | `programbench/` | `pb-result@1` | 18 | 16 | 3 | 3 resolved, 12 unresolved, 3 void | A `pb-results.jsonl` |
@@ -31,7 +32,7 @@ ORCHESTRATOR_BENCH_PRIVATE_NAMES=name1,name2 node harness/scripts/check-leaks.mj
 | `fixtures/2026-11-29/` | `result@1` | 100 | 100 | | committed earlier; see `docs/reports/2026-11-29-fixture-study/` | |
 | `judging/<council>.jsonl` | `judgement@1` | 1330 | | | see [Judging](#judging) | A council state |
 
-Filter out non-null `void` values even when `resolved` is true. ProgramBench preserves the raw verdict. Evaluation access voided 109 SWE-bench Pro rows, three SWE-rebench rows, two ProgramBench rows and two h2h rows. Host network use voided one ProgramBench row. A failed credential check cut off one SWE-rebench row, and a provider limit the other 79 and three SWE-bench Pro runs.
+Filter out non-null `void` values even when `resolved` is true. ProgramBench preserves the raw verdict. Evaluation access voided 109 SWE-bench Pro rows, four SWE-rebench rows, two ProgramBench rows and two h2h rows. Host network use voided one ProgramBench row. A failed credential check cut off one SWE-rebench row, and a provider limit the other 79 and three SWE-bench Pro runs.
 
 The 69 SWE-bench Pro rows with `hard51: false` cover 33 pilot IDs outside the leaderboard. The [routing study](../analysis/model-selector-routing/README.md) publishes selector calls separately.
 
@@ -41,7 +42,7 @@ Archive paths use `raw/<A>/` for the five suite result files and judging state, 
 
 `hard51-openai/` holds the runs of [issue #41](https://github.com/josemanosalvas/orchestrator-bench/issues/41), made on B on December 23 and 24 and also kept in a directory of its own. Beside it, `fable-pairs/` holds the 220 runs of [issue #51](https://github.com/josemanosalvas/orchestrator-bench/issues/51), made on B on December 24 and 25. Two of its 222 rows are runs the provider refused before any output. `mix-screens/` holds the 213 runs of the [mix screens](SELECTION.md#mix-screens) of December 24, one file made of each pair's rows in turn, and `fable-luna/` the 220 runs of [issue #63](https://github.com/josemanosalvas/orchestrator-bench/issues/63), made on B on December 25. `opus56-haiku55-confirm/`, on both machines, holds the 846 runs of [issue #119](https://github.com/josemanosalvas/orchestrator-bench/issues/119), made on December 26: trial 1 and trial 2 of the last 17 tasks on A, trial 2 of the first 124 on B. `agy-rest30/` holds the 60 [Antigravity runs](../docs/reports/2026-12-28-antigravity-44-tasks/README.md) of [issue #85](https://github.com/josemanosalvas/orchestrator-bench/issues/85), made on B on December 25–27.
 
-C is the contributor's machine of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2). `raw/<C>/` holds the results file attached there on December 20, 2026, already scrubbed. `opus56-sonnet56/`, in a directory of its own, holds the 1,106 rows of [issue #30](https://github.com/josemanosalvas/orchestrator-bench/issues/30) (December 22–25), also scrubbed: 1,100 runs and six repeats. The contributor keeps the patches and transcripts.
+C is the contributor's machine of [issue #2](https://github.com/josemanosalvas/orchestrator-bench/issues/2). `raw/<C>/` holds the results file attached there on December 20, 2026, already scrubbed. `opus56-sonnet56/`, in a directory of its own, holds the 1,106 rows of [issue #30](https://github.com/josemanosalvas/orchestrator-bench/issues/30) (December 22–25), also scrubbed: 1,100 runs and six repeats. Beside it, `tasks-157/` holds the 2,821 rows of [issue #49](https://github.com/josemanosalvas/orchestrator-bench/issues/49), made on ten rented machines on December 23 and 24. The contributor keeps the patches and transcripts.
 
 The h2h file contains 36 distinct runs across four fixtures, three arms and three repeats. We inferred the arms from `variant`, so they have no leaderboard entry.
 
@@ -100,6 +101,7 @@ Before the repository split, `versions.repo` identified the combined harness and
 | swebench-pro | 1442 | 312 | 15 |
 | swe-rebench | 256 | 5654 | 0 |
 | swe-rebench-new | 0 | 846 | 0 |
+| swe-rebench-157 | 0 | 2821 | 0 |
 | long | 101 | 26 | 0 |
 | session | 56 | 46 | 0 |
 | programbench | 18 | 0 | 0 |
@@ -149,7 +151,7 @@ See `harness/lib/result-schema.mjs` and `docs/reports/2026-11-29-fixture-study/`
 | Name | Applies to | What it does | Rows changed |
 |---|---|---|---|
 | `drop-runner-thread` | rows with `runner.harness: "t3"` | Deletes `runner.thread`, a 12-hex-character prefix of the sha256 of a T3 thread id. Anyone holding a thread id could use it to confirm which run it was, and nothing uses it. | 17 swebench-pro, 109 swe-rebench, 37 long, 12 session |
-| `drop-prompt-cwd-hash` | rows with `harness: "pi"` | Deletes `runner.prompt.sections.cwd`, and any `cwd` in `runner.prompt.updates[].sections`. This is a hash of the system-prompt section that states the absolute run directory under the home directory. The run directory is derived from the public run id, so the hash could be used to confirm a guessed user name. The other section hashes are kept. | 1752 swebench-pro, 5801 swe-rebench, 90 long, 90 session, 18 programbench, 36 h2h |
+| `drop-prompt-cwd-hash` | rows with `harness: "pi"` | Deletes `runner.prompt.sections.cwd`, and any `cwd` in `runner.prompt.updates[].sections`. This is a hash of the system-prompt section that states the absolute run directory under the home directory. The run directory is derived from the public run id, so the hash could be used to confirm a guessed user name. The other section hashes are kept. | 1752 swebench-pro, 5801 swe-rebench, 846 swe-rebench-new, 2821 swe-rebench-157, 90 long, 90 session, 18 programbench, 36 h2h |
 | `relabel-swe-rebench` | `reb-results.jsonl` rows on a task of `tasks/sets/swe-rebench.json` with benchmark `{name: "swebench-pro-v2", commit: null}` | Sets `benchmark.name` to `swe-rebench`. The runner had written the SWE-bench Pro label on these SWE-rebench tasks. `commit` stays `null` because the task source has no version. The original value is kept in `provenance.original.benchmark`. | 1424 |
 | `price-from-pi` | `reb-results.jsonl` usage rows of a model the run's price table did not list, now in [prices.json](../harness/swebench/prices.json) | Sets the null `cost_usd_est` to `reported_cost_usd`, which Pi summed per request at the same rates, fills `price_key`, empties `cost_basis_missing` and sets the run's total. The 128 rows use Astra 6.3. Added in script version 1.3.0. | 128 |
 | `void-quota-runs` | rows of `agy-varying14/reb-results-quota.jsonl` and `agy-neon-medium/reb-results-quota.jsonl` | Sets `void` to `ended on a provider limit`. Antigravity's quota ended these runs before they left a patch. The runner detects that ending only in Pi sessions and had written `null`, which is kept in `provenance.original.void`. Added in script version 1.8.0. | 7 |
@@ -177,8 +179,10 @@ Each [panel](../analysis/judging/README.md) writes one row per set, order and ju
 | `swe-rebench-opus56-haiku55` | 28 | 2 | opus56, astra | no | 112 (112) |
 | `swe-rebench-new-opus` | 60 | 2 | opus56, astra | no | 240 (240) |
 | `swe-rebench-new-sonnet` | 60 | 2 | opus56, astra | no | 240 (240) |
+| `swe-rebench-pairs` | 482 | 2 | opus56, astra | no | 1928 (1928) |
+| `swebench-pro-hard51-pairs` | 200 | 2 | opus56, astra | no | 800 (799) |
 
-In the last four the judges ranked the patches and gave no scores, so `rubric.criteria` is empty and every `scores` is `null`. In `swe-rebench-settings` a candidate's `arm` is its setting: `lean`, `default`, `neon`, or `solo` for the planner's model by itself. The set id starts with the pair: `opus`, `fable` or `astra`. Most of its `run_id` values are not in `records/`: they are in the [run lists](../docs/reports/2026-12-19-astra-lean-planner/README.md#method) of the report that describes these runs.
+In the last six the judges ranked the patches and gave no scores, so `rubric.criteria` is empty and every `scores` is `null`. In `swe-rebench-settings` a candidate's `arm` is its setting: `lean`, `default`, `neon`, or `solo` for the planner's model by itself. The set id starts with the pair: `opus`, `fable` or `astra`. Most of its `run_id` values are not in `records/`: they are in the [run lists](../docs/reports/2026-12-19-astra-lean-planner/README.md#method) of the report that describes these runs.
 
 Fields of `orchestrator-bench/judgement@1`:
 

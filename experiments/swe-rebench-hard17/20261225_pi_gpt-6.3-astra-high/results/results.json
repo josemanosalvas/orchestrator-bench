@@ -659,7 +659,14 @@
       "median": 256.4,
       "mean": 312.2
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 13
+      }
+    ]
   },
   "flags": [
     {
@@ -676,7 +683,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     },
     {
       "code": "posthoc",

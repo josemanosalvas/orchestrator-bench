@@ -746,7 +746,14 @@
           "reference_fix_shown": false
         }
       ]
-    }
+    },
+    "ranked": [
+      {
+        "unit": "swebench-pro-hard51-pairs",
+        "file": "records/judging/swebench-pro-hard51-pairs.jsonl",
+        "sets": 41
+      }
+    ]
   },
   "flags": [
     {
@@ -891,7 +898,26 @@
         "excludes_zero": true,
         "tasks": 51
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swebench-pro-hard51-pairs",
+          "sets": 41,
+          "tasks": 41,
+          "preference": {
+            "pair": 0.6341,
+            "ci95": [
+              0.5183,
+              0.7439
+            ],
+            "excludes_half": true
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "harness checkout with uncommitted changes: pair 100% of runs, single 14%"

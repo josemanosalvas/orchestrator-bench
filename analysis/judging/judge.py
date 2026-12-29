@@ -1,7 +1,7 @@
 """Ask the judges, for run_full.py and long/run.py. Each judgement is a fresh session without tools in the model's own
 command-line program, on its subscription sign-in. Nothing is started in T3."""
 
-import json, os, subprocess, tempfile, threading, time
+import json, os, re, subprocess, tempfile, threading, time
 from pathlib import Path
 
 TARGET = json.loads((Path(__file__).resolve().parent / 'judges.json').read_text())['judges']
@@ -11,7 +11,20 @@ CODEX_OFF = (
     'shell_tool plugins apps multi_agent image_generation hooks browser_use computer_use in_app_browser goals '
     'skill_mcp_dependency_install'
 ).split()
-KEYS = {'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'OPENAI_API_KEY', 'CODEX_API_KEY'}
+KEYS = {
+    'ANTHROPIC_API_KEY',
+    'ANTHROPIC_AUTH_TOKEN',
+    'OPENAI_API_KEY',
+    'CODEX_API_KEY',
+    'GEMINI_API_KEY',
+    'GOOGLE_API_KEY',
+}
+# Antigravity has no switch for tools: deny every kind its permissions name. A reply that still used one is discarded.
+AGY_SETTINGS = {
+    'permissions': {
+        'deny': [f'{k}(*)' for k in ('read_file', 'write_file', 'read_url', 'execute_url', 'command', 'mcp')],
+    }
+}
 SIGN_IN = {'CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_OAUTH_TOKEN'}
 
 
@@ -39,7 +52,21 @@ def command(target):
             + [x for f in CODEX_OFF for x in ('--disable', f)]
             + ['-']
         )
+    if target['provider'] == 'antigravity' and os.environ.get('ANTIGRAVITY_BIN'):
+        return [os.environ['ANTIGRAVITY_BIN'], '--input-format', 'stream-json', '--output-format', 'stream-json'] + [
+            '--model',
+            f"{target['model']}-{level}",
+            '--settings',
+            json.dumps(AGY_SETTINGS),
+            '--disable-slash-commands',
+        ]
     return None
+
+
+def stdin(provider, text):
+    if provider == 'antigravity':
+        return json.dumps({'event': 'user', 'message': {'content': text}}) + '\n'
+    return text
 
 
 def read(provider, out):
@@ -72,6 +99,26 @@ def read(provider, out):
                     'cacheCreationTokens': created,
                     'outputTokens': x.get('output_tokens', 0),
                     'reasoningTokens': (x.get('output_tokens_details') or {}).get('thinking_tokens', 0),
+                }
+        elif provider == 'antigravity':
+            step, result = d.get('step_update') or {}, d.get('result') or {}
+            if d.get('event') == 'init':
+                # Antigravity's model names end in the thinking level.
+                models.add(re.sub('-(low|medium|high|xhigh)$', '', str((d.get('init') or d).get('model'))))
+            elif d.get('event') == 'step_update' and step.get('step_type') == 'tool':
+                tools.append(step.get('tool_name'))
+            elif d.get('event') == 'result':
+                if result.get('status') == 'SUCCESS':
+                    reply = result.get('response')
+                else:
+                    error = str(result.get('error') or result.get('status'))
+                x = result.get('usage') or {}
+                u = {
+                    'inputTokens': x.get('input_tokens', 0),
+                    'cachedInputTokens': x.get('cache_read_tokens', 0),
+                    'cacheCreationTokens': 0,
+                    'outputTokens': x.get('output_tokens', 0),
+                    'reasoningTokens': x.get('thinking_tokens', 0),
                 }
         elif kind == 'item.completed':
             item = d['item']
@@ -110,7 +157,7 @@ def ask(target, text, labels, parse):
         try:
             r = subprocess.run(
                 command(target),
-                input=text,
+                input=stdin(target['provider'], text),
                 capture_output=True,
                 text=True,
                 cwd=empty,

@@ -714,7 +714,14 @@
       "median": 776,
       "mean": 879.6
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swebench-pro-hard51-pairs",
+        "file": "records/judging/swebench-pro-hard51-pairs.jsonl",
+        "sets": 82
+      }
+    ]
   },
   "flags": [
     {
@@ -727,7 +734,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     }
   ],
   "paired_comparisons": [
@@ -772,7 +779,26 @@
         "excludes_zero": true,
         "tasks": 51
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swebench-pro-hard51-pairs",
+          "sets": 43,
+          "tasks": 43,
+          "preference": {
+            "pair": 0.2907,
+            "ci95": [
+              0.1919,
+              0.3953
+            ],
+            "excludes_half": true
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model"
       ],
@@ -819,7 +845,26 @@
         "excludes_zero": true,
         "tasks": 51
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swebench-pro-hard51-pairs",
+          "sets": 39,
+          "tasks": 39,
+          "preference": {
+            "pair": 0.9359,
+            "ci95": [
+              0.8846,
+              0.9872
+            ],
+            "excludes_half": true
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "harness checkout with uncommitted changes: pair 12% of runs, single 14%"

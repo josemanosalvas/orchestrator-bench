@@ -39,6 +39,10 @@ A trial qualifies when its arm appears in `PLANNED_RUNS`, its repetition number 
 
 [Issue #119](https://github.com/josemanosalvas/orchestrator-bench/issues/119) registered two trials of `ext-pi-opus56-high-haiku55-medium-new`, `base-pi-opus56-high-new` and `base-pi-sonnet56-high-new` on December 26, 2026 at 07:43 UTC, on [141 other SWE-rebench tasks](../tasks/sets/swe-rebench-new.json). They form a suite of their own, `swe-rebench-new`, and never join the 44-task suite. The [report](../docs/reports/2026-12-27-opus-haiku-confirmation/README.md) states the decision.
 
+### Runs without a plan
+
+The 2,821 runs of [issue #49](https://github.com/josemanosalvas/orchestrator-bench/issues/49) form a suite of their own, `swe-rebench-157`. No plan was posted before they started. The third trial and the Haiku runs were chosen after earlier results had been read. Every valid run counts there, but the suite has no ranks and is not in the headline. Its runs on the 44 tasks never join the 44-task suite. The [report](../docs/reports/2026-12-24-fable-opus-sonnet-157-tasks/README.md) describes them.
+
 ### OpenAI shortlist
 
 The [five settings](../docs/reports/2026-12-26-openai-shortlist/README.md) and [run order](../docs/reports/2026-12-26-openai-shortlist/order.tsv) were fixed locally on December 26, 2026 at 18:29:29 UTC, before the first run at 18:29:35 UTC. The plan became public with the results. Each setting had one trial on all 44 tasks and a second on the [24 changing tasks](#tasks-whose-outcome-changes).

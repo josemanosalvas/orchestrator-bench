@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus56-high-haiku55-medium`](.
 - Task average: 54.3% [31.4, 77.1].
 - Mean cost per run: $0.429.
 - Time per run: median 205.6 s, mean 385.5 s.
-- Ranked by judges: 8 sets (swe-rebench-opus56-haiku55).
+- Ranked by judges: 8 sets (swe-rebench-opus56-haiku55), 6 sets (swe-rebench-pairs).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 - Void runs left out: 1.
 
@@ -45,7 +45,7 @@ Judges prefer the pair in 9.4% [0.0, 21.9] of judgements (8 sets, swe-rebench-op
 | Resolved | 54.3% | 35.7% | +18.6 pts [-1.4, 41.4] |
 | Mean cost per task | $0.437 | $0.016 | +$0.421 [0.251, 0.625] |
 
-No shared judged sets.
+Judges prefer the pair in 91.7% [75.0, 100.0] of judgements (6 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 

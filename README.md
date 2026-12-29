@@ -62,26 +62,26 @@ Ranked configurations completed all 44 tasks. Each task has equal weight. Bracke
 | Suite | Pair | Better model | Δ resolved [95%] | Δ cost per task [95%] | Judges prefer the pair [95%] |
 |---|---|---|---:|---:|---:|
 | swe-rebench | [claude-fable-5-2 medium → claude-opus-5-6 high](experiments/swe-rebench/20261225_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-6-high/README.md) | claude-fable-5-2 medium | +0.5 pts [-2.3, 3.6] | +$0.297 [0.226, 0.370] | — |
-| swe-rebench | [claude-opus-5-6 high → gpt-6-luna max](experiments/swe-rebench/20261226_pi-plan-execute_claude-opus-5-6-high_gpt-6-luna-max_screen/README.md) | claude-opus-5-6 high | +3.9 pts [-1.8, 11.4] | −$0.091 [-0.208, 0.021] | — |
+| swe-rebench | [claude-opus-5-6 high → gpt-6-luna max](experiments/swe-rebench/20261226_pi-plan-execute_claude-opus-5-6-high_gpt-6-luna-max_screen/README.md) | claude-opus-5-6 high | +3.9 pts [-1.8, 11.4] | −$0.091 [-0.208, 0.021] | 18.5% [8.3, 30.6] |
 | swe-rebench | [claude-fable-5-2 medium → claude-opus-5-5 high](experiments/swe-rebench/20261219_pi-plan-execute_claude-fable-5-2-medium_claude-opus-5-5-high/README.md) | claude-fable-5-2 medium | +0.5 pts [-2.7, 3.6] | +$0.350 [0.285, 0.416] | — |
 | swe-rebench | [claude-fable-5-2 medium → claude-sonnet-5-6 medium](experiments/swe-rebench/20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium_screen/README.md) | claude-fable-5-2 medium | −0.9 pts [-4.5, 1.8] | +$0.003 [-0.078, 0.080] | — |
-| swe-rebench | [claude-opus-5-6 high → gpt-6.3-astra high](experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-high_gpt-6.3-astra-high_screen/README.md) | claude-opus-5-6 high | +2.7 pts [-2.3, 9.5] | +$0.429 [0.311, 0.560] | — |
+| swe-rebench | [claude-opus-5-6 high → gpt-6.3-astra high](experiments/swe-rebench/20261224_pi-plan-execute_claude-opus-5-6-high_gpt-6.3-astra-high_screen/README.md) | claude-opus-5-6 high | +2.7 pts [-2.3, 9.5] | +$0.429 [0.311, 0.560] | 33.3% [21.3, 45.4] |
 | swe-rebench | [claude-fable-5-2 medium → gpt-6.3-astra high](experiments/swe-rebench/20261225_pi-plan-execute_claude-fable-5-2-medium_gpt-6.3-astra-high_screen/README.md) | claude-fable-5-2 medium | −0.9 pts [-10.9, 9.5] | +$0.403 [0.284, 0.517] | — |
 | swe-rebench | [claude-opus-5-6 high → claude-haiku-5-5 medium](experiments/swe-rebench/20261225_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium/README.md) | claude-opus-5-6 high | +2.7 pts [-1.8, 8.2] | −$0.230 [-0.290, -0.176] | 17.9% [8.9, 28.6] |
 | swe-rebench | [claude-opus-5-6 high → claude-sonnet-5-6 high](experiments/swe-rebench/20261225_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-high/README.md) | claude-opus-5-6 high | +2.7 pts [-0.5, 6.8] | +$0.020 [-0.018, 0.059] | — |
 | swe-rebench | [claude-opus-5-6 high → claude-sonnet-5-6 medium](experiments/swe-rebench/20261225_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-medium/README.md) | claude-opus-5-6 high | −0.5 pts [-2.7, 2.3] | −$0.086 [-0.135, -0.040] | — |
 | swe-rebench | [gpt-6.3-astra high → gpt-6.2-sol high](experiments/swe-rebench/20261226_pi-plan-execute_gpt-6.3-astra-high_gpt-6.2-sol-high/README.md) | gpt-6.3-astra high | −2.3 pts [-11.4, 6.4] | −$0.689 [-0.912, -0.502] | — |
-| swe-rebench | [gpt-6.3-astra high → claude-sonnet-5-6 medium](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-6-medium_screen/README.md) | gpt-6.3-astra high | −1.4 pts [-11.4, 8.2] | −$0.760 [-0.996, -0.557] | — |
+| swe-rebench | [gpt-6.3-astra high → claude-sonnet-5-6 medium](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_claude-sonnet-5-6-medium_screen/README.md) | gpt-6.3-astra high | −1.4 pts [-11.4, 8.2] | −$0.760 [-0.996, -0.557] | 40.0% [25.0, 55.0] |
 | swe-rebench | [gpt-6.3-astra high → claude-fable-5-2 medium](experiments/swe-rebench/20261225_pi-plan-execute_gpt-6.3-astra-high_claude-fable-5-2-medium_screen/README.md) | claude-fable-5-2 medium | −7.7 pts [-17.3, 1.4] | +$0.640 [0.459, 0.851] | — |
-| swe-rebench | [gpt-6.3-astra high → claude-opus-5-6 high](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-6-high_screen/README.md) | claude-opus-5-6 high | −6.4 pts [-15.9, 2.3] | +$0.145 [0.027, 0.281] | — |
-| swe-rebench | [gpt-6.3-astra high → claude-haiku-5-5 medium](experiments/swe-rebench/20261226_pi-plan-execute_gpt-6.3-astra-high_claude-haiku-5-5-medium_screen/README.md) | gpt-6.3-astra high | −4.8 pts [-14.8, 4.5] | −$0.884 [-1.137, -0.664] | — |
-| swe-rebench | [gpt-6.3-astra high → gpt-6-luna max](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6-luna-max_screen/README.md) | gpt-6.3-astra high | −5.9 pts [-16.8, 4.5] | −$0.838 [-1.082, -0.620] | — |
-| swe-rebench | [gpt-6.3-astra high → gpt-6.3-astra high](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.3-astra-high_screen/README.md) | gpt-6.3-astra high | −5.9 pts [-16.8, 4.5] | −$0.459 [-0.637, -0.308] | — |
+| swe-rebench | [gpt-6.3-astra high → claude-opus-5-6 high](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_claude-opus-5-6-high_screen/README.md) | claude-opus-5-6 high | −6.4 pts [-15.9, 2.3] | +$0.145 [0.027, 0.281] | 37.0% [23.9, 51.1] |
+| swe-rebench | [gpt-6.3-astra high → claude-haiku-5-5 medium](experiments/swe-rebench/20261226_pi-plan-execute_gpt-6.3-astra-high_claude-haiku-5-5-medium_screen/README.md) | gpt-6.3-astra high | −4.8 pts [-14.8, 4.5] | −$0.884 [-1.137, -0.664] | 17.0% [7.0, 28.0] |
+| swe-rebench | [gpt-6.3-astra high → gpt-6-luna max](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6-luna-max_screen/README.md) | gpt-6.3-astra high | −5.9 pts [-16.8, 4.5] | −$0.838 [-1.082, -0.620] | 15.2% [5.4, 26.1] |
+| swe-rebench | [gpt-6.3-astra high → gpt-6.3-astra high](experiments/swe-rebench/20261224_pi-plan-execute_gpt-6.3-astra-high_gpt-6.3-astra-high_screen/README.md) | gpt-6.3-astra high | −5.9 pts [-16.8, 4.5] | −$0.459 [-0.637, -0.308] | 29.3% [14.1, 45.7] |
 | swe-rebench | [claude-opus-5-5 high → claude-sonnet-5-5 medium](experiments/swe-rebench/20261220_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | claude-opus-5-5 high | −10.2 pts [-19.3, -2.3] | +$0.077 [0.013, 0.134] | 38.9% [22.2, 56.9] |
 | swebench-pro-hard51 | [claude-opus-5-5 high → claude-sonnet-5-5 medium](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_claude-sonnet-5-5-medium/README.md) | claude-opus-5-5 high | +1.3 pts [-2.0, 4.6] | +$0.037 [-0.013, 0.081] | 23.5% [13.6, 34.1] |
 | swebench-pro-hard51 | [claude-opus-5-5 high → gpt-6-luna max](experiments/swebench-pro-hard51/20261206_pi-plan-execute_claude-opus-5-5-high_gpt-6-luna-max/README.md) | claude-opus-5-5 high | −2.6 pts [-9.2, 2.6] | +$0.077 [-0.021, 0.188] | 31.0% [18.6, 43.8] |
-| swebench-pro-hard51 | [gpt-6.2-sol high → gpt-6-luna max](experiments/swebench-pro-hard51/20261223_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max/README.md) | gpt-6.2-sol high | −3.9 pts [-11.8, 3.9] | −$0.109 [-0.136, -0.081] | — |
-| swebench-pro-hard51 | [gpt-6.1-terra high → gpt-6-luna max](experiments/swebench-pro-hard51/20261224_pi-plan-execute_gpt-6.1-terra-high_gpt-6-luna-max/README.md) | gpt-6.1-terra high | −3.9 pts [-11.8, 3.9] | +$0.024 [0.016, 0.034] | — |
+| swebench-pro-hard51 | [gpt-6.2-sol high → gpt-6-luna max](experiments/swebench-pro-hard51/20261223_pi-plan-execute_gpt-6.2-sol-high_gpt-6-luna-max/README.md) | gpt-6.2-sol high | −3.9 pts [-11.8, 3.9] | −$0.109 [-0.136, -0.081] | 29.1% [19.2, 39.5] |
+| swebench-pro-hard51 | [gpt-6.1-terra high → gpt-6-luna max](experiments/swebench-pro-hard51/20261224_pi-plan-execute_gpt-6.1-terra-high_gpt-6-luna-max/README.md) | gpt-6.1-terra high | −3.9 pts [-11.8, 3.9] | +$0.024 [0.016, 0.034] | 67.5% [56.3, 78.1] |
 
 See [all comparisons and partial results](docs/leaderboard.md#pair-versus-each-model-alone).
 
@@ -108,6 +108,7 @@ npm test
 | `swebench-pro-hard51` | [SWE-bench Pro V2 tasks](tasks/sets/hard-51.json) | 51 |
 | `swe-rebench` | [SWE-rebench tasks](docs/guides/tasks.md#swe-rebench-tasks) | 44 |
 | `swe-rebench-new` | [Other SWE-rebench tasks](tasks/sets/swe-rebench-new.json), for one planned comparison | 141 |
+| `swe-rebench-157` | [The 44 and 113 more SWE-rebench tasks](tasks/sets/swe-rebench-157.json), without ranks | 157 |
 | `long` | [Our multi-file changes](tasks/long/) | 6 |
 | `session` | [Our scripted conversations](tasks/session/) | 9 |
 | `programbench` | [ProgramBench tasks](harness/programbench/README.md) | 3 |

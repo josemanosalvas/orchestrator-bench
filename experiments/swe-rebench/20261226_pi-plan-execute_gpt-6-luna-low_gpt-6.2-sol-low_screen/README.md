@@ -11,11 +11,12 @@ Pi + plan-execute extension (loop on) · [`mix-luna-low-sol-low`](../../../harne
 - Task average: 51.1% [36.4, 65.9].
 - Mean cost per run: $0.099.
 - Time per run: median 105.2 s, mean 172.3 s.
+- Ranked by judges: 22 sets (swe-rebench-pairs).
 - Leaderboard: ranked 28 of 32 by task-average resolution rate.
 
 ## Limitations
 
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 
 ## Single-model comparisons
 
@@ -29,7 +30,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 51.1% | 55.7% | −4.5 pts [-13.6, 4.5] |
 | Mean cost per task | $0.099 | $0.093 | +$0.006 [-0.013, 0.023] |
 
-No shared judged sets.
+Judges prefer the pair in 28.4% [15.9, 42.0] of judgements (22 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 

@@ -60,6 +60,7 @@ export const SUITE_SHORT = {
   'swe-rebench-hard17': 'SWE-rebench hard',
   'swe-rebench-varying14': 'SWE-rebench varying',
   'swe-rebench-new': 'SWE-rebench new',
+  'swe-rebench-157': 'SWE-rebench 157',
   long: 'Long tasks',
   session: 'Sessions',
   programbench: 'ProgramBench',
@@ -99,6 +100,7 @@ const GRADED_BY = {
   'swe-rebench-hard17': 'task tests',
   'swe-rebench-varying14': 'task tests',
   'swe-rebench-new': 'task tests',
+  'swe-rebench-157': 'task tests',
   long: 'task tests',
   session: 'hidden checks',
   programbench: 'hidden tests',
@@ -360,6 +362,7 @@ export function siteData(model = buildModel()) {
       title: SUBSET[s.suite.id]?.title ?? out.title,
       short: SUITE_SHORT[s.suite.id] ?? s.suite.title,
       ...(s.suite.posthoc ? { set_label: SUBSET[s.suite.id].set, set_note: SUBSET[s.suite.id].note } : {}),
+      ...(s.suite.unranked ? { set_note: 'No plan was posted before these runs. No ranks.' } : {}),
       // Coverage and post-hoc status are separate facts: on a post-hoc subset a side can have run every task and still be unranked.
       comparisons: out.comparisons.map((c) => ({
         ...c,

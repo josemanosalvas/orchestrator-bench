@@ -1423,6 +1423,11 @@
     "judged": null,
     "ranked": [
       {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 193
+      },
+      {
         "unit": "swe-rebench-settings",
         "file": "records/judging/swe-rebench-settings.jsonl",
         "sets": 9

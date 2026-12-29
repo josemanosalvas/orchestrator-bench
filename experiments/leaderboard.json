@@ -6494,7 +6494,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 26,
+              "tasks": 26,
+              "preference": {
+                "pair": 0.1154,
+                "ci95": [
+                  0.0385,
+                  0.2115
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 220 runs of ext-pi-fable-medium-opus56-high, of the entry's 264",
@@ -6548,7 +6567,26 @@
             "excludes_zero": false,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 27,
+              "tasks": 27,
+              "preference": {
+                "pair": 0.1852,
+                "ci95": [
+                  0.0833,
+                  0.3056
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 220 runs of base-pi-opus56-high, of the entry's 448, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-luna6-screen)"
@@ -6596,7 +6634,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 20,
+              "tasks": 20,
+              "preference": {
+                "pair": 0.875,
+                "ci95": [
+                  0.7875,
+                  0.95
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline from sc63-luna, specified by the pair's plan (swe-rebench-opus56-luna6-screen)"
@@ -6873,7 +6930,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 27,
+              "tasks": 27,
+              "preference": {
+                "pair": 0.3333,
+                "ci95": [
+                  0.213,
+                  0.4537
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 220 runs of base-pi-opus56-high, of the entry's 448, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)"
@@ -6926,7 +7002,26 @@
             "excludes_zero": false,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 27,
+              "tasks": 27,
+              "preference": {
+                "pair": 0.5926,
+                "ci95": [
+                  0.463,
+                  0.7222
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)"
@@ -7032,7 +7127,26 @@
             "excludes_zero": false,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 23,
+              "tasks": 23,
+              "preference": {
+                "pair": 0.1848,
+                "ci95": [
+                  0.0652,
+                  0.3152
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)"
@@ -7152,7 +7266,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 25,
+              "tasks": 25,
+              "preference": {
+                "pair": 0.97,
+                "ci95": [
+                  0.92,
+                  1
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -7499,7 +7632,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 27,
+              "tasks": 27,
+              "preference": {
+                "pair": 0.2037,
+                "ci95": [
+                  0.1204,
+                  0.2963
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 219 runs of ext-pi-astra63-high-sol62-high, of the entry's 299"
@@ -7557,7 +7709,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 25,
+              "tasks": 25,
+              "preference": {
+                "pair": 0.4,
+                "ci95": [
+                  0.25,
+                  0.55
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 44 runs of sc63-astra-sonnet, of the entry's 78",
@@ -7670,7 +7841,26 @@
             "excludes_zero": false,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 23,
+              "tasks": 23,
+              "preference": {
+                "pair": 0.3587,
+                "ci95": [
+                  0.2065,
+                  0.5217
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)"
@@ -7781,7 +7971,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 24,
+              "tasks": 24,
+              "preference": {
+                "pair": 0.5729,
+                "ci95": [
+                  0.4167,
+                  0.7292
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 44 runs of sc63-astra-opus, of the entry's 62",
@@ -7840,7 +8049,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 23,
+              "tasks": 23,
+              "preference": {
+                "pair": 0.3696,
+                "ci95": [
+                  0.2391,
+                  0.5109
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 44 runs of sc63-astra-opus, of the entry's 62",
@@ -7894,7 +8122,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 25,
+              "tasks": 25,
+              "preference": {
+                "pair": 0.17,
+                "ci95": [
+                  0.07,
+                  0.28
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from base-pi-astra63-high, specified by the pair's plan (swe-rebench-astra63-haiku55-screen)"
@@ -7942,7 +8189,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 23,
+              "tasks": 23,
+              "preference": {
+                "pair": 0.9457,
+                "ci95": [
+                  0.8804,
+                  1
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline from base-pi-haiku55-medium, specified by the pair's plan (swe-rebench-astra63-haiku55-screen)"
@@ -7995,7 +8261,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 23,
+              "tasks": 23,
+              "preference": {
+                "pair": 0.1522,
+                "ci95": [
+                  0.0543,
+                  0.2609
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)"
@@ -8043,7 +8328,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 19,
+              "tasks": 19,
+              "preference": {
+                "pair": 0.9342,
+                "ci95": [
+                  0.8684,
+                  0.9868
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -8095,7 +8399,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 23,
+              "tasks": 23,
+              "preference": {
+                "pair": 0.2935,
+                "ci95": [
+                  0.1413,
+                  0.4565
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)"
@@ -8309,7 +8632,26 @@
             "excludes_zero": false,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 22,
+              "tasks": 22,
+              "preference": {
+                "pair": 0.2841,
+                "ci95": [
+                  0.1591,
+                  0.4205
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -8356,7 +8698,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 23,
+              "tasks": 23,
+              "preference": {
+                "pair": 0.413,
+                "ci95": [
+                  0.25,
+                  0.5761
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -12251,7 +12612,26 @@
             "excludes_zero": true,
             "tasks": 44
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 27,
+              "tasks": 27,
+              "preference": {
+                "pair": 0.6759,
+                "ci95": [
+                  0.5463,
+                  0.8056
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
             "pair: mode inferred, not recorded (source in the entry's metadata.yaml)",
@@ -17915,7 +18295,26 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0,
+                "ci95": [
+                  0,
+                  0.6576
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)"
@@ -17968,7 +18367,26 @@
             "excludes_zero": false,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0.875,
+                "ci95": [
+                  0.75,
+                  1
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from the confirmation (swe-rebench-astra63-sol62)"
@@ -18104,7 +18522,26 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0.75,
+                "ci95": [
+                  0.5,
+                  1
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 17 runs of sc63-astra-opus, of the entry's 32",
@@ -18163,7 +18600,23 @@
             "excludes_zero": false,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 1,
+              "tasks": 1,
+              "preference": {
+                "pair": 0.5,
+                "ci95": null,
+                "excludes_half": null
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 17 runs of sc63-astra-opus, of the entry's 32",
@@ -18300,7 +18753,26 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0.5,
+                "ci95": [
+                  0,
+                  1
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 17 runs of sc63-astra-sonnet, of the entry's 33",
@@ -18413,7 +18885,26 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0,
+                "ci95": [
+                  0,
+                  0.6576
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from the confirmation (swe-rebench-astra63-sol62)"
@@ -18461,7 +18952,23 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 1,
+              "tasks": 1,
+              "preference": {
+                "pair": 0.75,
+                "ci95": null,
+                "excludes_half": null
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -18513,7 +19020,23 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 1,
+              "tasks": 1,
+              "preference": {
+                "pair": 0,
+                "ci95": null,
+                "excludes_half": null
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from the confirmation (swe-rebench-astra63-sol62)"
@@ -18748,7 +19271,26 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0.5,
+                "ci95": [
+                  0,
+                  1
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 85 runs of ext-pi-fable-medium-opus56-high, of the entry's 102",
@@ -19011,7 +19553,23 @@
             "excludes_zero": false,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 1,
+              "tasks": 1,
+              "preference": {
+                "pair": 0.75,
+                "ci95": null,
+                "excludes_half": null
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from the confirmation (swe-rebench-astra63-sol62)"
@@ -19131,7 +19689,26 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 1,
+                "ci95": [
+                  0.3424,
+                  1
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -19655,7 +20232,23 @@
             "excludes_zero": false,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 1,
+              "tasks": 1,
+              "preference": {
+                "pair": 1,
+                "ci95": null,
+                "excludes_half": null
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from the confirmation (swe-rebench-astra63-sol62)"
@@ -19761,7 +20354,26 @@
             "excludes_zero": false,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0,
+                "ci95": [
+                  0,
+                  0.6576
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-luna6-screen)"
@@ -19809,7 +20421,23 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 1,
+              "tasks": 1,
+              "preference": {
+                "pair": 1,
+                "ci95": null,
+                "excludes_half": null
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline from sc63-luna, specified by the pair's plan (swe-rebench-opus56-luna6-screen)"
@@ -19914,7 +20542,23 @@
             "excludes_zero": false,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 1,
+              "tasks": 1,
+              "preference": {
+                "pair": 0.25,
+                "ci95": null,
+                "excludes_half": null
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -19966,7 +20610,26 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0.25,
+                "ci95": [
+                  0,
+                  0.5
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from base-pi-astra63-high, specified by the pair's plan (swe-rebench-astra63-haiku55-screen)"
@@ -20014,7 +20677,23 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 1,
+              "tasks": 1,
+              "preference": {
+                "pair": 1,
+                "ci95": null,
+                "excludes_half": null
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline from base-pi-haiku55-medium, specified by the pair's plan (swe-rebench-astra63-haiku55-screen)"
@@ -20238,7 +20917,26 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0.125,
+                "ci95": [
+                  0,
+                  0.25
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 85 runs of ext-pi-astra63-high-sol62-high, of the entry's 133"
@@ -20348,7 +21046,26 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0.5,
+                "ci95": [
+                  0,
+                  1
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -23449,7 +24166,26 @@
             "excludes_zero": true,
             "tasks": 17
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0.5,
+                "ci95": [
+                  0,
+                  1
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
             "pair: mode inferred, not recorded (source in the entry's metadata.yaml)",
@@ -27769,7 +28505,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 6,
+              "tasks": 6,
+              "preference": {
+                "pair": 0.4583,
+                "ci95": [
+                  0.2083,
+                  0.75
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
             "pair: mode inferred, not recorded (source in the entry's metadata.yaml)",
@@ -27918,7 +28673,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 7,
+              "tasks": 7,
+              "preference": {
+                "pair": 0.2857,
+                "ci95": [
+                  0.1071,
+                  0.4643
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 70 runs of base-pi-opus56-high, of the entry's 144, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)"
@@ -27966,7 +28740,26 @@
             "excludes_zero": false,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 7,
+              "tasks": 7,
+              "preference": {
+                "pair": 0.6786,
+                "ci95": [
+                  0.5,
+                  0.8571
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline from the confirmation (swe-rebench-astra63-sol62)"
@@ -28097,7 +28890,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 5,
+              "tasks": 5,
+              "preference": {
+                "pair": 0.2,
+                "ci95": [
+                  0,
+                  0.4
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 14 runs of sc63-astra-opus, of the entry's 22",
@@ -28156,7 +28968,26 @@
             "excludes_zero": false,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 5,
+              "tasks": 5,
+              "preference": {
+                "pair": 0.2,
+                "ci95": [
+                  0,
+                  0.4
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 14 runs of sc63-astra-opus, of the entry's 22",
@@ -28288,7 +29119,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 6,
+              "tasks": 6,
+              "preference": {
+                "pair": 0.25,
+                "ci95": [
+                  0,
+                  0.5833
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 14 runs of sc63-astra-sonnet, of the entry's 24",
@@ -28396,7 +29246,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 4,
+              "tasks": 4,
+              "preference": {
+                "pair": 0,
+                "ci95": [
+                  0,
+                  0.4899
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline from the confirmation (swe-rebench-astra63-sol62)"
@@ -28444,7 +29313,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 3,
+              "tasks": 3,
+              "preference": {
+                "pair": 0.8333,
+                "ci95": [
+                  0.75,
+                  1
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -28491,7 +29379,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 5,
+              "tasks": 5,
+              "preference": {
+                "pair": 0.05,
+                "ci95": [
+                  0,
+                  0.15
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline from the confirmation (swe-rebench-astra63-sol62)"
@@ -28646,7 +29553,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 7,
+              "tasks": 7,
+              "preference": {
+                "pair": 0.2143,
+                "ci95": [
+                  0,
+                  0.5
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 70 runs of ext-pi-fable-medium-opus56-high, of the entry's 84",
@@ -28785,7 +29711,26 @@
             "excludes_zero": false,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 5,
+              "tasks": 5,
+              "preference": {
+                "pair": 0.15,
+                "ci95": [
+                  0,
+                  0.45
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline from the confirmation (swe-rebench-astra63-sol62)"
@@ -28905,7 +29850,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 6,
+              "tasks": 6,
+              "preference": {
+                "pair": 0.9167,
+                "ci95": [
+                  0.75,
+                  1
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -29424,7 +30388,26 @@
             "excludes_zero": false,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 5,
+              "tasks": 5,
+              "preference": {
+                "pair": 0.3,
+                "ci95": [
+                  0,
+                  0.7
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline from the confirmation (swe-rebench-astra63-sol62)"
@@ -29491,7 +30474,26 @@
             "excludes_zero": false,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 7,
+              "tasks": 7,
+              "preference": {
+                "pair": 0.0714,
+                "ci95": [
+                  0,
+                  0.2143
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline: only the 70 runs of base-pi-opus56-high, of the entry's 144, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-luna6-screen)"
@@ -29539,7 +30541,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 4,
+              "tasks": 4,
+              "preference": {
+                "pair": 0.9375,
+                "ci95": [
+                  0.8125,
+                  1
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline from sc63-luna, specified by the pair's plan (swe-rebench-opus56-luna6-screen)"
@@ -29644,7 +30665,26 @@
             "excludes_zero": false,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 6,
+              "tasks": 6,
+              "preference": {
+                "pair": 0.25,
+                "ci95": [
+                  0.0417,
+                  0.5
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -29691,7 +30731,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 6,
+              "tasks": 6,
+              "preference": {
+                "pair": 0.25,
+                "ci95": [
+                  0,
+                  0.5833
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline from base-pi-astra63-high, specified by the pair's plan (swe-rebench-astra63-haiku55-screen)"
@@ -29739,7 +30798,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 5,
+              "tasks": 5,
+              "preference": {
+                "pair": 1,
+                "ci95": [
+                  0.5655,
+                  1
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "baseline from base-pi-haiku55-medium, specified by the pair's plan (swe-rebench-astra63-haiku55-screen)"
@@ -29845,7 +30923,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 8,
+              "tasks": 8,
+              "preference": {
+                "pair": 0.2188,
+                "ci95": [
+                  0.0625,
+                  0.4063
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "pair: only the 70 runs of ext-pi-astra63-high-sol62-high, of the entry's 98"
@@ -29955,7 +31052,26 @@
             "excludes_zero": true,
             "tasks": 14
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swe-rebench-pairs",
+              "sets": 5,
+              "tasks": 5,
+              "preference": {
+                "pair": 0.4,
+                "ci95": [
+                  0,
+                  0.8
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -33000,6 +34116,854 @@
       ]
     },
     {
+      "id": "swe-rebench-157",
+      "title": "SWE-rebench, 157 tasks",
+      "records": "records/swe-rebench-157/results.jsonl",
+      "tasks_in_suite": 157,
+      "counted_runs": 2820,
+      "set_aside": {
+        "regrade_rows": 0,
+        "regrade_rows_with_another_void_verdict": 0,
+        "infrastructure_failures": 0,
+        "reruns_after_attempt": 0,
+        "outcome_dependent": {
+          "later_runs": 0,
+          "on_posthoc_subset": 0,
+          "chose_the_subset": 0,
+          "before_the_subset": 0
+        },
+        "void_runs": 1,
+        "superseded_version_runs": 0,
+        "never_attempted_run_ids": 0
+      },
+      "ranked": false,
+      "unranked_because": "No plan was posted before these runs, and the later ones were chosen after earlier results had been read.",
+      "rank_rule": "Configurations that completed every task of the task set are ranked by the resolved rate averaged over tasks; ties share a rank. One that ran part of the tasks has an estimated rate on the whole set and the place it would take among the ranked ones (analysis/README.md, \"Estimated rate\"). It takes no rank from them.",
+      "task_sets": [
+        {
+          "id": "swe-rebench-157",
+          "title": null,
+          "tasks": 157,
+          "basis": "tasks/sets/swe-rebench-157.json",
+          "ranked": [],
+          "partial": [
+            "20261224_pi_claude-fable-5-2-medium",
+            "20261224_pi_claude-haiku-5-5-medium",
+            "20261224_pi_claude-opus-5-6-high",
+            "20261224_pi_claude-sonnet-5-6-medium",
+            "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-haiku-5-5-medium",
+            "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium",
+            "20261224_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-medium",
+            "20261224_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium"
+          ],
+          "estimated": [],
+          "partial_task_sets": [
+            {
+              "label": "A",
+              "tasks": 157,
+              "posthoc": false,
+              "description": "157 tasks",
+              "entries": [
+                "20261224_pi_claude-fable-5-2-medium",
+                "20261224_pi_claude-haiku-5-5-medium",
+                "20261224_pi_claude-opus-5-6-high",
+                "20261224_pi_claude-sonnet-5-6-medium",
+                "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-haiku-5-5-medium",
+                "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium",
+                "20261224_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-medium"
+              ]
+            },
+            {
+              "label": "B",
+              "tasks": 156,
+              "posthoc": false,
+              "description": "156 tasks; all within set A",
+              "entries": [
+                "20261224_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium"
+              ]
+            }
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "ranked": false,
+          "rank": null,
+          "coverage": "157/157",
+          "task_set": "swe-rebench-157",
+          "partial_task_set": "A",
+          "entry": "20261224_pi_claude-fable-5-2-medium",
+          "path": "experiments/swe-rebench-157/20261224_pi_claude-fable-5-2-medium",
+          "arm": "base-pi-fable-medium-b1",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-fable-5-2 medium",
+          "executor": null,
+          "tasks": 157,
+          "runs": 470,
+          "trials_per_task": {
+            "min": 2,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 274,
+          "resolved_rate_runs": {
+            "value": 0.583,
+            "ci95": [
+              0.5096,
+              0.6539
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.5839,
+            "ci95": [
+              0.5117,
+              0.6561
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.416,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-24",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "judged"
+          ]
+        },
+        {
+          "ranked": false,
+          "rank": null,
+          "coverage": "157/157",
+          "task_set": "swe-rebench-157",
+          "partial_task_set": "A",
+          "entry": "20261224_pi_claude-haiku-5-5-medium",
+          "path": "experiments/swe-rebench-157/20261224_pi_claude-haiku-5-5-medium",
+          "arm": "base-pi-haiku55-medium-b2",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-haiku-5-5 medium",
+          "executor": null,
+          "tasks": 157,
+          "runs": 157,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 69,
+          "resolved_rate_runs": {
+            "value": 0.4395,
+            "ci95": [
+              0.3642,
+              0.5177
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.4395,
+            "ci95": [
+              0.3642,
+              0.5177
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.0101,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-24",
+          "flags": [
+            "trials",
+            "judged"
+          ]
+        },
+        {
+          "ranked": false,
+          "rank": null,
+          "coverage": "157/157",
+          "task_set": "swe-rebench-157",
+          "partial_task_set": "A",
+          "entry": "20261224_pi_claude-opus-5-6-high",
+          "path": "experiments/swe-rebench-157/20261224_pi_claude-opus-5-6-high",
+          "arm": "base-pi-opus56-high-b1",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-opus-5-6 high",
+          "executor": null,
+          "tasks": 157,
+          "runs": 470,
+          "trials_per_task": {
+            "min": 2,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 283,
+          "resolved_rate_runs": {
+            "value": 0.6021,
+            "ci95": [
+              0.5309,
+              0.6752
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.603,
+            "ci95": [
+              0.5308,
+              0.6752
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.462,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-24",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "judged"
+          ]
+        },
+        {
+          "ranked": false,
+          "rank": null,
+          "coverage": "157/157",
+          "task_set": "swe-rebench-157",
+          "partial_task_set": "A",
+          "entry": "20261224_pi_claude-sonnet-5-6-medium",
+          "path": "experiments/swe-rebench-157/20261224_pi_claude-sonnet-5-6-medium",
+          "arm": "base-pi-sonnet56-medium-b1",
+          "scaffold": "pi",
+          "mode": "single",
+          "planner": "claude-sonnet-5-6 medium",
+          "executor": null,
+          "tasks": 157,
+          "runs": 470,
+          "trials_per_task": {
+            "min": 2,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 256,
+          "resolved_rate_runs": {
+            "value": 0.5447,
+            "ci95": [
+              0.4713,
+              0.6191
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.5446,
+            "ci95": [
+              0.4692,
+              0.6189
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.177,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-24",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "judged"
+          ]
+        },
+        {
+          "ranked": false,
+          "rank": null,
+          "coverage": "157/157",
+          "task_set": "swe-rebench-157",
+          "partial_task_set": "A",
+          "entry": "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-haiku-5-5-medium",
+          "path": "experiments/swe-rebench-157/20261224_pi-plan-execute_claude-fable-5-2-medium_claude-haiku-5-5-medium",
+          "arm": "ext-pi-fable-medium-haiku55-medium-b2",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-fable-5-2 medium",
+          "executor": "claude-haiku-5-5 medium",
+          "tasks": 157,
+          "runs": 157,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 93,
+          "resolved_rate_runs": {
+            "value": 0.5924,
+            "ci95": [
+              0.5142,
+              0.6661
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.5924,
+            "ci95": [
+              0.5142,
+              0.6661
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.3654,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-24",
+          "flags": [
+            "trials",
+            "judged"
+          ]
+        },
+        {
+          "ranked": false,
+          "rank": null,
+          "coverage": "157/157",
+          "task_set": "swe-rebench-157",
+          "partial_task_set": "A",
+          "entry": "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium",
+          "path": "experiments/swe-rebench-157/20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium",
+          "arm": "ext-pi-fable-medium-sonnet56-medium-b1",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-fable-5-2 medium",
+          "executor": "claude-sonnet-5-6 medium",
+          "tasks": 157,
+          "runs": 470,
+          "trials_per_task": {
+            "min": 2,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 282,
+          "resolved_rate_runs": {
+            "value": 0.6,
+            "ci95": [
+              0.5255,
+              0.6745
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.6008,
+            "ci95": [
+              0.5265,
+              0.673
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.4455,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-24",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "judged"
+          ]
+        },
+        {
+          "ranked": false,
+          "rank": null,
+          "coverage": "157/157",
+          "task_set": "swe-rebench-157",
+          "partial_task_set": "A",
+          "entry": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-medium",
+          "path": "experiments/swe-rebench-157/20261224_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-medium",
+          "arm": "ext-pi-opus56-high-sonnet56-medium-b1",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-6 high",
+          "executor": "claude-sonnet-5-6 medium",
+          "tasks": 157,
+          "runs": 470,
+          "trials_per_task": {
+            "min": 2,
+            "median": 3,
+            "max": 3
+          },
+          "resolved_runs": 291,
+          "resolved_rate_runs": {
+            "value": 0.6191,
+            "ci95": [
+              0.5468,
+              0.6915
+            ],
+            "method": "task-bootstrap"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.62,
+            "ci95": [
+              0.5456,
+              0.6921
+            ],
+            "method": "task-bootstrap"
+          },
+          "mean_cost_usd": 0.4251,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-24",
+          "flags": [
+            "trials",
+            "unequal-trials",
+            "judged"
+          ]
+        },
+        {
+          "ranked": false,
+          "rank": null,
+          "coverage": "156/157",
+          "task_set": "swe-rebench-157",
+          "partial_task_set": "B",
+          "entry": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium",
+          "path": "experiments/swe-rebench-157/20261224_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium",
+          "arm": "ext-pi-opus56-high-haiku55-medium-b2",
+          "scaffold": "pi-plan-execute",
+          "mode": "pair",
+          "planner": "claude-opus-5-6 high",
+          "executor": "claude-haiku-5-5 medium",
+          "tasks": 156,
+          "runs": 156,
+          "trials_per_task": {
+            "min": 1,
+            "median": 1,
+            "max": 1
+          },
+          "resolved_runs": 101,
+          "resolved_rate_runs": {
+            "value": 0.6474,
+            "ci95": [
+              0.5697,
+              0.718
+            ],
+            "method": "wilson"
+          },
+          "resolved_rate_tasks": {
+            "value": 0.6474,
+            "ci95": [
+              0.5697,
+              0.718
+            ],
+            "method": "wilson"
+          },
+          "mean_cost_usd": 0.3113,
+          "price_tables": [
+            "sbp-2026-12-05"
+          ],
+          "price_assumed": false,
+          "judged": null,
+          "date": "2026-12-24",
+          "flags": [
+            "trials",
+            "judged"
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "suite": "swe-rebench-157",
+          "pair": "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-haiku-5-5-medium",
+          "pair_arm": "ext-pi-fable-medium-haiku55-medium-b2",
+          "baseline_role": "planner",
+          "pair_ranked": false,
+          "pair_coverage": "157/157",
+          "wanted": "claude-fable-5-2 at medium, alone, in pi",
+          "baseline": "20261224_pi_claude-fable-5-2-medium",
+          "baseline_arm": "base-pi-fable-medium-b1",
+          "baseline_ranked": false,
+          "baseline_coverage": "157/157",
+          "common_tasks": 157,
+          "runs_pair": 157,
+          "runs_baseline": 470,
+          "resolved_rate": {
+            "pair": 0.5924,
+            "baseline": 0.5839,
+            "diff": 0.0085,
+            "ci95": [
+              -0.0255,
+              0.0425
+            ],
+            "excludes_zero": false,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 0.3654,
+            "baseline": 0.4165,
+            "diff": -0.051,
+            "ci95": [
+              -0.0871,
+              -0.0146
+            ],
+            "ratio_ci95": [
+              0.7997,
+              0.9631
+            ],
+            "excludes_zero": true,
+            "tasks": 157
+          },
+          "judged": [],
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ],
+          "better_model": true
+        },
+        {
+          "suite": "swe-rebench-157",
+          "pair": "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-haiku-5-5-medium",
+          "pair_arm": "ext-pi-fable-medium-haiku55-medium-b2",
+          "baseline_role": "executor",
+          "pair_ranked": false,
+          "pair_coverage": "157/157",
+          "wanted": "claude-haiku-5-5 at medium, alone, in pi",
+          "baseline": "20261224_pi_claude-haiku-5-5-medium",
+          "baseline_arm": "base-pi-haiku55-medium-b2",
+          "baseline_ranked": false,
+          "baseline_coverage": "157/157",
+          "common_tasks": 157,
+          "runs_pair": 157,
+          "runs_baseline": 157,
+          "resolved_rate": {
+            "pair": 0.5924,
+            "baseline": 0.4395,
+            "diff": 0.1529,
+            "ci95": [
+              0.0892,
+              0.2166
+            ],
+            "excludes_zero": true,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 0.3654,
+            "baseline": 0.0101,
+            "diff": 0.3553,
+            "ci95": [
+              0.3173,
+              0.3962
+            ],
+            "ratio_ci95": [
+              31.7077,
+              41.1241
+            ],
+            "excludes_zero": true,
+            "tasks": 157
+          },
+          "judged": [],
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ],
+          "better_model": false
+        },
+        {
+          "suite": "swe-rebench-157",
+          "pair": "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium",
+          "pair_arm": "ext-pi-fable-medium-sonnet56-medium-b1",
+          "baseline_role": "planner",
+          "pair_ranked": false,
+          "pair_coverage": "157/157",
+          "wanted": "claude-fable-5-2 at medium, alone, in pi",
+          "baseline": "20261224_pi_claude-fable-5-2-medium",
+          "baseline_arm": "base-pi-fable-medium-b1",
+          "baseline_ranked": false,
+          "baseline_coverage": "157/157",
+          "common_tasks": 157,
+          "runs_pair": 470,
+          "runs_baseline": 470,
+          "resolved_rate": {
+            "pair": 0.6008,
+            "baseline": 0.5839,
+            "diff": 0.017,
+            "ci95": [
+              -0.0127,
+              0.0467
+            ],
+            "excludes_zero": false,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 0.4455,
+            "baseline": 0.4165,
+            "diff": 0.029,
+            "ci95": [
+              -0.0028,
+              0.0621
+            ],
+            "ratio_ci95": [
+              0.9937,
+              1.1575
+            ],
+            "excludes_zero": false,
+            "tasks": 157
+          },
+          "judged": [],
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ],
+          "better_model": true
+        },
+        {
+          "suite": "swe-rebench-157",
+          "pair": "20261224_pi-plan-execute_claude-fable-5-2-medium_claude-sonnet-5-6-medium",
+          "pair_arm": "ext-pi-fable-medium-sonnet56-medium-b1",
+          "baseline_role": "executor",
+          "pair_ranked": false,
+          "pair_coverage": "157/157",
+          "wanted": "claude-sonnet-5-6 at medium, alone, in pi",
+          "baseline": "20261224_pi_claude-sonnet-5-6-medium",
+          "baseline_arm": "base-pi-sonnet56-medium-b1",
+          "baseline_ranked": false,
+          "baseline_coverage": "157/157",
+          "common_tasks": 157,
+          "runs_pair": 470,
+          "runs_baseline": 470,
+          "resolved_rate": {
+            "pair": 0.6008,
+            "baseline": 0.5446,
+            "diff": 0.0563,
+            "ci95": [
+              0.0064,
+              0.1062
+            ],
+            "excludes_zero": true,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 0.4455,
+            "baseline": 0.1773,
+            "diff": 0.2682,
+            "ci95": [
+              0.2384,
+              0.2996
+            ],
+            "ratio_ci95": [
+              2.3326,
+              2.6961
+            ],
+            "excludes_zero": true,
+            "tasks": 157
+          },
+          "judged": [],
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ],
+          "better_model": false
+        },
+        {
+          "suite": "swe-rebench-157",
+          "pair": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-medium",
+          "pair_arm": "ext-pi-opus56-high-sonnet56-medium-b1",
+          "baseline_role": "planner",
+          "pair_ranked": false,
+          "pair_coverage": "157/157",
+          "wanted": "claude-opus-5-6 at high, alone, in pi",
+          "baseline": "20261224_pi_claude-opus-5-6-high",
+          "baseline_arm": "base-pi-opus56-high-b1",
+          "baseline_ranked": false,
+          "baseline_coverage": "157/157",
+          "common_tasks": 157,
+          "runs_pair": 470,
+          "runs_baseline": 470,
+          "resolved_rate": {
+            "pair": 0.62,
+            "baseline": 0.603,
+            "diff": 0.017,
+            "ci95": [
+              -0.0085,
+              0.0446
+            ],
+            "excludes_zero": false,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 0.4258,
+            "baseline": 0.4626,
+            "diff": -0.0368,
+            "ci95": [
+              -0.0603,
+              -0.0142
+            ],
+            "ratio_ci95": [
+              0.8762,
+              0.9674
+            ],
+            "excludes_zero": true,
+            "tasks": 157
+          },
+          "judged": [],
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ],
+          "better_model": true
+        },
+        {
+          "suite": "swe-rebench-157",
+          "pair": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-sonnet-5-6-medium",
+          "pair_arm": "ext-pi-opus56-high-sonnet56-medium-b1",
+          "baseline_role": "executor",
+          "pair_ranked": false,
+          "pair_coverage": "157/157",
+          "wanted": "claude-sonnet-5-6 at medium, alone, in pi",
+          "baseline": "20261224_pi_claude-sonnet-5-6-medium",
+          "baseline_arm": "base-pi-sonnet56-medium-b1",
+          "baseline_ranked": false,
+          "baseline_coverage": "157/157",
+          "common_tasks": 157,
+          "runs_pair": 470,
+          "runs_baseline": 470,
+          "resolved_rate": {
+            "pair": 0.62,
+            "baseline": 0.5446,
+            "diff": 0.0754,
+            "ci95": [
+              0.0414,
+              0.1136
+            ],
+            "excludes_zero": true,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 0.4258,
+            "baseline": 0.1773,
+            "diff": 0.2484,
+            "ci95": [
+              0.2234,
+              0.2755
+            ],
+            "ratio_ci95": [
+              2.2779,
+              2.5344
+            ],
+            "excludes_zero": true,
+            "tasks": 157
+          },
+          "judged": [],
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ],
+          "better_model": false
+        },
+        {
+          "suite": "swe-rebench-157",
+          "pair": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium",
+          "pair_arm": "ext-pi-opus56-high-haiku55-medium-b2",
+          "baseline_role": "planner",
+          "pair_ranked": false,
+          "pair_coverage": "156/157",
+          "wanted": "claude-opus-5-6 at high, alone, in pi",
+          "baseline": "20261224_pi_claude-opus-5-6-high",
+          "baseline_arm": "base-pi-opus56-high-b1",
+          "baseline_ranked": false,
+          "baseline_coverage": "157/157",
+          "common_tasks": 156,
+          "runs_pair": 156,
+          "runs_baseline": 467,
+          "resolved_rate": {
+            "pair": 0.6474,
+            "baseline": 0.6004,
+            "diff": 0.047,
+            "ci95": [
+              0.015,
+              0.0812
+            ],
+            "excludes_zero": true,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 0.3113,
+            "baseline": 0.4576,
+            "diff": -0.1463,
+            "ci95": [
+              -0.1839,
+              -0.1085
+            ],
+            "ratio_ci95": [
+              0.6151,
+              0.7528
+            ],
+            "excludes_zero": true,
+            "tasks": 156
+          },
+          "judged": [],
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ],
+          "better_model": true
+        },
+        {
+          "suite": "swe-rebench-157",
+          "pair": "20261224_pi-plan-execute_claude-opus-5-6-high_claude-haiku-5-5-medium",
+          "pair_arm": "ext-pi-opus56-high-haiku55-medium-b2",
+          "baseline_role": "executor",
+          "pair_ranked": false,
+          "pair_coverage": "156/157",
+          "wanted": "claude-haiku-5-5 at medium, alone, in pi",
+          "baseline": "20261224_pi_claude-haiku-5-5-medium",
+          "baseline_arm": "base-pi-haiku55-medium-b2",
+          "baseline_ranked": false,
+          "baseline_coverage": "157/157",
+          "common_tasks": 156,
+          "runs_pair": 156,
+          "runs_baseline": 156,
+          "resolved_rate": {
+            "pair": 0.6474,
+            "baseline": 0.4359,
+            "diff": 0.2115,
+            "ci95": [
+              0.1474,
+              0.2821
+            ],
+            "excludes_zero": true,
+            "identical_on_every_task": false
+          },
+          "cost_usd": {
+            "pair": 0.3113,
+            "baseline": 0.0102,
+            "diff": 0.3011,
+            "ci95": [
+              0.2661,
+              0.3393
+            ],
+            "ratio_ci95": [
+              26.4253,
+              35.5971
+            ],
+            "excludes_zero": true,
+            "tasks": 156
+          },
+          "judged": [],
+          "notes": [
+            "shell allowlist: on for the pair's planner, never for a single model"
+          ],
+          "better_model": false
+        }
+      ]
+    },
+    {
       "id": "swebench-pro-hard51",
       "title": "SWE-bench Pro, HARD-51",
       "records": "records/swebench-pro/results.jsonl",
@@ -34920,7 +36884,26 @@
             "excludes_zero": true,
             "tasks": 51
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swebench-pro-hard51-pairs",
+              "sets": 41,
+              "tasks": 41,
+              "preference": {
+                "pair": 0.6341,
+                "ci95": [
+                  0.5183,
+                  0.7439
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 100% of runs, single 14%"
@@ -34968,7 +36951,26 @@
             "excludes_zero": true,
             "tasks": 51
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swebench-pro-hard51-pairs",
+              "sets": 43,
+              "tasks": 43,
+              "preference": {
+                "pair": 0.2907,
+                "ci95": [
+                  0.1919,
+                  0.3953
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -35015,7 +37017,26 @@
             "excludes_zero": true,
             "tasks": 51
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swebench-pro-hard51-pairs",
+              "sets": 39,
+              "tasks": 39,
+              "preference": {
+                "pair": 0.9359,
+                "ci95": [
+                  0.8846,
+                  0.9872
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 12% of runs, single 14%"
@@ -35063,7 +37084,26 @@
             "excludes_zero": true,
             "tasks": 51
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swebench-pro-hard51-pairs",
+              "sets": 40,
+              "tasks": 40,
+              "preference": {
+                "pair": 0.675,
+                "ci95": [
+                  0.5625,
+                  0.7813
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model"
           ],
@@ -35110,7 +37150,26 @@
             "excludes_zero": true,
             "tasks": 51
           },
-          "judged": [],
+          "judged": [
+            {
+              "unit": "swebench-pro-hard51-pairs",
+              "sets": 37,
+              "tasks": 37,
+              "preference": {
+                "pair": 0.7905,
+                "ci95": [
+                  0.6824,
+                  0.8851
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
+            }
+          ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
             "harness checkout with uncommitted changes: pair 12% of runs, single 14%"
