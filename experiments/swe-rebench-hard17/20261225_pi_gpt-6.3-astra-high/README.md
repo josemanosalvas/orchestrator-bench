@@ -9,6 +9,7 @@ Pi, plan-execute extension loaded with its loop off · [`astra63-solo`](../../..
 - Task average: 17.6% [0.0, 35.3].
 - Mean cost per run: $0.928.
 - Time per run: median 256.4 s, mean 312.2 s.
+- Ranked by judges: 13 sets (swe-rebench-pairs).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 - Void runs left out: 1.
 - Infrastructure failures not retried under the same ID: 1.
@@ -16,7 +17,7 @@ Pi, plan-execute extension loaded with its loop off · [`astra63-solo`](../../..
 ## Limitations
 
 - Pools 2 batches on different extension commits: 19 of astra63-solo (machine A); 85 of base-pi-astra63-high (machine A).
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

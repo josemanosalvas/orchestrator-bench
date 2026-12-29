@@ -10,13 +10,14 @@ Pi + plan-execute extension (loop on) · [`sc63-astra-fable`](../../../harness/s
 - Resolved: 6 of 14 runs, 42.9% [21.4, 67.4] (95% interval).
 - Mean cost per run: $1.237.
 - Time per run: median 245.7 s, mean 287.3 s.
+- Ranked by judges: 5 sets (swe-rebench-pairs).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 - Void runs left out: 1.
 - Retried infrastructure failures: 1.
 
 ## Limitations
 
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 - On a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count.
 
 ## Single-model comparisons
@@ -31,7 +32,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 42.9% | 45.7% | −2.9 pts [-24.3, 18.6] |
 | Mean cost per task | $1.237 | $1.392 | −$0.155 [-0.416, 0.050] |
 
-No shared judged sets.
+Judges prefer the pair in 30.0% [0.0, 70.0] of judgements (5 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - baseline from the confirmation (swe-rebench-astra63-sol62)

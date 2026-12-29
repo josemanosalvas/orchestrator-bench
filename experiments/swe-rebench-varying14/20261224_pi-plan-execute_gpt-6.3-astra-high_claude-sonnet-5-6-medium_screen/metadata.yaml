@@ -146,7 +146,8 @@ selection:
 assets:
   records: records/swe-rebench/results.jsonl
   run_ids: "results/results.json (completed_ids)"
-  judging: []
+  judging:
+    - records/judging/swe-rebench-pairs.jsonl
   trajectories: "none published"
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:
@@ -154,5 +155,5 @@ flags:
   - "tasks have different numbers of counted runs (1 to 2), so the run-level rate weights some tasks more than others; the task-averaged rate is 46.4%"
   - "14 tasks (fewer than 20)"
   - "pools 2 batches: 10 of ext-pi-astra63-high-sonnet56-medium-scr (machine B); 14 of sc63-astra-sonnet (machine A)"
-  - "no judge scores"
+  - "judges ranked its patches and gave no scores"
   - "on a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count"

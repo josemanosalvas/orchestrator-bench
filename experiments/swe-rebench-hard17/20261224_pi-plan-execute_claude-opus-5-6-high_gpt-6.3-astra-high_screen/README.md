@@ -10,11 +10,12 @@ Pi + plan-execute extension (loop on) · [`sc63-opus-astra`](../../../harness/sw
 - Resolved: 3 of 17 runs, 17.6% [6.2, 41.0] (95% interval).
 - Mean cost per run: $0.820.
 - Time per run: median 156.1 s, mean 255.8 s.
+- Ranked by judges: 4 sets (swe-rebench-pairs).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations
 
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 
 ## Single-model comparisons
@@ -29,7 +30,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 17.6% | 12.9% | +4.7 pts [-3.5, 17.6] |
 | Mean cost per task | $0.820 | $0.554 | +$0.266 [0.142, 0.402] |
 
-No shared judged sets.
+Judges prefer the pair in 0.0% [0.0, 65.8] of judgements (2 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)
@@ -42,7 +43,7 @@ No shared judged sets.
 | Resolved | 17.6% | 17.6% | +0.0 pts [-17.6, 17.6] |
 | Mean cost per task | $0.820 | $0.931 | −$0.111 [-0.349, 0.115] |
 
-No shared judged sets.
+Judges prefer the pair in 87.5% [75.0, 100.0] of judgements (2 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from the confirmation (swe-rebench-astra63-sol62)

@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`astra63-sol`](../../../harness/sweben
 - Task average: 58.6% [44.5, 72.7].
 - Mean cost per run: $0.448.
 - Time per run: median 213.2 s, mean 317.2 s.
-- Ranked by judges: 9 sets (swe-rebench-settings).
+- Ranked by judges: 27 sets (swe-rebench-pairs), 9 sets (swe-rebench-settings).
 - Leaderboard: ranked 17 of 32 by task-average resolution rate.
 - Void runs left out: 2.
 - Infrastructure failures not retried under the same ID: 12.
@@ -48,7 +48,7 @@ No shared judged sets.
 | Resolved | 58.2% | 56.8% | +1.4 pts [-3.2, 5.9] |
 | Mean cost per task | $0.437 | $0.275 | +$0.162 [0.111, 0.219] |
 
-No shared judged sets.
+Judges prefer the pair in 20.4% [12.0, 29.6] of judgements (27 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 219 runs of ext-pi-astra63-high-sol62-high, of the entry's 299

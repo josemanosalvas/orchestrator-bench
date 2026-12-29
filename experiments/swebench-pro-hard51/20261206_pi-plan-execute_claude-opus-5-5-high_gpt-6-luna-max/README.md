@@ -11,6 +11,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-opus-luna-max`](../../../harne
 - Mean cost per run: $0.734.
 - Time per run: median 634.2 s, mean 873.2 s.
 - Judged: 35 sets (swebench-pro-hard51), 35 sets (swebench-pro-hard51-noref).
+- Ranked by judges: 41 sets (swebench-pro-hard51-pairs).
 - Leaderboard: ranked 3 of 9 by task-average resolution rate.
 
 ## Limitations
@@ -42,7 +43,7 @@ Judges prefer the pair in 31.0% [18.6, 43.8] of judgements (35 sets, swebench-pr
 | Resolved | 94.1% | 82.4% | +11.8 pts [2.0, 21.6] |
 | Mean cost per task | $0.734 | $0.037 | +$0.697 [0.566, 0.842] |
 
-No shared judged sets.
+Judges prefer the pair in 63.4% [51.8, 74.4] of judgements (41 sets, swebench-pro-hard51-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - harness checkout with uncommitted changes: pair 100% of runs, single 14%

@@ -275,7 +275,14 @@
       "median": 666.7,
       "mean": 876.2
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 6
+      }
+    ]
   },
   "flags": [
     {
@@ -292,7 +299,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     },
     {
       "code": "inferred",
@@ -346,7 +353,26 @@
         "excludes_zero": true,
         "tasks": 14
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 6,
+          "tasks": 6,
+          "preference": {
+            "pair": 0.4583,
+            "ci95": [
+              0.2083,
+              0.75
+            ],
+            "excludes_half": false
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "pair: executor inferred, not recorded (source in the entry's metadata.yaml)",
         "pair: mode inferred, not recorded (source in the entry's metadata.yaml)",

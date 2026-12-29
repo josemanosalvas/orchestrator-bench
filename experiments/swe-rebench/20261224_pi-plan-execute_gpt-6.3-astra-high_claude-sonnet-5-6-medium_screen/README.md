@@ -11,13 +11,14 @@ Pi + plan-execute extension (loop on) · [`ext-pi-astra63-high-sonnet56-medium-s
 - Task average: 56.8% [43.2, 70.5].
 - Mean cost per run: $0.355.
 - Time per run: median 118.1 s, mean 231.9 s.
+- Ranked by judges: 25 sets (swe-rebench-pairs).
 - Leaderboard: ranked 19 of 32 by task-average resolution rate.
 - Retried infrastructure failures: 1.
 
 ## Limitations
 
 - Pools 2 batches: 34 of ext-pi-astra63-high-sonnet56-medium-scr (machine B); 44 of sc63-astra-sonnet (machine A).
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 
 ## Single-model comparisons
 
@@ -31,7 +32,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 59.1% | 60.5% | −1.4 pts [-11.4, 8.2] |
 | Mean cost per task | $0.366 | $1.126 | −$0.760 [-0.996, -0.557] |
 
-No shared judged sets.
+Judges prefer the pair in 40.0% [25.0, 55.0] of judgements (25 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 44 runs of sc63-astra-sonnet, of the entry's 78

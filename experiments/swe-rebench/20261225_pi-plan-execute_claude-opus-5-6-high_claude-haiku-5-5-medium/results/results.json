@@ -1337,6 +1337,11 @@
         "unit": "swe-rebench-opus56-haiku55",
         "file": "records/judging/swe-rebench-opus56-haiku55.jsonl",
         "sets": 28
+      },
+      {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 25
       }
     ]
   },
@@ -1468,7 +1473,26 @@
         "excludes_zero": true,
         "tasks": 44
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 25,
+          "tasks": 25,
+          "preference": {
+            "pair": 0.97,
+            "ci95": [
+              0.92,
+              1
+            ],
+            "excludes_half": true
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model"
       ],

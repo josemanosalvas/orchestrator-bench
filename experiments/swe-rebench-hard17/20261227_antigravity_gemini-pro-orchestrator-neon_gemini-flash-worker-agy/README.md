@@ -11,13 +11,14 @@ Antigravity (through T3) · [`ref-agy-high`](../../../harness/swebench/arms.json
 - Resolved: 2 of 17 runs, 11.8% [3.3, 34.3] (95% interval).
 - Mean cost per run: $2.939.
 - Time per run: median 636.8 s, mean 737.6 s.
+- Ranked by judges: 2 sets (swe-rebench-pairs).
 - Leaderboard: unranked, because it did not run in Pi. Compare it only with runs of the same program.
 - Void runs left out: 1.
 
 ## Limitations
 
 - Price assumed for 17 of 17 runs (gemini-flash-worker-agy priced as gemini-flash-latest; gemini-pro-orchestrator-neon priced as gemini-4-neon); not counted in the cost: cache_write.
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 
 ## Single-model comparisons
@@ -32,7 +33,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 11.8% | 11.8% | +0.0 pts [-18.4, 18.4] |
 | Mean cost per task | $2.939 | $2.080 | +$0.859 [0.670, 1.083] |
 
-No shared judged sets.
+Judges prefer the pair in 50.0% [0.0, 100.0] of judgements (2 sets, swe-rebench-pairs).
 
 - pair: executor inferred, not recorded (source in the entry's metadata.yaml)
 - pair: mode inferred, not recorded (source in the entry's metadata.yaml)
