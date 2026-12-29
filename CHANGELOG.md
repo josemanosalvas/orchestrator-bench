@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Two models judged the hidden tests of 122 SWE-rebench tasks. On 79, both said that [a correct fix could fail them](docs/reports/2026-12-29-hidden-tests/README.md). No person has checked this. No rank or record changes.
 - [Closer testing](docs/reports/2026-12-27-opus-haiku-confirmation/README.md#do-the-patches-hold-up) of the 141-task patches of Opus 5.6 planning for Haiku 5.5 and of Opus 5.6 alone: 116 of 282 runs against 126 gave a patch that is good enough, −3.5 points (−8.2 to +0.7). That misses the posted limit of −5. No rank or record changes.
 - Correction: in the closer testing of the [44-task patches](docs/reports/2026-12-25-opus-haiku-5-5/README.md#do-the-patches-hold-up), Opus 5.5 ran 54 of the 60 sessions we had listed as Opus 5.6. Claude Code switches models after a safety refusal. The judging program now rejects such an answer.
 - [Antigravity's orchestrator](docs/reports/2026-12-28-antigravity-44-tasks/README.md) cost 37% more than Gemini 4 Neon alone on the 44 SWE-rebench tasks and solved 27 against 28. The 60 runs of [issue #85](https://github.com/josemanosalvas/orchestrator-bench/issues/85) are in the records (publisher 1.25.0). No rank changes.
