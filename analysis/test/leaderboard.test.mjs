@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tmpdir } from 'node:os';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BENCH_ROOT } from '../../harness/lib/paths.mjs';
 import { BASELINE_MODEL, configurationIdentity } from '../lib/configurations.mjs';
@@ -26,7 +26,7 @@ import {
   renderAll,
   spliceReadme,
 } from '../lib/leaderboard.mjs';
-import { answer, headline, headlineComparisons } from '../lib/headline.mjs';
+import { answer, CLOSING, headline, headlineComparisons } from '../lib/headline.mjs';
 
 const model = buildModel();
 const files = renderAll(model);
@@ -135,13 +135,20 @@ test('inconclusive intervals cannot establish a loss or equality', () => {
     });
   for (const diff of [-0.03, 0, 0.04]) {
     const a = say(diff, false, 1.15, true);
-    assert.equal(a.verdict, 'Unclear.');
-    assert.match(a.text, /15% more/);
+    assert.match(a.average, /change in solve rate was uncertain and pairs cost 15% more/);
     assert.match(a.basis, /5 model pairs, 6 comparisons/);
   }
-  assert.match(say(-0.03, true, 0.8, true).verdict, /^No/);
-  assert.match(say(0.01, true, 1.14, true).verdict, /^Yes/);
-  assert.match(say(0.004, true, 1.01, false).text, /cost difference was uncertain/);
+  assert.match(say(-0.03, true, 0.8, true).average, /3 percentage points lower/);
+  assert.match(say(0.01, true, 1.14, true).average, /1 percentage point higher/);
+  assert.match(say(0.004, true, 1.01, false).average, /cost difference was uncertain/);
+});
+
+test('the closing result is written by hand, and the average still fits it: no clear change in solve rate, a clear saving', () => {
+  const h = headline(model);
+  const a = answer(h);
+  for (const k of Object.keys(CLOSING)) assert.equal(a[k], CLOSING[k]);
+  assert.ok(existsSync(join(BENCH_ROOT, CLOSING.report)));
+  assert.ok(!h.resolved.excludes_zero && h.cost.excludes_one && h.cost.ratio < 1);
 });
 
 test('entries: one per configuration, unique names, and the suites and exclusions the leaderboard states', () => {
@@ -873,8 +880,9 @@ test('the README block gives the answer, every ranked configuration of the main 
   for (const e of main.groups[0].partial)
     assert.ok(!block.includes(e.dir), `${e.id} is partial coverage and stays out of the README`);
   const a = answer(headline(model));
-  assert.ok(block.startsWith(`**${a.verdict} ${a.text}**\n`));
-  assert.ok(block.includes(a.basis));
+  assert.ok(block.startsWith(`**${a.verdict} ${a.text}**`));
+  assert.ok(block.includes(`(${a.report})`) && block.includes(a.average));
+  assert.ok(block.toLowerCase().includes(a.basis.toLowerCase()));
   const table = block.slice(block.indexOf('### Pairs versus their better model'));
   for (const c of headlineComparisons(model)) assert.ok(table.includes(`/${c.pair}/README.md)`), c.pair);
   assert.equal(table.split('\n').filter((l) => /^\| swe/.test(l)).length, headlineComparisons(model).length);

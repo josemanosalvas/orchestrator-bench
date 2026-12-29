@@ -81,6 +81,8 @@ The [headline](lib/headline.mjs) compares each pair with its better model on sui
 
 The 95% intervals resample tasks within each suite, using the same draw for every pair. They hold the tested pairs and the choice of better model fixed. A solve-rate interval that includes zero gives an inconclusive answer.
 
+The verdict above the average is the [closing result](../docs/reports/2026-12-29-closing-result/README.md). It is written by hand, because it also rests on patch tests, judges and a person's votes.
+
 ## Compare two settings
 
 ```sh

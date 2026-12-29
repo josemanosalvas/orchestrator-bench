@@ -8,6 +8,17 @@ import { round, stratifiedBootstrap } from './stats.mjs';
 
 export const HEADLINE_LABEL = 'headline/better-model';
 
+/**
+ * The closing result of December 29, 2026. It rests on more than the average below (patch tests, judges, a person's
+ * votes), so it is written here and not computed. `short` follows the cost sentence on the results page.
+ */
+export const CLOSING = {
+  verdict: 'No pair recommended.',
+  text: 'A pair solves about what its better model solves alone. It costs less when the executor is much cheaper, and with the cheap executors we checked its code is noisier.',
+  short: 'They solve no more tasks, and cheap executors write noisier code.',
+  report: 'docs/reports/2026-12-29-closing-result/README.md',
+};
+
 /** The comparisons the average is over: both sides ran the whole suite, at least SMALL_TASKS tasks, against the better model. */
 export const headlineComparisons = (model) =>
   model.suites.flatMap((s) => {
@@ -82,7 +93,10 @@ export function headline(model) {
 }
 
 const whole = (v) => (v >= 0.95 ? String(Math.round(v)) : v.toFixed(1));
-// An interval spanning zero leaves the direction open. It cannot establish equivalence.
+/**
+ * The closing result with the average in one sentence (`average`). In that sentence an interval spanning zero leaves the
+ * direction open. It cannot establish equivalence.
+ */
 export function answer(h) {
   const { resolved, cost } = h;
   const points = whole(Math.abs(resolved.diff) * 100);
@@ -95,8 +109,8 @@ export function answer(h) {
     ? `pairs cost ${percent}% ${cost.ratio > 1 ? 'more' : 'less'}`
     : 'the cost difference was uncertain';
   return {
-    verdict: !resolved.excludes_zero ? 'Unclear.' : better ? 'Yes.' : 'No.',
-    text: `Against the better model alone, ${resolution} and ${costs}.`,
+    ...CLOSING,
+    average: `Against the better model alone, ${resolution} and ${costs}.`,
     basis: `${h.pairs} model pair${h.pairs === 1 ? '' : 's'}, ${h.comparisons} comparison${h.comparisons === 1 ? '' : 's'}, ${[...new Set(h.tasks)].join('–')} tasks per comparison`,
   };
 }

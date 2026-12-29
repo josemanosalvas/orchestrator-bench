@@ -916,9 +916,9 @@ function readmeSummary(model) {
   const points = (ci) => `${(ci[0] * 100).toFixed(1)} to ${(ci[1] * 100).toFixed(1)}`;
   const percent = (ci) => ci.map((x) => ((x - 1) * 100).toFixed(0)).join(' to ');
   const words = [
-    `**${a.verdict} ${a.text}**`,
+    `**${a.verdict} ${a.text}** No more pair runs are planned. [Closing result](${a.report}).`,
     '',
-    `${a.basis}. Average change in solve rate ${(100 * h.resolved.diff).toFixed(1)} points (95% interval ${points(h.resolved.ci95)}). Cost change ${((h.cost.ratio - 1) * 100).toFixed(0)}% (${percent(h.cost.ci95)}%). [Method](analysis/README.md#the-average-pair).`,
+    `${a.average} ${a.basis[0].toUpperCase()}${a.basis.slice(1)}. Average change in solve rate ${(100 * h.resolved.diff).toFixed(1)} points (95% interval ${points(h.resolved.ci95)}). Cost change ${((h.cost.ratio - 1) * 100).toFixed(0)}% (${percent(h.cost.ci95)}%). [Method](analysis/README.md#the-average-pair).`,
   ];
   const table = [
     '### Pairs versus their better model',

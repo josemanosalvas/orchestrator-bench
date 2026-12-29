@@ -146,8 +146,14 @@
           { class: 'answer' },
           h('b', { text: a.answer.verdict }),
           ' ',
-          h('span', { class: 'short-answer', text: OB.costSummary(a.cost) }),
-          h('span', { id: 'full-answer', text: a.answer.text }),
+          h('span', { class: 'short-answer', text: `${OB.costSummary(a.cost)} ${a.answer.short}` }),
+          h(
+            'span',
+            { id: 'full-answer' },
+            a.answer.text,
+            ' ',
+            h('a', { href: `${data.repository}/blob/main/${a.answer.report}`, text: 'Report' }),
+          ),
           OB.tip(
             h('span', { class: 'answer-info', role: 'img', 'aria-label': 'Uncertainty', tabindex: '0' }, OB.icon('info', 14)),
             () => ({
