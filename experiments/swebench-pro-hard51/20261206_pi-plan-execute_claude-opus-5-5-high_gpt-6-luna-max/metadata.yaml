@@ -97,6 +97,7 @@ assets:
   judging:
     - records/judging/swebench-pro-hard51.jsonl
     - records/judging/swebench-pro-hard51-noref.jsonl
+    - records/judging/swebench-pro-hard51-pairs.jsonl
   trajectories: "none published"
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:

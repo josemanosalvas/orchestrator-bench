@@ -10,13 +10,14 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-medium-opus56-high-scr`]
 - Resolved: 53 of 84 runs, 63.1% [41.7, 83.3] (95% interval).
 - Mean cost per run: $0.897.
 - Time per run: median 184.6 s, mean 260.8 s.
+- Ranked by judges: 7 sets (swe-rebench-pairs).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 - Retried infrastructure failures: 1.
 
 ## Limitations
 
 - Pools 2 batches: 14 of ext-pi-fable-medium-opus56-high-scr (machine B); 70 of ext-pi-fable-medium-opus56-high (machine B).
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 - On a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count.
 
 ## Single-model comparisons
@@ -53,7 +54,7 @@ The planned reference base-pi-fable-medium-r2 has no matching runs in this suite
 | Resolved | 62.9% | 48.6% | +14.3 pts [-4.3, 35.7] |
 | Mean cost per task | $0.899 | $0.665 | +$0.235 [0.121, 0.334] |
 
-No shared judged sets.
+Judges prefer the pair in 21.4% [0.0, 50.0] of judgements (7 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 70 runs of ext-pi-fable-medium-opus56-high, of the entry's 84

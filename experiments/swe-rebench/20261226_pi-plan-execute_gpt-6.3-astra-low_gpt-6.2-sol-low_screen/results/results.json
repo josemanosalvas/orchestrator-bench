@@ -724,7 +724,14 @@
       "median": 115.3,
       "mean": 156.3
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 23
+      }
+    ]
   },
   "flags": [
     {
@@ -737,7 +744,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     }
   ],
   "paired_comparisons": [
@@ -782,7 +789,26 @@
         "excludes_zero": true,
         "tasks": 44
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 23,
+          "tasks": 23,
+          "preference": {
+            "pair": 0.413,
+            "ci95": [
+              0.25,
+              0.5761
+            ],
+            "excludes_half": false
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model"
       ],

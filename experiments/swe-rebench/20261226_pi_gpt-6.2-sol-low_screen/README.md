@@ -9,10 +9,11 @@ Pi, plan-execute extension loaded with its loop off · [`mix-sol-low`](../../../
 - Task average: 55.7% [40.9, 70.5].
 - Mean cost per run: $0.093.
 - Time per run: median 116.4 s, mean 160.5 s.
+- Ranked by judges: 45 sets (swe-rebench-pairs).
 - Leaderboard: ranked 22 of 32 by task-average resolution rate.
 
 ## Limitations
 
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 
 [Configuration and prices](metadata.yaml) · [Run details](results/results.json) · [Records](../../../records/swe-rebench/results.jsonl) · [Methods](../../../analysis/README.md#statistics) · [Flags](../../../docs/leaderboard.md#flags)

@@ -628,7 +628,14 @@
       "median": 414.8,
       "mean": 465.9
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 39
+      }
+    ]
   },
   "flags": [
     {
@@ -637,7 +644,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     }
   ]
 }

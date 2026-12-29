@@ -724,7 +724,14 @@
       "median": 151.6,
       "mean": 244.6
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 48
+      }
+    ]
   },
   "flags": [
     {
@@ -737,7 +744,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     }
   ],
   "paired_comparisons": [
@@ -787,7 +794,26 @@
         "excludes_zero": true,
         "tasks": 44
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 25,
+          "tasks": 25,
+          "preference": {
+            "pair": 0.17,
+            "ci95": [
+              0.07,
+              0.28
+            ],
+            "excludes_half": true
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from base-pi-astra63-high, specified by the pair's plan (swe-rebench-astra63-haiku55-screen)"
@@ -835,7 +861,26 @@
         "excludes_zero": true,
         "tasks": 44
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 23,
+          "tasks": 23,
+          "preference": {
+            "pair": 0.9457,
+            "ci95": [
+              0.8804,
+              1
+            ],
+            "excludes_half": true
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "baseline from base-pi-haiku55-medium, specified by the pair's plan (swe-rebench-astra63-haiku55-screen)"

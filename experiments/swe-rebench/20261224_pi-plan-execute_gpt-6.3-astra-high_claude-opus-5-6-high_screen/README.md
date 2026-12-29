@@ -11,12 +11,13 @@ Pi + plan-execute extension (loop on) · [`ext-pi-astra63-high-opus56-high-scr`]
 - Task average: 55.7% [40.9, 69.3].
 - Mean cost per run: $0.751.
 - Time per run: median 175.9 s, mean 375 s.
+- Ranked by judges: 47 sets (swe-rebench-pairs).
 - Leaderboard: ranked 22 of 32 by task-average resolution rate.
 
 ## Limitations
 
 - Pools 2 batches: 18 of ext-pi-astra63-high-opus56-high-scr (machine B); 44 of sc63-astra-opus (machine A).
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 
 ## Single-model comparisons
 
@@ -30,7 +31,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 54.5% | 60.5% | −5.9 pts [-15.0, 1.8] |
 | Mean cost per task | $0.709 | $1.126 | −$0.417 [-0.582, -0.270] |
 
-No shared judged sets.
+Judges prefer the pair in 57.3% [41.7, 72.9] of judgements (24 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 44 runs of sc63-astra-opus, of the entry's 62
@@ -44,7 +45,7 @@ No shared judged sets.
 | Resolved | 54.5% | 60.9% | −6.4 pts [-15.9, 2.3] |
 | Mean cost per task | $0.709 | $0.564 | +$0.145 [0.027, 0.281] |
 
-No shared judged sets.
+Judges prefer the pair in 37.0% [23.9, 51.1] of judgements (23 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - pair: only the 44 runs of sc63-astra-opus, of the entry's 62

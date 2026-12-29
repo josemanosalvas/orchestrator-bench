@@ -55,7 +55,7 @@ import { isMain, scriptArgs } from '../lib/util.mjs';
 import { dropCwdHash } from './scrub-results.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.25.0';
+export const SCRIPT_VERSION = '1.26.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -362,6 +362,16 @@ export const COUNCILS = [
   ...['opus', 'sonnet'].map((single) => ({
     id: `swe-rebench-new-${single}`,
     dir: `sbp-council-opus56-haiku55-confirm-${single}`,
+    from: 'late',
+    code: 'analysis/judging/settings/rubric.py',
+    reference: false,
+    criteria: [],
+    rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }],
+  })),
+  // The 25 comparisons not judged until 2026-12-29. Neon judged some of the SWE-rebench ones, so it has a panel of its own.
+  ...['swe-rebench-pairs', 'swe-rebench-pairs-neon', 'swebench-pro-hard51-pairs'].map((id) => ({
+    id,
+    dir: `sbp-council-${id}`,
     from: 'late',
     code: 'analysis/judging/settings/rubric.py',
     reference: false,

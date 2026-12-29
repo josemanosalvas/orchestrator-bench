@@ -11,11 +11,12 @@ Pi + plan-execute extension (loop on) · [`screen-opus56-high-luna6-max`](../../
 - Task average: 23.5% [5.9, 47.1].
 - Mean cost per run: $0.404.
 - Time per run: median 453.5 s, mean 645.7 s.
+- Ranked by judges: 3 sets (swe-rebench-pairs).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations
 
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 - On a post-hoc subset: the 17 tasks that none of the three 44-task configurations resolved on its first run; only runs made after it was chosen count.
 
 ## Single-model comparisons
@@ -30,7 +31,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 23.5% | 12.9% | +10.6 pts [-2.4, 28.2] |
 | Mean cost per task | $0.452 | $0.554 | −$0.102 [-0.376, 0.149] |
 
-No shared judged sets.
+Judges prefer the pair in 0.0% [0.0, 65.8] of judgements (2 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-luna6-screen)
@@ -43,7 +44,7 @@ No shared judged sets.
 | Resolved | 23.5% | 11.8% | +11.8 pts [-11.8, 35.3] |
 | Mean cost per task | $0.452 | $0.025 | +$0.427 [0.267, 0.644] |
 
-No shared judged sets.
+Judges prefer the pair in 100.0% [no interval] of judgements (1 set, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
 - baseline from sc63-luna, specified by the pair's plan (swe-rebench-opus56-luna6-screen)

@@ -550,7 +550,14 @@
       "median": 184.6,
       "mean": 260.8
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 7
+      }
+    ]
   },
   "flags": [
     {
@@ -563,7 +570,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     },
     {
       "code": "posthoc",
@@ -719,7 +726,26 @@
         "excludes_zero": true,
         "tasks": 14
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 7,
+          "tasks": 7,
+          "preference": {
+            "pair": 0.2143,
+            "ci95": [
+              0,
+              0.5
+            ],
+            "excludes_half": false
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "pair: only the 70 runs of ext-pi-fable-medium-opus56-high, of the entry's 84",

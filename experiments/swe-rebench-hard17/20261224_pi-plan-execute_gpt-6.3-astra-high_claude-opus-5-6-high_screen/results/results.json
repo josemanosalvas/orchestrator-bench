@@ -364,7 +364,14 @@
       "median": 165.2,
       "mean": 305
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 3
+      }
+    ]
   },
   "flags": [
     {
@@ -385,7 +392,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     },
     {
       "code": "posthoc",
@@ -522,7 +529,26 @@
         "excludes_zero": true,
         "tasks": 17
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 2,
+          "tasks": 2,
+          "preference": {
+            "pair": 0.75,
+            "ci95": [
+              0.5,
+              1
+            ],
+            "excludes_half": false
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "pair: only the 17 runs of sc63-astra-opus, of the entry's 32",
@@ -581,7 +607,23 @@
         "excludes_zero": false,
         "tasks": 17
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 1,
+          "tasks": 1,
+          "preference": {
+            "pair": 0.5,
+            "ci95": null,
+            "excludes_half": null
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "pair: only the 17 runs of sc63-astra-opus, of the entry's 32",

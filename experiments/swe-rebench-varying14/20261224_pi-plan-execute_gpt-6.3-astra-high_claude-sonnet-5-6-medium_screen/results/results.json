@@ -308,7 +308,14 @@
       "median": 138.6,
       "mean": 181.4
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-pairs",
+        "file": "records/judging/swe-rebench-pairs.jsonl",
+        "sets": 6
+      }
+    ]
   },
   "flags": [
     {
@@ -329,7 +336,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     },
     {
       "code": "posthoc",
@@ -461,7 +468,26 @@
         "excludes_zero": true,
         "tasks": 14
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-pairs",
+          "sets": 6,
+          "tasks": 6,
+          "preference": {
+            "pair": 0.25,
+            "ci95": [
+              0,
+              0.5833
+            ],
+            "excludes_half": false
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
         "pair: only the 14 runs of sc63-astra-sonnet, of the entry's 24",

@@ -712,7 +712,14 @@
       "median": 151.7,
       "mean": 222.1
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swebench-pro-hard51-pairs",
+        "file": "records/judging/swebench-pro-hard51-pairs.jsonl",
+        "sets": 40
+      }
+    ]
   },
   "flags": [
     {
@@ -725,7 +732,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     }
   ]
 }
