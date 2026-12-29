@@ -158,11 +158,13 @@
 
   const figure = (suite, grid, width) => {
     const { stacked, few, lines, pitch, gap } = OB.taskLayout(width, grid.order.length);
+    // Three digits on both sides, as in 156/157, need a wider first column.
+    const wide = [...grid.rows, ...grid.more].some((r) => !r.rank && r.entry.coverage.length > 5);
     const band = h('div', { class: 'tk-band', 'aria-hidden': 'true', hidden: true });
     const el = h(
       'div',
       {
-        class: `tk${stacked ? ' stacked' : ''}${few ? ' few' : ''}${lines > 1 ? ' lines' : ''}`,
+        class: `tk${stacked ? ' stacked' : ''}${few ? ' few' : ''}${lines > 1 ? ' lines' : ''}${wide ? ' wide' : ''}`,
         role: 'grid',
         'aria-label': `${grid.title || suite.short}, resolved trials per task, easiest first`,
         style: {

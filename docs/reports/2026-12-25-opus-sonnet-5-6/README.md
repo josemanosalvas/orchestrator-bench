@@ -32,7 +32,7 @@ npm run compare -- --a arm=ext-pi-opus56-high-sonnet56-medium --b arm=base-pi-op
 
 Sonnet 5.6 at medium, by itself, solved about as many tasks as Opus alone for 63% less: −1.8 points [−4.5, +0.9]. At high it cost 39% less: −1.4 points [−3.6, +0.9]. The plan did not list these two comparisons.
 
-The 44 tasks are too few to call them equal. In [exploratory runs on 157 tasks](../2026-12-24-fable-opus-sonnet-157-tasks/README.md), which include these 44, Sonnet at medium solved 5.8 points fewer than Opus alone [−9.4, −2.5].
+The 44 tasks are too few to call them equal. In [runs on 157 tasks](../2026-12-24-fable-opus-sonnet-157-tasks/README.md), which include these 44, Sonnet at medium solved 5.8 points fewer than Opus alone [−9.4, −2.5].
 
 ## Runs
 

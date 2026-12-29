@@ -82,6 +82,7 @@ function rawRecords() {
     agyRest: swe('sbp-reb-y-ref-agy-high-r1'),
     confirmA: swe('sbp-reb-x-ext-pi-opus56-high-haiku55-medium-new-r1'),
     confirmB: swe('sbp-reb-x-ext-pi-opus56-high-haiku55-medium-new-r2'),
+    tasks157: swe('sbp-reb-x-ext-pi-opus56-high-haiku55-medium-b2-r1'),
     screen: swe('sbp-reb-x-sc63-astra-r1'),
     haiku: swe('sbp-reb-x-base-pi-haiku55-medium-r1'),
     pilot: swe('dffs-p01'),
@@ -271,6 +272,8 @@ function archive({ extraSbp = [] } = {}) {
   }
   mkdirSync(join(root, 'raw', 'm6', 'workspaces', 'opus56-sonnet56'), { recursive: true });
   w(join(root, 'raw', 'm6', 'workspaces', 'opus56-sonnet56', 'reb-results.jsonl'), r.sonnet);
+  mkdirSync(join(root, 'raw', 'm6', 'workspaces', 'tasks-157'));
+  w(join(root, 'raw', 'm6', 'workspaces', 'tasks-157', 'reb-results.jsonl'), r.tasks157);
   council(join(a, 'sbp-council'));
   rankingCouncil(join(root, 'raw', 'm4', 'workspaces', 'sbp-council-settings'));
   mkdirSync(join(a, 'selector-study'));

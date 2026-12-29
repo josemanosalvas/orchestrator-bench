@@ -449,7 +449,7 @@ const isCompared = (r) => COMPARED_PROGRAMS.includes(programOf(r));
  * picks the rows of that file that belong to the suite (rows it rejects are
  * reported as `outside`); `armsFile` is the second arms file the suite's runner
  * loaded besides harness/config/arms.json (null: none). With `listsEveryProgram`
- * the suite's tables show the rows of other programs beside the Pi rows.
+ * the suite's tables show the rows of other programs beside the Pi rows. `unranked` says why a suite's rows have no ranks.
  */
 export const SUITES = [
   {
@@ -486,6 +486,16 @@ export const SUITES = [
     include: isCompared,
     armsFile: 'harness/swebench/arms.json',
     tasksFile: 'tasks/sets/swe-rebench-new.json',
+  },
+  {
+    id: 'swe-rebench-157',
+    title: 'SWE-rebench, 157 tasks',
+    records: 'records/swe-rebench-157/results.jsonl',
+    include: isCompared,
+    armsFile: 'harness/swebench/arms.json',
+    tasksFile: 'tasks/sets/swe-rebench-157.json',
+    unranked:
+      'No plan was posted before these runs, and the later ones were chosen after earlier results had been read.',
   },
   {
     id: 'swebench-pro-hard51',

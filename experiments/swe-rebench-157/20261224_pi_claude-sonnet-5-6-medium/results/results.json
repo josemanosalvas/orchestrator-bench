@@ -1,0 +1,3265 @@
+{
+  "schema": "orchestrator-bench/results@1",
+  "generated_by": "analysis/scripts/build-leaderboard.mjs",
+  "suite": "swe-rebench-157",
+  "entry": "20261224_pi_claude-sonnet-5-6-medium",
+  "configuration": "base-pi-sonnet56-medium-b1",
+  "selection": {
+    "rule": "records/SELECTION.md",
+    "code": "analysis/lib/selection.mjs",
+    "records": "records/swe-rebench-157/results.jsonl",
+    "run_ids_in_records": 470,
+    "superseded_by_version": 0
+  },
+  "unit_note": "A run is one agent session on one task. *_runs count runs and *_ids list run ids; *_instances count tasks. Void runs are left out of completed. Timeouts and empty patches are completed runs graded on their patch: an empty patch is unresolved, a timed-out run whose saved patch passes is resolved.",
+  "total_instances": 157,
+  "task_set": "swe-rebench-157",
+  "submitted_instances": 157,
+  "completed_instances": 157,
+  "submitted_runs": 470,
+  "completed_runs": 470,
+  "resolved_runs": 256,
+  "unresolved_runs": 214,
+  "void_runs": 0,
+  "superseded_runs": 0,
+  "timeout_runs": 5,
+  "empty_patch_runs": 3,
+  "error_runs": 0,
+  "submitted_instance_ids": [
+    "instance_AbsaOSS__generate-release-notes-207",
+    "instance_BerriAI__litellm-15753",
+    "instance_BerriAI__litellm-16275",
+    "instance_BerriAI__litellm-16487",
+    "instance_ImperialCollegeLondon__proCAT-503",
+    "instance_ImperialCollegeLondon__virtual_ecosystem-1232",
+    "instance_PyPSA__PyPSA-1498",
+    "instance_SciTools__iris-6754",
+    "instance_UXARRAY__uxarray-1423",
+    "instance_Ultraplot__UltraPlot-357",
+    "instance_aallan__vera-662_interface",
+    "instance_adrn__gala-495",
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_alibaba__opensandbox-426",
+    "instance_astronomy-commons__hats-648",
+    "instance_astronomy-commons__lsdb-1349",
+    "instance_astropy__astropy-18681",
+    "instance_astropy__astropy-18752",
+    "instance_astropy__astropy-19055",
+    "instance_astropy__astropy-19438",
+    "instance_avaiga__taipy-2797",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_basicmachines-co__basic-memory-334",
+    "instance_basicmachines-co__basic-memory-484",
+    "instance_beeware__briefcase-2651",
+    "instance_calliope-project__calliope-854",
+    "instance_celestoai__smolvm-172",
+    "instance_chaoss__augur-3512",
+    "instance_con__nwb2bids-347_interface",
+    "instance_containers__ramalama-2487",
+    "instance_copier-org__copier-2646",
+    "instance_cpp-linter__cpp-linter-hooks-206_interface",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_deepset-ai__haystack-10189",
+    "instance_destine-climate-dt__aqua-2768",
+    "instance_docling-project__docling-2998",
+    "instance_dstackai__gpuhunt-197",
+    "instance_equinor__ert-12275",
+    "instance_equinor__ert-12491",
+    "instance_fsspec__universal_pathlib-529",
+    "instance_genericmappingtools__pygmt-4463",
+    "instance_geopython__pygeoapi-2338",
+    "instance_getmoto__moto-9356",
+    "instance_getmoto__moto-9440",
+    "instance_getmoto__moto-9903",
+    "instance_graphistry__pygraphistry-1107_interface",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_harumiweb__exstruct-113",
+    "instance_hdmf-dev__hdmf-1374",
+    "instance_hiero-ledger__hiero-sdk-python-1914_interface",
+    "instance_hiero-ledger__hiero-sdk-python-2007_interface",
+    "instance_holoviz__param-1117",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_huggingface__transformers-43721_interface",
+    "instance_imperialcollegelondon__pyrealm-593",
+    "instance_itsdnns__docsight-437",
+    "instance_jlowin__fastmcp-3235",
+    "instance_jlowin__fastmcp-3237_interface",
+    "instance_joke2k__django-environ-592",
+    "instance_jsonpickle__jsonpickle-587",
+    "instance_keras-team__keras-22316",
+    "instance_keras-team__keras-22642",
+    "instance_koxudaxi__datamodel-code-generator-3046",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_kubeflow__pipelines-13112",
+    "instance_line__line-bot-sdk-python-981_interface",
+    "instance_marimo-team__marimo-6629",
+    "instance_marimo-team__marimo-6819",
+    "instance_marshmallow-code__marshmallow-2925_interface",
+    "instance_meltano__meltano-9929",
+    "instance_meltano__meltano-9950",
+    "instance_mempalace__mempalace-1004",
+    "instance_mmornati__home-assistant-csnet-home-132",
+    "instance_mwouts__jupytext-1443",
+    "instance_narwhals-dev__narwhals-3480",
+    "instance_ncar__geocat-comp-807",
+    "instance_ncar__geocat-comp-811",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_newton-physics__newton-1653",
+    "instance_nilearn__nilearn-5739",
+    "instance_nilearn__nilearn-5741",
+    "instance_nilearn__nilearn-6031_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_omni-us__jsonargparse-781",
+    "instance_openai__openai-agents-python-1984",
+    "instance_opsmill__infrahub-8423",
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_pallets__click-3239",
+    "instance_pandas-dev__pandas-63945",
+    "instance_pandas-dev__pandas-64104",
+    "instance_pandas-dev__pandas-64797",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pipecat-ai__pipecat-4283",
+    "instance_piskvorky__smart_open-889",
+    "instance_piskvorky__smart_open-892",
+    "instance_psf__black-4952",
+    "instance_py-pdf__pdfly-219",
+    "instance_pycqa__isort-2491",
+    "instance_pyinfra-dev__pyinfra-1630",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
+    "instance_pyjanitor-devs__pyjanitor-1593",
+    "instance_pymc-devs__pytensor-1668",
+    "instance_pypa__build-1027",
+    "instance_pytest-dev__pyfakefs-1286",
+    "instance_python-scim__scim2-models-120",
+    "instance_python-scim__scim2-models-126",
+    "instance_python-scim__scim2-models-139_interface",
+    "instance_python-wheel-build__fromager-1106",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_raullenchai__rapid-mlx-227",
+    "instance_raullenchai__rapid-mlx-289",
+    "instance_raullenchai__rapid-mlx-341_interface",
+    "instance_reata__sqllineage-743",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_run-llama__llama_index-20748_interface",
+    "instance_schemathesis__schemathesis-3270",
+    "instance_schemathesis__schemathesis-3334",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_schemathesis__schemathesis-3933",
+    "instance_scientific-python__docstub-123",
+    "instance_scikit-rf__scikit-rf-1336",
+    "instance_scipp__plopp-513",
+    "instance_scipy__scipy-24454",
+    "instance_sciunto-org__python-bibtexparser-515",
+    "instance_scrapy__scrapy-7351_interface",
+    "instance_sissbruecker__linkding-1291",
+    "instance_skrub-data__skrub-1899",
+    "instance_spack__spack-52244",
+    "instance_sqlfluff__sqlfluff-7617",
+    "instance_sqlfluff__sqlfluff-7622",
+    "instance_stanfordnlp__dspy-9478_interface",
+    "instance_strands-agents__sdk-python-1719",
+    "instance_strands-agents__sdk-python-994",
+    "instance_stravalib__stravalib-709_interface",
+    "instance_sunpy__sunpy-8548_interface",
+    "instance_sympy__sympy-28454",
+    "instance_tobymao__sqlglot-6174",
+    "instance_tobymao__sqlglot-6374",
+    "instance_tobymao__sqlglot-6573",
+    "instance_tobymao__sqlglot-6991",
+    "instance_tobymao__sqlglot-7187",
+    "instance_tobymao__sqlglot-7457",
+    "instance_tobymao__sqlglot-7479",
+    "instance_tox-dev__tox-3666",
+    "instance_tox-dev__tox-3759",
+    "instance_tox-dev__tox-3904",
+    "instance_ucfopen__canvasapi-716",
+    "instance_unit8co__darts-2985",
+    "instance_vprusso__toqito-1484_interface",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21",
+    "instance_yukinarit__pyserde-682",
+    "instance_zauberzeug__nicegui-5858"
+  ],
+  "completed_instance_ids": [
+    "instance_aallan__vera-662_interface",
+    "instance_AbsaOSS__generate-release-notes-207",
+    "instance_adrn__gala-495",
+    "instance_agentscope-ai__qwenpaw-3278",
+    "instance_alibaba__opensandbox-426",
+    "instance_astronomy-commons__hats-648",
+    "instance_astronomy-commons__lsdb-1349",
+    "instance_astropy__astropy-18681",
+    "instance_astropy__astropy-18752",
+    "instance_astropy__astropy-19055",
+    "instance_astropy__astropy-19438",
+    "instance_avaiga__taipy-2797",
+    "instance_azure-samples__azure-search-openai-demo-3025",
+    "instance_basicmachines-co__basic-memory-334",
+    "instance_basicmachines-co__basic-memory-484",
+    "instance_beeware__briefcase-2651",
+    "instance_BerriAI__litellm-15753",
+    "instance_BerriAI__litellm-16275",
+    "instance_BerriAI__litellm-16487",
+    "instance_calliope-project__calliope-854",
+    "instance_celestoai__smolvm-172",
+    "instance_chaoss__augur-3512",
+    "instance_con__nwb2bids-347_interface",
+    "instance_containers__ramalama-2487",
+    "instance_copier-org__copier-2646",
+    "instance_cpp-linter__cpp-linter-hooks-206_interface",
+    "instance_databricks__dbt-databricks-1428",
+    "instance_deepset-ai__haystack-10189",
+    "instance_destine-climate-dt__aqua-2768",
+    "instance_docling-project__docling-2998",
+    "instance_dstackai__gpuhunt-197",
+    "instance_equinor__ert-12275",
+    "instance_equinor__ert-12491",
+    "instance_fsspec__universal_pathlib-529",
+    "instance_genericmappingtools__pygmt-4463",
+    "instance_geopython__pygeoapi-2338",
+    "instance_getmoto__moto-9356",
+    "instance_getmoto__moto-9440",
+    "instance_getmoto__moto-9903",
+    "instance_graphistry__pygraphistry-1107_interface",
+    "instance_graphistry__pygraphistry-1277",
+    "instance_harumiweb__exstruct-113",
+    "instance_hdmf-dev__hdmf-1374",
+    "instance_hiero-ledger__hiero-sdk-python-1914_interface",
+    "instance_hiero-ledger__hiero-sdk-python-2007_interface",
+    "instance_holoviz__param-1117",
+    "instance_huggingface__huggingface_hub-4056",
+    "instance_huggingface__transformers-43721_interface",
+    "instance_ImperialCollegeLondon__proCAT-503",
+    "instance_imperialcollegelondon__pyrealm-593",
+    "instance_ImperialCollegeLondon__virtual_ecosystem-1232",
+    "instance_itsdnns__docsight-437",
+    "instance_jlowin__fastmcp-3235",
+    "instance_jlowin__fastmcp-3237_interface",
+    "instance_joke2k__django-environ-592",
+    "instance_jsonpickle__jsonpickle-587",
+    "instance_keras-team__keras-22316",
+    "instance_keras-team__keras-22642",
+    "instance_koxudaxi__datamodel-code-generator-3046",
+    "instance_koxudaxi__datamodel-code-generator-3070",
+    "instance_koxudaxi__datamodel-code-generator-3071",
+    "instance_kubeflow__pipelines-13112",
+    "instance_line__line-bot-sdk-python-981_interface",
+    "instance_marimo-team__marimo-6629",
+    "instance_marimo-team__marimo-6819",
+    "instance_marshmallow-code__marshmallow-2925_interface",
+    "instance_meltano__meltano-9929",
+    "instance_meltano__meltano-9950",
+    "instance_mempalace__mempalace-1004",
+    "instance_mmornati__home-assistant-csnet-home-132",
+    "instance_mwouts__jupytext-1443",
+    "instance_narwhals-dev__narwhals-3480",
+    "instance_ncar__geocat-comp-807",
+    "instance_ncar__geocat-comp-811",
+    "instance_nesquena__hermes-webui-1818",
+    "instance_nesquena__hermes-webui-2056",
+    "instance_nesquena__hermes-webui-330_interface",
+    "instance_newton-physics__newton-1653",
+    "instance_nilearn__nilearn-5739",
+    "instance_nilearn__nilearn-5741",
+    "instance_nilearn__nilearn-6031_interface",
+    "instance_olofk__fusesoc-776_interface",
+    "instance_omni-us__jsonargparse-781",
+    "instance_openai__openai-agents-python-1984",
+    "instance_opsmill__infrahub-8423",
+    "instance_pallets__click-3239",
+    "instance_pallets-eco__wtforms-892_interface",
+    "instance_pandas-dev__pandas-63945",
+    "instance_pandas-dev__pandas-64104",
+    "instance_pandas-dev__pandas-64797",
+    "instance_pdm-project__pdm-3759",
+    "instance_pennylaneai__pennylane-9298",
+    "instance_pipecat-ai__pipecat-4283",
+    "instance_piskvorky__smart_open-889",
+    "instance_piskvorky__smart_open-892",
+    "instance_psf__black-4952",
+    "instance_py-pdf__pdfly-219",
+    "instance_pycqa__isort-2491",
+    "instance_pyinfra-dev__pyinfra-1630",
+    "instance_pyinfra-dev__pyinfra-1679_interface",
+    "instance_pyjanitor-devs__pyjanitor-1593",
+    "instance_pymc-devs__pytensor-1668",
+    "instance_pypa__build-1027",
+    "instance_PyPSA__PyPSA-1498",
+    "instance_pytest-dev__pyfakefs-1286",
+    "instance_python-scim__scim2-models-120",
+    "instance_python-scim__scim2-models-126",
+    "instance_python-scim__scim2-models-139_interface",
+    "instance_python-wheel-build__fromager-1106",
+    "instance_python-wheel-build__fromager-1124",
+    "instance_raullenchai__rapid-mlx-227",
+    "instance_raullenchai__rapid-mlx-289",
+    "instance_raullenchai__rapid-mlx-341_interface",
+    "instance_reata__sqllineage-743",
+    "instance_reframe-hpc__reframe-3660_interface",
+    "instance_run-llama__llama_index-20748_interface",
+    "instance_schemathesis__schemathesis-3270",
+    "instance_schemathesis__schemathesis-3334",
+    "instance_schemathesis__schemathesis-3778",
+    "instance_schemathesis__schemathesis-3933",
+    "instance_scientific-python__docstub-123",
+    "instance_scikit-rf__scikit-rf-1336",
+    "instance_scipp__plopp-513",
+    "instance_scipy__scipy-24454",
+    "instance_SciTools__iris-6754",
+    "instance_sciunto-org__python-bibtexparser-515",
+    "instance_scrapy__scrapy-7351_interface",
+    "instance_sissbruecker__linkding-1291",
+    "instance_skrub-data__skrub-1899",
+    "instance_spack__spack-52244",
+    "instance_sqlfluff__sqlfluff-7617",
+    "instance_sqlfluff__sqlfluff-7622",
+    "instance_stanfordnlp__dspy-9478_interface",
+    "instance_strands-agents__sdk-python-1719",
+    "instance_strands-agents__sdk-python-994",
+    "instance_stravalib__stravalib-709_interface",
+    "instance_sunpy__sunpy-8548_interface",
+    "instance_sympy__sympy-28454",
+    "instance_tobymao__sqlglot-6174",
+    "instance_tobymao__sqlglot-6374",
+    "instance_tobymao__sqlglot-6573",
+    "instance_tobymao__sqlglot-6991",
+    "instance_tobymao__sqlglot-7187",
+    "instance_tobymao__sqlglot-7457",
+    "instance_tobymao__sqlglot-7479",
+    "instance_tox-dev__tox-3666",
+    "instance_tox-dev__tox-3759",
+    "instance_tox-dev__tox-3904",
+    "instance_ucfopen__canvasapi-716",
+    "instance_Ultraplot__UltraPlot-357",
+    "instance_unit8co__darts-2985",
+    "instance_UXARRAY__uxarray-1423",
+    "instance_vprusso__toqito-1484_interface",
+    "instance_vprusso__toqito-1538",
+    "instance_youssofal__mtplx-21",
+    "instance_yukinarit__pyserde-682",
+    "instance_zauberzeug__nicegui-5858"
+  ],
+  "submitted_ids": [
+    "sbp-reb-PyPSA-1498-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-PyPSA-1498-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-PyPSA-1498-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-UltraPlot-357-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-UltraPlot-357-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-UltraPlot-357-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-aqua-2768-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-aqua-2768-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-aqua-2768-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-astropy-18681-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-astropy-18681-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-astropy-18681-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-astropy-18752-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-astropy-18752-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-astropy-18752-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-astropy-19055-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-astropy-19055-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-astropy-19055-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-astropy-19438-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-astropy-19438-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-astropy-19438-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-augur-3512-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-augur-3512-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-augur-3512-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-azure-search-openai-demo-3025-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-azure-search-openai-demo-3025-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-azure-search-openai-demo-3025-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-basic-memory-334-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-basic-memory-334-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-basic-memory-334-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-basic-memory-484-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-basic-memory-484-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-basic-memory-484-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-black-4952-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-black-4952-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-black-4952-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-briefcase-2651-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-briefcase-2651-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-briefcase-2651-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-build-1027-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-build-1027-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-build-1027-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-calliope-854-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-calliope-854-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-calliope-854-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-canvasapi-716-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-canvasapi-716-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-canvasapi-716-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-click-3239-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-click-3239-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-click-3239-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-copier-2646-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-copier-2646-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-copier-2646-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-cpp-linter-hooks-206-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-cpp-linter-hooks-206-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-cpp-linter-hooks-206-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-darts-2985-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-darts-2985-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-darts-2985-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-datamodel-code-generator-3046-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-datamodel-code-generator-3046-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-datamodel-code-generator-3046-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-datamodel-code-generator-3070-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-datamodel-code-generator-3070-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-datamodel-code-generator-3070-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-datamodel-code-generator-3071-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-datamodel-code-generator-3071-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-datamodel-code-generator-3071-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-django-environ-592-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-django-environ-592-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-django-environ-592-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-docling-2998-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-docling-2998-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-docling-2998-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-docsight-437-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-docsight-437-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-docsight-437-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-docstub-123-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-docstub-123-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-docstub-123-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-dspy-9478-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-dspy-9478-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-dspy-9478-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-ert-12275-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-ert-12275-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-ert-12275-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-ert-12491-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-ert-12491-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-ert-12491-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-exstruct-113-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-exstruct-113-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-exstruct-113-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fastmcp-3235-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fastmcp-3235-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fastmcp-3235-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fastmcp-3237-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fastmcp-3237-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fastmcp-3237-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fromager-1106-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fromager-1106-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fromager-1106-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-gala-495-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-gala-495-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-gala-495-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-generate-release-notes-207-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-generate-release-notes-207-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-generate-release-notes-207-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-geocat-comp-807-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-geocat-comp-807-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-geocat-comp-807-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-geocat-comp-811-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-geocat-comp-811-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-geocat-comp-811-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-gpuhunt-197-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-gpuhunt-197-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-gpuhunt-197-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hats-648-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hats-648-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hats-648-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-haystack-10189-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-haystack-10189-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-haystack-10189-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hdmf-1374-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hdmf-1374-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hdmf-1374-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hermes-webui-2056-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hermes-webui-2056-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hermes-webui-2056-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hiero-sdk-python-1914-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hiero-sdk-python-1914-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hiero-sdk-python-1914-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hiero-sdk-python-2007-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hiero-sdk-python-2007-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hiero-sdk-python-2007-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-home-assistant-csnet-home-132-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-home-assistant-csnet-home-132-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-home-assistant-csnet-home-132-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-huggingface_hub-4056-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-huggingface_hub-4056-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-huggingface_hub-4056-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-infrahub-8423-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-infrahub-8423-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-infrahub-8423-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-iris-6754-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-iris-6754-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-iris-6754-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-isort-2491-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-isort-2491-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-isort-2491-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-jsonargparse-781-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-jsonargparse-781-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-jsonargparse-781-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-jsonpickle-587-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-jsonpickle-587-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-jsonpickle-587-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-jupytext-1443-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-jupytext-1443-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-jupytext-1443-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-keras-22316-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-keras-22316-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-keras-22316-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-keras-22642-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-keras-22642-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-keras-22642-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-line-bot-sdk-python-981-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-line-bot-sdk-python-981-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-line-bot-sdk-python-981-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-linkding-1291-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-linkding-1291-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-linkding-1291-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-litellm-15753-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-litellm-15753-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-litellm-15753-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-litellm-16275-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-litellm-16275-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-litellm-16275-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-litellm-16487-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-litellm-16487-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-litellm-16487-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-llama_index-20748-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-llama_index-20748-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-llama_index-20748-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-lsdb-1349-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-lsdb-1349-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-lsdb-1349-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-marimo-6629-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-marimo-6629-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-marimo-6629-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-marimo-6819-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-marimo-6819-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-marimo-6819-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-marshmallow-2925-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-marshmallow-2925-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-marshmallow-2925-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-meltano-9929-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-meltano-9929-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-meltano-9929-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-meltano-9950-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-meltano-9950-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-meltano-9950-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-moto-9356-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-moto-9356-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-moto-9356-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-moto-9440-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-moto-9440-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-moto-9440-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-moto-9903-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-moto-9903-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-moto-9903-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-narwhals-3480-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-narwhals-3480-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-narwhals-3480-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-newton-1653-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-newton-1653-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-newton-1653-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nicegui-5858-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nicegui-5858-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nicegui-5858-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nilearn-5739-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nilearn-5739-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nilearn-5739-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nilearn-5741-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nilearn-5741-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nilearn-5741-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nilearn-6031-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nilearn-6031-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nilearn-6031-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nwb2bids-347-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nwb2bids-347-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nwb2bids-347-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-openai-agents-python-1984-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-openai-agents-python-1984-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-openai-agents-python-1984-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-opensandbox-426-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-opensandbox-426-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-opensandbox-426-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pandas-63945-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pandas-63945-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pandas-63945-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pandas-64104-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pandas-64104-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pandas-64104-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-param-1117-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-param-1117-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-param-1117-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pdfly-219-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pdfly-219-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pdfly-219-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pennylane-9298-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pennylane-9298-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pennylane-9298-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pipecat-4283-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pipecat-4283-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pipecat-4283-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pipelines-13112-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pipelines-13112-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pipelines-13112-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-plopp-513-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-plopp-513-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-plopp-513-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-proCAT-503-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-proCAT-503-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-proCAT-503-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyfakefs-1286-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyfakefs-1286-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyfakefs-1286-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pygeoapi-2338-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pygeoapi-2338-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pygeoapi-2338-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pygmt-4463-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pygmt-4463-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pygmt-4463-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pygraphistry-1107-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pygraphistry-1107-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pygraphistry-1107-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyinfra-1630-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyinfra-1630-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyinfra-1630-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyinfra-1679-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyinfra-1679-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyinfra-1679-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyjanitor-1593-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyjanitor-1593-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyrealm-593-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyrealm-593-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyrealm-593-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyserde-682-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyserde-682-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyserde-682-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pytensor-1668-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pytensor-1668-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pytensor-1668-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-python-bibtexparser-515-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-python-bibtexparser-515-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-python-bibtexparser-515-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-ramalama-2487-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-ramalama-2487-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-ramalama-2487-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-rapid-mlx-227-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-rapid-mlx-227-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-rapid-mlx-227-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-rapid-mlx-289-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-rapid-mlx-289-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-rapid-mlx-289-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-rapid-mlx-341-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-rapid-mlx-341-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-rapid-mlx-341-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3270-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-schemathesis-3270-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3270-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3334-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-schemathesis-3334-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3334-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3933-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-schemathesis-3933-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3933-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scikit-rf-1336-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scikit-rf-1336-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scikit-rf-1336-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scim2-models-120-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scim2-models-120-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scim2-models-120-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scim2-models-126-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scim2-models-126-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scim2-models-126-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scim2-models-139-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scim2-models-139-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scim2-models-139-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scipy-24454-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scipy-24454-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scipy-24454-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scrapy-7351-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scrapy-7351-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scrapy-7351-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sdk-python-1719-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sdk-python-1719-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sdk-python-1719-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sdk-python-994-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sdk-python-994-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sdk-python-994-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-skrub-1899-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-skrub-1899-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-skrub-1899-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-smart_open-892-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-smart_open-892-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-smart_open-892-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-spack-52244-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-spack-52244-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-spack-52244-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlfluff-7617-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlfluff-7617-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlfluff-7617-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlfluff-7622-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlfluff-7622-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlfluff-7622-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6174-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-6174-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-6174-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6374-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-6374-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-6374-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6573-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-6573-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-6573-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6991-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-6991-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-6991-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-7187-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-7187-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-7187-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-7457-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-7457-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-7457-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-7479-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-7479-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-7479-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqllineage-743-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqllineage-743-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqllineage-743-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-stravalib-709-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-stravalib-709-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-stravalib-709-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sunpy-8548-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sunpy-8548-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sunpy-8548-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sympy-28454-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sympy-28454-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sympy-28454-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-taipy-2797-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-taipy-2797-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-taipy-2797-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-toqito-1484-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-toqito-1484-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-toqito-1484-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-tox-3666-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-tox-3666-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-tox-3666-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-tox-3759-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-tox-3759-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-tox-3759-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-tox-3904-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-tox-3904-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-tox-3904-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-transformers-43721-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-transformers-43721-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-transformers-43721-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-universal_pathlib-529-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-universal_pathlib-529-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-universal_pathlib-529-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-uxarray-1423-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-uxarray-1423-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-uxarray-1423-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-vera-662-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-vera-662-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-vera-662-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-virtual_ecosystem-1232-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-virtual_ecosystem-1232-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-virtual_ecosystem-1232-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-wtforms-892-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-wtforms-892-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-wtforms-892-base-pi-sonnet56-medium-b1-r3"
+  ],
+  "completed_ids": [
+    "sbp-reb-PyPSA-1498-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-PyPSA-1498-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-PyPSA-1498-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-UltraPlot-357-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-UltraPlot-357-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-UltraPlot-357-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-aqua-2768-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-aqua-2768-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-aqua-2768-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-astropy-18681-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-astropy-18681-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-astropy-18681-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-astropy-18752-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-astropy-18752-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-astropy-18752-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-astropy-19055-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-astropy-19055-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-astropy-19055-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-astropy-19438-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-astropy-19438-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-astropy-19438-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-augur-3512-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-augur-3512-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-augur-3512-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-azure-search-openai-demo-3025-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-azure-search-openai-demo-3025-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-azure-search-openai-demo-3025-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-basic-memory-334-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-basic-memory-334-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-basic-memory-334-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-basic-memory-484-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-basic-memory-484-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-basic-memory-484-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-black-4952-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-black-4952-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-black-4952-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-briefcase-2651-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-briefcase-2651-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-briefcase-2651-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-build-1027-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-build-1027-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-build-1027-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-calliope-854-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-calliope-854-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-calliope-854-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-canvasapi-716-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-canvasapi-716-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-canvasapi-716-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-click-3239-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-click-3239-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-click-3239-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-copier-2646-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-copier-2646-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-copier-2646-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-cpp-linter-hooks-206-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-cpp-linter-hooks-206-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-cpp-linter-hooks-206-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-darts-2985-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-darts-2985-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-darts-2985-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-datamodel-code-generator-3046-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-datamodel-code-generator-3046-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-datamodel-code-generator-3046-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-datamodel-code-generator-3070-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-datamodel-code-generator-3070-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-datamodel-code-generator-3070-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-datamodel-code-generator-3071-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-datamodel-code-generator-3071-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-datamodel-code-generator-3071-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-django-environ-592-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-django-environ-592-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-django-environ-592-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-docling-2998-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-docling-2998-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-docling-2998-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-docsight-437-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-docsight-437-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-docsight-437-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-docstub-123-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-docstub-123-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-docstub-123-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-dspy-9478-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-dspy-9478-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-dspy-9478-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-ert-12275-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-ert-12275-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-ert-12275-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-ert-12491-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-ert-12491-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-ert-12491-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-exstruct-113-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-exstruct-113-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-exstruct-113-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fastmcp-3235-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fastmcp-3235-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fastmcp-3235-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fastmcp-3237-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fastmcp-3237-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fastmcp-3237-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fromager-1106-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fromager-1106-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fromager-1106-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-gala-495-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-gala-495-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-gala-495-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-generate-release-notes-207-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-generate-release-notes-207-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-generate-release-notes-207-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-geocat-comp-807-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-geocat-comp-807-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-geocat-comp-807-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-geocat-comp-811-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-geocat-comp-811-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-geocat-comp-811-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-gpuhunt-197-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-gpuhunt-197-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-gpuhunt-197-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hats-648-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hats-648-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hats-648-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-haystack-10189-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-haystack-10189-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-haystack-10189-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hdmf-1374-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hdmf-1374-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hdmf-1374-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hermes-webui-2056-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hermes-webui-2056-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hermes-webui-2056-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hiero-sdk-python-1914-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hiero-sdk-python-1914-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hiero-sdk-python-1914-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hiero-sdk-python-2007-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hiero-sdk-python-2007-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hiero-sdk-python-2007-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-home-assistant-csnet-home-132-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-home-assistant-csnet-home-132-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-home-assistant-csnet-home-132-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-huggingface_hub-4056-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-huggingface_hub-4056-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-huggingface_hub-4056-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-infrahub-8423-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-infrahub-8423-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-infrahub-8423-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-iris-6754-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-iris-6754-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-iris-6754-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-isort-2491-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-isort-2491-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-isort-2491-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-jsonargparse-781-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-jsonargparse-781-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-jsonargparse-781-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-jsonpickle-587-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-jsonpickle-587-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-jsonpickle-587-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-jupytext-1443-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-jupytext-1443-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-jupytext-1443-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-keras-22316-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-keras-22316-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-keras-22316-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-keras-22642-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-keras-22642-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-keras-22642-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-line-bot-sdk-python-981-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-line-bot-sdk-python-981-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-line-bot-sdk-python-981-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-linkding-1291-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-linkding-1291-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-linkding-1291-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-litellm-15753-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-litellm-15753-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-litellm-15753-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-litellm-16275-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-litellm-16275-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-litellm-16275-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-litellm-16487-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-litellm-16487-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-litellm-16487-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-llama_index-20748-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-llama_index-20748-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-llama_index-20748-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-lsdb-1349-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-lsdb-1349-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-lsdb-1349-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-marimo-6629-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-marimo-6629-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-marimo-6629-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-marimo-6819-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-marimo-6819-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-marimo-6819-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-marshmallow-2925-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-marshmallow-2925-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-marshmallow-2925-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-meltano-9929-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-meltano-9929-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-meltano-9929-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-meltano-9950-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-meltano-9950-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-meltano-9950-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-moto-9356-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-moto-9356-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-moto-9356-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-moto-9440-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-moto-9440-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-moto-9440-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-moto-9903-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-moto-9903-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-moto-9903-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-narwhals-3480-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-narwhals-3480-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-narwhals-3480-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-newton-1653-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-newton-1653-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-newton-1653-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nicegui-5858-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nicegui-5858-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nicegui-5858-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nilearn-5739-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nilearn-5739-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nilearn-5739-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nilearn-5741-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nilearn-5741-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nilearn-5741-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nilearn-6031-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nilearn-6031-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nilearn-6031-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nwb2bids-347-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nwb2bids-347-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nwb2bids-347-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-openai-agents-python-1984-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-openai-agents-python-1984-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-openai-agents-python-1984-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-opensandbox-426-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-opensandbox-426-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-opensandbox-426-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pandas-63945-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pandas-63945-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pandas-63945-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pandas-64104-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pandas-64104-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pandas-64104-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-param-1117-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-param-1117-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-param-1117-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pdfly-219-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pdfly-219-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pdfly-219-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pennylane-9298-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pennylane-9298-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pennylane-9298-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pipecat-4283-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pipecat-4283-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pipecat-4283-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pipelines-13112-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pipelines-13112-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pipelines-13112-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-plopp-513-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-plopp-513-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-plopp-513-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-proCAT-503-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-proCAT-503-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-proCAT-503-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyfakefs-1286-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyfakefs-1286-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyfakefs-1286-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pygeoapi-2338-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pygeoapi-2338-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pygeoapi-2338-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pygmt-4463-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pygmt-4463-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pygmt-4463-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pygraphistry-1107-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pygraphistry-1107-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pygraphistry-1107-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyinfra-1630-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyinfra-1630-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyinfra-1630-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyinfra-1679-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyinfra-1679-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyinfra-1679-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyjanitor-1593-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyjanitor-1593-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyrealm-593-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyrealm-593-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyrealm-593-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyserde-682-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyserde-682-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyserde-682-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pytensor-1668-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pytensor-1668-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pytensor-1668-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-python-bibtexparser-515-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-python-bibtexparser-515-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-python-bibtexparser-515-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-ramalama-2487-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-ramalama-2487-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-ramalama-2487-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-rapid-mlx-227-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-rapid-mlx-227-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-rapid-mlx-227-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-rapid-mlx-289-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-rapid-mlx-289-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-rapid-mlx-289-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-rapid-mlx-341-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-rapid-mlx-341-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-rapid-mlx-341-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3270-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-schemathesis-3270-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3270-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3334-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-schemathesis-3334-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3334-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3933-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-schemathesis-3933-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3933-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scikit-rf-1336-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scikit-rf-1336-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scikit-rf-1336-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scim2-models-120-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scim2-models-120-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scim2-models-120-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scim2-models-126-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scim2-models-126-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scim2-models-126-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scim2-models-139-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scim2-models-139-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scim2-models-139-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scipy-24454-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scipy-24454-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scipy-24454-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scrapy-7351-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scrapy-7351-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scrapy-7351-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sdk-python-1719-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sdk-python-1719-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sdk-python-1719-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sdk-python-994-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sdk-python-994-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sdk-python-994-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-skrub-1899-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-skrub-1899-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-skrub-1899-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-smart_open-892-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-smart_open-892-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-smart_open-892-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-spack-52244-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-spack-52244-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-spack-52244-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlfluff-7617-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlfluff-7617-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlfluff-7617-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlfluff-7622-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlfluff-7622-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlfluff-7622-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6174-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-6174-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-6174-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6374-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-6374-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-6374-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6573-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-6573-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-6573-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6991-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-6991-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-6991-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-7187-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-7187-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-7187-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-7457-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-7457-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-7457-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-7479-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-7479-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-7479-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqllineage-743-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqllineage-743-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqllineage-743-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-stravalib-709-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-stravalib-709-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-stravalib-709-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sunpy-8548-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sunpy-8548-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sunpy-8548-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sympy-28454-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sympy-28454-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sympy-28454-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-taipy-2797-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-taipy-2797-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-taipy-2797-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-toqito-1484-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-toqito-1484-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-toqito-1484-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-tox-3666-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-tox-3666-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-tox-3666-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-tox-3759-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-tox-3759-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-tox-3759-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-tox-3904-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-tox-3904-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-tox-3904-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-transformers-43721-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-transformers-43721-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-transformers-43721-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-universal_pathlib-529-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-universal_pathlib-529-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-universal_pathlib-529-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-uxarray-1423-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-uxarray-1423-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-uxarray-1423-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-vera-662-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-vera-662-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-vera-662-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-virtual_ecosystem-1232-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-virtual_ecosystem-1232-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-virtual_ecosystem-1232-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-wtforms-892-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-wtforms-892-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-wtforms-892-base-pi-sonnet56-medium-b1-r3"
+  ],
+  "resolved_ids": [
+    "sbp-reb-PyPSA-1498-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-aqua-2768-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-aqua-2768-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-aqua-2768-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-astropy-18681-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-astropy-18681-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-astropy-18681-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-astropy-19055-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-astropy-19438-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-astropy-19438-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-astropy-19438-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-basic-memory-334-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-basic-memory-334-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-basic-memory-334-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-basic-memory-484-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-basic-memory-484-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-basic-memory-484-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-black-4952-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-black-4952-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-briefcase-2651-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-briefcase-2651-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-briefcase-2651-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-build-1027-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-canvasapi-716-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-canvasapi-716-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-canvasapi-716-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-click-3239-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-click-3239-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-click-3239-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-copier-2646-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-copier-2646-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-copier-2646-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-cpp-linter-hooks-206-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-cpp-linter-hooks-206-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-cpp-linter-hooks-206-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-django-environ-592-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-django-environ-592-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-django-environ-592-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-dspy-9478-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-dspy-9478-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-dspy-9478-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-ert-12491-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-ert-12491-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-ert-12491-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fastmcp-3235-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fastmcp-3235-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fastmcp-3235-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fastmcp-3237-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fastmcp-3237-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fastmcp-3237-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fromager-1106-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fromager-1106-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fromager-1106-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fusesoc-776-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-gala-495-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-gala-495-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-gala-495-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-gpuhunt-197-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-gpuhunt-197-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-gpuhunt-197-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-haystack-10189-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-haystack-10189-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hdmf-1374-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hdmf-1374-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hdmf-1374-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hiero-sdk-python-1914-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hiero-sdk-python-1914-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hiero-sdk-python-1914-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hiero-sdk-python-2007-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hiero-sdk-python-2007-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hiero-sdk-python-2007-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-huggingface_hub-4056-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-huggingface_hub-4056-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-huggingface_hub-4056-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-iris-6754-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-jsonpickle-587-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-jupytext-1443-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-jupytext-1443-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-jupytext-1443-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-keras-22316-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-keras-22316-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-keras-22316-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-keras-22642-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-keras-22642-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-keras-22642-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-line-bot-sdk-python-981-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-line-bot-sdk-python-981-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-line-bot-sdk-python-981-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-litellm-15753-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-litellm-15753-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-litellm-15753-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-litellm-16487-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-llama_index-20748-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-llama_index-20748-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-llama_index-20748-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-lsdb-1349-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-lsdb-1349-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-lsdb-1349-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-marshmallow-2925-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-marshmallow-2925-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-marshmallow-2925-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-meltano-9950-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-meltano-9950-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-meltano-9950-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-mempalace-1004-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-moto-9356-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-moto-9356-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-moto-9356-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-moto-9440-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-moto-9440-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-moto-9440-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-moto-9903-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-moto-9903-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-moto-9903-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-mtplx-21-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-narwhals-3480-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-narwhals-3480-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-narwhals-3480-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nicegui-5858-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nicegui-5858-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nicegui-5858-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nilearn-5741-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nilearn-5741-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nilearn-5741-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-openai-agents-python-1984-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-openai-agents-python-1984-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pandas-63945-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pandas-63945-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pandas-63945-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-param-1117-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-param-1117-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-param-1117-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pdfly-219-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pdfly-219-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pdfly-219-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pipecat-4283-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pipecat-4283-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pipecat-4283-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-proCAT-503-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-proCAT-503-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-proCAT-503-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyfakefs-1286-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyfakefs-1286-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyfakefs-1286-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pygeoapi-2338-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pygeoapi-2338-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pygmt-4463-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pygmt-4463-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pygmt-4463-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pygraphistry-1107-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pygraphistry-1107-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pygraphistry-1107-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyinfra-1630-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyinfra-1630-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyinfra-1630-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyjanitor-1593-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyserde-682-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyserde-682-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyserde-682-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-python-bibtexparser-515-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-python-bibtexparser-515-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-python-bibtexparser-515-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-ramalama-2487-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-ramalama-2487-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-ramalama-2487-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-rapid-mlx-227-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-rapid-mlx-227-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-rapid-mlx-227-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-rapid-mlx-341-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-rapid-mlx-341-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-rapid-mlx-341-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-reframe-3660-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3334-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-schemathesis-3334-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3334-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3933-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-schemathesis-3933-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3933-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scim2-models-126-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scim2-models-126-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scim2-models-126-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scim2-models-139-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scim2-models-139-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scim2-models-139-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scipy-24454-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scipy-24454-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scipy-24454-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scrapy-7351-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scrapy-7351-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scrapy-7351-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sdk-python-994-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sdk-python-994-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sdk-python-994-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-spack-52244-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-spack-52244-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-spack-52244-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlfluff-7622-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlfluff-7622-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlfluff-7622-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6374-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-6374-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-6573-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-6573-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6991-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-6991-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-6991-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-7187-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-7187-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-7187-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-7457-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-7457-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-7457-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-7479-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-7479-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqllineage-743-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqllineage-743-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqllineage-743-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-stravalib-709-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-stravalib-709-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-stravalib-709-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sunpy-8548-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sunpy-8548-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sunpy-8548-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-toqito-1484-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-toqito-1538-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-tox-3666-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-tox-3759-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-tox-3759-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-tox-3759-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-tox-3904-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-tox-3904-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-tox-3904-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-transformers-43721-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-transformers-43721-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-universal_pathlib-529-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-universal_pathlib-529-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-universal_pathlib-529-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-uxarray-1423-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-uxarray-1423-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-uxarray-1423-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-vera-662-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-vera-662-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-vera-662-base-pi-sonnet56-medium-b1-r3"
+  ],
+  "unresolved_ids": [
+    "sbp-reb-PyPSA-1498-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-PyPSA-1498-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-UltraPlot-357-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-UltraPlot-357-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-UltraPlot-357-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-astropy-18752-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-astropy-18752-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-astropy-18752-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-astropy-19055-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-astropy-19055-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-augur-3512-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-augur-3512-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-augur-3512-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-azure-search-openai-demo-3025-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-azure-search-openai-demo-3025-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-azure-search-openai-demo-3025-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-black-4952-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-build-1027-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-build-1027-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-calliope-854-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-calliope-854-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-calliope-854-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-darts-2985-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-darts-2985-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-darts-2985-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-datamodel-code-generator-3046-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-datamodel-code-generator-3046-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-datamodel-code-generator-3046-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-datamodel-code-generator-3070-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-datamodel-code-generator-3070-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-datamodel-code-generator-3070-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-datamodel-code-generator-3071-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-datamodel-code-generator-3071-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-datamodel-code-generator-3071-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-docling-2998-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-docling-2998-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-docling-2998-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-docsight-437-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-docsight-437-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-docsight-437-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-docstub-123-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-docstub-123-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-docstub-123-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-ert-12275-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-ert-12275-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-ert-12275-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-exstruct-113-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-exstruct-113-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-exstruct-113-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-fromager-1124-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-generate-release-notes-207-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-generate-release-notes-207-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-generate-release-notes-207-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-geocat-comp-807-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-geocat-comp-807-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-geocat-comp-807-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-geocat-comp-811-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-geocat-comp-811-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-geocat-comp-811-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hats-648-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hats-648-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hats-648-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-haystack-10189-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hermes-webui-1818-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hermes-webui-2056-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hermes-webui-2056-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hermes-webui-2056-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-hermes-webui-330-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-home-assistant-csnet-home-132-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-home-assistant-csnet-home-132-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-home-assistant-csnet-home-132-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-infrahub-8423-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-infrahub-8423-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-infrahub-8423-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-iris-6754-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-iris-6754-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-isort-2491-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-isort-2491-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-isort-2491-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-jsonargparse-781-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-jsonargparse-781-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-jsonargparse-781-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-jsonpickle-587-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-jsonpickle-587-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-linkding-1291-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-linkding-1291-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-linkding-1291-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-litellm-16275-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-litellm-16275-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-litellm-16275-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-litellm-16487-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-litellm-16487-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-marimo-6629-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-marimo-6629-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-marimo-6629-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-marimo-6819-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-marimo-6819-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-marimo-6819-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-meltano-9929-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-meltano-9929-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-meltano-9929-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-newton-1653-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-newton-1653-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-newton-1653-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nilearn-5739-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nilearn-5739-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nilearn-5739-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nilearn-6031-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nilearn-6031-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nilearn-6031-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-nwb2bids-347-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-nwb2bids-347-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-nwb2bids-347-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-openai-agents-python-1984-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-opensandbox-426-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-opensandbox-426-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-opensandbox-426-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pandas-64104-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pandas-64104-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pandas-64104-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pdm-3759-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pennylane-9298-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pennylane-9298-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pennylane-9298-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pipelines-13112-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pipelines-13112-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pipelines-13112-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-plopp-513-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-plopp-513-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-plopp-513-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pygeoapi-2338-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pygraphistry-1277-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyinfra-1679-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyinfra-1679-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyinfra-1679-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pyjanitor-1593-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyrealm-593-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pyrealm-593-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pyrealm-593-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-pytensor-1668-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pytensor-1668-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pytensor-1668-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-qwenpaw-3278-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-rapid-mlx-289-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-rapid-mlx-289-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-rapid-mlx-289-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3270-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-schemathesis-3270-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3270-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scikit-rf-1336-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scikit-rf-1336-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scikit-rf-1336-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-scim2-models-120-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-scim2-models-120-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-scim2-models-120-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sdk-python-1719-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sdk-python-1719-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sdk-python-1719-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-skrub-1899-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-skrub-1899-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-skrub-1899-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-smart_open-892-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-smart_open-892-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-smart_open-892-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-smolvm-172-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlfluff-7617-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlfluff-7617-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlfluff-7617-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6174-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-6174-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sqlglot-6174-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6374-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-sqlglot-6573-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sqlglot-7479-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sympy-28454-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-sympy-28454-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-sympy-28454-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-taipy-2797-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-taipy-2797-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-taipy-2797-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-toqito-1484-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-toqito-1484-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-tox-3666-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-tox-3666-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-transformers-43721-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-virtual_ecosystem-1232-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-virtual_ecosystem-1232-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-virtual_ecosystem-1232-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-wtforms-892-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-wtforms-892-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-wtforms-892-base-pi-sonnet56-medium-b1-r3"
+  ],
+  "void_ids": [],
+  "superseded_ids": [],
+  "timeout_ids": [
+    "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r3",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r3"
+  ],
+  "empty_patch_ids": [
+    "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r1",
+    "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r2",
+    "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r3"
+  ],
+  "error_ids": [],
+  "set_aside": {
+    "rule": "records/SELECTION.md (\"Rules shared by every table\", rules 1 and 4)",
+    "earlier_grades_of_counted_attempts": 0,
+    "infrastructure_failures": {
+      "definition": "no model output, zero estimated cost, no change; replaced by a later run under the same id",
+      "run_ids": []
+    },
+    "reruns_after_a_real_attempt": {
+      "definition": "a second real attempt under a run id; the first attempt counts",
+      "run_ids": []
+    },
+    "outcome_dependent": []
+  },
+  "per_task": {
+    "instance_aallan__vera-662_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-vera-662-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-vera-662-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-vera-662-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_AbsaOSS__generate-release-notes-207": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-generate-release-notes-207-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-generate-release-notes-207-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-generate-release-notes-207-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_adrn__gala-495": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-gala-495-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-gala-495-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-gala-495-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_agentscope-ai__qwenpaw-3278": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-qwenpaw-3278-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-qwenpaw-3278-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-qwenpaw-3278-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_alibaba__opensandbox-426": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-opensandbox-426-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-opensandbox-426-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-opensandbox-426-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_astronomy-commons__hats-648": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hats-648-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-hats-648-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-hats-648-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_astronomy-commons__lsdb-1349": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-lsdb-1349-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-lsdb-1349-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-lsdb-1349-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_astropy__astropy-18681": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-astropy-18681-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-astropy-18681-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-astropy-18681-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_astropy__astropy-18752": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-astropy-18752-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-astropy-18752-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-astropy-18752-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_astropy__astropy-19055": {
+      "trials": 3,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-astropy-19055-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-astropy-19055-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-astropy-19055-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_astropy__astropy-19438": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-astropy-19438-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-astropy-19438-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-astropy-19438-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_avaiga__taipy-2797": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-taipy-2797-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-taipy-2797-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-taipy-2797-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_azure-samples__azure-search-openai-demo-3025": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-azure-search-openai-demo-3025-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-azure-search-openai-demo-3025-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-azure-search-openai-demo-3025-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_basicmachines-co__basic-memory-334": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-basic-memory-334-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-basic-memory-334-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-basic-memory-334-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_basicmachines-co__basic-memory-484": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-basic-memory-484-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-basic-memory-484-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-basic-memory-484-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_beeware__briefcase-2651": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-briefcase-2651-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-briefcase-2651-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-briefcase-2651-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_BerriAI__litellm-15753": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-litellm-15753-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-litellm-15753-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-litellm-15753-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_BerriAI__litellm-16275": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-litellm-16275-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-litellm-16275-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-litellm-16275-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_BerriAI__litellm-16487": {
+      "trials": 3,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-litellm-16487-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-litellm-16487-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-litellm-16487-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_calliope-project__calliope-854": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-calliope-854-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-calliope-854-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-calliope-854-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_celestoai__smolvm-172": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-smolvm-172-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-smolvm-172-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-smolvm-172-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_chaoss__augur-3512": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-augur-3512-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-augur-3512-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-augur-3512-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_con__nwb2bids-347_interface": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-nwb2bids-347-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-nwb2bids-347-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-nwb2bids-347-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_containers__ramalama-2487": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-ramalama-2487-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-ramalama-2487-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-ramalama-2487-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_copier-org__copier-2646": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-copier-2646-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-copier-2646-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-copier-2646-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_cpp-linter__cpp-linter-hooks-206_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-cpp-linter-hooks-206-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-cpp-linter-hooks-206-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-cpp-linter-hooks-206-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_databricks__dbt-databricks-1428": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-dbt-databricks-1428-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_deepset-ai__haystack-10189": {
+      "trials": 3,
+      "resolved": 2,
+      "run_ids": [
+        "sbp-reb-haystack-10189-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-haystack-10189-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-haystack-10189-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_destine-climate-dt__aqua-2768": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-aqua-2768-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-aqua-2768-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-aqua-2768-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_docling-project__docling-2998": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-docling-2998-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-docling-2998-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-docling-2998-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_dstackai__gpuhunt-197": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-gpuhunt-197-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-gpuhunt-197-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-gpuhunt-197-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_equinor__ert-12275": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-ert-12275-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-ert-12275-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-ert-12275-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_equinor__ert-12491": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-ert-12491-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-ert-12491-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-ert-12491-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_fsspec__universal_pathlib-529": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-universal_pathlib-529-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-universal_pathlib-529-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-universal_pathlib-529-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_genericmappingtools__pygmt-4463": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-pygmt-4463-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pygmt-4463-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pygmt-4463-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_geopython__pygeoapi-2338": {
+      "trials": 3,
+      "resolved": 2,
+      "run_ids": [
+        "sbp-reb-pygeoapi-2338-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pygeoapi-2338-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pygeoapi-2338-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_getmoto__moto-9356": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-moto-9356-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-moto-9356-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-moto-9356-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_getmoto__moto-9440": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-moto-9440-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-moto-9440-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-moto-9440-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_getmoto__moto-9903": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-moto-9903-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-moto-9903-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-moto-9903-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1107_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-pygraphistry-1107-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pygraphistry-1107-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pygraphistry-1107-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_graphistry__pygraphistry-1277": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pygraphistry-1277-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pygraphistry-1277-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pygraphistry-1277-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_harumiweb__exstruct-113": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-exstruct-113-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-exstruct-113-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-exstruct-113-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_hdmf-dev__hdmf-1374": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-hdmf-1374-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-hdmf-1374-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-hdmf-1374-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_hiero-ledger__hiero-sdk-python-1914_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-hiero-sdk-python-1914-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-hiero-sdk-python-1914-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-hiero-sdk-python-1914-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_hiero-ledger__hiero-sdk-python-2007_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-hiero-sdk-python-2007-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-hiero-sdk-python-2007-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-hiero-sdk-python-2007-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_holoviz__param-1117": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-param-1117-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-param-1117-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-param-1117-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_huggingface__huggingface_hub-4056": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-huggingface_hub-4056-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-huggingface_hub-4056-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-huggingface_hub-4056-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_huggingface__transformers-43721_interface": {
+      "trials": 3,
+      "resolved": 2,
+      "run_ids": [
+        "sbp-reb-transformers-43721-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-transformers-43721-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-transformers-43721-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_ImperialCollegeLondon__proCAT-503": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-proCAT-503-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-proCAT-503-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-proCAT-503-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_imperialcollegelondon__pyrealm-593": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pyrealm-593-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pyrealm-593-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pyrealm-593-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_ImperialCollegeLondon__virtual_ecosystem-1232": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-virtual_ecosystem-1232-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-virtual_ecosystem-1232-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-virtual_ecosystem-1232-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_itsdnns__docsight-437": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-docsight-437-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-docsight-437-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-docsight-437-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_jlowin__fastmcp-3235": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-fastmcp-3235-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-fastmcp-3235-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-fastmcp-3235-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_jlowin__fastmcp-3237_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-fastmcp-3237-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-fastmcp-3237-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-fastmcp-3237-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_joke2k__django-environ-592": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-django-environ-592-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-django-environ-592-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-django-environ-592-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_jsonpickle__jsonpickle-587": {
+      "trials": 3,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-jsonpickle-587-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-jsonpickle-587-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-jsonpickle-587-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_keras-team__keras-22316": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-keras-22316-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-keras-22316-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-keras-22316-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_keras-team__keras-22642": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-keras-22642-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-keras-22642-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-keras-22642-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3046": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3046-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-datamodel-code-generator-3046-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-datamodel-code-generator-3046-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3070": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3070-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-datamodel-code-generator-3070-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-datamodel-code-generator-3070-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_koxudaxi__datamodel-code-generator-3071": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-datamodel-code-generator-3071-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-datamodel-code-generator-3071-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-datamodel-code-generator-3071-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_kubeflow__pipelines-13112": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pipelines-13112-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pipelines-13112-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pipelines-13112-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_line__line-bot-sdk-python-981_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-line-bot-sdk-python-981-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-line-bot-sdk-python-981-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-line-bot-sdk-python-981-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_marimo-team__marimo-6629": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-marimo-6629-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-marimo-6629-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-marimo-6629-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_marimo-team__marimo-6819": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-marimo-6819-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-marimo-6819-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-marimo-6819-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_marshmallow-code__marshmallow-2925_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-marshmallow-2925-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-marshmallow-2925-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-marshmallow-2925-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_meltano__meltano-9929": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-meltano-9929-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-meltano-9929-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-meltano-9929-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_meltano__meltano-9950": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-meltano-9950-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-meltano-9950-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-meltano-9950-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_mempalace__mempalace-1004": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-mempalace-1004-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-mempalace-1004-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-mempalace-1004-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_mmornati__home-assistant-csnet-home-132": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-home-assistant-csnet-home-132-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-home-assistant-csnet-home-132-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-home-assistant-csnet-home-132-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_mwouts__jupytext-1443": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-jupytext-1443-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-jupytext-1443-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-jupytext-1443-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_narwhals-dev__narwhals-3480": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-narwhals-3480-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-narwhals-3480-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-narwhals-3480-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_ncar__geocat-comp-807": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-geocat-comp-807-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-geocat-comp-807-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-geocat-comp-807-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_ncar__geocat-comp-811": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-geocat-comp-811-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-geocat-comp-811-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-geocat-comp-811-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_nesquena__hermes-webui-1818": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-1818-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-hermes-webui-1818-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-hermes-webui-1818-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_nesquena__hermes-webui-2056": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-2056-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-hermes-webui-2056-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-hermes-webui-2056-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_nesquena__hermes-webui-330_interface": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-hermes-webui-330-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-hermes-webui-330-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-hermes-webui-330-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_newton-physics__newton-1653": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-newton-1653-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-newton-1653-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-newton-1653-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_nilearn__nilearn-5739": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-nilearn-5739-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-nilearn-5739-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-nilearn-5739-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_nilearn__nilearn-5741": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-nilearn-5741-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-nilearn-5741-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-nilearn-5741-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_nilearn__nilearn-6031_interface": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-nilearn-6031-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-nilearn-6031-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-nilearn-6031-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_olofk__fusesoc-776_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-fusesoc-776-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-fusesoc-776-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-fusesoc-776-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_omni-us__jsonargparse-781": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-jsonargparse-781-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-jsonargparse-781-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-jsonargparse-781-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_openai__openai-agents-python-1984": {
+      "trials": 3,
+      "resolved": 2,
+      "run_ids": [
+        "sbp-reb-openai-agents-python-1984-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-openai-agents-python-1984-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-openai-agents-python-1984-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_opsmill__infrahub-8423": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-infrahub-8423-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-infrahub-8423-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-infrahub-8423-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pallets__click-3239": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-click-3239-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-click-3239-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-click-3239-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pallets-eco__wtforms-892_interface": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-wtforms-892-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-wtforms-892-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-wtforms-892-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pandas-dev__pandas-63945": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-pandas-63945-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pandas-63945-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pandas-63945-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pandas-dev__pandas-64104": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pandas-64104-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pandas-64104-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pandas-64104-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pandas-dev__pandas-64797": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pandas-64797-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pdm-project__pdm-3759": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pdm-3759-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pdm-3759-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pdm-3759-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pennylaneai__pennylane-9298": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pennylane-9298-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pennylane-9298-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pennylane-9298-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pipecat-ai__pipecat-4283": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-pipecat-4283-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pipecat-4283-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pipecat-4283-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_piskvorky__smart_open-889": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-smart_open-889-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_piskvorky__smart_open-892": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-smart_open-892-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-smart_open-892-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-smart_open-892-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_psf__black-4952": {
+      "trials": 3,
+      "resolved": 2,
+      "run_ids": [
+        "sbp-reb-black-4952-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-black-4952-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-black-4952-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_py-pdf__pdfly-219": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-pdfly-219-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pdfly-219-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pdfly-219-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pycqa__isort-2491": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-isort-2491-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-isort-2491-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-isort-2491-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pyinfra-dev__pyinfra-1630": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-pyinfra-1630-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pyinfra-1630-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pyinfra-1630-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pyinfra-dev__pyinfra-1679_interface": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pyinfra-1679-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pyinfra-1679-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pyinfra-1679-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pyjanitor-devs__pyjanitor-1593": {
+      "trials": 2,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-pyjanitor-1593-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pyjanitor-1593-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pymc-devs__pytensor-1668": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-pytensor-1668-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pytensor-1668-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pytensor-1668-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pypa__build-1027": {
+      "trials": 3,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-build-1027-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-build-1027-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-build-1027-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_PyPSA__PyPSA-1498": {
+      "trials": 3,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-PyPSA-1498-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-PyPSA-1498-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-PyPSA-1498-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_pytest-dev__pyfakefs-1286": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-pyfakefs-1286-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pyfakefs-1286-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pyfakefs-1286-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_python-scim__scim2-models-120": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-scim2-models-120-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-scim2-models-120-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-scim2-models-120-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_python-scim__scim2-models-126": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-scim2-models-126-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-scim2-models-126-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-scim2-models-126-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_python-scim__scim2-models-139_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-scim2-models-139-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-scim2-models-139-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-scim2-models-139-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1106": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-fromager-1106-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-fromager-1106-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-fromager-1106-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_python-wheel-build__fromager-1124": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-fromager-1124-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-fromager-1124-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-fromager-1124-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_raullenchai__rapid-mlx-227": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-rapid-mlx-227-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-rapid-mlx-227-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-rapid-mlx-227-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_raullenchai__rapid-mlx-289": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-rapid-mlx-289-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-rapid-mlx-289-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-rapid-mlx-289-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_raullenchai__rapid-mlx-341_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-rapid-mlx-341-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-rapid-mlx-341-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-rapid-mlx-341-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_reata__sqllineage-743": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-sqllineage-743-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sqllineage-743-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sqllineage-743-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_reframe-hpc__reframe-3660_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-reframe-3660-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-reframe-3660-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-reframe-3660-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_run-llama__llama_index-20748_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-llama_index-20748-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-llama_index-20748-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-llama_index-20748-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3270": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-schemathesis-3270-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-schemathesis-3270-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-schemathesis-3270-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3334": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-schemathesis-3334-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-schemathesis-3334-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-schemathesis-3334-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3778": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-schemathesis-3778-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_schemathesis__schemathesis-3933": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-schemathesis-3933-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-schemathesis-3933-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-schemathesis-3933-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_scientific-python__docstub-123": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-docstub-123-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-docstub-123-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-docstub-123-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_scikit-rf__scikit-rf-1336": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-scikit-rf-1336-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-scikit-rf-1336-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-scikit-rf-1336-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_scipp__plopp-513": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-plopp-513-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-plopp-513-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-plopp-513-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_scipy__scipy-24454": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-scipy-24454-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-scipy-24454-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-scipy-24454-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_SciTools__iris-6754": {
+      "trials": 3,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-iris-6754-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-iris-6754-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-iris-6754-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_sciunto-org__python-bibtexparser-515": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-python-bibtexparser-515-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-python-bibtexparser-515-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-python-bibtexparser-515-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_scrapy__scrapy-7351_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-scrapy-7351-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-scrapy-7351-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-scrapy-7351-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_sissbruecker__linkding-1291": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-linkding-1291-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-linkding-1291-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-linkding-1291-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_skrub-data__skrub-1899": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-skrub-1899-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-skrub-1899-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-skrub-1899-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_spack__spack-52244": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-spack-52244-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-spack-52244-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-spack-52244-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_sqlfluff__sqlfluff-7617": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-sqlfluff-7617-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sqlfluff-7617-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sqlfluff-7617-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_sqlfluff__sqlfluff-7622": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-sqlfluff-7622-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sqlfluff-7622-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sqlfluff-7622-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_stanfordnlp__dspy-9478_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-dspy-9478-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-dspy-9478-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-dspy-9478-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_strands-agents__sdk-python-1719": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-sdk-python-1719-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sdk-python-1719-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sdk-python-1719-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_strands-agents__sdk-python-994": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-sdk-python-994-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sdk-python-994-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sdk-python-994-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_stravalib__stravalib-709_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-stravalib-709-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-stravalib-709-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-stravalib-709-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_sunpy__sunpy-8548_interface": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-sunpy-8548-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sunpy-8548-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sunpy-8548-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_sympy__sympy-28454": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-sympy-28454-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sympy-28454-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sympy-28454-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_tobymao__sqlglot-6174": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-sqlglot-6174-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sqlglot-6174-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sqlglot-6174-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_tobymao__sqlglot-6374": {
+      "trials": 3,
+      "resolved": 2,
+      "run_ids": [
+        "sbp-reb-sqlglot-6374-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sqlglot-6374-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sqlglot-6374-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_tobymao__sqlglot-6573": {
+      "trials": 3,
+      "resolved": 2,
+      "run_ids": [
+        "sbp-reb-sqlglot-6573-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sqlglot-6573-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sqlglot-6573-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_tobymao__sqlglot-6991": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-sqlglot-6991-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sqlglot-6991-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sqlglot-6991-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_tobymao__sqlglot-7187": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-sqlglot-7187-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sqlglot-7187-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sqlglot-7187-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_tobymao__sqlglot-7457": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-sqlglot-7457-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sqlglot-7457-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sqlglot-7457-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_tobymao__sqlglot-7479": {
+      "trials": 3,
+      "resolved": 2,
+      "run_ids": [
+        "sbp-reb-sqlglot-7479-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-sqlglot-7479-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-sqlglot-7479-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_tox-dev__tox-3666": {
+      "trials": 3,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-tox-3666-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-tox-3666-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-tox-3666-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_tox-dev__tox-3759": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-tox-3759-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-tox-3759-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-tox-3759-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_tox-dev__tox-3904": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-tox-3904-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-tox-3904-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-tox-3904-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_ucfopen__canvasapi-716": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-canvasapi-716-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-canvasapi-716-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-canvasapi-716-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_Ultraplot__UltraPlot-357": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-UltraPlot-357-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-UltraPlot-357-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-UltraPlot-357-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_unit8co__darts-2985": {
+      "trials": 3,
+      "resolved": 0,
+      "run_ids": [
+        "sbp-reb-darts-2985-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-darts-2985-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-darts-2985-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_UXARRAY__uxarray-1423": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-uxarray-1423-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-uxarray-1423-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-uxarray-1423-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_vprusso__toqito-1484_interface": {
+      "trials": 3,
+      "resolved": 1,
+      "run_ids": [
+        "sbp-reb-toqito-1484-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-toqito-1484-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-toqito-1484-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_vprusso__toqito-1538": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-toqito-1538-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-toqito-1538-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-toqito-1538-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_youssofal__mtplx-21": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-mtplx-21-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-mtplx-21-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-mtplx-21-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_yukinarit__pyserde-682": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-pyserde-682-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-pyserde-682-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-pyserde-682-base-pi-sonnet56-medium-b1-r3"
+      ]
+    },
+    "instance_zauberzeug__nicegui-5858": {
+      "trials": 3,
+      "resolved": 3,
+      "run_ids": [
+        "sbp-reb-nicegui-5858-base-pi-sonnet56-medium-b1-r1",
+        "sbp-reb-nicegui-5858-base-pi-sonnet56-medium-b1-r2",
+        "sbp-reb-nicegui-5858-base-pi-sonnet56-medium-b1-r3"
+      ]
+    }
+  },
+  "statistics": {
+    "tasks": 157,
+    "runs": 470,
+    "trials_per_task": {
+      "min": 2,
+      "median": 3,
+      "max": 3
+    },
+    "resolved_runs": 256,
+    "resolved_rate_runs": {
+      "value": 0.5447,
+      "ci95": [
+        0.4713,
+        0.6191
+      ],
+      "method": "task-bootstrap"
+    },
+    "resolved_rate_tasks": {
+      "value": 0.5446,
+      "ci95": [
+        0.4692,
+        0.6189
+      ],
+      "method": "task-bootstrap"
+    },
+    "cost_usd": {
+      "mean_per_run": 0.177,
+      "median_per_run": 0.1535,
+      "total": 83.2,
+      "runs_with_cost": 470,
+      "price_tables": [
+        {
+          "version": "sbp-2026-12-05",
+          "file": "harness/swebench/prices.json",
+          "runs": 470
+        }
+      ],
+      "price_assumed_runs": 0
+    },
+    "wall_clock_s": {
+      "median": 96.6,
+      "mean": 287.7
+    },
+    "judged": null
+  },
+  "flags": [
+    {
+      "code": "trials",
+      "text": "fewer than 5 trials per task: 2 to 3 (median 3)"
+    },
+    {
+      "code": "unequal-trials",
+      "text": "tasks have different numbers of counted runs (2 to 3), so the run-level rate weights some tasks more than others; the task-averaged rate is 54.5%"
+    },
+    {
+      "code": "judged",
+      "text": "no judge scores"
+    }
+  ]
+}

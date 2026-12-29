@@ -162,6 +162,7 @@ test('entries: one per configuration, unique names, and the suites and exclusion
       'swe-rebench-hard17',
       'swe-rebench-varying14',
       'swe-rebench-new',
+      'swe-rebench-157',
       'swebench-pro-hard51',
       'long',
       'session',
@@ -227,7 +228,7 @@ test('only configurations that completed every task of their task set are ranked
         assert.ok(e.rank >= 1);
       }
       for (const e of g.partial) {
-        assert.ok(g.posthoc || e.compareOnly || e.perTask.length < g.tasks.size, e.id);
+        assert.ok(g.posthoc || g.unranked || e.compareOnly || e.perTask.length < g.tasks.size, e.id);
         assert.equal(e.rank, null);
         assert.match(e.taskSet, /^[A-Z]$/);
       }
@@ -1018,7 +1019,9 @@ test('docs/leaderboard.md carries every comparison and the counts of the ones th
   const all = model.suites.flatMap((s) => s.comparisons);
   const partial = all.filter((c) => !c.pair_ranked || (c.baseline && !c.baseline_ranked)).length;
   const posthoc = model.suites.filter((s) => s.suite.posthoc).flatMap((s) => s.comparisons).length;
-  assert.ok(doc.includes(`| Partial | ${partial - posthoc} |`));
+  const unranked = model.suites.filter((s) => s.suite.unranked).flatMap((s) => s.comparisons).length;
+  assert.ok(doc.includes(`| Partial | ${partial - posthoc - unranked} |`));
+  assert.ok(doc.includes(`| Suites without ranks | ${unranked} |`));
   assert.ok(doc.includes(`| Post-hoc subsets | ${posthoc} |`));
   const section = doc.slice(doc.indexOf('## Pair versus each model alone'), doc.indexOf('## Not in the leaderboard'));
   assert.equal(section.split('\n').filter((l) => /^\| [a-z0-9-]+ \| [a-z0-9-]+: \[/.test(l)).length, all.length);

@@ -108,6 +108,7 @@ npm test
 | `swebench-pro-hard51` | [SWE-bench Pro V2 tasks](tasks/sets/hard-51.json) | 51 |
 | `swe-rebench` | [SWE-rebench tasks](docs/guides/tasks.md#swe-rebench-tasks) | 44 |
 | `swe-rebench-new` | [Other SWE-rebench tasks](tasks/sets/swe-rebench-new.json), for one planned comparison | 141 |
+| `swe-rebench-157` | [The 44 and 113 more SWE-rebench tasks](tasks/sets/swe-rebench-157.json), without ranks | 157 |
 | `long` | [Our multi-file changes](tasks/long/) | 6 |
 | `session` | [Our scripted conversations](tasks/session/) | 9 |
 | `programbench` | [ProgramBench tasks](harness/programbench/README.md) | 3 |
