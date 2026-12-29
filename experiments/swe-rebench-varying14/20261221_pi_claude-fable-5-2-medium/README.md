@@ -8,7 +8,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-fable-medium`](
 - Resolved: 8 of 11 runs, 72.7% [43.4, 90.3] (95% interval).
 - Mean cost per run: $0.731.
 - Time per run: median 93.6 s, mean 412.6 s.
-- Ranked by judges: 5 sets (swe-rebench-settings).
+- Ranked by judges: 6 sets (swe-rebench-fable-sonnet56), 5 sets (swe-rebench-settings).
 - Leaderboard: unranked (task set B). Compare only within this task set.
 - Set aside as outcome-dependent, 14 runs: made on these tasks before the subset was chosen.
 

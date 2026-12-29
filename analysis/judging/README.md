@@ -13,6 +13,7 @@ Judges score patches from resolved runs without seeing model names or which agen
 | `pair/` | `swe-rebench-new-opus`, `swe-rebench-new-sonnet` | the same pair against Opus 5.6 alone and Sonnet 5.6 alone, on 60 of the new tasks both solved | no | 2 | opus56, astra |
 | `pair/` | `swe-rebench-pairs` | 20 comparisons of a pair with one of its models alone, on every task both solved | no | 2 | opus56, astra |
 | `pair/` | `swebench-pro-hard51-pairs` | 5 such comparisons on HARD-51 | no | 2 | opus56, astra |
+| `pair/` | `swe-rebench-fable-sonnet56` | Fable 5.2 → Sonnet 5.6 and Fable 5.2 alone on the 18 tasks both solved | no | 2 | opus56, astra |
 | `long/` | `long-vague-session`, rounds r1–r4 | r1: long tasks; r2: long tasks against the T3 skill and Claude Code; r3: vague requests; r4: scripted sessions | no | 1 | opus, sol (r1, r3), neon (r2–r4) |
 
 ## Judges

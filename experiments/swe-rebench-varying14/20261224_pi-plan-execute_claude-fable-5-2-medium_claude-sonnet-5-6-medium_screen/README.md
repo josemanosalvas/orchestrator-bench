@@ -10,11 +10,12 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-medium-sonnet56-medium-s
 - Resolved: 8 of 14 runs, 57.1% [32.6, 78.6] (95% interval).
 - Mean cost per run: $0.561.
 - Time per run: median 157 s, mean 170.7 s.
+- Ranked by judges: 6 sets (swe-rebench-fable-sonnet56).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations
 
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 - On a post-hoc subset: the 14 tasks that the planned runs of issue #2 resolved at least once and failed at least once; only runs made after it was chosen count.
 
 ## Single-model comparisons

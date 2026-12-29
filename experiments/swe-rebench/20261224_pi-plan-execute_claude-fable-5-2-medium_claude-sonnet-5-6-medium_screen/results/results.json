@@ -628,7 +628,14 @@
       "median": 133.5,
       "mean": 181.9
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-fable-sonnet56",
+        "file": "records/judging/swe-rebench-fable-sonnet56.jsonl",
+        "sets": 18
+      }
+    ]
   },
   "flags": [
     {
@@ -637,7 +644,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     }
   ],
   "paired_comparisons": [
