@@ -20,6 +20,7 @@
 
 ## Studies
 
+- [The tests pass. Is the code ready to merge?](reports/2026-12-30-judging-agent-code/README.md) (what the runs show about judging agents' code)
 - [Closing result: a pair against one model alone](reports/2026-12-29-closing-result/README.md) (30 blind votes by a person, 600 judgements on noise)
 - [Are the SWE-rebench tests fair?](reports/2026-12-29-hidden-tests/README.md) (two models' opinion on 122 tasks)
 - [Judging 25 more comparisons](reports/2026-12-29-judging-25-comparisons/README.md) (3,102 judgements)
