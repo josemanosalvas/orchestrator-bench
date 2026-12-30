@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- [The tests pass. Is the code ready to merge?](docs/reports/2026-12-30-judging-agent-code/README.md) gathers what the runs show about judging agents' code. New in the report: signals from transcripts did not predict success, Haiku 5.5 rarely mentions planned work it left out, and how far two runs of one model and two judges differ. No rank, record or number changes.
 - Two blind judges show [no clear preference](docs/reports/2026-12-29-judging-25-comparisons/README.md#one-more-comparison) between the patches of Fable 5.2 planning for Sonnet 5.6 and those of Fable 5.2 alone, on 18 SWE-rebench tasks. The 72 judgements are in the records (publisher 1.28.0). No rank or headline changes.
 - A comparison now counts the judges' rankings of [any batch of its baseline's configuration](analysis/README.md#pair-versus-single), not only of the batch its solve rate and cost come from. Three comparisons gain a judge preference, none of them clear, each with a note.
 - Gemini 4 Neon judged 151 pairs of patches by a Claude and an OpenAI model. [It is closer to the Opus judge than to the Astra judge](docs/reports/2026-12-29-judging-25-comparisons/README.md#do-judges-favour-their-own-model). The 302 judgements are in the records. The "Judged" column of the leaderboard now shows the panel with the most sets, as documented. No rank, rate or cost changes.
