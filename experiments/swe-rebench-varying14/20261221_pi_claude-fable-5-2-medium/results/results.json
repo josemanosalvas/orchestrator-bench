@@ -257,6 +257,11 @@
     "judged": null,
     "ranked": [
       {
+        "unit": "swe-rebench-fable-sonnet56",
+        "file": "records/judging/swe-rebench-fable-sonnet56.jsonl",
+        "sets": 6
+      },
+      {
         "unit": "swe-rebench-settings",
         "file": "records/judging/swe-rebench-settings.jsonl",
         "sets": 5

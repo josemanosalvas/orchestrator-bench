@@ -277,13 +277,10 @@ test('only configurations that completed every task of their task set are ranked
   assert.deepEqual(antigravity.map((e) => e.configuration.arm).sort(), ['ref-agy-high', 'ref-agy-neon']);
   // One screen stopped early. The Luna pair lost one task to an evaluation access exclusion.
   const partialScreens = reb.groups[0].partial.filter((e) => e.configuration.screen);
-  assert.deepEqual(
-    partialScreens.map((e) => [e.configuration.arm, e.rows.length]).sort(),
-    [
-      ['ext-pi-sol62-high-luna-max-scr', 29],
-      ['mix-luna-low-luna-high', 67],
-    ],
-  );
+  assert.deepEqual(partialScreens.map((e) => [e.configuration.arm, e.rows.length]).sort(), [
+    ['ext-pi-sol62-high-luna-max-scr', 29],
+    ['mix-luna-low-luna-high', 67],
+  ]);
   assert.ok(
     reb.groups[0].partial.every(
       (e) => isGrid(e.configuration.arm) || [pilot, partialScreens, antigravity].some((xs) => xs.includes(e)),
@@ -896,6 +893,24 @@ test('the README block gives the answer, every ranked configuration of the main 
 
 test('no generated file calls a single model a planner or an executor', () => {
   for (const [path, text] of files) assert.doesNotMatch(text, /(planner|executor) alone/i, path);
+});
+
+test("a comparison counts the judges' rankings of any batch of its baseline's configuration, and says so", () => {
+  const noted = (c) => c.notes.filter((n) => /^judged \(.*another batch of its configuration$/.test(n));
+  const all = model.suites.flatMap((s) => s.comparisons).filter((c) => c.baseline);
+  const [c] = all.filter(
+    (x) =>
+      x.suite === 'swe-rebench' &&
+      x.pair_arm === 'ext-pi-fable-medium-sonnet56-medium-scr' &&
+      x.baseline_role === 'planner',
+  );
+  // The plan names a batch whose patches we do not hold: the judges saw the configuration's other batch.
+  assert.equal(c.baseline_batch.arm, 'base-pi-fable-medium-r2');
+  assert.deepEqual([c.judged[0].unit, c.judged[0].sets], ['swe-rebench-fable-sonnet56', 18]);
+  assert.deepEqual(noted(c), [
+    "judged (swe-rebench-fable-sonnet56): in 18 of 18 sets the baseline's patch is from another batch of its configuration",
+  ]);
+  assert.equal(all.filter((x) => noted(x).length).length, 3);
 });
 
 test('no comparison publishes an interval of zero width, and one without spread is marked as identical only when it is', () => {

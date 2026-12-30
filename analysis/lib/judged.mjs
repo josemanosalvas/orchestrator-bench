@@ -23,6 +23,7 @@ export const UNIT_ORDER = [
   'swe-rebench-pairs',
   'swebench-pro-hard51-pairs',
   'swe-rebench-pairs-neon',
+  'swe-rebench-fable-sonnet56',
   'long-vague-session/r1',
   'long-vague-session/r2',
   'long-vague-session/r3',

@@ -10,11 +10,12 @@ Pi + plan-execute extension (loop on) · [`ext-pi-fable-medium-sonnet56-medium-s
 - Resolved: 28 of 44 runs, 63.6% [48.9, 76.2] (95% interval).
 - Mean cost per run: $0.525.
 - Time per run: median 133.5 s, mean 181.9 s.
+- Ranked by judges: 18 sets (swe-rebench-fable-sonnet56).
 - Leaderboard: ranked 7 of 32 by task-average resolution rate.
 
 ## Limitations
 
-- No judge scores.
+- Judges ranked its patches and gave no scores.
 
 ## Single-model comparisons
 
@@ -28,9 +29,10 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 | Resolved | 63.6% | 64.5% | −0.9 pts [-4.5, 1.8] |
 | Mean cost per task | $0.525 | $0.522 | +$0.003 [-0.078, 0.080] |
 
-No shared judged sets.
+Judges prefer the pair in 59.7% [38.9, 80.6] of judgements (18 sets, swe-rebench-fable-sonnet56).
 
 - shell allowlist: on for the pair's planner, never for a single model
+- judged (swe-rebench-fable-sonnet56): in 18 of 18 sets the baseline's patch is from another batch of its configuration
 - baseline: only the 218 runs of base-pi-fable-medium-r2, of the entry's 250, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-mix-screens)
 
 ### Against claude-sonnet-5-6 medium

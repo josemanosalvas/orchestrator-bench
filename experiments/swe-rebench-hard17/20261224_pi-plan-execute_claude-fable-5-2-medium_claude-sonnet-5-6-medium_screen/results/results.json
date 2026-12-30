@@ -304,7 +304,14 @@
       "median": 97.4,
       "mean": 141.3
     },
-    "judged": null
+    "judged": null,
+    "ranked": [
+      {
+        "unit": "swe-rebench-fable-sonnet56",
+        "file": "records/judging/swe-rebench-fable-sonnet56.jsonl",
+        "sets": 3
+      }
+    ]
   },
   "flags": [
     {
@@ -317,7 +324,7 @@
     },
     {
       "code": "judged",
-      "text": "no judge scores"
+      "text": "judges ranked its patches and gave no scores"
     },
     {
       "code": "posthoc",
@@ -371,9 +378,29 @@
         "excludes_zero": false,
         "tasks": 17
       },
-      "judged": [],
+      "judged": [
+        {
+          "unit": "swe-rebench-fable-sonnet56",
+          "sets": 3,
+          "tasks": 3,
+          "preference": {
+            "pair": 1,
+            "ci95": [
+              0.4385,
+              1
+            ],
+            "excludes_half": false
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
+        }
+      ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
+        "judged (swe-rebench-fable-sonnet56): in 3 of 3 sets the baseline's patch is from another batch of its configuration",
         "baseline: only the 84 runs of base-pi-fable-medium-r2, of the entry's 133, from base-pi-fable-medium-r2, specified by the pair's plan (swe-rebench-mix-screens)"
       ],
       "better_model": true

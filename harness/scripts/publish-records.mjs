@@ -55,7 +55,7 @@ import { isMain, scriptArgs } from '../lib/util.mjs';
 import { dropCwdHash } from './scrub-results.mjs';
 import { BENCHMARK_NAMES } from '../swebench/tasks.mjs';
 
-export const SCRIPT_VERSION = '1.27.0';
+export const SCRIPT_VERSION = '1.28.0';
 /** benchmark.name of the long suite's records: the benchmark's own tasks, not SWE-bench Pro (transformation relabel-long). */
 export const LONG_LABEL = BENCHMARK_NAMES.long;
 export const SCRIPT_PATH = 'harness/scripts/publish-records.mjs';
@@ -381,6 +381,16 @@ export const COUNCILS = [
     criteria: [],
     rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }],
   })),
+  // Fable 5.2 → Sonnet 5.6 medium against Fable 5.2 alone, judged 2026-12-29.
+  {
+    id: 'swe-rebench-fable-sonnet56',
+    dir: 'sbp-council-swe-rebench-fable-sonnet56',
+    from: 'late',
+    code: 'analysis/judging/settings/rubric.py',
+    reference: false,
+    criteria: [],
+    rounds: [{ round: null, key: 'key/sets-key.json', state: 'key/full.json' }],
+  },
 ].map((c) => ({ ...c, out: `records/judging/${c.id}.jsonl` }));
 
 export const SELECTOR = {
