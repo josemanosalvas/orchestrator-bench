@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Gemini 4 Neon judged 151 pairs of patches by a Claude and an OpenAI model. [It is closer to the Opus judge than to the Astra judge](docs/reports/2026-12-29-judging-25-comparisons/README.md#do-judges-favour-their-own-model). The 302 judgements are in the records. The "Judged" column of the leaderboard now shows the panel with the most sets, as documented. No rank, rate or cost changes.
 - [Closing result](docs/reports/2026-12-29-closing-result/README.md): a pair solves about what its better model solves alone, costs less with a much cheaper executor, and then writes noisier code. We recommend no pair. Issues #115, #116 and #117 are closed without further runs. New in the report: 30 blind votes by a person and 600 judgements on noise. The README and the results page now open with this result where they said "Unclear"; the average over pairs stays beside it. No rank, record or number changes.
 - Two models judged the hidden tests of 122 SWE-rebench tasks. On 79, both said that [a correct fix could fail them](docs/reports/2026-12-29-hidden-tests/README.md). No person has checked this. No rank or record changes.
 - The 2,821 runs on [157 SWE-rebench tasks](docs/reports/2026-12-24-fable-opus-sonnet-157-tasks/README.md) by leothiemard are on the results page and the leaderboard as a suite of their own, without ranks, and in the records (publisher 1.27.0). They include the only runs of Fable 5.2 planning for Haiku 5.5. No other number changes.

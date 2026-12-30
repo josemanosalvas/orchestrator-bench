@@ -665,6 +665,11 @@
         "unit": "swe-rebench-pairs",
         "file": "records/judging/swe-rebench-pairs.jsonl",
         "sets": 13
+      },
+      {
+        "unit": "swe-rebench-pairs-neon",
+        "file": "records/judging/swe-rebench-pairs-neon.jsonl",
+        "sets": 7
       }
     ]
   },

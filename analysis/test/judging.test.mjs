@@ -197,7 +197,12 @@ test('a panel that only ranked gives a preference and no scores', () => {
       candidates: ranks.map((rank, i) => ({ run_id: `r${i + 1}`, rank, scores: null })),
     });
     const rows = [row('s1', '1', [1, 2]), row('s1', '2', [2, 1]), row('s2', '1', [1, 2])];
-    put(root, { 'records/judging/ranks.jsonl': rows.map((r) => `${JSON.stringify(r)}\n`).join('') });
+    const file = (xs) => xs.map((r) => `${JSON.stringify(r)}\n`).join('');
+    // The panel with more sets comes first, whatever the file names.
+    put(root, {
+      'records/judging/ranks.jsonl': file(rows),
+      'records/judging/part.jsonl': file([{ ...rows[0], council: 'part' }]),
+    });
     const units = loadJudging(root);
     const [a, b] = [new Set(['r1']), new Set(['r2'])];
     assert.deepEqual(
@@ -208,7 +213,10 @@ test('a panel that only ranked gives a preference and no scores', () => {
       ],
     );
     assert.equal(scoresFor(units, a).size, 0);
-    assert.deepEqual(rankedOnly(units, a), [{ unit: 'ranks', file: 'records/judging/ranks.jsonl', sets: 2 }]);
+    assert.deepEqual(rankedOnly(units, a), [
+      { unit: 'ranks', file: 'records/judging/ranks.jsonl', sets: 2 },
+      { unit: 'part', file: 'records/judging/part.jsonl', sets: 1 },
+    ]);
     assert.deepEqual(rankedOnly(units, new Set(['other'])), []);
   });
 });
