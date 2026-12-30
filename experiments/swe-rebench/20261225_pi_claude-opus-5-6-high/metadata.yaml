@@ -150,8 +150,9 @@ assets:
   records: records/swe-rebench/results.jsonl
   run_ids: "results/results.json (completed_ids)"
   judging:
-    - records/judging/swe-rebench-opus56-haiku55.jsonl
     - records/judging/swe-rebench-pairs.jsonl
+    - records/judging/swe-rebench-pairs-neon.jsonl
+    - records/judging/swe-rebench-opus56-haiku55.jsonl
   trajectories: "none published"
   patches: "none published; the records carry each patch's size and sha256 only"
 flags:

@@ -1428,6 +1428,11 @@
         "sets": 193
       },
       {
+        "unit": "swe-rebench-pairs-neon",
+        "file": "records/judging/swe-rebench-pairs-neon.jsonl",
+        "sets": 97
+      },
+      {
         "unit": "swe-rebench-settings",
         "file": "records/judging/swe-rebench-settings.jsonl",
         "sets": 9

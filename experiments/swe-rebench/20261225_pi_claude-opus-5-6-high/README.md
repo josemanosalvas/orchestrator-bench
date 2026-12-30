@@ -9,7 +9,7 @@ Pi, plan-execute extension loaded with its loop off · [`base-pi-opus56-high`](.
 - Task average: 60.8% [46.5, 74.4].
 - Mean cost per run: $0.559.
 - Time per run: median 221.2 s, mean 497.3 s.
-- Ranked by judges: 28 sets (swe-rebench-opus56-haiku55), 103 sets (swe-rebench-pairs).
+- Ranked by judges: 103 sets (swe-rebench-pairs), 54 sets (swe-rebench-pairs-neon), 28 sets (swe-rebench-opus56-haiku55).
 - Leaderboard: ranked 12 of 32 by task-average resolution rate.
 - Retried infrastructure failures: 2.
 

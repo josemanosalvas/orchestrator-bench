@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`screen-astra63-high-haiku55-medium`](
 - Task average: 11.8% [0.0, 26.5].
 - Mean cost per run: $0.258.
 - Time per run: median 136.9 s, mean 225.4 s.
-- Ranked by judges: 3 sets (swe-rebench-pairs).
+- Ranked by judges: 3 sets (swe-rebench-pairs), 2 sets (swe-rebench-pairs-neon).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations
@@ -34,6 +34,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 Judges prefer the pair in 25.0% [0.0, 50.0] of judgements (2 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
+- judged also on 2 sets of swe-rebench-pairs-neon (pair preferred 0.0%)
 - baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from base-pi-astra63-high, specified by the pair's plan (swe-rebench-astra63-haiku55-screen)
 
 ### Against claude-haiku-5-5 medium
