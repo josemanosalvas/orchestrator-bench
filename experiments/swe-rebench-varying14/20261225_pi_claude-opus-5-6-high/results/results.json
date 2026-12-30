@@ -803,14 +803,19 @@
     "judged": null,
     "ranked": [
       {
-        "unit": "swe-rebench-opus56-haiku55",
-        "file": "records/judging/swe-rebench-opus56-haiku55.jsonl",
-        "sets": 8
-      },
-      {
         "unit": "swe-rebench-pairs",
         "file": "records/judging/swe-rebench-pairs.jsonl",
         "sets": 26
+      },
+      {
+        "unit": "swe-rebench-pairs-neon",
+        "file": "records/judging/swe-rebench-pairs-neon.jsonl",
+        "sets": 14
+      },
+      {
+        "unit": "swe-rebench-opus56-haiku55",
+        "file": "records/judging/swe-rebench-opus56-haiku55.jsonl",
+        "sets": 8
       }
     ]
   },

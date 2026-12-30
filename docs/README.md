@@ -20,8 +20,9 @@
 
 ## Studies
 
+- [Closing result: a pair against one model alone](reports/2026-12-29-closing-result/README.md) (30 blind votes by a person, 600 judgements on noise)
 - [Are the SWE-rebench tests fair?](reports/2026-12-29-hidden-tests/README.md) (two models' opinion on 122 tasks)
-- [Judging 25 more comparisons](reports/2026-12-29-judging-25-comparisons/README.md) (2,800 judgements)
+- [Judging 25 more comparisons](reports/2026-12-29-judging-25-comparisons/README.md) (3,102 judgements)
 - [Antigravity's orchestrator against Gemini 4 Neon alone on 44 SWE-rebench tasks](reports/2026-12-28-antigravity-44-tasks/README.md)
 - [Confirmation: Opus 5.6 planning for Haiku 5.5 on 141 new SWE-rebench tasks](reports/2026-12-27-opus-haiku-confirmation/README.md) (846 runs)
 - [Astra, Sol and Luna on SWE-rebench](reports/2026-12-26-openai-shortlist/README.md) (340 runs and a comparison with eight published Claude and OpenAI pairs)

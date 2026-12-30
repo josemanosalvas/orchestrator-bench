@@ -274,6 +274,11 @@
         "unit": "swe-rebench-pairs",
         "file": "records/judging/swe-rebench-pairs.jsonl",
         "sets": 14
+      },
+      {
+        "unit": "swe-rebench-pairs-neon",
+        "file": "records/judging/swe-rebench-pairs-neon.jsonl",
+        "sets": 7
       }
     ]
   },
@@ -360,10 +365,29 @@
           "diff": null,
           "ci95": null,
           "excludes_zero": null
+        },
+        {
+          "unit": "swe-rebench-pairs-neon",
+          "sets": 7,
+          "tasks": 7,
+          "preference": {
+            "pair": 0.2143,
+            "ci95": [
+              0,
+              0.5
+            ],
+            "excludes_half": false
+          },
+          "pair": null,
+          "baseline": null,
+          "diff": null,
+          "ci95": null,
+          "excludes_zero": null
         }
       ],
       "notes": [
         "shell allowlist: on for the pair's planner, never for a single model",
+        "judged also on 7 sets of swe-rebench-pairs-neon (pair preferred 21.4%)",
         "baseline: only the 70 runs of base-pi-opus56-high, of the entry's 144, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)"
       ],
       "better_model": true

@@ -10,7 +10,7 @@ Pi + plan-execute extension (loop on) · [`sc63-opus-astra`](../../../harness/sw
 - Resolved: 28 of 44 runs, 63.6% [48.9, 76.2] (95% interval).
 - Mean cost per run: $0.992.
 - Time per run: median 243.2 s, mean 330.8 s.
-- Ranked by judges: 54 sets (swe-rebench-pairs).
+- Ranked by judges: 54 sets (swe-rebench-pairs), 27 sets (swe-rebench-pairs-neon).
 - Leaderboard: ranked 7 of 32 by task-average resolution rate.
 
 ## Limitations
@@ -32,6 +32,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 Judges prefer the pair in 33.3% [21.3, 45.4] of judgements (27 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
+- judged also on 27 sets of swe-rebench-pairs-neon (pair preferred 25.9%)
 - baseline: only the 220 runs of base-pi-opus56-high, of the entry's 448, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)
 
 ### Against gpt-6.3-astra high

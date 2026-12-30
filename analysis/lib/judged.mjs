@@ -135,7 +135,7 @@ export function primaryUnit(sizes) {
   return [...sizes].sort((a, b) => b[1] - a[1] || unitRank(a[0]) - unitRank(b[0]))[0]?.[0] ?? null;
 }
 
-/** The units whose judges ranked these runs and gave no scores: [{ unit, file, sets }]. */
+/** The units whose judges ranked these runs and gave no scores: [{ unit, file, sets }], in the order of `primaryUnit`. */
 export function rankedOnly(units, runIds) {
   return [...units.values()]
     .filter((u) => !u.sets.values().some((scores) => scores.size))
@@ -147,7 +147,8 @@ export function rankedOnly(units, runIds) {
         .filter((rs) => rs.some((ranks) => ranks.keys().some((run) => runIds.has(run))))
         .toArray().length,
     }))
-    .filter((u) => u.sets);
+    .filter((u) => u.sets)
+    .sort((a, b) => b.sets - a.sets || unitRank(a.unit) - unitRank(b.unit));
 }
 
 /** Scored summary of one configuration: { primary, units: [...] } or null when judges never scored it. */

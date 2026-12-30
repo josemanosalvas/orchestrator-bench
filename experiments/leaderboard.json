@@ -40,8 +40,11 @@
       "excludes_one": true
     },
     "answer": {
-      "verdict": "Unclear.",
-      "text": "Against the better model alone, the change in solve rate was uncertain and pairs cost 14% less.",
+      "verdict": "No pair recommended.",
+      "text": "A pair solves about what its better model solves alone. It costs less when the executor is much cheaper, and with the cheap executors we checked its code is noisier.",
+      "short": "They solve no more tasks, and cheap executors write noisier code.",
+      "report": "docs/reports/2026-12-29-closing-result/README.md",
+      "average": "Against the better model alone, the change in solve rate was uncertain and pairs cost 14% less.",
       "basis": "20 model pairs, 21 comparisons, 44–51 tasks per comparison"
     }
   },
@@ -6605,10 +6608,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 27,
+              "tasks": 27,
+              "preference": {
+                "pair": 0.1111,
+                "ci95": [
+                  0,
+                  0.2222
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 27 sets of swe-rebench-pairs-neon (pair preferred 11.1%)",
             "baseline: only the 220 runs of base-pi-opus56-high, of the entry's 448, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-luna6-screen)"
           ],
           "better_model": true
@@ -6988,10 +7010,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 27,
+              "tasks": 27,
+              "preference": {
+                "pair": 0.2593,
+                "ci95": [
+                  0.1111,
+                  0.4074
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 27 sets of swe-rebench-pairs-neon (pair preferred 25.9%)",
             "baseline: only the 220 runs of base-pi-opus56-high, of the entry's 448, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)"
           ],
           "better_model": true
@@ -7767,10 +7808,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 25,
+              "tasks": 25,
+              "preference": {
+                "pair": 0.5,
+                "ci95": [
+                  0.3,
+                  0.68
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 25 sets of swe-rebench-pairs-neon (pair preferred 50.0%)",
             "pair: only the 44 runs of sc63-astra-sonnet, of the entry's 78",
             "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)"
           ],
@@ -7899,10 +7959,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 23,
+              "tasks": 23,
+              "preference": {
+                "pair": 0.4565,
+                "ci95": [
+                  0.2609,
+                  0.6522
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 23 sets of swe-rebench-pairs-neon (pair preferred 45.7%)",
             "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)"
           ],
           "better_model": false
@@ -8029,10 +8108,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 24,
+              "tasks": 24,
+              "preference": {
+                "pair": 0.6458,
+                "ci95": [
+                  0.4583,
+                  0.8125
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 24 sets of swe-rebench-pairs-neon (pair preferred 64.6%)",
             "pair: only the 44 runs of sc63-astra-opus, of the entry's 62",
             "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from the confirmation (swe-rebench-astra63-sol62)"
           ],
@@ -8180,10 +8278,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 25,
+              "tasks": 25,
+              "preference": {
+                "pair": 0.18,
+                "ci95": [
+                  0.06,
+                  0.32
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 25 sets of swe-rebench-pairs-neon (pair preferred 18.0%)",
             "baseline: only the 220 runs of base-pi-astra63-high, of the entry's 232, from base-pi-astra63-high, specified by the pair's plan (swe-rebench-astra63-haiku55-screen)"
           ],
           "better_model": true
@@ -18373,10 +18490,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0,
+                "ci95": [
+                  0,
+                  0.6576
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 2 sets of swe-rebench-pairs-neon (pair preferred 0.0%)",
             "baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)"
           ],
           "better_model": false
@@ -18600,10 +18736,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0.75,
+                "ci95": [
+                  0.5,
+                  1
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 2 sets of swe-rebench-pairs-neon (pair preferred 75.0%)",
             "pair: only the 17 runs of sc63-astra-opus, of the entry's 32",
             "baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from the confirmation (swe-rebench-astra63-sol62)"
           ],
@@ -18831,10 +18986,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0.5,
+                "ci95": [
+                  0,
+                  1
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 2 sets of swe-rebench-pairs-neon (pair preferred 50.0%)",
             "pair: only the 17 runs of sc63-astra-sonnet, of the entry's 33",
             "baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from the confirmation (swe-rebench-astra63-sol62)"
           ],
@@ -20307,10 +20481,26 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 1,
+              "tasks": 1,
+              "preference": {
+                "pair": 1,
+                "ci95": null,
+                "excludes_half": null
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 1 set of swe-rebench-pairs-neon (pair preferred 100.0%)",
             "baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from the confirmation (swe-rebench-astra63-sol62)"
           ],
           "better_model": false
@@ -20432,10 +20622,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0.5,
+                "ci95": [
+                  0,
+                  1
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 2 sets of swe-rebench-pairs-neon (pair preferred 50.0%)",
             "baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-luna6-screen)"
           ],
           "better_model": true
@@ -20688,10 +20897,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 2,
+              "tasks": 2,
+              "preference": {
+                "pair": 0,
+                "ci95": [
+                  0,
+                  0.6576
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 2 sets of swe-rebench-pairs-neon (pair preferred 0.0%)",
             "baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from base-pi-astra63-high, specified by the pair's plan (swe-rebench-astra63-haiku55-screen)"
           ],
           "better_model": true
@@ -28751,10 +28979,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 7,
+              "tasks": 7,
+              "preference": {
+                "pair": 0.2143,
+                "ci95": [
+                  0,
+                  0.5
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 7 sets of swe-rebench-pairs-neon (pair preferred 21.4%)",
             "baseline: only the 70 runs of base-pi-opus56-high, of the entry's 144, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-astra63-screen)"
           ],
           "better_model": true
@@ -28968,10 +29215,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 5,
+              "tasks": 5,
+              "preference": {
+                "pair": 0.5,
+                "ci95": [
+                  0.1,
+                  0.9
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 5 sets of swe-rebench-pairs-neon (pair preferred 50.0%)",
             "pair: only the 14 runs of sc63-astra-opus, of the entry's 22",
             "baseline from the confirmation (swe-rebench-astra63-sol62)"
           ],
@@ -29197,10 +29463,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 6,
+              "tasks": 6,
+              "preference": {
+                "pair": 0.1667,
+                "ci95": [
+                  0,
+                  0.5
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 6 sets of swe-rebench-pairs-neon (pair preferred 16.7%)",
             "pair: only the 14 runs of sc63-astra-sonnet, of the entry's 24",
             "baseline from the confirmation (swe-rebench-astra63-sol62)"
           ],
@@ -30466,10 +30751,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 5,
+              "tasks": 5,
+              "preference": {
+                "pair": 0.3,
+                "ci95": [
+                  0,
+                  0.7
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 5 sets of swe-rebench-pairs-neon (pair preferred 30.0%)",
             "baseline from the confirmation (swe-rebench-astra63-sol62)"
           ],
           "better_model": null
@@ -30552,10 +30856,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 7,
+              "tasks": 7,
+              "preference": {
+                "pair": 0.1429,
+                "ci95": [
+                  0,
+                  0.4286
+                ],
+                "excludes_half": true
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 7 sets of swe-rebench-pairs-neon (pair preferred 14.3%)",
             "baseline: only the 70 runs of base-pi-opus56-high, of the entry's 144, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-luna6-screen)"
           ],
           "better_model": true
@@ -30809,10 +31132,29 @@
               "diff": null,
               "ci95": null,
               "excludes_zero": null
+            },
+            {
+              "unit": "swe-rebench-pairs-neon",
+              "sets": 6,
+              "tasks": 6,
+              "preference": {
+                "pair": 0.1667,
+                "ci95": [
+                  0,
+                  0.5
+                ],
+                "excludes_half": false
+              },
+              "pair": null,
+              "baseline": null,
+              "diff": null,
+              "ci95": null,
+              "excludes_zero": null
             }
           ],
           "notes": [
             "shell allowlist: on for the pair's planner, never for a single model",
+            "judged also on 6 sets of swe-rebench-pairs-neon (pair preferred 16.7%)",
             "baseline from base-pi-astra63-high, specified by the pair's plan (swe-rebench-astra63-haiku55-screen)"
           ],
           "better_model": true

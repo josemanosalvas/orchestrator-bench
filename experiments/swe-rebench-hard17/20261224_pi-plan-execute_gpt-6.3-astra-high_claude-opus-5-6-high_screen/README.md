@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`ext-pi-astra63-high-opus56-high-scr`]
 - Task average: 11.8% [0.0, 26.5].
 - Mean cost per run: $0.595.
 - Time per run: median 165.2 s, mean 305 s.
-- Ranked by judges: 3 sets (swe-rebench-pairs).
+- Ranked by judges: 3 sets (swe-rebench-pairs), 2 sets (swe-rebench-pairs-neon).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations
@@ -53,6 +53,7 @@ No shared judged sets.
 Judges prefer the pair in 75.0% [50.0, 100.0] of judgements (2 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
+- judged also on 2 sets of swe-rebench-pairs-neon (pair preferred 75.0%)
 - pair: only the 17 runs of sc63-astra-opus, of the entry's 32
 - baseline: only the 85 runs of base-pi-astra63-high, of the entry's 104, from the confirmation (swe-rebench-astra63-sol62)
 

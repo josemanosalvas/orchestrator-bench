@@ -180,10 +180,11 @@ Each [panel](../analysis/judging/README.md) writes one row per set, order and ju
 | `swe-rebench-new-opus` | 60 | 2 | opus56, astra | no | 240 (240) |
 | `swe-rebench-new-sonnet` | 60 | 2 | opus56, astra | no | 240 (240) |
 | `swe-rebench-pairs` | 482 | 2 | opus56, astra | no | 1928 (1928) |
+| `swe-rebench-pairs-neon` | 151 | 2 | neon | no | 302 (302) |
 | `swebench-pro-hard51-pairs` | 200 | 2 | opus56, astra | no | 800 (799) |
 | `swe-rebench-fable-sonnet56` | 18 | 2 | opus56, astra | no | 72 (72) |
 
-In the last seven the judges ranked the patches and gave no scores, so `rubric.criteria` is empty and every `scores` is `null`. In `swe-rebench-settings` a candidate's `arm` is its setting: `lean`, `default`, `neon`, or `solo` for the planner's model by itself. The set id starts with the pair: `opus`, `fable` or `astra`. Most of its `run_id` values are not in `records/`: they are in the [run lists](../docs/reports/2026-12-19-astra-lean-planner/README.md#method) of the report that describes these runs.
+In the last eight the judges ranked the patches and gave no scores, so `rubric.criteria` is empty and every `scores` is `null`. In `swe-rebench-settings` a candidate's `arm` is its setting: `lean`, `default`, `neon`, or `solo` for the planner's model by itself. The set id starts with the pair: `opus`, `fable` or `astra`. Most of its `run_id` values are not in `records/`: they are in the [run lists](../docs/reports/2026-12-19-astra-lean-planner/README.md#method) of the report that describes these runs.
 
 Fields of `orchestrator-bench/judgement@1`:
 

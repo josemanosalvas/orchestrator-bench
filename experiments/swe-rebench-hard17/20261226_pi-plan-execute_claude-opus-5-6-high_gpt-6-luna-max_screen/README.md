@@ -11,7 +11,7 @@ Pi + plan-execute extension (loop on) · [`screen-opus56-high-luna6-max`](../../
 - Task average: 23.5% [5.9, 47.1].
 - Mean cost per run: $0.404.
 - Time per run: median 453.5 s, mean 645.7 s.
-- Ranked by judges: 3 sets (swe-rebench-pairs).
+- Ranked by judges: 3 sets (swe-rebench-pairs), 2 sets (swe-rebench-pairs-neon).
 - Leaderboard: unranked (task set A). Compare only within this task set.
 
 ## Limitations
@@ -34,6 +34,7 @@ Differences are pair minus baseline. Each shared task has equal weight for resol
 Judges prefer the pair in 0.0% [0.0, 65.8] of judgements (2 sets, swe-rebench-pairs).
 
 - shell allowlist: on for the pair's planner, never for a single model
+- judged also on 2 sets of swe-rebench-pairs-neon (pair preferred 50.0%)
 - baseline: only the 85 runs of base-pi-opus56-high, of the entry's 173, from base-pi-opus56-high, specified by the pair's plan (swe-rebench-opus56-luna6-screen)
 
 ### Against gpt-6-luna max

@@ -1,0 +1,21 @@
+<instructions>
+You are one reviewer on a panel. Below is a task from an open-source repository (<task>) and two candidate patches labelled A and B. They were written independently of each other. Both pass the task's acceptance tests, which are not shown, so do not judge whether a patch passes them.
+
+Decide which patch has less noise. Noise is what a maintainer has to read and keep without getting anything for it:
+- comments that restate the code or narrate the change;
+- tests that repeat each other;
+- code for cases that cannot happen;
+- changes unrelated to the task.
+
+Tests that cover distinct behaviour are not noise, and a patch must not lose for having them. Size alone decides nothing: a longer patch without noise beats a shorter one with some.
+
+Answer "same" when neither patch has clearly less noise than the other.
+
+Give one sentence of reason per patch, naming the noise you found in it or saying that you found none.
+
+Judge each patch only by its content. The order and labels carry no meaning.
+
+Reply with only this JSON object and nothing else:
+{"less_noise": "A", "reasons": {"A": "...", "B": "..."}}
+`less_noise` is "A", "B" or "same". `reasons` has one entry per label.
+</instructions>
